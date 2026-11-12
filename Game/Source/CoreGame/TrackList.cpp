@@ -67,6 +67,7 @@ LegacySongMetaData ConvertFromLegacy( const std::string& inTrackDirectory, Track
 
     outNewTrack.m_trackName = metadata.m_name;
     outNewTrack.m_artistName = metadata.m_artist;
+    outNewTrack.m_albumName = metadata.m_album;
     outNewTrack.m_genre = metadata.m_genre;
     outNewTrack.m_year = std::stoi( metadata.m_year );
     outNewTrack.m_icon = metadata.m_icon;
