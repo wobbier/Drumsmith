@@ -64,7 +64,7 @@ Triggered by the settings-menu "Convert Custom DLC" button (or `--convert-dlc` a
 | 99 | `Ride`, or `MidTom` under a 111 tom marker |
 | 100 | `Crash1`, or `FloorTom` under a 112 tom marker |
 
-   Rock Band pro drums make yellow, blue and green cymbals unless a tom marker covers the note; a chart with no markers and no `pro_drums` in `song.ini` is read as all toms. With an `[ENABLE_CHART_DYNAMICS]` text event, velocity 1 is a ghost note and 127 an accent. The tempo map becomes the stored beat grid (`ReadMidiBeats`), and the first tempo event the BPM. Rock Band data has no hi-hat open/closed/pedal, rimshots, splash or china; those come from charting in the Track Editor. Returns `false` (folder skipped) when no `PART DRUMS` track exists.
+   Rock Band pro drums make yellow, blue and green cymbals unless a tom marker covers the note; a chart with no markers and no `pro_drums` in `song.ini` is read as all toms. With an `[ENABLE_CHART_DYNAMICS]` text event, velocity 1 is a ghost note and 127 an accent. The tempo map becomes the stored beat grid (`ReadMidiBeats`), and the first tempo event the BPM. Rock Band gems have no hi-hat open/closed/pedal, rimshots, splash or china; those come from charting in the Track Editor. (The drummer's animation note 25 does mark open hi-hats; it's imported into the venue data, `Docs/Venue-and-Band.md`, but not yet applied to the gems.) Returns `false` (folder skipped) when no `PART DRUMS` track exists.
 
    Files are read through `CustomTrackDefineTest::ReadMidi`, which rewrites running status that continues after a meta event (common in Rock Band exports, rejected by `smf::MidiFile`: it dropped all but two notes of one bundled chart) before parsing.
 

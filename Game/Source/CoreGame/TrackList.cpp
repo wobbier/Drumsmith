@@ -897,6 +897,7 @@ void VenueData::Save( json& outJson ) const
             hits.push_back( json::array( { hit.m_time, static_cast<int>( hit.m_limb ), static_cast<int>( hit.m_piece ), hit.m_soft ? 1 : 0 } ) );
         }
     }
+    if( !m_hiHatOpen.empty() ) saveSpans( m_hiHatOpen, outJson["HiHatOpen"], false );
     if( !m_guitarStrums.empty() ) outJson["GuitarStrums"] = m_guitarStrums;
     if( !m_bassStrums.empty() ) outJson["BassStrums"] = m_bassStrums;
     if( !m_keysStrums.empty() ) outJson["KeysStrums"] = m_keysStrums;
@@ -1001,6 +1002,7 @@ void VenueData::Load( const json& inJson )
     loadSpans( "Singalong", m_singalong );
     loadSpans( "VocalNotes", m_vocalNotes );
     loadSpans( "GuitarSolos", m_guitarSolos );
+    loadSpans( "HiHatOpen", m_hiHatOpen );
     if( inJson.contains( "Band" ) && inJson["Band"].is_object() )
     {
         for( int member = 0; member < MemberCount; ++member )

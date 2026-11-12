@@ -539,7 +539,8 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
     //   (RB2 notes 96-110, RB3 "[x.pp]") and singalongs (85-87). MV VENUE is the music video's cut.
     //   EVENTS: sections and crowd states.
     //   PART DRUMS / GUITAR / BASS / VOCALS / KEYS: the band's animation states ("[idle]", "[play]"
-    //   ...), the drummer's limb notes (24-51), expert strums and sung notes.
+    //   ...), the drummer's limb notes (24-51) and open hi-hat spans (25), expert strums and sung
+    //   notes.
     VenueData venue;
     const auto strip = []( std::string inText ) {
         while( !inText.empty() && ( inText.back() == ' ' || inText.back() == '\t' ) ) inText.pop_back();
@@ -735,6 +736,11 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
                         venue.m_guitarSolos.push_back( { held[key], time, VenueData::Guitar } );
                         held.erase( key );
                     }
+                    else if( member == VenueData::Drums && key == 25 && held.count( key ) )
+                    {
+                        venue.m_hiHatOpen.push_back( { held[key], time, VenueData::Drums } );
+                        held.erase( key );
+                    }
                     continue;
                 }
                 if( member == VenueData::Guitar && key == 103 )
@@ -748,8 +754,17 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
                     if( ( key >= 36 && key <= 84 ) || key == 105 || key == 106 ) held[key] = time;
                     else if( key == 96 || key == 97 ) venue.m_vocalPercussion.push_back( time );
                 }
+                else if( member == VenueData::Drums && key == 25 )
+                {
+                    // Hi-hat pedal up: the hat is open for as long as the note is held.
+                    held[key] = time;
+                }
                 else if( member == VenueData::Drums )
                 {
+                    // Animation notes, after the Rock Band Network drum authoring guide. 32 is
+                    // percussion with the right hand (a cowbell or other mounted piece the kit
+                    // doesn't have), so it isn't a stroke. 40 and 41 are crash chokes: hit with
+                    // the right hand (the left hand's choke isn't animated).
                     using Limb = VenueData::Limb;
                     using Piece = VenueData::DrumPiece;
                     struct Stroke { Limb L; Piece P; bool Soft; };
@@ -758,11 +773,10 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
                         { 26, { Limb::LeftHand, Piece::Snare, false } }, { 27, { Limb::RightHand, Piece::Snare, false } },
                         { 28, { Limb::LeftHand, Piece::Snare, true } }, { 29, { Limb::RightHand, Piece::Snare, true } },
                         { 30, { Limb::LeftHand, Piece::HiHat, false } }, { 31, { Limb::RightHand, Piece::HiHat, false } },
-                        { 32, { Limb::RightHand, Piece::HiHat, true } },
                         { 34, { Limb::LeftHand, Piece::Crash1, false } }, { 35, { Limb::LeftHand, Piece::Crash1, true } },
                         { 36, { Limb::RightHand, Piece::Crash1, false } }, { 37, { Limb::RightHand, Piece::Crash1, true } },
                         { 38, { Limb::RightHand, Piece::Crash2, false } }, { 39, { Limb::RightHand, Piece::Crash2, true } },
-                        { 40, { Limb::LeftHand, Piece::Crash1, true } }, { 41, { Limb::LeftHand, Piece::Crash2, true } },
+                        { 40, { Limb::RightHand, Piece::Crash1, false } }, { 41, { Limb::RightHand, Piece::Crash2, false } },
                         { 42, { Limb::RightHand, Piece::Ride, false } }, { 43, { Limb::LeftHand, Piece::Ride, false } },
                         { 44, { Limb::LeftHand, Piece::Crash2, false } }, { 45, { Limb::LeftHand, Piece::Crash2, true } },
                         { 46, { Limb::LeftHand, Piece::Tom1, false } }, { 47, { Limb::RightHand, Piece::Tom1, false } },
@@ -866,6 +880,7 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
     std::stable_sort( venue.m_guitarFrets.begin(), venue.m_guitarFrets.end(), byStart );
     std::stable_sort( venue.m_bassFrets.begin(), venue.m_bassFrets.end(), byStart );
     std::sort( venue.m_guitarSolos.begin(), venue.m_guitarSolos.end(), byStart );
+    std::sort( venue.m_hiHatOpen.begin(), venue.m_hiHatOpen.end(), byStart );
     std::stable_sort( venue.m_lyrics.begin(), venue.m_lyrics.end(), byTime );
     // Phrases: 105 and 106 (RB1's second player) often mark the same lines; keep one of each.
     std::sort( venue.m_vocalPhrases.begin(), venue.m_vocalPhrases.end(), byStart );
