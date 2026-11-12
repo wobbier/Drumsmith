@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <climits>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -434,16 +435,34 @@ bool CustomTrackDefineTest::ParseMidi( Path& inFilePath, TrackData& outTrackData
     // Rock Band pro drums: yellow, blue and green gems are cymbals unless a tom marker (110, 111,
     // 112) covers them. Collect those spans, and whether the chart marks dynamics (velocity 1 is a
     // ghost note, 127 an accent, after an "[ENABLE_CHART_DYNAMICS]" text event).
+    // "[mix <difficulty> drums<N><suffix>]" sets a difficulty's drum mix from there on: N picks
+    // the stems, and the suffix "d" is a disco flip, where the red gems are the hi-hat and the
+    // yellow gems the snare. Any other mix ("drums2", "drums2dnoflip", ...) ends it. Expert is
+    // difficulty 3.
     struct Span { int Start; int End; };
+    struct Flip { int Tick; bool Flipped; };
     std::map<int, std::vector<Span>> tomMarkers;
     std::map<int, int> openMarker;
+    std::vector<Flip> discoFlips;
     bool dynamics = false;
     for( int event = 0; event < drumTrack.size(); ++event )
     {
         const smf::MidiEvent& message = drumTrack[event];
-        if( message.isMetaMessage() && message.getMetaContent().find( "ENABLE_CHART_DYNAMICS" ) != std::string::npos )
+        if( message.isMetaMessage() )
         {
-            dynamics = true;
+            const std::string text = message.getMetaContent();
+            if( text.find( "ENABLE_CHART_DYNAMICS" ) != std::string::npos )
+            {
+                dynamics = true;
+            }
+            const size_t mix = text.find( "[mix " );
+            int difficulty = -1;
+            int stems = 0;
+            char suffix[16] = { 0 };
+            if( mix != std::string::npos && std::sscanf( text.c_str() + mix, "[mix %d drums%d%15[a-z]", &difficulty, &stems, suffix ) >= 2 && difficulty == 3 )
+            {
+                discoFlips.push_back( { message.tick, std::strcmp( suffix, "d" ) == 0 } );
+            }
         }
         const int key = message.isNoteOn() || message.isNoteOff() ? message.getKeyNumber() : -1;
         if( key < 110 || key > 112 )
@@ -471,8 +490,22 @@ bool CustomTrackDefineTest::ParseMidi( Path& inFilePath, TrackData& outTrackData
         }
         return false;
     };
+    std::stable_sort( discoFlips.begin(), discoFlips.end(), []( const Flip& a, const Flip& b ) { return a.Tick < b.Tick; } );
+    const auto discoFlipped = [&discoFlips]( int inTick ) {
+        bool flipped = false;
+        for( const Flip& flip : discoFlips )
+        {
+            if( flip.Tick > inTick )
+            {
+                break;
+            }
+            flipped = flip.Flipped;
+        }
+        return flipped;
+    };
 
-    // Expert notes: 95 double-kick, 96 kick, 97 snare, 98 yellow, 99 blue, 100 green.
+    // Expert notes: 95 double-kick, 96 kick, 97 snare, 98 yellow, 99 blue, 100 green. In a disco
+    // flip 97 is the hi-hat and 98 the snare, tom marker or not.
     for( int event = 0; event < drumTrack.size(); ++event )
     {
         const smf::MidiEvent& message = drumTrack[event];
@@ -486,8 +519,8 @@ bool CustomTrackDefineTest::ParseMidi( Path& inFilePath, TrackData& outTrackData
         {
         case 95:
         case 96: pad = PadId::Bass; break;
-        case 97: pad = PadId::Snare; break;
-        case 98: pad = !pro || underTomMarker( 110, message.tick ) ? PadId::HighTom : PadId::ClosedHiHat; break;
+        case 97: pad = discoFlipped( message.tick ) ? PadId::ClosedHiHat : PadId::Snare; break;
+        case 98: pad = discoFlipped( message.tick ) ? PadId::Snare : !pro || underTomMarker( 110, message.tick ) ? PadId::HighTom : PadId::ClosedHiHat; break;
         case 99: pad = !pro || underTomMarker( 111, message.tick ) ? PadId::MidTom : PadId::Ride; break;
         case 100: pad = !pro || underTomMarker( 112, message.tick ) ? PadId::FloorTom : PadId::Crash1; break;
         default: break;

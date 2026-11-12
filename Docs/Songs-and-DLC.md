@@ -59,12 +59,12 @@ Triggered by the settings-menu "Convert Custom DLC" button (or `--convert-dlc` a
 | MIDI pitch | `PadId` (via `GetNoteIdFromLegacy`) |
 |------------|-------------------------------------|
 | 95, 96 | `Bass` (95 is the 2x-kick note) |
-| 97 | `Snare` |
-| 98 | `ClosedHiHat`, or `HighTom` under a 110 tom marker |
+| 97 | `Snare`; `ClosedHiHat` in a disco flip |
+| 98 | `ClosedHiHat`, or `HighTom` under a 110 tom marker; `Snare` in a disco flip |
 | 99 | `Ride`, or `MidTom` under a 111 tom marker |
 | 100 | `Crash1`, or `FloorTom` under a 112 tom marker |
 
-   Rock Band pro drums make yellow, blue and green cymbals unless a tom marker covers the note; a chart with no markers and no `pro_drums` in `song.ini` is read as all toms. With an `[ENABLE_CHART_DYNAMICS]` text event, velocity 1 is a ghost note and 127 an accent. The tempo map becomes the stored beat grid (`ReadMidiBeats`), and the first tempo event the BPM. Rock Band gems have no hi-hat open/closed/pedal, rimshots, splash or china; those come from charting in the Track Editor. (The drummer's animation note 25 does mark open hi-hats; it's imported into the venue data, `Docs/Venue-and-Band.md`, but not yet applied to the gems.) Returns `false` (folder skipped) when no `PART DRUMS` track exists.
+   Rock Band pro drums make yellow, blue and green cymbals unless a tom marker covers the note; a chart with no markers and no `pro_drums` in `song.ini` is read as all toms. A **disco flip** swaps red and yellow: `[mix 3 drums<N>d]` text events (3 is Expert, `N` the drum stem layout, which isn't used) start one, and it lasts until the next `[mix 3 ...]` event without the `d` suffix (`drums<N>`, or `drums<N>dnoflip`, which never swaps). Inside it the charted red gems are the hi-hat and the yellow gems the snare, tom marker or not; the stage drummer's animation notes in the four bundled charts that have flips (hi-hat strokes on the red gems, snare strokes on the yellow) bear that out on every one of their 2,635 flipped gems. With an `[ENABLE_CHART_DYNAMICS]` text event, velocity 1 is a ghost note and 127 an accent. The tempo map becomes the stored beat grid (`ReadMidiBeats`), and the first tempo event the BPM. Rock Band gems have no hi-hat open/closed/pedal, rimshots, splash or china; those come from charting in the Track Editor. (The drummer's animation note 25 does mark open hi-hats; it's imported into the venue data, `Docs/Venue-and-Band.md`, but not yet applied to the gems.) Returns `false` (folder skipped) when no `PART DRUMS` track exists.
 
    Files are read through `CustomTrackDefineTest::ReadMidi`, which rewrites running status that continues after a meta event (common in Rock Band exports, rejected by `smf::MidiFile`: it dropped all but two notes of one bundled chart) before parsing.
 
