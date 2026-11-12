@@ -69,9 +69,10 @@ LegacySongMetaData ConvertFromLegacy( const std::string& inTrackDirectory, Track
     outNewTrack.m_artistName = metadata.m_artist;
     outNewTrack.m_albumName = metadata.m_album;
     outNewTrack.m_genre = metadata.m_genre;
-    outNewTrack.m_year = std::stoi( metadata.m_year );
+    // 0 when song.ini has no year, or one that isn't a number.
+    outNewTrack.m_year = CustomTrackDefineTest::ParseIniInt( metadata.m_year, 0 );
     outNewTrack.m_icon = metadata.m_icon;
-    if( metadata.m_previewStartTime > 0 )
+    if( metadata.m_previewStartTime > 0 && metadata.m_songLength > 0 )
     {
         outNewTrack.m_previewPercent = ( metadata.m_previewStartTime / (float)metadata.m_songLength );
     }
@@ -247,6 +248,7 @@ void TrackDatabase::ExportMidiTrackMetaData()
             // #TODO: Support MIDI DLC files
             bool midiFormat = fileExistsInDirectory( entry.path(), "notes.mid" );
             if( midiFormat )
+            try
             {
                 Path midiPath = Path( std::string( entry.path().generic_string() ) );
 
@@ -288,11 +290,16 @@ void TrackDatabase::ExportMidiTrackMetaData()
 
                 continue;
             }
+            catch( const std::exception& e )
+            {
+                // One bad folder (unreadable song.ini, broken JSON, ...) doesn't end the conversion.
+                YIKES_FMT( "Couldn't convert %s: %s", entry.path().filename().string().c_str(), e.what() );
+            }
         }
     }
-    catch( fs::filesystem_error& e )
+    catch( const std::exception& e )
     {
-        std::cout << e.what() << std::endl;
+        YIKES_FMT( "Custom DLC conversion stopped: %s", e.what() );
     }
 }
 

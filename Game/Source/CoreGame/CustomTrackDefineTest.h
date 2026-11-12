@@ -55,7 +55,11 @@ class CustomTrackDefineTest
 public:
     CustomTrackDefineTest() = default;
 
+    // Reads the [song] section of a song.ini. Line endings (LF or CRLF) and missing, empty or
+    // non-numeric values don't throw: numbers fall back to their defaults.
     LegacySongMetaData readSongMetaData( const std::string& filePath );
+    // A song.ini number: the leading integer of inText, or inDefault when it has none.
+    static int ParseIniInt( const std::string& inText, int inDefault );
     Song readSongFile( const std::string& filePath );
     bool ParseMidi( Path& inFilePath, TrackData& outTrackData, LegacySongMetaData& inLegacyData );
     // Reads a MIDI file (tolerating running status after meta events) and time-analyses it.

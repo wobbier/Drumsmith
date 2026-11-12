@@ -2,7 +2,9 @@
 #include "Dementia.h"
 //#include "MidiFile.h"
 #include <algorithm>
+#include <climits>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -25,6 +27,48 @@ std::vector<std::string> split( const std::string& s, char delimiter ) {
 }
 
 
+namespace
+{
+    // Drops trailing whitespace, including the CR a Windows (CRLF) file leaves on every line when
+    // it's read on Linux or macOS.
+    void TrimTrailing( std::string& ioText )
+    {
+        while( !ioText.empty() && isspace( static_cast<unsigned char>( ioText.back() ) ) )
+        {
+            ioText.pop_back();
+        }
+    }
+
+
+    std::string TrimmedLower( std::string inText )
+    {
+        TrimTrailing( inText );
+        size_t start = 0;
+        while( start < inText.size() && isspace( static_cast<unsigned char>( inText[start] ) ) )
+        {
+            ++start;
+        }
+        inText.erase( 0, start );
+        std::transform( inText.begin(), inText.end(), inText.begin(), []( unsigned char c ) { return static_cast<char>( tolower( c ) ); } );
+        return inText;
+    }
+}
+
+
+int CustomTrackDefineTest::ParseIniInt( const std::string& inText, int inDefault )
+{
+    // The leading integer, as std::stoi reads it ("1968 (November 24)" is 1968), but without
+    // throwing: an empty or non-numeric value is inDefault.
+    char* end = nullptr;
+    const long long value = std::strtoll( inText.c_str(), &end, 10 );
+    if( end == inText.c_str() )
+    {
+        return inDefault;
+    }
+    return static_cast<int>( std::clamp<long long>( value, INT_MIN, INT_MAX ) );
+}
+
+
 LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& filePath )
 {
     std::ifstream file( filePath );
@@ -41,15 +85,18 @@ LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& f
     }
 
     while( getline( file, line ) ) {
+        // The same file must read the same on every platform: Windows' text mode strips the CR
+        // of a CRLF line ending, Linux and macOS leave it on the line.
+        TrimTrailing( line );
         if( line.empty() || line[0] == '/' ) continue; // Skip empty lines and comments
 
         if( line[0] == '[' ) {
-            currentSection = line;
+            currentSection = TrimmedLower( line );
             continue;
         }
 
         std::istringstream iss( line );
-        if( currentSection == "[Song]" || currentSection == "[song]" ) {
+        if( currentSection == "[song]" ) {
             std::string key;
             std::string value;
             getline( iss, key, '=' );
@@ -83,18 +130,17 @@ LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& f
             }
             else if( key == "pro_drums" )
             {
-                metadata.m_proDrums = (value == " True");
+                const std::string flag = TrimmedLower( value );
+                metadata.m_proDrums = flag == "true" || flag == "1";
             }
             else if( key == "song_length" )
             {
-                metadata.m_songLength = std::stoi( value );
+                metadata.m_songLength = ParseIniInt( value, 0 );
             }
             else if( key == "preview_start_time" )
             {
-                if( value != " " )
-                {
-                    metadata.m_previewStartTime = std::stoi( value );
-                }
+                // Empty or non-numeric: no preview marker.
+                metadata.m_previewStartTime = ParseIniInt( value, -1 );
             }
         }
     }
