@@ -80,7 +80,7 @@ def meshes():
     for k in range(5):
         out += [pr.ring(k), pr.ring_glow(k), pr.ring_nodes(k)]
     out += pr.stars(tuple(h - e for h, e in zip(HOLE, EYE)))
-    out += list(pr.hole_meshes().values())
+    out.append(pr.lensed_stars())
     for m in out:
         m.write(MODELS, 'EH')
     for i in range(1, 5):
@@ -90,21 +90,22 @@ def meshes():
     pr.plaque('FriezeBack', 'FriezeBack', 16.0, 2.0, 0.15).write(MODELS, 'FriezeBack')
 
 
-def black_hole(s, parent, scale):
-    """The hole's parts in a group at HOLE, its local -z toward the Wide eye."""
-    g = s.entity('Black hole', parent, HOLE, look_rotation(EYE, HOLE), (scale,) * 3)
-    shadow = s.box('Shadow', g, (0, 0, 0), (30.2, 30.2, 30.2), (0, 0, 0), rough=1.0, shadows=False, shape='Sphere')
-    shadow.components[-1]['Material']['EmissiveColor'] = [0, 0, 0]
-    glow(s, 'Photon ring', g, 'PhotonRing.obj', (1.0, 0.92, 0.78), 9.0)
-    glow(s, 'Lensed disc, inner', g, 'LensInner.obj', (1.0, 0.72, 0.36), 3.0)
-    glow(s, 'Lensed disc, middle', g, 'LensMid.obj', (1.0, 0.45, 0.14), 2.2)
-    glow(s, 'Lensed disc, outer', g, 'LensOuter.obj', (0.75, 0.2, 0.06), 0.9)
-    glow(s, 'Accretion disc, hot', g, 'DiscHot.obj', (1.0, 0.86, 0.6), 3.5)
-    glow(s, 'Accretion disc, warm', g, 'DiscWarm.obj', (1.0, 0.5, 0.16), 1.7)
-    glow(s, 'Accretion disc, cool', g, 'DiscCool.obj', (0.7, 0.18, 0.06), 1.0)
+def black_hole(s, parent):
+    # The story cue enlarges the same image about the hole's centre, keeping the
+    # beam, the lensed stars and the rotating gas registered through the transition.
+    g = s.entity('Black hole', parent, HOLE, look_rotation(EYE, HOLE), (1.35,) * 3)
+    g.add({'Type': 'VenueStory', 'Flag': 'fourth_ring_charged', 'WhenSet': True, 'Mode': 'Play'})
+    g.add({'Type': 'Sequence', 'Name': 'Hole fills the window', 'FrameRate': 30, 'DurationFrames': 90,
+           'PlayOnStart': False, 'Loop': False, 'Tracks': [
+               {'Target': g.guid, 'Component': 'Transform', 'Property': 'Scale', 'Keys': [
+                   {'Frame': f, 'Value': [size, size, size, 0], 'Interpolation': 'SmoothStep'}
+                   for f, size in ((0, 1.35), (90, 2.2))]}]})
+    # Plane local X/Z are the image axes. Three venue metres per gravitational radius.
+    image = s.entity('Accretion disk', g, rot=(-90, 0, 0), scale=(69, 1, 39))
+    image.add({'Type': 'Mesh', 'MeshType': 'Plane', 'CastShadows': False,
+               'Material': {'Type': 'ShaderGraphMaterial', 'Graph': 'Assets/ShaderGraphs/Venue/KerrDisk.shadergraph'}})
     bent = s.story('Bent starlight', g, 'second_ring_aligned', True, 1.5)
-    glow(s, 'A row of stars, twice', bent, 'LensedStars.obj', (0.85, 0.93, 1.0), 6.0)
-    return g
+    glow(s, 'A row of stars, twice', bent, 'LensedStars.obj', (0.80, 0.88, 1.0), 2.2)
 
 
 def build():
@@ -123,10 +124,7 @@ def build():
     for obj, col, p in (('StarsWhite.obj', (0.95, 0.97, 1.0), 5.0), ('StarsBlue.obj', (0.55, 0.72, 1.0), 6.0),
                         ('StarsWarm.obj', (1.0, 0.78, 0.55), 5.0), ('StarsDust.obj', (0.7, 0.72, 0.95), 1.6)):
         glow(s, obj[:-4], space, obj, col, p)
-    opens = s.story('Hole as it opens', space, 'fourth_ring_charged', False, 2.5, HOLE)
-    black_hole(s, opens, 1.35)
-    fills = s.story('Hole fills the window', space, 'fourth_ring_charged', True, 3.0, HOLE)
-    black_hole(s, fills, 2.2)
+    black_hole(s, space)
 
     # ---- the rotunda -----------------------------------------------------------------------
     model(s, 'Hall', hall, 'Hall.obj')
@@ -175,14 +173,14 @@ def build():
     for k in range(5):
         glow(s, f'Charge nodes {k+1}', armed, f'RingNodes{k+1}.obj', (0.75, 0.95, 1.0), 2.0)
     d = tuple(h - c for h, c in zip(HOLE, RING_C))
-    length = math.sqrt(sum(x * x for x in d)) - 18.0
+    length = math.sqrt(sum(x * x for x in d))
     pitch = math.degrees(math.atan2(math.hypot(d[0], d[2]), d[1]))
-    mid = tuple(c + x * (length / 2) / (length + 18.0) for c, x in zip(RING_C, d))
-    beam = s.box('Pulse beam', armed, mid, (0.22, length, 0.22), (0.8, 0.95, 1.0), rot=(pitch, 0, 0),
-                 emissive=(0.7, 0.92, 1.0), emissive_intensity=2.5, shadows=False, shape='Cylinder')
-    s.box('Pulse core', armed, RING_C, (0.9, 0.9, 0.9), (1, 1, 1), emissive=(0.85, 0.97, 1.0),
+    mid = tuple(x * 0.5 for x in d)
+    s.box('Pulse beam', armed, mid, (0.22, length, 0.22), (0.8, 0.95, 1.0), rot=(pitch, 0, 0),
+          emissive=(0.7, 0.92, 1.0), emissive_intensity=2.5, shadows=False, shape='Cylinder')
+    s.box('Pulse core', armed, (0, 0, 0), (0.9, 0.9, 0.9), (1, 1, 1), emissive=(0.85, 0.97, 1.0),
           emissive_intensity=3.0, shadows=False, shape='Sphere')
-    s.light('Armed core', armed, (RING_C[0], RING_C[1] - 6.0, RING_C[2] - 3.0), 'Point', CYAN, 70.0, 12.0)
+    s.light('Armed core', armed, (0, -6.0, -3.0), 'Point', CYAN, 70.0, 12.0)
 
     # ---- stage dressing --------------------------------------------------------------------
     top = pr.STAGE_H + pr.RISER_H
@@ -285,6 +283,8 @@ def build():
             ((-1.4, 1.8, -14.0), (0, 8.0, 8), 62), ((-0.8, 1.9, -10.0), (0, 13.0, 11), 60),
             ((0.0, 2.1, -7.6), (0, 2.0, 6), 58))):
         s.camera_spot(f'Arrival {i+1:02}', cams, eye, aim, 'Custom', fov, f'arrival/{i+1:02}')
+    # Beyond the drive rings, the window gets a clear view of the disk as it grows.
+    s.camera_spot('Observation window', cams, (3.8, 15.6, 24.4), HOLE, 'Custom', 72, 'story/fourth_ring_charged')
     return s
 
 

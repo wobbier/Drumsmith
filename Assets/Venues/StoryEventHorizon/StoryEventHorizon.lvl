@@ -418,42 +418,10 @@
    ]
   },
   {
-   "GUID": "268290585581a8f1",
-   "Name": "Hole as it opens",
-   "DestroyOnLoad": true,
-   "Parent": "16a60d0009a210ec",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      48.0,
-      125.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "VenueStory",
-     "Flag": "fourth_ring_charged",
-     "WhenSet": false,
-     "FadeSeconds": 2.5
-    }
-   ]
-  },
-  {
-   "GUID": "03d82e9cc2fe4781",
+   "GUID": "776838651a0092a3",
    "Name": "Black hole",
    "DestroyOnLoad": true,
-   "Parent": "268290585581a8f1",
+   "Parent": "16a60d0009a210ec",
    "Components": [
     {
      "Type": "Transform",
@@ -472,566 +440,57 @@
       1.35,
       1.35
      ]
-    }
-   ]
-  },
-  {
-   "GUID": "2c6e8cd96848941f",
-   "Name": "Shadow",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      15.1,
-      15.1,
-      15.1
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.0,
-       0.0,
-       0.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 1.0,
-      "EmissiveColor": [
-       0,
-       0,
-       0
-      ]
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "741d48ed1c4489df",
-   "Name": "Photon ring",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/PhotonRing.obj",
-     "Compact": true,
-     "Parts": {
-      "PhotonRing.obj#0/PhotonRing#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.92,
-         0.78
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.92,
-         0.78
-        ],
-        "EmissiveIntensity": 9.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "4fc67d38e41cd33f",
-   "Name": "Lensed disc, inner",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensInner.obj",
-     "Compact": true,
-     "Parts": {
-      "LensInner.obj#0/LensInner#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.72,
-         0.36
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.72,
-         0.36
-        ],
-        "EmissiveIntensity": 3.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "4f7bf715c8ce6b6f",
-   "Name": "Lensed disc, middle",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensMid.obj",
-     "Compact": true,
-     "Parts": {
-      "LensMid.obj#0/LensMid#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.45,
-         0.14
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.45,
-         0.14
-        ],
-        "EmissiveIntensity": 2.2,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "1beebaae43783133",
-   "Name": "Lensed disc, outer",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensOuter.obj",
-     "Compact": true,
-     "Parts": {
-      "LensOuter.obj#0/LensOuter#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         0.75,
-         0.2,
-         0.06
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         0.75,
-         0.2,
-         0.06
-        ],
-        "EmissiveIntensity": 0.9,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "072bcc3179f666ab",
-   "Name": "Accretion disc, hot",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiscHot.obj",
-     "Compact": true,
-     "Parts": {
-      "DiscHot.obj#0/DiscHot#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.86,
-         0.6
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.86,
-         0.6
-        ],
-        "EmissiveIntensity": 3.5,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "15d11eaa97d8f317",
-   "Name": "Accretion disc, warm",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiscWarm.obj",
-     "Compact": true,
-     "Parts": {
-      "DiscWarm.obj#0/DiscWarm#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.5,
-         0.16
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.5,
-         0.16
-        ],
-        "EmissiveIntensity": 1.7,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "211894d5c48084e7",
-   "Name": "Accretion disc, cool",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiscCool.obj",
-     "Compact": true,
-     "Parts": {
-      "DiscCool.obj#0/DiscCool#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         0.7,
-         0.18,
-         0.06
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         0.7,
-         0.18,
-         0.06
-        ],
-        "EmissiveIntensity": 1.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "450d7cff340debb2",
-   "Name": "Bent starlight",
-   "DestroyOnLoad": true,
-   "Parent": "03d82e9cc2fe4781",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "VenueStory",
-     "Flag": "second_ring_aligned",
-     "WhenSet": true,
-     "FadeSeconds": 1.5
-    }
-   ]
-  },
-  {
-   "GUID": "6a53e9d2e3f375de",
-   "Name": "A row of stars, twice",
-   "DestroyOnLoad": true,
-   "Parent": "450d7cff340debb2",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensedStars.obj",
-     "Compact": true,
-     "Parts": {
-      "LensedStars.obj#0/LensedStars#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         0.85,
-         0.93,
-         1.0
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         0.85,
-         0.93,
-         1.0
-        ],
-        "EmissiveIntensity": 6.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "73e364d77ed4625e",
-   "Name": "Hole fills the window",
-   "DestroyOnLoad": true,
-   "Parent": "16a60d0009a210ec",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      48.0,
-      125.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
     },
     {
      "Type": "VenueStory",
      "Flag": "fourth_ring_charged",
      "WhenSet": true,
-     "FadeSeconds": 3.0
-    }
-   ]
-  },
-  {
-   "GUID": "3f43bf2c4f5cf777",
-   "Name": "Black hole",
-   "DestroyOnLoad": true,
-   "Parent": "73e364d77ed4625e",
-   "Components": [
+     "Mode": "Play"
+    },
     {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      48.0,
-      125.0
-     ],
-     "Rotation": [
-      -16.6992,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      2.2,
-      2.2,
-      2.2
+     "Type": "Sequence",
+     "Name": "Hole fills the window",
+     "FrameRate": 30,
+     "DurationFrames": 90,
+     "PlayOnStart": false,
+     "Loop": false,
+     "Tracks": [
+      {
+       "Target": "776838651a0092a3",
+       "Component": "Transform",
+       "Property": "Scale",
+       "Keys": [
+        {
+         "Frame": 0,
+         "Value": [
+          1.35,
+          1.35,
+          1.35,
+          0
+         ],
+         "Interpolation": "SmoothStep"
+        },
+        {
+         "Frame": 90,
+         "Value": [
+          2.2,
+          2.2,
+          2.2,
+          0
+         ],
+         "Interpolation": "SmoothStep"
+        }
+       ]
+      }
      ]
     }
    ]
   },
   {
-   "GUID": "0561b5abaa7148e0",
-   "Name": "Shadow",
+   "GUID": "1e3d78af995271da",
+   "Name": "Accretion disk",
    "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
+   "Parent": "776838651a0092a3",
    "Components": [
     {
      "Type": "Transform",
@@ -1041,407 +500,32 @@
       0.0
      ],
      "Rotation": [
-      0.0,
+      -90.0,
       0.0,
       0.0
      ],
      "Scale": [
-      15.1,
-      15.1,
-      15.1
+      69.0,
+      1.0,
+      39.0
      ]
     },
     {
      "Type": "Mesh",
-     "MeshType": "Sphere",
+     "MeshType": "Plane",
      "CastShadows": false,
      "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.0,
-       0.0,
-       0.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 1.0,
-      "EmissiveColor": [
-       0,
-       0,
-       0
-      ]
+      "Type": "ShaderGraphMaterial",
+      "Graph": "Assets/ShaderGraphs/Venue/KerrDisk.shadergraph"
      }
     }
    ]
   },
   {
-   "GUID": "1ec67fb490d8176d",
-   "Name": "Photon ring",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/PhotonRing.obj",
-     "Compact": true,
-     "Parts": {
-      "PhotonRing.obj#0/PhotonRing#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.92,
-         0.78
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.92,
-         0.78
-        ],
-        "EmissiveIntensity": 9.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "1d887cb1f4c18843",
-   "Name": "Lensed disc, inner",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensInner.obj",
-     "Compact": true,
-     "Parts": {
-      "LensInner.obj#0/LensInner#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.72,
-         0.36
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.72,
-         0.36
-        ],
-        "EmissiveIntensity": 3.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "530a16331e42c0b2",
-   "Name": "Lensed disc, middle",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensMid.obj",
-     "Compact": true,
-     "Parts": {
-      "LensMid.obj#0/LensMid#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.45,
-         0.14
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.45,
-         0.14
-        ],
-        "EmissiveIntensity": 2.2,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "20c54bd895a70d2a",
-   "Name": "Lensed disc, outer",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/LensOuter.obj",
-     "Compact": true,
-     "Parts": {
-      "LensOuter.obj#0/LensOuter#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         0.75,
-         0.2,
-         0.06
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         0.75,
-         0.2,
-         0.06
-        ],
-        "EmissiveIntensity": 0.9,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "6b65c35f10e294dc",
-   "Name": "Accretion disc, hot",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiscHot.obj",
-     "Compact": true,
-     "Parts": {
-      "DiscHot.obj#0/DiscHot#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.86,
-         0.6
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.86,
-         0.6
-        ],
-        "EmissiveIntensity": 3.5,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "4cbd780f93d2dade",
-   "Name": "Accretion disc, warm",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiscWarm.obj",
-     "Compact": true,
-     "Parts": {
-      "DiscWarm.obj#0/DiscWarm#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         1.0,
-         0.5,
-         0.16
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         1.0,
-         0.5,
-         0.16
-        ],
-        "EmissiveIntensity": 1.7,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "754132219e99683e",
-   "Name": "Accretion disc, cool",
-   "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiscCool.obj",
-     "Compact": true,
-     "Parts": {
-      "DiscCool.obj#0/DiscCool#0/@#0": {
-       "CastShadows": false,
-       "Material": {
-        "Type": "StandardMaterial",
-        "DiffuseColor": [
-         0.7,
-         0.18,
-         0.06
-        ],
-        "Roughness": 0.9,
-        "EmissiveColor": [
-         0.7,
-         0.18,
-         0.06
-        ],
-        "EmissiveIntensity": 1.0,
-        "FaceMode": 2
-       }
-      }
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "689e89c535416b43",
+   "GUID": "139652d6cf77928a",
    "Name": "Bent starlight",
    "DestroyOnLoad": true,
-   "Parent": "3f43bf2c4f5cf777",
+   "Parent": "776838651a0092a3",
    "Components": [
     {
      "Type": "Transform",
@@ -1470,10 +554,10 @@
    ]
   },
   {
-   "GUID": "06159b197025f9e4",
+   "GUID": "2478b889ce0bc672",
    "Name": "A row of stars, twice",
    "DestroyOnLoad": true,
-   "Parent": "689e89c535416b43",
+   "Parent": "139652d6cf77928a",
    "Components": [
     {
      "Type": "Transform",
@@ -1503,17 +587,17 @@
        "Material": {
         "Type": "StandardMaterial",
         "DiffuseColor": [
-         0.85,
-         0.93,
+         0.8,
+         0.88,
          1.0
         ],
         "Roughness": 0.9,
         "EmissiveColor": [
-         0.85,
-         0.93,
+         0.8,
+         0.88,
          1.0
         ],
-        "EmissiveIntensity": 6.0,
+        "EmissiveIntensity": 2.2,
         "FaceMode": 2
        }
       }
@@ -1522,7 +606,7 @@
    ]
   },
   {
-   "GUID": "400830093b13bbea",
+   "GUID": "295ef84d6addf404",
    "Name": "Hall",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1552,7 +636,7 @@
    ]
   },
   {
-   "GUID": "73a9a12aac81b529",
+   "GUID": "25cba8ccf22ded73",
    "Name": "Ring pylons",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1582,7 +666,7 @@
    ]
   },
   {
-   "GUID": "560dd1cb879b8a93",
+   "GUID": "0c3bbf1c8b7c0c0f",
    "Name": "Frieze over the window",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1612,7 +696,7 @@
    ]
   },
   {
-   "GUID": "630b75d70cbe505b",
+   "GUID": "5eee4d4f4fc5f000",
    "Name": "Frieze over the doors",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1642,7 +726,7 @@
    ]
   },
   {
-   "GUID": "0a8f051f344084ad",
+   "GUID": "1864d601c5ec4296",
    "Name": "Inductees 01",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1672,7 +756,7 @@
    ]
   },
   {
-   "GUID": "4c831ff748748281",
+   "GUID": "6f1738f7206cc9b1",
    "Name": "Inductees 02",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1702,7 +786,7 @@
    ]
   },
   {
-   "GUID": "756d638e4d520b6c",
+   "GUID": "130825a192c34cb8",
    "Name": "Inductees 03",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1732,7 +816,7 @@
    ]
   },
   {
-   "GUID": "692122dec5b14e33",
+   "GUID": "14f4f8da3b400788",
    "Name": "Inductees 04",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1762,7 +846,7 @@
    ]
   },
   {
-   "GUID": "5c1701987d75d88f",
+   "GUID": "7cd7bc72124aa9da",
    "Name": "Inductees 05",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1792,7 +876,7 @@
    ]
   },
   {
-   "GUID": "362c0b48386e085a",
+   "GUID": "4aa63656ae6c7731",
    "Name": "Inductees 06",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1822,7 +906,7 @@
    ]
   },
   {
-   "GUID": "15a5a0fcfeb90b13",
+   "GUID": "0f92724c60d1dde9",
    "Name": "Inductees 07",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1852,7 +936,7 @@
    ]
   },
   {
-   "GUID": "675cf7ffaeff6cce",
+   "GUID": "1533d7e8ac161912",
    "Name": "Inductees 08",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1882,7 +966,7 @@
    ]
   },
   {
-   "GUID": "5ecc9e7973839ce6",
+   "GUID": "0f6408e971d0058a",
    "Name": "Inductees 09",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1912,7 +996,7 @@
    ]
   },
   {
-   "GUID": "768b7eb3026108c9",
+   "GUID": "26ce3a2e537edd37",
    "Name": "Inductees 10",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1942,7 +1026,7 @@
    ]
   },
   {
-   "GUID": "77a94f2f69e5e594",
+   "GUID": "63359c27a05b10ab",
    "Name": "Inductees 11",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -1972,7 +1056,7 @@
    ]
   },
   {
-   "GUID": "36c7543409dbdb36",
+   "GUID": "1f56cbe4cb1b0a7a",
    "Name": "Inductees 12",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2002,7 +1086,7 @@
    ]
   },
   {
-   "GUID": "3aeb5784e8b9dd05",
+   "GUID": "2f9c4a4f1ba1dbce",
    "Name": "Inductees 13",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2032,7 +1116,7 @@
    ]
   },
   {
-   "GUID": "43237d091d5894d8",
+   "GUID": "0f1f344c008d1df9",
    "Name": "Inductees 14",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2062,7 +1146,7 @@
    ]
   },
   {
-   "GUID": "443014c6a4d31f88",
+   "GUID": "4212747cd4647e96",
    "Name": "Inductees 15",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2092,7 +1176,7 @@
    ]
   },
   {
-   "GUID": "02172bc58e180467",
+   "GUID": "59ff446455c0f7c8",
    "Name": "Inductees 16",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2122,7 +1206,7 @@
    ]
   },
   {
-   "GUID": "5fd90d16548aa3f3",
+   "GUID": "712425a34b4fbd31",
    "Name": "Inductees 17",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2152,7 +1236,7 @@
    ]
   },
   {
-   "GUID": "0d9b69dfd2f5e8ca",
+   "GUID": "09094a73894c5471",
    "Name": "Inductees 18",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2182,7 +1266,7 @@
    ]
   },
   {
-   "GUID": "47f06886b5f1a92b",
+   "GUID": "4b000d1f1a121bd7",
    "Name": "Inductees 19",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2212,7 +1296,7 @@
    ]
   },
   {
-   "GUID": "571ac88f2559e369",
+   "GUID": "037e1d7dbdcc3b4e",
    "Name": "Inductees 20",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2242,7 +1326,7 @@
    ]
   },
   {
-   "GUID": "6e6ef0397be5e6e0",
+   "GUID": "124a0abe0ec1e4dc",
    "Name": "Inductees 21",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2272,7 +1356,7 @@
    ]
   },
   {
-   "GUID": "1c76e9009965a823",
+   "GUID": "10129e1331b57abe",
    "Name": "Inductees 22",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2302,7 +1386,7 @@
    ]
   },
   {
-   "GUID": "49e2807cdcb195f4",
+   "GUID": "6093d931d73f07ff",
    "Name": "Inductees 23",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2332,7 +1416,7 @@
    ]
   },
   {
-   "GUID": "248e63b055bc5bfc",
+   "GUID": "31d3b0a85fc8492d",
    "Name": "Inductees 24",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2362,7 +1446,7 @@
    ]
   },
   {
-   "GUID": "785aace63cfc0fd0",
+   "GUID": "16ef15c0dcd5736a",
    "Name": "Inductees 25",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2392,7 +1476,7 @@
    ]
   },
   {
-   "GUID": "3302e98704e548b0",
+   "GUID": "3f4bbc4712c5d0f3",
    "Name": "Inductees 26",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2422,7 +1506,7 @@
    ]
   },
   {
-   "GUID": "6e3a9b084e2d6eac",
+   "GUID": "5b18ff18834cc8e6",
    "Name": "Inductees 27",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2452,7 +1536,7 @@
    ]
   },
   {
-   "GUID": "1e700d3070c5f504",
+   "GUID": "4e24e1365eaec531",
    "Name": "Inductees 28",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2482,7 +1566,7 @@
    ]
   },
   {
-   "GUID": "6bbe27d42e48c78a",
+   "GUID": "7bec4341b51a7e79",
    "Name": "Great plate -1/1",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2512,7 +1596,7 @@
    ]
   },
   {
-   "GUID": "05beb7f73aa6853c",
+   "GUID": "5d1d3900f5b27251",
    "Name": "Great plate -1/2",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2542,7 +1626,7 @@
    ]
   },
   {
-   "GUID": "01b73396af8b28da",
+   "GUID": "4f128565c75a2ee2",
    "Name": "Great plate +1/1",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2572,7 +1656,7 @@
    ]
   },
   {
-   "GUID": "4a8e4fa72c612cfc",
+   "GUID": "08c8999dabc3a688",
    "Name": "Great plate +1/2",
    "DestroyOnLoad": true,
    "Parent": "6f8debde6c0b67dc",
@@ -2602,7 +1686,7 @@
    ]
   },
   {
-   "GUID": "24b76aa1e2d0fc5e",
+   "GUID": "5e770fd5e21a5a9e",
    "Name": "Ring 1 adrift",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -2634,10 +1718,10 @@
    ]
   },
   {
-   "GUID": "32d34458b9accd68",
+   "GUID": "157dafd259a08a58",
    "Name": "Ring 1 (tilted)",
    "DestroyOnLoad": true,
-   "Parent": "24b76aa1e2d0fc5e",
+   "Parent": "5e770fd5e21a5a9e",
    "Components": [
     {
      "Type": "Transform",
@@ -2664,7 +1748,7 @@
    ]
   },
   {
-   "GUID": "441337576efb51b7",
+   "GUID": "20ab1387162d709f",
    "Name": "Ring 1 in line",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -2696,10 +1780,10 @@
    ]
   },
   {
-   "GUID": "20b029aefab70ef1",
+   "GUID": "2c71f12e8740f6bf",
    "Name": "Ring 1",
    "DestroyOnLoad": true,
-   "Parent": "441337576efb51b7",
+   "Parent": "20ab1387162d709f",
    "Components": [
     {
      "Type": "Transform",
@@ -2726,10 +1810,10 @@
    ]
   },
   {
-   "GUID": "645bf7b374ab8196",
+   "GUID": "5a4b9753eeadd983",
    "Name": "Ring 1 light",
    "DestroyOnLoad": true,
-   "Parent": "441337576efb51b7",
+   "Parent": "20ab1387162d709f",
    "Components": [
     {
      "Type": "Transform",
@@ -2778,10 +1862,10 @@
    ]
   },
   {
-   "GUID": "528eb988cad28189",
+   "GUID": "740b5f11f164e491",
    "Name": "Ring 1 spill",
    "DestroyOnLoad": true,
-   "Parent": "441337576efb51b7",
+   "Parent": "20ab1387162d709f",
    "Components": [
     {
      "Type": "Transform",
@@ -2815,7 +1899,7 @@
    ]
   },
   {
-   "GUID": "370359dbe54de678",
+   "GUID": "7ac2286795cc3507",
    "Name": "Ring 2 adrift",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -2847,10 +1931,10 @@
    ]
   },
   {
-   "GUID": "3665e7fb69c706e9",
+   "GUID": "635f4940bb540569",
    "Name": "Ring 2 (tilted)",
    "DestroyOnLoad": true,
-   "Parent": "370359dbe54de678",
+   "Parent": "7ac2286795cc3507",
    "Components": [
     {
      "Type": "Transform",
@@ -2877,7 +1961,7 @@
    ]
   },
   {
-   "GUID": "532886d484846a50",
+   "GUID": "6d6bf120db58f946",
    "Name": "Ring 2 in line",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -2909,10 +1993,10 @@
    ]
   },
   {
-   "GUID": "49639744da8938ae",
+   "GUID": "24aef20ed6af2cea",
    "Name": "Ring 2",
    "DestroyOnLoad": true,
-   "Parent": "532886d484846a50",
+   "Parent": "6d6bf120db58f946",
    "Components": [
     {
      "Type": "Transform",
@@ -2939,10 +2023,10 @@
    ]
   },
   {
-   "GUID": "5576d6a4dc1a227f",
+   "GUID": "1a453ce551478f38",
    "Name": "Ring 2 light",
    "DestroyOnLoad": true,
-   "Parent": "532886d484846a50",
+   "Parent": "6d6bf120db58f946",
    "Components": [
     {
      "Type": "Transform",
@@ -2991,10 +2075,10 @@
    ]
   },
   {
-   "GUID": "39866e7b98bc6504",
+   "GUID": "5fbacfee73fbf739",
    "Name": "Ring 2 spill",
    "DestroyOnLoad": true,
-   "Parent": "532886d484846a50",
+   "Parent": "6d6bf120db58f946",
    "Components": [
     {
      "Type": "Transform",
@@ -3028,7 +2112,7 @@
    ]
   },
   {
-   "GUID": "7df92f52ca3fb9fa",
+   "GUID": "71514a6292c98465",
    "Name": "Ring 3 adrift",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3060,10 +2144,10 @@
    ]
   },
   {
-   "GUID": "725d4ae20789f3e5",
+   "GUID": "2217dbcceb3d9268",
    "Name": "Ring 3 (tilted)",
    "DestroyOnLoad": true,
-   "Parent": "7df92f52ca3fb9fa",
+   "Parent": "71514a6292c98465",
    "Components": [
     {
      "Type": "Transform",
@@ -3090,7 +2174,7 @@
    ]
   },
   {
-   "GUID": "601a1ac13d23eceb",
+   "GUID": "1f6396983c351d3a",
    "Name": "Ring 3 in line",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3122,10 +2206,10 @@
    ]
   },
   {
-   "GUID": "4a2bd575eb686cd7",
+   "GUID": "330acba4a1f59bdf",
    "Name": "Ring 3",
    "DestroyOnLoad": true,
-   "Parent": "601a1ac13d23eceb",
+   "Parent": "1f6396983c351d3a",
    "Components": [
     {
      "Type": "Transform",
@@ -3152,10 +2236,10 @@
    ]
   },
   {
-   "GUID": "460ccfd743ac0fc4",
+   "GUID": "341e6fa5804f7670",
    "Name": "Ring 3 light",
    "DestroyOnLoad": true,
-   "Parent": "601a1ac13d23eceb",
+   "Parent": "1f6396983c351d3a",
    "Components": [
     {
      "Type": "Transform",
@@ -3204,10 +2288,10 @@
    ]
   },
   {
-   "GUID": "1415386821a27bdd",
+   "GUID": "2f226b1a98b23ba8",
    "Name": "Ring 3 spill",
    "DestroyOnLoad": true,
-   "Parent": "601a1ac13d23eceb",
+   "Parent": "1f6396983c351d3a",
    "Components": [
     {
      "Type": "Transform",
@@ -3241,7 +2325,7 @@
    ]
   },
   {
-   "GUID": "37b6b7b0b03c443f",
+   "GUID": "67d333ae4667684d",
    "Name": "Ring 4 adrift",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3273,10 +2357,10 @@
    ]
   },
   {
-   "GUID": "076cbcb8d326abdc",
+   "GUID": "31a67d5cb800ccdc",
    "Name": "Ring 4 (tilted)",
    "DestroyOnLoad": true,
-   "Parent": "37b6b7b0b03c443f",
+   "Parent": "67d333ae4667684d",
    "Components": [
     {
      "Type": "Transform",
@@ -3303,7 +2387,7 @@
    ]
   },
   {
-   "GUID": "3814c8cd06e2f45d",
+   "GUID": "3c431ddcf2f8963a",
    "Name": "Ring 4 in line",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3335,10 +2419,10 @@
    ]
   },
   {
-   "GUID": "31e0d6e22f3fd41b",
+   "GUID": "60156b2aa3f69813",
    "Name": "Ring 4, white hot",
    "DestroyOnLoad": true,
-   "Parent": "3814c8cd06e2f45d",
+   "Parent": "3c431ddcf2f8963a",
    "Components": [
     {
      "Type": "Transform",
@@ -3387,10 +2471,10 @@
    ]
   },
   {
-   "GUID": "46797f70d41163fc",
+   "GUID": "44feb98028fb4ac2",
    "Name": "Ring 4 light",
    "DestroyOnLoad": true,
-   "Parent": "3814c8cd06e2f45d",
+   "Parent": "3c431ddcf2f8963a",
    "Components": [
     {
      "Type": "Transform",
@@ -3439,10 +2523,10 @@
    ]
   },
   {
-   "GUID": "34612c1dd8f49485",
+   "GUID": "1f390f27d5d93eaf",
    "Name": "Ring 4 spill",
    "DestroyOnLoad": true,
-   "Parent": "3814c8cd06e2f45d",
+   "Parent": "3c431ddcf2f8963a",
    "Components": [
     {
      "Type": "Transform",
@@ -3476,7 +2560,7 @@
    ]
   },
   {
-   "GUID": "682506b6c492aae2",
+   "GUID": "4f627af97ac4f9e9",
    "Name": "Ring 5 adrift",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3508,10 +2592,10 @@
    ]
   },
   {
-   "GUID": "09eec986a4b0e502",
+   "GUID": "738187eb819bc8a4",
    "Name": "Ring 5 (tilted)",
    "DestroyOnLoad": true,
-   "Parent": "682506b6c492aae2",
+   "Parent": "4f627af97ac4f9e9",
    "Components": [
     {
      "Type": "Transform",
@@ -3538,7 +2622,7 @@
    ]
   },
   {
-   "GUID": "7c444afc0d199ed7",
+   "GUID": "6dcf2b95afc11c2b",
    "Name": "Ring 5 in line",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3570,10 +2654,10 @@
    ]
   },
   {
-   "GUID": "6aabefc778fdd17d",
+   "GUID": "269c80777eba6e1f",
    "Name": "Ring 5",
    "DestroyOnLoad": true,
-   "Parent": "7c444afc0d199ed7",
+   "Parent": "6dcf2b95afc11c2b",
    "Components": [
     {
      "Type": "Transform",
@@ -3600,10 +2684,10 @@
    ]
   },
   {
-   "GUID": "38cb8db690e034bd",
+   "GUID": "3a4fb6b194c13862",
    "Name": "Ring 5 light",
    "DestroyOnLoad": true,
-   "Parent": "7c444afc0d199ed7",
+   "Parent": "6dcf2b95afc11c2b",
    "Components": [
     {
      "Type": "Transform",
@@ -3652,10 +2736,10 @@
    ]
   },
   {
-   "GUID": "6d08d67c8dfdbc28",
+   "GUID": "24f61cb62046e95e",
    "Name": "Ring 5 spill",
    "DestroyOnLoad": true,
-   "Parent": "7c444afc0d199ed7",
+   "Parent": "6dcf2b95afc11c2b",
    "Components": [
     {
      "Type": "Transform",
@@ -3689,7 +2773,7 @@
    ]
   },
   {
-   "GUID": "5c6f18c0458fa220",
+   "GUID": "1b59ada882f4cbb9",
    "Name": "Clamps locked",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3721,10 +2805,10 @@
    ]
   },
   {
-   "GUID": "69873fff7f6c69f3",
+   "GUID": "3b4956682f66fe60",
    "Name": "Lock clamps",
    "DestroyOnLoad": true,
-   "Parent": "5c6f18c0458fa220",
+   "Parent": "1b59ada882f4cbb9",
    "Components": [
     {
      "Type": "Transform",
@@ -3751,10 +2835,10 @@
    ]
   },
   {
-   "GUID": "7ff90002d491141a",
+   "GUID": "01566a8d444c7ded",
    "Name": "Lock lamps",
    "DestroyOnLoad": true,
-   "Parent": "5c6f18c0458fa220",
+   "Parent": "1b59ada882f4cbb9",
    "Components": [
     {
      "Type": "Transform",
@@ -3803,7 +2887,7 @@
    ]
   },
   {
-   "GUID": "397c317b84d50a11",
+   "GUID": "421bdf0bc40485f0",
    "Name": "Array armed",
    "DestroyOnLoad": true,
    "Parent": "0dc06d9ed04ee07f",
@@ -3835,10 +2919,10 @@
    ]
   },
   {
-   "GUID": "5e26b54005da424a",
+   "GUID": "1c4e0a3b289ff4ac",
    "Name": "Charge nodes 1",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
@@ -3887,10 +2971,10 @@
    ]
   },
   {
-   "GUID": "3c8963305dca65e0",
+   "GUID": "444a2347463f5983",
    "Name": "Charge nodes 2",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
@@ -3939,10 +3023,10 @@
    ]
   },
   {
-   "GUID": "24a45ef6c9c05a47",
+   "GUID": "4e9fa55f3c8b9d57",
    "Name": "Charge nodes 3",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
@@ -3991,10 +3075,10 @@
    ]
   },
   {
-   "GUID": "764ca1b3973b850e",
+   "GUID": "727c20b37c512ac9",
    "Name": "Charge nodes 4",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
@@ -4043,10 +3127,10 @@
    ]
   },
   {
-   "GUID": "1820468412b9bfaa",
+   "GUID": "31faa9222680391c",
    "Name": "Charge nodes 5",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
@@ -4095,17 +3179,17 @@
    ]
   },
   {
-   "GUID": "306b528f751c490a",
+   "GUID": "3ccb4c20b0d667db",
    "Name": "Pulse beam",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       0.0,
-      28.3139,
-      59.3796
+      17.1,
+      57.0
      ],
      "Rotation": [
       73.3008,
@@ -4114,7 +3198,7 @@
      ],
      "Scale": [
       0.11,
-      50.5097,
+      59.5097,
       0.11
      ]
     },
@@ -4142,17 +3226,17 @@
    ]
   },
   {
-   "GUID": "4961a9b315e3fa97",
+   "GUID": "4377eddfacd14bf9",
    "Name": "Pulse core",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       0.0,
-      13.8,
-      11.0
+      0.0,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -4189,17 +3273,17 @@
    ]
   },
   {
-   "GUID": "524c39ee54f29ebc",
+   "GUID": "1ee1b6423fe6c543",
    "Name": "Armed core",
    "DestroyOnLoad": true,
-   "Parent": "397c317b84d50a11",
+   "Parent": "421bdf0bc40485f0",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       0.0,
-      7.8,
-      8.0
+      -6.0,
+      -3.0
      ],
      "Rotation": [
       0.0,
@@ -4226,7 +3310,7 @@
    ]
   },
   {
-   "GUID": "4ea7e2734e60ef11",
+   "GUID": "7558b9cccb8012ec",
    "Name": "Kit leads and pickups",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4256,7 +3340,7 @@
    ]
   },
   {
-   "GUID": "79bebafb3b75f6ef",
+   "GUID": "70e69ef9f278b11a",
    "Name": "Drilled loonie on the hat stand",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4308,7 +3392,7 @@
    ]
   },
   {
-   "GUID": "027d1af1c511e401",
+   "GUID": "115ba583cb0c4322",
    "Name": "One plain music stand",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4338,7 +3422,7 @@
    ]
   },
   {
-   "GUID": "75e7d4873905352f",
+   "GUID": "3c3afd86a016077f",
    "Name": "Rehearsal lamp",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4368,7 +3452,7 @@
    ]
   },
   {
-   "GUID": "7026060f7600ccf5",
+   "GUID": "48e2cbe71299d17d",
    "Name": "Rehearsal lamp shade",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4420,7 +3504,7 @@
    ]
   },
   {
-   "GUID": "4df7947d07bcc9f0",
+   "GUID": "03150ad6fc3e041a",
    "Name": "Rehearsal lamp glow",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4457,7 +3541,7 @@
    ]
   },
   {
-   "GUID": "183703087541b742",
+   "GUID": "6d60b435caa4a69b",
    "Name": "Conductor podium",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4487,7 +3571,7 @@
    ]
   },
   {
-   "GUID": "6de7e6f0895b8df6",
+   "GUID": "6ac39f0138502cb8",
    "Name": "Conductor at the desk",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4519,10 +3603,10 @@
    ]
   },
   {
-   "GUID": "5e390e790e0b507e",
+   "GUID": "6c08bc44bf03fd19",
    "Name": "Conductor, baton up",
    "DestroyOnLoad": true,
-   "Parent": "6de7e6f0895b8df6",
+   "Parent": "6ac39f0138502cb8",
    "Components": [
     {
      "Type": "Transform",
@@ -4549,7 +3633,7 @@
    ]
   },
   {
-   "GUID": "7d5020f65abb2b56",
+   "GUID": "581a6aa2fbdc13b7",
    "Name": "Conductor steps back",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4581,10 +3665,10 @@
    ]
   },
   {
-   "GUID": "6204c28b62ac0e5c",
+   "GUID": "1001db44a8e5c72c",
    "Name": "...until the fourth",
    "DestroyOnLoad": true,
-   "Parent": "7d5020f65abb2b56",
+   "Parent": "581a6aa2fbdc13b7",
    "Components": [
     {
      "Type": "Transform",
@@ -4613,10 +3697,10 @@
    ]
   },
   {
-   "GUID": "16c4aeb4e324a37a",
+   "GUID": "7f6a0169edc347a9",
    "Name": "Conductor, listening",
    "DestroyOnLoad": true,
-   "Parent": "6204c28b62ac0e5c",
+   "Parent": "1001db44a8e5c72c",
    "Components": [
     {
      "Type": "Transform",
@@ -4643,7 +3727,7 @@
    ]
   },
   {
-   "GUID": "519c924a7774e364",
+   "GUID": "5832f4afd21807d9",
    "Name": "Conductor turns to the drummer",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4675,10 +3759,10 @@
    ]
   },
   {
-   "GUID": "57b32dc2aa4d1128",
+   "GUID": "675ff886dd0da35a",
    "Name": "Conductor, cueing the drummer",
    "DestroyOnLoad": true,
-   "Parent": "519c924a7774e364",
+   "Parent": "5832f4afd21807d9",
    "Components": [
     {
      "Type": "Transform",
@@ -4705,7 +3789,7 @@
    ]
   },
   {
-   "GUID": "0dd57f2b203ae6aa",
+   "GUID": "5abe997c29b323d8",
    "Name": "Wedge 1",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4735,7 +3819,7 @@
    ]
   },
   {
-   "GUID": "6e5fe02471d7a1b6",
+   "GUID": "63838d85842759a9",
    "Name": "Wedge 2",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4765,7 +3849,7 @@
    ]
   },
   {
-   "GUID": "035f373f3c59b679",
+   "GUID": "6de3605eab26d13b",
    "Name": "Bass rig",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4795,7 +3879,7 @@
    ]
   },
   {
-   "GUID": "6f802c6fbde841ee",
+   "GUID": "2343a4d04fd9e74a",
    "Name": "Guitar rig",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4825,7 +3909,7 @@
    ]
   },
   {
-   "GUID": "7fb8952e1a0ca768",
+   "GUID": "4e455cccd2743764",
    "Name": "Bass head",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4855,7 +3939,7 @@
    ]
   },
   {
-   "GUID": "75651f7690c05d15",
+   "GUID": "7a1ef7c14fc5ccb6",
    "Name": "Guitar head",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4885,7 +3969,7 @@
    ]
   },
   {
-   "GUID": "5433091084395b99",
+   "GUID": "106b2141bca37d4b",
    "Name": "Drum rug",
    "DestroyOnLoad": true,
    "Parent": "58f9a7079612d484",
@@ -4915,7 +3999,7 @@
    ]
   },
   {
-   "GUID": "5235b589f91b2afc",
+   "GUID": "7cd6a1b89551c0bb",
    "Name": "House lights",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -4947,10 +4031,10 @@
    ]
   },
   {
-   "GUID": "6c4f4bf9f81b8283",
+   "GUID": "7800157da27e286e",
    "Name": "Sconce 1",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -4994,10 +4078,10 @@
    ]
   },
   {
-   "GUID": "4610af5b1fdda6ae",
+   "GUID": "0bc17ed68235c2fa",
    "Name": "Sconce light 1",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5031,10 +4115,10 @@
    ]
   },
   {
-   "GUID": "07fb3718277c8838",
+   "GUID": "2d9f6079630d014e",
    "Name": "Sconce 2",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5078,10 +4162,10 @@
    ]
   },
   {
-   "GUID": "434b6f908c894857",
+   "GUID": "5725f541b20d8b7c",
    "Name": "Sconce light 2",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5115,10 +4199,10 @@
    ]
   },
   {
-   "GUID": "1366d25efb0c7511",
+   "GUID": "451293ff6e6464f1",
    "Name": "Sconce 3",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5162,10 +4246,10 @@
    ]
   },
   {
-   "GUID": "6f196d43ef865d13",
+   "GUID": "476d5665b27e647b",
    "Name": "Sconce light 3",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5199,10 +4283,10 @@
    ]
   },
   {
-   "GUID": "1cb48209638d1786",
+   "GUID": "5b72b7a2457efc04",
    "Name": "Sconce 4",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5246,10 +4330,10 @@
    ]
   },
   {
-   "GUID": "6f5a65a7fdaa74c9",
+   "GUID": "6674f45cfda0a138",
    "Name": "Sconce light 4",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5283,10 +4367,10 @@
    ]
   },
   {
-   "GUID": "703dd1e18a73c44a",
+   "GUID": "262c85ae2e331833",
    "Name": "Sconce 9",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5330,10 +4414,10 @@
    ]
   },
   {
-   "GUID": "5ec1d8c8337ca36a",
+   "GUID": "08f1590802148522",
    "Name": "Sconce light 9",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5367,10 +4451,10 @@
    ]
   },
   {
-   "GUID": "59409a223fc9655c",
+   "GUID": "19d40562ff25ed3d",
    "Name": "Sconce 10",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5414,10 +4498,10 @@
    ]
   },
   {
-   "GUID": "4c829897aa739ceb",
+   "GUID": "0ce59f40d346c70f",
    "Name": "Sconce light 10",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5451,10 +4535,10 @@
    ]
   },
   {
-   "GUID": "71108e19eeee7773",
+   "GUID": "725ed0c89f21bfd5",
    "Name": "Sconce 11",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5498,10 +4582,10 @@
    ]
   },
   {
-   "GUID": "252374baaead9a40",
+   "GUID": "7d3508fe47b95c10",
    "Name": "Sconce light 11",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5535,10 +4619,10 @@
    ]
   },
   {
-   "GUID": "1b8c5754fffc32eb",
+   "GUID": "65bb74a8f33e0742",
    "Name": "Sconce 12",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5582,10 +4666,10 @@
    ]
   },
   {
-   "GUID": "5b1ceb8d7ce1b226",
+   "GUID": "03f28833b0fe0896",
    "Name": "Sconce light 12",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5619,10 +4703,10 @@
    ]
   },
   {
-   "GUID": "03e928fe9f852f4f",
+   "GUID": "0d864974dca494c0",
    "Name": "Hall glow",
    "DestroyOnLoad": true,
-   "Parent": "5235b589f91b2afc",
+   "Parent": "7cd6a1b89551c0bb",
    "Components": [
     {
      "Type": "Transform",
@@ -5656,7 +4740,7 @@
    ]
   },
   {
-   "GUID": "60bf2fd872600703",
+   "GUID": "0641b5f21d0034dc",
    "Name": "Oculus lamp 1",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5703,7 +4787,7 @@
    ]
   },
   {
-   "GUID": "7442add3c8634a37",
+   "GUID": "4134e8023ea57343",
    "Name": "Oculus lamp 2",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5750,7 +4834,7 @@
    ]
   },
   {
-   "GUID": "02bce0561a3e630c",
+   "GUID": "01dd406703d7e192",
    "Name": "Oculus lamp 3",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5797,7 +4881,7 @@
    ]
   },
   {
-   "GUID": "7f5a58c5fb7321dc",
+   "GUID": "65f7e20eaf1f4b42",
    "Name": "Oculus lamp 4",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5844,7 +4928,7 @@
    ]
   },
   {
-   "GUID": "5f49df6c34dd0483",
+   "GUID": "37e2cc6de8df9378",
    "Name": "Oculus lamp 5",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5891,7 +4975,7 @@
    ]
   },
   {
-   "GUID": "6d923fe0adea937e",
+   "GUID": "296f606430ed5d88",
    "Name": "Oculus lamp 6",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5938,7 +5022,7 @@
    ]
   },
   {
-   "GUID": "320e3c6c1475679a",
+   "GUID": "72cec4f12fa4fdcd",
    "Name": "Oculus lamp 7",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -5985,7 +5069,7 @@
    ]
   },
   {
-   "GUID": "24b2ac9f076dacb4",
+   "GUID": "4e8bc6cdaffd5534",
    "Name": "Oculus lamp 8",
    "DestroyOnLoad": true,
    "Parent": "614887f4858c1228",
@@ -6032,7 +5116,7 @@
    ]
   },
   {
-   "GUID": "0cfaf729cf035806",
+   "GUID": "4887f325b4c01188",
    "Name": "Accretion light",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6076,7 +5160,7 @@
    ]
   },
   {
-   "GUID": "41a66a435e2073a5",
+   "GUID": "51b147e0b2c482c7",
    "Name": "Starlight fill",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6118,7 +5202,7 @@
    ]
   },
   {
-   "GUID": "0e20bc837263b13a",
+   "GUID": "1e94c64e561e3e0b",
    "Name": "Front wash 1",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6162,7 +5246,7 @@
    ]
   },
   {
-   "GUID": "07066ca141be89ea",
+   "GUID": "2957acaa01424427",
    "Name": "Front wash 2",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6206,7 +5290,7 @@
    ]
   },
   {
-   "GUID": "62d80835585e7302",
+   "GUID": "137dbd222d50bf83",
    "Name": "Front wash 3",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6250,7 +5334,7 @@
    ]
   },
   {
-   "GUID": "778e20bc0394c80f",
+   "GUID": "76e8982b2f40ed7a",
    "Name": "Front wash 4",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6294,7 +5378,7 @@
    ]
   },
   {
-   "GUID": "646daf8c53ed4874",
+   "GUID": "5d7d7b33a83635e3",
    "Name": "Front wash 5",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6338,7 +5422,7 @@
    ]
   },
   {
-   "GUID": "7adf49b8a677265d",
+   "GUID": "5b112a043cd10cfe",
    "Name": "Front wash 6",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6382,7 +5466,7 @@
    ]
   },
   {
-   "GUID": "4c43e539f6b29b20",
+   "GUID": "6eb24ed2e0c900bb",
    "Name": "Back wash 1",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6426,7 +5510,7 @@
    ]
   },
   {
-   "GUID": "4b767015bbf40d88",
+   "GUID": "20e0a4c31b3e5d80",
    "Name": "Back wash 2",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6470,7 +5554,7 @@
    ]
   },
   {
-   "GUID": "6fb4c9621b0879fc",
+   "GUID": "5048b4c504da405a",
    "Name": "Back wash 3",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6514,7 +5598,7 @@
    ]
   },
   {
-   "GUID": "27fa26518b8d3e74",
+   "GUID": "57d085020348cb6f",
    "Name": "Back wash 4",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6558,7 +5642,7 @@
    ]
   },
   {
-   "GUID": "41e5e7e51dffcd6d",
+   "GUID": "4769a36561410892",
    "Name": "Follow spot / Drummer",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6602,7 +5686,7 @@
    ]
   },
   {
-   "GUID": "73a7069da0c3ecf8",
+   "GUID": "40596a767165bc62",
    "Name": "Follow spot / Vocals",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6646,7 +5730,7 @@
    ]
   },
   {
-   "GUID": "55c1bad025bd2555",
+   "GUID": "14a7292bd21ff046",
    "Name": "Follow spot / Guitar",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6690,7 +5774,7 @@
    ]
   },
   {
-   "GUID": "3266bcf3bd18fd91",
+   "GUID": "2a734417e2860ffa",
    "Name": "Follow spot / Bass",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6734,7 +5818,7 @@
    ]
   },
   {
-   "GUID": "062b9d7dac40e491",
+   "GUID": "1f37911d902d252e",
    "Name": "Follow spot / Keys",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6778,7 +5862,7 @@
    ]
   },
   {
-   "GUID": "659aec5592759aa0",
+   "GUID": "7df1366dbb98facb",
    "Name": "Rim beam 1",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6822,7 +5906,7 @@
    ]
   },
   {
-   "GUID": "4e5d5d3590d3fc8e",
+   "GUID": "42e795d955c0b683",
    "Name": "Rim beam 2",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6866,7 +5950,7 @@
    ]
   },
   {
-   "GUID": "5ff09771628adb6c",
+   "GUID": "7b2dd25b607448cb",
    "Name": "Rim beam 3",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6910,7 +5994,7 @@
    ]
   },
   {
-   "GUID": "648ca6f12dbfad49",
+   "GUID": "4e309e36846129c2",
    "Name": "Rim beam 4",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6954,7 +6038,7 @@
    ]
   },
   {
-   "GUID": "712f7e72b0e89926",
+   "GUID": "6265caa5a958a8c3",
    "Name": "Rim beam 5",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -6998,7 +6082,7 @@
    ]
   },
   {
-   "GUID": "331388b8eb5e380c",
+   "GUID": "18a5aeeb30ce642a",
    "Name": "Rim beam 6",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7042,7 +6126,7 @@
    ]
   },
   {
-   "GUID": "4cb3f5fc4e0e6e06",
+   "GUID": "192085da29a535a7",
    "Name": "Rim beam 7",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7086,7 +6170,7 @@
    ]
   },
   {
-   "GUID": "663c84a33ad8a5e9",
+   "GUID": "0704de3aefd0869b",
    "Name": "Rim beam 8",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7130,7 +6214,7 @@
    ]
   },
   {
-   "GUID": "0b9fc44771190912",
+   "GUID": "59c61f8faba07a7b",
    "Name": "Blinder 1",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7174,7 +6258,7 @@
    ]
   },
   {
-   "GUID": "51133195d8d5e4b3",
+   "GUID": "514fc12bd01eddc9",
    "Name": "Blinder 2",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7218,7 +6302,7 @@
    ]
   },
   {
-   "GUID": "25f24b7043728d6b",
+   "GUID": "63fe0272fc16142f",
    "Name": "Strobe 1",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7260,7 +6344,7 @@
    ]
   },
   {
-   "GUID": "1be5df14edbe57e8",
+   "GUID": "73493003554d4b5f",
    "Name": "Strobe 2",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7302,7 +6386,7 @@
    ]
   },
   {
-   "GUID": "65213a0467832de2",
+   "GUID": "64d1d7b23f48f2b3",
    "Name": "Band key",
    "DestroyOnLoad": true,
    "Parent": "6d6e6f590e217682",
@@ -7344,7 +6428,7 @@
    ]
   },
   {
-   "GUID": "2eb43816bdd5cf32",
+   "GUID": "2c926f7367e4a009",
    "Name": "VenueInfo",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7392,12 +6476,13 @@
      ],
      "Haze": 0.1,
      "SkyTime": 22.0,
-     "MoonBrightness": 1.0
+     "MoonBrightness": 1.0,
+     "CloudCoverage": 0.25
     }
    ]
   },
   {
-   "GUID": "30b9cde0aa4bcec8",
+   "GUID": "6eb9a1e5a7507478",
    "Name": "Spot_Drummer",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7427,7 +6512,7 @@
    ]
   },
   {
-   "GUID": "40216361fbf1fa46",
+   "GUID": "6670e9930db76c61",
    "Name": "Spot_Bass",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7457,7 +6542,7 @@
    ]
   },
   {
-   "GUID": "57712de3214d5111",
+   "GUID": "6e4fd877c993a484",
    "Name": "Spot_Guitar",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7487,7 +6572,7 @@
    ]
   },
   {
-   "GUID": "0e53e193cdcddab3",
+   "GUID": "33d7093c87c3ca7f",
    "Name": "Spot_Vocals",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7517,7 +6602,7 @@
    ]
   },
   {
-   "GUID": "54115c9d5876a18f",
+   "GUID": "406b50572e97ef0f",
    "Name": "Spot_Keys",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7547,7 +6632,7 @@
    ]
   },
   {
-   "GUID": "758f40222bff1134",
+   "GUID": "0d0e3d5971bdc8ff",
    "Name": "Inductees, front rows",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7579,7 +6664,7 @@
    ]
   },
   {
-   "GUID": "55c5cdc17adab086",
+   "GUID": "0fc4bf9d398bb92a",
    "Name": "Gala floor",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7610,7 +6695,7 @@
    ]
   },
   {
-   "GUID": "78b3e6e39fe47bc2",
+   "GUID": "1eeaa47d9c105153",
    "Name": "Gala floor, sides",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7641,7 +6726,7 @@
    ]
   },
   {
-   "GUID": "09366e3549a6a4ed",
+   "GUID": "17babc4b61133ff3",
    "Name": "Left gallery, low",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7672,7 +6757,7 @@
    ]
   },
   {
-   "GUID": "11fd677f0a4473cf",
+   "GUID": "75521fd762173ce2",
    "Name": "Left gallery, high",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7703,7 +6788,7 @@
    ]
   },
   {
-   "GUID": "3d4146eb45386a72",
+   "GUID": "376ca715f972f90d",
    "Name": "Right gallery, low",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7734,7 +6819,7 @@
    ]
   },
   {
-   "GUID": "5201f2c87e94a53a",
+   "GUID": "0f4b5b22742b6ac4",
    "Name": "Right gallery, high",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7765,7 +6850,7 @@
    ]
   },
   {
-   "GUID": "07efc2d44fac4d55",
+   "GUID": "30ad16519dbd2e7a",
    "Name": "Camera positions",
    "DestroyOnLoad": true,
    "Parent": "309381a379479fd7",
@@ -7791,10 +6876,10 @@
    ]
   },
   {
-   "GUID": "21cb770bd37a36fb",
+   "GUID": "249e32daa69e4f79",
    "Name": "down-the-rings",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -7823,10 +6908,10 @@
    ]
   },
   {
-   "GUID": "395815f65d6e3ecd",
+   "GUID": "155aa8d12da65303",
    "Name": "gallery-crane",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -7855,10 +6940,10 @@
    ]
   },
   {
-   "GUID": "47ded4c4b0935bbb",
+   "GUID": "7d4e641b5527e3e3",
    "Name": "long-lens",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -7887,10 +6972,10 @@
    ]
   },
   {
-   "GUID": "4ffc9b4e19fb9348",
+   "GUID": "19860529e85ca6a5",
    "Name": "under-the-rings",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -7919,10 +7004,10 @@
    ]
   },
   {
-   "GUID": "58b6969c07539105",
+   "GUID": "3fa7be262bb2c431",
    "Name": "stand-and-lamp",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -7951,10 +7036,10 @@
    ]
   },
   {
-   "GUID": "32cdee61e97713f0",
+   "GUID": "7b3f2f2e7ef2c2ff",
    "Name": "conductor",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -7983,10 +7068,10 @@
    ]
   },
   {
-   "GUID": "4e06833806ee8c1a",
+   "GUID": "4a1085d3e920b3dc",
    "Name": "sticks",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8015,10 +7100,10 @@
    ]
   },
   {
-   "GUID": "51fdfa070f505638",
+   "GUID": "59dfa76d0ed08f5a",
    "Name": "bass-locks-eyes",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8047,10 +7132,10 @@
    ]
   },
   {
-   "GUID": "295c982f80939784",
+   "GUID": "5ffdefee503671df",
    "Name": "ring-window",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8079,10 +7164,10 @@
    ]
   },
   {
-   "GUID": "4c9907a67f8e62a4",
+   "GUID": "7a6ccdbeeacf5dc5",
    "Name": "Arrival 01",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8111,10 +7196,10 @@
    ]
   },
   {
-   "GUID": "0a20a1c24270d0f9",
+   "GUID": "7d805853832e30f2",
    "Name": "Arrival 02",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8143,10 +7228,10 @@
    ]
   },
   {
-   "GUID": "6ac56033db46ca37",
+   "GUID": "088d4d5eeed49da9",
    "Name": "Arrival 03",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8175,10 +7260,10 @@
    ]
   },
   {
-   "GUID": "226629e377345ea5",
+   "GUID": "1006cbd3ce3add33",
    "Name": "Arrival 04",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8207,10 +7292,10 @@
    ]
   },
   {
-   "GUID": "04abf83d720a4dfe",
+   "GUID": "50a7fd31b657d4d0",
    "Name": "Arrival 05",
    "DestroyOnLoad": true,
-   "Parent": "07efc2d44fac4d55",
+   "Parent": "30ad16519dbd2e7a",
    "Components": [
     {
      "Type": "Transform",
@@ -8235,6 +7320,38 @@
      "Shot": "Custom",
      "FieldOfView": 58.0,
      "Tag": "arrival/05"
+    }
+   ]
+  },
+  {
+   "GUID": "7d504982673ffd06",
+   "Name": "Observation window",
+   "DestroyOnLoad": true,
+   "Parent": "30ad16519dbd2e7a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.8,
+      15.6,
+      24.4
+     ],
+     "Rotation": [
+      -17.8402,
+      -2.1632,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 72.0,
+     "Tag": "story/fourth_ring_charged"
     }
    ]
   }

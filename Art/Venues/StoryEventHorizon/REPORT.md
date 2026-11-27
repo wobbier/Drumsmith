@@ -4,8 +4,9 @@
 
 - `Tools/Venues/make_story_event_horizon.py`: the generator (deterministic; rerun rebuilds everything).
 - `Tools/Venues/story_event_horizon_mesh.py`: a small OBJ writer + drawn swatch palette (pure Python PNG).
-- `Tools/Venues/story_event_horizon_props.py`: the rotunda, rings, star field, black hole, stand, lamp,
+- `Tools/Venues/story_event_horizon_props.py`: the rotunda, rings, star field, lensed stars, stand, lamp,
   podium, conductor figure, plaques, kit leads.
+- `Assets/ShaderGraphs/Venue/KerrDisk.shadergraph` draws the exterior. It traces distant-observer rays in a Kerr metric with spin 0.72, finds equatorial disk crossings and shades the orbiting gas in HDR. The azimuth, temperature palette and finite number of light paths are approximations for the venue cameras. [Gralla and Lupsasca, *Null geodesics of the Kerr exterior*](https://doi.org/10.1103/PhysRevD.101.044032).
 - `Tools/Venues/story_event_horizon_textures.py`: inductee plaques and friezes, lettered with ffmpeg drawtext
   (ImageMagick is not on this machine's PATH). All names are invented.
 - `Assets/Venues/StoryEventHorizon/`: `venue.json` (Ambience `Assets/Sounds/crowd.mp3`, Preview.jpg),
@@ -46,6 +47,7 @@ Crowd: 60 posed front rows, 220 mob on the gala floor, 100 in the side galleries
 ## Cameras
 
 Wide `down-the-rings` (looks straight down the ring axis at the hole), Crane `gallery-crane` and `ring-window`,
+An observation-window shot holds on the disk when `fourth_ring_charged` lands.
 Desk `long-lens`, Close `sticks`, Custom `under-the-rings` (the beat), `stand-and-lamp`, `conductor`,
 `bass-locks-eyes`, and an `arrival/01..05` walk from the doors up the aisle toward the rings.
 
@@ -59,6 +61,8 @@ Plain lights: 5 ring spills, armed core, rehearsal lamp, 6 sconces + hall glow (
 
 `wide_song1_start.png`, `wide_song3.png`, `wide_song5_end.png`, `drummer.png`, `beat.png` (under the rings, all armed),
 `gallery_song4.png` (crane: house down, the swollen hole, the conductor's turn).
+
+`observation-window.mp4` captures the fourth-ring growth cue from the window.
 
 ## Couldn't do / notes
 

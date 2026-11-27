@@ -8,8 +8,8 @@ this folder.
 - `Hall.obj`, `RingPylons.obj`, `Ring1-5.obj`, `RingGlow1-5.obj`, `RingNodes1-5.obj`, `RingClamps.obj`,
   `ClampLamps.obj`: the rotunda and the five brass drive rings (glow parts are overridden with
   emissive materials in the scene).
-- `Stars*.obj`, `PhotonRing.obj`, `Lens*.obj`, `Disc*.obj`, `LensedStars.obj`: the star field and the
-  black hole (all emissive overrides).
+- `Stars*.obj` and `LensedStars.obj` supply the star field and the paired stellar images for the second ring cue.
+  The disk and its shadow use the `KerrDisk` shader graph on a plane outside the window.
 - `MusicStand.obj`, `RehearsalLamp.obj`, `LampShade.obj`, `ConductorPodium.obj`, `Conductor_*.obj`,
   `KitLeads.obj`, `HatLoonie.obj`: stage props and the house conductor.
 - `Plaque*.obj`, `Frieze*.obj` with `../Textures/*.png`: engraved plates drawn with ffmpeg drawtext

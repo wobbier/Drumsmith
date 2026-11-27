@@ -1,0 +1,219 @@
+{
+	"Version": 1,
+	"Settings": {
+		"Target": "Unlit",
+		"Surface": "Transparent",
+		"Blend": "Premultiply",
+		"CastShadows": false,
+		"RenderFace": "Both",
+		"Fog": false
+	},
+	"Properties": [],
+	"Nodes": [
+		{
+			"Id": 1,
+			"Type": "Output",
+			"Position": [
+				920,
+				0
+			]
+		},
+		{
+			"Id": 2,
+			"Type": "UV",
+			"Position": [
+				-700,
+				0
+			]
+		},
+		{
+			"Id": 3,
+			"Type": "Time",
+			"Position": [
+				100,
+				320
+			]
+		},
+		{
+			"Id": 7,
+			"Type": "ViewDirection",
+			"Position": [
+				-700,
+				180
+			],
+			"Settings": {
+				"Space": "Tangent"
+			}
+		},
+		{
+			"Id": 4,
+			"Type": "CustomFunction",
+			"Position": [
+				-420,
+				0
+			],
+			"Settings": {
+				"Name": "ObserverScreen",
+				"Inputs": [
+					{
+						"Name": "UV",
+						"Type": "Vec2"
+					},
+					{
+						"Name": "View",
+						"Type": "Vec3"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Screen",
+						"Type": "Vec2"
+					},
+					{
+						"Name": "CosI",
+						"Type": "Float"
+					},
+					{
+						"Name": "EyePhi",
+						"Type": "Float"
+					}
+				],
+				"Code": "vec2 plane = UV * 2.0 - 1.0;\n// On a planar surface the ray slope varies linearly across each image axis.\n// Recover the slope at its centre, including the current story scale.\nvec3 eye = vec3(0.0, 0.0, 1.0);\n#if BGFX_SHADER_TYPE_FRAGMENT\nvec2 slope = View.xy / max(View.z, 0.001);\nvec2 dx = dFdx(plane);\nvec2 dy = dFdy(plane);\nvec2 slopePerAxis = (dx * dFdx(slope) + dy * dFdy(slope)) / max(dx*dx + dy*dy, vec2_splat(1e-12));\neye = normalize(vec3(slope - plane * slopePerAxis, 1.0));\n#endif\nvec3 pole = normalize(vec3(-0.095, 1.0, 0.098));\nvec3 east = normalize(cross(pole, eye));\nvec3 north = cross(eye, east);\nvec3 impact = vec3(plane * vec2(23.0, 13.0), 0.0);\nScreen = vec2(dot(impact, east), dot(impact, north));\nCosI = dot(eye, pole);\nvec3 meridian = normalize(cross(vec3(1.0, 0.0, 0.0), pole));\nEyePhi = atan2(dot(eye, cross(pole, meridian)), dot(eye, meridian));"
+			}
+		},
+		{
+			"Id": 5,
+			"Type": "CustomFunction",
+			"Position": [
+				-100,
+				0
+			],
+			"Settings": {
+				"Name": "TraceThinDisk",
+				"Inputs": [
+					{
+						"Name": "Screen",
+						"Type": "Vec2"
+					},
+					{
+						"Name": "CosI",
+						"Type": "Float"
+					},
+					{
+						"Name": "EyePhi",
+						"Type": "Float"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Hit",
+						"Type": "Vec4"
+					},
+					{
+						"Name": "Behind",
+						"Type": "Vec4"
+					},
+					{
+						"Name": "Coverage",
+						"Type": "Float"
+					}
+				],
+				"Code": "// Distant-observer Kerr screen in units of GM/c^2. Hit carries emission radius,\n// azimuth and observed/emitted frequency. Escaping rays leave the venue stars visible.\nconst float spin = 0.72;\nconst float spin2 = spin * spin;\nfloat sinI = sqrt(max(0.0, 1.0 - CosI * CosI));\nfloat lambda = -Screen.x * sinI;\nfloat carter = Screen.y * Screen.y + (Screen.x * Screen.x - spin2) * CosI * CosI;\nfloat k = (lambda - spin) * (lambda - spin) + carter;\nfloat c = spin2 - lambda * lambda - carter;\nfloat impact = length(Screen);\nHit = vec4_splat(0.0);\nBehind = vec4_splat(0.0);\nCoverage = 0.0;\nif (impact > 22.0) return;\n\n// Position Verlet on the separated Mino-time equations, u=1/r and mu=cos(theta).\n// The second-order form passes radial and polar turning points without sign tests.\nfloat stepSize = 0.14 / max(impact, 2.5);\nfloat h2 = stepSize * stepSize;\nvec2 pos = vec2(0.0, CosI);\nvec2 prev = pos - stepSize * vec2(1.0, Screen.y * sinI)\n           + 0.5 * h2 * vec2(0.0, CosI * (c - 2.0 * spin2 * CosI * CosI));\nfloat drag = 0.0;\nfor (int i = 0; i < 72; ++i)\n{\n    float u = pos.x;\n    float mu = pos.y;\n    vec2 accel = vec2(u * (c + u * (3.0 * k - 2.0 * spin2 * carter * u)),\n                      mu * (c - 2.0 * spin2 * mu * mu));\n    vec2 nextPos = 2.0 * pos - prev + h2 * accel;\n    float delta = 1.0 - 2.0 * u + spin2 * u * u;\n    float twist = stepSize * spin * u * (2.0 - lambda * u) / max(delta, 0.025);\n    if ((mu >= 0.0) != (nextPos.y >= 0.0))\n    {\n        float t = mu / (mu - nextPos.y);\n        float r = 1.0 / max(mix(u, nextPos.x, t), 0.0001);\n        if (r > 3.30 && r < 20.0)\n        {\n            float r32 = r * sqrt(r);\n            float shift = sqrt(max(0.0, r*r*r - 3.0*r*r + 2.0*spin*r32)) / (r32 + spin - lambda);\n            // Meridian of the crossing, with the accumulated frame-dragging twist.\n            float phase = (float(i) + t) * stepSize * impact;\n            float across = sin(phase) * Screen.x / max(impact, 0.001);\n            float along = sinI * cos(phase) - CosI * Screen.y * sin(phase) / max(impact, 0.001);\n            // The outer rim becomes optically thin. Trace through it to the\n            // next disk image, so the underside emerges continuously below the belt.\n            float opacity = 1.0 - smoothstep(12.0, 20.0, r);\n            vec4 sampleHit = vec4(r, EyePhi + atan2(across, along) - drag - t * twist, shift, opacity);\n            Coverage += (1.0 - Coverage) * opacity;\n            if (Hit.x > 0.0) { Behind = sampleHit; return; }\n            Hit = sampleHit;\n            if (opacity > 0.999) return;\n        }\n    }\n    // Captured rays are opaque black. Include the horizon before the radial singularity.\n    if (nextPos.x >= 1.0 / (1.0 + sqrt(1.0 - spin2))) { Coverage = 1.0; return; }\n    if (nextPos.x <= 0.0) return;\n    drag += twist;\n    prev = pos;\n    pos = nextPos;\n}\n// Sub-pixel, higher-order images accumulate along the critical curve.\nCoverage = 1.0;"
+			}
+		},
+		{
+			"Id": 6,
+			"Type": "CustomFunction",
+			"Position": [
+				380,
+				0
+			],
+			"Settings": {
+				"Name": "DiskRadiance",
+				"Inputs": [
+					{
+						"Name": "Hit",
+						"Type": "Vec4"
+					},
+					{
+						"Name": "Behind",
+						"Type": "Vec4"
+					},
+					{
+						"Name": "Seconds",
+						"Type": "Float"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Light",
+						"Type": "Vec3"
+					}
+				],
+				"Code": "Light = vec3_splat(0.0);\nfloat transmission = 1.0;\nfor (int imageIndex = 0; imageIndex < 2; ++imageIndex)\n{\n    vec4 gas = imageIndex == 0 ? Hit : Behind;\n    float r = gas.x;\n    if (r <= 0.0) break;\n    float omega = 1.0 / (r * sqrt(r) + 0.72);\n    float logR = log(r);\n    float density = 0.0;\n    // Overlap two finite-lived turbulent patterns so differential rotation cannot\n    // wind the filaments into subpixel noise over the length of a song.\n    for (int layer = 0; layer < 2; ++layer)\n    {\n        float age = fract(Seconds / 18.0 + 0.5 * float(layer));\n        float phi = gas.y - 12.0 * omega * (age - 0.5) * 18.0 + float(layer) * 2.7;\n        vec2 orbit = vec2(cos(phi), sin(phi));\n        // Sample along the orbit and across narrow radial bands. Domain warping\n        // breaks the bands into braided filaments and intermittent bright knots.\n        vec2 flow = vec2(r * 0.85 + 1.7 * orbit.y, 4.1 * orbit.x + 2.6 * orbit.y + logR);\n        float eddy = sgGradientNoise(flow, 1.0);\n        vec2 stream = vec2(r * 2.1 + 1.8 * eddy + 0.45 * orbit.x, 3.0 * orbit.y - orbit.x + logR);\n        float body = sgGradientNoise(stream, 1.0);\n        float filament = sgValueNoise(stream * vec2(2.0, 1.3) + vec2(body, eddy), 1.0);\n        float grain = sgValueNoise(stream * vec2(4.1, 5.3) + filament, 1.0);\n        float strands = 0.5 + 0.5 * sin(6.2 * r + 5.0 * eddy + 3.0 * body);\n        float knot = 0.84 + 0.52 * pow(max(0.0, cos(3.0 * phi + logR * 2.3 + 1.8 * eddy)), 3.0);\n        float weight = (0.5 - 0.5 * cos(6.2831853 * age)) * knot;\n        density += weight * (0.12 + 0.48 * body + 0.34 * filament + 0.32 * strands * strands\n                            + 1.5 * pow(max(0.0, filament * (0.6 + grain)), 3.0));\n    }\n    // Thin-disk dissipation with a stress-free inner edge. g^3 transports specific\n    // intensity; observed temperature sets the cinematic visible-light palette.\n    float flux = pow(5.0 / r, 3.0) * max(0.0, 1.0 - sqrt(3.30 / r));\n    float temperature = pow(flux, 0.25) * gas.z;\n    vec3 hue = mix(vec3(0.88, 0.10, 0.022), vec3(1.0, 0.45, 0.16), smoothstep(0.18, 0.59, temperature));\n    hue = mix(hue, vec3(1.0, 0.88, 0.67), smoothstep(0.48, 0.87, temperature));\n    Light += transmission * gas.w * hue * (17.0 * flux * gas.z * gas.z * gas.z * max(density, 0.08));\n    transmission *= 1.0 - gas.w;\n}"
+			}
+		}
+	],
+	"Links": [
+		[
+			2,
+			"Out",
+			4,
+			"UV"
+		],
+		[
+			7,
+			"Out",
+			4,
+			"View"
+		],
+		[
+			4,
+			"Screen",
+			5,
+			"Screen"
+		],
+		[
+			4,
+			"CosI",
+			5,
+			"CosI"
+		],
+		[
+			4,
+			"EyePhi",
+			5,
+			"EyePhi"
+		],
+		[
+			5,
+			"Behind",
+			6,
+			"Behind"
+		],
+		[
+			5,
+			"Hit",
+			6,
+			"Hit"
+		],
+		[
+			3,
+			"Time",
+			6,
+			"Seconds"
+		],
+		[
+			6,
+			"Light",
+			1,
+			"Color"
+		],
+		[
+			5,
+			"Coverage",
+			1,
+			"Alpha"
+		]
+	]
+}

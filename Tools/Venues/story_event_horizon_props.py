@@ -225,38 +225,22 @@ def stars(hole_dir, eaten_deg=13.0):
     return list(out.values())
 
 
-# The black hole is built in local space facing -z (toward the crowd), radius 15.
-def hole_meshes():
-    ms = {}
-    m = Mesh('PhotonRing', 'The thin bright ring hugging the shadow.')
-    m.annulus((0, 0, 0), (0, 0, 1), 15.0, 15.8, 'white', 128)
-    ms['PhotonRing'] = m
-    for name, r0, r1 in (('LensInner', 15.8, 17.6), ('LensMid', 17.6, 20.8), ('LensOuter', 20.8, 26.0)):
-        m = Mesh(name, 'The far side of the disc, bent up over the top and under the bottom.')
-        m.annulus((0, 0, 0.5), (0, 0, 1), r0, r1, 'white', 128)
-        ms[name] = m
-    tilt = math.radians(9.0)
-    axis = (0, math.cos(tilt), -math.sin(tilt))   # nearly edge-on, tipped toward the crowd
-    for name, r0, r1 in (('DiscHot', 16.5, 23.0), ('DiscWarm', 23.0, 32.0), ('DiscCool', 32.0, 46.0)):
-        m = Mesh(name, 'The accretion disc, nearly edge-on.')
-        m.annulus((0, 0, 0), axis, r0, r1, 'white', 128)
-        ms[name] = m
+def lensed_stars():
     m = Mesh('LensedStars', 'Bent starlight: one row of stars seen twice, above and below the shadow.')
     rnd = random.Random(77)
-    for row, r in enumerate((28.5, 31.5)):
-        for i in range(70):
-            a = math.radians(rnd.uniform(25, 155))
-            for sgn in (1, -1):
-                p = (r * math.cos(a), sgn * r * math.sin(a) * (1.0 if sgn > 0 else 0.92), -0.5)
-                s = rnd.choice((0.35, 0.45, 0.6))
-                # Stretched along the ring: lensed stars smear into short arcs.
-                t = (-math.sin(a), sgn * math.cos(a), 0)
-                pts = [add(p, mul(t, s * 3)), add(p, (0, 0, -s)), add(p, mul(t, -s * 3)), add(p, (0, 0, s))]
-                n = (math.cos(a), sgn * math.sin(a), 0)
-                pts2 = [add(p, mul(t, s * 3)), add(p, mul(n, s)), add(p, mul(t, -s * 3)), add(p, mul(n, -s))]
-                m.quad2(pts2, 'white')
-    ms['LensedStars'] = m
-    return ms
+    for i in range(35):
+        a = math.radians(22 + i * 4 + rnd.uniform(-1.5, 1.5))
+        r = rnd.uniform(25.0, 31.0)
+        size = rnd.uniform(0.07, 0.20)
+        # Tangentially stretch each source and give it a smaller counterimage.
+        # Both sit just behind the disk so opaque gas can occult either one.
+        for radius, angle, width in ((r, a, size), (22.0 - (r - 25.0) * 0.4, a + math.pi, size * 0.60)):
+            n = (math.cos(angle), math.sin(angle), 0)
+            t = (-n[1], n[0], 0)
+            p = add(mul(n, radius), (0, 0, 0.15))
+            m.quad2([add(p, mul(t, 3.2 * width)), add(p, mul(n, width)),
+                     sub(p, mul(t, 3.2 * width)), sub(p, mul(n, width))], 'white')
+    return m
 
 
 # ---- stage props ---------------------------------------------------------------------------

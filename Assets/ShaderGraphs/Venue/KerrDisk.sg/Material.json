@@ -1,0 +1,22 @@
+{
+	"AlphaClip": false,
+	"Blend": "Premultiply",
+	"CastShadows": false,
+	"Graph": "Assets/ShaderGraphs/Venue/KerrDisk.shadergraph",
+	"Parameters": [],
+	"Programs": {
+		"Forward": [
+			"Forward",
+			"Forward"
+		],
+		"Skinned": [
+			"Skinned",
+			"Forward"
+		]
+	},
+	"RenderFace": "Both",
+	"Surface": "Transparent",
+	"Target": "Unlit",
+	"Textures": [],
+	"Version": 1
+}
