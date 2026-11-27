@@ -46,6 +46,9 @@ ME_REFLECT_BEGIN( VenueSpot )
     ME_FIELD( SeatHeight ).Tooltip( "Seated hip height above this marker in metres. Zero uses the usual performance stance" );
     ME_FIELD( PowerStance ).Tooltip( "A guitarist or bassist planted wide, knees bent and leaning back, who never walks out front (on a roof, on a ledge)" );
     ME_FIELD( Gear ).Tooltip( "The amp, wedges and mic stand of a stage spot. Off: only the player and what they hold" );
+    ME_FIELD( Wheel ).Unit( Reflection::Unit::Meters ).Tooltip( "Seated singer: the steering wheel's hub in the performer's space (feet at the origin, facing +Z, right +X). Their free hand holds its rim" );
+    ME_FIELD( WheelAxis ).Tooltip( "The steering wheel's axis, out of its face toward the driver" );
+    ME_FIELD( WheelRadius ).Unit( Reflection::Unit::Meters ).Tooltip( "The steering wheel rim's radius (to the middle of the grip). Zero: no wheel" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueCrowdArea )

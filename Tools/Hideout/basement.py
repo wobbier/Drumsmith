@@ -17,7 +17,7 @@ import math
 import random
 
 from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
-                        boombox_display, clock_hands, drummer, dust, glow_light, light, look_rotation, motion, plank, poster, readout, rod, scrawl,
+                        boombox_display, clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
 
 H = 3.2        # half the width
@@ -630,6 +630,18 @@ def unlocked_extras(s, items):
             s.box(f"Desk Leg {x} {z}", desk, (x, height / 2, z), (0.05, height, 0.05), STEEL)
 
 
+def band(s, items):
+    """Where the band hangs out once it's hired (HideoutMember), watching the drummer: the bassist
+    sunk into the couch, the guitarist on the floor in front of it, the singer at the foot of the
+    stairs, the keys player on the stairs."""
+    drummer_head = (0.0, 1.15, 5.2)
+    pos, yaw = couch_seat((2.74, 0.0, 2.15), 90.0, -0.05, back=0.02)
+    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
+    member(s, items, "guitar", (1.95, 0.0, 1.6), -115.0, "Floor", seat_height=0.1, look_at=drummer_head)
+    member(s, items, "vocals", (-1.95, 0.0, 0.85), 60.0, "Stand", phone=True, look_at=drummer_head)
+    member(s, items, "keys", (-2.7, 0.0, 1.34), 0.0, "Perch", seat_height=0.47, look_at=drummer_head)
+
+
 def build_basement():
     s = Scene(seed=2101)
     root = s.group("Hideout Basement")
@@ -661,4 +673,5 @@ def build_basement():
     sound(s, tone, "Drip", (1.94, 1.9, 5.5), "Drip", volume=0.35, near=0.5, far=6.0)
     # Start partway down the stairs so the glide into the room clears the trimmer and treads.
     view(s, marks, (0.15, 1.5, -1.3), (0.05, 0.92, 4.4), 56.0, intro_eye=(-2.65, 2.09, 1.08), intro_target=(-0.6, 0.6, 3.6))
+    band(s, items)
     return s

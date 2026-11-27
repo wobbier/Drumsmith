@@ -132,6 +132,8 @@ private:
         bool Handheld = false;
         // Story: shot from a helicopter on a long lens (the tag's "heli").
         bool Aerial = false;
+        // Story: through someone's eyes (the tag's "pov"): the near plane comes in to 2 cm.
+        bool Eyes = false;
         // Story: the shot keeps reds, blues and fire through any look (the tag's "lights").
         bool Lights = false;
         // Story: the camera is bolted to something on the move for this shot alone (the tag's
@@ -270,6 +272,8 @@ private:
         bool Handheld = false;
         // "heli": from a helicopter, an operator on a long lens hunting for the subject.
         bool Aerial = false;
+        // "pov": through someone's eyes, so their own arm by the lens isn't cut by the near plane.
+        bool Eyes = false;
         // "lights": reds, blues and fire stay in colour through a black and white look.
         bool Lights = false;
         // "lin": the move runs at one speed from its first frame to its last, not eased (a camera
@@ -287,6 +291,8 @@ private:
         // "leadl" / "leadr": the side of the picture the middle of the view (the subject) is
         // turned to while the highway is up (-1 left, 1 right, 0 centred).
         float Lead = 0.f;
+        // "calm": the picture doesn't push in on the beat for this shot.
+        bool Calm = false;
     };
     std::vector<StoryShot> m_storyShots;
     float m_accentPhase = -1.f;

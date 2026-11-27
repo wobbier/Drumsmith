@@ -206,6 +206,9 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
                 place.SeatHeight = spot->SeatHeight;
                 place.PowerStance = spot->PowerStance;
                 place.Gear = spot->Gear;
+                place.Wheel = spot->Wheel;
+                place.WheelAxis = spot->WheelAxis;
+                place.WheelRadius = spot->WheelRadius;
                 outMarkers.SpotMarkers[member] = transform->Parent;
                 outMarkers.SpotRest[member] = Quaternion( glm::inverse( inVenueRoot.GetWorldRotation().InternalQuat ) * transform->GetWorldRotation().InternalQuat );
                 ++outMarkers.Spots;

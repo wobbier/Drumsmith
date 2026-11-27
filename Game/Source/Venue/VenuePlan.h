@@ -27,6 +27,10 @@ struct VenuePlan
         // VenueSpot's: planted wide with nowhere to walk; the amp, wedges and mic stand.
         bool PowerStance = false;
         bool Gear = true;
+        // VenueSpot's steering wheel (performer space); a zero radius has none.
+        Vector3 Wheel;
+        Vector3 WheelAxis{ 0.f, 0.5f, -0.87f };
+        float WheelRadius = 0.f;
         // False: nobody stands here. No body, instrument, follow spot or shot of the spot.
         bool Present = true;
     };

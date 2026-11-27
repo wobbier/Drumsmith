@@ -122,6 +122,39 @@ public:
 ME_REGISTER_COMPONENT_FOLDER( HideoutDrummer, "Hideout" )
 
 
+// Where a band member hangs out in the room once the seat is filled (PlayerProfile::BandMembers):
+// not playing, just there, in the look the player hired them in (the candidate's Body and
+// Clothes). The entity's position is the figure's root: the feet standing, the hips' place on
+// the seat sitting. Nobody in the seat, nobody here.
+class HideoutMember
+    : public Component<HideoutMember>
+{
+    ME_REFLECTABLE( HideoutMember )
+public:
+    // Lounge: sat back on a couch. Perch: sat forward on a stool or a case, elbows on the knees.
+    // Stand: on their feet, weight on one leg. Floor: sat on the floor, knees up, leaning back on
+    // their hands.
+    enum class Rest : int { Lounge = 0, Perch, Stand, Floor };
+
+    HideoutMember();
+
+    virtual void Init() final;
+
+    // The seat (Progression's audition seats): "bass", "guitar", "vocals" or "keys".
+    std::string Seat;
+    Rest How = Rest::Lounge;
+    // Degrees about +y, 0 facing +z (a field, as HideoutDrummer's).
+    float Yaw = 0.f;
+    // Sitting: the hip joints' height (a couch's cushion is about 0.6 m, so 0.68).
+    float SeatHeight = 0.68f;
+    // On their phone: both hands holding it, the head down to it, looking up now and then.
+    bool Phone = false;
+    // Which way they glance now and then (room space; all zero: just ahead).
+    Vector3 LookAt{ 0.f, 0.f, 0.f };
+};
+ME_REGISTER_COMPONENT_FOLDER( HideoutMember, "Hideout" )
+
+
 // What the room's radio plays through (RoomSpeaker, AudioPack::SetSpeaker): the sound standing at
 // it, which gets better with the room. A boombox plays a narrow band, honks in the mids, breaks
 // up and is near mono; a hi-fi plays the song as it is (the defaults). Across the room it's

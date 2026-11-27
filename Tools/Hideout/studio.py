@@ -17,7 +17,7 @@ import math
 import random
 
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
-                        clock_hands, drummer, dust, glow_light, light, look_rotation, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 
 H = 4.6        # half the width
@@ -226,7 +226,7 @@ def control_room(s, geo, items, stations, lights):
     s.box("Chair Seat", items, (x0 - 0.6, 0.5, 4.6), (0.5, 0.08, 0.5), BLACK, rough=0.5)
     s.box("Chair Back", items, (x0 - 0.38, 0.85, 4.6), (0.06, 0.6, 0.45), BLACK, rough=0.5)
     rod(s, items, "Chair Post", (x0 - 0.6, 0.08, 4.6), (x0 - 0.6, 0.48, 4.6), 0.04, CHROME, metallic=0.9)
-    s.prop("Producer Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (x0 - 2.0, 0.0, z1 - 0.5), yaw=180.0)
+    s.prop("Producer Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (x0 - 2.0, 0.0, z1 - 0.5), yaw=0.0)
     lamp = (cx + 0.45, 1.3, cz1 + 0.2)
     shade = s.box("Desk Lamp", items, lamp, (0.18, 0.12, 0.18), (0.15, 0.3, 0.2), shape="Cylinder", metallic=0.5, emissive=(1.0, 0.7, 0.4),
                   emissive_intensity=0.6)
@@ -305,7 +305,7 @@ def lounge(s, geo, items, stations, lights):
           rot=look_rotation(sun, (H - 2.6, 0.0, wz + 0.4)), inner=12.0, outer=22.0, shadows=True, volumetric=7.0)
     light(s, day, "Sky Fill", (H - 0.6, 2.0, wz), color=(0.75, 0.85, 1.0), intensity=3.0, range_=5.0)
     # The couch under it, the rug, the coffee table with the laptop (and the lava lamp, once earned).
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (H - 0.5, 0.0, wz), yaw=-90.0)
+    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (H - 0.5, 0.0, wz), yaw=90.0)
     # The cat made it to the big time too: the studio's couch is the best spot in the building.
     cat(s, items, (H - 0.62, 0.5, wz + 0.55), yaw=200.0)
     textured(s.box("Lounge Rug", items, (H - 1.5, 0.006, wz), (1.8, 0.01, 2.6), (1, 1, 1), rough=1.0, shadows=False), "RugBlue")
@@ -476,6 +476,22 @@ def moving_in(s, items):
         scrawl(s, g, "Stencil", (0.0, 0.35, -0.282), "FRAGILE", 0.09, (0.95, 0.95, 0.92), font=MARKER)
 
 
+def band(s, items):
+    """Where the band hangs out once it's hired (HideoutMember): the keys player on their phone
+    on the producer's couch in the control room, the bassist and the singer on the lounge couch,
+    the guitarist on the rug by the kit."""
+    drummer_head = (0.4, 1.15, 6.45)
+    # On the producer's couch in the control room (its x0 - 2.0, z1 - 0.5), behind the glass.
+    pos, yaw = couch_seat((-H - 0.3 - 2.0, 0.0, 7.6 - 0.5), 0.0, 0.3, back=0.02)
+    member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    wz = (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2
+    pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, -0.55, back=0.02)
+    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
+    pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.0, back=0.02)
+    member(s, items, "vocals", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    member(s, items, "guitar", (-1.25, 0.0, 5.3), 60.0, "Floor", seat_height=0.1, look_at=drummer_head)
+
+
 def build_studio():
     s = Scene(seed=2104)
     root = s.group("Hideout Studio")
@@ -518,4 +534,5 @@ def build_studio():
     sound(s, tone, "Leslie", (3.95, 0.9, D - 0.5), "AmpHum", volume=0.12, near=0.5, far=4.0)
     # The way in: from the drummer's shoulder, back out to the door.
     view(s, marks, (0.1, 1.75, -1.35), (0.2, 1.2, 6.0), 58.0, intro_eye=(0.75, 1.3, 4.5), intro_target=(0.4, 1.0, 6.4))
+    band(s, items)
     return s

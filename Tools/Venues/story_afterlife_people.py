@@ -141,15 +141,17 @@ def leg(spread=3.0, toe=0.0, foot=None, knee=None):
     return d
 
 
-def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', motion=None, speed=1.0, once=False, dress=None, **pose):
+def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', motion=None, speed=1.0, once=False, dress=None, look=None, **pose):
     """A skinned figure: body in PolygonTown_variant at pos, facing yaw. pose: VenueFigure's
     fields (Bow, Lean, Turn, Nod, HeadTurn, Crouch, SeatHeight, LeftArm=arm(...), RightLeg=leg(...)).
     motion: a clip of ftrack()s, looping from the start (once: played by a VenueStory Play group
     above it when its flag lands). dress: 'Drummer', 'Guitar', 'Bass' or 'Vocals' to wear that
-    band member's look as cast for the song instead (body and variant are then only a stand-in)."""
+    band member's look as cast for the song instead (body and variant are then only a stand-in).
+    look: (model path, atlas path) of a character that isn't one of the Town cast (DEMONESS), in
+    place of body and variant."""
     e = s.entity(label, parent, pos, (0, yaw, 0))
-    comp = {'Type': 'VenueFigure', 'Character': f'Assets/Models/People/BodyType1_{body}.fbx',
-            'Atlas': f'Assets/Models/Venue/PolygonTown_{variant}.png', 'Stand': stance}
+    character, atlas = look or (f'Assets/Models/People/BodyType1_{body}.fbx', f'Assets/Models/Venue/PolygonTown_{variant}.png')
+    comp = {'Type': 'VenueFigure', 'Character': character, 'Atlas': atlas, 'Stand': stance}
     if dress:
         comp['As'] = dress
     comp.update(pose)
@@ -158,6 +160,12 @@ def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', moti
         e.add({'Type': 'Sequence', 'Clip': motion, 'PlayOnStart': not once, 'Loop': not once, 'Speed': round(speed, 4),
                'Bindings': [{'Slot': 'Body', 'Target': e.guid}]})
     return e
+
+
+def demoness(palette='A'):
+    """The look (for actor) of the succubus of Game/Tools/MakeDemon.py in one of her palettes:
+    'A' pale, 'B' crimson, 'C' ash blue."""
+    return ('Assets/Models/People/Demons/BodyType1_Demon_01.fbx', f'Assets/Models/People/Demons/BodyType1_Demon_01_{palette}.png')
 
 
 def ftrack(prop, keys, interp='Linear'):

@@ -14767,7 +14767,7 @@
      ],
      "Rotation": [
       0.0,
-      -90.0,
+      90.0,
       0.0
      ],
      "Scale": [
@@ -26372,6 +26372,162 @@
       0.1,
       1.2,
       2.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3c3b5268eae74caf",
+   "Name": "Hangout Bass",
+   "DestroyOnLoad": true,
+   "Parent": "270369d940a331ad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.42,
+      0.0,
+      0.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "bass",
+     "How": "Lounge",
+     "Yaw": 270.0,
+     "SeatHeight": 0.68,
+     "Phone": false,
+     "LookAt": [
+      0.0,
+      1.35,
+      6.25
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "03290040ff03b62c",
+   "Name": "Hangout Guitar",
+   "DestroyOnLoad": true,
+   "Parent": "270369d940a331ad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.42,
+      0.0,
+      1.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "guitar",
+     "How": "Lounge",
+     "Yaw": 270.0,
+     "SeatHeight": 0.68,
+     "Phone": true,
+     "LookAt": [
+      0.0,
+      1.35,
+      6.25
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5122eef92f4cff0c",
+   "Name": "Hangout Vocals",
+   "DestroyOnLoad": true,
+   "Parent": "270369d940a331ad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.85,
+      0.0,
+      4.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "vocals",
+     "How": "Stand",
+     "Yaw": 35.0,
+     "SeatHeight": 0.68,
+     "Phone": true,
+     "LookAt": [
+      0.0,
+      1.35,
+      6.25
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2ee9002116a18f10",
+   "Name": "Hangout Keys",
+   "DestroyOnLoad": true,
+   "Parent": "270369d940a331ad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.3,
+      0.0,
+      5.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "keys",
+     "How": "Perch",
+     "Yaw": 200.0,
+     "SeatHeight": 0.29,
+     "Phone": false,
+     "LookAt": [
+      0.0,
+      1.35,
+      6.25
      ]
     }
    ]

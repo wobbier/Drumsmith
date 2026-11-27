@@ -19,7 +19,7 @@ import math
 import random
 
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
-                        clock_hands, drummer, dust, glow_light, light, look_rotation, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 
 H = 3.9        # half the width
@@ -357,7 +357,7 @@ def left_wall(s, geo, items, stations, lights):
 def lounge(s, geo, items, stations, lights):
     """The right side: the couch, the road case table with the laptop, the fridge and the radio,
     the whiteboard and the gear list, the trophies."""
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.4, 0.0, 1.45), yaw=-90.0)
+    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.4, 0.0, 1.45), yaw=90.0)
     textured(s.box("Lounge Rug", items, (2.3, 0.006, 1.45), (1.6, 0.01, 2.2), (1, 1, 1), rough=1.0, shadows=False), "RugBlue")
     s.box("Couch Tape", items, (3.05, 0.47, 1.1), (0.05, 0.004, 0.32), (0.55, 0.55, 0.55), rot=(0, 20, 0), metallic=0.4, rough=0.4)
     # The cat came too. It has opinions about the band next door.
@@ -528,6 +528,18 @@ def walls_dressed(s, items):
     scrawl(s, items, "Graffiti 2", (H - 0.013, 0.75, 4.4), "tune ur drums", 0.06, (0.85, 0.2, 0.25), facing="-x", font=MARKER, tilt=-4.0)
 
 
+def band(s, items):
+    """Where the band hangs out once it's hired (HideoutMember): the bassist and the guitarist on
+    the couch, the singer by the half-stack on their phone, the keys player on the riser's edge."""
+    drummer_head = (0.0, 1.35, 6.25)
+    pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, -0.5, back=0.02)
+    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
+    pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, 0.05, back=0.02)
+    member(s, items, "guitar", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    member(s, items, "vocals", (-1.85, 0.0, 4.75), 35.0, "Stand", phone=True, look_at=drummer_head)
+    member(s, items, "keys", (1.3, 0.0, 5.3), 200.0, "Perch", seat_height=0.29, look_at=drummer_head)
+
+
 def build_rehearsal():
     s = Scene(seed=2103)
     root = s.group("Hideout Rehearsal")
@@ -558,4 +570,5 @@ def build_rehearsal():
     sound(s, tone, "Amp Hum", (-2.5, 0.9, 6.7), "AmpHum", volume=0.2, near=0.5, far=5.0)
     # The overview from the doorway; the way in starts out in the hallway.
     view(s, marks, (0.0, 1.65, -1.25), (0.0, 1.05, 5.6), 60.0, intro_eye=(-0.2, 1.7, -3.9), intro_target=(0.1, 1.2, 2.0))
+    band(s, items)
     return s

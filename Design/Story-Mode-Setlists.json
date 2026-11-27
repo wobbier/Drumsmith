@@ -2874,7 +2874,7 @@
       "Title": "Highway to the Afterlife",
       "Status": "unplaced",
       "Plan": "Design/Highway-to-the-Afterlife.md",
-      "Premise": "Five songs follow one band from a highway chase to an audience with God. On Earth, the whole trip takes only as long as the rescue.",
+      "Premise": "Four songs follow one band from a highway chase to an audience with God. On Earth, the whole trip takes only as long as the rescue.",
       "Songs": [
         {
           "Spotify": "https://open.spotify.com/track/7GonnnalI2s19OCQO1J7Tf",
@@ -3101,7 +3101,7 @@
               "Do": "Beside the drummer's hand on the road as the recording starts."
             },
             {
-              "On": "at:0.02",
+              "On": "section:intro+4|at:0.02",
               "StateAfter": [
                 "crash_survey"
               ],
@@ -3109,7 +3109,7 @@
               "Do": "Along the shoulder past the cruiser and its lights to the burning rig: the whole scene before anyone moves."
             },
             {
-              "On": "at:0.04",
+              "On": "section:intro+15.6|at:0.04",
               "StateAfter": [
                 "ghosts_stand",
                 "band_playing"
@@ -3118,7 +3118,7 @@
               "Do": "Wide: both versions of the band, the ghosts standing over their bodies."
             },
             {
-              "On": "at:0.09",
+              "On": "section:slide_solo_1+9.6|at:0.09",
               "StateAfter": [
                 "cop_runs"
               ],
@@ -3126,15 +3126,55 @@
               "Do": "The cop runs from the cruiser to the drummer's body."
             },
             {
-              "On": "at:0.1",
+              "On": "section:slide_solo_1+15.5|at:0.1",
               "StateAfter": [
                 "cop_kneels"
               ],
               "Shot": "story/cop_kneels",
-              "Do": "The cop runs in and kneels beside the drummer's body."
+              "Do": "The cop is on his knees beside the drummer's body, looking down at them."
             },
             {
-              "On": "section:verse_1|at:0.13",
+              "On": "section:verse_1+1.03|at:0.134",
+              "StateAfter": [
+                "own_body"
+              ],
+              "Shot": "story/own_body",
+              "Do": "'If I leave here tomorrow': the singer's ghost, low and close, singing where they stand at the feet of their own body on the road."
+            },
+            {
+              "On": "section:verse_1+17.23|at:0.161",
+              "StateAfter": [
+                "cop_cpr"
+              ],
+              "Shot": "story/cop_cpr",
+              "Do": "'For I must be traveling on now': the cop starts compressions on the drummer's body, seen low across it, the ghost at the kit just beyond. He keeps at it from here on."
+            },
+            {
+              "On": "section:verse_2+0.77|at:0.189",
+              "StateAfter": [
+                "left_behind"
+              ],
+              "Shot": "story/left_behind",
+              "Do": "'But if I stay here with you girl': along the road past the guitarist's body and the bassist's, their ghosts playing over them."
+            },
+            {
+              "On": "section:verse_2+17.09|at:0.217",
+              "StateAfter": [
+                "crash_crane"
+              ],
+              "Shot": "story/crash_crane",
+              "Do": "'Cause I'm as free as a bird now': up from beside the burning rig over the whole site: the fire, the cruiser's lights, the flares, the band playing among their own bodies."
+            },
+            {
+              "On": "section:chorus_1+16.68|at:0.259",
+              "StateAfter": [
+                "last_look"
+              ],
+              "Shot": "story/last_look",
+              "Do": "'And this bird you cannot change': from over the kit, down past the drummer to the cop working on their body. The last look before they leave."
+            },
+            {
+              "On": "section:chorus_1+24.08|at:0.271",
               "StateAfter": [
                 "ascent",
                 "band_aloft",
@@ -3144,10 +3184,10 @@
                 "towers_0"
               ],
               "Shot": "story/ascent",
-              "Do": "Their feet leave the road. Down past the drummer to the cop at the body, the crash site dropping away: they are going up."
+              "Do": "The first 'Lord knows I can't change': their feet leave the road. Down past the drummer to the cop at the body, the crash site dropping away: they are going up."
             },
             {
-              "On": "section:verse_1+18|at:0.165",
+              "On": "section:slide_solo_2+12.97|at:0.302",
               "StateAfter": [
                 "clouds",
                 "sky_30.2",
@@ -3159,14 +3199,14 @@
               "Do": "The cloud base comes down to them out of the night and closes round them: the sky's own cloud, grey going by the lens, for a few seconds. The night starts to turn: by the time they are over it, it is dawn, and far off the thunderheads stand up out of the cloud sea."
             },
             {
-              "On": "section:verse_1+26|at:0.165+8",
+              "On": "section:slide_solo_2+20.97|at:0.302+8",
               "StateAfter": [
                 "clear_100"
               ],
               "Do": "The cloud opens round them: they rise up a gap in it, its walls going by, and the Earth still there below them down the gap, the crash still burning. From over the tops it shows through the breaks in the cloud sea."
             },
             {
-              "On": "section:chorus_1|at:0.23",
+              "On": "section:verse_3|at:0.339",
               "StateAfter": [
                 "heavens_light",
                 "sky_31",
@@ -3183,7 +3223,7 @@
                 "sky_34",
                 "alt_1250"
               ],
-              "Do": "The gates themselves, standing open far overhead, start down to meet them as the last chorus starts. From here the shots leave the whole band and go to each of them alone."
+              "Do": "The gates themselves, standing open far up behind the band (45 degrees up, upstage: every shot from the house has them over the band), start down to meet them as the last chorus starts. From here the shots leave the whole band and go to each of them alone."
             },
             {
               "On": "section:chorus_2+0.99|at:0.435+0.99",
@@ -3218,13 +3258,19 @@
               "Do": "'Lord knows I can't change': on the drummer at the kit, then tilt up off them into the light, the gates close over them now."
             },
             {
-              "On": "section:chorus_2+31.55|at:0.435+31.55",
+              "On": "section:chorus_2+29.05|at:0.435+29.05",
               "StateAfter": [
-                "reach",
                 "band_reach"
               ],
+              "Do": "Behind the tilt up to the gates, unseen, the singer turns their back on the house to face them (the turn takes the 2.5 seconds to the next shot; the hand goes up after it)."
+            },
+            {
+              "On": "section:chorus_2+31.55|at:0.435+31.55",
+              "StateAfter": [
+                "reach"
+              ],
               "Shot": "story/reach",
-              "Do": "'Lord help me I can't change': through the singer's eyes, straight up into the light: their own pale hand reaches up into it, the light pouring through the fingers."
+              "Do": "'Lord help me I can't change': through the singer's eyes, up at the open gates: their own pale hand reaches up into the opening, the light pouring through the fingers."
             },
             {
               "On": "section:fast_part-1.2|at:0.5-1.2",
@@ -3239,7 +3285,7 @@
                 "denied"
               ],
               "Shot": "story/denied",
-              "Do": "Denied, as the tempo breaks. The light goes out at a stroke and a red bolt comes down instead.",
+              "Do": "Denied, as the tempo breaks. The light and the gates go out at a stroke; a red glare where they stood, and lightning down out of it onto the singer's raised hand, twice.",
               "Caption": "Denied.",
               "CaptionSeconds": 2.5
             },
@@ -3300,12 +3346,18 @@
             {
               "On": "section:gtr_solo-2.42|at:0.522-2.42",
               "StateAfter": [
-                "crash_returns",
                 "sky_29.7",
                 "alt_310"
               ],
+              "Do": "Still in the free fall, from above: the ground comes on until it is about 90 m under them."
+            },
+            {
+              "On": "section:gtr_solo-1.22|at:0.522-1.22",
+              "StateAfter": [
+                "crash_returns"
+              ],
               "Shot": "story/crash_returns",
-              "Do": "'Free bird': back on the ground at the crash, behind the burning truck, looking up past the fire as they come down at it, faster and faster."
+              "Do": "The last second of 'Free bird': back on the ground at the crash, behind the burning truck, looking up past the fire as they come down at it out of the night."
             },
             {
               "On": "section:gtr_solo-0.5|at:0.522-0.5",
@@ -3684,125 +3736,6 @@
               ],
               "Shot": "story/hell_wide",
               "Do": "High over the lake of lava: the island, the nine tiers of the party, the stairs and Satan over them."
-            }
-          ]
-        },
-        {
-          "Spotify": "https://open.spotify.com/track/3sHH7lklbfpcraDDvYnjo7",
-          "Artist": "Avenged Sevenfold",
-          "Title": "Bat Country",
-          "DurationSeconds": 312,
-          "Charted": false,
-          "ChartStatus": "planned",
-          "Alternates": [
-            "https://open.spotify.com/track/2cxbNLOKc9CtQ7hcH88ma3"
-          ],
-          "Backup": {
-            "Spotify": "https://open.spotify.com/track/2cxbNLOKc9CtQ7hcH88ma3",
-            "Artist": "Atreyu",
-            "Title": "Right Side of the Bed",
-            "DurationSeconds": 222,
-            "Charted": false,
-            "ChartStatus": "planned",
-            "Alternates": []
-          },
-          "Venue": "StoryHell",
-          "PlayingNote": "Swing the shuffle, and give every fill an ending Satan can follow.",
-          "OnStage": [
-            "drums",
-            "guitar",
-            "bass",
-            "vocals"
-          ],
-          "Cue": {
-            "On": "last_note+1",
-            "Shot": "story/phone_call",
-            "Do": "Satan picks up a phone beside the throne and looks straight up: “You gotta hear these guys.”"
-          },
-          "StateAfter": [
-            "phone_call"
-          ],
-          "Moments": [
-            {
-              "On": "start",
-              "StateAfter": [
-                "throne_view",
-                "band_ghost"
-              ],
-              "Shot": "story/throne_view",
-              "Do": "From his throne looking down, over his shoulder: the band small on the island below, the stands' party all round."
-            },
-            {
-              "On": "section:verse_1",
-              "StateAfter": [
-                "demon_catch"
-              ],
-              "Shot": "story/demon_catch",
-              "Do": "A demon on the steps catches a fill with both hands on the stone, then turns to see whether Satan noticed."
-            },
-            {
-              "On": "section:chorus_1",
-              "StateAfter": [
-                "satan_nods"
-              ],
-              "Shot": "story/satan_nods",
-              "Do": "Satan head-on, his three faces: nodding along."
-            },
-            {
-              "On": "section:bridge_1",
-              "StateAfter": [
-                "satan_air_drums"
-              ],
-              "Shot": "story/satan_air_drums",
-              "Do": "Satan finishing the fill on the arms of his throne, the amp cabinets, his fists coming down on the player's hits."
-            },
-            {
-              "On": "section:outro",
-              "StateAfter": [
-                "satan_stands"
-              ],
-              "Shot": "story/satan_stands",
-              "Do": "By the closing passage he is on his feet in front of the throne, the whole height of him."
-            },
-            {
-              "On": "last_note+1.5",
-              "StateAfter": [],
-              "Caption": "“You gotta hear these guys.”",
-              "CaptionSeconds": 3.5,
-              "Do": "Satan, into the phone, looking straight up."
-            },
-            {
-              "On": "last_note+5",
-              "StateAfter": [
-                "smoke_rises",
-                "band_rising"
-              ],
-              "Shot": "story/smoke_rises",
-              "Do": "His free hand lifts; the drummer's boots leave the stone and smoke rises past the lens, turning white."
-            },
-            {
-              "On": "at:0.42",
-              "StateAfter": [
-                "cavern_orbit"
-              ],
-              "Shot": "story/cavern_orbit",
-              "Do": "Round the back of the band, low: the kit against the crowd, the stairs and Satan beyond."
-            },
-            {
-              "On": "section:verse_2",
-              "StateAfter": [
-                "closer_1"
-              ],
-              "Shot": "story/closer_1",
-              "Do": "Back to the riff, a step closer to him: from behind the kit, the band low and Satan over them."
-            },
-            {
-              "On": "section:verse_3",
-              "StateAfter": [
-                "closer_2"
-              ],
-              "Shot": "story/closer_2",
-              "Do": "Back to the riff again, closer: from halfway up the stairs, Satan over the top of them."
             }
           ]
         },

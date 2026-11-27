@@ -107,6 +107,21 @@ def _draw(name, path):
             d = math.hypot(x - S / 2, y - S / 2) / (S / 2)
             a = (1 - smooth(0.15, 1.0, d)) * smooth(0.2, 0.75, n.at(x, y) + 0.35 * (1 - d))
             return (1, 1, 1, a)
+    elif name == 'CloudPuff':
+        # One billow of a cumulus, drawn lit from above (it is a billboard turned to the camera,
+        # never rolled): a crisp, lumpy top, white, going grey-blue and thinner underneath.
+        n, fine = Tile(S, 83, 3, 4), Tile(S, 84, 10, 3)
+
+        def f(x, y):
+            dx, dy = (x - S / 2 + 0.5) / (S / 2), (y - S / 2 + 0.5) / (S / 2)     # dy > 0: down the image
+            d = math.hypot(dx, dy * 1.08) + 0.3 * (n.at(x, y) - 0.5)
+            a = 1 - smooth(0.66 - 0.2 * max(0.0, dy), 0.84, d)
+            a *= 1 - 0.45 * smooth(0.1, 0.95, dy)
+            under = smooth(-0.55, 0.75, dy + 0.25 * (fine.at(x, y) - 0.5))
+            v = 0.94 + 0.06 * fine.at(x, y)
+            rim = 0.08 * smooth(0.45, 0.85, d) * (1 - smooth(-0.2, 0.3, dy))
+            c = mix((1.0, 1.0, 1.0), (0.66, 0.72, 0.88), under)
+            return (min(1.0, c[0] * v + rim), min(1.0, c[1] * v + rim), min(1.0, c[2] * v + rim), max(0.0, min(1.0, a)))
     elif name == 'Earth':
         S = EARTH_PIXELS
 
@@ -190,7 +205,7 @@ def _draw(name, path):
             return (0.93, 0.92, 0.86)
     else:
         raise KeyError(name)
-    texture(path, S, f, alpha=(name == 'Puff'))
+    texture(path, S, f, alpha=(name in ('Puff', 'CloudPuff')))
 
 
 def tex(venue, name):
@@ -302,6 +317,23 @@ def particles(s, parent, name, pos, euler=(0, 0, 0), **kw):
     comp = {'Type': 'ParticleSystem', 'Simulation': 'CPU', 'SimulationSpace': 'World', 'Looping': True, 'SoftParticleDistance': 0}
     comp.update(kw)
     e.add(comp)
+    return e
+
+
+def soft_cloud(s, parent, venue, name, pos, radii, puff, count, tint=(1, 1, 1), bright=1.0, alpha=0.6, soft=None, yaw=0.0):
+    """A cloud of soft billows instead of a solid mesh: count puffs (puff: their size range, in
+    metres) filling the dome over pos (flat underneath; radii: its half width, height, half
+    depth). They are born together and live longer than any song, still, so the cloud holds its
+    shape (local space: it rides its parent, and VenueShow clears it while a story hides it). soft:
+    how far they fade into whatever they touch (default: a third of the largest puff)."""
+    e = s.entity(name, parent, pos, (0, yaw, 0), tuple(radii))
+    e.add({'Type': 'ParticleSystem', 'Simulation': 'CPU', 'SimulationSpace': 'Local', 'Looping': False, 'Duration': 0.1,
+           'EmissionRate': 0, 'BurstCount': int(count), 'MaxParticles': int(count), 'Shape': 'Hemisphere', 'ShapeRadius': 1.0,
+           'Lifetime': [3000.0, 3600.0], 'Speed': [0.0, 0.0], 'Size': [float(puff[0]), float(puff[1])], 'EndSize': 1.0,
+           'Rotation': [-8.0, 8.0], 'AngularVelocity': [0.0, 0.0], 'StartColor': list(tint),
+           'StartColor2': [round(c * 0.94, 4) for c in tint], 'EndColor': list(tint), 'StartAlpha': alpha, 'EndAlpha': alpha,
+           'FadeIn': 0.0004, 'Intensity': bright, 'Gravity': 0.0, 'Drag': 0.0, 'NoiseStrength': 0.0, 'Blend': 'Alpha', 'Lit': False,
+           'SoftParticleDistance': round(soft if soft is not None else puff[1] / 3.0, 3), 'Texture': tex(venue, 'CloudPuff')})
     return e
 
 
@@ -637,11 +669,12 @@ _TREE_HEIGHT = {}       # a recipe's asset path -> its trunk's height at scale 1
 TREE_PARTS = ('MitchTree#0/@Bark#0', 'MitchTree#0/@Leaves#0')     # a grown tree's parts in a compact Model
 
 
-def tree(venue, name, source, seed):
+def tree(venue, name, source, seed, edit=None):
     """A MitchTree recipe in the venue (Engine/Docs/MitchTree.md): one of the engine's with its own
     seed, and a fuller crown (the engine's are first drafts, thin enough to see through: more and
-    bigger leaf cards, and some along the limbs). A recipe is a model path: the tree is grown when
-    it loads. Returns its asset path."""
+    bigger leaf cards, and some along the limbs). edit(recipe), if given, changes it further (a
+    kind of tree of the venue's own). A recipe is a model path: the tree is grown when it loads.
+    Returns its asset path."""
     with open(os.path.join(ROOT, 'Engine', 'Assets', 'Trees', source + '.mtree')) as f:
         recipe = json.load(f)
     recipe['Name'], recipe['Seed'] = name, seed
@@ -650,6 +683,8 @@ def tree(venue, name, source, seed):
     leaves['PerStem'] = round(leaves['PerStem'] * (2.2 if broad else 1.5))
     leaves['Size'] = round(leaves['Size'] * (1.7 if broad else 1.3), 3)
     leaves['ParentCoverage'] = max(leaves['ParentCoverage'], 0.4 if broad else 0.6)
+    if edit:
+        edit(recipe)
     save_bytes(os.path.join(ROOT, 'Assets', 'Venues', venue, 'Trees', name + '.mtree'), (json.dumps(recipe, indent=4) + '\n').encode())
     _TREE_HEIGHT[f'Assets/Venues/{venue}/Trees/{name}.mtree'] = recipe['Trunk']['Height']
     return f'Assets/Venues/{venue}/Trees/{name}.mtree'
@@ -676,6 +711,115 @@ def plant_roadside(s, parent, venue, spots, seed=5, name='Tree', shadows=False, 
     for i, at in enumerate(spots):
         kind = rng.choices(kinds, weights)[0]
         plant(s, parent, f'{name} {i + 1}', kind, at, round(rng.uniform(0, 360), 1), round(rng.uniform(*tall) / _TREE_HEIGHT[kind], 3), shadows)
+
+
+# The kinds a forest is grown with (plant_forest): the roadside's, and some of its own, made from
+# the engine's recipes (tree(..., edit)): a narrow dark fir, a second spruce, a pine with a crown
+# down to its middle, an aspen, and dead snags standing among them. Mostly conifers.
+def _fir(r):
+    r['Crown'] = 'Conical'
+    r['Trunk']['Height'] = 20.0
+    for b in r['Branches']:
+        b['Length'] = round(b['Length'] * 0.78, 3)
+    r['LeafTextures']['Color'] = [0.045, 0.13, 0.07]
+
+
+def _low_pine(r):
+    r['Crown'] = 'Flame'
+    r['Branches'][0]['Start'] = 0.42
+    r['Branches'][0]['Count'] = 34
+
+
+def _aspen(r):
+    r['Crown'] = 'Cylindrical'
+    r['Trunk']['Height'] = 14.0
+    r['LeafTextures']['Color'] = [0.22, 0.33, 0.09]
+
+
+def _snag(r):
+    r['Trunk']['Lean'] = 9.0
+
+
+def _brush(r):
+    r['Trunk']['Lean'] = 12.0
+    r['LeafTextures']['Color'] = [0.09, 0.2, 0.06]
+
+
+FOREST_TREES = (('RoadPineA', 'Pine', 11, 3, None), ('RoadPineB', 'Pine', 5, 2, None), ('RoadPineC', 'Pine', 29, 2, _low_pine),
+                ('RoadSpruce', 'Presets/Spruce', 2, 3, None), ('RoadSpruceB', 'Presets/Spruce', 14, 3, None), ('RoadFir', 'Presets/Spruce', 31, 4, _fir),
+                ('RoadMaple', 'Maple', 21, 1, None), ('RoadOak', 'Presets/Oak', 7, 1, None), ('RoadBirch', 'Presets/Birch', 3, 1, None),
+                ('RoadAspen', 'Presets/Birch', 9, 1, _aspen), ('RoadSnag', 'Presets/DeadSnag', 4, 0.35, _snag))
+FOREST_BRUSH = (('RoadBrush', 'Presets/Bush', 6, 3, _brush), ('RoadSapling', 'Presets/Spruce', 8, 1, None))
+
+
+def _forest_lods(edit):
+    """edit, then the levels of detail a forest needs: hundreds stand at once, nearly all of them
+    small on screen, so one more level, sooner, and fewer leaf cards at each (scaled up to cover)."""
+    def apply(r):
+        if edit:
+            edit(r)
+        r['Lod'].update(Levels=4, Transition=0.6, LeafKeep=0.4)
+    return apply
+
+
+def plant_forest(s, parent, venue, trees, brush=(), seed=5, name='Tree', tall=(8.0, 15.0), brush_tall=(1.4, 3.6)):
+    """A forest of FOREST_TREES at trees [(x, y, z)], each turned its own way, the nearest the
+    road the shortest (tall[0] at the verge, up to tall[1] deep in: the cameras over the road,
+    the helicopter's included, must look over the first rows), and undergrowth of FOREST_BRUSH at
+    brush, brush_tall high. No shadows: a forest's would cost more than they show at night."""
+    rng = random.Random(seed)
+    for group, spots, label, size in ((FOREST_TREES, trees, name, None), (FOREST_BRUSH, brush, 'Undergrowth', brush_tall)):
+        if not spots:
+            continue
+        kinds = [tree(venue, n, source, sd, _forest_lods(edit)) for n, source, sd, _, edit in group]
+        weights = [w for _, _, _, w, _ in group]
+        near = min(abs(at[0]) for at in spots)
+        for i, at in enumerate(spots):
+            kind = rng.choices(kinds, weights)[0]
+            if size is None:
+                deep = min(1.0, (abs(at[0]) - near) / 30.0)
+                lo, hi = tall[0], tall[0] + (tall[1] - tall[0]) * (0.55 + 0.45 * deep)
+                height = rng.uniform(lo + (hi - lo) * 0.3 * deep, hi)
+            else:
+                height = rng.uniform(*size)
+            plant(s, parent, f'{label} {i + 1}', kind, at, round(rng.uniform(0, 360), 1), round(height / _TREE_HEIGHT[kind], 3))
+
+
+def forest_spots(z0, z1, near, far, seed, period, y=-0.12, gap=(3.4, 6.5), count=400, sides=(-1, 1)):
+    """Where a forest's trees stand, both sides of a road along z, from near to far metres out from
+    its middle: packed in at the verge (gap[0] metres apart at least) and thinning to gap[1] at far
+    (the haze hides what is deep in). The pattern is period metres long and repeats along z, with
+    at most count trees in one."""
+    rng = random.Random(seed)
+    cell = gap[0]
+    grid, base = {}, []
+
+    def spacing(x):
+        return gap[0] + (gap[1] - gap[0]) * min(1.0, (abs(x) - near) / (far - near)) ** 1.3
+    for _ in range(count * 40):
+        if len(base) >= count:
+            break
+        x, z = rng.choice(sides) * (near + (far - near) * rng.random()), rng.random() * period
+        need = spacing(x)
+        ci, cj, reach = int(math.floor(x / cell)), int(math.floor(z / cell)), int(math.ceil(gap[1] / cell))
+        ok = True
+        for di in range(-reach, reach + 1):
+            for dj in range(-reach, reach + 1):
+                for (ox, oz) in grid.get((ci + di, (cj + dj) % int(math.ceil(period / cell))), ()):
+                    dz = abs(oz - z)
+                    if math.hypot(ox - x, min(dz, period - dz)) < (need + spacing(ox)) / 2:
+                        ok = False
+                        break
+                if not ok:
+                    break
+            if not ok:
+                break
+        if ok:
+            base.append((x, z))
+            grid.setdefault((ci, cj % int(math.ceil(period / cell))), []).append((x, z))
+    base.sort(key=lambda p: (p[1], p[0]))
+    copies = int(round((z1 - z0) / period))
+    return [(round(x, 2), y, round(z0 + k * period + z, 2)) for k in range(copies) for x, z in base]
 
 
 def roadside_spots(z0, z1, near, far, count, seed, period=None, y=-0.3, gap=7.0):
@@ -1567,6 +1711,34 @@ def sunburst(venue):
             sd = (-d[1] * w, d[0] * w, 0)
             m.face([mul(d, 0.12), add(mul(d, 0.2), sd), mul(d, L), sub(mul(d, 0.2), sd)], 'gold', both=True)
     return prop(venue, 'Sunburst', build)
+
+
+def bolt(venue, seed):
+    """A lightning bolt from the origin along +z, 1 long, its kinks about 1 to each side (scale
+    x and y for how wild it is, z for its length): a jagged run of crossed ribbons that reads from
+    any side, forks leaving it and dying out. Drawn through the middle of the Glow texture, so
+    each ribbon is hot down its centre and soft at the edges (additive)."""
+    def build(m):
+        rng = random.Random(seed)
+
+        def run(p0, p1, n, jag, w0, w1):
+            pts = []
+            for i in range(n + 1):
+                q = lerp(p0, p1, i / n)
+                k = 0.0 if i in (0, n) else jag
+                pts.append((q[0] + rng.uniform(-k, k), q[1] + rng.uniform(-k, k), q[2]))
+            for i in range(n):
+                a, b = pts[i], pts[i + 1]
+                for ax in ((1, 0, 0), (0, 1, 0)):
+                    ha, hb = mul(ax, w0 + (w1 - w0) * i / n), mul(ax, w0 + (w1 - w0) * (i + 1) / n)
+                    m.face([sub(a, ha), add(a, ha), add(b, hb), sub(b, hb)], uvs=[(0, 0.5), (1, 0.5), (1, 0.5), (0, 0.5)], both=True)
+            return pts
+        main = run((0, 0, 0), (0, 0, 1), 16, 1.0, 0.22, 0.1)
+        for _ in range(5):
+            a = main[rng.randrange(2, 13)]
+            b = (a[0] + rng.uniform(-2.5, 2.5), a[1] + rng.uniform(-2.5, 2.5), min(a[2] + rng.uniform(0.1, 0.22), 0.97))
+            run(a, b, 5, 0.5, 0.09, 0.02)
+    return prop(venue, f'Bolt{seed}', build, 'Glow')
 
 
 def island(venue, seed):

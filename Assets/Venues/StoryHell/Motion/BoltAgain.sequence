@@ -1,0 +1,75 @@
+{
+ "Version": 1,
+ "Name": "BoltAgain",
+ "FrameRate": 30,
+ "DurationFrames": 20,
+ "Tracks": [
+  {
+   "Binding": "Body",
+   "Component": "Transform",
+   "Property": "Scale",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.001,
+      0.001,
+      0.001,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 5,
+     "Value": [
+      0.001,
+      0.001,
+      0.001,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 6,
+     "Value": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 10,
+     "Value": [
+      1,
+      1,
+      1,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 11,
+     "Value": [
+      0.001,
+      0.001,
+      0.001,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 20,
+     "Value": [
+      0.001,
+      0.001,
+      0.001,
+      0
+     ],
+     "Interpolation": "Linear"
+    }
+   ]
+  }
+ ]
+}

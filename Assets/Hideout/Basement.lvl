@@ -25287,6 +25287,162 @@
      ]
     }
    ]
+  },
+  {
+   "GUID": "005966d41bf0f9de",
+   "Name": "Hangout Bass",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.76,
+      0.0,
+      2.1
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "bass",
+     "How": "Lounge",
+     "Yaw": 270.0,
+     "SeatHeight": 0.68,
+     "Phone": false,
+     "LookAt": [
+      0.0,
+      1.15,
+      5.2
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4befd7e081df3b1a",
+   "Name": "Hangout Guitar",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.95,
+      0.0,
+      1.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "guitar",
+     "How": "Floor",
+     "Yaw": -115.0,
+     "SeatHeight": 0.1,
+     "Phone": false,
+     "LookAt": [
+      0.0,
+      1.15,
+      5.2
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "39e013b90fba771a",
+   "Name": "Hangout Vocals",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.95,
+      0.0,
+      0.85
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "vocals",
+     "How": "Stand",
+     "Yaw": 60.0,
+     "SeatHeight": 0.68,
+     "Phone": true,
+     "LookAt": [
+      0.0,
+      1.15,
+      5.2
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2d936810c58bfd4d",
+   "Name": "Hangout Keys",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.7,
+      0.0,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMember",
+     "Seat": "keys",
+     "How": "Perch",
+     "Yaw": 0.0,
+     "SeatHeight": 0.47,
+     "Phone": false,
+     "LookAt": [
+      0.0,
+      1.15,
+      5.2
+     ]
+    }
+   ]
   }
  ]
 }

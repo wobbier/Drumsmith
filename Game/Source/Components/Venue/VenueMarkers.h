@@ -105,6 +105,12 @@ public:
     // The amp, wedges and mic stand that go up at a stage spot. Off: only the player and what
     // they hold.
     bool Gear = true;
+    // A seated singer at the wheel (a driver): the steering wheel's hub in the performer's own
+    // space (their feet at the origin, facing +Z, their right +X), its axis out of its face
+    // toward them, and its rim's radius. Their free hand holds the rim. Zero radius: no wheel.
+    Vector3 Wheel = Vector3( 0.f, 0.f, 0.f );
+    Vector3 WheelAxis = Vector3( 0.f, 0.5f, -0.87f );
+    float WheelRadius = 0.f;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueSpot, "Venue" )
 

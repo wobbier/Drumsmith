@@ -1795,6 +1795,13 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
         }
         else
         {
+            // A local-space system's particles are drawn through its entity, which a hidden story
+            // shrinks to a point: they would stand there in a heap at full size, so they go (and
+            // come again with Play: a still cloud's one burst). World-space ones drift on.
+            if( system->SimulationSpace == ParticleSpace::Local )
+            {
+                system->Restart();
+            }
             system->Stop();
         }
     }
@@ -1851,6 +1858,15 @@ void VenueShow::UpdateShotSky()
         camera.ProceduralSky.Month = 10;
         camera.ProceduralSky.CloudCoverage = 0.32f;
         camera.ProceduralSky.WindSpeed = 14.f;
+        // Seen from the ground, whatever a story sky over the venue had it seen from (heaven's
+        // is a climb over the cloud).
+        const Moonlight::ProceduralSkySettings ground;
+        camera.ProceduralSky.ViewerAltitude = 0.f;
+        camera.ProceduralSky.CloudAltitude = ground.CloudAltitude;
+        camera.ProceduralSky.CloudThickness = ground.CloudThickness;
+        camera.ProceduralSky.Convection = 0.f;
+        camera.ProceduralSky.CloudClearing = 0.f;
+        camera.ProceduralSky.SceneUnderClouds = false;
     }
     else
     {

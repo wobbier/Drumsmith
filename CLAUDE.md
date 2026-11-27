@@ -14,6 +14,15 @@ Game-side systems are documented in `Docs/` (index: `Docs/README.md`) — archit
 
 Engine internals are documented in `Engine/Docs/` (index: `Engine/Docs/README.md`; Claude task routing: `Engine/CLAUDE.md`). **For any engine-internal question, consult those docs before this file** — the engine architecture sections below are summaries and may lag; `Engine/Docs/` is canonical and stamped against engine commits. Opinions/priorities live only in `Engine/Docs/State-of-the-Engine.md`.
 
+## Engine Changes for Game Features
+
+Engine changes are always welcome. When a game feature or fix needs engine support, build it in `Engine/` rather than working around it game-side, and don't ask permission first. The rules:
+
+- **Nothing game-specific in the engine.** No Drumsmith names, assets or assumptions; the engine serves future projects too.
+- **Integrate it into the engine's systems** instead of adding a one-off flag: player settings, hardware profiles, the editor inspectors, reflection/serialization, whichever apply.
+- **Finish it as an engine feature:** update `Engine/Docs/` (and `WhatsNew.md` when it is user-visible) and add a test where one fits.
+- The game then uses the feature like any other project would.
+
 ## Platform Compatibility
 
 All code changes must compile and run correctly on **Win64, macOS, and Linux**. UWP compatibility is also required but held to a looser standard — it should not be actively broken, but UWP-specific quirks are acceptable as long as the other three platforms are unaffected.

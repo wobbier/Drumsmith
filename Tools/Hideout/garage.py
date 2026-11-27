@@ -16,7 +16,7 @@ import math
 import random
 
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display,
-                        clock_hands, drummer, dust, glow_light, light, look_rotation, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 
 H = 3.8        # half the width
@@ -280,7 +280,7 @@ def left_side(s, geo, items, stations):
 
 def right_side(s, geo, items, stations, lights):
     """The couch and the cat, the boombox, the CRT, the dartboard, the fridge, the shelves, the trophies."""
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.2, 0.0, 2.1), yaw=-90.0)
+    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.2, 0.0, 2.1), yaw=90.0)
     cat = s.group("Cat", items, (3.05, 0.5, 2.8))
     body = s.box("Cat Body", cat, (0.0, 0.08, 0.0), (0.3, 0.17, 0.44), (0.85, 0.48, 0.2), shape="Sphere", rough=0.95)
     motion(body, "Breathe", amount=0.07, speed=0.22, axis=(0.3, 1.0, 0.0))
@@ -469,6 +469,19 @@ def front(s, geo, items, lights):
     s.box("Desk", desk, (1.1, 0.8, 1.2), (1.0, 0.1, 0.55), (0.15, 0.15, 0.16), rot=(-10, 0, 0), rough=0.4)
 
 
+def band(s, items):
+    """Where the band hangs out once it's hired (HideoutMember): the bassist and the keys player
+    on the couch with the cat, the guitarist on the floor by the couch, the singer by the roll-up
+    door on their phone."""
+    drummer_head = (0.0, 1.15, 5.15)
+    pos, yaw = couch_seat((3.2, 0.0, 2.1), 90.0, -0.7, back=0.02)
+    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
+    pos, yaw = couch_seat((3.2, 0.0, 2.1), 90.0, -0.15, back=0.02)
+    member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    member(s, items, "guitar", (2.15, 0.0, 0.7), 55.0, "Floor", seat_height=0.1, look_at=drummer_head)
+    member(s, items, "vocals", (2.5, 0.0, 6.3), 215.0, "Stand", phone=True, look_at=drummer_head)
+
+
 def build_garage():
     s = Scene(seed=2102)
     root = s.group("Hideout Garage")
@@ -492,4 +505,5 @@ def build_garage():
     sound(s, tone, "Tube Buzz", (1.4, 2.44, 2.2), "TubeBuzz", volume=0.12, near=0.4, far=4.5)
     sound(s, tone, "Fan Whir", (-1.6, 0.64, 4.9), "FanWhir", volume=0.35, near=0.6, far=6.0)
     view(s, marks, (0.2, 1.62, -1.5), (0.0, 1.0, 5.2), 60.0, intro_eye=(-2.75, 1.65, -1.9), intro_target=(-0.4, 1.0, 3.0))
+    band(s, items)
     return s

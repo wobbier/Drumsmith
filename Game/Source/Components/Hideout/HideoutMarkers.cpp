@@ -36,6 +36,17 @@ ME_REFLECT_BEGIN( HideoutDrummer )
     ME_FIELD( FinishRoughness ).Range( 0.f, 1.f ).Tooltip( "How glossy the lacquer is (low: glossy)" );
 ME_REFLECT_END()
 
+ME_REFLECT_ENUM( HideoutMember::Rest, { { "Lounge", HideoutMember::Rest::Lounge }, { "Perch", HideoutMember::Rest::Perch }, { "Stand", HideoutMember::Rest::Stand }, { "Floor", HideoutMember::Rest::Floor } } )
+
+ME_REFLECT_BEGIN( HideoutMember )
+    ME_FIELD( Seat ).Tooltip( "Whose spot it is: bass, guitar, vocals or keys. Empty in the profile, nobody here" );
+    ME_FIELD( How ).Tooltip( "Lounge: sat back on a couch. Perch: sat forward, elbows on knees. Stand: on their feet. Floor: sat on the floor" );
+    ME_FIELD( Yaw ).Unit( Reflection::Unit::Degrees ).Tooltip( "Which way they face (0: +z)" );
+    ME_FIELD( SeatHeight ).Unit( Reflection::Unit::Meters ).Range( 0.f, 1.2f ).Tooltip( "Sitting: the hip joints' height above the floor" );
+    ME_FIELD( Phone ).Tooltip( "On their phone, looking up now and then" );
+    ME_FIELD( LookAt ).Unit( Reflection::Unit::Meters ).Tooltip( "What they glance at now and then (room space); all zero: ahead" );
+ME_REFLECT_END()
+
 ME_REFLECT_BEGIN( HideoutSpeaker )
     ME_FIELD( LowCut ).Unit( Reflection::Unit::Hertz ).Range( 20.f, 2000.f ).Tooltip( "The lowest it plays, standing at it; 20 Hz is all of it" );
     ME_FIELD( HighCut ).Unit( Reflection::Unit::Hertz ).Range( 1000.f, 20000.f ).Tooltip( "The highest it plays, standing at it; 20 kHz is all of it" );
@@ -117,6 +128,17 @@ HideoutDrummer::HideoutDrummer()
 
 
 void HideoutDrummer::Init()
+{
+}
+
+
+HideoutMember::HideoutMember()
+    : Component( "HideoutMember" )
+{
+}
+
+
+void HideoutMember::Init()
 {
 }
 

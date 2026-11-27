@@ -24,6 +24,9 @@ namespace
     constexpr float kStickLength = 0.4f;
     // The grip: the hand holds the stick this far from its tip (a quarter up from the butt).
     constexpr float kStickReach = 0.3f;
+    // Free Bird's plea: how long the singer takes to turn to the gates before the hand goes up
+    // (VenueShow blends the band into a story pose over this long).
+    constexpr float kReachTurn = 2.5f;
     // How far a stick's tip is from its shoulder (level) before the drummer leans for it.
     constexpr float kComfort = 0.74f;
     // The drummer's hip joints, seated: on the throne (its top is at 0.58), sunk in a little.
@@ -286,7 +289,13 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
     case StoryPose::Reach:
     case StoryPose::Shield:
         // Aloft and holding still: they hang there (the singer's hands do the work: UpdateVocals).
+        // The singer has turned their back on the house to face the gates, upstage and above
+        // the band (the turn is the blend into the pose).
         outPosition.y += 1.2f;
+        if( inIndex == VenueData::Vocals && !inBackline )
+        {
+            outRotation.y += 180.f;
+        }
         break;
     case StoryPose::Floating:
         outPosition.y += 0.6f + 0.25f * std::sin( t * 0.6f + phase );
@@ -322,7 +331,8 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     // The singer's plea: the free hand goes up toward the light over about a second and a half
     // (Reach), then comes across in front of the eyes in about half a second (Shield); whatever
     // follows takes it down again as it blends in.
-    const auto up = []( StoryPose inPose, float inHeld ) { return inPose == StoryPose::Shield ? 1.f : inPose == StoryPose::Reach ? VenueTiming::Smooth( inHeld / 1.6f ) : 0.f; };
+    // (Reach first turns the singer round to the gates, kReachTurn seconds: the hand goes up after.)
+    const auto up = []( StoryPose inPose, float inHeld ) { return inPose == StoryPose::Shield ? 1.f : inPose == StoryPose::Reach ? VenueTiming::Smooth( ( inHeld - kReachTurn ) / 1.6f ) : 0.f; };
     const auto shade = []( StoryPose inPose, float inHeld ) { return inPose == StoryPose::Shield ? VenueTiming::Smooth( inHeld / 0.6f ) : 0.f; };
     const bool pleading = inTo == StoryPose::Reach || inTo == StoryPose::Shield;
     m_reach = pleading ? up( inTo, inToSeconds ) : up( inFrom, inFromSeconds ) * ( 1.f - u );
@@ -539,6 +549,9 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
         member.SeatHeight = inPlan.SpotOf( index ).SeatHeight;
         member.PowerStance = inPlan.SpotOf( index ).PowerStance;
         member.Gear = inPlan.SpotOf( index ).Gear;
+        member.Wheel = inPlan.SpotOf( index ).Wheel.InternalVector;
+        member.WheelAxis = inPlan.SpotOf( index ).WheelAxis.InternalVector;
+        member.WheelRadius = inPlan.SpotOf( index ).WheelRadius;
     }
     m_members[VenueData::Guitar].Strums = inVenue.m_guitarStrums;
     m_members[VenueData::Bass].Strums = inVenue.m_bassStrums;
@@ -2007,6 +2020,35 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
         freeArm.Target = glm::vec3( -0.16f, ioMember.SeatHeight + 0.36f, 0.44f );
         freeArm.Pole = glm::vec3( -1.f, -1.f, 0.f );
         freeArm.Grip = 0.85f;
+        if( ioMember.WheelRadius > 0.f )
+        {
+            // At the wheel: the free (left) hand round the rim, between nine and ten o'clock,
+            // the palm against its outer edge facing the hub and the fingers over it away from
+            // them. The wheel stays with the cab while the body bounces on the seat's spring
+            // (PlaceCarried), so it's held where the wheel is, in the thrown body's own space.
+            glm::vec3 hub = ioMember.Wheel;
+            glm::vec3 axis = glm::normalize( ioMember.WheelAxis );
+            if( ioMember.Carried && !m_storied )
+            {
+                glm::vec3 jolt;
+                glm::quat tip;
+                SeatThrow( VenueData::Vocals, jolt, tip );
+                const glm::quat facing = ioMember.CarryTurn * Axis( ioMember.Yaw, kY );
+                const glm::quat into = glm::inverse( tip * facing );
+                hub = into * ( facing * hub - jolt );
+                axis = into * ( facing * axis );
+            }
+            constexpr float kClock = 70.f;          // degrees round from twelve toward their left
+            constexpr float kPalmOff = 0.025f;      // the palm's centre outside the rim's middle
+            const glm::vec3 up = glm::normalize( kY - axis * glm::dot( kY, axis ) );   // up its face
+            const glm::vec3 left = glm::cross( up, axis );
+            const glm::vec3 out = left * std::sin( kClock * kDeg ) + up * std::cos( kClock * kDeg );
+            freeArm.Target = hub + out * ( ioMember.WheelRadius + kPalmOff );
+            freeArm.Pole = glm::vec3( -1.f, -1.f, -0.3f );
+            freeArm.Fingers = -axis;
+            freeArm.Palm = -out;
+            freeArm.Grip = 0.9f;
+        }
     }
     // Free Bird's plea (the Reach and Shield poses): the head goes back to look up into the light
     // and they hang still under it (shielding, the chin comes down a little behind the hand).
@@ -2336,6 +2378,26 @@ void Band::Carry( int inMember, const Vector3& inFeet, const glm::quat& inTurn, 
 }
 
 
+float Band::SeatThrow( int inIndex, glm::vec3& outJolt, glm::quat& outTip ) const
+{
+    // A body bounces more than the deck under it (its knees and its seat are springs of their
+    // own): the spring's throw, made more of. It sways with it too: tipped toward where it has
+    // been thrown (its top lags the deck's lurch), about its feet. A drummer on a throne, holding
+    // sticks over a kit that stays put, rides it half as hard.
+    const float give = inIndex == VenueData::Drums ? 1.1f : 2.2f;
+    outJolt = m_members[inIndex].Jolt * give;
+    outJolt.y = std::clamp( outJolt.y, -0.04f, 0.2f );
+    const glm::vec3 sideways( outJolt.x, 0.f, outJolt.z );
+    const float lean = std::min( glm::length( sideways ) * 90.f, 8.f );
+    outTip = glm::quat( 1.f, 0.f, 0.f, 0.f );
+    if( lean > 0.01f )
+    {
+        outTip = glm::angleAxis( lean * kDeg, glm::normalize( glm::cross( glm::vec3( 0.f, 1.f, 0.f ), sideways ) ) );
+    }
+    return lean;
+}
+
+
 void Band::PlaceCarried( int inIndex )
 {
     Member& member = m_members[inIndex];
@@ -2344,20 +2406,9 @@ void Band::PlaceCarried( int inIndex )
         return;
     }
     const glm::quat facing = member.CarryTurn * Axis( member.Yaw, kY );
-    // A body bounces more than the deck under it (its knees and its seat are springs of their
-    // own): the spring's throw, made more of. It sways with it too: tipped toward where it has
-    // been thrown (its top lags the deck's lurch), about its feet. A drummer on a throne, holding
-    // sticks over a kit that stays put, rides it half as hard.
-    const float give = inIndex == VenueData::Drums ? 1.1f : 2.2f;
-    glm::vec3 jolt = member.Jolt * give;
-    jolt.y = std::clamp( jolt.y, -0.04f, 0.2f );
-    const glm::vec3 sideways( jolt.x, 0.f, jolt.z );
-    const float lean = std::min( glm::length( sideways ) * 90.f, 8.f );
-    glm::quat tip( 1.f, 0.f, 0.f, 0.f );
-    if( lean > 0.01f )
-    {
-        tip = glm::angleAxis( lean * kDeg, glm::normalize( glm::cross( glm::vec3( 0.f, 1.f, 0.f ), sideways ) ) );
-    }
+    glm::vec3 jolt;
+    glm::quat tip;
+    const float lean = SeatThrow( inIndex, jolt, tip );
     Transform& group = member.Group->GetComponent<Transform>();
     member.Planted = member.SeatHeight <= 0.f && inIndex != VenueData::Drums;
     if( member.Planted )

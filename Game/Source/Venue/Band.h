@@ -155,7 +155,12 @@ private:
         float SeatHeight = 0.f;
         bool PowerStance = false;
         bool Gear = true;
-        std::string Skin;          // the atlas they wear
+        // A seated driver's steering wheel (the spot's, in their own space at rest): the hub,
+        // its axis toward them and the rim's radius. Zero radius: no wheel.
+        glm::vec3 Wheel{ 0.f };
+        glm::vec3 WheelAxis{ 0.f, 0.5f, -0.87f };
+        float WheelRadius = 0.f;
+        std::string Skin;         // the atlas they wear
         // Carried (Carry): the spot's turn since the scene was read, and the spring between the
         // deck and the body: how far the body is off its spot, and its own velocity.
         bool Carried = false;
@@ -172,6 +177,9 @@ private:
     };
     // A carried member's group and backline placed on their spot, the body off it by the spring.
     void PlaceCarried( int inIndex );
+    // How far PlaceCarried throws a body off its spot (unless it's planted) and the tip it gives
+    // it about the feet; returns that tip in degrees.
+    float SeatThrow( int inIndex, glm::vec3& outJolt, glm::quat& outTip ) const;
 
     void BuildDrums( VenueKit& inKit, Member& ioMember );
     void BuildStringed( VenueKit& inKit, Member& ioMember, bool inBass );

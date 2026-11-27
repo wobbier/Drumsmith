@@ -91,7 +91,7 @@ def band(s, marks, y):
     s.spot(marks, 'Vocals', (VOCALS[0], y, VOCALS[1]))
 
 
-def shot(s, marks, flag, eye, target, fov=50.0, hold=None, hand=False, end=None, via=(), focus=False, heli=False, ride=0.0, sky=None, lin=False, lead=None):
+def shot(s, marks, flag, eye, target, fov=50.0, hold=None, hand=False, end=None, via=(), focus=False, heli=False, ride=0.0, sky=None, lin=False, lead=None, pov=False, calm=False):
     """The story shot for flag: from eye at target; end (eye, target, fov) is where it moves to,
     by way of via [(eye, target, fov), ...]. focus: pull focus to the target (and soften the rest).
     heli: shot from a helicopter on a long lens (the aim hunts, the zoom punches in). ride: the
@@ -99,12 +99,14 @@ def shot(s, marks, flag, eye, target, fov=50.0, hold=None, hand=False, end=None,
     hour of the procedural sky the shot is under, whatever the venue has behind it. lin: the move
     runs at one speed, not eased (a camera keeping pace with something). lead: 'l' or 'r', the
     side of the picture the subject (the middle of the spot's view) is turned to while the
-    highway is up, clear of it (Director: the story tag's leadl / leadr). A shot on
+    highway is up, clear of it (Director: the story tag's leadl / leadr). pov: through someone's
+    eyes (the near plane comes in, so their own arm by the lens isn't cut off). calm: the picture
+    doesn't push in on the beat (a quiet room). A shot on
     Earth (far out along x, beyond heaven's sky) is tagged lights: the police lights and the fire
     stay in colour through a black and white look."""
     def f(e, t):
         return f'/f{math.dist(e, t):.2f}' if focus else ''
-    tag = 'story/' + flag + (f'/{hold:g}' if hold else '') + ('/hand' if hand else '') + ('/heli' if heli else '') + ('/lin' if lin else '') + (f'/ride{ride:g}' if ride else '') + (f'/sky{sky:g}' if sky is not None else '') + (f'/lead{lead}' if lead else '') + ('/lights' if eye[0] > 1000 else '') + f(eye, target)
+    tag = 'story/' + flag + (f'/{hold:g}' if hold else '') + ('/hand' if hand else '') + ('/heli' if heli else '') + ('/pov' if pov else '') + ('/lin' if lin else '') + (f'/ride{ride:g}' if ride else '') + (f'/sky{sky:g}' if sky is not None else '') + (f'/lead{lead}' if lead else '') + ('/calm' if calm else '') + ('/lights' if eye[0] > 1000 else '') + f(eye, target)
     s.camera_spot('Story ' + flag, marks, eye, target, 'Custom', fov, tag)
     views = [[list(eye), list(target), fov]]
     for i, (e, t, v) in enumerate(via):
@@ -718,11 +720,19 @@ def highway():
     PULLED_UP = ((-3.5, -19.0, 14), (5.5, -16.0, -20), (-1.0, -28.0, 6), (6.5, -31.0, -12))
 
     def trees(parent, clearing=False):
-        # Real trees (MitchTree), the same twenty-two every 96 m.
-        spots = A.roadside_spots(-480, 192, 19, 72, 22, 5, period=96.0, y=-0.12)
-        if clearing:
-            spots = [at for at in spots if not (13 < at[0] < 40 and W[2] - 10 < at[2] < W[2] + 30)]
-        A.plant_roadside(s, parent, V, spots)
+        # Forest both sides (MitchTree), the same pattern every 96 m: packed in from the verge
+        # with undergrowth along its edge, thinning into the haze. A pull-off on the right in
+        # every loop at z 64, where the billboards that go by stand (Signs: 1920 m, both
+        # at 64 in a loop of 96), and at the wreck the clearing the marked one stands in.
+        spots = A.forest_spots(-480, 192, 19.0, 100.0, 5, 96.0, gap=(3.6, 7.5))
+        brush = A.forest_spots(-480, 192, 17.6, 23.0, 9, 96.0, gap=(2.6, 3.2), count=60)
+
+        def open_ground(at):
+            local = (at[2] + 480) % 96
+            if at[0] > 0 and at[0] < 44 and abs(local - 64) < 10:
+                return True
+            return clearing and 13 < at[0] < 40 and W[2] - 10 < at[2] < W[2] + 30
+        A.plant_forest(s, parent, V, [at for at in spots if not open_ground(at)], [at for at in brush if not open_ground(at)])
         for k in range(-4, 2):
             s.box('Reflector post', parent, (17.5, 0.6, k * 96 + 30), (0.08, 1.2, 0.08), STEEL, shadows=False)
 
@@ -888,7 +898,13 @@ def highway():
     # hands. The band's singer goes from the seat (their spot dropped far underground, which
     # Band::Carry takes as a jump, not a throw) and a figure dressed as them stands on the bonnet.
     leaves = P.clip(V, 'SingerLeavesTheWheel', 2, [P.track('Position', [(0, (0, 0, 0)), (1, (0, -4000, 0)), (2, (0, -4000, 0))])])
-    s.spot(CIR.clocked(s, tractor, 'Singer at the wheel', 'pedal_jammed', leaves, loop=False), 'Vocals', rel((-0.59, 1.40, 12.04), TRACTOR_MID), yaw=180, seat_height=0.61)
+    # Their free hand on the wheel (BandTractor's 'Steering wheel rim', measured: the rim's
+    # centreline 0.22 round a hub at (-0.587, 2.342, 12.52), tipped back like a bus's, its face
+    # toward the driver along (0, 0.65, -0.76)). In the singer's space: facing +z, so the
+    # offset from their feet as it stands.
+    singer_at, wheel_hub = (-0.59, 1.40, 12.04), (-0.587, 2.342, 12.52)
+    wheel = (tuple(h - f for h, f in zip(wheel_hub, singer_at)), (0.0, 0.65, -0.76), 0.22)
+    s.spot(CIR.clocked(s, tractor, 'Singer at the wheel', 'pedal_jammed', leaves, loop=False), 'Vocals', rel(singer_at, TRACTOR_MID), yaw=180, seat_height=0.61, wheel=wheel)
     s.spot(tractor, 'Bass', rel((1.13, 1.73, 12.02), TRACTOR_MID), yaw=-90, seat_height=0.56)
     s.spot(tractor, 'Guitar', rel(ROOF_AT, TRACTOR_MID), power=True, gear=False)
 
@@ -1253,7 +1269,7 @@ def highway():
          via=[((2.7, 2.75, 12.7), window, 40)], end=((3.6, 4.2, 10.0), roof, 44))
     shot(s, marks, 'cop_radio', (seat[0] + 1.9, fy + 0.02, seat[2] + 0.8), cop_face, 34, 5, focus=True, end=((seat[0] + 1.65, fy, seat[2] + 0.55), cop_face, 28))
     shot(s, marks, 'cop_nods', (seat[0] - 0.2, fy + 0.1, car_at[2] + 2.1), cop_face, 30, 5, focus=True, end=((seat[0] - 0.05, fy + 0.06, car_at[2] + 1.7), cop_face, 22))
-    shot(s, marks, 'heli_again', (40, 26, 22), (0, 1.5, 0), 34, 8, heli=True, via=[((44, 24, 2), (0, 1.5, 0), 26)], end=((36, 22, -20), (0, 1.5, 2), 20))
+    shot(s, marks, 'heli_again', (40, 34, 22), (0, 1.5, 0), 34, 8, heli=True, via=[((44, 32, 2), (0, 1.5, 0), 26)], end=((36, 30, -20), (0, 1.5, 2), 20))
     shot(s, marks, 'cruiser_flips', (-3.5, 2.7, -0.4), (-7.6, 1.0, -11.0), 64, 5, hand=True, end=((-3.3, 2.9, -0.8), (-11.0, 1.6, -70.0), 40))
     shot(s, marks, 'roadblock', (0.6, 5.9, 9.2), (0, 1.0, 90.0), 58, 5.5, hand=True, end=((1.4, 6.0, 8.6), (0, 0.5, 24.0), 74))
     shot(s, marks, 'ramp_ahead', (-0.9, 6.3, 9.4), (0, 0.8, 120.0), 46, AHEAD - 0.4, hand=True, end=((-0.6, 6.0, 9.0), (0, 1.0, 26.0), 64))
@@ -1295,12 +1311,28 @@ def hell():
     # and would stand in front of that cloud: it is hidden from 'earth_lost' (they are inside the
     # layer) until 'earth_back' (they have been thrown back down through it, under its base again).
     EARTH_DROP, PLUNGE = 400.0, 5.44
-    # The singer's eyes while they hang there reaching (aloft, the head tipped back), and the light
-    # they reach up into: 8 m out just past their raised fingertips, 47 degrees up, ahead and to
-    # their left.
+    # Where heaven is: not straight overhead (a camera looking straight up has no horizon: the
+    # picture rolled as it tilted, and the gates came out upside down) but GATE_UP degrees up
+    # behind the band, upstage, so the house's cameras hold the band and the gates over them in
+    # one picture. The light, the gates and the refusal are built as if overhead (the gates
+    # lying open across the axis, GATE_FAR metres up it) under toward_gates(), which tips that
+    # axis back about GATE_PIVOT; gate_world() is where a point of it ends up.
+    GATE_UP, GATE_PIVOT, GATE_FAR = 45.0, (0.0, 2.9, 3.0), 42.0
+
+    def toward_gates(parent):
+        tipped = s.entity('Toward the gates', parent, GATE_PIVOT, (90.0 - GATE_UP, 0, 0))
+        return s.entity('(venue frame)', tipped, tuple(-v for v in GATE_PIVOT))
+
+    def gate_world(at):
+        t = math.radians(90.0 - GATE_UP)
+        y, z = at[1] - GATE_PIVOT[1], at[2] - GATE_PIVOT[2]
+        return (at[0], GATE_PIVOT[1] + y * math.cos(t) - z * math.sin(t), GATE_PIVOT[2] + y * math.sin(t) + z * math.cos(t))
+    GATE_AT = gate_world((0, GATE_FAR, 3))           # the middle of the gates' opening, once they are down
+    # The singer's eyes while they hang there reaching: turned round to the gates (band_reach),
+    # the head tipped back, the free hand up at them. PLEA_TOWARD: from the eyes to the opening.
     PLEA_EYES = (VOCALS[0], 2.92, VOCALS[1])
-    PLEA_TOWARD = (0.1936, 0.7314, -0.6539)
-    PLEA_LIGHT = tuple(e + 8.0 * d for e, d in zip(PLEA_EYES, PLEA_TOWARD))
+    PLEA_TOWARD = tuple(c / math.dist(GATE_AT, PLEA_EYES) for c in (g - e for g, e in zip(GATE_AT, PLEA_EYES)))
+    PLEA_LIGHT = GATE_AT
     BREAK_GLOW = 4.5                 # the night through the break in the road, seen from 150 m down the shaft's haze
     crash = P.between(s, root, 'The crash site', None, 'fell', 0.0)
     # (No dome of stars here: this stretch is under the engine's own sky, which the song's sky_
@@ -1373,9 +1405,14 @@ def hell():
     P.actor(s, runner, 'Cop', *COP_LOOK, (0, 0, 0), 0, motion=P.gait(V, 'CopStrides', 20, 0.9, 0.32, 0.035, cycles=5), speed=1.1556, once=True, Lean=10.0, Crouch=0.05,
             LeftLeg=P.leg(4), RightLeg=P.leg(4), LeftArm=P.arm(10, 8, 40, grip=0.8), RightArm=P.arm(10, 8, 40, grip=0.8))
     kneels = (kneel_at[0], 0, kneel_at[2])
-    P.actor(s, P.between(s, crash, 'Cop kneeling', 'cop_kneels', None, 0.3, kneels), 'Cop', *COP_LOOK, kneels, 90, 'Kneeling', Bow=18.0, Lean=10.0, Nod=24.0,
+    P.actor(s, P.between(s, crash, 'Cop kneeling', 'cop_kneels', 'cop_cpr', 0.3, kneels), 'Cop', *COP_LOOK, kneels, 90, 'Kneeling', Bow=18.0, Lean=10.0, Nod=24.0,
             HeadTurn=P.turn_to(kneels, 90, (DRUMMER[0] + 0.3, 0.2, DRUMMER[1] + 2.0), 45.0), LeftLeg=P.leg(8), RightLeg=P.leg(8),
             LeftArm=P.arm(hand=(-0.16, 0.5, 0.22), pole=(-1, 0, -0.6), palm=(0, -1, 0), grip=0.3), RightArm=P.arm(hand=(0.16, 0.5, 0.22), pole=(1, 0, -0.6), palm=(0, -1, 0), grip=0.3))
+    # From 'cop_cpr' he is working on them: compressions, in at the drummer's chest (as My Hero
+    # finds him), and still at it under them as they rise and when they come back down.
+    (cx, cz), cpr_yaw = beside_chest(CRASH_LYING['drummer'], 1, 0.53)
+    cpr_at = (cx, 0, cz)
+    P.actor(s, P.between(s, crash, 'Cop CPR', 'cop_cpr', None, 0.3, cpr_at), 'Cop', *COP_LOOK, cpr_at, cpr_yaw, motion=P.compressions(V), **P.kneeling_over())
 
     # 1b. The way up. (The cloud itself is the sky's, above, and the haze inside it the game's.)
     tease = P.between(s, root, 'The way up', 'ascent', 'fell', 0.0)
@@ -1388,11 +1425,12 @@ def hell():
     # The light from above, growing; then the gates themselves coming down to meet them.
     glory = P.gated(s, P.gated(s, tease, 'The light from above', 'heavens_light', True, 9.0, (0, 320, 3)), 'The light (until denied)', 'denied', False, 0.12, (0, 320, 3))
     gold = (1.0, 0.86, 0.58)
-    A.glow_card(s, glory, V, 'Glory', (0, 135, 3), 120.0, gold, 2.6, (90, 0, 0))
+    glory_up = toward_gates(glory)
+    A.glow_card(s, glory_up, V, 'Glory', (0, 135, 3), 120.0, gold, 2.6, (90, 0, 0))
     for i in range(7):
         a = 2 * math.pi * i / 7 + 0.3
         x, z = math.cos(a) * 16, math.sin(a) * 16
-        A.shaft(s, glory, V, f'Sunbeam {i}', (x * 0.25, 150, z * 0.25 + 3), (x, -30, z + 3), 7.0, gold, 0.14)
+        A.shaft(s, glory_up, V, f'Sunbeam {i}', (x * 0.25, 150, z * 0.25 + 3), (x, -30, z + 3), 7.0, gold, 0.14)
     s.light('Glory light', glory, (0, 34, 3), 'Point', gold, 5200.0, 80, fog=CIR.FOG)
     for i, x in enumerate((-5.0, 5.0)):
         at = (x, 9, -6)
@@ -1401,34 +1439,49 @@ def hell():
                 StartColor=[1.0, 0.9, 0.6], StartColor2=[1.0, 1.0, 0.9], EndColor=[1.0, 0.85, 0.5], Intensity=3.0, Gravity=0.25, Drag=0.2, NoiseStrength=0.5,
                 Blend='Additive', EmissionRate=30, MaxParticles=160, FadeIn=0.2)
     gates = P.gated(s, P.gated(s, tease, 'The gates', 'gates', True, 2.0, (0, 420, 3)), 'The gates (until denied)', 'denied', False, 0.12, (0, 60, 3))
-    gates = P.play(s, gates, 'The gates come down to them', 'gates', P.clip(V, 'GatesComeDown', 1020, [P.track('Position', [(0, (0, 250, 0)), (400, (0, 120, 0)), (800, (0, 35, 0)), (1020, (0, 0, 0))])]))
-    # Lying open overhead, so that they rise up into the opening.
-    A.model(s, gates, 'The gates', A.gate(V), (0, 30, 3 - 14.3), (90, 0, 0), 2.2, A.mat(V, 'Palette', (1, 1, 1), glow=(1.0, 0.9, 0.6), power=1.3, metallic=0.7, rough=0.3), shadows=False)
+    gates = P.play(s, toward_gates(gates), 'The gates come down to them', 'gates', P.clip(V, 'GatesComeDown', 1020, [P.track('Position', [(0, (0, 250, 0)), (400, (0, 120, 0)), (800, (0, 35, 0)), (1020, (0, 0, 0))])]))
+    # Open across the way up, facing them down it, the arch to the top of the picture (the middle
+    # of the opening, 6 m up the model, on the axis): they rise toward the opening.
+    A.model(s, gates, 'The gates', A.gate(V), (0, GATE_FAR, 3 + 6.0 * 2.2), (-90, 0, 0), 2.2, A.mat(V, 'Palette', (1, 1, 1), glow=(1.0, 0.9, 0.6), power=1.3, metallic=0.7, rough=0.3), shadows=False)
     burst_spin = P.clip(V, 'GlorySpin', 1800, [P.track('Rotation', [(0, (0, 0, 0)), (600, (0, 120, 0)), (1200, (0, 240, 0)), (1800, (0, 359.9, 0))])])
-    A.model(s, P.looping(s, gates, 'Glory', burst_spin, (0, 44, 3)), 'Sunburst', A.sunburst(V), (0, 0, 0), (90, 0, 0), 46.0,
+    A.model(s, P.looping(s, gates, 'Glory', burst_spin, (0, GATE_FAR + 14, 3)), 'Sunburst', A.sunburst(V), (0, 0, 0), (90, 0, 0), 46.0,
             A.mat(V, 'Palette', (0, 0, 0), glow=gold, power=1.6, additive=True, both=True), shadows=False)
-    # The plea (from 'reach', seen through the singer's eyes): the light just beyond the hand they
-    # reach up into it, its rays pouring down past the fingers, until the hand shuts it out.
+    # The plea (from 'reach', seen through the singer's eyes): the hand goes up into the gates'
+    # opening, the light in it pouring down past the fingers, until the hand shuts it out.
     plea = P.between(s, tease, 'The light over the hand', 'reach', 'band_shield', 0.6, PLEA_LIGHT)
-    A.glow_card(s, plea, V, 'The light over the hand', PLEA_LIGHT, 1.5, (1.0, 0.93, 0.75), 5.0, (47, -16.5, 0))
-    across = (0.959, 0.0, 0.284)                                    # square to PLEA_TOWARD, level
-    upward = (-0.208, 0.682, 0.702)                                 # square to both
+    A.glow_card(s, plea, V, 'The light over the hand', PLEA_LIGHT, 9.0, (1.0, 0.93, 0.75), 4.0, look_rotation(PLEA_LIGHT, PLEA_EYES))
+    across = (1.0, 0.0, 0.0)                                        # square to PLEA_TOWARD, level
+    upward = (0.0, PLEA_TOWARD[2], -PLEA_TOWARD[1])                 # square to both
     for i in range(9):
         a = 2 * math.pi * i / 9 + 0.2
         past = tuple(e - 1.5 * d + 1.1 * (math.cos(a) * c + math.sin(a) * u) for e, d, c, u in zip(PLEA_EYES, PLEA_TOWARD, across, upward))
         A.shaft(s, plea, V, f'Ray past the fingers {i}', PLEA_LIGHT, past, 0.5, gold, 0.3)
-    s.light('The light on the hand', plea, (PLEA_EYES[0], PLEA_EYES[1] + 2.0, PLEA_EYES[2] - 2.0), 'Point', (1.0, 0.92, 0.75), 300.0, 6)
-    # Denied: the light is gone at a stroke, and what comes down instead is red. From the apex it
-    # goes on up away from them as they fall.
-    no = P.between(s, root, 'Denied', 'denied', 'fell', 0.05)
-    no = P.play(s, no, 'The refusal, left above', 'apex', P.clip(V, 'RefusalGoesUp', 330, [P.track('Position', [(0, (0, 0, 0)), (60, (0, 2, 0)), (150, (0, 40, 0)), (240, (0, 160, 0)), (330, (0, 420, 0))])]))
-    A.glow_card(s, no, V, 'The refusal', (0, 60, 3), 150.0, (1.0, 0.08, 0.03), 3.5, (90, 0, 0))
+    s.light('The light on the hand', plea, (PLEA_EYES[0], PLEA_EYES[1] + 2.0, PLEA_EYES[2] + 2.0), 'Point', (1.0, 0.92, 0.75), 300.0, 6)
+    # Denied: the light and the gates are gone at a stroke, and where they stood there is a black
+    # thunderhead lit red from inside (the red is additive, and over the day's blue alone it was
+    # a pink disc: it needs the dark behind it), which from the apex goes on up away from them
+    # as they fall.
+    denied = P.between(s, root, 'Denied', 'denied', 'fell', 0.05)
+    no = P.play(s, toward_gates(denied), 'The refusal, left above', 'apex', P.clip(V, 'RefusalGoesUp', 330, [P.track('Position', [(0, (0, 0, 0)), (60, (0, 2, 0)), (150, (0, 40, 0)), (240, (0, 160, 0)), (330, (0, 420, 0))])]))
+    A.particles(s, no, 'Thunderhead', (0, GATE_FAR + 3, 3), Shape='Sphere', ShapeRadius=13.0, Lifetime=[2.5, 4.5], Speed=[1.0, 4.0], Size=[9.0, 17.0], EndSize=1.5,
+                StartColor=[0.05, 0.03, 0.04], StartColor2=[0.12, 0.05, 0.06], EndColor=[0.03, 0.02, 0.03], StartAlpha=0.6, EndAlpha=0.0, FadeIn=0.12, Gravity=0.0, Drag=0.3,
+                NoiseStrength=1.5, NoiseFrequency=0.2, Blend='Alpha', Lit=False, EmissionRate=70, MaxParticles=320, Texture=A.tex(V, 'Puff'), AngularVelocity=[-25, 25])
+    A.glow_card(s, no, V, 'The refusal', (0, GATE_FAR - 3, 3), 26.0, (1.0, 0.05, 0.02), 3.0, (90, 0, 0))
+    A.glow_card(s, no, V, 'The refusal, its heart', (0, GATE_FAR - 4, 3), 9.0, (1.0, 0.4, 0.25), 5.0, (90, 0, 0))
     s.light('Refusal', no, (0, 18, 3), 'Point', (1.0, 0.12, 0.06), 7000.0, 70, fog=CIR.FOG)
-    bolt = [(0.0, 60.0), (2.2, 44.0), (-1.4, 33.0), (1.8, 22.0), (-0.9, 13.0), (0.4, 4.5)]
-    for i, ((x0, y0), (x1, y1)) in enumerate(zip(bolt, bolt[1:])):
-        length = math.hypot(x1 - x0, y1 - y0)
-        s.box(f'Bolt {i}', no, ((x0 + x1) / 2, (y0 + y1) / 2, 3.2), (0.3, length + 0.2, 0.3), (1, 0.9, 0.85), rot=(0, 0, math.degrees(math.asin((x0 - x1) / length))),
-              emissive=(1.0, 0.35, 0.25), emissive_intensity=40, shadows=False)
+    # And out of it the bolt, down the way they came up, onto the hand the singer holds against
+    # it: lightning, so it is there for a few frames, gone, and strikes again by another path
+    # (two bolts, each shown and shrunk away to the strike by its own clip, 0.6 s in all).
+    struck = (PLEA_EYES[0] + 0.05, PLEA_EYES[1] + 0.35, PLEA_EYES[2] + 0.4)
+    on, off = (1, 1, 1), (0.001, 0.001, 0.001)
+    flickers = (('BoltFirst', 11, [(0, on), (3, on), (4, off), (11, off), (12, on), (17, on), (18, off), (20, off)]),
+                ('BoltAgain', 23, [(0, off), (5, off), (6, on), (10, on), (11, off), (20, off)]))
+    for i, (name, seed, keys) in enumerate(flickers):
+        flicker = P.play(s, denied, f'The bolt {i}', 'denied', P.clip(V, name, 20, [P.track('Scale', keys)]), struck)
+        away = tuple(g - c for g, c in zip(GATE_AT, struck))
+        A.model(s, flicker, 'Bolt', A.bolt(V, seed), away, look_rotation(GATE_AT, struck), (1.5, 1.5, math.dist(GATE_AT, struck)),
+                A.mat(V, 'Glow', (0, 0, 0), glow=(1.0, 0.85, 0.8), power=60.0, additive=True, both=True), shadows=False)
+        A.glow_card(s, flicker, V, 'Where it strikes', (0, 0, 0), 2.6 - 0.6 * i, (1.0, 0.8, 0.7), 4.0)
 
     # The free fall ('free_fall' until they hit): the air tearing up past them, a pale trail over each of
     # them, so they show as streaks against the night from the ground.
@@ -1502,13 +1555,23 @@ def hell():
     # The break in the road, far above: a ragged fissure in the dark with the night they fell out
     # of showing through it, moonlight coming down. (Its glow is kept under white so that its
     # shape and colour read from the bottom of the shaft: a soft white glow card was a blank pill.)
+    # The way back goes out: from Limbo's flag (a moment after the impact) the night closes up to
+    # nothing about the middle of the tear and the moonlight down the throat dies with it, gone
+    # before the 'fell' shot looking up at it ends. There is no going back.
     night = (0.42, 0.6, 1.0)
     under, through = A.road_break(V)
     A.model(s, upper, 'The road, far above', under, (0, 150, 3), (0, 0, 0), 1.0, A.mat(V, 'Palette', (1, 1, 1), rough=1.0), shadows=False)
-    A.model(s, upper, 'The night through the road', through, (0, 150, 3), (0, 0, 0), 1.0, A.mat(V, 'Palette', (0, 0, 0), glow=night, power=BREAK_GLOW, glow_tex=False), shadows=False)
-    s.light('Slit light', upper, (0, 70, 3), 'Spot', (0.7, 0.82, 1.0), 60000.0, 110, rot=(90, 0, 0), inner=5, outer=11)
-    s.light('Pit glow', upper, (0, -14, 3), 'Point', (1.0, 0.3, 0.08), 2600.0, 40)
-    A.glow_card(s, upper, V, 'The pit', (0, -70, 3), 60.0, (1.0, 0.22, 0.03), 3.0, (90, 0, 0))
+    # (The tear alone is a speck from down here: the moonlight it lets in down the top of the
+    # throat's walls is what reads as the way out, a pale end to the red tunnel.)
+    way_back = P.gated(s, upper, 'The way back (going out)', CIR.flag(1), False, 2.4, (0, 150, 3))
+    A.model(s, way_back, 'The night through the road', through, (0, 150, 3), (0, 0, 0), 1.0, A.mat(V, 'Palette', (0, 0, 0), glow=night, power=BREAK_GLOW * 2.0, glow_tex=False), shadows=False)
+    s.light('Slit light', way_back, (0, 70, 3), 'Spot', (0.7, 0.82, 1.0), 60000.0, 110, rot=(90, 0, 0), inner=5, outer=11)
+    s.light('Moonlight down the throat', way_back, (0, 147, 3), 'Spot', night, 90000.0, 120, rot=(90, 0, 0), inner=30, outer=62)
+    # The pit's glow is under them only until Limbo's flag: then the throat goes on up, and it
+    # would go with it, up past them, an orange sun over the shaft hiding the road.
+    pit = P.gated(s, upper, 'The pit (under them)', CIR.flag(1), False, 0.3, (0, -70, 3))
+    s.light('Pit glow', pit, (0, -14, 3), 'Point', (1.0, 0.3, 0.08), 2600.0, 40)
+    A.glow_card(s, pit, V, 'The pit', (0, -70, 3), 60.0, (1.0, 0.22, 0.03), 3.0, (90, 0, 0))
     for i, x in enumerate((-3.0, 3.0)):
         s.light(f'Fall wash {i}', fall, (x, -7, -1), 'Spot', (1.0, 0.35, 0.1), 1500.0, 22, rot=look_rotation((x, -7, -1), (x * 0.4, 1.5, 3.5)), inner=22, outer=42, show='Wash', group=i, fog=CIR.FOG)
         s.light(f'Fall wash {i + 2}', fall, (x * 0.5, 12, -2), 'Spot', (0.75, 0.82, 1.0), 1500.0, 24, rot=look_rotation((x * 0.5, 12, -2), (x * 0.3, 1.5, 3.5)), inner=18, outer=36, show='Wash', group=i + 2, fog=CIR.FOG)
@@ -1708,11 +1771,51 @@ def hell():
         if tier is not None:
             crowds.setdefault(tier, {}).setdefault('figures', []).append((b, demon_poses[k], at, yaw, scale))
         return g
+    # The demon babes on the balustrade's plinths, between the gargoyles: the succubus
+    # (Game/Tools/MakeDemon.py), skinned, each in her own colours and her own way of standing,
+    # turned down the stairs to the band. She shifts her weight on a slow loop of her own and
+    # nods to the beat as the playing moves her; frozen and thawed with the floor like its demons
+    # (the statue over her is the woman she was cut from), and turned to the throne on the encore.
+    ways = {
+        # One arm up throwing the horns, the other hand on her hip.
+        'horns': (P.CHEER, 80, 1.0,
+                  dict(Side=4.0, HeadTilt=-5.0, LeftLeg=P.leg(9), RightLeg=P.leg(5), RightArm=P.arm(168, 18, 20, grip=0.9),
+                       LeftArm=P.arm(hand=(-0.21, 1.0, 0.03), pole=(-1, 0.1, -0.7), grip=0.5)),
+                  [('Side', [(0, 4.0), (40, -4.0), (80, 4.0)]), ('RightArm.Raise', [(0, 168.0), (20, 150.0), (40, 168.0), (60, 150.0), (80, 168.0)]),
+                   ('Crouch', [(0, 0.0), (20, 0.04), (40, 0.0), (60, 0.04), (80, 0.0)])]),
+        # A hand on her hip, her weight on one leg, looking the band over.
+        'hip': (P.STANDING, 130, 1.0,
+                dict(Side=-5.0, Turn=10.0, HeadTilt=6.0, LeftLeg=P.leg(10), RightLeg=P.leg(4), LeftArm=P.arm(4, 14, 18, grip=0.2),
+                     RightArm=P.arm(hand=(0.21, 1.0, 0.03), pole=(1, 0.1, -0.7), grip=0.5)),
+                [('Side', [(0, -5.0), (65, 5.0), (130, -5.0)]), ('Turn', [(0, 10.0), (65, -6.0), (130, 10.0)]),
+                 ('Crouch', [(0, 0.0), (65, 0.03), (130, 0.0)])]),
+        # Both arms up, swaying.
+        'arms': (P.CHEER, 70, 1.0,
+                 dict(Side=6.0, LeftLeg=P.leg(8), RightLeg=P.leg(8), LeftArm=P.arm(160, 28, 35, grip=0.3), RightArm=P.arm(165, 24, 30, grip=0.3)),
+                 [('Side', [(0, 6.0), (35, -6.0), (70, 6.0)]), ('LeftArm.Spread', [(0, 28.0), (35, 14.0), (70, 28.0)]),
+                  ('RightArm.Spread', [(0, 14.0), (35, 28.0), (70, 14.0)]), ('Crouch', [(0, 0.0), (17, 0.05), (35, 0.0), (52, 0.05), (70, 0.0)])]),
+    }
+    sways = {way: P.clip(V, 'Babe_' + way, frames, [P.ftrack(prop, keys, 'SmoothStep') for prop, keys in tracks]) for way, (_, frames, _, _, tracks) in ways.items()}
+
+    def babe(parent, at, yaw, palette, way, n):
+        frozen_as, _, speed, pose, _ = ways[way]
+        g = s.entity('Demon babe', parent, at, (0, yaw, 0))
+        g = P.play(s, g, 'Turn', 'encore_called', P.turn_clip(V, P.wrap(P.yaw_to(at, throne) - yaw), 1.6 + 0.3 * (n % 3)))
+        e = P.actor(s, g, 'Demoness', None, None, (0, 0, 0), 0, motion=sways[way], speed=speed * (0.9 + 0.07 * (n % 4)), look=P.demoness(palette),
+                    HeadTurn=P.turn_to(at, yaw, (VOCALS[0], at[1], VOCALS[1]), 40.0), **pose)
+        e.add({'Type': 'VenueBeat', 'Offset': [0.0, 0.0, 0.0], 'Nod': 12.0, 'Every': (1.0, 2.0)[n % 2], 'Phase': (0.0, 0.5, 0.0)[n % 3], 'Calm': 0.25})
+        crowds.setdefault('floor', {}).setdefault('figures', []).append(('Mother_02', frozen_as, at, yaw, 1.0))
+        # A small warm light on her, with the fire: in the stairs' red alone her colours were lost
+        # (her skin, hair and wings all one dark red from the middle of the stairs).
+        a = math.radians(yaw)
+        s.light('Demon babe light', burning, (at[0] + 1.3 * math.sin(a), at[1] + 2.2, at[2] + 1.3 * math.cos(a)), 'Point', (1.0, 0.74, 0.58), 55.0, 5.5, fog=0.0)
+
     rng = random.Random(23)
+    cast = {(-1, 2): ('A', 'hip'), (1, 2): ('C', 'horns'), (-1, 6): ('B', 'arms'), (1, 6): ('A', 'hip'), (-1, 10): ('C', 'horns'), (1, 10): ('B', 'arms')}
     for side in (-1, 1):
         for i in (2, 6, 10):
-            b, _ = bodies[(i + side) % len(bodies)]
-            demon(thawed_in('floor'), (side * 4.45, (i + 1) * rise + 1.6, z0 - i * run - run / 2), 90 * side + 180 + rng.uniform(-30, 30), b, 'cheer' if i % 4 == 2 else 'stand')
+            palette, way = cast[(side, i)]
+            babe(thawed_in('floor'), (side * 4.45, (i + 1) * rise + 1.6, z0 - i * run - run / 2), -side * 40 + rng.uniform(-30, 30) * 0.3, palette, way, i + (side > 0))
     for i in range(60):
         side = i % 3
         if side == 0:
@@ -1809,7 +1912,7 @@ def hell():
     # little past the next one's cue (the later shot takes the screen where two overlap): ending
     # on the cue to the hundredth left a frame or two of the director's own cut between them.
     shot(s, marks, 'ascent', (1.6, 5.5, 1.0), (kneel_at[0], -5, kneel_at[2]), 50, 10, hand=True, end=((1.0, 8.0, 0.5), (kneel_at[0], -40, kneel_at[2]), 40))
-    shot(s, marks, 'heavens_light', (-3.5, 0.8, -2.5), (0.5, 12, 4), 52, 9, end=((-2.5, 1.2, -4.0), (0, 40, 3), 60))
+    shot(s, marks, 'heavens_light', (-3.5, 0.8, -2.5), (0.5, 5, 4), 52, 9, end=((-2.5, 1.2, -4.0), (0, 40, 40), 60))
     head = {k: (x, HEAD_ALOFT, z) for k, (x, z) in (('vocals', VOCALS), ('guitar', GUITAR), ('bass', BASS))}
     v, g, b = head['vocals'], head['guitar'], head['bass']
     shot(s, marks, 'chorus_singer', (v[0] + 0.75, v[1] - 0.95, v[2] - 1.7), (v[0] + 0.1, v[1], v[2]), 50, 8.05, hand=True, lead='l',
@@ -1819,25 +1922,43 @@ def hell():
     shot(s, marks, 'chorus_bass', (b[0] - 0.9, b[1] - 1.1, b[2] - 1.6), b, 38, 7.4, hand=True, lead='r',
          end=((b[0] - 0.75, b[1] - 0.95, b[2] - 1.3), b, 34))
     kit = (DRUMMER[0] - 0.05, HEAD_ALOFT - 0.2, DRUMMER[1] + 0.3)     # the drummer's head, on the throne
-    shot(s, marks, 'chorus_drums', (kit[0] + 1.3, kit[1] - 0.5, kit[2] - 2.3), kit, 44, 7.8, hand=True, lead='r',
-         end=((kit[0] + 1.3, kit[1] - 0.15, kit[2] - 1.6), (0.2, 45, 6.0), 56))
+    # (No lead either: turned to one side while tipped up, the camera has the gates leaning over
+    # in the picture and half off its edge. It stands to the drummer's right instead and is aimed
+    # past them, so they are right of the highway and leave the picture that side as it tips up,
+    # and it ends under the gates' middle: they stand upright with a pillar to each side of the
+    # highway, which runs up into the opening.)
+    def under_gates(eye, degrees):
+        flat = math.hypot(GATE_AT[0] - eye[0], GATE_AT[2] - eye[2])
+        return (GATE_AT[0], eye[1] + flat * math.tan(math.radians(degrees)), GATE_AT[2])
+    drums_end = (kit[0] - 1.3, kit[1] - 0.15, kit[2] - 1.6)
+    shot(s, marks, 'chorus_drums', (kit[0] - 1.3, kit[1] - 0.5, kit[2] - 2.3), (kit[0] - 0.85, kit[1], kit[2]), 44, 7.8, hand=True,
+         end=(drums_end, under_gates(drums_end, 36), 64))
     # (The eyes: at the face, not in the head: from inside it a ghost's shell is its own head, and
-    # nothing of it behind that is drawn. Up 28 degrees, so the hand and the light
-    # just beyond it, 43 and 47 degrees up, sit high in the picture, out to the left.)
-    shot(s, marks, 'reach', PLEA_EYES, (PLEA_EYES[0], PLEA_EYES[1] + 18.8, PLEA_EYES[2] - 35.3), 72, 6.35, hand=True,
-         end=(PLEA_EYES, (PLEA_EYES[0], PLEA_EYES[1] + 20.6, PLEA_EYES[2] - 34.3), 66))
-    shot(s, marks, 'denied', (2.5, 1.2, -4.0), (0, 9, 3), 70, 1.55, hand=True, lead='l', end=((2.3, 1.3, -3.6), (0, 10, 3), 72))
+    # nothing of it behind that is drawn. The singer has turned upstage to the gates by now
+    # (band_reach lands 2.5 s before this); up 34 degrees and tilting on up to 38, the hand and
+    # the gates' opening beyond it, 45 and 43 degrees up, a little over the middle.)
+    # (The lens: just in front of the right eye, the side away from the raised arm, which at
+    # the middle of the face filled the left of the picture with upper arm.)
+    lens = (PLEA_EYES[0] + 0.09, PLEA_EYES[1] + 0.02, PLEA_EYES[2] + 0.08)
+
+    def up_from_eyes(degrees):
+        return (lens[0], lens[1] + 40 * math.sin(math.radians(degrees)), lens[2] + 40 * math.cos(math.radians(degrees)))
+    shot(s, marks, 'reach', lens, up_from_eyes(34), 72, 6.35, hand=True, pov=True, end=(lens, up_from_eyes(38), 66))
+    # (From nearly in line with them, so the singer, the bolt and the thunderhead stand over one
+    # another, and the lead takes all three clear of the highway together.)
+    shot(s, marks, 'denied', (1.2, 1.0, -5.0), (0.2, 9.5, 9), 72, 1.55, hand=True, lead='l', end=((1.1, 1.1, -4.6), (0.2, 10.5, 9), 74))
     shot(s, marks, 'apex', (-11.0, 1.0, -7.0), (0, 3.0, 3.0), 46, 4.85, lead='r', end=((-10.5, 1.4, -6.6), (0, 3.0, 3.0), 44))
     # (Out to the side of them and tipped 18 degrees off straight down toward them: that near
     # straight down the Director keeps the picture's top toward +z, so they are to one side of it
     # and the crash, almost straight down under the lens, to the other.)
-    shot(s, marks, 'free_fall', (-4.5, 8.5, 3.0), (10.3, -37.1, 3.0), 70, 3.85, hand=True, end=((-4.2, 8.0, 3.0), (10.6, -37.1, 3.0), 74))
+    shot(s, marks, 'free_fall', (-4.5, 8.5, 3.0), (10.3, -37.1, 3.0), 70, 5.05, hand=True, end=((-4.2, 8.0, 3.0), (10.6, -37.1, 3.0), 74))
     # Back at the crash, on the shoulder behind the burning truck as they come down at it: the
     # camera stands on the Earth, so it rides up with it (EarthComesBack, from 'earth_back'; this
     # shot is RETURNS_AT seconds into that, and lasts until the road reaches them), low by the
     # burning truck, up at the sky where they streak in, tilting down with them to the road (the
     # lead keeps the truck to one side and them to the other).
-    RETURNS_AT = PLUNGE - 2.24
+    # (Late: the free fall holds until the ground is about 90 m under them and coming fast.)
+    RETURNS_AT = PLUNGE - 1.04
     views = []
     eye_at = (11.5, 1.0, -5.0)                       # low by the truck's near end (on the Earth)
     toward = (VOCALS[0] - eye_at[0], VOCALS[1] + 2.0 - eye_at[2])
@@ -1855,7 +1976,23 @@ def hell():
     shot(s, marks, 'cop_runs', (-8.6, 1.0, -1.5), (car_door[0], 1.1, car_door[2]), 40, 3.2, hand=True, end=((-4.4, 1.3, 3.0), (kneel_at[0], 0.8, kneel_at[2]), 44))
     shot(s, marks, 'cop_kneels', (-3.2, 0.55, DRUMMER[1] - 0.6), (0.2, 1.3, DRUMMER[1] + 0.9), 38, 7, hand=True, focus=True, lead='l',
          end=((-3.0, 0.8, kneel_at[2] - 1.6), (kneel_at[0] + 0.3, 0.7, kneel_at[2]), 30))
-    shot(s, marks, 'fell', (2.2, 0.4, -0.8), (0, 2.0, 3.0), 66, 4, hand=True, ride=3, lead='r', via=[((1.6, 0.7, -1.1), (0, 20, 4.0), 72)], end=((1.0, 1.0, -1.4), (0, 140, 3.2), 50))
+    # The verses at the crash, before they leave it (they rise on the first "Lord knows I can't
+    # change"): the singer singing over their own body; the cop starting compressions on the
+    # drummer's; along the road past the two bodies either side; a crane up from by the burning
+    # rig over the whole site; and from over the kit down past the drummer to the cop at their
+    # body, where 'ascent' picks up as the road drops away.
+    shot(s, marks, 'own_body', (-1.7, 0.5, -1.5), (0.1, 1.0, 1.3), 46, 7.5, hand=True, lead='r', end=((-1.4, 0.75, -1.8), (0.1, 0.9, 1.5), 48))
+    # (From past the body's head, back toward the kit: the cop over the chest, the ghost at the
+    # drums beyond him.)
+    shot(s, marks, 'cop_cpr', (1.9, 0.45, cz + 2.2), (cx + 0.15, 0.8, cz - 0.5), 44, 7, hand=True,
+         end=((1.5, 0.55, cz + 1.8), (cx + 0.15, 0.75, cz - 0.5), 40))
+    shot(s, marks, 'left_behind', (-5.0, 0.4, 0.6), (GUITAR[0], 0.5, GUITAR[1] + 1.0), 40, 8, lead='l',
+         via=[((0.0, 0.5, -1.6), (0.0, 0.6, 3.0), 44)], end=((4.6, 0.4, 0.4), (BASS[0], 0.5, BASS[1] + 1.0), 40))
+    shot(s, marks, 'crash_crane', (7.5, 1.6, -9.5), (0.0, 1.4, 3.4), 44, 8, lead='l', end=((5.0, 8.5, -15.0), (0.5, 1.0, 3.0), 50))
+    shot(s, marks, 'last_look', (0.5, 2.3, 3.6), (cx + 0.1, 0.5, cz), 40, 7.2, hand=True, end=((0.3, 3.2, 4.2), (cx + 0.1, 0.4, cz), 34))
+    # (Cut while the throat is still all round them: 2.7 s after the impact Limbo's top comes up
+    # past the lens, and looking up through its ledges and the tube ends above them is a jumble.)
+    shot(s, marks, 'fell', (2.2, 0.4, -0.8), (0, 2.0, 3.0), 66, 2.5, hand=True, ride=3, lead='r', via=[((1.6, 0.7, -1.1), (0, 20, 4.0), 72)], end=((1.0, 1.0, -1.4), (0, 140, 3.2), 50))
     # The circles: no cut as one comes (the swap is the show), and the fall never slows to look.
     # The looking is done from inside them (CIR.shots): a camera among each circle's damned,
     # going up with the rock, framing them clear of the note highway as the band zips past; in
@@ -1927,8 +2064,14 @@ def heaven():
         s.light(f'Wash {i}', marks, (x, 8, -2), 'Spot', (1.0, 0.92, 0.75), 1200.0, 18, rot=look_rotation((x, 8, -2), (x * 0.4, 1, 3.5)), inner=22, outer=42, show='Wash', group=i)
     rng = random.Random(31)
     cloud_mat = A.mat(V, 'Palette', (1, 1, 1), glow=(0.84, 0.89, 1.0), power=0.5, rough=1.0)
-    cloud_gold = A.mat(V, 'Palette', (1, 0.95, 0.85), glow=(1.0, 0.84, 0.66), power=0.55, rough=1.0)
-    clouds_m = [A.cloud(V, k) for k in range(1, 5)]
+    white, gold = (0.97, 0.98, 1.0), (1.0, 0.89, 0.74)
+
+    def puffs(parent, name, at, scale, warm=False, count=18, alpha=0.88, bright=2.0, soft=None):
+        """A cumulus of soft billows where a cloud mesh of that scale (2 across, 1 high) stood."""
+        w, hgt, d = scale if isinstance(scale, (tuple, list)) else (scale, scale, scale)
+        size = min(w, d)
+        return A.soft_cloud(s, parent, V, name, at, (w * 0.85, hgt * 0.8, d * 0.85), (0.5 * size, 0.95 * size), int(count * 1.7),
+                            gold if warm else white, bright, alpha, soft)
 
     # The sky everything stands in, the sun, and the sea of cloud far below.
     # The engine's fog thickens with distance, so the sky is a dome only as far out as it has to
@@ -1940,8 +2083,8 @@ def heaven():
         a = 2 * math.pi * i / 26 + rng.uniform(-0.1, 0.1)
         r = rng.uniform(78, 112)
         sc = rng.uniform(14, 30)
-        A.model(s, root, 'Cloud tower', clouds_m[i % 4], (math.cos(a) * r, rng.uniform(-50, -12), -10 + math.sin(a) * r), (0, rng.uniform(0, 360), 0),
-                (sc, sc * rng.uniform(0.8, 1.8), sc), cloud_gold if i % 3 == 0 else cloud_mat, shadows=False)
+        at, yaw, tall = (math.cos(a) * r, rng.uniform(-50, -12), -10 + math.sin(a) * r), rng.uniform(0, 360), rng.uniform(0.8, 1.8)
+        puffs(root, 'Cloud tower', at, (sc, sc * tall, sc), i % 3 == 0, 24)
     for i in range(7):
         a = 2 * math.pi * i / 7 + 0.4
         r = rng.uniform(70, 100)
@@ -1957,8 +2100,7 @@ def heaven():
         layout = [(rng.uniform(0, 2 * math.pi), rng.uniform(r0, r1), rng.uniform(0, period), rng.uniform(size0, size1), rng.randrange(4)) for _ in range(count)]
         for copy in (-1, 0, 1):
             for a, r, y, size, kind in layout:
-                A.model(s, body, 'Cloud', clouds_m[kind], (math.sin(a) * r, y + copy * period, math.cos(a) * r + 3), (0, math.degrees(a) * 3, 0),
-                        (size, size * 0.8, size), cloud_gold if kind == 0 else cloud_mat, shadows=False)
+                puffs(body, 'Cloud', (math.sin(a) * r, y + copy * period, math.cos(a) * r + 3), (size, size * 0.8, size), kind == 0, 12, 0.8)
     A.particles(s, up, 'Wisps', (0, 14, 3), Shape='Box', BoxSize=[26, 4, 26], Lifetime=[2.5, 4.0], Speed=[0.0, 0.5], Size=[1.5, 3.5], EndSize=1.8,
                 StartColor=[1.0, 1.0, 1.0], StartColor2=[0.9, 0.93, 1.0], EndColor=[1.0, 1.0, 1.0], StartAlpha=0.26, EndAlpha=0.0, Gravity=0.75, Drag=0.0,
                 NoiseStrength=0.4, NoiseFrequency=0.3, Blend='Alpha', EmissionRate=22, MaxParticles=120, Texture=A.tex(V, 'Puff'), FadeIn=0.25, AngularVelocity=[-10, 10])
@@ -1978,6 +2120,19 @@ def heaven():
         stairs = (1 - A.smooth(6.0, 9.0, abs(x))) * (1 - A.smooth(zt - 22.0, zt - 26.0, z)) * A.smooth(4.0, 0.0, z)
         return max(pad, stairs)
     A.model(s, floor, 'Cloud floor', A.cloud_floor(V, 85.0, clear), (0, 0, 0), (0, 0, 0), 1.0, cloud_mat, shadows=False)
+    # Its surface in soft billows (the mesh under them is only the ground they stand in), kept
+    # off the dais and the way up the stairs, and heaped over its fall-away edge.
+    lumps = random.Random(47)
+    for gx in range(-8, 9):
+        for gz in range(-8, 9):
+            x, z = (gx + 0.5 * (gz % 2)) * 10.0 + lumps.uniform(-4.5, 4.5), gz * 10.0 + lumps.uniform(-4.5, 4.5)
+            r = math.hypot(x, z)
+            if r > 84 or clear(x, z) > 0.35:
+                continue
+            edge = A.smooth(60.0, 85.0, r)
+            big = lumps.uniform(0.7, 1.45)
+            A.soft_cloud(s, floor, V, 'Floor billows', (x, -1.1 - lumps.uniform(0, 0.8) - 6.0 * edge, z), (6.5 * big, (0.8 + 0.7 * lumps.random() + 3.0 * edge) * big, 5.5 * big),
+                         ((2.2 + 2 * edge) * big, (4.4 + 3 * edge) * big), int(12 + 8 * lumps.random()), white, 2.0, 0.85, 1.5, yaw=lumps.uniform(0, 360))
     textured(s.box('Kit dais', floor, (0, -0.16, 3.5), (12.0, 0.3, 12.0), (1, 1, 1), rough=0.12, metallic=0.25, shape='Cylinder'), V, 'Marble', (3, 3))
     A.model(s, floor, 'Kit dais, its gold', A.torus(V, 'DaisRing', 1.0, 0.012, 'gold', 48, 6, 'y'), (0, -0.02, 3.5), (0, 0, 0), 6.0,
             A.mat(V, 'Palette', (1, 1, 1), glow=(1, 1, 1), power=1.2, metallic=0.8, rough=0.3), shadows=False)
@@ -1991,7 +2146,7 @@ def heaven():
             # 8.2 m to the top of the capital: the director's orbit flies round the band at 10 m and
             # crosses this line (at 1.5 times the size it went through a capital).
             A.model(s, floor, 'Column', col, (side * 8.6, -1.4, z), (0, 0, 0), 1.2, marble)
-            A.model(s, floor, 'Column cloud', clouds_m[k % 4], (side * 8.6, -1.6, z), (0, k * 60, 0), (2.6, 1.6, 2.6), cloud_mat, shadows=False)
+            puffs(floor, 'Column cloud', (side * 8.6, -0.9, z), (2.6, 1.6, 2.6), count=12)
     for k in range(12):
         a = math.radians(200 + 140 * k / 11)
         if abs(math.cos(a)) < 0.2:
@@ -2005,22 +2160,14 @@ def heaven():
         if abs(x) < 10 and zt - 24 < z < 2:
             continue
         size = rng.uniform(2.5, 7) * (1 + r / 50)
-        A.model(s, floor, 'Cloud bank', clouds_m[i % 4], (x, -1.2 - rng.uniform(0, 1.2), z), (0, rng.uniform(0, 360), 0), (size, size * rng.uniform(0.45, 0.9), size),
-                cloud_gold if i % 5 == 0 else cloud_mat, shadows=False)
+        y, yaw, tall = -1.2 - rng.uniform(0, 1.2), rng.uniform(0, 360), rng.uniform(0.45, 0.9)
+        puffs(floor, 'Cloud bank', (x, y + 0.4, z), (size, size * tall, size), i % 5 == 0, 18)
     A.particles(s, floor, 'Mist on the floor', (0, 0.2, -4), Shape='Box', BoxSize=[60, 0.5, 70], Lifetime=[8.0, 14.0], Speed=[0.05, 0.4], Size=[2.5, 5.5], EndSize=1.5,
                 StartColor=[1.0, 1.0, 1.0], StartColor2=[0.92, 0.95, 1.0], EndColor=[1.0, 1.0, 1.0], StartAlpha=0.2, EndAlpha=0.0, Gravity=0.0, Drag=0.1,
                 NoiseStrength=0.3, NoiseFrequency=0.15, Blend='Alpha', EmissionRate=12, MaxParticles=170, Texture=A.tex(V, 'Puff'), FadeIn=0.3, AngularVelocity=[-5, 5])
     A.particles(s, floor, 'Motes', (0, 5, -6), Shape='Box', BoxSize=[50, 10, 60], Lifetime=[5.0, 9.0], Speed=[0.05, 0.3], Size=[0.025, 0.06],
                 StartColor=[1.0, 0.9, 0.6], StartColor2=[1.0, 1.0, 0.9], EndColor=[1.0, 0.85, 0.5], Intensity=3.0, Gravity=-0.01, Drag=0.2, NoiseStrength=0.4,
                 Blend='Additive', EmissionRate=40, MaxParticles=320, FadeIn=0.2)
-    # The way they came, behind the band: gold arches standing in the cloud like the far one, out
-    # to where the wide shots pull back to.
-    arch_gold = A.mat(V, 'Palette', (1, 1, 1), glow=(1, 1, 1), power=1.2, metallic=0.7, rough=0.3)
-    for k in range(6):
-        z = 24.0 + 10.0 * k
-        A.model(s, floor, 'Way arch', A.torus(V, 'WayArch', 1.0, 0.04), (0, -0.6, z), (0, 0, 0), 7.0 + 0.5 * k, arch_gold, shadows=False)
-        for side in (-1, 1):
-            A.model(s, floor, 'Way cloud', clouds_m[(k + side) % 4], (side * (7.4 + 0.5 * k), -1.3, z), (0, k * 70, 0), (3.4, 1.7, 3.4), cloud_mat, shadows=False)
     # Round temples out on the cloud to either side, each with its own light.
     temple_gold = A.mat(V, 'Palette', (1, 1, 1), glow=(1, 1, 1), power=0.9, metallic=0.8, rough=0.3)
     for i, (x, z, sc) in enumerate(((-30, -14, 1.0), (30, -14, 1.0), (-52, 6, 1.25), (52, 6, 1.25), (-38, 34, 1.1), (38, 34, 1.1), (-66, -36, 1.4), (66, -36, 1.4))):
@@ -2032,7 +2179,7 @@ def heaven():
         A.model(s, floor, 'Temple ring', A.torus(V, 'Entablature', 1.0, 0.035, 'gold', 48, 6, 'y'), (x, base + 8.2 * sc, z), (0, 0, 0), 4.9 * sc, temple_gold, shadows=False)
         A.model(s, floor, 'Temple halo', A.torus(V, 'Halo', 1.0, 0.07), (x, base + 11.5 * sc, z), (90, 0, 0), 2.6 * sc, A.mat(V, 'Palette', (1, 1, 1), glow=(1, 1, 1), power=2.5), shadows=False)
         A.glow_card(s, floor, V, 'Temple light', (x, base + 4.5 * sc, z), 7.0 * sc, (1.0, 0.9, 0.65), 0.5, look_rotation((x, 0, z), (0, 0, 40)))
-        A.model(s, floor, 'Temple cloud', clouds_m[i % 4], (x, base - 2.6, z), (0, i * 50, 0), (9.0 * sc, 2.6, 9.0 * sc), cloud_mat, shadows=False)
+        puffs(floor, 'Temple cloud', (x, base - 1.8, z), (9.0 * sc, 2.6, 9.0 * sc), count=26)
     # Cumulus piled high at the edges of the floor, and temples adrift over them, to close the sides in.
     for i in range(14):
         side = -1 if i % 2 else 1
@@ -2040,8 +2187,8 @@ def heaven():
         r = rng.uniform(58, 80)
         x, z = side * math.sin(a) * r, -8 + math.cos(a) * r
         sc = rng.uniform(11, 19)
-        A.model(s, floor, 'Cloud tower, near', clouds_m[i % 4], (x, -3.0, z), (0, rng.uniform(0, 360), 0), (sc, sc * rng.uniform(1.3, 2.4), sc),
-                cloud_gold if i % 4 == 0 else cloud_mat, shadows=False)
+        yaw, tall = rng.uniform(0, 360), rng.uniform(1.3, 2.4)
+        puffs(floor, 'Cloud tower, near', (x, -3.0, z), (sc, sc * tall, sc), i % 4 == 0, 30)
     for i, (x, y, z, sc) in enumerate(((-44, 26, -24, 2.6), (47, 31, -18, 2.9), (-58, 44, 2, 3.4), (60, 40, 10, 3.2), (-36, 52, -40, 2.4), (38, 56, -44, 2.6),
                                        (-50, 30, 40, 3.0), (48, 36, 46, 3.2), (-24, 62, 30, 2.2), (26, 66, 22, 2.4))):
         drift = P.looping(s, floor, f'Adrift {i}', P.clip(V, f'IslandDrift{i % 3}', 420 + 90 * (i % 3), [P.track('Position', [(0, (0, 0, 0)), (210 + 45 * (i % 3), (0, 1.2, 0)), (420 + 90 * (i % 3), (0, 0, 0))], 'SmoothStep')]))
@@ -2173,8 +2320,10 @@ def heaven():
     shot(s, marks, 'touchdown', (face[0] + 0.7, face[1] + 0.1, face[2] - 0.5), face, 40, 9, lead='r',
          via=[((2.6, 0.5, 0.8), (0, 0.4, 4.0), 50), ((5.5, 2.0, -5.0), (0, 2.0, 3), 54)], end=((8.0, 2.4, 6.8), (0, 1.4, 2.8), 56))
     # The reveal is a cut: the choir is whole in the first frame, from low behind the band, and
-    # the camera only rises and widens from there.
-    shot(s, marks, 'choir', (1.4, 2.6, 13.5), (0, top_y + 22, zt - 34), 66, 16, lead='l',
+    # the camera only rises and widens from there. No lead: the arch angel and the gates under it
+    # stay in the middle of the picture, highway or no (the reveal is symmetrical, and turned out
+    # to one side it lost half the choir off the edge).
+    shot(s, marks, 'choir', (1.4, 2.6, 13.5), (0, top_y + 22, zt - 34), 66, 16,
          via=[((0.6, 8.0, 25.0), (0, top_y + 24, zt - 36), 74)], end=((0, 22.0, 44.0), (0, top_y + 26, zt - 40), 84))
     shot(s, marks, 'heaven_wide', (0, 12, 36), (0, 20, -50), 60, 12, lead='r', via=[((10, 20, 52), (0, 24, -50), 66)], end=((0, 32, 74), (0, 28, -50), 72))
     shot(s, marks, 'angels_turn', (3.5, 6, -9), arch_at, 40, 7, end=((2.0, 3.0, -1.0), (0, top_y + 14, zt - 28), 52))

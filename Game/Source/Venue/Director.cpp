@@ -2271,8 +2271,10 @@ void Director::SetStoryShots( const std::vector<std::pair<std::string, double>>&
             bool end = false;
             bool hand = false;
             bool aerial = false;
+            bool eyes = false;
             bool lights = false;
             bool linear = false;
+            bool calm = false;
             float lead = 0.f;
             float ride = 0.f;
             float sky = -1.f;
@@ -2288,8 +2290,10 @@ void Director::SetStoryShots( const std::vector<std::pair<std::string, double>>&
                 if( part == "end" ) end = true;
                 else if( part == "hand" ) hand = true;
                 else if( part == "heli" ) aerial = true;
+                else if( part == "pov" ) eyes = true;
                 else if( part == "lights" ) lights = true;
                 else if( part == "lin" ) linear = true;
+                else if( part == "calm" ) calm = true;
                 else if( part == "leadl" ) lead = -1.f;
                 else if( part == "leadr" ) lead = 1.f;
                 else if( part.compare( 0, 3, "sky" ) == 0 && part.size() > 3 ) sky = static_cast<float>( std::atof( part.c_str() + 3 ) );
@@ -2313,8 +2317,10 @@ void Director::SetStoryShots( const std::vector<std::pair<std::string, double>>&
             shot.Spot = static_cast<int>( i );
             shot.Handheld = hand;
             shot.Aerial = aerial;
+            shot.Eyes = eyes;
             shot.Lights = lights;
             shot.Linear = linear;
+            shot.Calm = calm;
             shot.Lead = lead;
             shot.Ride = ride;
             shot.Sky = sky;
@@ -2579,6 +2585,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
                 plan.Variant = static_cast<int>( i );
                 plan.Handheld = shot.Handheld;
                 plan.Aerial = shot.Aerial;
+                plan.Eyes = shot.Eyes;
                 plan.Lights = shot.Lights;
                 plan.Ride = shot.Ride;
                 plan.Sky = shot.Sky;
@@ -2842,7 +2849,9 @@ void Director::Update( double inSeconds, float inDeltaTime )
     }
     // The picture pushes in a touch on each beat when the show is up, harder on the downbeat.
     // Not while a look steps the venue: at twelve frames a second a pulse is just a flicker.
-    if( m_hype > 0.01f && !bolted && plan.Frame != Framing::Surfer && FrameRateAt( inSeconds ) <= 0.f )
+    // Nor on a story shot tagged calm (a quiet room after the song's last note).
+    const bool calm = plan.Frame == Framing::Story && !m_storyShots.empty() && m_storyShots[static_cast<size_t>( std::max( plan.Variant, 0 ) ) % m_storyShots.size()].Calm;
+    if( m_hype > 0.01f && !bolted && !calm && plan.Frame != Framing::Surfer && FrameRateAt( inSeconds ) <= 0.f )
     {
         double beat = 0.0;
         int measureBeat = 0;
@@ -2883,6 +2892,9 @@ void Director::Update( double inSeconds, float inDeltaTime )
     transform.SetPosition( VenueLayout::kVenueOrigin + eye );
     transform.LookAt( VenueLayout::kVenueOrigin + target, up );
     Camera& camera = m_main->GetComponent<Camera>();
+    // Through someone's eyes, their own arm starts a few centimetres from the lens: the usual
+    // near plane sliced it off in a straight edge across the picture.
+    camera.Near = plan.Eyes ? 0.02f : 0.1f;
     camera.SetFOV( fov );
 
     const TimedCueData* look = VenueTiming::CueAt( m_looks, inSeconds );

@@ -162,9 +162,9 @@
         "Width": 1.0
     },
     "Lod": {
-        "LeafKeep": 0.5,
-        "Levels": 3,
-        "Transition": 0.4000000059604645
+        "LeafKeep": 0.4,
+        "Levels": 4,
+        "Transition": 0.6
     },
     "Name": "RoadPineA",
     "Occlusion": 0.75,

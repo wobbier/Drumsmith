@@ -12,6 +12,7 @@
 
 class RmlUiCore;
 class World;
+class Entity;
 struct ProgressionAudition;
 struct ProgressionGig;
 struct ProgressionStorySet;
@@ -303,4 +304,33 @@ private:
     double m_bandSeconds = 0.0;
     bool m_bandShown = true;
     float m_focus = 3.f;
+
+    // The band members the player has hired, hanging out in the room (HideoutMember): each in the
+    // look they were hired in, idling, nodding along when the radio has a beat.
+    struct Member
+    {
+        std::string Seat;
+        int How = 0;            // HideoutMember::Rest
+        float SeatHeight = 0.68f;
+        bool Phone = false;
+        bool HasLook = false;
+        Vector3 LookAt;         // room space
+        Vector3 Feet;           // room space
+        float Yaw = 0.f;
+        Performer Body;
+        EntityHandle PhoneBody; // the phone, carried in their hands
+        bool Shown = false;
+        // Their own idle: a phase so no two breathe or shift together, and the glance under way.
+        float Phase = 0.f;
+        float Glance = 0.f;     // 0 not glancing .. 1 looking at LookAt
+        float GlanceTarget = 0.f;
+        float GlanceLeft = 0.f; // seconds before they change their mind
+        uint32_t Random = 1;
+    };
+    std::vector<Member> m_members;
+    VenueKit m_memberKit;
+    EntityHandle m_memberGroup;
+    // Builds one at each HideoutMember whose seat is filled.
+    void BuildMembers( World& inWorld, const std::vector<Entity*>& inEntities );
+    void UpdateMembers( float inDeltaTime );
 };

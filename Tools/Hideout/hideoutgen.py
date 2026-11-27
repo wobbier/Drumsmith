@@ -66,6 +66,30 @@ def drummer(s, parent, pos, yaw=180.0, cast=0, energy=0.55, finish=None, metalli
     return e
 
 
+def member(s, parent, seat, pos, yaw=0.0, how="Lounge", seat_height=0.68, phone=False, look_at=None):
+    """Where a hired band member hangs out (HideoutMember): nobody's here until the seat is filled.
+    seat: bass | guitar | vocals | keys. pos: the feet standing, the hips' place on the seat
+    sitting (y the floor under them). yaw 0 faces +z. how: Lounge (sat back on a couch) | Perch (sat
+    forward) | Stand | Floor. look_at: what they glance at now and then (room space)."""
+    e = s.entity(f"Hangout {seat.title()}", parent, pos)
+    comp = {"Type": "HideoutMember", "Seat": seat, "How": how, "Yaw": _r(yaw), "SeatHeight": _r(seat_height), "Phone": bool(phone)}
+    if look_at:
+        comp["LookAt"] = vec(look_at)
+    e.add(comp)
+    return e
+
+
+def couch_seat(couch, couch_yaw, along, back=0.0):
+    """A seat on the Backyard Sofa prop placed at couch with couch_yaw: along is metres across it
+    (+ to the sitter's right), back how far behind its middle the hips sit. Returns (pos, yaw) for
+    member(); the model's front is its -z as imported, so the sitter faces couch_yaw + 180."""
+    yaw = couch_yaw + 180.0
+    a = math.radians(yaw)
+    fx, fz = math.sin(a), math.cos(a)          # the sitter's forward
+    rx, rz = fz, -fx                           # their right
+    return (couch[0] + rx * along - fx * back, couch[1], couch[2] + rz * along - fz * back), yaw
+
+
 def view(s, parent, eye, target, fov, intro_eye=None, intro_target=None):
     """The overview camera; intro_eye / intro_target: where the session's first visit starts from."""
     e = s.entity("Overview", parent, eye, look_rotation(eye, target))

@@ -1026,7 +1026,7 @@
    "Id": "highway-afterlife",
    "Act": 0,
    "Name": "Highway to the Afterlife",
-   "Description": "Five songs follow one band from a highway chase to an audience with God. On Earth, the whole trip takes only as long as the rescue.",
+   "Description": "Four songs follow one band from a highway chase to an audience with God. On Earth, the whole trip takes only as long as the rescue.",
    "Venue": "StoryHighway",
    "VenueBase": "",
    "PassAccuracy": 70.0,
@@ -1188,32 +1188,62 @@
        ]
       },
       {
-       "Cue": "at:0.02",
+       "Cue": "section:intro+4|at:0.02",
        "Flags": [
         "crash_survey"
        ]
       },
       {
-       "Cue": "at:0.04",
+       "Cue": "section:intro+15.6|at:0.04",
        "Flags": [
         "ghosts_stand",
         "band_playing"
        ]
       },
       {
-       "Cue": "at:0.09",
+       "Cue": "section:slide_solo_1+9.6|at:0.09",
        "Flags": [
         "cop_runs"
        ]
       },
       {
-       "Cue": "at:0.1",
+       "Cue": "section:slide_solo_1+15.5|at:0.1",
        "Flags": [
         "cop_kneels"
        ]
       },
       {
-       "Cue": "section:verse_1|at:0.13",
+       "Cue": "section:verse_1+1.03|at:0.134",
+       "Flags": [
+        "own_body"
+       ]
+      },
+      {
+       "Cue": "section:verse_1+17.23|at:0.161",
+       "Flags": [
+        "cop_cpr"
+       ]
+      },
+      {
+       "Cue": "section:verse_2+0.77|at:0.189",
+       "Flags": [
+        "left_behind"
+       ]
+      },
+      {
+       "Cue": "section:verse_2+17.09|at:0.217",
+       "Flags": [
+        "crash_crane"
+       ]
+      },
+      {
+       "Cue": "section:chorus_1+16.68|at:0.259",
+       "Flags": [
+        "last_look"
+       ]
+      },
+      {
+       "Cue": "section:chorus_1+24.08|at:0.271",
        "Flags": [
         "ascent",
         "band_aloft",
@@ -1224,7 +1254,7 @@
        ]
       },
       {
-       "Cue": "section:verse_1+18|at:0.165",
+       "Cue": "section:slide_solo_2+12.97|at:0.302",
        "Flags": [
         "clouds",
         "sky_30.2",
@@ -1235,13 +1265,13 @@
        ]
       },
       {
-       "Cue": "section:verse_1+26|at:0.165+8",
+       "Cue": "section:slide_solo_2+20.97|at:0.302+8",
        "Flags": [
         "clear_100"
        ]
       },
       {
-       "Cue": "section:chorus_1|at:0.23",
+       "Cue": "section:verse_3|at:0.339",
        "Flags": [
         "heavens_light",
         "sky_31",
@@ -1282,10 +1312,15 @@
        ]
       },
       {
+       "Cue": "section:chorus_2+29.05|at:0.435+29.05",
+       "Flags": [
+        "band_reach"
+       ]
+      },
+      {
        "Cue": "section:chorus_2+31.55|at:0.435+31.55",
        "Flags": [
-        "reach",
-        "band_reach"
+        "reach"
        ]
       },
       {
@@ -1351,9 +1386,14 @@
       {
        "Cue": "section:gtr_solo-2.42|at:0.522-2.42",
        "Flags": [
-        "crash_returns",
         "sky_29.7",
         "alt_310"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo-1.22|at:0.522-1.22",
+       "Flags": [
+        "crash_returns"
        ]
       },
       {
@@ -1653,80 +1693,6 @@
        "Cue": "section:bre+17|at:0.979",
        "Flags": [
         "hell_wide"
-       ]
-      }
-     ],
-     "Venue": "StoryHell"
-    },
-    {
-     "Artist": "Avenged Sevenfold",
-     "Title": "Bat Country",
-     "Spotify": "https://open.spotify.com/track/3sHH7lklbfpcraDDvYnjo7",
-     "Flags": [
-      "phone_call"
-     ],
-     "Cue": "last_note+1",
-     "Moments": [
-      {
-       "Cue": "start",
-       "Flags": [
-        "throne_view",
-        "band_ghost"
-       ]
-      },
-      {
-       "Cue": "section:verse_1",
-       "Flags": [
-        "demon_catch"
-       ]
-      },
-      {
-       "Cue": "section:chorus_1",
-       "Flags": [
-        "satan_nods"
-       ]
-      },
-      {
-       "Cue": "section:bridge_1",
-       "Flags": [
-        "satan_air_drums"
-       ]
-      },
-      {
-       "Cue": "section:outro",
-       "Flags": [
-        "satan_stands"
-       ]
-      },
-      {
-       "Cue": "last_note+1.5",
-       "Flags": [],
-       "Caption": "“You gotta hear these guys.”",
-       "CaptionSeconds": 3.5
-      },
-      {
-       "Cue": "last_note+5",
-       "Flags": [
-        "smoke_rises",
-        "band_rising"
-       ]
-      },
-      {
-       "Cue": "at:0.42",
-       "Flags": [
-        "cavern_orbit"
-       ]
-      },
-      {
-       "Cue": "section:verse_2",
-       "Flags": [
-        "closer_1"
-       ]
-      },
-      {
-       "Cue": "section:verse_3",
-       "Flags": [
-        "closer_2"
        ]
       }
      ],

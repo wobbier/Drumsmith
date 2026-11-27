@@ -183,7 +183,7 @@ class Scene:
             e.components[-1]["QuietLook"] = False
         return e
 
-    def spot(self, parent, member, pos, yaw=0.0, seat_height=0.0, power=False, gear=True):
+    def spot(self, parent, member, pos, yaw=0.0, seat_height=0.0, power=False, gear=True, wheel=None):
         """member: Drummer | Guitar | Bass | Vocals | Keys. pos is the feet; yaw 0 faces the crowd.
         power: planted wide with nowhere to walk; gear False: no amp, wedges or mic stand. A spot
         under something that moves carries its member with it."""
@@ -195,6 +195,13 @@ class Scene:
             spot["PowerStance"] = True
         if not gear:
             spot["Gear"] = False
+        if wheel:
+            # (hub, axis, radius): a seated singer's steering wheel, in the performer's own space
+            # (feet at the origin, facing +z, their right +x); their free hand holds the rim.
+            hub, axis, radius = wheel
+            spot["Wheel"] = [round(c, 3) for c in hub]
+            spot["WheelAxis"] = [round(c, 3) for c in axis]
+            spot["WheelRadius"] = round(radius, 3)
         e.add(spot)
         return e
 

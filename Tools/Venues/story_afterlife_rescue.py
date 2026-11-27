@@ -772,10 +772,10 @@ def run(s, root, marks, V, M):
     M.police_helicopter(s, P.between(s, g, 'Helicopter', None, 'defib', 0.0, copter_at), V, 'AS350', copter_at, (10, 34, 4), at(amb_at, (0, 2, 0)), 16000.0, 100,
                         wander=1.2, inner=3, outer=6)
     # Inside, from up by the bulkhead over the medic at the head: aimed at the drummer's chest under
-    # the paddles, which the highway's lead keeps on the right of the picture with the monitor at
-    # its edge, the cop on the bench in the middle and the escort's lights in the back windows
-    # beyond him. Handheld, on the road.
-    M.shot(s, marks, 'defib', at(amb_at, (0.35, 2.5, 1.25)), at(amb_at, (-0.3, 1.29, -0.3)), 70, 9.9, hand=True, ride=1.2, lead='r',
+    # the paddles, in the middle of the picture (no lead: the cabin is a metre and a half wide, and
+    # turned to one side of the highway the shot was mostly of its wall), the escort's lights in the
+    # back windows beyond. Handheld, on the road.
+    M.shot(s, marks, 'defib', at(amb_at, (0.35, 2.5, 1.25)), at(amb_at, (-0.3, 1.29, -0.3)), 70, 9.9, hand=True, ride=1.2,
            end=(at(amb_at, (0.3, 2.25, 0.8)), at(amb_at, (-0.32, 1.35, -0.25)), 60))
 
 
@@ -1423,6 +1423,83 @@ def outside(s, parent, V, origin):
 
 
 # ---- the ward: resurrection ---------------------------------------------------------------
+WARD_SPARE = 1.75                 # a third row of beds (z), empty and made: the ward is a six-bed bay
+
+
+def furnish(s, g, V, cabinet, chair):
+    """The rest of the ward, behind the band's four beds. The shot looks down the room from near
+    its back wall, and its lens is as tall on every screen, so a wider one sees further round:
+    16:9 sees the side walls from about 3.5 m ahead of the camera, 21:9 from 2.6 m and 32:9 from
+    1.8 m. Back there the room was bare wall. Nothing here stands in the aisle or as high as the
+    band's heads from the camera, so the picture's middle is as it was."""
+    half, high, z0, z1 = WARD
+    near, back = WARD_ROWS
+    white, steel, cloth = (0.9, 0.9, 0.92), (0.7, 0.72, 0.76), (0.6, 0.76, 0.74)
+    palette = A.mat(V, 'Palette', rough=0.9)
+    for side in (-1, 1):
+        wall = side * half
+        # The empty beds, a cabinet on the far side of each from the band's row.
+        bed = s.entity('Bed: empty', g, (side * (half - 1.25), 0, WARD_SPARE), (0, 0 if side < 0 else 180, 0))
+        A.model(s, bed, 'Bed', ward_bed(V, False), material=palette)
+        A.model(s, g, 'Cabinet', cabinet, (side * (half - 0.35), 0, WARD_SPARE + 0.85), (0, -side * 90, 0))
+        # Over every bed: the services trunking with its sockets and gas outlets, and a reading light.
+        for z in (near, back, WARD_SPARE):
+            s.box('Bedhead trunking', g, (wall - side * 0.04, 1.5, z), (0.06, 0.16, 1.6), white, shadows=False)
+            for k, c in enumerate(((0.9, 0.9, 0.9), (0.9, 0.9, 0.9), (0.1, 0.45, 0.85), (0.85, 0.75, 0.1), (0.8, 0.15, 0.12))):
+                s.box('Outlet', g, (wall - side * 0.075, 1.5, z + 0.3 + 0.1 * k), (0.02, 0.07, 0.07), c, shadows=False)
+            s.box('Reading light', g, (wall - side * 0.12, 2.0, z), (0.2, 0.05, 0.5), white, emissive=(1.0, 0.95, 0.85), emissive_intensity=0.5, shadows=False)
+        # The curtains, drawn back to the wall, and their tracks on the ceiling round each bed.
+        for z in (back + 1.1, WARD_SPARE + 1.3):
+            for k in range(3):
+                s.box('Curtain', g, (wall - side * (0.12 + 0.09 * (k % 2)), 0.3 + (high - 0.36) / 2, z + 0.1 * (k - 1)), (0.16, high - 0.36, 0.13), cloth, rough=0.95, shape='Cylinder')
+        rail = side * (half - 2.5)
+        s.box('Curtain track', g, (rail, high - 0.015, (z0 + 0.1 + WARD_SPARE + 1.3) / 2), (0.04, 0.03, WARD_SPARE + 1.3 - z0 - 0.1), steel, shadows=False)
+        for z in (near + 1.0, back + 1.1, WARD_SPARE + 1.3):
+            s.box('Curtain track', g, ((rail + wall) / 2, high - 0.015, z), (abs(wall - rail), 0.03, 0.04), steel, shadows=False)
+        # Chairs for visitors against the wall behind the last bed.
+        for z in (3.75, 4.4):
+            A.model(s, g, 'Visitor chair', chair, (side * (half - 0.32), 0, z), (0, -side * 90, 0))
+    # The ceiling's light panels, down the aisle (off: it is midday).
+    for z in (-2.3, 0.1, 2.5, 4.9):
+        A.model(s, g, 'Ceiling panel', panel(V), (0, high - 0.01, z), (0, 90, 0), material=A.mat(V, 'Palette', glow=(1.0, 0.97, 0.9), power=0.35), shadows=False)
+    # A table over the foot of one empty bed, with a jug and a cup.
+    tx = half - 1.25 - 0.45
+    s.box('Table top', g, (tx, 0.97, WARD_SPARE - 0.05), (0.42, 0.03, 0.9), (0.82, 0.74, 0.6))
+    s.box('Table post', g, (tx, 0.5, WARD_SPARE + 0.56), (0.04, 0.95, 0.04), steel, metallic=0.9, rough=0.3)
+    s.box('Table foot', g, (tx, 0.05, WARD_SPARE + 0.3), (0.42, 0.04, 0.6), steel, metallic=0.9, rough=0.3)
+    M_see(s.box('Jug', g, (tx, 1.1, WARD_SPARE + 0.15), (0.11, 0.22, 0.11), (0.75, 0.88, 0.95), rough=0.1, shape='Cylinder', shadows=False), 0.5)
+    s.box('Cup', g, (tx + 0.05, 1.03, WARD_SPARE - 0.1), (0.07, 0.09, 0.07), white, shape='Cylinder')
+    # On the other, what they were brought in with, folded; and get-well balloons tied to its
+    # cabinet, by the wall (out at the edge of a wide screen, not over the band on any).
+    lx = -(half - 1.25)
+    for k, c in enumerate(((0.12, 0.13, 0.2), (0.5, 0.08, 0.08), (0.85, 0.85, 0.82))):
+        s.box('Folded clothes', g, (lx + 0.5, 0.88 + 0.07 * k, WARD_SPARE), (0.36 - 0.03 * k, 0.07, 0.3 - 0.02 * k), c, rough=0.95)
+    knot = (-half + 0.4, 0.75, WARD_SPARE + 0.85)
+    for k, (dx, dy, dz, c) in enumerate(((0.1, 1.0, 0.12, (0.9, 0.2, 0.2)), (0.3, 1.16, -0.05, (0.95, 0.8, 0.2)), (0.18, 0.85, -0.2, (0.2, 0.55, 0.9)))):
+        top = at(knot, (dx, dy, dz))
+        length = math.dist(knot, top)
+        s.box('String', g, [(a + b) / 2 for a, b in zip(knot, top)], (0.006, length, 0.006), white,
+              rot=(math.degrees(math.atan2(dz, dy)), 0, -math.degrees(math.atan2(dx, math.hypot(dy, dz)))), shadows=False)
+        s.box('Balloon', g, at(top, (0, 0.17, 0)), (0.3, 0.36, 0.3), c, rough=0.25, shape='Sphere', shadows=False)
+    # On the walls behind the empty beds: a clock, and a board of the bay's patients.
+    s.box('Clock', g, (-half + 0.03, 2.45, WARD_SPARE), (0.34, 0.04, 0.34), white, rot=(0, 0, 90), shape='Cylinder', shadows=False)
+    s.box('Clock rim', g, (-half + 0.02, 2.45, WARD_SPARE), (0.38, 0.03, 0.38), (0.1, 0.1, 0.12), rot=(0, 0, 90), shape='Cylinder', shadows=False)
+    for deg, l in ((40, 0.1), (-110, 0.14)):
+        r = math.radians(deg)
+        s.box('Clock hand', g, (-half + 0.055, 2.45 + math.cos(r) * l / 2, WARD_SPARE + math.sin(r) * l / 2), (0.006, l, 0.012), (0.05, 0.05, 0.06), rot=(deg, 0, 0), shadows=False)
+    s.box('Board', g, (half - 0.02, 2.3, WARD_SPARE), (0.03, 0.62, 1.0), white, shadows=False)
+    s.box('Board frame', g, (half - 0.012, 2.3, WARD_SPARE), (0.02, 0.68, 1.06), steel, shadows=False)
+    for row in range(4):
+        for col, (w, c) in enumerate(((0.3, (0.1, 0.1, 0.12)), (0.2, (0.15, 0.3, 0.7)), (0.14, (0.75, 0.15, 0.12)))):
+            s.box('Board writing', g, (half - 0.04, 2.5 - 0.12 * row, WARD_SPARE + 0.36 - 0.3 * col - w / 2 + 0.1), (0.005, 0.03, w - 0.03 * ((row + col) % 3)), c, shadows=False)
+    # By the door end: a linen trolley, and a wheelchair folded against the wall.
+    s.box('Linen trolley', g, (-half + 0.45, 0.55, 3.2), (0.55, 0.8, 0.8), (0.82, 0.84, 0.88), rough=0.6)
+    s.box('Linen', g, (-half + 0.45, 1.0, 3.2), (0.5, 0.1, 0.72), white, rough=0.95)
+    for dx in (-0.22, 0.22):
+        for dz in (-0.33, 0.33):
+            s.box('Castor', g, (-half + 0.45 + dx, 0.07, 3.2 + dz), (0.05, 0.14, 0.05), (0.08, 0.08, 0.09), shape='Cylinder')
+
+
 def morning_after(s, root, marks, V, M):
     half, high, z0, z1 = WARD
     floor = at(W, (0, ROOM_Y, 0))
@@ -1470,6 +1547,8 @@ def morning_after(s, root, marks, V, M):
     P.actor(s, g, 'Cop', COP[0], COP[1], (-half + 1.3, 0, back + 1.2), 180, 'Seated', SeatHeight=0.57, Lean=4.0, Nod=-8.0,
             LeftArm=P.arm(hand=(-0.08, 0.66, 0.28), pole=(-1, -0.3, -0.4), palm=(0, -1, 0), grip=0.4), RightArm=P.arm(hand=(0.08, 0.66, 0.28), pole=(1, -0.3, -0.4), palm=(0, -1, 0), grip=0.4))
 
+    furnish(s, g, V, cabinet, chair)
+
     # Out of the window: the hospital's trees, the town beyond them, hills, and the sky (the
     # shot's own: tagged sky).
     outside(s, g, V, (0, -ROOM_Y, z0))
@@ -1477,7 +1556,8 @@ def morning_after(s, root, marks, V, M):
     # the whole of it (the back row's heads are 2.65 m either side of the aisle: from here they
     # are in the picture on a 4:3 screen too, not only a wide one); and slowly back to the door.
     # The song rings out for 16 s of the hold: whatever comes after, the picture stays here.
-    M.shot(s, marks, 'resurrection', out((0.0, 1.55, 4.3)), out((0.0, 2.15, z0)), 54, 30, sky=SKY_HOUR,
+    # Calm: the song's beat grid runs on under the ring-out, and the picture isn't to push in on it.
+    M.shot(s, marks, 'resurrection', out((0.0, 1.55, 4.3)), out((0.0, 2.15, z0)), 54, 30, sky=SKY_HOUR, calm=True,
            end=(out((0.0, 1.6, z1 - 0.7)), out((0.0, 2.0, z0)), 60))
 
 

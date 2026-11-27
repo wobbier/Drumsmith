@@ -117,11 +117,23 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
     stage.Set = inSet.Id;
     stage.Song = inSong;
     // The set is played in order, so everything before this song has happened. The band's own
-    // state (band_ flags: VenueShow::UpdateStoryBand) is each song's to set.
-    const auto carry = [&stage]( const std::vector<std::string>& inFlags ) {
+    // state (band_ flags: VenueShow::UpdateStoryBand) is each song's to set, and so are the sky's
+    // keys (VenueShow::UpdateStorySky): a song's sky_31 is a key in its own sky even when an
+    // earlier song's sky passed through the same hour.
+    const auto own = []( const std::string& inFlag ) {
+        for( const char* prefix : { "band_", "sky_", "alt_", "cover_", "towers_", "clear_" } )
+        {
+            if( inFlag.rfind( prefix, 0 ) == 0 )
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    const auto carry = [&stage, &own]( const std::vector<std::string>& inFlags ) {
         for( const std::string& flag : inFlags )
         {
-            if( flag.rfind( "band_", 0 ) != 0 )
+            if( !own( flag ) )
             {
                 stage.Flags.insert( flag );
             }

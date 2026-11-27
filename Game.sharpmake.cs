@@ -10,8 +10,31 @@ public class SharpGameProject : BaseGameProject
         : base()
     {
         Name = "Drumsmith";
+
+        // Outside the unity blobs (see CompileOutsideUnityBlobs): file-local kPi, kModel, Hash,
+        // Pulse, Axis, kX... that match a neighbour's, mostly in Venue/.
+        CompileOutsideUnityBlobs(
+            "Components/MainMenuController.cpp",
+            "Components/PracticeMenuController.cpp",
+            "CoreGame/Practice.cpp",
+            "CoreGame/Progression.cpp",
+            "Cores/NoteHighwayCore.cpp",
+            "Editor/TrackEditor.cpp",
+            "Venue/Band.cpp",
+            "Venue/Crowd.cpp",
+            "Venue/Director.cpp",
+            "Venue/LyricBoard.cpp",
+            "Venue/Performer.cpp",
+            "Venue/Puppet.cpp",
+            "Venue/StageSet.cpp",
+            "Venue/VenuePlan.cpp",
+            "Venue/VenueRegistry.cpp",
+            "Venue/VenueScene.cpp",
+            "Venue/VenueShow.cpp");
     }
-    
+
+    protected override bool UseUnityBuild => true;
+
     public override void ConfigureAll(Project.Configuration conf, CommonTarget target)
     {
         base.ConfigureAll(conf, target);

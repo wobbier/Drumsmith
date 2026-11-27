@@ -8,6 +8,7 @@
 #include "Components/Graphics/PostProcess.h"
 #include "Components/Graphics/TextRenderer.h"
 #include "Materials/StandardMaterial.h"
+#include "Venue/People.generated.h"
 #include "Venue/VenuePlan.h"
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Components/Transform.h"
@@ -217,6 +218,8 @@ Hideout::~Hideout()
     m_band.Clear();
     m_bandKit.Clear();
     m_kit.Clear();
+    m_members.clear();
+    m_memberKit.Clear();
 }
 
 
@@ -354,6 +357,326 @@ void Hideout::UpdateDrummer( float inDeltaTime )
             m_bandShown = ready;
             stage->SetPosition( Vector3( 0.f, ready ? 0.f : -50.f, 0.f ) );
         }
+    }
+}
+
+
+void Hideout::BuildMembers( World& inWorld, const std::vector<Entity*>& inEntities )
+{
+    m_members.clear();
+    m_memberKit.Clear();
+    m_memberGroup = EntityHandle();
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    const Progression& progression = Progression::GetInstance();
+    // Who sits in each seat: the candidate the player took at that seat's audition.
+    const auto candidateFor = [&]( const std::string& inSeat ) -> const ProgressionCandidate* {
+        const auto hired = profile.BandMembers.find( inSeat );
+        if( hired == profile.BandMembers.end() )
+        {
+            return nullptr;
+        }
+        for( const ProgressionAudition& audition : progression.Auditions() )
+        {
+            if( audition.Seat != inSeat )
+            {
+                continue;
+            }
+            for( const ProgressionCandidate& candidate : audition.Candidates )
+            {
+                if( candidate.Id == hired->second )
+                {
+                    return &candidate;
+                }
+            }
+        }
+        return nullptr;
+    };
+    struct Spot
+    {
+        const HideoutMember* Marker;
+        const ProgressionCandidate* Candidate;
+        Vector3 Feet;
+    };
+    std::vector<Spot> spots;
+    for( Entity* entity : inEntities )
+    {
+        const HideoutMember* marker = entity->TryGetComponent<HideoutMember>();
+        if( !marker )
+        {
+            continue;
+        }
+        // One spot a seat: the first in the room.
+        const bool taken = std::any_of( spots.begin(), spots.end(), [&]( const Spot& inSpot ) { return inSpot.Marker->Seat == marker->Seat; } );
+        const ProgressionCandidate* candidate = taken ? nullptr : candidateFor( marker->Seat );
+        if( candidate )
+        {
+            spots.push_back( { marker, candidate, entity->GetComponent<Transform>().GetWorldPosition() } );
+        }
+    }
+    if( spots.empty() )
+    {
+        return;
+    }
+    m_memberKit.Begin( inWorld );
+    m_memberGroup = m_memberKit.Group( "Hideout Band", nullptr );
+    Transform* group = m_memberGroup ? m_memberGroup->TryGetComponent<Transform>() : nullptr;
+    if( !group )
+    {
+        return;
+    }
+    // Built in place: a Performer keeps handles to what it made.
+    m_members.resize( spots.size() );
+    for( size_t i = 0; i < spots.size(); ++i )
+    {
+        const Spot& spot = spots[i];
+        Member& member = m_members[i];
+        member.Seat = spot.Marker->Seat;
+        member.How = static_cast<int>( spot.Marker->How );
+        member.SeatHeight = spot.Marker->SeatHeight;
+        member.Phone = spot.Marker->Phone;
+        member.LookAt = spot.Marker->LookAt;
+        member.HasLook = spot.Marker->LookAt.x != 0.f || spot.Marker->LookAt.y != 0.f || spot.Marker->LookAt.z != 0.f;
+        member.Feet = spot.Feet;
+        member.Yaw = spot.Marker->Yaw;
+        member.Random = 0x9E3779B9u ^ static_cast<uint32_t>( ( i + 1 ) * 2654435761u );
+        member.Phase = static_cast<float>( i ) * 0.37f;
+        member.GlanceLeft = 2.f + static_cast<float>( i ) * 1.7f;
+
+        Performer::Look look;
+        const std::string model = "Assets/Models/People/" + spot.Candidate->Body + ".fbx";
+        for( const People::Person& person : People::kPeople )
+        {
+            if( model == person.Model )
+            {
+                look.ModelPath = person.Model;
+                look.Mouth = Vector3( person.Mouth );
+            }
+        }
+        if( !spot.Candidate->Clothes.empty() )
+        {
+            look.TexturePath = "Assets/Models/Venue/" + spot.Candidate->Clothes + ".png";
+        }
+        member.Body.Build( m_memberKit, group, member.Feet, member.Yaw, look );
+        member.Body.Show( false );
+        if( member.Phone )
+        {
+            member.PhoneBody = m_memberKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.075f, 0.155f, 0.009f ), Vector3( 0.03f, 0.03f, 0.035f ), group,
+                Vector3( 0.f, 0.f, 0.f ), false, "Phone" );
+            if( m_memberGroup && member.PhoneBody )
+            {
+                member.PhoneBody->SetActive( false );
+            }
+        }
+        INFO_FMT( "[Hideout]", "%s (%s) hangs out here", spot.Candidate->Name.c_str(), member.Seat.c_str() );
+    }
+}
+
+
+void Hideout::UpdateMembers( float inDeltaTime )
+{
+    if( m_members.empty() )
+    {
+        return;
+    }
+    const float kTau = 6.2831853f;
+    // The radio's beat, as a head nods to it: down on the beat, back up through it. Not every
+    // song moves everyone; how loud it is decides how much.
+    const float groove = m_music.HasBeat ? std::clamp( m_music.Level * 1.6f, 0.f, 1.f ) : 0.f;
+    const float beatDip = m_music.HasBeat ? std::pow( 1.f - m_music.BeatPhase, 2.f ) : 0.f;
+    for( Member& member : m_members )
+    {
+        if( !member.Body.IsReady() )
+        {
+            continue;
+        }
+        if( !member.Shown )
+        {
+            member.Shown = true;
+            member.Body.Show( true );
+            if( member.PhoneBody ) member.PhoneBody->SetActive( true );
+        }
+        // Now and then they look up (at LookAt, or just about), and back.
+        member.GlanceLeft -= inDeltaTime;
+        if( member.GlanceLeft <= 0.f )
+        {
+            member.Random = member.Random * 1664525u + 1013904223u;
+            const float roll = static_cast<float>( member.Random >> 8 ) / 16777216.f;
+            member.GlanceTarget = member.GlanceTarget > 0.5f ? 0.f : ( roll < 0.55f ? 1.f : 0.f );
+            member.GlanceLeft = member.GlanceTarget > 0.5f ? 2.5f + roll * 3.f : 5.f + roll * 7.f;
+        }
+        member.Glance += ( member.GlanceTarget - member.Glance ) * ( 1.f - std::exp( -inDeltaTime * 3.f ) );
+
+        const float t = m_time + member.Phase * 10.f;
+        const float breath = std::sin( t * kTau * 0.23f );
+        const float shift = std::sin( t * kTau * 0.031f + member.Phase * 4.f );
+        const float nod = groove * beatDip * ( member.Phone ? 3.f : 7.f );
+
+        Performer::Pose pose;
+        // The glance: the head (and a little of the chest) toward LookAt, in their own frame.
+        float lookTurn = 0.f;
+        float lookUp = 0.f;
+        if( member.HasLook )
+        {
+            const glm::quat facing = Quaternion::FromEulerDegrees( Vector3( 0.f, member.Yaw, 0.f ) ).InternalQuat;
+            const float eyes = member.How == static_cast<int>( HideoutMember::Rest::Stand ) ? 1.6f : member.SeatHeight + 0.6f;
+            const glm::vec3 toward = glm::inverse( facing ) * ( member.LookAt.InternalVector - ( member.Feet.InternalVector + glm::vec3( 0.f, eyes, 0.f ) ) );
+            lookTurn = std::clamp( glm::degrees( std::atan2( toward.x, toward.z ) ), -70.f, 70.f );
+            lookUp = std::clamp( glm::degrees( std::atan2( toward.y, std::sqrt( toward.x * toward.x + toward.z * toward.z ) ) ), -30.f, 25.f );
+        }
+        else
+        {
+            lookTurn = 25.f * std::sin( member.Phase * 7.f );
+        }
+        const float glance = member.Glance;
+        pose.HeadTurn = lookTurn * 0.75f * glance + 4.f * shift;
+        pose.Turn = lookTurn * 0.2f * glance;
+        pose.Nod = -lookUp * glance + nod;
+        pose.HeadTilt = 3.f * shift;
+
+        switch( static_cast<HideoutMember::Rest>( member.How ) )
+        {
+        case HideoutMember::Rest::Lounge:
+        {
+            // Sunk into the couch: back against it, feet out, hands in the lap.
+            pose.Seated = true;
+            pose.SeatHeight = member.SeatHeight;
+            pose.Lean = -12.f + 0.8f * breath;
+            pose.Side = 2.5f * shift;
+            for( int side = 0; side < 2; ++side )
+            {
+                const float s = side == 0 ? -1.f : 1.f;
+                Performer::Leg& leg = pose.Legs[side];
+                leg.Reach = true;
+                leg.Target = glm::vec3( s * ( 0.17f + 0.03f * side ), 0.f, 0.58f + 0.06f * side );
+                leg.Pole = glm::vec3( s * 0.3f, 1.f, 1.f );
+            }
+            if( !member.Phone )
+            {
+                for( int side = 0; side < 2; ++side )
+                {
+                    const float s = side == 0 ? -1.f : 1.f;
+                    Performer::Arm& arm = pose.Arms[side];
+                    arm.Reach = true;
+                    arm.Target = glm::vec3( s * 0.16f, member.SeatHeight + 0.09f, 0.3f + 0.04f * side );
+                    arm.Pole = glm::vec3( s * 1.f, -0.4f, -0.6f );
+                    arm.Palm = glm::vec3( 0.f, -1.f, 0.f );
+                    arm.Fingers = glm::vec3( 0.f, 0.f, 1.f );
+                    arm.Grip = 0.35f;
+                }
+            }
+            break;
+        }
+        case HideoutMember::Rest::Perch:
+        {
+            // Sat forward, forearms on the knees, hands hanging between them.
+            pose.Seated = true;
+            pose.SeatHeight = member.SeatHeight;
+            pose.Bow = 20.f + 1.f * breath;
+            pose.Lean = 8.f;
+            pose.Nod -= 12.f;   // the head comes up out of the bow
+            if( !member.Phone )
+            {
+                for( int side = 0; side < 2; ++side )
+                {
+                    const float s = side == 0 ? -1.f : 1.f;
+                    Performer::Arm& arm = pose.Arms[side];
+                    arm.Reach = true;
+                    arm.Target = glm::vec3( s * 0.07f, member.SeatHeight - 0.02f, 0.42f );
+                    arm.Pole = glm::vec3( s * 0.5f, -1.f, 0.4f );
+                    arm.Fingers = glm::vec3( 0.f, -1.f, 0.3f );
+                    arm.Palm = glm::vec3( -s, 0.f, 0.f );
+                    arm.Grip = 0.4f;
+                }
+            }
+            break;
+        }
+        case HideoutMember::Rest::Floor:
+        {
+            // On the floor, knees up, leaning back on the hands.
+            pose.Seated = true;
+            pose.SeatHeight = std::min( member.SeatHeight, 0.1f );
+            pose.Lean = -18.f + 0.8f * breath;
+            for( int side = 0; side < 2; ++side )
+            {
+                const float s = side == 0 ? -1.f : 1.f;
+                Performer::Leg& leg = pose.Legs[side];
+                leg.Reach = true;
+                leg.Target = glm::vec3( s * 0.17f, 0.f, 0.4f + 0.06f * side );
+                leg.Pole = glm::vec3( s * 0.2f, 1.f, 0.6f );
+            }
+            if( !member.Phone )
+            {
+                for( int side = 0; side < 2; ++side )
+                {
+                    const float s = side == 0 ? -1.f : 1.f;
+                    Performer::Arm& arm = pose.Arms[side];
+                    arm.Reach = true;
+                    arm.Target = glm::vec3( s * 0.26f, 0.03f, -0.22f );
+                    arm.Pole = glm::vec3( s * 0.6f, 0.f, -1.f );
+                    arm.Fingers = glm::vec3( s * 0.3f, 0.f, -1.f );
+                    arm.Palm = glm::vec3( 0.f, -1.f, 0.f );
+                    arm.Grip = 0.05f;
+                }
+            }
+            break;
+        }
+        case HideoutMember::Rest::Stand:
+        default:
+        {
+            // Weight on one leg, the hips out over it, shifting now and then.
+            const float weight = shift > 0.f ? 1.f : -1.f;
+            const float sway = std::clamp( shift * 3.f, -1.f, 1.f );
+            pose.Thrown = glm::vec3( 0.05f * sway, 0.f, 0.f );
+            pose.Side = -3.f * sway;
+            pose.Lean = 0.6f * breath;
+            pose.Legs[0].Spread = weight < 0.f ? 3.f : 7.f;
+            pose.Legs[1].Spread = weight > 0.f ? 3.f : 7.f;
+            if( !member.Phone )
+            {
+                for( int side = 0; side < 2; ++side )
+                {
+                    Performer::Arm& arm = pose.Arms[side];
+                    arm.Raise = 6.f + 1.5f * breath;
+                    arm.Spread = 9.f;
+                    arm.Elbow = 18.f;
+                    arm.Grip = 0.3f;
+                }
+            }
+            break;
+        }
+        }
+
+        if( member.Phone )
+        {
+            // The phone held in front of the chest in both hands, the head down to it unless
+            // they're glancing up.
+            pose.Nod += 28.f * ( 1.f - glance );
+            member.Body.Stand( pose );
+            const glm::vec3 chest = member.Body.Chest();
+            const glm::vec3 phone = chest + glm::vec3( 0.f, -0.24f, 0.3f );
+            for( int side = 0; side < 2; ++side )
+            {
+                const float s = side == 0 ? -1.f : 1.f;
+                Performer::Arm& arm = pose.Arms[side];
+                arm.Reach = true;
+                arm.ClearTorso = true;
+                arm.Target = phone + glm::vec3( s * 0.045f, -0.03f, -0.01f );
+                arm.Pole = glm::vec3( s * 0.8f, -1.f, -0.2f );
+                arm.Fingers = glm::vec3( -s * 0.3f, 1.f, 0.2f );
+                arm.Palm = glm::vec3( -s * 0.6f, 0.3f, 0.6f );
+                arm.Grip = 0.55f;
+            }
+            if( member.PhoneBody )
+            {
+                // Into room space: the figure's root turns by Yaw about its feet.
+                const glm::quat facing = Quaternion::FromEulerDegrees( Vector3( 0.f, member.Yaw, 0.f ) ).InternalQuat;
+                Transform& transform = member.PhoneBody->GetComponent<Transform>();
+                transform.SetPosition( Vector3( member.Feet.InternalVector + facing * phone ) );
+                // Tilted back toward the face.
+                transform.SetRotation( Vector3( -35.f, member.Yaw, 0.f ) );
+            }
+        }
+        member.Body.Apply( pose );
     }
 }
 
@@ -1018,6 +1341,16 @@ bool Hideout::Load( bool inEvaluate )
             break;
         }
     }
+    // The band members the player has hired, each at their seat's HideoutMember.
+    std::vector<Entity*> hangouts;
+    for( Entity* entity : entities )
+    {
+        if( entity->TryGetComponent<HideoutMember>() && !gone( &entity->GetComponent<Transform>() ) )
+        {
+            hangouts.push_back( entity );
+        }
+    }
+    BuildMembers( inWorld, hangouts );
     if( !hasView )
     {
         m_overview.Eye = Vector3( 0.f, 1.7f, -3.f );
@@ -1039,6 +1372,11 @@ bool Hideout::Load( bool inEvaluate )
     {
         m_overview.FieldOfView = static_cast<float>( CommandLine::GetInt( "--hideout-fov", static_cast<int>( m_overview.FieldOfView ) ) );
         m_intro = -1.f;
+    }
+    // --hideout-clean: the menu hidden, for a clean look at the room (captures).
+    if( CommandLine::Has( "--hideout-clean" ) )
+    {
+        m_overlayHidden = true;
     }
     if( !profile.NewItems.empty() )
     {
@@ -1229,6 +1567,9 @@ void Hideout::Clear()
     m_bandKit.Clear();
     m_kit.Clear();
     m_stage = EntityHandle();
+    m_members.clear();
+    m_memberKit.Clear();
+    m_memberGroup = EntityHandle();
     m_hasDrummer = false;
     m_bandTrack = reinterpret_cast<const void*>( 1 );
     m_bandShown = true;
@@ -2025,6 +2366,7 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     UpdateMusic( inDeltaTime );
     UpdateMotions( inDeltaTime );
     UpdateDrummer( inDeltaTime );
+    UpdateMembers( inDeltaTime );
     UpdateFocus( inDeltaTime );
     UpdateReadouts( inDeltaTime );
     if( DebugAllowed() && GetEngine().GetInput().WasKeyPressed( KeyCode::F2 ) )

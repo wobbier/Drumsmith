@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <map>
 #include <set>
 #include <sstream>
 
@@ -379,6 +380,73 @@ TEST_CASE( "Hideout: the radio sounds better in each room than in the one before
     }
     // The last room's radio, up close, is the song as it is.
     CHECK( speakers.back().Resolve( 1.f, 0.f, 1.f ).Off );
+}
+
+
+TEST_CASE( "Hideout: every room has a spot for each seat the story auditions" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
+    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    if( !progressionFile || !storyFile )
+    {
+        MESSAGE( "Progression.json or Story.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream progressionText;
+    progressionText << progressionFile.rdbuf();
+    std::stringstream storyText;
+    storyText << storyFile.rdbuf();
+    Progression progression( json::parse( progressionText.str() ) );
+    progression.LoadStory( json::parse( storyText.str() ) );
+    std::set<std::string> seats;
+    for( const ProgressionAudition& audition : progression.Auditions() )
+    {
+        seats.insert( audition.Seat );
+    }
+    REQUIRE( !seats.empty() );
+
+    for( const ProgressionTier& tier : progression.Tiers() )
+    {
+        CAPTURE( tier.Scene );
+        std::ifstream scene( root / tier.Scene );
+        REQUIRE( scene );
+        std::stringstream sceneText;
+        sceneText << scene.rdbuf();
+        std::map<std::string, int> spots;
+        const std::function<void( const json& )> find = [&]( const json& inNode ) {
+            if( inNode.is_object() )
+            {
+                if( inNode.contains( "Type" ) && inNode["Type"].is_string() && inNode["Type"].get<std::string>() == "HideoutMember" )
+                {
+                    ++spots[inNode.value( "Seat", std::string() )];
+                }
+                for( const auto& item : inNode.items() )
+                {
+                    find( item.value() );
+                }
+            }
+            else if( inNode.is_array() )
+            {
+                for( const json& child : inNode )
+                {
+                    find( child );
+                }
+            }
+        };
+        find( json::parse( sceneText.str() ) );
+        for( const std::string& seat : seats )
+        {
+            CAPTURE( seat );
+            CHECK( spots[seat] == 1 );
+        }
+        // Nothing for a seat nobody auditions for.
+        CHECK( spots.size() == seats.size() );
+    }
 }
 
 
