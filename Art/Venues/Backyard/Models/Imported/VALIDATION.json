@@ -1,0 +1,201 @@
+{
+  "checks": "Static OBJ/MTL data inspection only; no engine, game, editor or build was run.",
+  "model_count": 19,
+  "all_checks_passed": true,
+  "atlas_dimensions": [
+    2048,
+    2048
+  ],
+  "models": [
+    {
+      "model": "NeighbourHouse",
+      "triangles": 763,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PoolBasin",
+      "triangles": 566,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PoolWater",
+      "triangles": 6,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "Trampoline",
+      "triangles": 432,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PartyConvertible",
+      "triangles": 4936,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "Sofa",
+      "triangles": 274,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PatioChair",
+      "triangles": 168,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "Barbecue",
+      "triangles": 438,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PrivacyFence",
+      "triangles": 476,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "FencePost",
+      "triangles": 40,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "FloatRing",
+      "triangles": 192,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "NoveltyFloat",
+      "triangles": 450,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "FloatBed",
+      "triangles": 154,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "DivingBoard",
+      "triangles": 144,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "StreetLamp",
+      "triangles": 202,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "GardenLantern",
+      "triangles": 96,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PatioTable",
+      "triangles": 236,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "PottedPlant",
+      "triangles": 366,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    },
+    {
+      "model": "GardenTree",
+      "triangles": 300,
+      "indices_valid": true,
+      "floor_centered": true,
+      "finite_coordinates": true,
+      "uv_in_unit_square": true,
+      "local_material_atlas_resolved": true,
+      "output_hash_matches": true
+    }
+  ]
+}

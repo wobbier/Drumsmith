@@ -1,0 +1,4752 @@
+{
+  "format": "Drumsmith backyard art plan v1; NOT runtime scene schema",
+  "units": "metres",
+  "axes": "+X crowd right; +Y up; +Z toward band/house",
+  "origin": "venue-local; apply VenueLayout origin exactly once tomorrow",
+  "seed": 1787,
+  "band": [
+    {
+      "id": "drums",
+      "position": [
+        0,
+        0.8,
+        5.3
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "guitar",
+      "position": [
+        -3.7,
+        0.35,
+        2.4
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "bass",
+      "position": [
+        3.7,
+        0.35,
+        2.6
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "vocals",
+      "position": [
+        -0.3,
+        0.35,
+        0.9
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "keys",
+      "position": [
+        -5,
+        0.35,
+        5.2
+      ],
+      "facing": [
+        0,
+        0,
+        -1
+      ]
+    }
+  ],
+  "crowd": [
+    {
+      "id": "C1",
+      "x": [
+        -6.8,
+        3.3
+      ],
+      "z": [
+        -5.8,
+        -1.3
+      ],
+      "floor_y": 0,
+      "heads": 68,
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "minimum_centre_separation_m": 0.65,
+      "exclude_circles_xz": [
+        {
+          "centre": [
+            1.8,
+            -2
+          ],
+          "radius": 0.65
+        },
+        {
+          "centre": [
+            -6,
+            -1
+          ],
+          "radius": 0.65
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "x": [
+        -7.6,
+        3.3
+      ],
+      "z": [
+        -12.4,
+        -7.2
+      ],
+      "floor_y": 0,
+      "heads": 76,
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "minimum_centre_separation_m": 0.65,
+      "exclude_circles_xz": [
+        {
+          "centre": [
+            -7.8,
+            -8
+          ],
+          "radius": 0.65
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "x": [
+        -6.8,
+        3.4
+      ],
+      "z": [
+        -18,
+        -13.8
+      ],
+      "floor_y": 0,
+      "heads": 46,
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "minimum_centre_separation_m": 0.65,
+      "exclude_circles_xz": [
+        {
+          "centre": [
+            -6.8,
+            -14.2
+          ],
+          "radius": 0.65
+        },
+        {
+          "centre": [
+            3.2,
+            -14.2
+          ],
+          "radius": 0.65
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "x": [
+        5,
+        10.5
+      ],
+      "z": [
+        -13,
+        -11.3
+      ],
+      "floor_y": 0,
+      "heads": 20,
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "minimum_centre_separation_m": 0.65
+    },
+    {
+      "id": "C5",
+      "x": [
+        12,
+        13.1
+      ],
+      "z": [
+        -9.4,
+        -2.4
+      ],
+      "floor_y": 0,
+      "heads": 16,
+      "facing": [
+        0,
+        0,
+        1
+      ],
+      "minimum_centre_separation_m": 0.65
+    },
+    {
+      "id": "R1",
+      "x": [
+        6.5,
+        10.5
+      ],
+      "z": [
+        9,
+        11.5
+      ],
+      "floor_y": 5.5,
+      "heads": 10,
+      "facing": [
+        0,
+        0,
+        -1
+      ],
+      "minimum_centre_separation_m": 0.65,
+      "exclude_circles_xz": [
+        {
+          "centre": [
+            9,
+            9.2
+          ],
+          "radius": 0.65
+        },
+        {
+          "centre": [
+            9.8,
+            11.4
+          ],
+          "radius": 0.65
+        },
+        {
+          "centre": [
+            8.5,
+            11.8
+          ],
+          "radius": 0.65
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "asset_id": "PartyHouse",
+      "path": "Art/Venues/Backyard/Models/Architecture/PartyHouse.obj",
+      "position": [
+        0,
+        0,
+        12.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioDeck",
+      "path": "Art/Venues/Backyard/Models/Architecture/PatioDeck.obj",
+      "position": [
+        0,
+        0,
+        3.9
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "DrumRiser",
+      "path": "Art/Venues/Backyard/Models/Architecture/DrumRiser.obj",
+      "position": [
+        0,
+        0.35,
+        5.3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Pergola",
+      "path": "Art/Venues/Backyard/Models/Original/Pergola.obj",
+      "position": [
+        0,
+        0.35,
+        5.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "BounceHouse",
+      "path": "Art/Venues/Backyard/Models/Original/BounceHouse.obj",
+      "position": [
+        -10.5,
+        0,
+        -15
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PoolBasin",
+      "path": "Art/Venues/Backyard/Models/Imported/PoolBasin.obj",
+      "position": [
+        8,
+        -0.7261094769,
+        -6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PoolWater",
+      "path": "Art/Venues/Backyard/Models/Imported/PoolWater.obj",
+      "position": [
+        8.1455320803,
+        -0.0884292126,
+        -6.0089869385
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Trampoline",
+      "path": "Art/Venues/Backyard/Models/Imported/Trampoline.obj",
+      "position": [
+        9,
+        0,
+        -17.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PartyConvertible",
+      "path": "Art/Venues/Backyard/Models/Imported/PartyConvertible.obj",
+      "position": [
+        -10.5,
+        0,
+        -7.8
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PartyConvertible",
+      "path": "Art/Venues/Backyard/Models/Imported/PartyConvertible.obj",
+      "position": [
+        16,
+        0,
+        18
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatrolLightbar",
+      "path": "Art/Venues/Backyard/Models/Architecture/PatrolLightbar.obj",
+      "position": [
+        16,
+        1.35,
+        18
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Sofa",
+      "path": "Art/Venues/Backyard/Models/Imported/Sofa.obj",
+      "position": [
+        -2,
+        0,
+        -20.1
+      ],
+      "yaw_degrees": 180,
+      "scale": 1
+    },
+    {
+      "asset_id": "Barbecue",
+      "path": "Art/Venues/Backyard/Models/Imported/Barbecue.obj",
+      "position": [
+        -12,
+        0,
+        -3.7
+      ],
+      "yaw_degrees": 35,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioTable",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioTable.obj",
+      "position": [
+        8.4,
+        0,
+        2.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "NeighbourHouse",
+      "path": "Art/Venues/Backyard/Models/Imported/NeighbourHouse.obj",
+      "position": [
+        -21,
+        0,
+        12
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "NeighbourHouse",
+      "path": "Art/Venues/Backyard/Models/Imported/NeighbourHouse.obj",
+      "position": [
+        21,
+        0,
+        13
+      ],
+      "yaw_degrees": 180,
+      "scale": 1
+    },
+    {
+      "asset_id": "NoveltyFloat",
+      "path": "Art/Venues/Backyard/Models/Imported/NoveltyFloat.obj",
+      "position": [
+        7.2,
+        -0.06,
+        -4.7
+      ],
+      "yaw_degrees": 25,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloatRing",
+      "path": "Art/Venues/Backyard/Models/Imported/FloatRing.obj",
+      "position": [
+        9,
+        -0.06,
+        -7.7
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloatRing",
+      "path": "Art/Venues/Backyard/Models/Imported/FloatRing.obj",
+      "position": [
+        11.9,
+        0,
+        -10.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloatBed",
+      "path": "Art/Venues/Backyard/Models/Imported/FloatBed.obj",
+      "position": [
+        8,
+        -0.06,
+        -8.5
+      ],
+      "yaw_degrees": 25,
+      "scale": 1
+    },
+    {
+      "asset_id": "DivingBoard",
+      "path": "Art/Venues/Backyard/Models/Imported/DivingBoard.obj",
+      "position": [
+        8,
+        0.08,
+        -1.7
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "UmbrellaTable",
+      "path": "Assets/Models/Venue/UmbrellaTable.obj",
+      "position": [
+        -10.5,
+        0,
+        -2.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "ProjectionSheet",
+      "path": "Art/Venues/Backyard/Models/Architecture/ProjectionSheet.obj",
+      "position": [
+        -9,
+        1.4,
+        5.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioTV",
+      "path": "Art/Venues/Backyard/Models/Architecture/PatioTV.obj",
+      "position": [
+        10.4,
+        1.6,
+        4.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "OneMoreSongBanner",
+      "path": "Art/Venues/Backyard/Models/Original/OneMoreSongBanner.obj",
+      "position": [
+        -5,
+        0.35,
+        -21.85
+      ],
+      "yaw_degrees": 180,
+      "scale": 1
+    },
+    {
+      "asset_id": "DrumRug",
+      "path": "Assets/Models/Venue/DrumRug.obj",
+      "position": [
+        0,
+        0.805,
+        5.3
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "ToolBox",
+      "path": "Assets/Models/Venue/ToolBox.obj",
+      "position": [
+        -6.2,
+        0.35,
+        6.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Stool",
+      "path": "Assets/Models/Venue/Stool.obj",
+      "position": [
+        -5.6,
+        0.35,
+        6.1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Ladder",
+      "path": "Assets/Models/Venue/Ladder.obj",
+      "position": [
+        12.9,
+        0,
+        7.1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "StreetLamp",
+      "path": "Art/Venues/Backyard/Models/Imported/StreetLamp.obj",
+      "position": [
+        -16,
+        0,
+        20
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "StreetLamp",
+      "path": "Art/Venues/Backyard/Models/Imported/StreetLamp.obj",
+      "position": [
+        17.5,
+        0,
+        20
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -20.930164650000002
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -18.94014112857143
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -16.950117607142857
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -14.960094085714289
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -12.970070564285717
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -10.980047042857144
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -8.990023521428574
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -7.000000000000002
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -5.00997647857143
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -3.019952957142859
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        -1.029929435714287
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        0.9600940857142852
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        2.950117607142854
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        4.940141128571426
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -14,
+        0,
+        6.930164649999998
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -20.930164650000002
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -18.834572505555556
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -16.738980361111114
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -14.643388216666668
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -12.547796072222225
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -10.452203927777779
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -8.356611783333335
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -6.2610196388888895
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -4.165427494444447
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        -2.0698353500000017
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        2.06983535
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        14,
+        0,
+        3.93016465
+      ],
+      "yaw_degrees": 90,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -12.93016465,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -10.85809879,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -8.786032930000001,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -6.71396707,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -4.64190121,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        -2.56983535,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        2.56983535,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        4.64190121,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        6.71396707,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        8.786032930000001,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        10.85809879,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "position": [
+        12.93016465,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -19.93515
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -17.94513
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -15.95511
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -13.96508
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -11.97506
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -9.98504
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -7.99501
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -6.00499
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -4.01496
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -2.02494
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        -0.03492
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        1.95511
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        3.94513
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        5.93515
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -14,
+        0,
+        8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -11.89413,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -9.82207,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -7.75,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -5.67793,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -3.60587,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        -1.5,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        1.5,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        3.60587,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        5.67793,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        7.75,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        9.82207,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        11.89413,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -22
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -19.88237
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -17.78678
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -15.69118
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -13.59559
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -11.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -9.40441
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -7.30882
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -5.21322
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -3.11763
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        -1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        3.0
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "position": [
+        14,
+        0,
+        5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenTree",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenTree.obj",
+      "position": [
+        -16,
+        0,
+        -17
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenTree",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenTree.obj",
+      "position": [
+        16,
+        0,
+        -14
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenTree",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenTree.obj",
+      "position": [
+        -17,
+        0,
+        3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenTree",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenTree.obj",
+      "position": [
+        17,
+        0,
+        5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "position": [
+        -4,
+        0,
+        -20.1
+      ],
+      "yaw_degrees": -18,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "position": [
+        0.4,
+        0,
+        -20.3
+      ],
+      "yaw_degrees": 27,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "position": [
+        -11.6,
+        0,
+        -1.2
+      ],
+      "yaw_degrees": 11,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "position": [
+        -9.1,
+        0,
+        -4.4
+      ],
+      "yaw_degrees": -25,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "position": [
+        12.2,
+        0,
+        -11
+      ],
+      "yaw_degrees": 110,
+      "scale": 1
+    },
+    {
+      "asset_id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "position": [
+        6,
+        0,
+        -14.2
+      ],
+      "yaw_degrees": -35,
+      "scale": 1
+    },
+    {
+      "asset_id": "TikiTorch",
+      "path": "Art/Venues/Backyard/Models/Original/TikiTorch.obj",
+      "position": [
+        -8.2,
+        0,
+        -1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "TikiTorch",
+      "path": "Art/Venues/Backyard/Models/Original/TikiTorch.obj",
+      "position": [
+        12.2,
+        0,
+        -0.9
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "TikiTorch",
+      "path": "Art/Venues/Backyard/Models/Original/TikiTorch.obj",
+      "position": [
+        -7.5,
+        0,
+        -19
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "TikiTorch",
+      "path": "Art/Venues/Backyard/Models/Original/TikiTorch.obj",
+      "position": [
+        12.3,
+        0,
+        -19
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Cooler",
+      "path": "Assets/Models/Venue/Cooler.obj",
+      "position": [
+        -10,
+        0,
+        -3.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Cooler",
+      "path": "Assets/Models/Venue/Cooler.obj",
+      "position": [
+        -8.5,
+        0,
+        -3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Cooler",
+      "path": "Assets/Models/Venue/Cooler.obj",
+      "position": [
+        11.8,
+        0,
+        -12
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Cooler",
+      "path": "Assets/Models/Venue/Cooler.obj",
+      "position": [
+        -0.1,
+        0,
+        -20.1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Cooler",
+      "path": "Assets/Models/Venue/Cooler.obj",
+      "position": [
+        9.8,
+        5.5,
+        11.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Keg",
+      "path": "Assets/Models/Venue/Keg.obj",
+      "position": [
+        -10.9,
+        0,
+        -1.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Keg",
+      "path": "Assets/Models/Venue/Keg.obj",
+      "position": [
+        -10.2,
+        0,
+        -1.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Keg",
+      "path": "Assets/Models/Venue/Keg.obj",
+      "position": [
+        7.8,
+        0,
+        4.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Keg",
+      "path": "Assets/Models/Venue/Keg.obj",
+      "position": [
+        8.6,
+        0,
+        4.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "WheelieBin",
+      "path": "Assets/Models/Venue/WheelieBin.obj",
+      "position": [
+        -12.5,
+        0,
+        -20
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "WheelieBin",
+      "path": "Assets/Models/Venue/WheelieBin.obj",
+      "position": [
+        12.7,
+        0,
+        6.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "position": [
+        -6.5,
+        0.35,
+        7.3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "position": [
+        6.5,
+        0.35,
+        7.3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "position": [
+        -11.2,
+        0,
+        7.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "position": [
+        11.3,
+        0,
+        7.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "position": [
+        -9.4,
+        0,
+        -1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "position": [
+        8.5,
+        5.5,
+        11.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "position": [
+        -13,
+        0,
+        -11
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "position": [
+        -13,
+        0,
+        -19
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "position": [
+        13,
+        0,
+        -20
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "position": [
+        13,
+        0,
+        -13
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "position": [
+        12,
+        0,
+        1.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "position": [
+        -12.8,
+        0,
+        3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Speaker",
+      "path": "Assets/Models/Venue/Speaker.obj",
+      "position": [
+        -6.35,
+        0.35,
+        0.65
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Speaker",
+      "path": "Assets/Models/Venue/Speaker.obj",
+      "position": [
+        6.35,
+        0.35,
+        0.65
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "SpeakerTall",
+      "path": "Assets/Models/Venue/SpeakerTall.obj",
+      "position": [
+        -6.3,
+        0.95,
+        6.7
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "SpeakerTall",
+      "path": "Assets/Models/Venue/SpeakerTall.obj",
+      "position": [
+        6.3,
+        0.95,
+        6.7
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FlightCaseWide",
+      "path": "Assets/Models/Venue/FlightCaseWide.obj",
+      "position": [
+        -6.3,
+        0.35,
+        6.7
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FlightCaseWide",
+      "path": "Assets/Models/Venue/FlightCaseWide.obj",
+      "position": [
+        6.3,
+        0.35,
+        6.7
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "RoadCase",
+      "path": "Assets/Models/Venue/RoadCase.obj",
+      "position": [
+        -6,
+        0.35,
+        4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "RoadCase",
+      "path": "Assets/Models/Venue/RoadCase.obj",
+      "position": [
+        6,
+        0.35,
+        4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "RoadCase",
+      "path": "Assets/Models/Venue/RoadCase.obj",
+      "position": [
+        10.4,
+        0,
+        4.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GuitarCab",
+      "path": "Assets/Models/Venue/GuitarCab.obj",
+      "position": [
+        -3,
+        0.35,
+        6.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "GuitarCab",
+      "path": "Assets/Models/Venue/GuitarCab.obj",
+      "position": [
+        3,
+        0.35,
+        6.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "AmpHead",
+      "path": "Assets/Models/Venue/AmpHead.obj",
+      "position": [
+        -3,
+        1.1,
+        6.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "AmpHead",
+      "path": "Assets/Models/Venue/AmpHead.obj",
+      "position": [
+        3,
+        1.1,
+        6.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Wedge",
+      "path": "Assets/Models/Venue/Wedge.obj",
+      "position": [
+        -3.7,
+        0.35,
+        1.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Wedge",
+      "path": "Assets/Models/Venue/Wedge.obj",
+      "position": [
+        3.7,
+        0.35,
+        1.3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Wedge",
+      "path": "Assets/Models/Venue/Wedge.obj",
+      "position": [
+        -0.3,
+        0.35,
+        0.1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Pallet",
+      "path": "Assets/Models/Venue/Pallet.obj",
+      "position": [
+        -9,
+        0,
+        1.9
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Pallet",
+      "path": "Assets/Models/Venue/Pallet.obj",
+      "position": [
+        -9,
+        0.14,
+        1.9
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Pallet",
+      "path": "Assets/Models/Venue/Pallet.obj",
+      "position": [
+        -9.9,
+        0,
+        1.9
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Pallet",
+      "path": "Assets/Models/Venue/Pallet.obj",
+      "position": [
+        -9.9,
+        0.14,
+        1.9
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableCoil",
+      "path": "Assets/Models/Venue/CableCoil.obj",
+      "position": [
+        -6.3,
+        0.35,
+        3.3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableCoil",
+      "path": "Assets/Models/Venue/CableCoil.obj",
+      "position": [
+        6.3,
+        0.35,
+        3.3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableCoil",
+      "path": "Assets/Models/Venue/CableCoil.obj",
+      "position": [
+        -9,
+        0,
+        3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        -4,
+        0.36,
+        3.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        -2,
+        0.36,
+        3.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        0,
+        0.36,
+        3.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        2,
+        0.36,
+        3.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        4,
+        0.36,
+        3.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        -5,
+        0.36,
+        6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        -3,
+        0.36,
+        6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "position": [
+        3,
+        0.36,
+        6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableB",
+      "path": "Assets/Models/Venue/CableB.obj",
+      "position": [
+        -6,
+        0.36,
+        1.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableB",
+      "path": "Assets/Models/Venue/CableB.obj",
+      "position": [
+        6,
+        0.36,
+        1.8
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableB",
+      "path": "Assets/Models/Venue/CableB.obj",
+      "position": [
+        -6,
+        0.36,
+        4.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "CableB",
+      "path": "Assets/Models/Venue/CableB.obj",
+      "position": [
+        6,
+        0.36,
+        4.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "SearchlightHousing",
+      "path": "Art/Venues/Backyard/Models/Original/SearchlightHousing.obj",
+      "position": [
+        -5.2,
+        5.5,
+        8.1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "SearchlightHousing",
+      "path": "Art/Venues/Backyard/Models/Original/SearchlightHousing.obj",
+      "position": [
+        5.2,
+        5.5,
+        8.1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "SearchlightHousing",
+      "path": "Art/Venues/Backyard/Models/Original/SearchlightHousing.obj",
+      "position": [
+        10,
+        24,
+        2
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        0,
+        4.4,
+        -0.6
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        -6,
+        3.1,
+        -1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        6,
+        3.1,
+        -1
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        1.8,
+        3,
+        -2
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        -7.3,
+        3.2,
+        3
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        -7.6,
+        2.1,
+        -0.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "position": [
+        7.6,
+        2.1,
+        -0.4
+      ],
+      "yaw_degrees": 0,
+      "scale": 1
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -6.8,
+        4.039666666666666,
+        -2.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.416666666666666
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -4.8,
+        3.7729999999999997,
+        -2.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.1499999999999995
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -2.8,
+        3.639666666666667,
+        -2.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.016666666666667
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -0.7999999999999998,
+        3.639666666666667,
+        -2.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.016666666666667
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        1.2000000000000002,
+        3.7729999999999997,
+        -2.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.1499999999999995
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        3.2,
+        4.039666666666666,
+        -2.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.416666666666666
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -6.8,
+        4.2091111111111115,
+        -8
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.586111111111111
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -4.8,
+        3.8980000000000006,
+        -8
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.275
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -2.8,
+        3.7424444444444447,
+        -8
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.1194444444444445
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -0.7999999999999998,
+        3.7424444444444447,
+        -8
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.1194444444444445
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        1.2000000000000002,
+        3.8980000000000006,
+        -8
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.275
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        3.2,
+        4.2091111111111115,
+        -8
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.586111111111111
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -5.8,
+        4.007,
+        -14.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.3839999999999995
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -3.8,
+        3.7190000000000003,
+        -14.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.096
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -1.7999999999999998,
+        3.6229999999999993,
+        -14.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 3.9999999999999996
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        0.20000000000000018,
+        3.7190000000000003,
+        -14.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.096
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        2.2,
+        4.007,
+        -14.2
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 4.3839999999999995
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        -2.0,
+        3.2063333333333333,
+        3.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 3.5833333333333335
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        0.0,
+        3.0730000000000004,
+        3.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 3.45
+    },
+    {
+      "asset_id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "position": [
+        2.0,
+        3.2063333333333333,
+        3.5
+      ],
+      "yaw_degrees": 0,
+      "scale": 0.9975062344139651,
+      "run_anchor_y": 3.5833333333333335
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.735838022086869,
+        0.82,
+        -3.0271624316311008
+      ],
+      "yaw_degrees": 124.48507781255641,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -11.248844118279282,
+        0.04,
+        -4.5206370249129115
+      ],
+      "yaw_degrees": 353.3788459586036,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.156597714252632,
+        0.04,
+        -8.664476823462266
+      ],
+      "yaw_degrees": 157.2841606606405,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -1.8476793001956602,
+        0.04,
+        -19.292019024543155
+      ],
+      "yaw_degrees": 179.416579655211,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.462984805124197,
+        5.5,
+        10.698666509276162
+      ],
+      "yaw_degrees": 210.63102893679704,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        10.582042557635935,
+        5.5,
+        11.877362908740556
+      ],
+      "yaw_degrees": 50.11204372092336,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.442317470856503,
+        0.12,
+        -5.740330694258476
+      ],
+      "yaw_degrees": 56.31232040065729,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        5.409061957367701,
+        0.12,
+        -9.549964608221591
+      ],
+      "yaw_degrees": 81.38200769982824,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.070978656461092,
+        0.75,
+        2.2492070860277793
+      ],
+      "yaw_degrees": 287.10391495918486,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.398702230883108,
+        0.04,
+        6.2010455498692085
+      ],
+      "yaw_degrees": 96.56897191895938,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.262195767170892,
+        0.82,
+        -3.06533917317997
+      ],
+      "yaw_degrees": 37.71811984296961,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.773239764301684,
+        0.04,
+        -4.407609219794008
+      ],
+      "yaw_degrees": 222.2263681137306,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.17996187545883,
+        0.04,
+        -9.010056500861843
+      ],
+      "yaw_degrees": 62.22095367672625,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -2.1052530370399873,
+        0.04,
+        -19.17066796577456
+      ],
+      "yaw_degrees": 257.5242513143641,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.863468237404973,
+        5.5,
+        10.817881375281539
+      ],
+      "yaw_degrees": 153.23959681603466,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        10.836152925953135,
+        5.5,
+        11.684496184474693
+      ],
+      "yaw_degrees": 161.01663930816704,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.023450224316283,
+        0.12,
+        -5.548270700521765
+      ],
+      "yaw_degrees": 97.50596130481108,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        5.059792473147851,
+        0.12,
+        -9.75107582749747
+      ],
+      "yaw_degrees": 286.95657646977935,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        7.79157009265499,
+        0.75,
+        2.6529407563634044
+      ],
+      "yaw_degrees": 238.76167291334926,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.572162658491715,
+        0.04,
+        6.5915478838211214
+      ],
+      "yaw_degrees": 218.25659444649676,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.802475451146655,
+        0.82,
+        -2.6835083741270513
+      ],
+      "yaw_degrees": 269.6271599348172,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.85516963948048,
+        0.04,
+        -4.749320651893667
+      ],
+      "yaw_degrees": 315.0093945653184,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -9.793560654268317,
+        0.04,
+        -8.90506259496925
+      ],
+      "yaw_degrees": 125.02357431197537,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -1.894332898733289,
+        0.04,
+        -19.66961329178389
+      ],
+      "yaw_degrees": 236.22873863536176,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.52869167910469,
+        5.5,
+        10.571956877028347
+      ],
+      "yaw_degrees": 357.27387369076575,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        10.773457609102573,
+        5.5,
+        11.92062143190308
+      ],
+      "yaw_degrees": 136.72542091146727,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.021183129503626,
+        0.12,
+        -5.441386061995199
+      ],
+      "yaw_degrees": 47.668324891050155,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        5.413817931883562,
+        0.12,
+        -9.45898709162994
+      ],
+      "yaw_degrees": 327.33490089080954,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.222585709459668,
+        0.75,
+        2.358795692809406
+      ],
+      "yaw_degrees": 330.75558356265844,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.660009899542938,
+        0.04,
+        6.652931613562642
+      ],
+      "yaw_degrees": 312.5717221741038,
+      "scale": 1,
+      "roll_degrees": 90
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.40131065103962,
+        0.82,
+        -2.5298218658214853
+      ],
+      "yaw_degrees": 6.642434333938643,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -11.064599266148607,
+        0,
+        -4.787745904620735
+      ],
+      "yaw_degrees": 241.14522706732808,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -9.936321079427977,
+        0,
+        -8.805848662561122
+      ],
+      "yaw_degrees": 107.8492325975074,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -1.7855930350227287,
+        0,
+        -19.391031892508533
+      ],
+      "yaw_degrees": 304.58599325579706,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.478396424317525,
+        5.5,
+        10.738471769073112
+      ],
+      "yaw_degrees": 40.130390736981,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        10.556977890583886,
+        5.5,
+        11.979971507345951
+      ],
+      "yaw_degrees": 288.1810673766281,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.543372375227639,
+        0.08,
+        -5.302621085135816
+      ],
+      "yaw_degrees": 157.50847495928173,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        5.343184369847741,
+        0.08,
+        -9.593143496451013
+      ],
+      "yaw_degrees": 145.82585177688838,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        7.903526667177456,
+        0.75,
+        2.4669603275218472
+      ],
+      "yaw_degrees": 195.23102613431834,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.781915228260697,
+        0,
+        6.57002264009817
+      ],
+      "yaw_degrees": 20.743165163512906,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.17210583678736,
+        0.82,
+        -2.856798584359278
+      ],
+      "yaw_degrees": 60.91337836526677,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -11.159048689779635,
+        0,
+        -4.616506500624341
+      ],
+      "yaw_degrees": 216.96461447628002,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -9.670077811246598,
+        0,
+        -8.941814106210872
+      ],
+      "yaw_degrees": 175.60360632652353,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -1.6696347490528876,
+        0,
+        -19.246825125599813
+      ],
+      "yaw_degrees": 172.38792895777456,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        9.050864627745598,
+        5.5,
+        10.625503905304535
+      ],
+      "yaw_degrees": 120.20274756125932,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.066485787434516,
+        5.5,
+        11.782495695346414
+      ],
+      "yaw_degrees": 315.83147737586074,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.31868353501611,
+        0.08,
+        -5.331243729931466
+      ],
+      "yaw_degrees": 219.4600206489973,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        5.286906243594402,
+        0.08,
+        -9.3396852449869
+      ],
+      "yaw_degrees": 308.70821926194105,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.253960730805147,
+        0.75,
+        2.252106358541926
+      ],
+      "yaw_degrees": 9.169043645287779,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.948021524712622,
+        0,
+        6.4832936821709755
+      ],
+      "yaw_degrees": 13.671731679012332,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.540683014544143,
+        0.82,
+        -3.0578498633875233
+      ],
+      "yaw_degrees": 202.84433431655953,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.946285535474587,
+        0,
+        -4.4692498864445955
+      ],
+      "yaw_degrees": 210.52343805470085,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -9.764231773095615,
+        0,
+        -8.624179326088637
+      ],
+      "yaw_degrees": 279.98670287063044,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -1.9813087313744662,
+        0,
+        -19.658597936905977
+      ],
+      "yaw_degrees": 4.0657218359214875,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.9440006052045,
+        5.5,
+        10.830283856573278
+      ],
+      "yaw_degrees": 337.55491699472793,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        10.824394982132521,
+        5.5,
+        11.562134452841631
+      ],
+      "yaw_degrees": 308.7648010208173,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.053658189558513,
+        0.08,
+        -5.405803923141165
+      ],
+      "yaw_degrees": 287.6406063515095,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        4.990787444022514,
+        0.08,
+        -9.617397912351944
+      ],
+      "yaw_degrees": 316.4409922150313,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        7.776535187685312,
+        0.75,
+        2.4879913964731295
+      ],
+      "yaw_degrees": 149.504308427844,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.94961820042455,
+        0,
+        6.520295463499753
+      ],
+      "yaw_degrees": 102.8688338014082,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.4297258022737,
+        0.82,
+        -2.595300377496009
+      ],
+      "yaw_degrees": 145.84719586199733,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.847107725048712,
+        0,
+        -4.868237970496871
+      ],
+      "yaw_degrees": 108.310202186651,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.307577456558905,
+        0,
+        -8.857864565053905
+      ],
+      "yaw_degrees": 26.32356251647119,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -2.2187623617888073,
+        0,
+        -19.564715984512205
+      ],
+      "yaw_degrees": 160.17744930269092,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.952557731093153,
+        5.5,
+        10.81441283502223
+      ],
+      "yaw_degrees": 102.26198971351393,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        10.72629591813178,
+        5.5,
+        11.67666391522309
+      ],
+      "yaw_degrees": 331.34453038990057,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.427602542316569,
+        0.08,
+        -5.79447887730929
+      ],
+      "yaw_degrees": 231.7284420329622,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        4.8139071216363565,
+        0.08,
+        -9.566168011804567
+      ],
+      "yaw_degrees": 305.08286174226015,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        7.753225831830268,
+        0.75,
+        2.570707374973387
+      ],
+      "yaw_degrees": 352.5512611073983,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.87473518499128,
+        0,
+        6.110460315706774
+      ],
+      "yaw_degrees": 118.13954026982033,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.185643184153847,
+        0.82,
+        -2.555243064596699
+      ],
+      "yaw_degrees": 141.50630684056858,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.792933375938919,
+        0,
+        -4.583679142924166
+      ],
+      "yaw_degrees": 179.7915390046922,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -10.057140616431893,
+        0,
+        -8.95369996281304
+      ],
+      "yaw_degrees": 129.53429783772913,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        -2.343526321775132,
+        0,
+        -19.230263857076633
+      ],
+      "yaw_degrees": 316.4074149115739,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        8.811547133298154,
+        5.5,
+        10.741478947141697
+      ],
+      "yaw_degrees": 220.23955584955888,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.098174289877873,
+        5.5,
+        11.866932119366409
+      ],
+      "yaw_degrees": 181.80313530095307,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        11.661916475265738,
+        0.08,
+        -5.5045417551974145
+      ],
+      "yaw_degrees": 232.04801987013096,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        4.989444671714238,
+        0.08,
+        -9.44128092586162
+      ],
+      "yaw_degrees": 152.2025205014211,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        7.934776117011571,
+        0.75,
+        2.63605596181392
+      ],
+      "yaw_degrees": 346.10562998741835,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "position": [
+        12.787146403651482,
+        0,
+        6.243051759751967
+      ],
+      "yaw_degrees": 274.21705798922596,
+      "scale": 1,
+      "roll_degrees": 0
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -10.567538401744295,
+        0.82,
+        -2.6625277801504854
+      ],
+      "yaw_degrees": 190.90244792643395,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -10.97190273359564,
+        0,
+        -4.586390705909503
+      ],
+      "yaw_degrees": 256.1987057498895,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -10.212607000160743,
+        0,
+        -8.731402793087433
+      ],
+      "yaw_degrees": 334.6342697210563,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -1.6807742236046392,
+        0,
+        -19.422772655539855
+      ],
+      "yaw_degrees": 328.8525499737358,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        8.626832464896012,
+        5.5,
+        10.911981963281347
+      ],
+      "yaw_degrees": 277.22448562029194,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        10.531749060464396,
+        5.5,
+        11.604087729410596
+      ],
+      "yaw_degrees": 124.72830391586616,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        11.67509448242081,
+        0.08,
+        -5.152087049026198
+      ],
+      "yaw_degrees": 294.0867513505906,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        5.045394656595944,
+        0.08,
+        -9.871617995127083
+      ],
+      "yaw_degrees": 359.3616459794456,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        8.125061737356829,
+        0.75,
+        2.696985465394624
+      ],
+      "yaw_degrees": 127.0554980048991,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        12.490374246998616,
+        0,
+        6.401607742970717
+      ],
+      "yaw_degrees": 43.681400660405764,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -10.34133913523462,
+        0.82,
+        -2.685915262758547
+      ],
+      "yaw_degrees": 241.3000388132371,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -11.007285091745052,
+        0,
+        -5.048677075143663
+      ],
+      "yaw_degrees": 87.61809543029952,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -10.359114575733582,
+        0,
+        -8.808919838820682
+      ],
+      "yaw_degrees": 87.67122503215036,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        -1.8927896588861624,
+        0,
+        -19.48931115174035
+      ],
+      "yaw_degrees": 274.06189894438086,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        9.176918539448517,
+        5.5,
+        10.841196344585132
+      ],
+      "yaw_degrees": 212.28382958877899,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        10.949688183340086,
+        5.5,
+        11.93058971113327
+      ],
+      "yaw_degrees": 49.98103380021221,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        11.256658880760746,
+        0.08,
+        -5.362236793161063
+      ],
+      "yaw_degrees": 254.37385852348248,
+      "scale": 1
+    },
+    {
+      "asset_id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "position": [
+        4.983865034279905,
+        0.08,
+        -9.882066216506693
+      ],
+      "yaw_degrees": 180.7983341342197,
+      "scale": 1
+    }
+  ],
+  "primitives": [
+    {
+      "id": "lawn_west",
+      "centre": [
+        -4.5,
+        -0.05,
+        -7
+      ],
+      "size": [
+        19,
+        0.1,
+        30
+      ],
+      "colour": "#263e35"
+    },
+    {
+      "id": "lawn_east",
+      "centre": [
+        12.5,
+        -0.05,
+        -7
+      ],
+      "size": [
+        3,
+        0.1,
+        30
+      ],
+      "colour": "#263e35"
+    },
+    {
+      "id": "lawn_rear",
+      "centre": [
+        8,
+        -0.05,
+        -16
+      ],
+      "size": [
+        6,
+        0.1,
+        12
+      ],
+      "colour": "#263e35"
+    },
+    {
+      "id": "lawn_front",
+      "centre": [
+        8,
+        -0.05,
+        3
+      ],
+      "size": [
+        6,
+        0.1,
+        10
+      ],
+      "colour": "#263e35"
+    },
+    {
+      "id": "pave_west",
+      "centre": [
+        4.7,
+        0.02,
+        -6
+      ],
+      "size": [
+        0.6,
+        0.04,
+        9.2
+      ],
+      "colour": "#607480"
+    },
+    {
+      "id": "pave_east",
+      "centre": [
+        11.3,
+        0.02,
+        -6
+      ],
+      "size": [
+        0.6,
+        0.04,
+        9.2
+      ],
+      "colour": "#607480"
+    },
+    {
+      "id": "pave_north",
+      "centre": [
+        8,
+        0.02,
+        -1.7
+      ],
+      "size": [
+        6,
+        0.04,
+        0.6
+      ],
+      "colour": "#607480"
+    },
+    {
+      "id": "pave_south",
+      "centre": [
+        8,
+        0.02,
+        -10.3
+      ],
+      "size": [
+        6,
+        0.04,
+        0.6
+      ],
+      "colour": "#607480"
+    },
+    {
+      "id": "patio_step",
+      "centre": [
+        0,
+        0.0875,
+        -0.3
+      ],
+      "size": [
+        3,
+        0.175,
+        0.6
+      ],
+      "colour": "#b1a078"
+    },
+    {
+      "id": "street",
+      "centre": [
+        0,
+        -0.08,
+        22
+      ],
+      "size": [
+        56,
+        0.12,
+        6
+      ],
+      "colour": "#202b40"
+    },
+    {
+      "id": "side_alley",
+      "centre": [
+        16.5,
+        -0.08,
+        16
+      ],
+      "size": [
+        5,
+        0.12,
+        16
+      ],
+      "colour": "#202b40"
+    }
+  ],
+  "festoon_runs": [
+    {
+      "start": [
+        -7.8,
+        4.6,
+        -2.2
+      ],
+      "end": [
+        4.2,
+        4.6,
+        -2.2
+      ],
+      "sag_m": 0.6
+    },
+    {
+      "start": [
+        -7.8,
+        4.8,
+        -8
+      ],
+      "end": [
+        4.2,
+        4.8,
+        -8
+      ],
+      "sag_m": 0.7
+    },
+    {
+      "start": [
+        -6.8,
+        4.6,
+        -14.2
+      ],
+      "end": [
+        3.2,
+        4.6,
+        -14.2
+      ],
+      "sag_m": 0.6
+    },
+    {
+      "start": [
+        -3,
+        3.75,
+        3.5
+      ],
+      "end": [
+        3,
+        3.75,
+        3.5
+      ],
+      "sag_m": 0.3
+    }
+  ],
+  "assets": [
+    {
+      "id": "NeighbourHouse",
+      "path": "Art/Venues/Backyard/Models/Imported/NeighbourHouse.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Bld_House_Preset_02.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 763,
+      "size_xyz_m": [
+        5.7,
+        4.1459172,
+        5.7051447
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PoolBasin",
+      "path": "Art/Venues/Backyard/Models/Imported/PoolBasin.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Inground_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 566,
+      "size_xyz_m": [
+        6.0,
+        1.4340379,
+        7.9999989
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PoolWater",
+      "path": "Art/Venues/Backyard/Models/Imported/PoolWater.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Inground_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 6,
+      "size_xyz_m": [
+        4.8508852,
+        0.0,
+        6.750035
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Trampoline",
+      "path": "Art/Venues/Backyard/Models/Imported/Trampoline.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Trampoline_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 432,
+      "size_xyz_m": [
+        4.0,
+        0.800012,
+        3.9999997
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PartyConvertible",
+      "path": "Art/Venues/Backyard/Models/Imported/PartyConvertible.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Veh_Convertable_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 4936,
+      "size_xyz_m": [
+        2.1777748,
+        1.3163079,
+        4.6
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Sofa",
+      "path": "Art/Venues/Backyard/Models/Imported/Sofa.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Couch_04.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 274,
+      "size_xyz_m": [
+        2.1,
+        1.200514,
+        0.8916916
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PatioChair",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioChair.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Chair_02.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 168,
+      "size_xyz_m": [
+        0.5399992,
+        0.92,
+        0.5430226
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Barbecue",
+      "path": "Art/Venues/Backyard/Models/Imported/Barbecue.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Barbeque_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 438,
+      "size_xyz_m": [
+        1.55,
+        1.4485302,
+        0.8733667
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PrivacyFence",
+      "path": "Art/Venues/Backyard/Models/Imported/PrivacyFence.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Env_Fence_Wood_Straight_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 476,
+      "size_xyz_m": [
+        2.1396707,
+        1.8,
+        0.0896679
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "FencePost",
+      "path": "Art/Venues/Backyard/Models/Imported/FencePost.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Env_Fence_Wood_Post_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 40,
+      "size_xyz_m": [
+        0.1348614,
+        1.9,
+        0.130993
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "FloatRing",
+      "path": "Art/Venues/Backyard/Models/Imported/FloatRing.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Float_Ring_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 192,
+      "size_xyz_m": [
+        1.1,
+        0.3292709,
+        1.0999988
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "NoveltyFloat",
+      "path": "Art/Venues/Backyard/Models/Imported/NoveltyFloat.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Float_Ring_04.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 450,
+      "size_xyz_m": [
+        1.09855,
+        0.8440972,
+        1.5
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "FloatBed",
+      "path": "Art/Venues/Backyard/Models/Imported/FloatBed.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Float_Bed_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 154,
+      "size_xyz_m": [
+        0.7565078,
+        0.1444882,
+        1.9
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "DivingBoard",
+      "path": "Art/Venues/Backyard/Models/Imported/DivingBoard.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_DivingBoard_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 144,
+      "size_xyz_m": [
+        0.4308385,
+        0.41262,
+        2.8
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "StreetLamp",
+      "path": "Art/Venues/Backyard/Models/Imported/StreetLamp.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Streetlamp_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 202,
+      "size_xyz_m": [
+        0.4184216,
+        4.5,
+        1.7699642
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "GardenLantern",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenLantern.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Outdoor_Light_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 96,
+      "size_xyz_m": [
+        0.1131826,
+        0.3,
+        0.1131818
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PatioTable",
+      "path": "Art/Venues/Backyard/Models/Imported/PatioTable.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Outdoor_Table_02.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 236,
+      "size_xyz_m": [
+        0.97891,
+        0.75,
+        0.9848065
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PottedPlant",
+      "path": "Art/Venues/Backyard/Models/Imported/PottedPlant.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_PotPlant_02.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 366,
+      "size_xyz_m": [
+        0.6543124,
+        0.6,
+        0.6392191
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "GardenTree",
+      "path": "Art/Venues/Backyard/Models/Imported/GardenTree.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Env_Tree_01.obj",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 300,
+      "size_xyz_m": [
+        2.5467492,
+        5.2,
+        2.5076106
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "BounceHouse",
+      "path": "Art/Venues/Backyard/Models/Original/BounceHouse.obj",
+      "source": "Original geometry authored by generate_original_props.py",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 1074,
+      "size_xyz_m": [
+        5.0,
+        4.4,
+        5.0
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Pergola",
+      "path": "Art/Venues/Backyard/Models/Original/Pergola.obj",
+      "source": "Original geometry authored by generate_original_props.py",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 300,
+      "size_xyz_m": [
+        7.0,
+        3.5,
+        3.8
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "TikiTorch",
+      "path": "Art/Venues/Backyard/Models/Original/TikiTorch.obj",
+      "source": "Original geometry authored by generate_original_props.py",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 284,
+      "size_xyz_m": [
+        0.32333,
+        1.8,
+        0.32333
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Festoon2m",
+      "path": "Art/Venues/Backyard/Models/Original/Festoon2m.obj",
+      "source": "Original geometry authored by generate_original_props.py",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 344,
+      "size_xyz_m": [
+        2.004692,
+        0.377314,
+        0.087
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "OneMoreSongBanner",
+      "path": "Art/Venues/Backyard/Models/Original/OneMoreSongBanner.obj",
+      "source": "Original geometry authored by generate_original_props.py",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 262,
+      "size_xyz_m": [
+        5.6,
+        1.18,
+        0.104
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "SearchlightHousing",
+      "path": "Art/Venues/Backyard/Models/Original/SearchlightHousing.obj",
+      "source": "Original geometry authored by generate_original_props.py",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 216,
+      "size_xyz_m": [
+        0.64,
+        0.824615,
+        0.857362
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PartyHouse",
+      "path": "Art/Venues/Backyard/Models/Architecture/PartyHouse.obj",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 774,
+      "size_xyz_m": [
+        24.0,
+        7.5,
+        9.001
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PatioDeck",
+      "path": "Art/Venues/Backyard/Models/Architecture/PatioDeck.obj",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 300,
+      "size_xyz_m": [
+        14.0,
+        0.35,
+        7.8
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "DrumRiser",
+      "path": "Art/Venues/Backyard/Models/Architecture/DrumRiser.obj",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 216,
+      "size_xyz_m": [
+        3.8,
+        0.45,
+        3.2
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "ProjectionSheet",
+      "path": "Art/Venues/Backyard/Models/Architecture/ProjectionSheet.obj",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 24,
+      "size_xyz_m": [
+        2.6,
+        1.5,
+        0.061
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PatioTV",
+      "path": "Art/Venues/Backyard/Models/Architecture/PatioTV.obj",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 24,
+      "size_xyz_m": [
+        1.1,
+        0.65,
+        0.061
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "PatrolLightbar",
+      "path": "Art/Venues/Backyard/Models/Architecture/PatrolLightbar.obj",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 36,
+      "size_xyz_m": [
+        1.2,
+        0.23,
+        0.24
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Speaker",
+      "path": "Assets/Models/Venue/Speaker.obj",
+      "source": "Assets/Models/Venue/Speaker.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 96,
+      "size_xyz_m": [
+        0.5837,
+        1.0,
+        0.6649
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "SpeakerTall",
+      "path": "Assets/Models/Venue/SpeakerTall.obj",
+      "source": "Assets/Models/Venue/SpeakerTall.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 146,
+      "size_xyz_m": [
+        0.1695,
+        1.2,
+        0.1247
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Wedge",
+      "path": "Assets/Models/Venue/Wedge.obj",
+      "source": "Assets/Models/Venue/Wedge.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 88,
+      "size_xyz_m": [
+        0.3113,
+        0.42,
+        0.4232
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "GuitarCab",
+      "path": "Assets/Models/Venue/GuitarCab.obj",
+      "source": "Assets/Models/Venue/GuitarCab.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonOffice_Texture_01_A.png",
+      "triangles": 118,
+      "size_xyz_m": [
+        0.4217,
+        0.75,
+        0.2656
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "AmpHead",
+      "path": "Assets/Models/Venue/AmpHead.obj",
+      "source": "Assets/Models/Venue/AmpHead.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonOffice_Texture_01_A.png",
+      "triangles": 138,
+      "size_xyz_m": [
+        0.6667,
+        0.25,
+        0.1577
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "RoadCase",
+      "path": "Assets/Models/Venue/RoadCase.obj",
+      "source": "Assets/Models/Venue/RoadCase.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonSciFiSpace_Texture_01_A.png",
+      "triangles": 1188,
+      "size_xyz_m": [
+        1.0085,
+        0.85,
+        0.9325
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "FlightCaseWide",
+      "path": "Assets/Models/Venue/FlightCaseWide.obj",
+      "source": "Assets/Models/Venue/FlightCaseWide.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonSciFiSpace_Texture_01_A.png",
+      "triangles": 1188,
+      "size_xyz_m": [
+        1.207,
+        0.6,
+        0.6583
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Cooler",
+      "path": "Assets/Models/Venue/Cooler.obj",
+      "source": "Assets/Models/Venue/Cooler.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 128,
+      "size_xyz_m": [
+        0.8837,
+        0.45,
+        0.6547
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Keg",
+      "path": "Assets/Models/Venue/Keg.obj",
+      "source": "Assets/Models/Venue/Keg.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 440,
+      "size_xyz_m": [
+        0.4327,
+        0.6,
+        0.4488
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "BeerCup",
+      "path": "Assets/Models/Venue/BeerCup.obj",
+      "source": "Assets/Models/Venue/BeerCup.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 160,
+      "size_xyz_m": [
+        0.0958,
+        0.13,
+        0.0932
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Bottle",
+      "path": "Assets/Models/Venue/Bottle.obj",
+      "source": "Assets/Models/Venue/Bottle.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 98,
+      "size_xyz_m": [
+        0.0697,
+        0.24,
+        0.0805
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Pallet",
+      "path": "Assets/Models/Venue/Pallet.obj",
+      "source": "Assets/Models/Venue/Pallet.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonOffice_Texture_01_A.png",
+      "triangles": 294,
+      "size_xyz_m": [
+        1.2,
+        0.1955,
+        1.1807
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "UmbrellaTable",
+      "path": "Assets/Models/Venue/UmbrellaTable.obj",
+      "source": "Assets/Models/Venue/UmbrellaTable.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 748,
+      "size_xyz_m": [
+        2.3282,
+        2.5,
+        2.3282
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "WheelieBin",
+      "path": "Assets/Models/Venue/WheelieBin.obj",
+      "source": "Assets/Models/Venue/WheelieBin.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 800,
+      "size_xyz_m": [
+        0.7467,
+        1.1,
+        1.0002
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Ladder",
+      "path": "Assets/Models/Venue/Ladder.obj",
+      "source": "Assets/Models/Venue/Ladder.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 156,
+      "size_xyz_m": [
+        0.0634,
+        2.4,
+        0.3025
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "CableA",
+      "path": "Assets/Models/Venue/CableA.obj",
+      "source": "Assets/Models/Venue/CableA.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonSciFiSpace_Texture_01_A.png",
+      "triangles": 60,
+      "size_xyz_m": [
+        0.6249,
+        0.0734,
+        2.0
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "CableB",
+      "path": "Assets/Models/Venue/CableB.obj",
+      "source": "Assets/Models/Venue/CableB.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonSciFiSpace_Texture_01_A.png",
+      "triangles": 65,
+      "size_xyz_m": [
+        1.5,
+        0.0842,
+        1.2538
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "CableCoil",
+      "path": "Assets/Models/Venue/CableCoil.obj",
+      "source": "Assets/Models/Venue/CableCoil.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonOffice_Texture_01_A.png",
+      "triangles": 232,
+      "size_xyz_m": [
+        0.4737,
+        0.042,
+        0.5
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "ToolBox",
+      "path": "Assets/Models/Venue/ToolBox.obj",
+      "source": "Assets/Models/Venue/ToolBox.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 216,
+      "size_xyz_m": [
+        0.3938,
+        0.25,
+        0.2036
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "DrumRug",
+      "path": "Assets/Models/Venue/DrumRug.obj",
+      "source": "Assets/Models/Venue/DrumRug.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonOffice_Texture_01_A.png",
+      "triangles": 76,
+      "size_xyz_m": [
+        2.9392,
+        0.0366,
+        3.4
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "FloodLight",
+      "path": "Assets/Models/Venue/FloodLight.obj",
+      "source": "Assets/Models/Venue/FloodLight.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 312,
+      "size_xyz_m": [
+        0.5,
+        0.3477,
+        0.3178
+      ],
+      "kind": "mesh"
+    },
+    {
+      "id": "Stool",
+      "path": "Assets/Models/Venue/Stool.obj",
+      "source": "Assets/Models/Venue/Stool.obj; provenance: Assets/Models/Venue/README.md",
+      "atlas": "PolygonTown_01_A.png",
+      "triangles": 192,
+      "size_xyz_m": [
+        0.3892,
+        0.7,
+        0.3579
+      ],
+      "kind": "mesh"
+    }
+  ],
+  "planned_static_triangles": 83864,
+  "counts": {
+    "NeighbourHouse": 2,
+    "PoolBasin": 1,
+    "PoolWater": 1,
+    "Trampoline": 1,
+    "PartyConvertible": 2,
+    "Sofa": 1,
+    "PatioChair": 6,
+    "Barbecue": 1,
+    "PrivacyFence": 39,
+    "FencePost": 42,
+    "FloatRing": 2,
+    "NoveltyFloat": 1,
+    "FloatBed": 1,
+    "DivingBoard": 1,
+    "StreetLamp": 2,
+    "GardenLantern": 6,
+    "PatioTable": 1,
+    "PottedPlant": 6,
+    "GardenTree": 4,
+    "BounceHouse": 1,
+    "Pergola": 1,
+    "TikiTorch": 4,
+    "Festoon2m": 20,
+    "OneMoreSongBanner": 1,
+    "SearchlightHousing": 3,
+    "PartyHouse": 1,
+    "PatioDeck": 1,
+    "DrumRiser": 1,
+    "ProjectionSheet": 1,
+    "PatioTV": 1,
+    "PatrolLightbar": 1,
+    "Speaker": 2,
+    "SpeakerTall": 2,
+    "Wedge": 3,
+    "GuitarCab": 2,
+    "AmpHead": 2,
+    "RoadCase": 3,
+    "FlightCaseWide": 2,
+    "Cooler": 5,
+    "Keg": 4,
+    "BeerCup": 80,
+    "Bottle": 18,
+    "Pallet": 4,
+    "UmbrellaTable": 1,
+    "WheelieBin": 2,
+    "Ladder": 1,
+    "CableA": 8,
+    "CableB": 4,
+    "CableCoil": 3,
+    "ToolBox": 1,
+    "DrumRug": 1,
+    "FloodLight": 7,
+    "Stool": 1
+  },
+  "pending": [
+    "runtime-facing and emission overrides",
+    "scene-framework adapter",
+    "roof spectators when elevated groups supported",
+    "support poles for strings and screen/worklight mounts",
+    "dark earth/coping corner infill around exact pool polygon"
+  ]
+}

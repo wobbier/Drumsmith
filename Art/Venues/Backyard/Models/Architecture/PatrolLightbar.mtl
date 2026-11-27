@@ -1,0 +1,7 @@
+newmtl BackyardPalette
+Kd 1 1 1
+Ka 0 0 0
+Ks 0 0 0
+Ns 0
+illum 1
+map_Kd PolygonTown_01_A.png

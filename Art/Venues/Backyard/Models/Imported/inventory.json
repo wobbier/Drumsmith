@@ -1,0 +1,770 @@
+{
+  "source_root": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty",
+  "license": "Original Synty license; these copies do not acquire the game code GPL license.",
+  "coordinates": "OBJ metres, +Y up, floor-centred bounding box. Source RH axes retained. Engine aiProcess_ConvertToLeftHanded reflects Z; runtime z = -OBJ z. Source UVs and authored normals retained.",
+  "atlas": {
+    "file": "PolygonTown_01_A.png",
+    "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Textures/PolygonTown_01_A.png",
+    "sha256": "141b1ad20bdc9dda0b187378fb9f55b1c00939358283d47a8e6eddd0bd07b07c"
+  },
+  "models": [
+    {
+      "name": "NeighbourHouse",
+      "file": "NeighbourHouse.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Bld_House_Preset_02.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Bld_House_Preset_02.obj",
+      "source_sha256": "758831cf17bc7000082fb430b7e47a685ada4c230d0dae3044441d6584701aee",
+      "output_sha256": "bec0858410767564c8da0e44456aee38c6788367767a998cffbd23b12da286de",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 763,
+      "triangles": 763,
+      "vertices": 483,
+      "dimensions_m": [
+        5.7,
+        4.1459172,
+        5.7051447
+      ],
+      "minimum_m": [
+        -2.85,
+        0.0,
+        -2.8525724
+      ],
+      "maximum_m": [
+        2.85,
+        4.1459172,
+        2.8525724
+      ],
+      "source_to_metres_scale": 0.010012072732951793,
+      "source_pivot_removed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "PoolBasin",
+      "file": "PoolBasin.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Inground_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Pool_Inground_01.obj",
+      "source_sha256": "fc1a8e698fb34d6606356a358d933e8d13e91cb6f70e3d5497540c08d4adb399",
+      "output_sha256": "14d611a953a4c26a88ce0e8f09506b94bc7bf008f72c0f002fb4938c4624701d",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 572,
+      "triangles": 566,
+      "vertices": 294,
+      "dimensions_m": [
+        6.0,
+        1.4340379,
+        7.9999989
+      ],
+      "minimum_m": [
+        -3.0,
+        0.0,
+        -3.9999995
+      ],
+      "maximum_m": [
+        3.0,
+        1.4340379,
+        3.9999995
+      ],
+      "source_to_metres_scale": 0.007999998698666879,
+      "source_pivot_removed": [
+        -5.967224000000016,
+        -89.413048,
+        -0.474868999999984
+      ],
+      "removed_component_ids": [],
+      "changes": "Separated the original eight-sided water face into PoolWater.obj; basin retains coping, bowl and built-in ladder.",
+      "coping_y_local_m": 0.8061094768728585,
+      "recommended_position_y_for_coping_at_0_08_m": -0.7261094768728585,
+      "water_y_local_before_split_m": 0.6376802642706771
+    },
+    {
+      "name": "PoolWater",
+      "file": "PoolWater.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Inground_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Pool_Inground_01.obj",
+      "source_sha256": "fc1a8e698fb34d6606356a358d933e8d13e91cb6f70e3d5497540c08d4adb399",
+      "output_sha256": "4d83c304327dc971891db62186ad1e46f3834f7acd285fd1b066298f36f3bc81",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 572,
+      "triangles": 6,
+      "vertices": 8,
+      "dimensions_m": [
+        4.8508852,
+        0.0,
+        6.750035
+      ],
+      "minimum_m": [
+        -2.4254426,
+        0.0,
+        -3.3750175
+      ],
+      "maximum_m": [
+        2.4254426,
+        0.0,
+        3.3750175
+      ],
+      "source_to_metres_scale": 0.007999998698666879,
+      "source_pivot_removed": [
+        12.224289000000027,
+        -9.703002,
+        0.6484984999999881
+      ],
+      "removed_component_ids": [],
+      "changes": "Only the original eight-sided water face; separate floor-centred pivot for emissive material override. Uniform scale follows full basin 6m width, not water width.",
+      "runtime_position_offset_from_basin_m": [
+        0.14553208032678197,
+        0.6376802642706771,
+        -0.008986938538124442
+      ],
+      "runtime_polygon_xz_local_m": [
+        [
+          -0.9701779461843877,
+          3.37501703099723
+        ],
+        [
+          -2.425442597461338,
+          2.0250101705983456
+        ],
+        [
+          -2.425442597461338,
+          -1.7993595673041773
+        ],
+        [
+          -1.1557482279982885,
+          -3.3750175189971507
+        ],
+        [
+          1.2895316462361854,
+          -3.3750175189971507
+        ],
+        [
+          2.425442597461338,
+          -2.0547171977660024
+        ],
+        [
+          2.4254416214614962,
+          2.0496949825829494
+        ],
+        [
+          0.9775971289775335,
+          3.3750175189971507
+        ]
+      ]
+    },
+    {
+      "name": "Trampoline",
+      "file": "Trampoline.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Trampoline_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Trampoline_01.obj",
+      "source_sha256": "77648582df7c965d5e67b3594b9f0761988d7dfb66f0fc19a46931a220f2fb74",
+      "output_sha256": "1c82294826ecc6cf27ba518b40b540effe9e7991efa8d44496d239428d07573b",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 432,
+      "triangles": 432,
+      "vertices": 234,
+      "dimensions_m": [
+        4.0,
+        0.800012,
+        3.9999997
+      ],
+      "minimum_m": [
+        -2.0,
+        0.0,
+        -1.9999999
+      ],
+      "maximum_m": [
+        2.0,
+        0.800012,
+        1.9999999
+      ],
+      "source_to_metres_scale": 0.009483680886172971,
+      "source_pivot_removed": [
+        -3.0499999994049176e-05,
+        -0.0,
+        0.0
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "PartyConvertible",
+      "file": "PartyConvertible.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Veh_Convertable_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Veh_Convertable_01.obj",
+      "source_sha256": "64ff419064b77dbe630911af221d436a6a1bd6678173c19e6b2567becd6d9ace",
+      "output_sha256": "2efab97798e63dcdcc7c91fa6df3b5fe540d28dc82a0df27a48293c94da8333c",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 5756,
+      "triangles": 4936,
+      "vertices": 2588,
+      "dimensions_m": [
+        2.1777748,
+        1.3163079,
+        4.6
+      ],
+      "minimum_m": [
+        -1.0888874,
+        0.0,
+        -2.3
+      ],
+      "maximum_m": [
+        1.0888874,
+        1.3163079,
+        2.3
+      ],
+      "source_to_metres_scale": 0.009009464987454379,
+      "source_pivot_removed": [
+        0.0,
+        -2.116944,
+        -7.293030000000002
+      ],
+      "removed_component_ids": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61
+      ],
+      "changes": "Removed 20 separate wheel lug nuts, four internal brake parts, and eight underbody drivetrain/axle/exhaust components. Exterior body, four tyres and wheel spokes, seats, steering, mirrors, lights retained. 5756 -> 4936 triangles."
+    },
+    {
+      "name": "Sofa",
+      "file": "Sofa.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Couch_04.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Couch_04.obj",
+      "source_sha256": "86eaf69def8637afa8092147a2c75462f8b29ee2d9fa20e7d48b12080dc8f1e7",
+      "output_sha256": "c70a129e2a5fb99475358871f5dbc706f4fbda4082bdd2073d5dda3bb100e4f1",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 274,
+      "triangles": 274,
+      "vertices": 155,
+      "dimensions_m": [
+        2.1,
+        1.200514,
+        0.8916916
+      ],
+      "minimum_m": [
+        -1.05,
+        0.0,
+        -0.4458458
+      ],
+      "maximum_m": [
+        1.05,
+        1.200514,
+        0.4458458
+      ],
+      "source_to_metres_scale": 0.01031289621778951,
+      "source_pivot_removed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "PatioChair",
+      "file": "PatioChair.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Chair_02.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Chair_02.obj",
+      "source_sha256": "15fb32bed6403f07042a72924e42c35f794433e1e17426959e620827e7c01b49",
+      "output_sha256": "1ebfa0512e6e861571cba3767567fe757a9458b194f8d81cc90997f16678c508",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 168,
+      "triangles": 168,
+      "vertices": 82,
+      "dimensions_m": [
+        0.5399992,
+        0.92,
+        0.5430226
+      ],
+      "minimum_m": [
+        -0.2699996,
+        0.0,
+        -0.2715113
+      ],
+      "maximum_m": [
+        0.2699996,
+        0.92,
+        0.2715113
+      ],
+      "source_to_metres_scale": 0.009593313277121592,
+      "source_pivot_removed": [
+        -0.00021349999999920044,
+        0.0,
+        -3.2359465000000007
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "Barbecue",
+      "file": "Barbecue.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Barbeque_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Barbeque_01.obj",
+      "source_sha256": "4719cd000511ad1e61c42d1bbda75d06b94e45df03b93945f5e8f654294fb9ff",
+      "output_sha256": "7c0ad7c81811056fba0eb2e9ec55f73e2ce623f68ddaffd4541d45b8241a6a7a",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 624,
+      "triangles": 438,
+      "vertices": 278,
+      "dimensions_m": [
+        1.55,
+        1.4485302,
+        0.8733667
+      ],
+      "minimum_m": [
+        -0.775,
+        0.0,
+        -0.4366834
+      ],
+      "maximum_m": [
+        0.775,
+        1.4485302,
+        0.4366834
+      ],
+      "source_to_metres_scale": 0.008794510514197612,
+      "source_pivot_removed": [
+        1.5500000003498826e-05,
+        0.0,
+        -1.5699770000000015
+      ],
+      "removed_component_ids": [
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        27
+      ],
+      "changes": "Removed the separate dial/ignition details and lid badge. Open lid, handle, firebox/body, grates and all four feet retained. 624 -> 438 triangles."
+    },
+    {
+      "name": "PrivacyFence",
+      "file": "PrivacyFence.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Env_Fence_Wood_Straight_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Env_Fence_Wood_Straight_01.obj",
+      "source_sha256": "6ba8a8b02876993b0a5d104af9fe93ae6398dd6f3f6e3639bd4dc783150f79e1",
+      "output_sha256": "2ba5d98172acf9a2fa75a3911e97bd54e1e9f5161038632eab5a9349fc48deee",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 626,
+      "triangles": 476,
+      "vertices": 240,
+      "dimensions_m": [
+        2.1396707,
+        1.8,
+        0.0896679
+      ],
+      "minimum_m": [
+        -1.0698353,
+        0.0,
+        -0.044834
+      ],
+      "maximum_m": [
+        1.0698353,
+        1.8,
+        0.044834
+      ],
+      "source_to_metres_scale": 0.008527557900092846,
+      "source_pivot_removed": [
+        124.543762,
+        -0.925545,
+        1.7272035
+      ],
+      "removed_component_ids": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "changes": "Retained all shaped vertical wood boards; removed four separate rear support strips. Thin decorative panel, add posts at joints. 626 -> 476 triangles."
+    },
+    {
+      "name": "FencePost",
+      "file": "FencePost.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Env_Fence_Wood_Post_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Env_Fence_Wood_Post_01.obj",
+      "source_sha256": "6589b62a9bbfd3e9a0cc7ca9a108f74f76e0069f07b444d8fabe9980a1efc051",
+      "output_sha256": "6f2f7157a24bad89e3286ef380b1a8597a572a9eb0802ba5170478b91d048bae",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 40,
+      "triangles": 40,
+      "vertices": 22,
+      "dimensions_m": [
+        0.1348614,
+        1.9,
+        0.130993
+      ],
+      "minimum_m": [
+        -0.0674307,
+        0.0,
+        -0.0654965
+      ],
+      "maximum_m": [
+        0.0674307,
+        1.9,
+        0.0654965
+      ],
+      "source_to_metres_scale": 0.009367833037644257,
+      "source_pivot_removed": [
+        7.500000000160156e-06,
+        -3e-06,
+        6.099999999964467e-05
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "FloatRing",
+      "file": "FloatRing.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Float_Ring_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Pool_Float_Ring_01.obj",
+      "source_sha256": "c596e0f7180315189369e0f4a6a14ce494847cdf179ce0978a4bf32ddc1b9d06",
+      "output_sha256": "d85fa16b628b2f0fbfa8f7a662630246d0483314bc55ca5011f98e71dabf19f9",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 192,
+      "triangles": 192,
+      "vertices": 96,
+      "dimensions_m": [
+        1.1,
+        0.3292709,
+        1.0999988
+      ],
+      "minimum_m": [
+        -0.55,
+        0.0,
+        -0.5499994
+      ],
+      "maximum_m": [
+        0.55,
+        0.3292709,
+        0.5499994
+      ],
+      "source_to_metres_scale": 0.009905933614611418,
+      "source_pivot_removed": [
+        0.0,
+        -3.037823,
+        2.776733499999999
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "NoveltyFloat",
+      "file": "NoveltyFloat.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Float_Ring_04.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Pool_Float_Ring_04.obj",
+      "source_sha256": "1e0c1843a6ccab20e620ef1e08f7e70c38a4e8b4f5750c67f02a4cbb028170e3",
+      "output_sha256": "5c6df51068e479d56c472e70afa1df5b06881e4808f4a40414ae01e991cc246f",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 450,
+      "triangles": 450,
+      "vertices": 225,
+      "dimensions_m": [
+        1.09855,
+        0.8440972,
+        1.5
+      ],
+      "minimum_m": [
+        -0.549275,
+        0.0,
+        -0.75
+      ],
+      "maximum_m": [
+        0.549275,
+        0.8440972,
+        0.75
+      ],
+      "source_to_metres_scale": 0.009892875459751602,
+      "source_pivot_removed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "FloatBed",
+      "file": "FloatBed.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_Float_Bed_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Pool_Float_Bed_01.obj",
+      "source_sha256": "47e15d90f560024ea1608a4b9a8060cf295858d5fbce43d37adfd3c8fb799245",
+      "output_sha256": "bf66f1ebd7cd19122dce85c86504b26bcf0b7cfb90d8bbc3f6a5678220223234",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 154,
+      "triangles": 154,
+      "vertices": 79,
+      "dimensions_m": [
+        0.7565078,
+        0.1444882,
+        1.9
+      ],
+      "minimum_m": [
+        -0.3782539,
+        0.0,
+        -0.95
+      ],
+      "maximum_m": [
+        0.3782539,
+        0.1444882,
+        0.95
+      ],
+      "source_to_metres_scale": 0.008034855167887326,
+      "source_pivot_removed": [
+        3.049999999760189e-05,
+        -3.093291,
+        -2.764159999999997
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "DivingBoard",
+      "file": "DivingBoard.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Pool_DivingBoard_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Pool_DivingBoard_01.obj",
+      "source_sha256": "693e24351b164842f4c09536d58009002435d20eab54f28ea452efcd053db84a",
+      "output_sha256": "a5b8b2b2d09c64a26bf0c1b23fcebb1de4da0bad1c94a1c03f2bf22d9567264f",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 144,
+      "triangles": 144,
+      "vertices": 82,
+      "dimensions_m": [
+        0.4308385,
+        0.41262,
+        2.8
+      ],
+      "minimum_m": [
+        -0.2154193,
+        0.0,
+        -1.4
+      ],
+      "maximum_m": [
+        0.2154193,
+        0.41262,
+        1.4
+      ],
+      "source_to_metres_scale": 0.008352442977111126,
+      "source_pivot_removed": [
+        -3.0499999999378247e-05,
+        0.0,
+        21.409271000000004
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "StreetLamp",
+      "file": "StreetLamp.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Streetlamp_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Streetlamp_01.obj",
+      "source_sha256": "10cf20fbb0df7fa1ec0f34c58e2625cc8b26d379661368767e1f4af7e4ecd117",
+      "output_sha256": "9e126338234ce6ddbd83ab550ca204e3ab1ccabac6ff6a2830f3a47948027baf",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 202,
+      "triangles": 202,
+      "vertices": 109,
+      "dimensions_m": [
+        0.4184216,
+        4.5,
+        1.7699642
+      ],
+      "minimum_m": [
+        -0.2092108,
+        0.0,
+        -0.8849821
+      ],
+      "maximum_m": [
+        0.2092108,
+        4.5,
+        0.8849821
+      ],
+      "source_to_metres_scale": 0.010303671689593657,
+      "source_pivot_removed": [
+        9.999999992515995e-07,
+        0.0,
+        70.19457200000001
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "GardenLantern",
+      "file": "GardenLantern.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Outdoor_Light_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Outdoor_Light_01.obj",
+      "source_sha256": "0b09d6a90ff801bf5e9c67fcea2e2155de9d26afb7187426b8e448ccf50b6971",
+      "output_sha256": "9881e29f2f3ee46324cb58c9484e28301654862f90a71c1b2edc632a22689883",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 96,
+      "triangles": 96,
+      "vertices": 50,
+      "dimensions_m": [
+        0.1131826,
+        0.3,
+        0.1131818
+      ],
+      "minimum_m": [
+        -0.0565913,
+        0.0,
+        -0.0565909
+      ],
+      "maximum_m": [
+        0.0565913,
+        0.3,
+        0.0565909
+      ],
+      "source_to_metres_scale": 0.012334266516528492,
+      "source_pivot_removed": [
+        0.0,
+        1e-06,
+        3.0500000000266425e-05
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "PatioTable",
+      "file": "PatioTable.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_Outdoor_Table_02.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_Outdoor_Table_02.obj",
+      "source_sha256": "90c38e1b6f8f129f1d652e95b838be551698b75db63d76c0f12f5388058d2e94",
+      "output_sha256": "be905b91ded046f58b657306d456a27c136d04fe5d498c3cca1a432966ba72f4",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 236,
+      "triangles": 236,
+      "vertices": 136,
+      "dimensions_m": [
+        0.97891,
+        0.75,
+        0.9848065
+      ],
+      "minimum_m": [
+        -0.489455,
+        0.0,
+        -0.4924032
+      ],
+      "maximum_m": [
+        0.489455,
+        0.75,
+        0.4924032
+      ],
+      "source_to_metres_scale": 0.010035170731169498,
+      "source_pivot_removed": [
+        -3.049999999760189e-05,
+        0.0,
+        0.0
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "PottedPlant",
+      "file": "PottedPlant.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Prop_PotPlant_02.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Prop_PotPlant_02.obj",
+      "source_sha256": "e23aaa632edc5acac266408d765e2bc572af78c29ca267c01eb2dc271240830b",
+      "output_sha256": "15c316b6a21dadce9562f6d0063dea10b13c2a7c48dd96dc24671aa9d290b6e0",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 366,
+      "triangles": 366,
+      "vertices": 206,
+      "dimensions_m": [
+        0.6543124,
+        0.6,
+        0.6392191
+      ],
+      "minimum_m": [
+        -0.3271562,
+        0.0,
+        -0.3196095
+      ],
+      "maximum_m": [
+        0.3271562,
+        0.6,
+        0.3196095
+      ],
+      "source_to_metres_scale": 0.013596238664022712,
+      "source_pivot_removed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    },
+    {
+      "name": "GardenTree",
+      "file": "GardenTree.obj",
+      "source": "/home/mitch/Projects/C++/MitchGame/Assets/Models/Synty/Town/Unsupported/OBJ/SM_Env_Tree_01.obj",
+      "source_relative": "Town/Unsupported/OBJ/SM_Env_Tree_01.obj",
+      "source_sha256": "041e4f5b347af09bd778a924f952ef0a3c4038e0e4c077c04da72064d323f63d",
+      "output_sha256": "6103420c44282a807c6e476a8bf0970fc4d366fa7f830dac43a100d6a15ed93f",
+      "atlas": "PolygonTown_01_A.png",
+      "source_triangles": 300,
+      "triangles": 300,
+      "vertices": 154,
+      "dimensions_m": [
+        2.5467492,
+        5.2,
+        2.5076106
+      ],
+      "minimum_m": [
+        -1.2733746,
+        0.0,
+        -1.2538053
+      ],
+      "maximum_m": [
+        1.2733746,
+        5.2,
+        1.2538053
+      ],
+      "source_to_metres_scale": 0.011089434702097637,
+      "source_pivot_removed": [
+        -16.916656499999995,
+        0.0,
+        24.717712500000005
+      ],
+      "removed_component_ids": [],
+      "changes": "No geometry omitted."
+    }
+  ]
+}

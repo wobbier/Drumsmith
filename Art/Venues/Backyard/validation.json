@@ -1,0 +1,479 @@
+{
+  "scope": "Static file/geometry/layout inspection only; no build or game/editor run",
+  "new_models": 31,
+  "asset_kinds": 53,
+  "prop_instances": 312,
+  "planned_static_triangles": 83864,
+  "finishing_reserve": 1480,
+  "ground_spectators": 226,
+  "roof_spectators": 10,
+  "local_lights": 32,
+  "models": [
+    {
+      "file": "Models/Imported/NeighbourHouse.obj",
+      "triangles": 763,
+      "dimensions_m": [
+        5.7,
+        4.1459172,
+        5.7051448
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 5,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PoolBasin.obj",
+      "triangles": 566,
+      "dimensions_m": [
+        6.0,
+        1.4340379,
+        7.999999
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PoolWater.obj",
+      "triangles": 6,
+      "dimensions_m": [
+        4.8508852,
+        0.0,
+        6.750035
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/Trampoline.obj",
+      "triangles": 432,
+      "dimensions_m": [
+        4.0,
+        0.800012,
+        3.9999998
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PartyConvertible.obj",
+      "triangles": 4936,
+      "dimensions_m": [
+        2.1777748,
+        1.3163079,
+        4.6
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 2,
+      "opposed_normals": 2
+    },
+    {
+      "file": "Models/Imported/Sofa.obj",
+      "triangles": 274,
+      "dimensions_m": [
+        2.1,
+        1.200514,
+        0.8916916
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PatioChair.obj",
+      "triangles": 168,
+      "dimensions_m": [
+        0.5399992,
+        0.92,
+        0.5430226
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/Barbecue.obj",
+      "triangles": 438,
+      "dimensions_m": [
+        1.55,
+        1.4485302,
+        0.8733668
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PrivacyFence.obj",
+      "triangles": 476,
+      "dimensions_m": [
+        2.1396706,
+        1.8,
+        0.089668
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/FencePost.obj",
+      "triangles": 40,
+      "dimensions_m": [
+        0.1348614,
+        1.9,
+        0.130993
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/FloatRing.obj",
+      "triangles": 192,
+      "dimensions_m": [
+        1.1,
+        0.3292709,
+        1.0999988
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/NoveltyFloat.obj",
+      "triangles": 450,
+      "dimensions_m": [
+        1.09855,
+        0.8440972,
+        1.5
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/FloatBed.obj",
+      "triangles": 154,
+      "dimensions_m": [
+        0.7565078,
+        0.1444882,
+        1.9
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/DivingBoard.obj",
+      "triangles": 144,
+      "dimensions_m": [
+        0.4308386,
+        0.41262,
+        2.8
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/StreetLamp.obj",
+      "triangles": 202,
+      "dimensions_m": [
+        0.4184216,
+        4.5,
+        1.7699642
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/GardenLantern.obj",
+      "triangles": 96,
+      "dimensions_m": [
+        0.1131826,
+        0.3,
+        0.1131818
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PatioTable.obj",
+      "triangles": 236,
+      "dimensions_m": [
+        0.97891,
+        0.75,
+        0.9848064
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/PottedPlant.obj",
+      "triangles": 366,
+      "dimensions_m": [
+        0.6543124,
+        0.6,
+        0.639219
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Imported/GardenTree.obj",
+      "triangles": 300,
+      "dimensions_m": [
+        2.5467492,
+        5.2,
+        2.5076106
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Original/BounceHouse.obj",
+      "triangles": 1074,
+      "dimensions_m": [
+        5.0,
+        4.4,
+        5.0
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Original/Pergola.obj",
+      "triangles": 300,
+      "dimensions_m": [
+        7.0,
+        3.5,
+        3.8
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Original/TikiTorch.obj",
+      "triangles": 284,
+      "dimensions_m": [
+        0.32333,
+        1.8,
+        0.32333
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Original/Festoon2m.obj",
+      "triangles": 344,
+      "dimensions_m": [
+        2.004692,
+        0.3773139,
+        0.087
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Original/OneMoreSongBanner.obj",
+      "triangles": 262,
+      "dimensions_m": [
+        5.6,
+        1.18,
+        0.104
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Original/SearchlightHousing.obj",
+      "triangles": 216,
+      "dimensions_m": [
+        0.64,
+        0.8246154,
+        0.857362
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Architecture/PartyHouse.obj",
+      "triangles": 774,
+      "dimensions_m": [
+        24.0,
+        7.5,
+        9.001
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Architecture/PatioDeck.obj",
+      "triangles": 300,
+      "dimensions_m": [
+        14.0,
+        0.35,
+        7.8
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Architecture/DrumRiser.obj",
+      "triangles": 216,
+      "dimensions_m": [
+        3.8,
+        0.45,
+        3.2
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Architecture/ProjectionSheet.obj",
+      "triangles": 24,
+      "dimensions_m": [
+        2.6,
+        1.5,
+        0.061
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Architecture/PatioTV.obj",
+      "triangles": 24,
+      "dimensions_m": [
+        1.1,
+        0.65,
+        0.061
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    },
+    {
+      "file": "Models/Architecture/PatrolLightbar.obj",
+      "triangles": 36,
+      "dimensions_m": [
+        1.2,
+        0.23,
+        0.24
+      ],
+      "floor_centred": true,
+      "indices_valid": true,
+      "local_materials": true,
+      "hash_matches": true,
+      "degenerate_fan_triangles": 0,
+      "opposed_normals": 0
+    }
+  ],
+  "checks_passed": true
+}

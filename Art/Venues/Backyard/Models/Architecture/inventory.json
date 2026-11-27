@@ -1,0 +1,147 @@
+{
+  "atlas": "PolygonTown_01_A.png",
+  "models": [
+    {
+      "file": "PartyHouse.obj",
+      "triangles": 774,
+      "size_xyz_m": [
+        24.0,
+        7.5,
+        9.001
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "chimney",
+        "flat_roof_surface",
+        "gable_east",
+        "gable_west",
+        "garage_door",
+        "garage_door_seams",
+        "garage_wing",
+        "main_house",
+        "roof_back",
+        "roof_fascia",
+        "roof_front",
+        "roof_rail_top",
+        "roof_railing",
+        "roof_side_rail",
+        "siding_courses",
+        "sliding_door_centre",
+        "sliding_door_frame",
+        "sliding_door_glass",
+        "window_lower_0",
+        "window_lower_1",
+        "window_lower_3",
+        "window_mullions",
+        "window_trim",
+        "window_upper_0",
+        "window_upper_1",
+        "window_upper_2",
+        "window_upper_3",
+        "window_upper_4"
+      ],
+      "description": "Original broad suburban rear facade, gabled main house and flat roof party wing; no interior.",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "sha256": "fd881698ab3316be97ba8319d4d5b6e934298b3c4314925ed1a81e3cdafbbf82"
+    },
+    {
+      "file": "PatioDeck.obj",
+      "triangles": 300,
+      "size_xyz_m": [
+        14.0,
+        0.35,
+        7.8
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "foundation",
+        "planks"
+      ],
+      "description": "14 x 7.8m domestic patio, top .35m; no stage truss or giant fascia.",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "sha256": "bc2721a6b878e8fa41d8afaa06ce8980ee43ee74f9ebc5177a54e4e1aad333fd"
+    },
+    {
+      "file": "DrumRiser.obj",
+      "triangles": 216,
+      "size_xyz_m": [
+        3.8,
+        0.45,
+        3.2
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "cross_runners",
+        "runners",
+        "slats"
+      ],
+      "description": "3.8 x 3.2m pallet-style drum platform, .45m high. Place on .35m patio.",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "sha256": "e6d8b82778a6bc979a0163793b71259fef744b59605aaf8773285138ad0706e2"
+    },
+    {
+      "file": "ProjectionSheet.obj",
+      "triangles": 24,
+      "size_xyz_m": [
+        2.6,
+        1.5,
+        0.061
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "frame",
+        "screen_surface"
+      ],
+      "description": "Original ProjectionSheet frame. Surface group accepts live-feed material tomorrow; diffuse placeholder tonight.",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "sha256": "e203f2c94369b1c5d94326bfa6bd7d2f3db3642ddda4ada6dfb1c1374df7dc0c"
+    },
+    {
+      "file": "PatioTV.obj",
+      "triangles": 24,
+      "size_xyz_m": [
+        1.1,
+        0.65,
+        0.061
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "frame",
+        "screen_surface"
+      ],
+      "description": "Original PatioTV frame. Surface group accepts live-feed material tomorrow; diffuse placeholder tonight.",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "sha256": "e003d2fb149697405dc06ca58c2470ba0514fad330b5705df7c457480344cd9c"
+    },
+    {
+      "file": "PatrolLightbar.obj",
+      "triangles": 36,
+      "size_xyz_m": [
+        1.2,
+        0.23,
+        0.24
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "base",
+        "left_red_lens",
+        "right_blue_lens"
+      ],
+      "description": "Generic red/blue practical bar without logos; decorative lenses need runtime emission.",
+      "source": "Original geometry authored by generate_architecture.py with ../Original/generate_original_props.py mesh utilities",
+      "sha256": "edbcf2218ca16f7aef34693160ae9b7abd8e92805b6974b1586e7176cd5b649e"
+    }
+  ]
+}

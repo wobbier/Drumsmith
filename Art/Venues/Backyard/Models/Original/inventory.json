@@ -1,0 +1,277 @@
+{
+  "units": "metres",
+  "axes": "venue +X crowd right, +Y up, +Z toward house",
+  "models": [
+    {
+      "file": "BounceHouse.obj",
+      "triangles": 1074,
+      "size_xyz_m": [
+        5.0,
+        4.4,
+        5.0
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "base",
+        "entry_sill",
+        "floor_ribs",
+        "headers",
+        "lightning_patch",
+        "lightning_patch_back",
+        "net_grid",
+        "tower_caps",
+        "tower_collars",
+        "towers",
+        "wall_rails"
+      ],
+      "description": "Faceted cyan/yellow/pink castle; open crowd-facing entry, three mesh-grid walls; no logos.",
+      "source": "Original geometry authored by generate_original_props.py",
+      "sha256": "b72aaa8699505de5c64b4ca0eb996fea95ece22a8626e109726d65b15d91191d"
+    },
+    {
+      "file": "Pergola.obj",
+      "triangles": 300,
+      "size_xyz_m": [
+        7.0,
+        3.5,
+        3.8
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "corner_braces",
+        "headers",
+        "post_shoes",
+        "posts",
+        "roof_slats"
+      ],
+      "description": "Four-post open timber canopy; no central column; sparse roof slats and corner-only braces.",
+      "source": "Original geometry authored by generate_original_props.py",
+      "sha256": "0061a9d766523486ffa9a12316793ec259f170c4e856f583245dc010a7831873"
+    },
+    {
+      "file": "TikiTorch.obj",
+      "triangles": 284,
+      "size_xyz_m": [
+        0.32333,
+        1.8,
+        0.32333
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "bamboo_nodes",
+        "basket",
+        "basket_slats",
+        "fuel_rim",
+        "pole",
+        "wick"
+      ],
+      "description": "Low-poly bamboo torch with fuel basket and separate wick group; flame is a runtime effect.",
+      "source": "Original geometry authored by generate_original_props.py",
+      "sha256": "3ab4412b7a178607298e2122458f30ad202198dd795184430aff069627fc7e1f"
+    },
+    {
+      "file": "Festoon2m.obj",
+      "triangles": 344,
+      "size_xyz_m": [
+        2.004692,
+        0.377314,
+        0.087
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "bulbs",
+        "cable",
+        "drops",
+        "sockets"
+      ],
+      "description": "2 m cable span with four faceted bulbs; bounding-box floor pivot; endpoint centres at y=.368625.",
+      "source": "Original geometry authored by generate_original_props.py",
+      "sha256": "951ece5233f522a9ad2bfaee196d4c9da020616a1c31f6c0bf79ea24012ab210"
+    },
+    {
+      "file": "OneMoreSongBanner.obj",
+      "triangles": 262,
+      "size_xyz_m": [
+        5.6,
+        1.18,
+        0.104
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "cloth_back",
+        "cloth_front",
+        "eyelets",
+        "letters"
+      ],
+      "description": "Original geometric ONE MORE SONG lettering on a sagging fabric banner; reads toward runtime -Z.",
+      "source": "Original geometry authored by generate_original_props.py",
+      "sha256": "9009377ebaa0193cc889622e6c8a2eae28ee1d8370ba5564aac8b04e5f5e6fd5"
+    },
+    {
+      "file": "SearchlightHousing.obj",
+      "triangles": 216,
+      "size_xyz_m": [
+        0.64,
+        0.824615,
+        0.857362
+      ],
+      "pivot": "floor-centre",
+      "runtime_front": "-Z",
+      "atlas": "PolygonTown_01_A.png",
+      "groups": [
+        "base",
+        "body",
+        "lens",
+        "pivots",
+        "rim",
+        "yoke"
+      ],
+      "description": "Generic compact searchlight housing with yoke; separate lens group, no helicopter body or markings.",
+      "source": "Original geometry authored by generate_original_props.py",
+      "sha256": "9aef3fdf75797eb134818e3f83de07b2b849bfc39bef3643302d5218944eac3c"
+    }
+  ],
+  "export_transform": "venue XYZ -> OBJ X,Y,-Z; reverse each triangle winding; normals recomputed",
+  "atlas_source": "Assets/Models/Venue/PolygonTown_01_A.png",
+  "atlas_sha256": "141b1ad20bdc9dda0b187378fb9f55b1c00939358283d47a8e6eddd0bd07b07c",
+  "palette_texels_top_left": {
+    "aqua": [
+      1000,
+      1900
+    ],
+    "pink": [
+      196,
+      1648
+    ],
+    "yellow": [
+      1100,
+      1765
+    ],
+    "violet": [
+      169,
+      1040
+    ],
+    "blue": [
+      45,
+      1090
+    ],
+    "navy": [
+      80,
+      1200
+    ],
+    "black": [
+      80,
+      2025
+    ],
+    "white": [
+      992,
+      2025
+    ],
+    "silver": [
+      800,
+      2025
+    ],
+    "wood": [
+      901,
+      1100
+    ],
+    "wood_light": [
+      350,
+      1080
+    ],
+    "cream": [
+      429,
+      1260
+    ],
+    "orange": [
+      944,
+      1965
+    ],
+    "rubber": [
+      260,
+      2025
+    ]
+  },
+  "palette_srgb": {
+    "aqua": [
+      85,
+      251,
+      255
+    ],
+    "pink": [
+      255,
+      35,
+      74
+    ],
+    "yellow": [
+      237,
+      171,
+      59
+    ],
+    "violet": [
+      182,
+      113,
+      189
+    ],
+    "blue": [
+      95,
+      108,
+      174
+    ],
+    "navy": [
+      55,
+      45,
+      86
+    ],
+    "black": [
+      9,
+      9,
+      9
+    ],
+    "white": [
+      245,
+      245,
+      245
+    ],
+    "silver": [
+      203,
+      203,
+      203
+    ],
+    "wood": [
+      122,
+      88,
+      60
+    ],
+    "wood_light": [
+      198,
+      121,
+      78
+    ],
+    "cream": [
+      246,
+      184,
+      108
+    ],
+    "orange": [
+      255,
+      162,
+      0
+    ],
+    "rubber": [
+      52,
+      52,
+      52
+    ]
+  }
+}

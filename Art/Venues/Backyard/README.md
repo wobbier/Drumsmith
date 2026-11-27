@@ -1,0 +1,19 @@
+# Last House Awake
+
+[Watch the chorus rally](Previews/InGame/Chorus.mp4) · [Watch the gate walk and crash zoom](Previews/InGame/Arrival.mp4) · [Watch the sofa conversation](Previews/InGame/Sofa.mp4) · [Full-size stills](Previews/InGame)
+
+![Six in-game camera views of the backyard party](Previews/InGame/YardContactSheet.jpg)
+
+The playable venue is **Backyard Party**. The gate opens onto a conversation already in progress. Past the sofa, one crowd presses toward the patio drummer and another hangs out at the pirate-radio decks beside the pool. The crooked AFTERS drop, paper cups, stitched awning and cords between borrowed lamps belong to the people throwing the party. The house gives them somewhere to plug everything in.
+
+The [scene](../../../Assets/Venues/Backyard/Backyard.lvl) has five band spots and ten crowd areas with a total authored head count of 175. Thirteen additional guests have individually staged poses: a story interrupted by a sip, a laugh on the sofa, a pair sitting on the coping, someone filming, a rooftop conversation, dancers and the crate DJ. Seven looping performances drive their joints; a separate loop moves four pool floats. The opening uses six camera marks and hands back to the normal cut list after the operator zooms in. Ten regular camera positions cover the yard, including both sides of the kit.
+
+On a chorus, the 85 people on the dance floor jump on alternating sides. Every fourth bar both sides go together. Four more guests take turns batting a striped pool ball through the aisles. Two milk crates send paper over the patio, and a fifth guest bounces on the trampoline. The pool-rail camera catches the first serve and the speaker-side camera picks up the return. The rally lasts 16 chart beats. The crates throw twice as much paper on a major peak. Gentle and disabled stage lighting hold the extra hand lamps at their resting level.
+
+**Runtime check.** The venue checker passed. The chorus reel uses the chart for Journey’s “Any Way You Want It,” beginning at 38.8 seconds. The chart triggered the rally and both cuts automatically. It plays at 25 fps using the fixed-step venue capture clock. These images and silent clips were captured in the Linux debug game at 960 × 540 on software Vulkan. The arrival clip runs through the handoff to the next shot; the [directed still](Previews/InGame/Directed.jpg) is from ordinary song direction. A Linux venue asset cook finished with no warnings or errors. Audio mixing and frame rate on a physical GPU were not measured.
+
+**Art budget.** Counting placed meshes, including the 28 cubes, the set and props use 97,806 triangles. The eighteen individually staged actors and their handheld props add 33,486. These counts exclude the game's band, kit and procedural audience. The festoons and wicks share one 48-triangle glass mesh. The scene has 39 lights. The moon casts the sole shadow.
+
+**Reproduce.** From the repository root, run `python3 -B Tools/Venues/make_backyard.py` and `python3 -B Tools/Venues/check_venue.py Assets/Venues/Backyard`. Start a track with `--venue Backyard` to see the entrance. For stills, `--venue-only --no-ui --venue-time 60 --venue-shot spot:sofa` holds the conversation; substitute `pool-lip`, `crate-radio`, `sticks`, `drum-stool` or `roofline`. To capture the same chorus, run that chart with `--venue-only --venue Backyard --no-ui --venue-capture-from 38.8 --frame-time .04`. The [model credits](../../../Assets/Venues/Backyard/Models/README.md) link the original art, sources and runtime changes.
+
+**Preproduction archive.** The [design](DESIGN.md), [offline scene study](Previews/SceneStudy.png), [first floor plan](Previews/TopDown.svg), [layout input](layout.json) and [initial art validation](VALIDATION.md) record the earlier pitch. Their audience counts, fixture positions and proposed effects describe that study; the runtime generator and playable scene above are authoritative.
