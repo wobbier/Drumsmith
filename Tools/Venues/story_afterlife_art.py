@@ -784,11 +784,14 @@ FOREST_BRUSH = (('RoadBrush', 'Presets/Bush', 6, 3, _brush), ('RoadSapling', 'Pr
 
 def _forest_lods(edit):
     """edit, then the levels of detail a forest needs: hundreds stand at once, nearly all of them
-    small on screen, so one more level, sooner, and fewer leaf cards at each (scaled up to cover)."""
+    small on screen, so one more level, sooner, and fewer leaf cards at each (scaled up to cover).
+    Transition 1.2 (level 1 from the moment a tree is no taller than the screen): at night, in the
+    haze, stills matched 0.6's, and the main view's depth and opaque passes took about 2 ms less
+    of the GPU at 5120x1440 (2026-11-30)."""
     def apply(r):
         if edit:
             edit(r)
-        r['Lod'].update(Levels=4, Transition=0.6, LeafKeep=0.4)
+        r['Lod'].update(Levels=4, Transition=1.2, LeafKeep=0.4)
     return apply
 
 

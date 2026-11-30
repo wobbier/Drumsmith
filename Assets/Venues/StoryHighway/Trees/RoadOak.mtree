@@ -192,7 +192,7 @@
     "Lod": {
         "LeafKeep": 0.4,
         "Levels": 4,
-        "Transition": 0.6
+        "Transition": 1.2
     },
     "Name": "RoadOak",
     "Occlusion": 0.75,
