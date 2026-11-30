@@ -1,4 +1,5 @@
 #include "Venue/Performer.h"
+#include "Venue/People.generated.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
 #include "Animation/IKSolver.h"
@@ -106,7 +107,26 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
     Transform& root = m_root->GetComponent<Transform>();
     root.SetRotation( Vector3( 0.f, inYawDegrees, 0.f ) );
     root.SetScale( Vector3( inLook.Height, inLook.Height, inLook.Height ) );
-    m_mouth = inKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.05f, 0.006f, 0.012f ), Vector3( 0.09f, 0.02f, 0.02f ), &root );
+    // The character's own mouth, shaped to its face (MakeCrowdPieces.py), when it's one of
+    // People's; else a flat box.
+    m_mouthShaped = false;
+    m_mouthTilt = kIdentity;
+    for( const People::Person& person : People::kPeople )
+    {
+        if( inLook.ModelPath == person.Model )
+        {
+            m_mouth = inKit.Part( person.MouthModel, &root, "Mouth" );
+            m_mouthShaped = m_mouth && m_mouth->HasComponent<Mesh>();
+            m_mouthTilt = Axis( person.MouthTilt, kX );
+            VenueKit::SetColor( m_mouth, Vector3( 0.09f, 0.02f, 0.02f ), Vector3( 0.f, 0.f, 0.f ) );
+            break;
+        }
+    }
+    if( !m_mouthShaped )
+    {
+        m_mouthTilt = kIdentity;
+        m_mouth = inKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.05f, 0.006f, 0.012f ), Vector3( 0.09f, 0.02f, 0.02f ), &root );
+    }
     if( m_mouth )
     {
         m_mouth->GetComponent<Transform>().SetScale( Vector3( 0.001f, 0.001f, 0.001f ) );
@@ -601,7 +621,11 @@ void Performer::Apply( const Pose& inPose )
     {
         // Hidden (shrunk) while shut: the face has its own closed mouth.
         const float open = std::clamp( inPose.Mouth, 0.f, 1.f );
-        Puppet::PlacePiece( m_mouth, m_bones[Head].Position + m_headRotation * m_look.Mouth.InternalVector, m_headRotation );
-        m_mouth->GetComponent<Transform>().SetScale( open > 0.02f ? VenueKit::ScaleFor( Moonlight::MeshType::Cube, Vector3( 0.05f, 0.006f + 0.028f * open, 0.012f ) ) : Vector3( 0.001f, 0.001f, 0.001f ) );
+        // The shaped mouth is its full width and depth already, a unit tall, leaning with the face.
+        const float height = 0.006f + 0.028f * open;
+        Puppet::PlacePiece( m_mouth, m_bones[Head].Position + m_headRotation * m_look.Mouth.InternalVector, m_headRotation * m_mouthTilt );
+        m_mouth->GetComponent<Transform>().SetScale( open <= 0.02f ? Vector3( 0.001f, 0.001f, 0.001f )
+            : m_mouthShaped ? Vector3( 1.f, height, 1.f )
+            : VenueKit::ScaleFor( Moonlight::MeshType::Cube, Vector3( 0.05f, height, 0.012f ) ) );
     }
 }

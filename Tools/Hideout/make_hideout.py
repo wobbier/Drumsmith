@@ -19,7 +19,7 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Venues"))
 from venuegen import Scene, look_rotation, repo_root  # noqa: E402
-from hideoutgen import drummer, slot, station  # noqa: E402
+from hideoutgen import drummer, finish, later, records, slot, station  # noqa: E402
 from basement import build_basement  # noqa: E402
 from garage import build_garage  # noqa: E402
 from rehearsal import build_rehearsal  # noqa: E402
@@ -146,6 +146,7 @@ def build_room(room, extras):
     for i in range(9):
         s.box(f"Sleeve {i}", shelf, (h - 0.15, 0.5, wall_z - 0.5 + i * 0.12), (0.25, 0.3, 0.02),
               [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7)
+    later(s, lambda: records(s, shelf, "Library Shelf", (h - 0.15, 0.7, wall_z)))
     snare_head = slot(s, items, "Signed Snare Head", "WallLeft")
     s.box("Signed Head", snare_head, (h - 0.03, 2.05, wall_z - 0.15), (0.32, 0.01, 0.32), WHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.6)
 
@@ -272,6 +273,7 @@ def main():
     for room, extras in ROOMS:
         dressed = {"Basement": build_basement, "Garage": build_garage, "Rehearsal": build_rehearsal, "Studio": build_studio}
         scene = dressed[room.name]() if room.name in dressed else build_room(room, extras)
+        finish(scene)
         scene.write(os.path.join(folder, f"{room.name}.lvl"))
     print("wrote", folder)
 

@@ -1,5 +1,6 @@
 #include "Components/PracticeMenuController.h"
 
+#include "Midi/DrumMenuNav.h"
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
@@ -253,7 +254,7 @@ void PracticeMenuController::Update( float inDeltaTime )
     {
         return;
     }
-    if( GetEngine().GetInput().WasKeyPressed( KeyCode::Escape ) )
+    if( DrumMenuNav::BackPressed() )
     {
         LoadSceneEvent load;
         load.Level = "Assets/MainMenu.lvl";

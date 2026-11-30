@@ -26,7 +26,7 @@ bool GigSession::Begin( const ProgressionGig& inGig, const std::vector<int>& inS
 }
 
 
-bool GigSession::BeginStory( const ProgressionStorySet& inSet, const std::vector<int>& inSetlist, const PlayerProfile& inProfile )
+bool GigSession::BeginStory( const ProgressionStorySet& inSet, const std::vector<int>& inSetlist, const PlayerProfile& inProfile, bool inUnlockAll )
 {
     End();
     if( inSetlist.empty() || inSetlist.size() != inSet.Songs.size() || std::find( inSetlist.begin(), inSetlist.end(), -1 ) != inSetlist.end() )
@@ -37,22 +37,26 @@ bool GigSession::BeginStory( const ProgressionStorySet& inSet, const std::vector
     m_story = true;
     m_oneSitting = inSet.OneSitting;
     m_continuous = inSet.Continuous;
+    m_locksOff = inUnlockAll;
     m_storySet = inSet;
     m_gigId = inSet.Id;
     m_gigName = inSet.Name;
     m_setlist = inSetlist;
     m_accuracy.assign( inSetlist.size(), -1.0 );
-    const auto record = inProfile.Story.find( inSet.Id );
-    if( !m_oneSitting && record != inProfile.Story.end() )
+    m_beaten.assign( inSetlist.size(), false );
+    // What the profile has kept. A OneSitting set kept nothing that counts toward this run: every
+    // song is to be beaten again, from the first.
+    if( !m_oneSitting )
     {
-        for( size_t i = 0; i < m_accuracy.size() && i < record->second.Banked.size(); ++i )
+        for( int i = 0; i < SongCount(); ++i )
         {
-            m_accuracy[i] = record->second.Banked[i];
+            m_accuracy[i] = Progression::StorySongBest( inSet, i, inProfile );
+            m_beaten[i] = Progression::StorySongBeaten( inSet, i, inProfile );
         }
     }
-    // The first song not banked (Progression::StoryNextSong); from the top once all are.
-    const auto next = std::find_if( m_accuracy.begin(), m_accuracy.end(), []( double inAccuracy ) { return inAccuracy < 0.0; } );
-    m_song = next == m_accuracy.end() ? 0 : static_cast<int>( next - m_accuracy.begin() );
+    // The first song not beaten (Progression::StoryNextSong); from the top once all are.
+    const auto next = std::find( m_beaten.begin(), m_beaten.end(), false );
+    m_song = next == m_beaten.end() ? 0 : static_cast<int>( next - m_beaten.begin() );
     m_passAccuracy = inSet.PassAccuracy;
     m_setVenue = inSet.Venue;
     ApplyVenue();
@@ -75,13 +79,31 @@ bool GigSession::LaunchCurrent() const
 }
 
 
+int GigSession::NextTrack() const
+{
+    if( !m_active || IsLastSong() )
+    {
+        return -1;
+    }
+    // A show stops at a song a recorded run has failed to beat, until one beats it, and a
+    // OneSitting run stops for good at its first such song.
+    if( m_story && !m_locksOff && ( m_sittingFailed || ( m_runRecorded && !m_beaten[m_song] ) ) )
+    {
+        return -1;
+    }
+    return m_setlist[m_song + 1];
+}
+
+
 int GigSession::Advance()
 {
-    if( !IsContinuous() || IsLastSong() )
+    if( !IsContinuous() || NextTrack() < 0 )
     {
         return -1;
     }
     ++m_song;
+    m_runRecorded = false;
+    m_runFailed = false;
     StageStory( m_storySet, m_song );
     ApplyVenue();
     return CurrentTrack();
@@ -179,24 +201,64 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
 }
 
 
-bool GigSession::JumpTo( int inSong )
+bool GigSession::JumpTo( int inSong, bool inForce )
 {
     if( !m_active || inSong < 0 || inSong >= SongCount() )
     {
         return false;
     }
+    if( inForce )
+    {
+        m_locksOff = true;
+    }
+    else if( !SongOpen( inSong ) )
+    {
+        return false;
+    }
     m_song = inSong;
+    m_runRecorded = false;
+    m_runFailed = false;
     return true;
 }
 
 
-bool GigSession::LaunchNext()
+bool GigSession::SongOpen( int inSong ) const
+{
+    if( !m_active || inSong < 0 || inSong >= SongCount() )
+    {
+        return false;
+    }
+    if( !m_story || m_locksOff )
+    {
+        return true;
+    }
+    if( m_oneSitting )
+    {
+        return inSong == 0;
+    }
+    return inSong == 0 || m_beaten[inSong - 1] || m_beaten[inSong];
+}
+
+
+bool GigSession::CanGoOn() const
 {
     if( !m_active || IsLastSong() )
     {
         return false;
     }
+    return !m_story || m_locksOff || ( CurrentBeaten() && !m_sittingFailed );
+}
+
+
+bool GigSession::LaunchNext()
+{
+    if( !CanGoOn() )
+    {
+        return false;
+    }
     ++m_song;
+    m_runRecorded = false;
+    m_runFailed = false;
     return LaunchCurrent();
 }
 
@@ -211,6 +273,11 @@ void GigSession::End()
     m_storySet = ProgressionStorySet();
     m_setlist.clear();
     m_accuracy.clear();
+    m_beaten.clear();
+    m_runRecorded = false;
+    m_runFailed = false;
+    m_sittingFailed = false;
+    m_locksOff = false;
     m_song = 0;
     VenueRegistry::GigVenue().clear();
     VenueRegistry::Story() = VenueRegistry::StoryStage();
@@ -223,14 +290,95 @@ int GigSession::CurrentTrack() const
 }
 
 
-bool GigSession::RecordSong( int inTrackIndex, double inAccuracy )
+bool GigSession::SongBeaten( const GigSongRun& inRun, const ProgressionStorySet& inSet )
+{
+    return !inRun.MeterFailed && inRun.Accuracy >= inSet.PassAccuracy;
+}
+
+
+bool GigSession::SongBeaten( const GigSongRun& inRun ) const
+{
+    return IsStory() && SongBeaten( inRun, m_storySet );
+}
+
+
+GigVerdict GigSession::Verdict( const GigSongRun& inRun, const ProgressionStorySet& inSet )
+{
+    if( inRun.MeterFailed )
+    {
+        return GigVerdict::Failed;
+    }
+    return SongBeaten( inRun, inSet ) ? GigVerdict::Beaten : GigVerdict::NotEnough;
+}
+
+
+double GigSession::ChartAccuracy( int inPerfect, int inGreat, int inGood, int inChartNotes )
+{
+    const int hits = std::max( 0, inPerfect ) + std::max( 0, inGreat ) + std::max( 0, inGood );
+    // (A chart never has fewer notes than were hit; a wrong count can't push it past 100.)
+    const int notes = std::max( inChartNotes, hits );
+    if( notes <= 0 )
+    {
+        return 0.0;
+    }
+    return ( std::max( 0, inPerfect ) + std::max( 0, inGreat ) * 0.75 + std::max( 0, inGood ) * 0.5 ) * 100.0 / notes;
+}
+
+
+bool GigSession::StartOver( const PlayerProfile& inProfile )
+{
+    if( !IsStory() )
+    {
+        return false;
+    }
+    // (Copies: BeginStory ends this session first.)
+    const ProgressionStorySet set = m_storySet;
+    const std::vector<int> setlist = m_setlist;
+    const bool locksOff = m_locksOff;
+    return BeginStory( set, setlist, inProfile, locksOff );
+}
+
+
+bool GigSession::RecordSong( int inTrackIndex, const GigSongRun& inRun )
 {
     if( !m_active || inTrackIndex != CurrentTrack() )
     {
         return false;
     }
-    m_accuracy[m_song] = std::max( m_accuracy[m_song], inAccuracy );
-    return SetDone();
+    m_accuracy[m_song] = std::max( m_accuracy[m_song], inRun.Accuracy );
+    if( !m_story )
+    {
+        return SetDone();
+    }
+    // A story song: a run that beats it is kept for good (a worse run later takes nothing back).
+    // One that doesn't stops a show, and ends a OneSitting run whatever was beaten before it.
+    const bool wasPassed = Passed();
+    const bool beaten = SongBeaten( inRun, m_storySet );
+    m_runRecorded = true;
+    m_runFailed = !beaten;
+    if( beaten )
+    {
+        m_beaten[m_song] = true;
+    }
+    else if( m_oneSitting )
+    {
+        m_sittingFailed = true;
+    }
+    return !wasPassed && Passed();
+}
+
+
+bool GigSession::RecordSong( int inTrackIndex, double inAccuracy )
+{
+    GigSongRun run;
+    run.Accuracy = inAccuracy;
+    return RecordSong( inTrackIndex, run );
+}
+
+
+bool GigSession::CurrentBeaten() const
+{
+    return IsStory() && m_song >= 0 && m_song < SongCount() && m_beaten[m_song];
 }
 
 
@@ -240,17 +388,26 @@ void GigSession::Bank( PlayerProfile& ioProfile ) const
     {
         return;
     }
-    std::vector<double>& banked = ioProfile.Story[m_gigId].Banked;
-    if( banked.size() < m_accuracy.size() )
+    PlayerProfile::StoryRecord& record = ioProfile.Story[m_gigId];
+    if( record.Banked.size() < m_accuracy.size() )
     {
-        banked.resize( m_accuracy.size(), -1.0 );
+        record.Banked.resize( m_accuracy.size(), -1.0 );
     }
-    banked[m_song] = std::max( banked[m_song], m_accuracy[m_song] );
+    // The best accuracy of any finished run; beaten only once a run has beaten it.
+    record.Banked[m_song] = std::max( record.Banked[m_song], m_accuracy[m_song] );
+    if( m_beaten[m_song] )
+    {
+        record.SetBeaten( m_song );
+    }
 }
 
 
 bool GigSession::SetDone() const
 {
+    if( m_story )
+    {
+        return Passed();
+    }
     return m_active && !m_accuracy.empty() && std::all_of( m_accuracy.begin(), m_accuracy.end(), []( double inAccuracy ) { return inAccuracy >= 0.0; } );
 }
 
@@ -270,6 +427,20 @@ double GigSession::AverageAccuracy() const
 }
 
 
+bool GigSession::Passed() const
+{
+    if( !m_active )
+    {
+        return false;
+    }
+    if( m_story )
+    {
+        return !m_beaten.empty() && !m_sittingFailed && std::all_of( m_beaten.begin(), m_beaten.end(), []( bool inBeaten ) { return inBeaten; } );
+    }
+    return SetDone() && AverageAccuracy() >= m_passAccuracy;
+}
+
+
 bool GigSession::Complete( PlayerProfile& ioProfile ) const
 {
     if( !Passed() )
@@ -281,6 +452,19 @@ bool GigSession::Complete( PlayerProfile& ioProfile ) const
         PlayerProfile::StoryRecord& record = ioProfile.Story[m_gigId];
         const bool first = !record.Passed;
         record.Passed = true;
+        // A OneSitting run kept nothing until now: its songs go in together, as beaten as any.
+        if( m_oneSitting )
+        {
+            if( record.Banked.size() < m_accuracy.size() )
+            {
+                record.Banked.resize( m_accuracy.size(), -1.0 );
+            }
+            for( int i = 0; i < SongCount(); ++i )
+            {
+                record.Banked[i] = std::max( record.Banked[i], m_accuracy[i] );
+                record.SetBeaten( i );
+            }
+        }
         return first;
     }
     return ioProfile.CompletedGigs.insert( m_gigId ).second;

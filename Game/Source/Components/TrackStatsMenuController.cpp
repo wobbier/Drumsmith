@@ -1,5 +1,6 @@
 #include "Components/TrackStatsMenuController.h"
 
+#include "Midi/DrumMenuNav.h"
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
 #include <Events/SceneEvents.h>
@@ -13,7 +14,7 @@ TrackStatsMenuController::TrackStatsMenuController()
 
 void TrackStatsMenuController::Update( float inDeltaTime )
 {
-    if( GetEngine().GetInput().WasKeyPressed( KeyCode::Escape ) )
+    if( DrumMenuNav::BackPressed() )
     {
         LoadSceneEvent event;
         event.Level = "Assets/TrackList.lvl";

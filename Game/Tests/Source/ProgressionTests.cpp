@@ -1,11 +1,13 @@
 #include <doctest/doctest.h>
 #include "Config/PlayerProfile.h"
 #include "CoreGame/AudioPack.h"
+#include "CoreGame/CrowdMeter.h"
 #include "CoreGame/GigSession.h"
 #include "CoreGame/Practice.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/VenueRegistry.h"
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -383,6 +385,79 @@ TEST_CASE( "Hideout: the radio sounds better in each room than in the one before
 }
 
 
+TEST_CASE( "Hideout: every room has a shelf for the song library, with its items in or not" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Progression.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
+    if( !progressionFile )
+    {
+        MESSAGE( "Progression.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream progressionText;
+    progressionText << progressionFile.rdbuf();
+    const Progression progression( json::parse( progressionText.str() ) );
+    REQUIRE( !progression.Tiers().empty() );
+    for( const ProgressionTier& tier : progression.Tiers() )
+    {
+        CAPTURE( tier.Scene );
+        std::ifstream scene( root / tier.Scene );
+        REQUIRE( scene );
+        std::stringstream sceneText;
+        sceneText << scene.rdbuf();
+        const json level = json::parse( sceneText.str() );
+        REQUIRE( level.contains( "Entities" ) );
+        // Each entity's parent, and the item slot on it (a stand-in: shown only while locked).
+        std::map<std::string, std::string> parents;
+        std::map<std::string, bool> slots;
+        std::vector<std::string> shelves;
+        for( const json& entity : level["Entities"] )
+        {
+            const std::string guid = entity.value( "GUID", std::string() );
+            parents[guid] = entity.value( "Parent", std::string() );
+            for( const json& component : entity.value( "Components", json::array() ) )
+            {
+                const std::string type = component.value( "Type", std::string() );
+                if( type == "HideoutItemSlot" )
+                {
+                    slots[guid] = component.value( "WhenLocked", false );
+                }
+                if( type == "HideoutRecords" && component.value( "Library", true ) )
+                {
+                    const std::string mode = component.value( "Mode", std::string( "Shelf" ) );
+                    CHECK( ( mode == "Shelf" || mode == "Crate" ) );
+                    shelves.push_back( guid );
+                }
+            }
+        }
+        // With every item in, and with none: a library shelf is left either way.
+        for( const bool itemsIn : { true, false } )
+        {
+            CAPTURE( itemsIn );
+            int left = 0;
+            for( const std::string& shelf : shelves )
+            {
+                bool kept = true;
+                for( std::string up = shelf; !up.empty() && parents.count( up ); up = parents[up] )
+                {
+                    const auto slot = slots.find( up );
+                    if( slot != slots.end() && slot->second == itemsIn )
+                    {
+                        kept = false;
+                    }
+                }
+                left += kept ? 1 : 0;
+            }
+            CHECK( left >= 1 );
+        }
+    }
+}
+
+
 TEST_CASE( "Hideout: every room has a spot for each seat the story auditions" )
 {
     std::filesystem::path root = std::filesystem::current_path();
@@ -570,7 +645,7 @@ TEST_CASE( "Story: songs are found by their Spotify link, else by artist and tit
 }
 
 
-TEST_CASE( "Story: each song is banked, the set resumes, and passing moves the band in" )
+TEST_CASE( "Story: beating a song opens the next, the set resumes, and passing moves the band in" )
 {
     Progression progression( Journey() );
     progression.LoadStory( Story() );
@@ -579,38 +654,73 @@ TEST_CASE( "Story: each song is banked, the set resumes, and passing moves the b
     progression.Evaluate( profile );
     CHECK( progression.StoryOpen( set, profile ) );
     CHECK( progression.StoryNextSong( set, profile ) == 0 );
+    // A new player: only the first song is open.
+    CHECK( progression.StorySongOpen( set, 0, profile ) );
+    CHECK_FALSE( progression.StorySongOpen( set, 1, profile ) );
+    CHECK_FALSE( progression.StorySongBeaten( set, 0, profile ) );
 
-    // The first song, then the player leaves: it stays banked.
+    // A run under the set's mark (60): its accuracy is kept as the song's best, but the song
+    // isn't beaten and the next one stays shut.
     GigSession session;
     REQUIRE( session.BeginStory( set, { 3, 5 }, profile ) );
     CHECK( session.IsStory() );
     CHECK( session.CurrentTrack() == 3 );
+    CHECK_FALSE( session.CanGoOn() );
     CHECK_FALSE( session.RecordSong( 3, 50.0 ) );
     session.Bank( profile );
+    CHECK_FALSE( session.RunBeaten() );
+    CHECK_FALSE( session.CurrentBeaten() );
+    CHECK_FALSE( session.CanGoOn() );
+    CHECK_FALSE( session.LaunchNext() );    // NEXT SONG is refused: nothing loads, nothing moves
+    CHECK( session.SongIndex() == 0 );
+    CHECK_FALSE( session.JumpTo( 1 ) );
     session.End();
+    CHECK( progression.StorySongBest( set, 0, profile ) == doctest::Approx( 50.0 ) );
+    CHECK_FALSE( progression.StorySongBeaten( set, 0, profile ) );
+    CHECK_FALSE( progression.StorySongOpen( set, 1, profile ) );
+    CHECK( progression.StoryNextSong( set, profile ) == 0 );
+    CHECK( progression.StoryFlags( set, 1, profile ).empty() );
+    CHECK_FALSE( progression.StoryPassed( set, profile ) );
+
+    // Beating it opens the second song. Then the player leaves: it stays beaten.
+    REQUIRE( session.BeginStory( set, { 3, 5 }, profile ) );
+    CHECK( session.SongIndex() == 0 );
+    CHECK_FALSE( session.RecordSong( 3, 60.0 ) );  // the mark itself is enough
+    session.Bank( profile );
+    CHECK( session.RunBeaten() );
+    CHECK( session.CanGoOn() );
+    session.End();
+    CHECK( progression.StorySongBeaten( set, 0, profile ) );
+    CHECK( progression.StorySongOpen( set, 1, profile ) );
     CHECK( progression.StoryNextSong( set, profile ) == 1 );
     CHECK( progression.StoryFlags( set, 1, profile ) == std::vector<std::string>{ "tape" } );
-    CHECK( progression.StoryAverage( set, profile ) == doctest::Approx( 25.0 ) );
+    CHECK( profile.Story["s1"].Banked == std::vector<double>{ 60.0, -1.0 } );
 
-    // Back the next day: it starts at song two with the first one counted. 50 and 60 is 55: short.
+    // Back the next day: it starts at song two. A run under the mark doesn't pass the set, though
+    // every song has now been played and the two would have averaged 60.
     REQUIRE( session.BeginStory( set, { 3, 5 }, profile ) );
     CHECK( session.SongIndex() == 1 );
-    CHECK( session.RecordSong( 5, 60.0 ) );
+    CHECK( session.IsLastSong() );
+    CHECK_FALSE( session.RecordSong( 5, 59.0 ) );
     session.Bank( profile );
     CHECK_FALSE( session.Passed() );
     CHECK_FALSE( session.Complete( profile ) );
-    session.End();
-    // Every song is banked, so it replays from the top; a better first song passes it.
-    CHECK( progression.StoryNextSong( set, profile ) == 0 );
-    REQUIRE( session.BeginStory( set, { 3, 5 }, profile ) );
-    CHECK( session.SongIndex() == 0 );
-    CHECK( session.RecordSong( 3, 80.0 ) );
+    CHECK( progression.Evaluate( profile ).empty() );
+    CHECK_FALSE( progression.StoryPassed( set, profile ) );
+    // A retry that beats it finishes the set, once.
+    CHECK( session.RecordSong( 5, 80.0 ) );
     session.Bank( profile );
     CHECK( session.Passed() );
     CHECK( session.Complete( profile ) );
     CHECK_FALSE( session.Complete( profile ) );
+    // Playing it again is no second finish, and a worse run takes nothing back.
+    CHECK_FALSE( session.RecordSong( 5, 20.0 ) );
+    session.Bank( profile );
+    CHECK( session.Passed() );
     session.End();
-    CHECK( profile.Story["s1"].Banked == std::vector<double>{ 80.0, 60.0 } );
+    CHECK( profile.Story["s1"].Banked == std::vector<double>{ 60.0, 80.0 } );
+    CHECK( profile.Story["s1"].AllBeaten( 2 ) );
+    CHECK( profile.Story["s1"].Passed );
 
     // Passing gives the reward and moves into the garage, past the gig the garage asks for.
     const std::vector<ProgressionUnlock> unlocks = progression.Evaluate( profile );
@@ -623,9 +733,390 @@ TEST_CASE( "Story: each song is banked, the set resumes, and passing moves the b
     CHECK_FALSE( progression.StoryOpen( *progression.FindStorySet( "s2" ), profile ) );
     CHECK( progression.Describe( progression.FindStorySet( "s2" )->Requires, profile ) == "find a bassist" );
     CHECK( progression.HowToUnlock( "crate", profile ) == "Finish The Basement (story mode)" );
+    // All of it once: nothing is new the second time round.
+    CHECK( progression.Evaluate( profile ).empty() );
+    // A song of a set that isn't booked is shut, the first too.
+    CHECK_FALSE( progression.StorySongOpen( *progression.FindStorySet( "s2" ), 0, profile ) );
+
+    // Every song is beaten, so the set replays from the top, and every song can be picked.
+    CHECK( progression.StoryNextSong( set, profile ) == 0 );
+    REQUIRE( session.BeginStory( set, { 3, 5 }, profile ) );
+    CHECK( session.SongIndex() == 0 );
+    CHECK( session.Passed() );
+    CHECK( session.JumpTo( 1 ) );
+    CHECK( session.CurrentTrack() == 5 );
+    session.End();
 
     // A missing song keeps a set from starting.
     CHECK_FALSE( session.BeginStory( set, { 3, -1 }, profile ) );
+}
+
+
+TEST_CASE( "Story: a run beats its song at the set's mark, unless the crowd meter failed it" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    const ProgressionStorySet& set = *progression.FindStorySet( "s1" );
+    GigSongRun run;
+    run.Accuracy = 59.9;
+    CHECK_FALSE( GigSession::SongBeaten( run, set ) );
+    run.Accuracy = 60.0;
+    CHECK( GigSession::SongBeaten( run, set ) );
+    run.Accuracy = 100.0;
+    run.MeterFailed = true;
+    CHECK_FALSE( GigSession::SongBeaten( run, set ) );
+
+    // In a session: a run the meter failed keeps its accuracy as the best, and beats nothing.
+    PlayerProfile profile( "" );
+    GigSession session;
+    CHECK_FALSE( session.SongBeaten( GigSongRun{ 100.0, false } ) );  // no story set being played
+    REQUIRE( session.BeginStory( set, { 3, 5 }, profile ) );
+    REQUIRE( session.StorySet() );
+    CHECK( session.StorySet()->Id == "s1" );
+    CHECK( session.SongBeaten( GigSongRun{ 60.0, false } ) );
+    CHECK_FALSE( session.RecordSong( 3, run ) );
+    session.Bank( profile );
+    CHECK_FALSE( session.RunBeaten() );
+    CHECK_FALSE( session.CanGoOn() );
+    CHECK( profile.Story["s1"].Banked == std::vector<double>{ 100.0, -1.0 } );
+    CHECK_FALSE( profile.Story["s1"].IsBeaten( 0 ) );
+    CHECK_FALSE( progression.StorySongOpen( set, 1, profile ) );
+    session.End();
+    // A gig's songs are never locked, and a side gig keeps its average.
+    CHECK_FALSE( session.SongOpen( 0 ) );
+    REQUIRE( session.Begin( *progression.FindGig( "backyard" ), { 4, 7 } ) );
+    CHECK( session.StorySet() == nullptr );
+    CHECK( session.SongOpen( 1 ) );
+    CHECK( session.CanGoOn() );
+    CHECK( session.JumpTo( 1 ) );
+    CHECK_FALSE( session.CanGoOn() );
+    session.End();
+}
+
+
+TEST_CASE( "Story: any open song can be picked, a beaten one replayed, and a worse run takes nothing back" )
+{
+    json root = json::object();
+    root["Sets"] = json::parse( R"([
+        { "Id": "five", "Name": "Five", "PassAccuracy": 70,
+          "Songs": [ { "Artist": "A", "Title": "One" }, { "Artist": "B", "Title": "Two" }, { "Artist": "C", "Title": "Three" },
+                     { "Artist": "D", "Title": "Four" }, { "Artist": "E", "Title": "Five" } ] }
+    ])" );
+    Progression progression( Journey() );
+    progression.LoadStory( root );
+    const ProgressionStorySet& set = *progression.FindStorySet( "five" );
+    const std::vector<int> setlist = { 10, 11, 12, 13, 14 };
+    PlayerProfile profile( "" );
+    GigSession session;
+
+    // Two songs beaten in one go, on to the third.
+    REQUIRE( session.BeginStory( set, setlist, profile ) );
+    CHECK_FALSE( session.RecordSong( 10, 90.0 ) );
+    session.Bank( profile );
+    REQUIRE( session.CanGoOn() );
+    REQUIRE( session.JumpTo( 1 ) );  // LaunchNext without the scene load
+    CHECK_FALSE( session.RecordSong( 11, 75.0 ) );
+    session.Bank( profile );
+    session.End();
+    CHECK( progression.StoryNextSong( set, profile ) == 2 );
+    for( int song = 0; song < 5; ++song )
+    {
+        CAPTURE( song );
+        CHECK( progression.StorySongBeaten( set, song, profile ) == ( song < 2 ) );
+        CHECK( progression.StorySongOpen( set, song, profile ) == ( song < 3 ) );
+    }
+
+    // The board: any open song, not only the next one. A locked one is refused.
+    REQUIRE( session.BeginStory( set, setlist, profile ) );
+    CHECK( session.SongIndex() == 2 );
+    CHECK( session.SongOpen( 0 ) );
+    CHECK( session.SongOpen( 2 ) );
+    CHECK_FALSE( session.SongOpen( 3 ) );
+    CHECK_FALSE( session.SongOpen( 5 ) );
+    CHECK_FALSE( session.JumpTo( 3 ) );
+    CHECK_FALSE( session.JumpTo( 4 ) );
+    CHECK( session.SongIndex() == 2 );
+    // The first song again, worse: it stays beaten, its best stays 90, and the next is its
+    // neighbour (song two), which is open because this one is beaten.
+    REQUIRE( session.JumpTo( 0 ) );
+    CHECK( session.CurrentBeaten() );
+    CHECK_FALSE( session.RecordSong( 10, 30.0 ) );
+    session.Bank( profile );
+    CHECK_FALSE( session.RunBeaten() );
+    CHECK( session.CurrentBeaten() );
+    CHECK( session.CanGoOn() );
+    session.End();
+    CHECK( profile.Story["five"].Banked[0] == doctest::Approx( 90.0 ) );
+    CHECK( progression.StorySongBeaten( set, 0, profile ) );
+    CHECK( progression.StoryNextSong( set, profile ) == 2 );
+
+    // The debug route (the board's DEBUG buttons, --story-song) goes anywhere, and the session's
+    // locks stay off; what it beats is still judged.
+    REQUIRE( session.BeginStory( set, setlist, profile ) );
+    CHECK( session.JumpTo( 4, true ) );
+    CHECK( session.SongOpen( 3 ) );
+    CHECK_FALSE( session.RecordSong( 14, 95.0 ) );
+    session.Bank( profile );
+    CHECK_FALSE( session.Passed() );
+    session.End();
+    // Song five is beaten out of turn: it can be replayed, song four is still locked behind
+    // song three, and the next song is still the third.
+    CHECK( progression.StorySongBeaten( set, 4, profile ) );
+    CHECK( progression.StorySongOpen( set, 4, profile ) );
+    CHECK_FALSE( progression.StorySongOpen( set, 3, profile ) );
+    CHECK( progression.StoryNextSong( set, profile ) == 2 );
+    CHECK_FALSE( progression.StoryPassed( set, profile ) );
+
+    // --unlock-all opens every song and beats none.
+    progression.UnlockAll = true;
+    for( int song = 0; song < 5; ++song )
+    {
+        CAPTURE( song );
+        CHECK( progression.StorySongOpen( set, song, profile ) );
+    }
+    CHECK_FALSE( progression.StorySongBeaten( set, 3, profile ) );
+    CHECK_FALSE( progression.StorySongOpen( set, 5, profile ) );
+    CHECK_FALSE( progression.StorySongOpen( set, -1, profile ) );
+    REQUIRE( session.BeginStory( set, setlist, profile, progression.UnlockAll ) );
+    CHECK( session.JumpTo( 3 ) );
+    CHECK( session.CanGoOn() );  // though song four isn't beaten
+    session.End();
+    progression.UnlockAll = false;
+
+    // The last two beaten: the set is finished by the run that beats the last one.
+    REQUIRE( session.BeginStory( set, setlist, profile ) );
+    CHECK( session.SongIndex() == 2 );
+    CHECK_FALSE( session.RecordSong( 12, 70.0 ) );
+    session.Bank( profile );
+    REQUIRE( session.JumpTo( 3 ) );
+    CHECK( session.RecordSong( 13, 71.0 ) );
+    session.Bank( profile );
+    CHECK( session.Complete( profile ) );
+    session.End();
+    CHECK( progression.StoryPassed( set, profile ) );
+    CHECK( progression.StoryNextSong( set, profile ) == 0 );
+}
+
+
+TEST_CASE( "Story: a one-sitting set keeps nothing until every song is beaten in one run" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    const ProgressionStorySet& bonus = *progression.FindStorySet( "s3" );  // 70 to beat a song
+    PlayerProfile profile( "" );
+    profile.Story["s1"].Passed = true;
+    profile.Story["s2"].Passed = true;
+    // Only its first song is ever open: it is played from the top.
+    CHECK( progression.StorySongOpen( bonus, 0, profile ) );
+    CHECK_FALSE( progression.StorySongOpen( bonus, 1, profile ) );
+
+    // The first song beaten, the second not: the sitting is over and nothing is kept.
+    GigSession session;
+    REQUIRE( session.BeginStory( bonus, { 1, 2 }, profile ) );
+    CHECK_FALSE( session.SongOpen( 1 ) );
+    CHECK_FALSE( session.RecordSong( 1, 95.0 ) );
+    CHECK( session.CanGoOn() );
+    CHECK_FALSE( session.SittingOver() );
+    CHECK_FALSE( session.JumpTo( 1 ) );     // not by picking
+    REQUIRE( session.JumpTo( 1, true ) );   // LaunchNext without the scene load
+    CHECK_FALSE( session.RecordSong( 2, 69.0 ) );
+    CHECK( session.SittingOver() );
+    CHECK_FALSE( session.Passed() );
+    // A retry can't rescue it: the run was already over.
+    CHECK_FALSE( session.RecordSong( 2, 99.0 ) );
+    CHECK_FALSE( session.Passed() );
+    CHECK_FALSE( session.Complete( profile ) );
+    session.Bank( profile );
+    session.End();
+    CHECK( profile.FindStory( "s3" ) == nullptr );
+    CHECK_FALSE( progression.StoryPassed( bonus, profile ) );
+    CHECK( progression.StoryNextSong( bonus, profile ) == 0 );
+
+    // A failed first song ends it there: no going on.
+    REQUIRE( session.BeginStory( bonus, { 1, 2 }, profile ) );
+    CHECK_FALSE( session.RecordSong( 1, 10.0 ) );
+    CHECK( session.SittingOver() );
+    CHECK_FALSE( session.CanGoOn() );
+    CHECK( session.NextTrack() == -1 );
+    session.End();
+
+    // Both beaten in one run: the set passes, and its songs go into the profile together.
+    REQUIRE( session.BeginStory( bonus, { 1, 2 }, profile ) );
+    CHECK( session.SongIndex() == 0 );
+    CHECK_FALSE( session.RecordSong( 1, 88.0 ) );
+    session.Bank( profile );
+    CHECK( profile.FindStory( "s3" ) == nullptr );
+    REQUIRE( session.CanGoOn() );
+    REQUIRE( session.JumpTo( 1, true ) );
+    CHECK( session.RecordSong( 2, 70.0 ) );
+    CHECK( session.Passed() );
+    CHECK( session.Complete( profile ) );
+    session.End();
+    REQUIRE( profile.FindStory( "s3" ) );
+    CHECK( profile.FindStory( "s3" )->Passed );
+    CHECK( profile.FindStory( "s3" )->AllBeaten( 2 ) );
+    CHECK( profile.FindStory( "s3" )->Banked == std::vector<double>{ 88.0, 70.0 } );
+    CHECK( progression.StoryPassed( bonus, profile ) );
+    CHECK( progression.StorySongBeaten( bonus, 1, profile ) );
+
+    // Played again, it is one sitting again: from the top, nothing counted from before.
+    REQUIRE( session.BeginStory( bonus, { 1, 2 }, profile ) );
+    CHECK( session.SongIndex() == 0 );
+    CHECK_FALSE( session.CurrentBeaten() );
+    CHECK_FALSE( session.Passed() );
+    CHECK_FALSE( session.RecordSong( 1, 20.0 ) );
+    CHECK( session.SittingOver() );
+    session.End();
+    // The pass, and the bests, are the player's to keep.
+    CHECK( progression.StoryPassed( bonus, profile ) );
+    CHECK( profile.FindStory( "s3" )->Banked == std::vector<double>{ 88.0, 70.0 } );
+}
+
+
+TEST_CASE( "Story: an older profile keeps what it had: banked songs are beaten, a passed set is all open" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    const ProgressionStorySet& first = *progression.FindStorySet( "s1" );
+    const ProgressionStorySet& credits = *progression.FindStorySet( "s2" );
+    const ProgressionStorySet& bonus = *progression.FindStorySet( "s3" );
+
+    // Version 1 (no Version key): songs were banked at any accuracy, sets passed on their
+    // average, and a one-sitting set kept no songs at all.
+    PlayerProfile profile( "" );
+    profile.FromJson( json::parse( R"({
+        "BandMembers": { "bass": "ness" },
+        "Story": {
+            "s1": { "Banked": [ 20.0, 30.0 ], "Passed": false },
+            "s2": { "Banked": [ -1.0 ], "Passed": false },
+            "s3": { "Banked": [], "Passed": true }
+        }
+    })" ) );
+    REQUIRE( profile.LoadedVersion() == 1 );
+
+    // Every banked song is beaten, whatever it scored, so s1 has every song beaten though its
+    // average (25) was far under its mark (60): it counts as passed at once...
+    CHECK( progression.StorySongBeaten( first, 0, profile ) );
+    CHECK( progression.StorySongBeaten( first, 1, profile ) );
+    CHECK( progression.StoryPassed( first, profile ) );
+    CHECK_FALSE( profile.FindStory( "s1" )->Passed );
+    // ...and the rules write that down and give what passing gives, once, with no other play.
+    const std::vector<ProgressionUnlock> unlocks = progression.Evaluate( profile );
+    CHECK( profile.FindStory( "s1" )->Passed );
+    CHECK( Has( unlocks, "story", "s1" ) );
+    CHECK( Has( unlocks, "item", "crate" ) );
+    CHECK( Has( unlocks, "tier", "garage" ) );
+    CHECK( Has( unlocks, "booking", "s2" ) );
+    CHECK( progression.Evaluate( profile ).empty() );
+
+    // A set with nothing banked is where a new player's would be.
+    CHECK( progression.StoryOpen( credits, profile ) );
+    CHECK( progression.StorySongOpen( credits, 0, profile ) );
+    CHECK_FALSE( progression.StorySongBeaten( credits, 0, profile ) );
+    CHECK_FALSE( progression.StoryPassed( credits, profile ) );
+
+    // The one-sitting set passed with no song kept: passed still, and every song counts as beaten.
+    CHECK( profile.FindStory( "s3" )->BeatenCount() == 0 );
+    CHECK( progression.StoryPassed( bonus, profile ) );
+    CHECK( progression.StorySongBeaten( bonus, 0, profile ) );
+    CHECK( progression.StorySongBeaten( bonus, 1, profile ) );
+    CHECK_FALSE( progression.StorySongBeaten( bonus, 2, profile ) );  // no such song
+
+    // A set passed on its average with a song never banked (a profile changed by hand, a set
+    // that grew a song): passed is passed, and nobody is locked out of any of it.
+    PlayerProfile hand( "" );
+    hand.FromJson( json::parse( R"({ "Story": { "s1": { "Banked": [ 90.0 ], "Passed": true } } })" ) );
+    CHECK( progression.StorySongBeaten( first, 1, hand ) );
+    CHECK( progression.StorySongOpen( first, 1, hand ) );
+    CHECK( progression.StoryNextSong( first, hand ) == 0 );
+    GigSession session;
+    REQUIRE( session.BeginStory( first, { 3, 5 }, hand ) );
+    CHECK( session.Passed() );
+    CHECK( session.JumpTo( 1 ) );
+    session.End();
+
+    // Half a set from version 1: the banked song is beaten and the next one is open.
+    PlayerProfile half( "" );
+    half.FromJson( json::parse( R"({ "Story": { "s1": { "Banked": [ 12.0, -1.0 ], "Passed": false } } })" ) );
+    CHECK( progression.StorySongBeaten( first, 0, half ) );
+    CHECK_FALSE( progression.StorySongBeaten( first, 1, half ) );
+    CHECK( progression.StorySongOpen( first, 1, half ) );
+    CHECK( progression.StoryNextSong( first, half ) == 1 );
+    CHECK_FALSE( progression.StoryPassed( first, half ) );
+    REQUIRE( session.BeginStory( first, { 3, 5 }, half ) );
+    CHECK( session.SongIndex() == 1 );
+    CHECK( session.AverageAccuracy() == doctest::Approx( 6.0 ) );
+    session.End();
+
+    // A profile of this version with a song banked and not beaten (a run under the mark) keeps
+    // it that way through a save and a load.
+    PlayerProfile now( "" );
+    now.Story["s1"].Banked = { 40.0, -1.0 };
+    PlayerProfile again( "" );
+    again.FromJson( now.ToJson() );
+    CHECK( progression.StorySongBest( first, 0, again ) == doctest::Approx( 40.0 ) );
+    CHECK_FALSE( progression.StorySongBeaten( first, 0, again ) );
+    CHECK_FALSE( progression.StorySongOpen( first, 1, again ) );
+}
+
+
+TEST_CASE( "Story: a library track knows its place in the campaign, and a proposed set isn't the campaign" )
+{
+    Progression progression( Journey() );
+    json root = Story();
+    root["ProposedSets"] = json::parse( R"([
+        { "Id": "maybe", "Name": "Maybe", "Songs": [ { "Artist": "Muse", "Title": "Hysteria" } ] }
+    ])" );
+    progression.LoadStory( root );
+    std::vector<TrackData> tracks = { Recording( "Lorde", "Royals" ), Recording( "Queen", "We Will Rock You" ), Recording( "Lorde", "Royals" ),
+        Recording( "Muse", "Hysteria" ), Recording( "Toto", "Africa" ), Recording( "Jet", "Are You Gonna Be My Girl" ) };
+    // The stand-in carries the link, the real chart only the names: they answer alike.
+    tracks[0].m_dlcSource = "story-stub";
+    tracks[0].m_links["Spotify"] = "https://open.spotify.com/track/AAA";
+    PlayerProfile profile( "" );
+
+    const ProgressionCampaignSong royals = progression.CampaignSong( tracks[2], profile );
+    REQUIRE( royals.InCampaign() );
+    CHECK( royals.Set->Id == "s1" );
+    CHECK( royals.Song == 0 );
+    CHECK( royals.Unbeaten() );
+    CHECK( progression.CampaignSong( tracks[0], profile ).Unbeaten() );
+    CHECK( progression.CampaignSong( tracks[1], profile ).Song == 1 );
+    // Not in the campaign: a song of a proposed set, and a song of no set.
+    CHECK_FALSE( progression.CampaignSong( tracks[3], profile ).InCampaign() );
+    CHECK_FALSE( progression.CampaignSong( tracks[3], profile ).Unbeaten() );
+    CHECK_FALSE( progression.CampaignSong( tracks[4], profile ).InCampaign() );
+    // By song key, as the profile's records name songs.
+    CHECK( progression.CampaignSong( TrackDatabase::FavoriteKey( tracks[1] ), tracks, profile ).Unbeaten() );
+    CHECK_FALSE( progression.CampaignSong( std::string( "no such song" ), tracks, profile ).InCampaign() );
+
+    // Beaten in the set: the real chart and the stand-in both say so.
+    profile.Story["s1"].SetBeaten( 0 );
+    CHECK( progression.CampaignSong( tracks[2], profile ).Beaten );
+    CHECK( progression.CampaignSong( tracks[0], profile ).Beaten );
+    CHECK( progression.CampaignSong( tracks[1], profile ).Unbeaten() );
+
+    // A song two sets play (Jet: s2's only song, s3's first) is beaten once either has it, and
+    // names the set where it is.
+    const ProgressionCampaignSong jet = progression.CampaignSong( tracks[5], profile );
+    CHECK( jet.Set->Id == "s2" );
+    CHECK( jet.Unbeaten() );
+    profile.Story["s3"].Passed = true;
+    const ProgressionCampaignSong jetBeaten = progression.CampaignSong( tracks[5], profile );
+    CHECK( jetBeaten.Beaten );
+    CHECK( jetBeaten.Set->Id == "s3" );
+    CHECK( jetBeaten.Song == 0 );
+
+    // A proposed set is played and passed like any other, but nothing is announced or given.
+    const ProgressionStorySet& maybe = *progression.FindStorySet( "maybe" );
+    PlayerProfile fresh( "" );
+    progression.Evaluate( fresh );
+    CHECK( progression.StorySongOpen( maybe, 0, fresh ) );
+    fresh.Story["maybe"].SetBeaten( 0 );
+    CHECK( progression.StoryPassed( maybe, fresh ) );
+    const std::vector<ProgressionUnlock> unlocks = progression.Evaluate( fresh );
+    CHECK( unlocks.empty() );
+    CHECK( fresh.FindStory( "maybe" )->Passed );
 }
 
 
@@ -654,7 +1145,7 @@ TEST_CASE( "Story: auditions fill the seats, the credits roll, and the bonus cou
     CHECK( progression.PendingAudition( profile ) == nullptr );
     CHECK( profile.BandMembers.count( "keys" ) == 0 );
 
-    // The bonus banks nothing: leaving starts the run over from the first song.
+    // The bonus keeps nothing of a run that is left: it starts over from the first song.
     const ProgressionStorySet& bonus = *progression.FindStorySet( "s3" );
     GigSession session;
     REQUIRE( session.BeginStory( bonus, { 1, 2 }, profile ) );
@@ -740,9 +1231,19 @@ TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items
         CHECK( progression.FindStorySet( audition.After ) );
         CHECK( audition.Candidates.size() >= 2 );
     }
-    // The first booking is open to a new player.
+    // The first booking is open to a new player, and of the whole campaign only its first song.
     PlayerProfile profile( "" );
     CHECK( progression.StoryOpen( progression.StorySets().front(), profile ) );
+    for( const ProgressionStorySet& set : progression.StorySets() )
+    {
+        for( int song = 0; song < static_cast<int>( set.Songs.size() ); ++song )
+        {
+            CAPTURE( set.Id );
+            CAPTURE( song );
+            CHECK( progression.StorySongOpen( set, song, profile ) == ( &set == &progression.StorySets().front() && song == 0 ) );
+            CHECK_FALSE( progression.StorySongBeaten( set, song, profile ) );
+        }
+    }
 }
 
 
@@ -881,6 +1382,88 @@ TEST_CASE( "Story: a set that isn't continuous never hands off in place" )
 }
 
 
+TEST_CASE( "Story: a show stops at a song that isn't beaten, and a run that isn't recorded stops nothing" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Show() );
+    const ProgressionStorySet& set = *progression.FindStorySet( "show" );  // continuous, one sitting, 70
+    PlayerProfile profile( "" );
+    GigSession session;
+
+    // No-fail, a skip ahead: nothing is recorded, and the show plays through.
+    REQUIRE( session.BeginStory( set, { 7, 8, 9 }, profile ) );
+    CHECK( session.NextTrack() == 8 );
+    CHECK( session.Advance() == 8 );
+    CHECK( session.Advance() == 9 );
+    CHECK_FALSE( session.Passed() );
+    session.End();
+
+    // A beaten song hands off; one that isn't stops the show where it is.
+    REQUIRE( session.BeginStory( set, { 7, 8, 9 }, profile ) );
+    CHECK_FALSE( session.RecordSong( 7, 90.0 ) );
+    CHECK( session.NextTrack() == 8 );
+    CHECK( session.Advance() == 8 );
+    CHECK_FALSE( session.RunBeaten() );     // the new song has no run yet
+    CHECK_FALSE( session.RecordSong( 8, 40.0 ) );
+    CHECK( session.NextTrack() == -1 );
+    CHECK( session.Advance() == -1 );
+    CHECK( session.SongIndex() == 1 );
+    CHECK_FALSE( session.IsLastSong() );
+    CHECK_FALSE( session.CanGoOn() );
+    CHECK( session.SittingOver() );
+    session.End();
+    CHECK( profile.FindStory( "show" ) == nullptr );
+
+    // With the locks off (the debug route) the show goes on, to be looked at. It can't pass:
+    // every song was played and the other two beaten, but the run ended at the second.
+    REQUIRE( session.BeginStory( set, { 7, 8, 9 }, profile ) );
+    REQUIRE( session.JumpTo( 0, true ) );
+    CHECK_FALSE( session.RecordSong( 7, 90.0 ) );
+    CHECK( session.Advance() == 8 );
+    CHECK_FALSE( session.RecordSong( 8, 40.0 ) );
+    CHECK( session.SittingOver() );
+    CHECK( session.Advance() == 9 );
+    CHECK_FALSE( session.RecordSong( 9, 100.0 ) );
+    CHECK_FALSE( session.Passed() );
+    CHECK_FALSE( session.Complete( profile ) );
+    session.End();
+    CHECK( profile.FindStory( "show" ) == nullptr );
+
+    // A continuous set that isn't one sitting: the show stops at the failed song, but what was
+    // beaten is kept, and a retry that beats the song lets it go on.
+    json root = json::object();
+    root["Sets"] = json::parse( R"([
+        { "Id": "tour", "Name": "The Tour", "Continuous": true, "PassAccuracy": 50,
+          "Songs": [ { "Artist": "A", "Title": "One" }, { "Artist": "B", "Title": "Two" }, { "Artist": "C", "Title": "Three" } ] }
+    ])" );
+    progression.LoadStory( root );
+    const ProgressionStorySet& tour = *progression.FindStorySet( "tour" );
+    REQUIRE( session.BeginStory( tour, { 1, 2, 3 }, profile ) );
+    CHECK_FALSE( session.RecordSong( 1, 80.0 ) );
+    session.Bank( profile );
+    CHECK( session.Advance() == 2 );
+    CHECK_FALSE( session.RecordSong( 2, 49.0 ) );
+    session.Bank( profile );
+    CHECK( session.Advance() == -1 );
+    CHECK_FALSE( session.SittingOver() );
+    CHECK_FALSE( session.RecordSong( 2, 50.0 ) );
+    session.Bank( profile );
+    CHECK( session.Advance() == 3 );
+    CHECK( session.RecordSong( 3, 100.0 ) );
+    session.Bank( profile );
+    CHECK( session.Complete( profile ) );
+    session.End();
+    CHECK( profile.Story["tour"].Banked == std::vector<double>{ 80.0, 50.0, 100.0 } );
+    // A beaten song played worse hands off all the same: the song is beaten.
+    REQUIRE( session.BeginStory( tour, { 1, 2, 3 }, profile ) );
+    CHECK_FALSE( session.RecordSong( 1, 10.0 ) );
+    CHECK_FALSE( session.RunBeaten() );
+    CHECK( session.CanGoOn() );
+    CHECK( session.Advance() == 2 );
+    session.End();
+}
+
+
 TEST_CASE( "Story: the band's own flags stay with their song, and a moment can be only a line" )
 {
     json root = json::object();
@@ -906,4 +1489,587 @@ TEST_CASE( "Story: the band's own flags stay with their song, and a moment can b
     CHECK( stage.Moments[0].Flags == std::set<std::string>{ "band_ghost" } );
     CHECK( stage.Moments[1].Caption == "You gotta hear these guys." );
     GigSession::StageStory( set, 5 );
+}
+
+
+TEST_CASE( "Story: a set's crowd meter tuning loads clamped, and a set without one gets the defaults" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( json::parse( R"({
+        "Sets": [
+            { "Id": "tuned", "Songs": [ { "Artist": "A", "Title": "One" } ],
+              "Meter": { "Start": 0.6, "Danger": 0.2, "Perfect": 0.12, "Great": 0.1, "Good": 0.05, "Miss": 0.04, "GraceSeconds": 20 } },
+            { "Id": "plain", "Songs": [ { "Artist": "A", "Title": "Two" } ] },
+            { "Id": "partial", "Songs": [ { "Artist": "A", "Title": "Three" } ], "Meter": { "Miss": 0.09, "Great": "loud" } },
+            { "Id": "wild", "Songs": [ { "Artist": "A", "Title": "Four" } ],
+              "Meter": { "Start": -3, "Danger": 7, "Perfect": 50, "Good": -1, "Miss": -0.5, "GraceSeconds": 100000 } },
+            { "Id": "wrong", "Songs": [ { "Artist": "A", "Title": "Five" } ], "Meter": [ 1, 2, 3 ] }
+        ]
+    })" ) );
+    const CrowdMeterTuning defaults;
+
+    const ProgressionStorySet* tuned = progression.FindStorySet( "tuned" );
+    REQUIRE( tuned );
+    CHECK( tuned->Meter.Start == doctest::Approx( 0.6 ) );
+    CHECK( tuned->Meter.Danger == doctest::Approx( 0.2 ) );
+    CHECK( tuned->Meter.Perfect == doctest::Approx( 0.12 ) );
+    CHECK( tuned->Meter.Great == doctest::Approx( 0.1 ) );
+    CHECK( tuned->Meter.Good == doctest::Approx( 0.05 ) );
+    CHECK( tuned->Meter.Miss == doctest::Approx( 0.04 ) );
+    CHECK( tuned->Meter.GraceSeconds == doctest::Approx( 20.0 ) );
+
+    // No block, or one that isn't an object: the defaults.
+    for( const char* id : { "plain", "wrong" } )
+    {
+        CAPTURE( id );
+        const ProgressionStorySet* set = progression.FindStorySet( id );
+        REQUIRE( set );
+        CHECK( set->Meter.Start == defaults.Start );
+        CHECK( set->Meter.Danger == defaults.Danger );
+        CHECK( set->Meter.Perfect == defaults.Perfect );
+        CHECK( set->Meter.Great == defaults.Great );
+        CHECK( set->Meter.Good == defaults.Good );
+        CHECK( set->Meter.Miss == defaults.Miss );
+        CHECK( set->Meter.GraceSeconds == defaults.GraceSeconds );
+    }
+
+    // A block sets only what it names, and a value that isn't a number is as good as missing.
+    const ProgressionStorySet* partial = progression.FindStorySet( "partial" );
+    REQUIRE( partial );
+    CHECK( partial->Meter.Miss == doctest::Approx( 0.09 ) );
+    CHECK( partial->Meter.Great == defaults.Great );
+    CHECK( partial->Meter.GraceSeconds == defaults.GraceSeconds );
+
+    // Out of range comes back into it: a meter never starts empty or pays more than a full bar a second.
+    const ProgressionStorySet* wild = progression.FindStorySet( "wild" );
+    REQUIRE( wild );
+    CHECK( wild->Meter.Start > 0.0 );
+    CHECK( wild->Meter.Start <= 1.0 );
+    CHECK( wild->Meter.Danger == doctest::Approx( 1.0 ) );
+    CHECK( wild->Meter.Perfect == doctest::Approx( 1.0 ) );
+    CHECK( wild->Meter.Good == doctest::Approx( 0.0 ) );
+    CHECK( wild->Meter.Miss == doctest::Approx( 0.0 ) );
+    CHECK( wild->Meter.GraceSeconds <= 600.0 );
+}
+
+
+TEST_CASE( "Story: the shipped sets tune the crowd meter from forgiving to strict, each under its pass mark" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    if( !storyFile )
+    {
+        MESSAGE( "Story.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream storyText;
+    storyText << storyFile.rdbuf();
+    const json story = json::parse( storyText.str() );
+    Progression progression( Journey() );
+    progression.LoadStory( story );
+    const std::vector<ProgressionStorySet>& sets = progression.StorySets();
+    REQUIRE( sets.size() >= 13 );
+
+    // Every campaign set says its own tuning: none rides on the defaults.
+    REQUIRE( story["Sets"].size() == sets.size() );
+    for( const json& entry : story["Sets"] )
+    {
+        CAPTURE( entry.value( "Id", std::string() ) );
+        REQUIRE( entry.contains( "Meter" ) );
+        for( const char* key : { "Start", "Danger", "Perfect", "Great", "Good", "Miss", "GraceSeconds" } )
+        {
+            CAPTURE( key );
+            CHECK( entry["Meter"].contains( key ) );
+        }
+    }
+
+    for( size_t i = 0; i < sets.size(); ++i )
+    {
+        const CrowdMeterTuning& meter = sets[i].Meter;
+        CAPTURE( sets[i].Id );
+        CHECK( meter.Start == doctest::Approx( 0.5 ) );
+        CHECK( meter.Danger < meter.Start );
+        CHECK( meter.Perfect >= meter.Great );
+        CHECK( meter.Great >= meter.Good );
+        CHECK( meter.Good > 0.0 );
+        CHECK( meter.Miss > 0.0 );
+        // The meter fails the lost, and the pass mark judges the rest: holding level takes well
+        // under the share of notes the pass mark does, Relaxed less again.
+        CHECK( meter.BreakEven() * 100.0 <= sets[i].PassAccuracy - 15.0 );
+        CHECK( meter.BreakEven( true ) < meter.BreakEven() );
+        if( i > 0 )
+        {
+            // No set is more forgiving than the one before it.
+            const CrowdMeterTuning& before = sets[i - 1].Meter;
+            CHECK( meter.Miss >= before.Miss );
+            CHECK( meter.Great <= before.Great );
+            CHECK( meter.GraceSeconds <= before.GraceSeconds );
+            CHECK( meter.BreakEven() >= before.BreakEven() );
+        }
+    }
+    // The first set forgives a long rough patch; the last, a short one.
+    CHECK( sets.front().Meter.DrainSeconds() >= 18.0 );
+    CHECK( sets.back().Meter.DrainSeconds() <= 10.0 );
+    CHECK( sets.back().Meter.DrainSeconds() >= 6.0 );
+
+    // The first set as a learner meets it: three minutes of eighth notes at 120 bpm, a kick or a
+    // snare under every other one. Hitting 7 notes in 10 never comes near failing; 2 in 10 fails.
+    std::vector<double> times;
+    for( int i = 0; i < 720; ++i )
+    {
+        times.push_back( 2000.0 + 250.0 * i );
+        if( i % 2 == 0 )
+        {
+            times.push_back( 2000.0 + 250.0 * i );
+        }
+    }
+    const auto play = [&]( int inHitsInTen )
+    {
+        CrowdMeter meter;
+        meter.Begin( sets.front().Meter, times );
+        for( size_t i = 0; i < times.size(); ++i )
+        {
+            // 7 in 10: every third and tenth note missed; 2 in 10: only the fourth and ninth hit.
+            const size_t step = i % 10;
+            const bool hit = inHitsInTen >= 7 ? ( step != 2 && step != 5 && step != 9 ) : ( step == 3 || step == 8 );
+            meter.Judge( times[i], hit ? CrowdMeter::Judgement::Great : CrowdMeter::Judgement::Miss );
+        }
+        return meter;
+    };
+    const CrowdMeter steady = play( 7 );
+    CHECK_FALSE( steady.Failed() );
+    CHECK( steady.Lowest() >= sets.front().Meter.Start );
+    CHECK( steady.Value() > 0.9 );
+    const CrowdMeter lost = play( 2 );
+    CHECK( lost.Failed() );
+    CHECK( lost.FailedAtMs() < 90000.0 );
+}
+
+
+namespace
+{
+    // One finished run: inMissed notes of 200 missed, the rest hit in one combo when none were.
+    PlayerProfile::SongResult Played( double inAccuracy, int inMissed )
+    {
+        PlayerProfile::SongResult result;
+        result.Accuracy = inAccuracy;
+        result.TotalNotes = 200;
+        result.Missed = inMissed;
+        result.MaxCombo = inMissed == 0 ? 200 : 80;
+        return result;
+    }
+
+
+    // The record collection's lines among what Evaluate unlocked, in order.
+    std::vector<std::string> RecordLines( const std::vector<ProgressionUnlock>& inUnlocks )
+    {
+        std::vector<std::string> lines;
+        for( const ProgressionUnlock& unlock : inUnlocks )
+        {
+            if( unlock.Kind == "tape" || unlock.Kind == "vinyl" || unlock.Kind == "gold" || unlock.Kind == "collection" )
+            {
+                lines.push_back( unlock.Text );
+            }
+        }
+        return lines;
+    }
+
+
+    bool HasNotice( const PlayerProfile& inProfile, const std::string& inText )
+    {
+        return std::find( inProfile.Notices.begin(), inProfile.Notices.end(), inText ) != inProfile.Notices.end();
+    }
+
+
+    // The library the collection's tests play: a campaign song (s1's first), two library songs
+    // (one with album art, one whose art path is only its folder), and a practice lesson's chart.
+    std::vector<TrackData> CollectionLibrary()
+    {
+        std::vector<TrackData> tracks = { Recording( "Lorde", "Royals" ), Recording( "Toto", "Africa" ), Recording( "Muse", "Uprising" ), Recording( "Lesson", "Singles" ) };
+        tracks[1].m_albumArtFilename = "album.png";
+        tracks[1].m_albumArtPath = "/songs/Toto - Africa/album.png";
+        tracks[2].m_albumArtPath = "/songs/Muse - Uprising/";
+        tracks[3].m_practice = true;
+        return tracks;
+    }
+}
+
+
+TEST_CASE( "Collection: the rules load with the journey" )
+{
+    // No block: the defaults, and nowhere to keep a record.
+    const Progression plain( Journey() );
+    CHECK( plain.CollectionRules().Tape.Accuracy == doctest::Approx( 60.0 ) );
+    CHECK( plain.CollectionRules().Vinyl.Accuracy == doctest::Approx( 90.0 ) );
+    CHECK( plain.CollectionRules().Gold.FullCombo );
+    CHECK( plain.CollectionRules().Units.empty() );
+
+    json root = Journey();
+    root["Collection"] = json::parse( R"({ "Formats": { "Tape": { "Accuracy": 50 }, "Vinyl": { "Accuracy": 80 } },
+        "Storage": [ { "Id": "box", "Stores": "Tape", "Capacity": 4, "Appears": 1, "Tier": 0 } ] })" );
+    Progression progression( root );
+    CHECK( progression.CollectionRules().Tape.Accuracy == doctest::Approx( 50.0 ) );
+    CHECK( progression.CollectionRules().Vinyl.Accuracy == doctest::Approx( 80.0 ) );
+    REQUIRE( progression.CollectionRules().Units.size() == 1 );
+    CHECK( progression.CollectionRules().Units[0].Id == "box" );
+    // The marks are the data's: 55% is a tape here, 85% a vinyl.
+    const std::vector<TrackData> tracks = CollectionLibrary();
+    PlayerProfile profile( "" );
+    profile.RecordSong( "Toto - Africa", Played( 55.0, 40 ), 100 );
+    profile.RecordSong( "Muse - Uprising", Played( 85.0, 10 ), 200 );
+    const std::vector<RecordEntry> collection = progression.Collection( profile, tracks );
+    REQUIRE( collection.size() == 2 );
+    CHECK( collection[0].Key == "Muse - Uprising" );
+    CHECK( collection[0].Format == RecordFormat::Vinyl );
+    CHECK( collection[1].Format == RecordFormat::Tape );
+    // Loading again with no block goes back to the defaults.
+    progression.Load( Journey() );
+    CHECK( progression.CollectionRules().Units.empty() );
+    CHECK( progression.CollectionRules().Tape.Accuracy == doctest::Approx( 60.0 ) );
+
+    // The shipped file, as the game loads it.
+    std::filesystem::path top = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( top / "Assets/Progression/Progression.json" ) && top.has_parent_path() && top != top.parent_path(); ++up )
+    {
+        top = top.parent_path();
+    }
+    std::ifstream file( top / "Assets/Progression/Progression.json" );
+    if( !file )
+    {
+        MESSAGE( "Progression.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream text;
+    text << file.rdbuf();
+    const Progression shipped( json::parse( text.str() ) );
+    CHECK( shipped.CollectionRules().Units.size() == 10 );
+    CHECK( shipped.CollectionRules().FindUnit( "tape-shoebox" ) != nullptr );
+    CHECK( shipped.CollectionRules().FindUnit( "vinyl-wall" ) != nullptr );
+    // Every unit's room is one of the journey's.
+    for( const RecordStorageUnit& unit : shipped.CollectionRules().Units )
+    {
+        CAPTURE( unit.Id );
+        CHECK( shipped.TierAt( unit.Tier ) != nullptr );
+    }
+}
+
+
+TEST_CASE( "Collection: what the player owns comes from the profile's records and the library's tracks" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    std::vector<TrackData> tracks = CollectionLibrary();
+    PlayerProfile profile( "" );
+    profile.RecordSong( "Toto - Africa", Played( 72.5, 30 ), 100 );
+    profile.RecordSong( "Toto - Africa", Played( 64.0, 50 ), 150 );
+    profile.RecordSong( "Muse - Uprising", Played( 93.0, 6 ), 200 );
+    profile.RecordSong( "Lorde - Royals", Played( 95.0, 3 ), 300 );      // the campaign's, not beaten yet
+    profile.RecordSong( "Lesson - Singles", Played( 99.0, 0 ), 400 );    // a lesson's chart is no song
+    profile.RecordSong( "Deleted - Song", Played( 99.0, 0 ), 500 );      // its folder is gone
+
+    std::vector<RecordEntry> collection = progression.Collection( profile, tracks );
+    REQUIRE( collection.size() == 2 );
+    CHECK( collection[0].Key == "Muse - Uprising" );
+    CHECK( collection[0].Title == "Uprising" );
+    CHECK( collection[0].Artist == "Muse" );
+    CHECK( collection[0].Format == RecordFormat::Vinyl );
+    CHECK( collection[0].ArtPath.empty() );     // no art file: not the folder its path holds
+    CHECK_FALSE( collection[0].Campaign );
+    CHECK( collection[1].Key == "Toto - Africa" );
+    CHECK( collection[1].Format == RecordFormat::Tape );
+    CHECK( collection[1].ArtPath == "/songs/Toto - Africa/album.png" );
+    CHECK( collection[1].Plays == 2 );
+    CHECK( collection[1].BestAccuracy == doctest::Approx( 72.5 ) );
+    CHECK( collection[1].LastPlayed == 150 );
+
+    // Beaten in the campaign, the song is owned, as well as its record says.
+    profile.Story["s1"].SetBeaten( 0 );
+    collection = progression.Collection( profile, tracks );
+    REQUIRE( collection.size() == 3 );
+    CHECK( collection[0].Key == "Lorde - Royals" );
+    CHECK( collection[0].Format == RecordFormat::Vinyl );
+    CHECK( collection[0].Campaign );
+
+    // A second folder of the same name is the same song: the first track stands for it.
+    tracks.push_back( Recording( "Toto", "Africa" ) );
+    tracks.back().m_trackName = "Africa (again)";
+    CHECK( progression.Collection( profile, tracks ).size() == 3 );
+    CHECK( progression.Collection( profile, tracks )[2].Title == "Africa" );
+
+    // Most played: every played song the library still has, owned or not.
+    profile.Story["s1"].SetBeaten( 0, false );
+    const std::vector<RecordEntry> played = progression.MostPlayed( profile, tracks, 10 );
+    REQUIRE( played.size() == 3 );
+    CHECK( played[0].Key == "Toto - Africa" );     // twice
+    CHECK( played[1].Key == "Lorde - Royals" );    // once each, the later one first
+    CHECK( played[1].Format == RecordFormat::None );
+    CHECK( played[1].Campaign );
+    CHECK( played[2].Key == "Muse - Uprising" );
+    CHECK( progression.MostPlayed( profile, tracks, 1 ).size() == 1 );
+    CHECK( progression.MostPlayed( profile, {}, 10 ).empty() );
+    CHECK( progression.Collection( profile, {} ).empty() );
+}
+
+
+TEST_CASE( "Collection: a run that crosses 90% puts 'pressed to vinyl' among the run's unlocks" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    const std::vector<TrackData> tracks = CollectionLibrary();
+    PlayerProfile profile( "" );
+
+    // A new player's first visit: nothing owned, nothing said.
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+    CHECK( profile.UnlockedItems.count( Progression::kCollectionStarted ) == 1 );
+
+    // Under the tape mark: nothing.
+    profile.RecordSong( "Toto - Africa", Played( 52.0, 60 ), 100 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+
+    // The run that reaches it.
+    profile.RecordSong( "Toto - Africa", Played( 71.0, 30 ), 200 );
+    std::vector<ProgressionUnlock> unlocks = progression.Evaluate( profile, &tracks );
+    CHECK( RecordLines( unlocks ) == std::vector<std::string>{ "New tape: Africa" } );
+    CHECK( Has( unlocks, "tape", "Toto - Africa" ) );
+    CHECK( HasNotice( profile, "New tape: Africa" ) );
+    CHECK( profile.UnlockedItems.count( "tape:Toto - Africa" ) == 1 );
+    // Said once.
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+
+    // A better run that is still a tape.
+    profile.RecordSong( "Toto - Africa", Played( 84.0, 12 ), 300 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+
+    // The run that crosses 90%. The results screen shows every unlock's text, a line each
+    // (NoteHighwayCore::RecordResult joins them into result_unlocks).
+    profile.RecordSong( "Toto - Africa", Played( 91.5, 4 ), 400 );
+    unlocks = progression.Evaluate( profile, &tracks );
+    CHECK( RecordLines( unlocks ) == std::vector<std::string>{ "Africa pressed to vinyl" } );
+    CHECK( Has( unlocks, "vinyl", "Toto - Africa" ) );
+    std::string resultUnlocks;
+    for( const ProgressionUnlock& unlock : unlocks )
+    {
+        resultUnlocks += ( resultUnlocks.empty() ? "" : "\n" ) + unlock.Text;
+    }
+    CHECK( resultUnlocks.find( "Africa pressed to vinyl" ) != std::string::npos );
+    CHECK( HasNotice( profile, "Africa pressed to vinyl" ) );
+    CHECK( profile.UnlockedItems.count( "vinyl:Toto - Africa" ) == 1 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+
+    // A worse run takes nothing back and says nothing; a full combo is the gold pressing.
+    profile.RecordSong( "Toto - Africa", Played( 70.0, 25 ), 500 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+    profile.RecordSong( "Toto - Africa", Played( 97.0, 0 ), 600 );
+    unlocks = progression.Evaluate( profile, &tracks );
+    CHECK( RecordLines( unlocks ) == std::vector<std::string>{ "Gold pressing: Africa" } );
+    CHECK( Has( unlocks, "gold", "Toto - Africa" ) );
+    // The full combo's own milestone came with it: the collection rides beside the other unlocks.
+    CHECK( Has( unlocks, "milestone", "fc" ) );
+
+    // A campaign song played well is nothing until it is beaten; then it is what its record says.
+    profile.RecordSong( "Lorde - Royals", Played( 93.0, 5 ), 700 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+    profile.Story["s1"].SetBeaten( 0 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ) == std::vector<std::string>{ "Royals pressed to vinyl" } );
+
+    // A first play straight to vinyl has the vinyl line alone.
+    profile.RecordSong( "Muse - Uprising", Played( 95.0, 2 ), 800 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ) == std::vector<std::string>{ "Uprising pressed to vinyl" } );
+    CHECK( profile.UnlockedItems.count( "tape:Muse - Uprising" ) == 0 );
+    CHECK( profile.UnlockedItems.count( "vinyl:Muse - Uprising" ) == 1 );
+}
+
+
+TEST_CASE( "Collection: without a library Evaluate announces no records and marks nothing" )
+{
+    // A Progression built from JSON never reads the game's library: the tests before this one
+    // run as they always did.
+    const Progression progression( Journey() );
+    const std::vector<TrackData> tracks = CollectionLibrary();
+    PlayerProfile profile( "" );
+    profile.RecordSong( "Toto - Africa", Played( 95.0, 0 ), 100 );
+    CHECK( RecordLines( progression.Evaluate( profile ) ).empty() );
+    CHECK( RecordLines( progression.Evaluate( profile, nullptr ) ).empty() );
+    CHECK( profile.UnlockedItems.count( Progression::kCollectionStarted ) == 0 );
+    CHECK( profile.UnlockedItems.count( "gold:Toto - Africa" ) == 0 );
+    // With one, the new player's first record is announced: one song is not a returning player.
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ) == std::vector<std::string>{ "Gold pressing: Africa" } );
+    // And with an empty library nothing is owned, so nothing is said.
+    PlayerProfile other( "" );
+    other.RecordSong( "Toto - Africa", Played( 95.0, 0 ), 100 );
+    const std::vector<TrackData> none;
+    CHECK( RecordLines( progression.Evaluate( other, &none ) ).empty() );
+}
+
+
+TEST_CASE( "Collection: a returning player's records are known, not news" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    const std::vector<TrackData> tracks = CollectionLibrary();
+    // A profile from before there was a collection: three songs played, two of them owned.
+    PlayerProfile profile( "" );
+    profile.RecordSong( "Toto - Africa", Played( 75.0, 20 ), 100 );
+    profile.RecordSong( "Muse - Uprising", Played( 96.0, 0 ), 200 );
+    profile.RecordSong( "Lorde - Royals", Played( 88.0, 9 ), 300 );
+    profile.Notices.clear();
+
+    std::vector<ProgressionUnlock> unlocks = progression.Evaluate( profile, &tracks );
+    CHECK( RecordLines( unlocks ).empty() );
+    for( const std::string& notice : profile.Notices )
+    {
+        CAPTURE( notice );
+        CHECK( notice.find( "tape" ) == std::string::npos );
+        CHECK( notice.find( "Gold pressing" ) == std::string::npos );
+        CHECK( notice.find( "collection" ) == std::string::npos );
+    }
+    // They are marked as said all the same.
+    CHECK( profile.UnlockedItems.count( Progression::kCollectionStarted ) == 1 );
+    CHECK( profile.UnlockedItems.count( "tape:Toto - Africa" ) == 1 );
+    CHECK( profile.UnlockedItems.count( "gold:Muse - Uprising" ) == 1 );
+    CHECK( profile.UnlockedItems.count( "tape:Lorde - Royals" ) == 0 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+
+    // From then on a record is news again: a tape pressed, a campaign song beaten.
+    profile.RecordSong( "Toto - Africa", Played( 92.0, 3 ), 400 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ) == std::vector<std::string>{ "Africa pressed to vinyl" } );
+    profile.Story["s1"].SetBeaten( 0 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ) == std::vector<std::string>{ "New tape: Royals" } );
+
+    // The profile as saved and loaded keeps what was said.
+    PlayerProfile loaded( "" );
+    loaded.FromJson( profile.ToJson() );
+    CHECK( RecordLines( progression.Evaluate( loaded, &tracks ) ).empty() );
+}
+
+
+TEST_CASE( "Collection: many records at once are one line" )
+{
+    const Progression progression( Journey() );
+    std::vector<TrackData> tracks;
+    for( int i = 0; i < 9; ++i )
+    {
+        tracks.push_back( Recording( "Band", "Song " + std::to_string( i ) ) );
+    }
+    PlayerProfile profile( "" );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );    // the first look, at nothing
+
+    // Six at once still have a line each, in shelf order.
+    for( int i = 0; i < 6; ++i )
+    {
+        profile.RecordSong( "Band - Song " + std::to_string( i ), Played( 70.0, 20 ), 100 + i );
+    }
+    std::vector<ProgressionUnlock> unlocks = progression.Evaluate( profile, &tracks );
+    REQUIRE( RecordLines( unlocks ).size() == 6 );
+    CHECK( RecordLines( unlocks )[0] == "New tape: Song 0" );
+    CHECK( RecordLines( unlocks )[5] == "New tape: Song 5" );
+
+    // Seven are one line, and every one of them is marked as said.
+    for( int i = 0; i < 6; ++i )
+    {
+        profile.RecordSong( "Band - Song " + std::to_string( i ), Played( 92.0, 4 ), 200 + i );
+    }
+    profile.RecordSong( "Band - Song 6", Played( 99.0, 0 ), 300 );
+    unlocks = progression.Evaluate( profile, &tracks );
+    CHECK( RecordLines( unlocks ) == std::vector<std::string>{ "The collection grew: 6 pressed to vinyl, 1 gold pressing" } );
+    CHECK( Has( unlocks, "collection", "" ) );
+    CHECK( HasNotice( profile, "The collection grew: 6 pressed to vinyl, 1 gold pressing" ) );
+    CHECK( profile.UnlockedItems.count( "vinyl:Band - Song 3" ) == 1 );
+    CHECK( profile.UnlockedItems.count( "gold:Band - Song 6" ) == 1 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+}
+
+
+TEST_CASE( "Collection: a returning player's first look waits for a library that has their songs" )
+{
+    Progression progression( Journey() );
+    progression.LoadStory( Story() );
+    PlayerProfile profile( "" );
+    profile.RecordSong( "Toto - Africa", Played( 75.0, 20 ), 100 );
+    profile.RecordSong( "Muse - Uprising", Played( 96.0, 0 ), 200 );
+
+    // The songs aren't there (a reinstall, the DLC not downloaded yet): the first look waits.
+    const std::vector<TrackData> none;
+    CHECK( RecordLines( progression.Evaluate( profile, &none ) ).empty() );
+    const std::vector<TrackData> others = { Recording( "Lorde", "Royals" ) };
+    CHECK( RecordLines( progression.Evaluate( profile, &others ) ).empty() );
+    CHECK( profile.UnlockedItems.count( Progression::kCollectionStarted ) == 0 );
+
+    // Once they are back, the first look happens, silently, and marks what is owned.
+    const std::vector<TrackData> tracks = CollectionLibrary();
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+    CHECK( profile.UnlockedItems.count( Progression::kCollectionStarted ) == 1 );
+    CHECK( profile.UnlockedItems.count( "tape:Toto - Africa" ) == 1 );
+    CHECK( profile.UnlockedItems.count( "gold:Muse - Uprising" ) == 1 );
+    CHECK( RecordLines( progression.Evaluate( profile, &tracks ) ).empty() );
+}
+
+
+TEST_CASE( "Collection: the radio plays the room's records and the favourites, or the whole library" )
+{
+    json root = Journey();
+    root["Collection"] = json::parse( R"({ "Storage": [ { "Id": "box", "Stores": "Tape", "Capacity": 1, "Appears": 1, "Tier": 0 },
+        { "Id": "lean", "Stores": "Vinyl", "Capacity": 4, "Appears": 1, "Tier": 0 } ] })" );
+    const Progression progression( root );
+    std::vector<TrackData> tracks = CollectionLibrary();
+    tracks.push_back( Recording( "Toto", "Africa" ) );      // a second chart in the same folder name
+    PlayerProfile profile( "" );
+    const std::vector<int> library = { 0, 1, 2, 4 };       // the lesson's chart is never on it
+
+    // Nothing owned and no favourites: the whole library.
+    CHECK( progression.RadioTracks( profile, tracks, {} ) == library );
+    // One song is too few to be the radio's.
+    profile.RecordSong( "Toto - Africa", Played( 95.0, 10 ), 100 );
+    CHECK( progression.RadioTracks( profile, tracks, {} ) == library );
+
+    // A favourite as well: the record (the first chart of its folder), then the favourite. A
+    // favourite with no track, and the lesson's, aren't played.
+    std::vector<int> pool = progression.RadioTracks( profile, tracks, { "Muse - Uprising", "Gone - Song", "Lesson - Singles" } );
+    CHECK( pool == std::vector<int>{ 1, 2 } );
+
+    // Two tapes in a box that holds one: the loose one is off the radio.
+    PlayerProfile tapes( "" );
+    tapes.RecordSong( "Toto - Africa", Played( 65.0, 10 ), 100 );
+    tapes.RecordSong( "Muse - Uprising", Played( 65.0, 10 ), 200 );
+    tapes.RecordSong( "Lorde - Royals", Played( 99.0, 0 ), 300 );   // a full combo: gold, with the vinyl (no Story here, so a library song)
+    // Shelf order is by artist: the box holds Muse, the lean Lorde; Toto's tape is loose.
+    pool = progression.RadioTracks( tapes, tracks, {} );
+    CHECK( pool == std::vector<int>{ 2, 0 } );
+}
+
+
+TEST_CASE( "Hideout: the library's scene is the main menu's, started at the library" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/MainMenu.lvl" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream menuFile( root / "Assets/MainMenu.lvl" );
+    std::ifstream libraryFile( root / "Assets/TrackList.lvl" );
+    if( !menuFile || !libraryFile )
+    {
+        MESSAGE( "The menu scenes are not reachable from the test's working folder; skipped" );
+        return;
+    }
+    // The two differ only in where they start: which page shows, and StartInLibrary.
+    const auto common = []( std::ifstream& inFile ) {
+        std::stringstream text;
+        text << inFile.rdbuf();
+        json scene = json::parse( text.str() );
+        for( json& entity : scene["Scene"] )
+        {
+            for( json& component : entity["Components"] )
+            {
+                component.erase( "Visible" );
+                component.erase( "StartInLibrary" );
+            }
+        }
+        return scene;
+    };
+    CHECK( common( menuFile ) == common( libraryFile ) );
 }

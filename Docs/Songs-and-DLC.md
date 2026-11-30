@@ -184,3 +184,17 @@ MIDI input in the editor is pumped from the shared `MidiDevice` singleton, only 
 - `Docs/Audio.md` — stem loading (`AudioPack`), editor audition (`Drumset`)
 - `Docs/MIDI-and-Pads.md` — `PadId`, `PadUtils` name↔id mapping that `NoteData` relies on
 - `Docs/UI-and-Menus.md` — the DLC/track-list menus consuming `TrackDatabase`
+
+## Verification marks (2026-11-27, working tree)
+
+The song library marks each song with what is wrong with it as content. `TrackVerify::Check` (`CoreGame/TrackList.h`) reads the song's metadata and the file names in its folder and returns a list of `TrackIssue`s, each with a level, a code and a line of text. `TrackListMenuController::VerifyTracks` runs it over the library when the page opens (and again after a removal).
+
+| Level | Codes |
+|-------|-------|
+| Error | `no-notes`, `no-note-file`, `no-title`, `metronome-stem` (a click file that plays: the song's own file or one of AudioPack's stems), `audio-missing` / `no-audio-name` when no stem plays either |
+| Warning | `few-notes` (under one note in four seconds), `audio-missing` / `no-audio-name` when stems still play, `metronome-file` (a click file in the folder that isn't played), `stem-format` (a stem AudioPack would play as `.ogg`), `no-duration`, `no-artist`, `no-year`, `no-art`, `art-missing`, `no-bpm` |
+| Note | `no-drum-stems`, `no-album`, `no-genre`, `no-source` |
+
+A metronome is found by file name only (`click`, `metronome`, `count-in` in an audio file's name, unless the file is named for the song's title); a click mixed into `song.ogg` isn't detected.
+
+On the page a row's left edge and tint are its worst level (red, amber), with badges counting each level; the details panel lists every issue. Campaign songs (those a story set's `StorySetlist` finds) carry a LOCKED badge until their set is open (`Progression::StoryOpen`), with the requirement in the details. The marks are visual only: nothing stops a song playing. Dev builds (everything but Retail and Profile) also show OK, NOTE and UNLOCKED badges and a `Verify:` button in the search bar that cycles the list through all / errors and warnings / errors / warnings / locked.

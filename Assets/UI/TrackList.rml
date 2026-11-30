@@ -4,30 +4,43 @@
     <link type="text/rcss" href="Drumsmith.rcss"/>
     <link type="text/rcss" href="Library.rcss"/>
 </head>
-<body class="library-page song-library" data-model="song_library">
-    <div class="library-backdrop"></div>
+<body class="library-page song-library" data-model="song_library" data-class-hideout="hideout > 0" data-class-open="open > 0">
+    <div class="library-backdrop" data-if="hideout == 0"></div>
     <div class="library-header">
-        <button id="library-back" class="library-link" onclick="load-scene:Assets/MainMenu.lvl"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
+        <button id="library-back" class="library-link" data-event-click="back"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
         <span class="library-heading">SONG LIBRARY</span>
+        <button id="band-guitar" class="library-link band-link" data-if="band_guitar > 0" data-class-listening="band_state == 1" data-class-joined="band_state == 2" data-event-click="band_guitar"><span>{{band_label}}</span></button>
+        <button id="band-difficulty" class="library-link band-link joined" data-if="band_state == 2" data-event-click="band_difficulty"><span>Guitar: {{band_difficulty}}</span></button>
         <button id="library-dlc" class="library-link" onclick="load-scene:Assets/DLC.lvl"><span>Download songs</span></button>
     </div>
     <div class="library-search">
         <input id="song-search" class="text" type="text" placeholder="Search title, artist, album..." data-value="search"/>
         <button id="search-clear" class="library-link" data-if="search != ''" data-event-click="clear_search"><span>Clear</span></button>
         <button id="favorites-only" class="library-link" data-class-active="favorites_only" data-event-click="favorites_only"><span>&#x2605; Favorites ({{favorite_count}})</span></button>
+        <button id="issue-filter" class="library-link" data-if="dev" data-class-active="issue_filter != 0" data-event-click="issue_filter"><span>Verify: {{issue_filter_name}} (</span><span class="verify-error-text">{{error_count}} err</span><span> / </span><span class="verify-warning-text">{{warning_count}} warn</span><span>)</span></button>
     </div>
-    <div id="song-list" class="library-list with-search">
+    <!-- The list is a window: a pool of row slots, each placed where its song is in the full run
+         (TrackListMenuController::UpdateWindow follows list_top, which the scroll-view writes). -->
+    <scroll-view id="song-list" class="library-list with-search" model="song_library" top="list_top" height="list_height">
         <p class="empty-library" data-if="track_count == 0">No songs match. Clear the search, choose All songs, turn off Favorites or download more DLC.</p>
-        <div data-for="track : tracks">
+        <div class="track-window" data-style-height="list_total">
+        <div class="track-slot" data-for="track : tracks" data-style-top="track.top">
+        <div class="track-slot-body" data-if="track.index >= 0">
             <h2 class="track-category" data-if="track.category != ''">{{track.category}}</h2>
-            <div class="song-row" data-class-selected="selected == track.index" data-event-mouseover="select(track.index)">
-                <button class="row-play" data-event-click="play(track.index)" data-event-focus="select(track.index)">
+            <div class="song-row" data-class-verify-error="track.verify == 2" data-class-verify-warning="track.verify == 1" data-class-verify-ok="dev && 1 > track.verify" data-class-selected="selected == track.index" data-event-mouseover="select(track.index)">
+                <button class="row-play" data-attrif-autofocus="selected == track.index" data-event-click="play(track.index)" data-event-focus="select(track.index)">
                     <img class="song-art" data-attr-src="track.art"/>
                     <span class="row-text">
                         <span class="song-title">{{track.title}}</span>
                         <span class="song-artist">{{track.artist}}</span>
                     </span>
                     <span class="row-meta">
+                        <span class="badge lock locked" data-if="track.lock == 1">LOCKED</span>
+                        <span class="badge lock unlocked" data-if="dev && track.lock == 2">UNLOCKED</span>
+                        <span class="badge verify-error" data-if="track.errors > 0">{{track.errors}} ERR</span>
+                        <span class="badge verify-warning" data-if="track.warnings > 0">{{track.warnings}} WARN</span>
+                        <span class="badge verify-note" data-if="dev && track.notes_count > 0">{{track.notes_count}} NOTE</span>
+                        <span class="badge verify-ok" data-if="dev && 0 > track.verify">OK</span>
                         <span class="badge source" data-if="track.badge != ''">{{track.badge}}</span>
                         <span class="song-year">{{track.year}}</span>
                         <span class="song-notes">{{track.notes}} notes</span>
@@ -37,22 +50,34 @@
                 <button class="favorite-toggle" data-class-on="track.favorite" data-event-click="favorite(track.index)" data-event-focus="select(track.index)"><span data-if="track.favorite">&#x2605;</span><span data-if="!track.favorite">&#x2606;</span></button>
             </div>
         </div>
-    </div>
+        </div>
+        </div>
+    </scroll-view>
     <div class="library-details" data-if="selected >= 0">
-        <img class="detail-art" data-attr-src="detail_art"/>
+        <div class="detail-art-frame">
+            <img class="detail-art" data-attr-src="detail_art"/>
+            <img class="detail-art sharp" data-if="detail_art_hi != ''" data-attr-src="detail_art_hi"/>
+        </div>
         <div class="detail-copy">
             <h1>{{detail_title}}</h1>
             <h2>{{detail_artist}}</h2>
             <p class="detail-meta">{{detail_album}}</p>
             <p class="detail-meta"><span>{{detail_genre}}</span><span class="detail-sep" data-if="detail_genre != ''"> / </span><span>{{detail_year}}</span></p>
             <p class="detail-meta">{{detail_notes}} notes</p>
+            <p class="detail-meta detail-guitar" data-if="detail_guitar != ''">{{detail_guitar}}</p>
             <p class="detail-best" data-if="detail_best != ''">{{detail_best}}</p>
+            <p class="detail-record" data-if="hideout > 0 && detail_record != ''">{{detail_record}}</p>
             <p class="detail-badges"><span class="badge source" data-if="detail_badge != ''">{{detail_badge}}</span><span class="badge ds-ready" data-if="detail_ds_ready">DS READY</span></p>
+            <div class="detail-verify" data-if="detail_verify >= 0 || detail_lock != 0">
+                <p class="verify-lock" data-if="detail_lock != 0" data-class-locked="detail_lock == 1">{{detail_lock_text}}</p>
+                <p class="verify-issue" data-for="issue : issues" data-class-error="issue.level == 2" data-class-warning="issue.level == 1"><span data-if="issue.level == 2">ERROR </span><span data-if="issue.level == 1">WARN </span><span data-if="issue.level == 0">NOTE </span>{{issue.text}}</p>
+            </div>
             <button id="play-selected" class="detail-play" data-event-click="play(selected)">PLAY</button>
             <div class="detail-chips">
                 <button class="chip" data-event-click="preview(selected)">Preview</button>
                 <button class="chip" data-class-on="detail_favorite" data-event-click="favorite(selected)"><span data-if="detail_favorite">&#x2605; Favorited</span><span data-if="!detail_favorite">&#x2606; Favorite</span></button>
                 <button class="chip" data-event-click="stats">Stats</button>
+                <button id="perfect-selected" class="chip" data-if="dev" data-event-click="perfect">Mark perfect (dev)</button>
                 <button id="edit-selected" class="chip" data-if="tools" data-event-click="edit">Edit chart (F4)</button>
             </div>
             <div class="detail-advice">

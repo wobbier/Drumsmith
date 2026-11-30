@@ -10,6 +10,9 @@
 #include "Venue/VenueShow.h"
 #include "CoreGame/Lyrics.h"
 #include "CoreGame/ChartAdvice.h"
+#include "CoreGame/PracticeSession.h"
+#include "CoreGame/CrowdMeter.h"
+#include "Cores/GuitarHighway.h"
 #include <array>
 #include <chrono>
 #include <map>
@@ -52,6 +55,12 @@ public:
 	static constexpr double kRestReturnMs = 4500.0;
 	static constexpr double kRestLeaveMs = 1000.0;
 	static constexpr float kRestFadeSeconds = 1.5f;
+	// A campaign song the crowd meter has failed (SongState::Failed): the music winds down over
+	// this long, sagging to kFailEndSpeed like a tape stopping and fading out from kFailFadeAfterSeconds
+	// in, and then the results come up.
+	static constexpr float kFailWindDownSeconds = 1.8f;
+	static constexpr float kFailFadeAfterSeconds = 0.5f;
+	static constexpr float kFailEndSpeed = 0.25f;
 
 	NoteHighwayCore();
 	~NoteHighwayCore();
@@ -91,6 +100,39 @@ public:
 	void RefreshPreview( int inParts );
 	void SetPreviewPresentation( VenueShow::Presentation inPresentation ) { m_venueShow.SetPresentation( inPresentation ); }
 
+	// Song practice (Docs/Gameplay-Note-Highway.md, Song practice): a library song slowed down,
+	// looping sections, started by a PracticeSession::Request for the track before it launches
+	// (or --practice-speed / --practice-sections with --play-track).
+	//
+	// The run has no stakes: nothing it does is recorded, banked or counted toward a gig, and
+	// nothing can fail it. Whatever keeps score beyond the HUD (RecordResult, a show's hand-off,
+	// a crowd meter) asks this one question first.
+	//
+	// It is true for song practice and nothing else. A lesson (TrackData::m_practice) does
+	// record; the calibration, no-fail, autoplay and a skipped-ahead run are plays that go
+	// unrecorded for their own reasons, each checked where it matters (RecordResult).
+	bool HasNoStakes() const { return m_songPractice.IsActive(); }
+	// The session: its sections, the loop, the speed, the pass in hand and the passes so far.
+	const PracticeSession& SongPractice() const { return m_songPractice; }
+	// Changes to a practice run in hand (no effect outside one); each also updates the pending
+	// request, so a Retry keeps them. A new speed or loop drops the pass in hand and starts
+	// another from the count-in; with no loop the song just carries on at the new speed.
+	void SetPracticeSpeed( int inSpeedPercent );
+	// Sections inFirst to inLast of SongPractice().Sections(), both included; -1 takes the loop
+	// off (the song plays on from where it is, once).
+	void SetPracticeLoop( int inFirstSection, int inLastSection );
+	void SetPracticeKeepPitch( bool inKeepPitch );
+
+	// The crowd meter (Docs/Gameplay-Note-Highway.md, Crowd meter): whether this run has one.
+	// THE question for everything the meter does (feeding it, the HUD's widget, failing the
+	// song): true exactly for a story set's song in a run that will be recorded
+	// (CrowdMeter::RunsIn). Free play, a side gig, a lesson, song practice, the calibration,
+	// no-fail, a skipped-ahead run and autoplay that isn't recorded have none.
+	bool HasCrowdMeter() const;
+	const CrowdMeter& Crowd() const { return m_crowd; }
+	// The meter emptied this run: the wind-down (SongState::Failed), and the results after it.
+	bool HasFailed() const { return m_meterFailed; }
+
 	std::map<std::string, EntityHandle> m_lanes;
 	EntityHandle TrackMover;
 	TrackData* m_trackData = nullptr;
@@ -114,6 +156,7 @@ private:
 
 	struct NoteState
 	{
+		int ChartIndex = -1;
 		double TimeMs = 0.0;
 		EntityHandle Note;
 		bool Judged = false;
@@ -186,8 +229,27 @@ private:
 		// neither. Unknown parts are never judged wrong.
 		bool PadKnown = true;
 		bool TechniqueKnown = true;
+		const char* Source = "autoplay";
+		int Velocity = -1;
 	};
 
+	// Buffered in judgment order. Missing inputs and missing chart notes are independent.
+	struct PerformanceEvent
+	{
+		const char* Kind;
+		int ChartIndex;
+		Hit Input;
+		double SongMs;
+		double OffsetMs;
+		int Speed;
+		int Score;
+		int Combo;
+	};
+	json m_performanceHeader;
+	std::vector<PerformanceEvent> m_performanceEvents;
+	void BeginPerformance();
+	void MarkPerformance( const char* inKind, double inSongMs, const NoteState* inNote = nullptr, const Hit* inHit = nullptr, double inOffsetMs = 0.0 );
+	void SavePerformance( const char* inOutcome );
 	void ApplyPendingTints();
 	void UpdateLyrics( RmlUiCore& inUi );
 	void SpawnNote( const NoteData& inNote, NoteState& outState );
@@ -202,11 +264,13 @@ private:
 	// Pulls a paused song back kResumeRewindMs and starts it again, fading in.
 	void ResumeWithRunUp();
 	// One hit per lane among an input's meanings (a MIDI note or key can mean several pads).
-	void AddHits( const std::vector<std::pair<PadId, Articulation>>& inMeanings, double inTimeMs, bool inInputKnowsTechnique, std::vector<Hit>& outHits );
+	void AddHits( const std::vector<std::pair<PadId, Articulation>>& inMeanings, double inTimeMs, bool inInputKnowsTechnique, int inVelocity, std::vector<Hit>& outHits );
 	static std::string TechniqueName( PadId inPad, Articulation inTechnique );
 	void Tint( const EntityHandle& inTarget, const Vector3& inColor, const Vector3& inEmissive );
 	EntityHandle SpawnBox( const Vector3& inPosition, const Vector3& inScale, const Vector3& inColor, const Vector3& inEmissive, Transform* inParent );
 	void BuildHighway();
+	void BuildStreakMeter();
+	void UpdateStreakMeter( bool inBroken, float inDeltaTime );
 	void BuildBeatLines();
 	// The chart's notes as lane states and gems, and their removal.
 	void BuildNotes();
@@ -220,7 +284,7 @@ private:
 	void UpdateWindow( double inTimeMs, bool inRecheck = false );
 	void UpdatePreview( float inDeltaTime );
 	void UpdateTargetPads( float inDeltaTime );
-	void FlashLane( int inLane );
+	void FlashLane( int inLane, float inStrength = 1.f );
 	void ApplySpeed();
 	float UnitsPerSecond() const;
 	void UpdateSongClock( float inDeltaTime );
@@ -251,15 +315,62 @@ private:
 	// Fades the highway in before the first note, out after the last and through a long rest.
 	void UpdateHighwayRests( float inDeltaTime );
 	// The song or lesson is over: writes its result to PlayerProfile, and what it changed to the
-	// results screen. Calibration, autoplay, no-fail and skipped-ahead runs aren't recorded (--record-autoplay
-	// records autoplay, for headless checks).
+	// results screen. Calibration, no-fail and skipped-ahead runs aren't recorded. Autoplay runs
+	// are: give a capture that uses autoplay a scratch --profile.
 	void RecordResult();
+	// Whether RecordResult would keep this run. Not a calibration, a no-fail or skipped-ahead
+	// run; no-fail counts once it has been on at any point of the run, so it can't be switched
+	// off before the end to keep a result it helped with. (Song practice is HasNoStakes, asked first.)
+	bool RunIsRecorded() const;
+	// The crowd meter: given the chart's notes when a story song is set up (BeginCrowdMeter), a
+	// judgement per chart note as it is made (FeedCrowdMeter, from JudgeHit and JudgeMisses),
+	// and checked once a frame for a note it was never told about (CheckCrowdMeter).
+	void BeginCrowdMeter();
+	void FeedCrowdMeter( double inNoteTimeMs, Judgement inJudgement );
+	void CheckCrowdMeter( double inJudgeTimeMs );
+	// The meter emptied: the run is recorded as failed, judging stops and the wind-down starts
+	// (FailSong); UpdateFailed runs it and opens the results when it is over.
+	void FailSong();
+	void UpdateFailed( float inDeltaTime );
+	void UpdateCrowdHud( RmlUiCore& inUi, float inDeltaTime );
 	void UpdateHud( float inDeltaTime );
+	// The guitarist (CoreGame/BandSession.h, Docs/Guitar.md): a second highway beside the drums
+	// for a song that has a guitar part, when a guitarist has joined. SetupGuitar builds it and
+	// moves the camera to take both in; ShutdownGuitar puts the camera back. UpdateGuitar judges
+	// the controller once a frame.
+	void SetupGuitar();
+	void ShutdownGuitar();
+	void UpdateGuitar( double inJudgeTimeMs );
+	void UpdateGuitarHud( RmlUiCore& inUi );
 	void SetDrumsAudible( bool inAudible );
 	// The debug scrubber: the song, the clock and the notes to inTimeMs (notes before it are
 	// cleared without counting, notes after it are armed again).
 	void SeekTo( double inTimeMs );
+	// SeekTo for the debug scrubber and --seek: in song practice it also drops the pass in hand,
+	// and a jump out of the loop starts the loop over.
+	void ScrubTo( double inTimeMs );
+	// After the clock has been moved: every note still ahead of the judge is armed again (in a
+	// practice loop, only the loop's; the rest stay grey), the highway is placed and its window
+	// spawned afresh, and what the HUD was saying is cleared.
+	void RearmNotes();
 	double SongLengthMs() const;
+	// How fast the song runs against the player's time: 100%, or a practice run's speed. The song
+	// clock, note times and the loop are song time; hit windows, input age and the latency
+	// settings are the player's time, and cross over through SongMs / PlayerMs.
+	int SpeedPercent() const { return m_songPractice.IsActive() ? m_songPractice.SpeedPercent() : 100; }
+	double SongMs( double inPlayerMs ) const { return PracticeSession::RealToSongMs( inPlayerMs, SpeedPercent() ); }
+	double PlayerMs( double inSongMs ) const { return PracticeSession::SongToRealMs( inSongMs, SpeedPercent() ); }
+	// Song practice: starts the session for a library track with a request, applies its speed to
+	// the stems, starts a pass (the clock and the stems to the loop's count-in, the score and
+	// the loop's notes fresh), and closes one at the loop's end.
+	void BeginPractice( const PracticeRequest& inRequest );
+	void ApplyPracticeSpeed();
+	void StartPracticePass();
+	void EndPracticePass();
+	void ResetPassScore();
+	// Carries a mid-run change into the pending request, so a Retry starts with it.
+	void SyncPracticeRequest();
+	void UpdatePracticeHud( RmlUiCore& inUi );
 	double JudgeTimeMs() const;
 	double VisualTimeMs() const;
 	static int LaneOf( PadId inPad );
@@ -270,7 +381,8 @@ private:
 
 	// The song clock: ms into the song, negative during the lead-in. It runs on frame time and is
 	// steered toward FMOD's position, which only moves once per mixer block.
-	enum class SongState { Idle, Loading, LeadIn, Playing, Finished, Preview };
+	// Failed: the crowd meter emptied; nothing is judged while the music winds down, then Finished.
+	enum class SongState { Idle, Loading, LeadIn, Playing, Failed, Finished, Preview };
 	SongState m_songState = SongState::Idle;
 	double m_songTimeMs = 0.0;
 	unsigned int m_lastAudioPositionMs = 0;
@@ -294,6 +406,11 @@ private:
 	// Highway pieces built per chart: surface, dividers and pads move with the camera; beat lines
 	// sit in song space like the notes.
 	std::vector<EntityHandle> m_highwayParts;
+	EntityHandle m_streakHousing;
+	std::array<EntityHandle, 10> m_streakLights{};
+	float m_streakIdleSeconds = 0.f;
+	int m_litStreakLights = -1;
+	int m_streakTier = -1;
 	std::vector<TargetPad> m_targetPads;
 	std::vector<BeatLine> m_beatLines;
 	LiveRange m_beatLive;
@@ -335,6 +452,43 @@ private:
 	std::string m_resultGig;
 	// The player seeked forward this run (the debug scrubber, --seek): its result isn't recorded.
 	bool m_skippedAhead = false;
+	// No-fail has been on at some point of this run: it isn't recorded, even if it is off again
+	// by the end (RunIsRecorded).
+	bool m_usedNoFail = false;
+	// The crowd meter. Armed: this song was given to it (a story set's song; HasCrowdMeter says
+	// whether it still runs). One per song: a continuous show's next song starts it afresh.
+	CrowdMeter m_crowd;
+	bool m_crowdArmed = false;
+	// The meter emptied: set for the wind-down and the results after it.
+	bool m_meterFailed = false;
+	float m_failAge = 0.f;
+	bool m_failFading = false;
+	// How far through the song (its audio, else its last note) it was when it failed, 0 to 100 (the results say so).
+	double m_failedAtPercent = 0.0;
+	// The HUD's meter: the value as drawn (it eases to the meter's), the danger state with its
+	// hysteresis (CrowdMeter::ShowsDanger), and the clock its pulse runs on.
+	float m_crowdShown = 0.5f;
+	bool m_crowdDanger = false;
+	float m_crowdPulse = 0.f;
+	// The results' verdict on a campaign song's recorded run (GigVerdict as an int; 0 for none),
+	// its lines under it, and whether the screen offers practice.
+	int m_verdict = 0;
+	std::string m_verdictDetail;
+	std::string m_verdictNote;
+	// Song practice: active for the whole run when the track was launched with a request.
+	PracticeSession m_songPractice;
+	// A practice loop has yet to make its first jump to the count-in (once the stems are loaded).
+	bool m_practiceStartPending = false;
+	// The loop finished its passes (PracticeRequest::Passes): the run ends without the song ending.
+	bool m_practiceDone = false;
+	// A practice loop at the top of the song: the stems were started again for the pass and are
+	// held by the group's pause until the lead-in reaches 0.
+	bool m_stemsHeld = false;
+	// --highway-log: the frames after a pass's jump back still to be timed, and the pass's frame times.
+	int m_practiceJumpFrames = 0;
+	int m_passFrames = 0;
+	double m_passFrameSumMs = 0.0;
+	double m_passFrameMaxMs = 0.0;
 	// A continuous show (SetupTrack's inContinue): the counts as this song started, so the song's
 	// own result can be told from the show's running total.
 	struct Counts
@@ -360,6 +514,13 @@ private:
 	std::string m_lastTiming;
 	std::string m_lastHint;
 	float m_judgementAge = 10.f;
+	// The streak callout ("x3", "100 STREAK") and how long it has been up.
+	std::string m_callout;
+	float m_calloutAge = 10.f;
+	// The meter flashes when a streak breaks. The displayed score runs up to m_score.
+	float m_streakBrokeAge = 10.f;
+	float m_streakShakeRemaining = 0.f;
+	double m_shownScore = 0.0;
 
 	std::unique_ptr<EventSubscription> m_launchTrackSubscription;
 	std::unique_ptr<EventSubscription> m_pauseTrackSubscription;
@@ -380,7 +541,18 @@ private:
 	// as a kit that only sends plain strokes and one hi-hat note would.
 	int m_autoplay = 0;
 	bool m_autoplayPlain = false;
+	// The guitar part plays itself (the debug panel's own toggle, --guitar-autoplay).
+	bool m_guitarAutoplay = false;
 	bool m_seekedFromCommandLine = false;
+	// The guitarist's highway (SetupGuitar), whether its stem is sounding, and the camera as the
+	// scene had it (moved while two highways share the screen).
+	GuitarHighway m_guitar;
+	bool m_guitarAudible = true;
+	bool m_cameraMoved = false;
+	Vector3 m_cameraHome;
+	float m_cameraHomeFov = 32.f;
+	// HUD units (vh) per world unit at the strike line, for placing the readouts beside the rails.
+	float m_vhPerUnit = 9.33f;
 	// The preview's time last frame, to tell playing on from a scrub.
 	double m_previewLastMs = 0.0;
 	// The preview's notes need re-arming from the playhead (a fresh build), as after a scrub.

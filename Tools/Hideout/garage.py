@@ -18,6 +18,7 @@ import random
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
+from hideoutgen import later, menu_only, record_crate, records  # noqa: E402
 
 H = 3.8        # half the width
 D = 7.2        # the back wall's face (the door)
@@ -269,13 +270,13 @@ def left_side(s, geo, items, stations):
     for dx in (-0.35, 0.35):
         rod(s, items, f"Table Leg {dx}", (cx + dx, 0.0, cz - 0.2), (cx + dx, 0.71, cz + 0.2), 0.02, STEEL, metallic=0.7)
         rod(s, items, f"Table Leg B {dx}", (cx + dx, 0.0, cz + 0.2), (cx + dx, 0.71, cz - 0.2), 0.02, STEEL, metallic=0.7)
-    s.box("Laptop Base", stations, (cx, 0.745, cz - 0.02), (0.34, 0.02, 0.24), (0.2, 0.2, 0.22), metallic=0.6, rough=0.4)
-    textured(s.box("Laptop Screen", stations, (cx, 0.86, cz + 0.1), (0.34, 0.22, 0.012), (1, 1, 1), rot=(-12, 0, 0), rough=0.2,
+    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (cx, 0.745, cz - 0.02))
+    textured(s.box("Laptop Screen", stations, (cx, 0.863, cz + 0.113), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
                    shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1)
     station(s, stations, "Laptop", "Laptop", (cx, 0.85, cz), (0.35, 0.5, -0.95), 40)
     s.prop("Chair", items, "Assets/Venues/Backyard/Models/PatioChair.obj", (cx + 0.1, 0.0, cz - 0.6), yaw=10.0)
-    for i, (x, z, colour) in enumerate(((cx + 0.25, cz + 0.1, (0.1, 0.65, 0.2)), (cx - 0.28, cz - 0.08, (0.05, 0.05, 0.06)))):
-        s.box(f"Can {i}", items, (x, 0.795, z), (0.066, 0.12, 0.066), colour, shape="Cylinder", metallic=0.8, rough=0.3)
+    s.prop("Scratch Recording Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (cx + 0.282, 0.735, cz + 0.045))
+    s.prop("Gaffer Roll", items, "Assets/Hideout/Models/GafferRoll.obj", (cx - 0.28, 0.735, cz - 0.08), yaw=-20)
 
 
 def right_side(s, geo, items, stations, lights):
@@ -294,7 +295,7 @@ def right_side(s, geo, items, stations, lights):
     s.slab("Radio Shelf", geo, H - 0.36, H, 1.44, 1.48, 2.0, 3.0, WOOD, rough=0.8)
     radio = slot(s, items, "Radio", "Radio")
     rx, ry, rz = H - 0.18, 1.62, 2.5
-    s.box("Boombox", radio, (rx, ry, rz), (0.22, 0.26, 0.66), (0.14, 0.14, 0.15), rough=0.45, metallic=0.2)
+    s.prop("Boombox", radio, "Assets/Hideout/Models/CassetteRadio.obj", (rx, ry, rz))
     boombox_display(s, radio, (rx - 0.112, ry + 0.095, rz), "-x")
     rod(s, radio, "Boombox Handle", (rx, ry + 0.17, rz - 0.22), (rx, ry + 0.17, rz + 0.22), 0.02, CHROME, metallic=0.9)
     for i, z in enumerate((rz - 0.2, rz + 0.2)):
@@ -363,8 +364,11 @@ def right_side(s, geo, items, stations, lights):
     shelf = slot(s, items, "Vinyl Shelf", "Shelf")
     s.slab("Vinyl Shelf", shelf, H - 0.3, H, 0.0, 0.62, 4.1, 4.6, WOOD, rough=0.8)
     for i in range(7):
-        s.box(f"Sleeve {i}", shelf, (H - 0.15, 0.45, 4.15 + i * 0.065), (0.25, 0.3, 0.02),
-              [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7)
+        menu_only(s.box(f"Sleeve {i}", shelf, (H - 0.15, 0.45, 4.15 + i * 0.065), (0.25, 0.3, 0.02),
+                        [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7))
+    # The song library's records stand on it; a milk crate of them until it's in.
+    later(s, lambda: records(s, shelf, "Library Shelf", (H - 0.15, 0.62, 4.35)))
+    later(s, lambda: record_crate(s, items, "Records In A Crate", "Shelf", (1.25, 2.9), "CrateRed"))
 
 
 def wishlist(s, items, stations):
@@ -506,4 +510,5 @@ def build_garage():
     sound(s, tone, "Fan Whir", (-1.6, 0.64, 4.9), "FanWhir", volume=0.35, near=0.6, far=6.0)
     view(s, marks, (0.2, 1.62, -1.5), (0.0, 1.0, 5.2), 60.0, intro_eye=(-2.75, 1.65, -1.9), intro_target=(-0.4, 1.0, 3.0))
     band(s, items)
+    later(s, lambda: s.prop("Extension Reel", items, "Assets/Hideout/Models/ExtensionReel.obj", (-H + 0.39, 0.25, 4.69), yaw=12))
     return s

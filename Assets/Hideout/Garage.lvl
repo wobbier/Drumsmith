@@ -11390,25 +11390,14 @@
       0.0
      ],
      "Scale": [
-      0.17,
-      0.01,
-      0.12
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.2,
-       0.2,
-       0.22
-      ],
-      "Metallic": 0.6,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/LaptopDeck.obj"
     }
    ]
   },
@@ -11422,11 +11411,11 @@
      "Type": "Transform",
      "Position": [
       -1.6,
-      0.86,
-      1.4
+      0.863,
+      1.413
      ],
      "Rotation": [
-      -12.0,
+      12.0,
       0.0,
       0.0
      ],
@@ -11542,17 +11531,17 @@
    ]
   },
   {
-   "GUID": "153b0abf3988c37b",
-   "Name": "Can 0",
+   "GUID": "2ebf6e31fbfffb97",
+   "Name": "Scratch Recording Interface",
    "DestroyOnLoad": true,
    "Parent": "795a614e5237aadf",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -1.35,
-      0.795,
-      1.4
+      -1.318,
+      0.735,
+      1.345
      ],
      "Rotation": [
       0.0,
@@ -11560,31 +11549,20 @@
       0.0
      ],
      "Scale": [
-      0.033,
-      0.06,
-      0.033
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.65,
-       0.2
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/AudioInterface.obj"
     }
    ]
   },
   {
-   "GUID": "292f8d7a486cb3d5",
-   "Name": "Can 1",
+   "GUID": "75372efa1b1e1e8e",
+   "Name": "Gaffer Roll",
    "DestroyOnLoad": true,
    "Parent": "795a614e5237aadf",
    "Components": [
@@ -11592,34 +11570,23 @@
      "Type": "Transform",
      "Position": [
       -1.88,
-      0.795,
+      0.735,
       1.22
      ],
      "Rotation": [
       0.0,
-      0.0,
+      -20.0,
       0.0
      ],
      "Scale": [
-      0.033,
-      0.06,
-      0.033
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.05,
-       0.05,
-       0.06
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/GafferRoll.obj"
     }
    ]
   },
@@ -12026,25 +11993,14 @@
       0.0
      ],
      "Scale": [
-      0.11,
-      0.13,
-      0.33
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.14,
-       0.14,
-       0.15
-      ],
-      "Metallic": 0.2,
-      "Roughness": 0.45
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CassetteRadio.obj"
     }
    ]
   },
@@ -14453,6 +14409,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -14494,6 +14454,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -14535,6 +14499,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -14576,6 +14544,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -14617,6 +14589,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -14658,6 +14634,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -14699,6 +14679,10 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
@@ -20209,6 +20193,213 @@
       1.15,
       5.15
      ]
+    }
+   ]
+  },
+  {
+   "GUID": "79ec3575c3ebe84d",
+   "Name": "Library Shelf",
+   "DestroyOnLoad": true,
+   "Parent": "0987258fb12adaab",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.65,
+      0.62,
+      4.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": true,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.035,
+     "Slots": 13,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "SlideOut": 0.2,
+     "Lift": 0.03,
+     "Lean": 6.0,
+     "ViewOffset": [
+      -2.0,
+      0.75,
+      -0.9
+     ],
+     "FieldOfView": 40.0,
+     "ScreenX": 0.585
+    }
+   ]
+  },
+  {
+   "GUID": "587436f3c4f703e0",
+   "Name": "Records In A Crate",
+   "DestroyOnLoad": true,
+   "Parent": "795a614e5237aadf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutItemSlot",
+     "Slot": "Shelf",
+     "WhenLocked": true
+    }
+   ]
+  },
+  {
+   "GUID": "37550d73da3af059",
+   "Name": "Record Crate",
+   "DestroyOnLoad": true,
+   "Parent": "587436f3c4f703e0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.25,
+      0.165,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "0ce6f7d4f52ba435",
+   "Name": "Library Crate",
+   "DestroyOnLoad": true,
+   "Parent": "587436f3c4f703e0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.25,
+      0.15,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": true,
+     "Along": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Out": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Spacing": 0.022,
+     "Slots": 11,
+     "Sleeve": [
+      0.3,
+      0.3,
+      0.006
+     ],
+     "SlideOut": 0.22,
+     "Lift": 0.0,
+     "Lean": 12.0,
+     "ViewOffset": [
+      -0.25,
+      0.95,
+      -2.3
+     ],
+     "FieldOfView": 40.0,
+     "ScreenX": 0.585
+    }
+   ]
+  },
+  {
+   "GUID": "716f0e1fe19277b8",
+   "Name": "Extension Reel",
+   "DestroyOnLoad": true,
+   "Parent": "795a614e5237aadf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.41,
+      0.25,
+      4.69
+     ],
+     "Rotation": [
+      0.0,
+      12.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/ExtensionReel.obj"
     }
    ]
   }

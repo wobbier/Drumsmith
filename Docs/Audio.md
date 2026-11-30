@@ -2,7 +2,7 @@
 
 > Verified against game commit 1714270, 2026-07-10. Engine submodule at 047f57b8.
 >
-> Updated 2026-11-17 against the working tree (the Linear ticket pass, DRU-14 to DRU-54, on game commit 4f29840; engine submodule at c5bb6135): the `TrackRadio` section and its caveats; later that day, Venue ambience (game commit 44f9469 plus the working tree). Updated 2026-11-18 (game commit 43ba35b plus the working tree): `SetSpeaker`'s room speaker. The rest is as last verified.
+> Updated 2026-11-17 against the working tree (the Linear ticket pass, DRU-14 to DRU-54, on game commit 4f29840; engine submodule at c5bb6135): the `TrackRadio` section and its caveats; later that day, Venue ambience (game commit 44f9469 plus the working tree). Updated 2026-11-18 (game commit 43ba35b plus the working tree): `SetSpeaker`'s room speaker. The rest is as last verified. Updated 2026-11-27 against the working tree (DRU-99, on game commit 63e7ea2): Playback speed. Updated 2026-11-28 against the working tree (DRU-109, on game commit 63e7ea2): which songs the radio picks.
 
 The game's three audio systems — `AudioPack` (synchronized stem playback for gameplay and radio), `TrackRadio` (menu background music), and `Drumset` (pad hit sounds, currently dormant) — plus a venue's ambience before the song, and the FMOD facts underneath them.
 
@@ -16,7 +16,7 @@ All game audio goes through FMOD Core via the engine's `AudioCore` (`Engine/Sour
 
 | Path | Role |
 |------|------|
-| `Game/Source/CoreGame/AudioPack.h` | Multi-stem playback wrapper (gameplay + radio) |
+| `Game/Source/CoreGame/AudioPack.h` | Multi-stem playback wrapper (gameplay + radio), playback speed and pitch keeping |
 | `Game/Source/Global/TrackRadio.h` | Menu music singleton state machine |
 | `Game/Source/UI/TrackRadioUtils.cpp` | Starts the next random song and fills the radio widget's view-model values |
 | `Game/Source/CoreGame/Drumset.h` | Pad→sample hit-sound player (unused at runtime) |
@@ -40,11 +40,37 @@ Constructed from a `TrackData`, an `AudioPack`:
 
 - `Pause`/`Resume` pause and unpause the group (`ChannelGroup::setPaused`), so every stem stops and starts on the same mixer tick.
 - `Seek` pauses each stem's channel and `setPosition`s it. The stems are non-blocking streams, so each seek completes on FMOD's loader thread in its own time (the sound's open state reads `FMOD_OPENSTATE_SETPOSITION` until then); unpausing them straight away, as the old `Seek` did, started each stem whenever its seek landed. `AudioPack::Update` (called every frame by `NoteHighwayCore` and `TrackRadio`) waits until every stem has finished seeking (or 500 ms have passed), then schedules all of them on one `setDelay(groupClock + 2048)` and unpauses them, as `Play` does. `IsSeeking()` stays true until that tick; meanwhile `GetPositionMs` reports the seek target and the song clock holds.
+- A stem that is more than 100 ms from the target once its seek has finished is sent there again, up to three times, before the shared start (`kSeekRetries`, `kSeekSlackMs`). A stream started again after it had run out doesn't take a seek until it has found its way back to its start; a practice loop that runs to the end of the recording does exactly that at every wrap.
+- `Stop` drops a seek that is still waiting and the fade-in length the last `Seek` asked for, so the next `Play` starts with the short anti-click ramp (a resume's 1.5 s fade used to carry into it).
 - `StemSpreadMs` measures how far apart the playing stems are; `--highway-log` prints it with the clock. Seeking Foreplay / Long Time (eight stems) to 4:10 headless reads 0 ms apart.
 
 `GetPositionMs`/`GetLength`/`GetVolume` delegate to `m_sounds[0]` — the main track stem — via `AudioSource::GetPositionMs`, which is `FMOD::Channel::getPosition(FMOD_TIMEUNIT_MS)` and returns 0 on error or missing channel.
 
 `LoadURL` (streaming a remote file) exists but is only lightly used; it calls `Play()` immediately per stem added.
+
+### Playback speed
+
+`AudioPack::SetPlaybackSpeed( speed, keepPitch )` plays every stem slower or faster. It sets the pitch of the pack's channel group (`ChannelGroup::setPitch`), so all stems change on one mixer tick and stay sample-aligned. `GetPositionMs` keeps reporting the position in the recording (song time), which now advances at `speed` times real time. A group's pitch resamples its stems, so **slower is lower**: at 70% a 440 Hz tone comes out at 308 Hz.
+
+Two callers:
+
+- The Track Editor's `Transport` (`keepPitch` false, 0.25 to 2): scrub speeds, pitch follows.
+- Song practice (`NoteHighwayCore`, `Docs/Gameplay-Note-Highway.md` → Song practice; 0.5 to 1, `keepPitch` true unless the practice request says otherwise).
+
+With `keepPitch`, one `FMOD_DSP_TYPE_PITCHSHIFT` at the tail of the group (so on the stems' mix, before the group's fader and the speaker effects) shifts the pitch back by `1 / speed`. FMOD's shifter reaches an octave either way, which is why kept speeds are 0.5 to 2. At speed 1 the shifter is bypassed (at a ratio of 1 it still delays the sound and plays it 1.5 times as loud). `IsPitchKept()` says whether it is in the path; `OutputDelayMs()` is how long it holds the sound back behind `GetPositionMs` (its window: 2048 samples, 42.7 ms at 48 kHz; 0 when bypassed). `NoteHighwayCore::JudgeTimeMs` adds that to the audio latency, so the highway and the judge stay on what is heard.
+
+Measured offline (FMOD 2.02.34, 48 kHz, 2026-11-27) by rendering made-up signals through a group at each speed into FMOD's WAV writer and reading the file back; nobody has listened to it:
+
+| What | Result |
+|------|--------|
+| Pitch | Restored exactly at every 5% step from 50% to 95% (zero crossings of a 440 Hz tone) |
+| Delay | The window's length at every speed: 5.3 / 10.6 / 21.3 / 42.6 ms for a window of 256 / 512 / 1024 / 2048 samples, within 2 ms across speeds |
+| Level, broadband noise | Within 0.6 dB of the unshifted sound at every step under 100% |
+| Level, single steady tones | Uneven: 0.2 to 1.5 times, depending on the tone and the speed (a colouring of sustained notes) |
+| Bass | At a 1024 window, 36% of an 82 Hz tone's energy lands off the tone at 70% speed (58% for 55 Hz). At 2048, 1% and 8%. At 4096, none |
+| Drum hits | A 12 ms noise burst's energy spread (8.5 ms at 70% unshifted) grows to 9.6 ms at 1024, 11.7 ms at 2048 and about 24 ms at 4096, with some of it ahead of the hit |
+
+The window is 2048 (`kPitchShiftWindow` in `AudioPack.cpp`): the smallest that leaves bass notes intact, and a quarter of the smear of the next size up.
 
 ### Metronome
 
@@ -65,6 +91,8 @@ A singleton state machine (`None → Loading → Seeking → Playing`) that owns
 - `Loading`: waits for every stem to load (`AudioPack::IsReady`); then plays, applies `GameSettings::RadioVolume`, and either starts playing or seeks to the track's `PreviewPercent` marker first. A song that hasn't loaded after 10 s (a broken file) is given up on, so the next can play.
 - `Seeking`: waits for readiness, then `Resume()`.
 - `Playing`: when playback ends, returns to `None`, which lets `TrackRadioUtils` auto-play the next random track.
+
+The next random track comes from the player's records (`Progression::RadioTracks`): the ones on show in their hideout room's storage, then their favourites, or the whole library while that is fewer than two songs (`Docs/Hideout-and-Progression.md` → The radio's records). The same track never plays twice running.
 
 `TrackRadioUtils` also fills the radio widget's model values (title, art, position/duration, visibility) and handles its `skip`/`seek` events — see `Docs/UI-and-Menus.md`.
 
@@ -90,6 +118,7 @@ A venue scene's `venue.json` can name a sound to play before the song (`Ambience
 
 ## Caveats & Fragility
 
+- **Pitch-kept slow playback has never been heard.** Its timing, pitch and level were measured offline (Playback speed, above); how a real song sounds through FMOD's shifter at 50 to 95% is unknown. `PracticeRequest::KeepPitch` false (or `--practice-raw-pitch`) plays slowed audio lower instead.
 - **A seek waits for every stem.** A stem whose seek never completes holds the restart for up to 500 ms, then everything starts anyway, possibly that stem out of step.
 - **Only a page with the radio widget starts the next song.** `MenuCore` ticks the radio everywhere, but picking the next random track is `TrackRadioUtils`' job; on the library, stats and practice pages a song that ends is followed by silence until a preview or another page.
 - **`TrackDatabase::RemoveTrack` shifts indices under the radio**; `TrackRadio::OnTrackRemoved` keeps its index right and drops the song if it was the one removed.

@@ -1,5 +1,6 @@
 #include "Progression.h"
 #include "CLog.h"
+#include "CoreGame/BandRoster.h"
 #include "Config/PlayerProfile.h"
 #include "Core/CommandLine.h"
 #include "CoreGame/TrackList.h"
@@ -64,6 +65,35 @@ namespace
     }
 
 
+    // A story set's "Meter" block. A key that is missing or isn't a number keeps its default; the
+    // rest are clamped into range.
+    CrowdMeterTuning MeterTuning( const json& inEntry )
+    {
+        CrowdMeterTuning tuning;
+        if( !inEntry.contains( "Meter" ) || !inEntry["Meter"].is_object() )
+        {
+            return tuning;
+        }
+        const json& block = inEntry["Meter"];
+        const auto read = [&block]( const char* inKey, double& outValue )
+        {
+            if( block.contains( inKey ) && block[inKey].is_number() )
+            {
+                outValue = block[inKey].get<double>();
+            }
+        };
+        read( "Start", tuning.Start );
+        read( "Danger", tuning.Danger );
+        read( "Perfect", tuning.Perfect );
+        read( "Great", tuning.Great );
+        read( "Good", tuning.Good );
+        read( "Miss", tuning.Miss );
+        read( "GraceSeconds", tuning.GraceSeconds );
+        tuning.Clamp();
+        return tuning;
+    }
+
+
     std::vector<json> Entries( const json& inRoot, const char* inKey )
     {
         std::vector<json> entries;
@@ -111,15 +141,6 @@ namespace
     }
 
 
-    // Who sits in a seat, for the player: "bass" -> "bassist".
-    std::string SeatPlayer( const std::string& inSeat )
-    {
-        static const std::map<std::string, std::string> kPlayers = { { "bass", "bassist" }, { "guitar", "guitarist" }, { "vocals", "singer" }, { "keys", "keys player" } };
-        const auto it = kPlayers.find( inSeat );
-        return it == kPlayers.end() ? inSeat + " player" : it->second;
-    }
-
-
     // The track id of a Spotify link ("https://open.spotify.com/track/<id>?si=..."), else empty.
     std::string SpotifyId( const std::string& inLink )
     {
@@ -157,6 +178,7 @@ bool ProgressionRequirement::Empty() const
 Progression::Progression()
 {
     UnlockAll = CommandLine::Has( "--unlock-all" );
+    m_readsLibrary = true;
     const Path file( kFile );
     if( !file.Exists )
     {
@@ -206,6 +228,7 @@ void Progression::Load( const json& inRoot )
     m_story.clear();
     m_proposed.clear();
     m_auditions.clear();
+    m_collection = RecordCollection::LoadRules( inRoot );
     if( !inRoot.is_object() )
     {
         return;
@@ -300,6 +323,7 @@ void Progression::LoadStory( const json& inRoot )
         set.Venue = entry.value( "Venue", std::string() );
         set.VenueBase = entry.value( "VenueBase", std::string() );
         set.PassAccuracy = std::clamp( entry.value( "PassAccuracy", 70.0 ), 0.0, 100.0 );
+        set.Meter = MeterTuning( entry );
         set.OneSitting = entry.value( "OneSitting", false );
         set.Continuous = entry.value( "Continuous", false );
         set.Credits = entry.value( "Credits", false );
@@ -542,7 +566,7 @@ std::string Progression::Describe( const ProgressionRequirement& inRequirement, 
     {
         if( inProfile.BandMembers.count( seat ) == 0 )
         {
-            parts.push_back( "find a " + SeatPlayer( seat ) );
+            parts.push_back( "find a " + BandRoster::SeatPlayer( seat ) );
         }
     }
     const auto count = [&parts]( int inHave, int inNeed, const char* inWhat ) {
@@ -698,8 +722,35 @@ bool Progression::StoryOpen( const ProgressionStorySet& inSet, const PlayerProfi
 
 bool Progression::StoryPassed( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const
 {
-    const auto it = inProfile.Story.find( inSet.Id );
-    return it != inProfile.Story.end() && it->second.Passed;
+    const PlayerProfile::StoryRecord* record = inProfile.FindStory( inSet.Id );
+    return record && ( record->Passed || record->AllBeaten( static_cast<int>( inSet.Songs.size() ) ) );
+}
+
+
+bool Progression::StorySongBeaten( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile )
+{
+    if( inSong < 0 || inSong >= static_cast<int>( inSet.Songs.size() ) )
+    {
+        return false;
+    }
+    // A passed set has every song beaten, whatever its flags say: nobody is locked out of a set
+    // passed under the older rules (its average, or one sitting, which kept no songs).
+    const PlayerProfile::StoryRecord* record = inProfile.FindStory( inSet.Id );
+    return record && ( record->Passed || record->IsBeaten( inSong ) );
+}
+
+
+bool Progression::StorySongOpen( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile ) const
+{
+    if( inSong < 0 || inSong >= static_cast<int>( inSet.Songs.size() ) || !StoryOpen( inSet, inProfile ) )
+    {
+        return false;
+    }
+    if( inSet.OneSitting )
+    {
+        return inSong == 0;
+    }
+    return UnlockAll || inSong == 0 || StorySongBeaten( inSet, inSong - 1, inProfile ) || StorySongBeaten( inSet, inSong, inProfile );
 }
 
 
@@ -746,15 +797,13 @@ std::vector<int> Progression::StorySetlist( const ProgressionStorySet& inSet, co
 
 int Progression::StoryNextSong( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const
 {
-    const auto it = inProfile.Story.find( inSet.Id );
-    if( inSet.OneSitting || it == inProfile.Story.end() )
+    if( inSet.OneSitting )
     {
         return 0;
     }
-    const std::vector<double>& banked = it->second.Banked;
     for( int i = 0; i < static_cast<int>( inSet.Songs.size() ); ++i )
     {
-        if( i >= static_cast<int>( banked.size() ) || banked[i] < 0.0 )
+        if( !StorySongBeaten( inSet, i, inProfile ) )
         {
             return i;
         }
@@ -763,36 +812,72 @@ int Progression::StoryNextSong( const ProgressionStorySet& inSet, const PlayerPr
 }
 
 
-double Progression::StoryAverage( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const
+double Progression::StorySongBest( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile )
 {
-    const auto it = inProfile.Story.find( inSet.Id );
-    if( it == inProfile.Story.end() || inSet.Songs.empty() )
+    const PlayerProfile::StoryRecord* record = inProfile.FindStory( inSet.Id );
+    if( !record || inSong < 0 || inSong >= static_cast<int>( inSet.Songs.size() ) || inSong >= static_cast<int>( record->Banked.size() ) )
     {
-        return 0.0;
+        return -1.0;
     }
-    double sum = 0.0;
-    for( size_t i = 0; i < inSet.Songs.size() && i < it->second.Banked.size(); ++i )
-    {
-        sum += std::max( 0.0, it->second.Banked[i] );
-    }
-    return sum / static_cast<double>( inSet.Songs.size() );
+    return std::max( -1.0, record->Banked[inSong] );
 }
 
 
 std::vector<std::string> Progression::StoryFlags( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile ) const
 {
     // A OneSitting run plays in order, so everything before the song has happened in this run.
-    const auto it = inProfile.Story.find( inSet.Id );
     std::set<std::string> flags;
     for( int i = 0; i < inSong && i < static_cast<int>( inSet.Songs.size() ); ++i )
     {
-        const bool banked = it != inProfile.Story.end() && i < static_cast<int>( it->second.Banked.size() ) && it->second.Banked[i] >= 0.0;
-        if( inSet.OneSitting || banked )
+        if( inSet.OneSitting || StorySongBeaten( inSet, i, inProfile ) )
         {
             flags.insert( inSet.Songs[i].Flags.begin(), inSet.Songs[i].Flags.end() );
         }
     }
     return std::vector<std::string>( flags.begin(), flags.end() );
+}
+
+
+ProgressionCampaignSong Progression::CampaignSong( const TrackData& inTrack, const PlayerProfile& inProfile ) const
+{
+    ProgressionCampaignSong found;
+    // Matched as a library of this one track, so it is StorySetlist's own matching.
+    const std::vector<TrackData> one = { inTrack };
+    for( const ProgressionStorySet& set : m_story )
+    {
+        const std::vector<int> setlist = StorySetlist( set, one );
+        const auto it = std::find( setlist.begin(), setlist.end(), 0 );
+        if( it == setlist.end() )
+        {
+            continue;
+        }
+        const int song = static_cast<int>( it - setlist.begin() );
+        const bool beaten = StorySongBeaten( set, song, inProfile );
+        if( !found.Set || beaten )
+        {
+            found.Set = &set;
+            found.Song = song;
+            found.Beaten = beaten;
+        }
+        if( beaten )
+        {
+            break;
+        }
+    }
+    return found;
+}
+
+
+ProgressionCampaignSong Progression::CampaignSong( const std::string& inSongKey, const std::vector<TrackData>& inTracks, const PlayerProfile& inProfile ) const
+{
+    for( const TrackData& track : inTracks )
+    {
+        if( !track.m_practice && !track.m_calibration && TrackDatabase::FavoriteKey( track ) == inSongKey )
+        {
+            return CampaignSong( track, inProfile );
+        }
+    }
+    return ProgressionCampaignSong();
 }
 
 
@@ -915,7 +1000,141 @@ std::vector<int> Progression::Setlist( const ProgressionGig& inGig, const std::v
 }
 
 
+void Progression::CollectionInputs( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, RecordLibrary& outLibrary, RecordCampaign& outCampaign ) const
+{
+    for( const TrackData& track : inTracks )
+    {
+        if( track.m_practice || track.m_calibration )
+        {
+            continue;
+        }
+        const std::string key = TrackDatabase::FavoriteKey( track );
+        if( key.empty() || outLibrary.count( key ) > 0 )
+        {
+            continue;
+        }
+        RecordSongInfo& song = outLibrary[key];
+        song.Title = track.m_trackName;
+        song.Artist = track.m_artistName;
+        // With no art file the path is the song's folder, and a folder is no image.
+        song.ArtPath = track.m_albumArtFilename.empty() ? std::string() : track.m_albumArtPath;
+        // Only a song with a record can be in the collection, and CampaignSong is a pass over
+        // the whole campaign: ask for those alone.
+        if( inProfile.FindSong( key ) )
+        {
+            const ProgressionCampaignSong campaign = CampaignSong( track, inProfile );
+            if( campaign.InCampaign() )
+            {
+                outCampaign[key] = campaign.Beaten;
+            }
+        }
+    }
+}
+
+
+std::vector<RecordEntry> Progression::Collection( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks ) const
+{
+    RecordLibrary library;
+    RecordCampaign campaign;
+    CollectionInputs( inProfile, inTracks, library, campaign );
+    return RecordCollection::Collect( m_collection, inProfile.Songs(), library, campaign );
+}
+
+
+std::vector<RecordEntry> Progression::MostPlayed( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, int inCount ) const
+{
+    RecordLibrary library;
+    RecordCampaign campaign;
+    CollectionInputs( inProfile, inTracks, library, campaign );
+    return RecordCollection::MostPlayed( m_collection, inProfile.Songs(), library, campaign, inCount );
+}
+
+
+std::vector<int> Progression::RadioTracks( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, const std::set<std::string>& inFavourites ) const
+{
+    // A song key's track: the first of its folder name, as the collection takes it.
+    std::map<std::string, int> trackOf;
+    std::vector<int> library;
+    for( size_t i = 0; i < inTracks.size(); ++i )
+    {
+        const TrackData& track = inTracks[i];
+        if( track.m_practice || track.m_calibration )
+        {
+            continue;
+        }
+        library.push_back( static_cast<int>( i ) );
+        const std::string key = TrackDatabase::FavoriteKey( track );
+        if( !key.empty() )
+        {
+            trackOf.emplace( key, static_cast<int>( i ) );
+        }
+    }
+
+    const std::vector<RecordEntry> collection = Collection( inProfile, inTracks );
+    const RecordStorage storage = RecordCollection::Store( m_collection, RecordCollection::Count( collection ), inProfile.HideoutTier );
+    std::vector<int> pool;
+    for( const std::string& key : RecordCollection::RadioKeys( m_collection, collection, storage, inFavourites ) )
+    {
+        const auto found = trackOf.find( key );
+        if( found != trackOf.end() )
+        {
+            pool.push_back( found->second );
+        }
+    }
+    return static_cast<int>( pool.size() ) < kMinRadioSongs ? library : pool;
+}
+
+
+void Progression::AnnounceCollection( PlayerProfile& ioProfile, const std::vector<TrackData>& inTracks, std::vector<ProgressionUnlock>& ioUnlocks ) const
+{
+    RecordLibrary library;
+    RecordCampaign campaign;
+    CollectionInputs( ioProfile, inTracks, library, campaign );
+    // The first look at this profile's collection. A profile from before there was one has its
+    // records already: they are not news, and a wall of them is no welcome back. A profile with
+    // one song at most is a new player's, whose first record is.
+    const bool returning = ioProfile.Songs().size() > 1;
+    if( returning && ioProfile.UnlockedItems.count( kCollectionStarted ) == 0 )
+    {
+        // Not while the library holds none of its songs (missing or not downloaded yet): the
+        // first look would mark nothing, and every song that came back later would be news.
+        const bool anyInLibrary = std::any_of( ioProfile.Songs().begin(), ioProfile.Songs().end(),
+            [&]( const auto& inSong ) { return library.count( inSong.first ) > 0; } );
+        if( !anyInLibrary )
+        {
+            return;
+        }
+    }
+    const std::vector<RecordChange> changes = RecordCollection::Changes( RecordCollection::Announced( ioProfile.UnlockedItems ),
+        RecordCollection::Collect( m_collection, ioProfile.Songs(), library, campaign ) );
+    const bool first = ioProfile.UnlockedItems.insert( kCollectionStarted ).second;
+    const bool known = first && returning;
+    for( const RecordChange& change : changes )
+    {
+        ioProfile.UnlockedItems.insert( std::string( RecordCollection::Kind( change.To ) ) + ":" + change.Key );
+    }
+    if( known )
+    {
+        return;
+    }
+    const std::vector<std::string> lines = RecordCollection::NoticeLines( changes );
+    for( size_t i = 0; i < lines.size(); ++i )
+    {
+        // A line each, or one line for them all.
+        const bool each = lines.size() == changes.size();
+        ioUnlocks.push_back( { each ? RecordCollection::Kind( changes[i].To ) : "collection", each ? changes[i].Key : std::string(), lines[i] } );
+        ioProfile.Notices.push_back( lines[i] );
+    }
+}
+
+
 std::vector<ProgressionUnlock> Progression::Evaluate( PlayerProfile& ioProfile ) const
+{
+    return Evaluate( ioProfile, m_readsLibrary ? &TrackDatabase::GetInstance().m_trackList.m_tracks : nullptr );
+}
+
+
+std::vector<ProgressionUnlock> Progression::Evaluate( PlayerProfile& ioProfile, const std::vector<TrackData>* inTracks ) const
 {
     std::vector<ProgressionUnlock> unlocks;
     const auto unlock = [&]( const std::string& inKind, const std::string& inId, const std::string& inText ) {
@@ -945,6 +1164,20 @@ std::vector<ProgressionUnlock> Progression::Evaluate( PlayerProfile& ioProfile )
         }
         ioProfile.HideoutTier = std::max( ioProfile.HideoutTier, inTier );
     };
+    // A story set passes when every song is beaten. The session marks it as its last song is
+    // beaten (GigSession::Complete); this catches a set that got there another way (a profile
+    // from before songs were beaten one by one: every song played, the average under the mark).
+    for( const std::vector<ProgressionStorySet>* sets : { &m_story, &m_proposed } )
+    {
+        for( const ProgressionStorySet& set : *sets )
+        {
+            const auto record = ioProfile.Story.find( set.Id );
+            if( record != ioProfile.Story.end() && !record->second.Passed && record->second.AllBeaten( static_cast<int>( set.Songs.size() ) ) )
+            {
+                record->second.Passed = true;
+            }
+        }
+    }
     // Each pass can open something the next one needs (a tier opens a gig's venue...), so go
     // round until nothing changes. Every unlock is a set insert, so this ends.
     for( int pass = 0; pass < 32; ++pass )
@@ -1035,7 +1268,7 @@ std::vector<ProgressionUnlock> Progression::Evaluate( PlayerProfile& ioProfile )
         }
         if( const ProgressionAudition* audition = PendingAudition( ioProfile ) )
         {
-            unlock( "audition", audition->Id, "Auditions: the band needs a " + SeatPlayer( audition->Seat ) );
+            unlock( "audition", audition->Id, "Auditions: the band needs a " + BandRoster::SeatPlayer( audition->Seat ) );
         }
         for( const ProgressionVenue& venue : m_venues )
         {
@@ -1048,6 +1281,11 @@ std::vector<ProgressionUnlock> Progression::Evaluate( PlayerProfile& ioProfile )
         {
             break;
         }
+    }
+    // The record collection, last: what was beaten or bettered since it was last announced.
+    if( inTracks )
+    {
+        AnnounceCollection( ioProfile, *inTracks, unlocks );
     }
     return unlocks;
 }

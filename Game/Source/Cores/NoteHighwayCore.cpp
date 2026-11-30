@@ -21,11 +21,18 @@
 #include "CoreGame/Practice.h"
 #include "CoreGame/Calibration.h"
 #include "CoreGame/ClickTrack.h"
+#include "CoreGame/BandSession.h"
+#include "Components/Camera.h"
 #include "Venue/VenueLayout.h"
 #include "ECS/Core.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include "Utils/GUID.h"
+#include "VFS/VFS.h"
 
 namespace
 {
@@ -118,6 +125,27 @@ namespace
     constexpr float kHighwayLength = 120.f;
     constexpr float kHighwayBehind = 6.f;
     constexpr float kPadFlashSeconds = 0.15f;
+    // How brightly a pad lights for a hit that wasn't a Perfect.
+    constexpr float kOffFlash = 0.55f;
+    // The streak callout: it pops in, holds, then fades.
+    constexpr float kCalloutPopSeconds = 0.12f;
+    constexpr float kCalloutHoldSeconds = 0.8f;
+    constexpr float kCalloutFadeSeconds = 0.4f;
+    // A practice loop that has played its passes (PracticeRequest::Passes) fades out over this.
+    constexpr float kPracticeEndFadeSeconds = 0.5f;
+    // The column flashes red briefly when an earned multiplier breaks.
+    constexpr float kStreakRailOffset = 0.29f;
+    constexpr float kStreakShakeSeconds = 0.24f;
+    constexpr float kStreakBrokeSeconds = 0.45f;
+    // How fast the score on screen runs up to the real one (per second, of what is left).
+    constexpr float kScoreRollRate = 10.f;
+    // The HUD's crowd meter eases to the meter's value over about this long, and its glow beats
+    // this many times a second while the meter is in danger.
+    constexpr float kCrowdEaseSeconds = 0.18f;
+    constexpr float kCrowdPulseHz = 2.2f;
+    // The crowd meter trails the judge by the miss window and a chord's width at most; this much
+    // further behind and it is waiting on a note it was never told about (CheckCrowdMeter).
+    constexpr double kCrowdStallSlackMs = 5.0;
     constexpr const char* kHighwayBoxPrefab = "Assets/Prefabs/Highway/HighwayBox.prefab";
     // A note past the Perfect window but still hittable keeps this much of its base and glow.
     constexpr float kLateDim = 0.4f;
@@ -127,6 +155,20 @@ namespace
     // Ghost notes are smaller and dimmer, accents taller and brighter.
     constexpr uint8_t kGhostVelocity = 40;
     constexpr uint8_t kAccentVelocity = 120;
+
+
+    // Two highways on screen (a guitarist beside the drums): the gap between their boards, and
+    // the camera's field of view, a little wider than the scene's so both and their readouts fit
+    // a 16:9 screen.
+    constexpr float kBandGap = 1.6f;
+    constexpr float kBandFov = 36.5f;
+    // No wider than this, however many lanes the drums have, and the screen kept clear for the
+    // readouts beside each board (vh).
+    constexpr float kBandFovMax = 44.f;
+    constexpr float kBandHudRoomVh = 36.f;
+    // The gameplay camera's distance to the strike line along its view (Example.lvl: 10 up, 16
+    // back, tilted 24 degrees), which with its field of view gives the HUD's vh per world unit.
+    constexpr float kStrikeDepth = 18.68f;
 
 
     // The lane colour pushed away from grey: a note shows its colour as a glow, where a pale
@@ -142,6 +184,18 @@ namespace
     int Multiplier( int inCombo )
     {
         return std::min( 4, 1 + inCombo / 10 );
+    }
+
+
+    // 1234567 as "1,234,567".
+    std::string Grouped( int inValue )
+    {
+        std::string text = std::to_string( inValue );
+        for( int at = static_cast<int>( text.size() ) - 3; at > ( inValue < 0 ? 1 : 0 ); at -= 3 )
+        {
+            text.insert( static_cast<size_t>( at ), "," );
+        }
+        return text;
     }
 }
 
@@ -194,7 +248,7 @@ void NoteHighwayCore::OnAddedToWorld()
         Resume();
     } );
     m_seekTrackSubscription = EventSubscription::Create<InGameSeekTrack>( [this]( const InGameSeekTrack& inEvent ) {
-        SeekTo( static_cast<double>( inEvent.Fraction ) * SongLengthMs() );
+        ScrubTo( static_cast<double>( inEvent.Fraction ) * SongLengthMs() );
     } );
     MidiDevice::GetInstance().OpenMidiDevice( GameSettings::GetInstance().PreferredMidiDevice );
     // Every HUD value exists before the document loads, so it never reloads for one.
@@ -213,9 +267,11 @@ void NoteHighwayCore::OnRemovedFromWorld()
 
 void NoteHighwayCore::OnStop()
 {
+    SavePerformance( "partial" );
     m_currentTrackPack.Stop();
     m_nextPack.Stop();
     m_fadingPack.Stop();
+    BandSession::GetInstance().SetPlaying( false );
 }
 
 
@@ -297,6 +353,25 @@ void NoteHighwayCore::OnStart()
         auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
         if( index >= 0 && index < static_cast<int>( tracks.size() ) )
         {
+            // --practice-speed <percent> and --practice-sections <first>[-<last>] (indices into the
+            // song's sections, from 0) play it as song practice; --practice-passes <n> ends the
+            // run after n passes of the loop, --practice-raw-pitch leaves the pitch to follow the speed.
+            if( CommandLine::Has( "--practice-speed" ) || CommandLine::Has( "--practice-sections" ) )
+            {
+                PracticeRequest request;
+                request.TrackIndex = index;
+                request.SpeedPercent = CommandLine::GetInt( "--practice-speed", 100 );
+                const std::string sections = CommandLine::GetString( "--practice-sections" );
+                if( !sections.empty() )
+                {
+                    const size_t dash = sections.find( '-' );
+                    request.FirstSection = std::atoi( sections.c_str() );
+                    request.LastSection = dash == std::string::npos ? request.FirstSection : std::atoi( sections.c_str() + dash + 1 );
+                }
+                request.KeepPitch = !CommandLine::Has( "--practice-raw-pitch" );
+                request.Passes = CommandLine::GetInt( "--practice-passes", 0 );
+                PracticeSession::Request( request );
+            }
             SetupTrack( tracks[index], index );
         }
     }
@@ -357,10 +432,28 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     }
 
     BuildHighway();
+    if( !m_calibrating )
+    {
+        BuildStreakMeter();
+    }
     // The calibration's Listen part has nothing to watch: no beat lines crossing the bar.
     if( !m_calibrating )
     {
         BuildBeatLines();
+    }
+    SetupGuitar();
+    // Song practice: a request waiting for this track (PracticeSession::Request). Any other
+    // track starting drops the request, so it can't turn a later play into practice.
+    // A gig's song is never practice: a request left over from earlier must not swallow it.
+    const bool practicable = !inContinue && !inTrackData.m_practice && !inTrackData.m_calibration && !GigSession::GetInstance().IsActive();
+    const PracticeRequest* practiceRequest = practicable ? PracticeSession::RequestFor( inTrackIndex, inTrackData.m_trackSourcePath ) : nullptr;
+    if( practiceRequest )
+    {
+        BeginPractice( *practiceRequest );
+    }
+    else
+    {
+        PracticeSession::ClearRequest();
     }
     // A play: the venue's ambience (a crowd waiting) runs through the load and count-in. A show
     // carries straight on: nobody is waiting.
@@ -369,6 +462,10 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
 
     // (Still opening, it may be: Loading waits for it.)
     m_currentTrackPack = havePreload ? std::move( preloaded ) : AudioPack( inTrackData );
+    if( m_songPractice.IsActive() )
+    {
+        ApplyPracticeSpeed();
+    }
     m_metronomeTried = false;
     UpdateMetronome();
     m_continued = inContinue;
@@ -378,20 +475,28 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
         m_songStart = { m_score, m_perfect, m_great, m_good, m_missed };
         m_songMaxCombo = 0;
         m_skippedAhead = false;
+        m_usedNoFail = false;
         m_resultNews.clear();
         m_resultBests.clear();
         m_resultUnlocks.clear();
         m_resultGig.clear();
+        m_verdict = 0;
+        m_verdictDetail.clear();
+        m_verdictNote.clear();
     }
     else
     {
         ResetScore();
     }
+    // A story set's song gets its crowd meter, fresh for every song (a show's next one too).
+    BeginPerformance();
+    BeginCrowdMeter();
     m_songState = SongState::Loading;
     // At least kLeadInMs of silence, and enough that a song whose drums come in straight away still
     // gets a full countdown before its first note. A show's next song only waits as long as its
     // first note needs to be read.
-    m_songTimeMs = inContinue ? -std::max( 0.0, kShowReadMs - m_countInMs ) : -std::max( kLeadInMs, kCountdownMs - m_countInMs );
+    // (The lead-in and the countdown are the player's time: at a practice speed they cover less of the song.)
+    m_songTimeMs = inContinue ? -std::max( 0.0, kShowReadMs - m_countInMs ) : -std::max( SongMs( kLeadInMs ), SongMs( kCountdownMs ) - m_countInMs );
     m_isPaused = false;
     // The highway fades in for the song's first note (UpdateHighwayRests); a show's next song
     // finds it as the last one left it.
@@ -439,6 +544,7 @@ void NoteHighwayCore::BuildNotes()
         if( note.m_editorLane >= 0 && note.m_editorLane < PadId::COUNT )
         {
             NoteState state;
+            state.ChartIndex = static_cast<int>( &note - inTrackData.m_noteData.data() );
             state.TimeMs = static_cast<double>( note.m_triggerTime ) * 1000.0;
             state.Pad = note.m_editorLane;
             state.Technique = note.m_articulation;
@@ -1011,6 +1117,12 @@ void NoteHighwayCore::LayoutLanes()
     m_laneSpacing = std::min( kMaxLaneSpacing, kMaxHighwayWidth / static_cast<float>( count ) );
     m_highwayWidth = m_laneSpacing * std::max( units, 1.f );
 
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        // At the strike bar the gameplay camera projects one world unit to 9.33vh.
+        ui->ModelSetString( kModel, "rail_offset", std::to_string( ( m_highwayWidth * 0.5f + 0.95f ) * 9.33f ) + "vh" );
+    }
+
     const auto place = [this]( const char* inLane, float inX ) {
         const auto lane = m_lanes.find( inLane );
         if( lane != m_lanes.end() && lane->second )
@@ -1067,7 +1179,9 @@ void NoteHighwayCore::LayoutLanes()
 
 void NoteHighwayCore::ShutdownTrack()
 {
+    SavePerformance( "partial" );
     m_calibrating = false;
+    ShutdownGuitar();
     ClearNotes();
     for( EntityHandle& part : m_highwayParts )
     {
@@ -1085,6 +1199,10 @@ void NoteHighwayCore::ShutdownTrack()
     }
     m_venueShow.Clear();
     m_highwayParts.clear();
+    m_streakHousing = {};
+    m_streakIdleSeconds = 0.f;
+    m_streakLights = {};
+    m_litStreakLights = m_streakTier = -1;
     m_targetPads.clear();
     m_beatLines.clear();
     m_beatLive = LiveRange();
@@ -1093,6 +1211,15 @@ void NoteHighwayCore::ShutdownTrack()
     m_songState = SongState::Idle;
     m_drumsAudible = true;
     m_continued = false;
+    m_songPractice.End();
+    m_practiceStartPending = false;
+    m_practiceDone = false;
+    m_practiceJumpFrames = 0;
+    m_stemsHeld = false;
+    m_crowdArmed = false;
+    m_meterFailed = false;
+    m_failAge = 0.f;
+    m_failFading = false;
 }
 
 
@@ -1105,7 +1232,20 @@ void NoteHighwayCore::StartShowTail()
     GigSession& gig = GigSession::GetInstance();
     auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     m_nextTrack = gig.NextTrack();
-    if( m_nextTrack >= 0 && m_nextTrack < static_cast<int>( tracks.size() ) )
+    if( m_nextTrack < 0 )
+    {
+        // Nothing to play into: the run was recorded and didn't beat the song, so the show stops
+        // here (GigSession::NextTrack). No tail: the song fades and its results come up.
+        m_inShowTail = false;
+        m_currentTrackPack.FadeOut( kShowTailFadeSeconds );
+        m_songState = SongState::Finished;
+        if( CommandLine::Has( "--highway-log" ) )
+        {
+            BRUH_FMT( "Highway: show: song %d done at %.0f ms (%.1f%%) and not beaten: the show stops here", gig.SongIndex() + 1, m_songTimeMs, SongAccuracy() );
+        }
+        return;
+    }
+    if( m_nextTrack < static_cast<int>( tracks.size() ) )
     {
         m_nextPack = AudioPack( tracks[m_nextTrack] );
     }
@@ -1168,9 +1308,9 @@ void NoteHighwayCore::UpdateHighwayRests( float inDeltaTime )
 {
     // Every song: the highway comes up just before the drums do, melts away through a long rest and
     // once the last note has gone, and is whole again a full highway's travel before the next note.
-    // A practice lesson and the calibration keep it up.
+    // A practice lesson, song practice and the calibration keep it up.
     float target = 1.f;
-    if( m_trackData && !m_trackData->m_practice && !m_trackData->m_calibration )
+    if( m_trackData && !m_trackData->m_practice && !m_trackData->m_calibration && !m_songPractice.IsActive() )
     {
         const double now = VisualTimeMs();
         double previous = -1e12;
@@ -1180,6 +1320,11 @@ void NoteHighwayCore::UpdateHighwayRests( float inDeltaTime )
             const auto after = std::upper_bound( lane.Notes.begin(), lane.Notes.end(), now, []( double t, const NoteState& n ) { return t < n.TimeMs; } );
             if( after != lane.Notes.end() ) next = std::min( next, after->TimeMs );
             if( after != lane.Notes.begin() ) previous = std::max( previous, std::prev( after )->TimeMs );
+        }
+        // The guitarist's notes keep it up too.
+        if( m_guitar.IsActive() )
+        {
+            m_guitar.NotesAround( now, previous, next );
         }
         // Before the first note it waits however short the intro is; after the last it goes for good.
         const bool opening = previous < -1e11;
@@ -1210,6 +1355,7 @@ void NoteHighwayCore::UpdateHighwayRests( float inDeltaTime )
 
 void NoteHighwayCore::Pause()
 {
+    MarkPerformance( "pause", m_songTimeMs );
     m_isPaused = true;
     m_currentTrackPack.Pause();
     m_venueShow.SetAmbiencePaused( true );
@@ -1221,6 +1367,7 @@ void NoteHighwayCore::Resume()
     m_isPaused = false;
     m_venueShow.SetAmbiencePaused( false );
     ResumeWithRunUp();
+    MarkPerformance( "resume", m_songTimeMs );
     m_songClockStamp = std::chrono::steady_clock::now();
 }
 
@@ -1230,11 +1377,15 @@ void NoteHighwayCore::ResumeWithRunUp()
     const double lengthMs = SongLengthMs();
     if( m_songState != SongState::Playing || lengthMs <= 0.0 || m_songTimeMs <= 0.0 )
     {
-        // Nothing has played yet (the lead-in), or nothing to rewind.
-        m_currentTrackPack.Resume();
+        // Nothing has played yet (the lead-in), or nothing to rewind. (Stems a practice pass
+        // holds for the end of its lead-in stay held: UpdateSongClock lets them go at 0.)
+        if( !m_stemsHeld )
+        {
+            m_currentTrackPack.Resume();
+        }
         return;
     }
-    const double target = std::max( 0.0, m_songTimeMs - kResumeRewindMs );
+    const double target = std::max( 0.0, m_songTimeMs - SongMs( kResumeRewindMs ) );
     // Everything on the highway is respawned for the new time. What was judged before the pause
     // stays judged, and comes back grey where the run-up passes it again.
     const double greyFromMs = target - 10000.0;
@@ -1281,7 +1432,10 @@ double NoteHighwayCore::JudgeTimeMs() const
     {
         return m_songTimeMs;
     }
-    return m_songTimeMs - static_cast<double>( GameSettings::GetInstance().AudioLatency );
+    // Both delays are the player's time; at a practice speed that much time covers less of the
+    // song (SongMs). The pitch shifter that keeps slowed audio in tune holds the sound back too
+    // (AudioPack::OutputDelayMs; 0 when it is off).
+    return m_songTimeMs - SongMs( static_cast<double>( GameSettings::GetInstance().AudioLatency ) + static_cast<double>( m_currentTrackPack.OutputDelayMs() ) );
 }
 
 
@@ -1293,7 +1447,7 @@ double NoteHighwayCore::VisualTimeMs() const
     {
         return m_songTimeMs;
     }
-    return JudgeTimeMs() + static_cast<double>( GameSettings::GetInstance().VideoLatency );
+    return JudgeTimeMs() + SongMs( static_cast<double>( GameSettings::GetInstance().VideoLatency ) );
 }
 
 
@@ -1415,6 +1569,100 @@ void NoteHighwayCore::BuildHighway()
 }
 
 
+void NoteHighwayCore::BuildStreakMeter()
+{
+    if( !TrackMover )
+    {
+        return;
+    }
+    Transform* mover = &TrackMover->GetComponent<Transform>();
+    // The strip floats parallel to the deck. Lamp zero sits nearest the strike line.
+    const float x = -m_highwayWidth * 0.5f - kStreakRailOffset;
+    constexpr float pitch = 0.48f;
+    constexpr float baseY = 0.035f;
+    const float length = pitch * m_streakLights.size();
+    const Vector3 housing( 0.04f, 0.05f, 0.07f );
+    m_streakHousing = SpawnBox( Vector3( x, baseY, length * 0.5f ), Vector3( 0.24f, 0.09f, length + 0.05f ), housing, housing, mover );
+    m_highwayParts.push_back( m_streakHousing );
+    for( size_t i = 0; i < m_streakLights.size(); ++i )
+    {
+        const float z = ( i + 0.5f ) * pitch;
+        m_streakLights[i] = SpawnBox( Vector3( x, baseY + 0.055f, z ), Vector3( 0.18f, 0.035f, pitch * 0.78f ), housing, housing, mover );
+        m_highwayParts.push_back( m_streakLights[i] );
+    }
+}
+
+
+void NoteHighwayCore::UpdateStreakMeter( bool inBroken, float inDeltaTime )
+{
+    if( !m_streakHousing )
+    {
+        return;
+    }
+    const float restX = -m_highwayWidth * 0.5f - kStreakRailOffset;
+    float x = restX;
+    if( m_streakShakeRemaining > 0.f )
+    {
+        const float remaining = m_streakShakeRemaining / kStreakShakeSeconds;
+        // Kick out from the board, then settle over two small oscillations.
+        x -= 0.095f * remaining * remaining * std::cos( ( 1.f - remaining ) * 12.56637f );
+        m_streakShakeRemaining = std::max( 0.f, m_streakShakeRemaining - inDeltaTime );
+    }
+    if( m_streakHousing->GetComponent<Transform>().GetPosition().x != x )
+    {
+        const auto movePart = [x]( const EntityHandle& part ) {
+            if( !part ) return;
+            Transform& transform = part->GetComponent<Transform>();
+            Vector3 position = transform.GetPosition();
+            position.x = x;
+            transform.SetPosition( position );
+        };
+        movePart( m_streakHousing );
+        for( const EntityHandle& light : m_streakLights ) movePart( light );
+    }
+    const int tier = inBroken ? 0 : Multiplier( m_combo );
+    const int lit = tier >= 4 ? 10 : m_combo % 10;
+    constexpr float holdSeconds = 2.5f;
+    constexpr float fadeSeconds = 0.4f;
+    const auto opacityAt = []( float age ) { return 1.f - std::clamp( ( age - holdSeconds ) / fadeSeconds, 0.f, 1.f ); };
+    const bool changed = tier != m_streakTier || lit != m_litStreakLights;
+    const float previousOpacity = opacityAt( m_streakIdleSeconds );
+    m_streakIdleSeconds = changed ? 0.f : m_streakIdleSeconds + inDeltaTime;
+    const float opacity = opacityAt( m_streakIdleSeconds );
+    if( opacity != previousOpacity )
+    {
+        const auto fadePart = [opacity]( const EntityHandle& part ) {
+            if( !part ) return;
+            if( part->IsActiveSelf() != ( opacity > 0.f ) ) part->SetActive( opacity > 0.f );
+            Mesh& mesh = part->GetComponent<Mesh>();
+            if( auto* material = dynamic_cast<StandardMaterial*>( mesh.MeshMaterial.get() ) )
+            {
+                material->SetRenderMode( opacity < 1.f ? Moonlight::RenderingMode::Transparent : Moonlight::RenderingMode::Opaque );
+                material->SetOpacity( opacity );
+            }
+        };
+        fadePart( m_streakHousing );
+        for( const EntityHandle& light : m_streakLights ) fadePart( light );
+    }
+    if( !changed )
+    {
+        return;
+    }
+    const Vector3 palette[] = { { 0.85f, 0.06f, 0.08f }, { 0.82f, 0.92f, 1.f }, { 1.f, 0.82f, 0.25f }, { 1.f, 0.6f, 0.2f }, { 1.f, 0.24f, 0.5f } };
+    const Vector3 idle( 0.14f, 0.17f, 0.21f );
+    for( int i = 0; i < static_cast<int>( m_streakLights.size() ); ++i )
+    {
+        if( tier != m_streakTier || ( i < lit ) != ( i < m_litStreakLights ) )
+        {
+            const Vector3 color = inBroken || i < lit ? palette[tier] : idle;
+            Tint( m_streakLights[i], color, color );
+        }
+    }
+    m_litStreakLights = lit;
+    m_streakTier = tier;
+}
+
+
 void NoteHighwayCore::BuildBeatLines()
 {
     // Beat and measure lines from the chart's tempo map: stored in NoteData.txt by the converter,
@@ -1466,18 +1714,18 @@ void NoteHighwayCore::SpawnBeatLine( BeatLine& ioLine )
 }
 
 
-void NoteHighwayCore::FlashLane( int inLane )
+void NoteHighwayCore::FlashLane( int inLane, float inStrength )
 {
     if( inLane == PadId::Bass )
     {
-        m_kickFlash = 1.f;
+        m_kickFlash = std::max( m_kickFlash, inStrength );
         return;
     }
     for( TargetPad& pad : m_targetPads )
     {
         if( pad.Lane == inLane )
         {
-            pad.Flash = 1.f;
+            pad.Flash = std::max( pad.Flash, inStrength );
         }
     }
 }
@@ -1582,10 +1830,17 @@ void NoteHighwayCore::UpdateSongClock( float inDeltaTime )
         if( m_currentTrackPack.IsReady() )
         {
             m_songState = SongState::LeadIn;
+            // A practice loop goes straight to its count-in.
+            if( m_practiceStartPending )
+            {
+                m_practiceStartPending = false;
+                StartPracticePass();
+            }
         }
         break;
     case SongState::LeadIn:
-        m_songTimeMs += stepMs;
+        // Frame time is the player's; the song covers SongMs of it (all of it, outside practice).
+        m_songTimeMs += SongMs( stepMs );
         if( m_songTimeMs >= 0.0 )
         {
             // A stem added during the lead-in (the metronome, from the pause options) may still
@@ -1595,7 +1850,17 @@ void NoteHighwayCore::UpdateSongClock( float inDeltaTime )
                 m_songTimeMs = 0.0;
                 break;
             }
-            m_currentTrackPack.Play();
+            if( m_stemsHeld )
+            {
+                // A practice loop at the top of the song: its stems were started again when the
+                // pass began, held by the group's pause (StartPracticePass), and go now.
+                m_stemsHeld = false;
+                m_currentTrackPack.Resume();
+            }
+            else
+            {
+                m_currentTrackPack.Play();
+            }
             m_lastAudioPositionMs = 0;
             m_clockErrorMs = 0.0;
             m_songState = SongState::Playing;
@@ -1611,7 +1876,7 @@ void NoteHighwayCore::UpdateSongClock( float inDeltaTime )
             m_clockErrorMs = 0.0;
             break;
         }
-        m_songTimeMs += stepMs;
+        m_songTimeMs += SongMs( stepMs );
         // FMOD's position moves once per mixer block; between moves the clock runs on frame
         // time. Each move measures the gap, and the frames after it close the gap a little at a
         // time, so the clock never steps (a few ms at once is a visible hitch on the highway).
@@ -1649,7 +1914,7 @@ void NoteHighwayCore::UpdateSongClock( float inDeltaTime )
 }
 
 
-void NoteHighwayCore::AddHits( const std::vector<std::pair<PadId, Articulation>>& inMeanings, double inTimeMs, bool inInputKnowsTechnique, std::vector<Hit>& outHits )
+void NoteHighwayCore::AddHits( const std::vector<std::pair<PadId, Articulation>>& inMeanings, double inTimeMs, bool inInputKnowsTechnique, int inVelocity, std::vector<Hit>& outHits )
 {
     // One hit per lane. When an input means several pads in a lane (one key or MIDI note bound
     // to open and closed hi-hat), the pad is unknown; likewise the stroke.
@@ -1665,7 +1930,7 @@ void NoteHighwayCore::AddHits( const std::vector<std::pair<PadId, Articulation>>
         if( firstInLane[lane] < 0 )
         {
             firstInLane[lane] = static_cast<int>( outHits.size() );
-            outHits.push_back( Hit{ pad, technique, inTimeMs, true, inInputKnowsTechnique } );
+            outHits.push_back( Hit{ pad, technique, inTimeMs, true, inInputKnowsTechnique, inInputKnowsTechnique ? "midi" : "keyboard", inVelocity } );
             continue;
         }
         Hit& hit = outHits[firstInLane[lane]];
@@ -1701,7 +1966,7 @@ void NoteHighwayCore::GatherHits( std::vector<Hit>& outHits )
                 meanings.emplace_back( static_cast<PadId>( pad.padId ), Articulation::Normal );
             }
         }
-        AddHits( meanings, judgeTime, false, outHits );
+        AddHits( meanings, judgeTime, false, -1, outHits );
     }
 
     // MIDI: drained every frame, each note judged at the moment it arrived, as the pads and
@@ -1720,7 +1985,7 @@ void NoteHighwayCore::GatherHits( std::vector<Hit>& outHits )
         {
             meanings.emplace_back( meaning.pad, meaning.articulation );
         }
-        AddHits( meanings, judgeTime - ageMs, true, outHits );
+        AddHits( meanings, judgeTime - SongMs( ageMs ), true, msg.m_data2, outHits );
     }
 
     // Autoplay (the F8 panel's toggle, or --highway-autoplay [offset ms]): hits every note, with
@@ -1731,13 +1996,18 @@ void NoteHighwayCore::GatherHits( std::vector<Hit>& outHits )
     if( m_autoplay > 0 )
     {
         static const double offsetMs = CommandLine::GetFloat( "--highway-autoplay", 0.f );
+        // --highway-autoplay-miss <percent>: this share of the notes is never hit, the same ones
+        // every run (a run that survives the crowd meter and lands under the pass mark, headless).
+        static const uint32_t missPerThousand = static_cast<uint32_t>( std::clamp( CommandLine::GetFloat( "--highway-autoplay-miss", 0.f ), 0.f, 100.f ) * 10.f );
         constexpr double kSloppyMs = 75.0;
         const bool sloppy = m_autoplay == 2;
-        const double reach = sloppy ? kSloppyMs : 0.0;
+        // The offset and the jitter are how late a player would be: their time, not the song's.
+        const double offsetSongMs = SongMs( offsetMs );
+        const double reach = SongMs( sloppy ? kSloppyMs : 0.0 );
         for( int lane = 0; lane < PadId::COUNT; ++lane )
         {
             const LaneNotes& notes = m_laneNotes[lane];
-            for( size_t i = notes.Cursor; i < notes.Notes.size() && notes.Notes[i].TimeMs + offsetMs - reach <= judgeTime; ++i )
+            for( size_t i = notes.Cursor; i < notes.Notes.size() && notes.Notes[i].TimeMs + offsetSongMs - reach <= judgeTime; ++i )
             {
                 const NoteState& note = notes.Notes[i];
                 if( note.Judged )
@@ -1745,22 +2015,26 @@ void NoteHighwayCore::GatherHits( std::vector<Hit>& outHits )
                     continue;
                 }
                 double jitter = 0.0;
+                // From the note itself, so a seek or a retry plays it the same way.
+                uint32_t h = static_cast<uint32_t>( static_cast<int64_t>( note.TimeMs * 10.0 ) ) * 0x9E3779B1u ^ static_cast<uint32_t>( lane + 1 ) * 0x85EBCA77u;
+                h ^= h >> 15;
+                h *= 0x2C1B3C6Du;
+                h ^= h >> 12;
+                if( ( h >> 7 ) % 1000u < missPerThousand )
+                {
+                    continue;   // never hit: JudgeMisses counts it
+                }
                 if( sloppy )
                 {
-                    // From the note itself, so a seek or a retry plays it the same way.
-                    uint32_t h = static_cast<uint32_t>( static_cast<int64_t>( note.TimeMs * 10.0 ) ) * 0x9E3779B1u ^ static_cast<uint32_t>( lane + 1 ) * 0x85EBCA77u;
-                    h ^= h >> 15;
-                    h *= 0x2C1B3C6Du;
-                    h ^= h >> 12;
                     if( h % 1000u < 40u )
                     {
                         continue;   // never hit: JudgeMisses counts it
                     }
                     // Two uniforms summed: a triangle around on time.
                     const double u = static_cast<double>( ( h >> 10 ) & 1023u ) / 1023.0 + static_cast<double>( ( h >> 20 ) & 1023u ) / 1023.0 - 1.0;
-                    jitter = u * kSloppyMs;
+                    jitter = SongMs( u * kSloppyMs );
                 }
-                const double hitTime = note.TimeMs + offsetMs + jitter;
+                const double hitTime = note.TimeMs + offsetSongMs + jitter;
                 if( hitTime > judgeTime )
                 {
                     continue;
@@ -1787,7 +2061,8 @@ void NoteHighwayCore::JudgeHit( const Hit& inHit )
     for( size_t i = lane.Cursor; i < lane.Notes.size(); ++i )
     {
         NoteState& note = lane.Notes[i];
-        const double offset = inHit.TimeMs - note.TimeMs;
+        // In the player's ms: the windows are as wide at a practice speed as at full speed.
+        const double offset = PracticeSession::RealOffsetMs( inHit.TimeMs, note.TimeMs, SpeedPercent() );
         if( offset < -kGoodWindowMs )
         {
             break;
@@ -1804,6 +2079,7 @@ void NoteHighwayCore::JudgeHit( const Hit& inHit )
     }
     if( !best )
     {
+        MarkPerformance( "extra", inHit.TimeMs, nullptr, &inHit );
         return;   // An extra hit: the kit still sounds, nothing is scored
     }
 
@@ -1814,13 +2090,17 @@ void NoteHighwayCore::JudgeHit( const Hit& inHit )
     const bool wrongTechnique = strictness > 0 && !( padRight && techniqueRight );
 
     best->Judged = true;
-    FlashLane( LaneOf( inHit.Pad ) );
+    // The pad is the hit's feedback: it lights fully for a Perfect and less for anything else,
+    // so a run of good hits needs no word on screen.
+    FlashLane( LaneOf( inHit.Pad ), !wrongTechnique && std::fabs( bestOffset ) <= kPerfectWindowMs ? 1.f : kOffFlash );
     m_venueShow.OnHit( inHit.PadKnown ? inHit.Pad : best->Pad );
     if( wrongTechnique && strictness >= 2 )
     {
         ++m_wrongTechnique;
         GreyOut( *best );
         ApplyJudgement( Judgement::Miss, bestOffset );
+        MarkPerformance( "techniqueMiss", inHit.TimeMs, best, &inHit, bestOffset );
+        FeedCrowdMeter( best->TimeMs, Judgement::Miss );
         m_lastHint = TechniqueName( best->Pad, best->Technique ) + "!";
         return;
     }
@@ -1834,6 +2114,9 @@ void NoteHighwayCore::JudgeHit( const Hit& inHit )
         judgement = judgement == Judgement::Perfect ? Judgement::Great : Judgement::Good;
     }
     ApplyJudgement( judgement, bestOffset );
+    const char* grade = judgement == Judgement::Perfect ? "perfect" : judgement == Judgement::Great ? "great" : "good";
+    MarkPerformance( grade, inHit.TimeMs, best, &inHit, bestOffset );
+    FeedCrowdMeter( best->TimeMs, judgement );
     m_lastHint = wrongTechnique ? TechniqueName( best->Pad, best->Technique ) + "!" : std::string();
 }
 
@@ -1949,7 +2232,8 @@ void NoteHighwayCore::CalibrationHits( const std::vector<Hit>& inHits )
 void NoteHighwayCore::JudgeMisses( double inJudgeTimeMs )
 {
     // The calibration counts nothing as a miss; a note nobody hit goes grey once it is out of reach.
-    const double window = m_calibrating ? Calibration::kReachMs : static_cast<double>( kGoodWindowMs );
+    const double window = SongMs( m_calibrating ? Calibration::kReachMs : static_cast<double>( kGoodWindowMs ) );
+    const double perfectWindow = SongMs( kPerfectWindowMs );
     for( LaneNotes& lane : m_laneNotes )
     {
         while( lane.Cursor < lane.Notes.size() )
@@ -1967,6 +2251,8 @@ void NoteHighwayCore::JudgeMisses( double inJudgeTimeMs )
                 if( !m_calibrating )
                 {
                     ApplyJudgement( Judgement::Miss, 0.0 );
+                    MarkPerformance( "miss", inJudgeTimeMs, &note );
+                    FeedCrowdMeter( note.TimeMs, Judgement::Miss );
                     m_lastHint.clear();
                 }
             }
@@ -1982,7 +2268,7 @@ void NoteHighwayCore::JudgeMisses( double inJudgeTimeMs )
         for( size_t i = lane.Cursor; i < lane.Notes.size(); ++i )
         {
             NoteState& note = lane.Notes[i];
-            if( note.TimeMs + kPerfectWindowMs >= inJudgeTimeMs )
+            if( note.TimeMs + perfectWindow >= inJudgeTimeMs )
             {
                 break;
             }
@@ -1997,42 +2283,88 @@ void NoteHighwayCore::JudgeMisses( double inJudgeTimeMs )
 
 void NoteHighwayCore::ApplyJudgement( Judgement inJudgement, double inOffsetMs )
 {
-    m_judgementAge = 0.f;
+    // The HUD only speaks up when there is something to fix (a miss, early, late) or to
+    // celebrate (the streak callout). A Perfect says nothing: its pad lights, and what is on
+    // screen fades on its own.
+    if( m_songPractice.IsActive() )
+    {
+        // Song practice keeps each pass's own tally.
+        m_songPractice.Count( inJudgement == Judgement::Perfect ? PracticeSession::Grade::Perfect : inJudgement == Judgement::Great ? PracticeSession::Grade::Great
+            : inJudgement == Judgement::Good ? PracticeSession::Grade::Good : PracticeSession::Grade::Miss );
+    }
     if( inJudgement == Judgement::Miss && m_noFail )
     {
         // No fail: counted, but the streak, the drums and the crowd carry on.
         ++m_missed;
+        m_judgementAge = 0.f;
         m_lastJudgement = "MISS";
         m_lastTiming.clear();
         return;
     }
     if( inJudgement == Judgement::Miss )
     {
-        m_venueShow.OnMiss();
+        // With no stakes (song practice) a miss costs the streak and nothing else: the drum stems
+        // play on, since they are what is being learned, and the crowd doesn't turn.
+        if( !HasNoStakes() )
+        {
+            m_venueShow.OnMiss();
+        }
         ++m_missed;
+        if( m_combo > 0 )
+        {
+            m_streakShakeRemaining = kStreakShakeSeconds;
+        }
+        if( Multiplier( m_combo ) > 1 )
+        {
+            m_streakBrokeAge = 0.f;
+        }
         m_combo = 0;
+        m_judgementAge = 0.f;
         m_lastJudgement = "MISS";
         m_lastTiming.clear();
-        SetDrumsAudible( false );
+        m_callout.clear();
+        if( !HasNoStakes() )
+        {
+            SetDrumsAudible( false );
+        }
         return;
     }
 
     ++m_combo;
+    // A multiplier step, then every fifty in a row (the crowd's cheer, VenueShow::OnStreak).
+    if( Multiplier( m_combo ) > Multiplier( m_combo - 1 ) )
+    {
+        m_callout = "x" + std::to_string( Multiplier( m_combo ) );
+        m_calloutAge = 0.f;
+    }
+    else if( m_combo % 50 == 0 )
+    {
+        m_callout = std::to_string( m_combo ) + " STREAK";
+        m_calloutAge = 0.f;
+    }
     m_maxCombo = std::max( m_maxCombo, m_combo );
     m_songMaxCombo = std::max( m_songMaxCombo, m_combo );
     m_venueShow.OnStreak( m_combo );
     int points = 0;
     switch( inJudgement )
     {
-    case Judgement::Perfect: ++m_perfect; points = 100; m_lastJudgement = "PERFECT"; break;
-    case Judgement::Great: ++m_great; points = 75; m_lastJudgement = "GREAT"; break;
-    default: ++m_good; points = 50; m_lastJudgement = "GOOD"; break;
+    case Judgement::Perfect: ++m_perfect; points = 100; break;
+    case Judgement::Great: ++m_great; points = 75; break;
+    default: ++m_good; points = 50; break;
     }
     m_score += points * Multiplier( m_combo );
     m_offsetSumMs += inOffsetMs;
     ++m_offsetCount;
     const int offset = static_cast<int>( std::lround( inOffsetMs ) );
-    m_lastTiming = std::abs( offset ) <= static_cast<int>( kPerfectWindowMs ) ? std::string() : ( offset < 0 ? "EARLY " : "LATE +" ) + std::to_string( offset ) + " ms";
+    if( inJudgement != Judgement::Perfect )
+    {
+        // Which way it was off, and by how much. On time but a grade down is the wrong
+        // technique: the hint says what was wanted, and there is no timing to show.
+        const bool offTime = std::abs( offset ) > static_cast<int>( kPerfectWindowMs );
+        m_judgementAge = 0.f;
+        m_lastJudgement = !offTime ? std::string() : offset < 0 ? "EARLY" : "LATE";
+        m_lastTiming = offTime ? std::to_string( std::abs( offset ) ) + " ms" : std::string();
+    }
     SetDrumsAudible( true );
 }
 
@@ -2055,7 +2387,7 @@ void NoteHighwayCore::SetDrumsAudible( bool inAudible )
 double NoteHighwayCore::SongLengthMs() const
 {
     // The audio's length once it has loaded (AudioPack has no sounds before then).
-    const bool loaded = m_songState == SongState::LeadIn || m_songState == SongState::Playing || m_songState == SongState::Finished;
+    const bool loaded = m_songState == SongState::LeadIn || m_songState == SongState::Playing || m_songState == SongState::Failed || m_songState == SongState::Finished;
     return loaded && m_trackData ? static_cast<double>( m_currentTrackPack.GetLength() ) : 0.0;
 }
 
@@ -2063,17 +2395,24 @@ double NoteHighwayCore::SongLengthMs() const
 void NoteHighwayCore::SeekTo( double inTimeMs )
 {
     const double lengthMs = SongLengthMs();
-    if( !m_trackData || lengthMs <= 0.0 || m_songState == SongState::Idle || m_songState == SongState::Loading || m_songState == SongState::Finished )
+    if( !m_trackData || lengthMs <= 0.0 || m_songState == SongState::Idle || m_songState == SongState::Loading || m_songState == SongState::Failed || m_songState == SongState::Finished )
     {
+        // (A failed song is winding down to its results: there is nothing left to seek in.)
         return;
     }
     const double target = std::clamp( inTimeMs, 0.0, std::max( 0.0, lengthMs - 500.0 ) );
+    MarkPerformance( "seek", target );
     // Skipping ahead leaves notes unjudged, so the run's result isn't a fair one to keep. Going
     // back (a resume's run-up, a retry of a passage) is fine.
     m_skippedAhead = m_skippedAhead || target > m_songTimeMs + 1000.0;
     if( m_songState == SongState::LeadIn )
     {
-        m_currentTrackPack.Play();
+        // (Stems a practice pass was holding for its lead-in are playing already.)
+        if( !m_stemsHeld )
+        {
+            m_currentTrackPack.Play();
+        }
+        m_stemsHeld = false;
         m_songState = SongState::Playing;
     }
     // AudioPack::Seek leaves the stems paused at the new position.
@@ -2086,10 +2425,56 @@ void NoteHighwayCore::SeekTo( double inTimeMs )
     m_clockErrorMs = 0.0;
     m_lastAudioPositionMs = m_currentTrackPack.GetPositionMs();
     m_songClockStamp = std::chrono::steady_clock::now();
+    RearmNotes();
+    if( m_crowdArmed )
+    {
+        // The notes the seek passed will never be judged: the meter stops waiting for them. Up
+        // to the earliest note RearmNotes left open (the judge time less the miss window), no
+        // further, or a note skipped here would have its miss refused when it comes. (A seek
+        // forward ends the meter's run anyway, HasCrowdMeter; this keeps its state true.)
+        m_crowd.SkipTo( JudgeTimeMs() - SongMs( kGoodWindowMs ) );
+    }
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: seek to %.0f ms", target );
+    }
+}
 
+
+void NoteHighwayCore::ScrubTo( double inTimeMs )
+{
+    // The debug scrubber and --seek. In song practice a pass is played whole or not at all: the
+    // one in hand is dropped, and a jump out of a loop starts the loop over instead.
+    const bool running = m_songState == SongState::LeadIn || m_songState == SongState::Playing;
+    if( running && !m_practiceDone && m_songPractice.IsLooping() && ( inTimeMs < m_songPractice.RestartMs() || inTimeMs >= m_songPractice.SpanEndMs() ) )
+    {
+        StartPracticePass();
+        return;
+    }
+    // A campaign song is beaten on one straight pass. Going back would play judged notes again
+    // and count them twice, so a scrub either way leaves the run unrecorded, with no meter.
+    const GigSession& gig = GigSession::GetInstance();
+    if( running && m_trackData && gig.StorySet() && gig.CurrentTrack() == m_trackIndex )
+    {
+        m_skippedAhead = true;
+    }
+    SeekTo( inTimeMs );
+    if( running && m_songPractice.IsActive() )
+    {
+        ResetPassScore();
+        m_songPractice.BeginPass();
+    }
+}
+
+
+void NoteHighwayCore::RearmNotes()
+{
     // Notes already past the judge are cleared without counting; the rest are armed again and the
-    // window spawns them fresh (hit ones were deleted, missed ones greyed).
+    // window spawns them fresh (hit ones were deleted, missed ones greyed). A practice loop arms
+    // only its own notes: the ones around it come back as grey gems that can't be hit.
     const double judgeTime = JudgeTimeMs();
+    const double window = SongMs( kGoodWindowMs );
+    const bool looping = m_songPractice.IsLooping();
     for( LaneNotes& lane : m_laneNotes )
     {
         for( size_t i = lane.Live.Begin; i < lane.Live.End; ++i )
@@ -2101,8 +2486,10 @@ void NoteHighwayCore::SeekTo( double inTimeMs )
         for( size_t i = 0; i < lane.Notes.size(); ++i )
         {
             NoteState& note = lane.Notes[i];
-            note.Judged = note.TimeMs + kGoodWindowMs < judgeTime;
-            note.Passed = false;
+            const bool outside = looping && !m_songPractice.InSpan( note.TimeMs );
+            note.Judged = outside || note.TimeMs + window < judgeTime;
+            note.Passed = outside;
+            note.Late = false;
             if( !note.Judged )
             {
                 lane.Cursor = std::min( lane.Cursor, i );
@@ -2118,12 +2505,11 @@ void NoteHighwayCore::SeekTo( double inTimeMs )
     }
     UpdateWindow( VisualTimeMs() );
     SetDrumsAudible( true );
+    m_guitar.Rearm( judgeTime, SongMs( GuitarJudge::kWindowMs ) );
     m_lastJudgement.clear();
+    m_lastTiming.clear();
+    m_callout.clear();
     m_lastHint.clear();
-    if( CommandLine::Has( "--highway-log" ) )
-    {
-        BRUH_FMT( "Highway: seek to %.0f ms", target );
-    }
 }
 
 
@@ -2144,20 +2530,706 @@ double NoteHighwayCore::SongAccuracy() const
 }
 
 
+void NoteHighwayCore::BeginPractice( const PracticeRequest& inRequest )
+{
+    // The song's loopable stretches: the chart's sections, else even chunks of bars from the
+    // beat lines, else of time (PracticeSession::BuildSections). The last runs a second past the
+    // last note.
+    std::vector<double> noteTimes;
+    for( const LaneNotes& lane : m_laneNotes )
+    {
+        for( const NoteState& note : lane.Notes )
+        {
+            noteTimes.push_back( note.TimeMs );
+        }
+    }
+    std::sort( noteTimes.begin(), noteTimes.end() );
+    std::vector<PracticeBeat> beats;
+    beats.reserve( m_beatLines.size() );
+    for( const BeatLine& line : m_beatLines )
+    {
+        beats.push_back( { line.TimeMs, line.Measure } );
+    }
+    std::vector<std::pair<double, std::string>> marks;
+    for( const TimedCueData& section : m_trackData->m_venue.m_sections )
+    {
+        marks.emplace_back( static_cast<double>( section.m_time ) * 1000.0, section.m_name );
+    }
+    m_songPractice.Begin( PracticeSession::BuildSections( marks, beats, noteTimes, m_lastNoteMs + 1000.0 ), beats, noteTimes, inRequest );
+    m_practiceStartPending = m_songPractice.IsLooping();
+    m_practiceDone = false;
+    m_passFrames = 0;
+    m_passFrameSumMs = m_passFrameMaxMs = 0.0;
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        const std::vector<PracticeSection>& sections = m_songPractice.Sections();
+        BRUH_FMT( "Highway: practice: %d%% speed, %s, %d sections (%d from the chart), loop %s", m_songPractice.SpeedPercent(), m_songPractice.KeepPitch() ? "pitch kept" : "pitch follows",
+            static_cast<int>( sections.size() ), static_cast<int>( marks.size() ), m_songPractice.IsLooping() ? m_songPractice.SpanTitle().c_str() : "off" );
+        for( size_t i = 0; i < sections.size(); ++i )
+        {
+            BRUH_FMT( "Highway: practice: section %d '%s' %.0f to %.0f ms, %d notes", static_cast<int>( i ), sections[i].Name.c_str(), sections[i].StartMs, sections[i].EndMs, sections[i].Notes );
+        }
+    }
+}
+
+
+void NoteHighwayCore::ApplyPracticeSpeed()
+{
+    m_currentTrackPack.SetPlaybackSpeed( static_cast<float>( m_songPractice.Speed() ), m_songPractice.KeepPitch() );
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: practice: stems at %.2f, pitch %s, the shifter holds the sound back %.1f ms", m_currentTrackPack.GetPlaybackSpeed(),
+            m_currentTrackPack.IsPitchKept() ? "kept" : "follows the speed", m_currentTrackPack.OutputDelayMs() );
+    }
+}
+
+
+void NoteHighwayCore::ResetPassScore()
+{
+    MarkPerformance( "passStart", m_songPractice.IsLooping() ? m_songPractice.SpanStartMs() : m_songTimeMs );
+    // A pass starts clean: nothing of the last one's score, streak or timing carries into it.
+    m_score = m_combo = m_maxCombo = m_perfect = m_great = m_good = m_missed = m_wrongTechnique = 0;
+    m_guitar.ResetScore();
+    m_songStart = Counts();
+    m_songMaxCombo = 0;
+    m_offsetSumMs = 0.0;
+    m_offsetCount = 0;
+    m_lastJudgement.clear();
+    m_lastTiming.clear();
+    m_lastHint.clear();
+    m_callout.clear();
+    m_judgementAge = 10.f;
+    m_calloutAge = 10.f;
+    m_streakShakeRemaining = 0.f;
+    m_streakBrokeAge = 10.f;
+    m_shownScore = 0.0;
+}
+
+
+void NoteHighwayCore::StartPracticePass()
+{
+    const auto started = std::chrono::steady_clock::now();
+    ResetPassScore();
+    m_songPractice.BeginPass();
+    if( !m_songPractice.IsLooping() )
+    {
+        return;
+    }
+    const double lengthMs = SongLengthMs();
+    if( lengthMs > 0.0 && m_songPractice.SpanStartMs() > lengthMs - 500.0 )
+    {
+        // A loop that starts past the end of the recording (a chart longer than its audio) has
+        // nowhere to seek to: the loop comes off and the song plays on.
+        m_songPractice.SetLoop( -1, -1 );
+        SyncPracticeRequest();
+        m_songPractice.BeginPass();
+        RearmNotes();
+        return;
+    }
+    // Back to the loop's count-in: the run-up plays the song into the loop.
+    const double restart = m_songPractice.RestartMs();
+    if( restart >= 0.0 )
+    {
+        if( m_songState == SongState::Playing && !m_currentTrackPack.IsPlaying() )
+        {
+            // The recording ran out under a loop that goes to the song's end: channels that
+            // have ended can't be moved, so the stems are started afresh for the seek to place.
+            m_currentTrackPack.Stop();
+            m_currentTrackPack.Play();
+        }
+        SeekTo( restart );
+    }
+    else
+    {
+        // The loop opens the song, so its run-up is the silence before it. The stems are
+        // stopped and started again now, held by the group's pause, so every stream has the
+        // whole run-up to get back to its start; the lead-in lets them go together at 0
+        // (UpdateSongClock).
+        m_currentTrackPack.Stop();
+        m_stemsHeld = m_currentTrackPack.IsReady();
+        if( m_stemsHeld )
+        {
+            m_currentTrackPack.Pause();
+            m_currentTrackPack.Play();
+        }
+        m_songState = SongState::LeadIn;
+        m_songTimeMs = restart;
+        m_clockErrorMs = 0.0;
+        m_lastAudioPositionMs = 0;
+        m_songClockStamp = std::chrono::steady_clock::now();
+        RearmNotes();
+    }
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        const std::pair<size_t, size_t> notes = m_songPractice.SpanNotes();
+        BRUH_FMT( "Highway: practice: pass %d of '%s' from %.0f ms (count-in %.0f ms of song, %.0f ms for the player), loop %.0f to %.0f ms, %d notes; the jump took %.2f ms",
+            m_songPractice.PassNumber(), m_songPractice.SpanTitle().c_str(), restart, m_songPractice.CountInMs(), PlayerMs( m_songPractice.CountInMs() ), m_songPractice.SpanStartMs(),
+            m_songPractice.SpanEndMs(), static_cast<int>( notes.second - notes.first ), std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - started ).count() );
+        m_practiceJumpFrames = 6;
+    }
+}
+
+
+void NoteHighwayCore::EndPracticePass()
+{
+    MarkPerformance( "passEnd", m_songTimeMs );
+    const PracticePass pass = m_songPractice.EndPass();
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: practice: pass %d done at %.0f ms, %d%% speed: perfect %d great %d good %d missed %d, %.1f%%, best combo %d, average timing %.1f ms; %d frames, mean %.2f ms, longest %.2f ms",
+            pass.Number, m_songTimeMs, pass.SpeedPercent, pass.Perfect, pass.Great, pass.Good, pass.Missed, pass.Accuracy(), m_maxCombo, m_offsetCount > 0 ? m_offsetSumMs / m_offsetCount : 0.0,
+            m_passFrames, m_passFrames > 0 ? m_passFrameSumMs / m_passFrames : 0.0, m_passFrameMaxMs );
+    }
+    m_passFrames = 0;
+    m_passFrameSumMs = m_passFrameMaxMs = 0.0;
+    if( m_songPractice.Done() )
+    {
+        // The passes asked for have been played (PracticeRequest::Passes): the run ends here.
+        m_practiceDone = true;
+        return;
+    }
+    StartPracticePass();
+}
+
+
+void NoteHighwayCore::SyncPracticeRequest()
+{
+    const std::string key = m_trackData ? m_trackData->m_trackSourcePath : std::string();
+    if( const PracticeRequest* pending = PracticeSession::RequestFor( m_trackIndex, key ) )
+    {
+        PracticeRequest request = *pending;
+        request.SpeedPercent = m_songPractice.SpeedPercent();
+        request.FirstSection = m_songPractice.FirstSection();
+        request.LastSection = m_songPractice.LastSection();
+        request.KeepPitch = m_songPractice.KeepPitch();
+        PracticeSession::Request( request );
+        // (Tied to this track again.)
+        PracticeSession::RequestFor( m_trackIndex, key );
+    }
+}
+
+
+void NoteHighwayCore::SetPracticeSpeed( int inSpeedPercent )
+{
+    if( !m_songPractice.IsActive() || !m_songPractice.SetSpeed( inSpeedPercent ) )
+    {
+        return;
+    }
+    ApplyPracticeSpeed();
+    SyncPracticeRequest();
+    // A pass is played at one speed: the one in hand is dropped and the loop starts over. (Still
+    // loading, the first jump is yet to come and will use the new speed.)
+    const bool running = m_songState == SongState::LeadIn || m_songState == SongState::Playing;
+    if( m_songPractice.IsLooping() && running && !m_practiceStartPending && !m_practiceDone )
+    {
+        StartPracticePass();
+    }
+}
+
+
+void NoteHighwayCore::SetPracticeLoop( int inFirstSection, int inLastSection )
+{
+    if( !m_songPractice.IsActive() || !m_songPractice.SetLoop( inFirstSection, inLastSection ) )
+    {
+        return;
+    }
+    SyncPracticeRequest();
+    const bool running = m_songState == SongState::LeadIn || m_songState == SongState::Playing;
+    if( !running || m_practiceDone )
+    {
+        // Still loading: the first jump goes to wherever the loop now is.
+        m_practiceStartPending = m_songState == SongState::Loading && m_songPractice.IsLooping();
+        return;
+    }
+    m_practiceStartPending = false;
+    if( m_songPractice.IsLooping() )
+    {
+        StartPracticePass();
+    }
+    else
+    {
+        // The loop is off: the song plays on from here, every note ahead armed, as one pass.
+        ResetPassScore();
+        m_songPractice.BeginPass();
+        RearmNotes();
+    }
+}
+
+
+void NoteHighwayCore::SetPracticeKeepPitch( bool inKeepPitch )
+{
+    if( !m_songPractice.IsActive() || !m_songPractice.SetKeepPitch( inKeepPitch ) )
+    {
+        return;
+    }
+    ApplyPracticeSpeed();
+    SyncPracticeRequest();
+}
+
+
+void NoteHighwayCore::UpdatePracticeHud( RmlUiCore& inUi )
+{
+    // Song practice's HUD values. The practice UI reads these; the list of sections and each
+    // pass's counts come from SongPractice().
+    const bool on = m_songPractice.IsActive();
+    const bool running = m_songState == SongState::LeadIn || m_songState == SongState::Playing;
+    const auto percent = []( double inAccuracy ) {
+        char text[16];
+        std::snprintf( text, sizeof( text ), "%.1f%%", inAccuracy );
+        return std::string( text );
+    };
+    std::string last;
+    std::string best;
+    std::string change;
+    std::string history;
+    if( on )
+    {
+        const std::vector<PracticePass>& passes = m_songPractice.History();
+        if( m_songPractice.LastAccuracy() >= 0.0 )
+        {
+            last = percent( m_songPractice.LastAccuracy() );
+            best = percent( m_songPractice.BestAccuracy() );
+        }
+        size_t judged = 0;
+        for( const PracticePass& pass : passes )
+        {
+            judged += pass.Judged() > 0 ? 1 : 0;
+        }
+        if( judged >= 2 )
+        {
+            char text[16];
+            std::snprintf( text, sizeof( text ), "%+.1f", m_songPractice.LastChange() );
+            change = text;
+        }
+        // The last eight passes, oldest first (a pass with no notes in it has no accuracy).
+        for( size_t i = passes.size() > 8 ? passes.size() - 8 : 0; i < passes.size(); ++i )
+        {
+            history += ( history.empty() ? "" : "  " ) + ( passes[i].Judged() > 0 ? percent( passes[i].Accuracy() ) : std::string( "--" ) );
+        }
+    }
+    inUi.ModelSetNumber( kModel, "song_practice", on );
+    inUi.ModelSetNumber( kModel, "song_practice_speed", on ? m_songPractice.SpeedPercent() : 100 );
+    inUi.ModelSetString( kModel, "song_practice_loop", on ? m_songPractice.SpanTitle() : std::string() );
+    // (Once the run is over, the last pass played; while it runs, the one in hand.)
+    const bool over = m_practiceDone || m_songState == SongState::Finished;
+    inUi.ModelSetNumber( kModel, "song_practice_pass", !on ? 0 : over ? static_cast<int>( m_songPractice.History().size() ) : m_songPractice.PassNumber() );
+    if( on && m_songPractice.IsLooping() )
+    {
+        // The notes there are to hit are the loop's.
+        const std::pair<size_t, size_t> notes = m_songPractice.SpanNotes();
+        inUi.ModelSetNumber( kModel, "total_notes", static_cast<double>( notes.second - notes.first ) );
+    }
+    else if( on )
+    {
+        inUi.ModelSetNumber( kModel, "total_notes", m_totalNotes );
+    }
+    inUi.ModelSetNumber( kModel, "song_practice_count_in", on && running && m_songPractice.IsLooping() && JudgeTimeMs() < m_songPractice.SpanStartMs() );
+    inUi.ModelSetString( kModel, "song_practice_last", last );
+    inUi.ModelSetString( kModel, "song_practice_best", best );
+    inUi.ModelSetString( kModel, "song_practice_change", change );
+    inUi.ModelSetString( kModel, "song_practice_history", history );
+    // Said plainly when the slowed audio isn't pitch-corrected.
+    inUi.ModelSetString( kModel, "song_practice_pitch", on && m_songPractice.SpeedPercent() < 100 && !m_currentTrackPack.IsPitchKept() ? "Slowed audio plays lower" : "" );
+}
+
+
+bool NoteHighwayCore::RunIsRecorded() const
+{
+    if( !m_trackData || m_trackData->m_calibration || HasNoStakes() )
+    {
+        return false;
+    }
+    // (Autoplay counts: it is a development tool, and a run it played is a run.)
+    return !( m_noFail || m_usedNoFail || m_skippedAhead );
+}
+
+
+bool NoteHighwayCore::HasCrowdMeter() const
+{
+    const GigSession& gig = GigSession::GetInstance();
+    CrowdMeterRun run;
+    run.StorySong = m_trackData && gig.StorySet() && gig.CurrentTrack() == m_trackIndex;
+    run.NoStakes = HasNoStakes();
+    run.Lesson = m_trackData && m_trackData->m_practice;
+    run.Calibration = m_calibrating || ( m_trackData && m_trackData->m_calibration );
+    run.NoFail = m_noFail || m_usedNoFail;
+    run.SkippedAhead = m_skippedAhead;
+    // (Armed: the meter was given this song's notes when it was set up.)
+    return m_crowdArmed && CrowdMeter::RunsIn( run );
+}
+
+
+void NoteHighwayCore::BeginCrowdMeter()
+{
+    m_crowdArmed = false;
+    m_meterFailed = false;
+    m_failAge = 0.f;
+    m_failFading = false;
+    m_failedAtPercent = 0.0;
+    m_crowdDanger = false;
+    m_crowdPulse = 0.f;
+    const GigSession& gig = GigSession::GetInstance();
+    const ProgressionStorySet* set = gig.StorySet();
+    if( !set || !m_trackData || gig.CurrentTrack() != m_trackIndex || m_trackData->m_practice || m_trackData->m_calibration || HasNoStakes() )
+    {
+        return;
+    }
+    // Every note the highway will judge, once each (a chord is several equal times). The meter
+    // starts afresh for each song, a continuous show's too: each song is beaten on its own, so
+    // none inherits the last one's crowd.
+    std::vector<double> times;
+    times.reserve( static_cast<size_t>( std::max( m_totalNotes, 0 ) ) );
+    for( const LaneNotes& lane : m_laneNotes )
+    {
+        for( const NoteState& note : lane.Notes )
+        {
+            times.push_back( note.TimeMs );
+        }
+    }
+    m_crowd.Begin( set->Meter, times, GameSettings::GetInstance().CrowdMeterRelaxed() );
+    m_crowdArmed = true;
+    m_crowdShown = static_cast<float>( m_crowd.Value() );
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        const CrowdMeterTuning& tuning = m_crowd.Tuning();
+        BRUH_FMT( "Highway: crowd meter: set '%s', %s, starts at %.2f, danger at %.2f, a full meter empties in %.1f s, grace until %.0f ms, %d notes",
+            set->Id.c_str(), m_crowd.Relaxed() ? "relaxed" : "standard", tuning.Start, tuning.Danger, tuning.DrainSeconds( m_crowd.Relaxed() ), m_crowd.GraceEndMs(), static_cast<int>( times.size() ) );
+    }
+}
+
+
+void NoteHighwayCore::FeedCrowdMeter( double inNoteTimeMs, Judgement inJudgement )
+{
+    // Once per chart note, as it is judged (JudgeHit, JudgeMisses), with the note's own time.
+    if( inJudgement == Judgement::None || m_songState == SongState::Failed || !HasCrowdMeter() )
+    {
+        return;
+    }
+    m_crowd.Judge( inNoteTimeMs, inJudgement == Judgement::Perfect ? CrowdMeter::Judgement::Perfect : inJudgement == Judgement::Great ? CrowdMeter::Judgement::Great
+        : inJudgement == Judgement::Good ? CrowdMeter::Judgement::Good : CrowdMeter::Judgement::Miss );
+}
+
+
+void NoteHighwayCore::CheckCrowdMeter( double inJudgeTimeMs )
+{
+    if( m_songState == SongState::Failed || !HasCrowdMeter() )
+    {
+        return;
+    }
+    // JudgeMisses has just judged every note further behind the judge than the miss window, so
+    // the meter can't be waiting on a moment older than that and a chord's width. If it is, a
+    // note was judged without the meter being told (or never judged): it would hold the meter
+    // still for the rest of the song, so it is let go, loudly in a debug build.
+    const double window = SongMs( static_cast<double>( kGoodWindowMs ) );
+    const double waitingAt = m_crowd.WaitingAtMs();
+    const bool stalled = waitingAt >= 0.0 && inJudgeTimeMs - waitingAt > window + CrowdMeter::kChordMs + kCrowdStallSlackMs;
+    ME_ASSERT_MSG( !stalled, "The crowd meter is waiting on a note the highway never reported to it" );
+    if( stalled )
+    {
+        m_crowd.SkipTo( inJudgeTimeMs - window );
+    }
+    if( m_crowd.Failed() && ( m_songState == SongState::LeadIn || m_songState == SongState::Playing ) )
+    {
+        FailSong();
+    }
+}
+
+
+void NoteHighwayCore::FailSong()
+{
+    // The crowd meter emptied. The run is over and is recorded now, as failed, so leaving
+    // during the wind-down changes nothing. From here nothing is judged (Update): the music
+    // winds down (UpdateFailed) and the results come up.
+    m_meterFailed = true;
+    m_failAge = 0.f;
+    m_failFading = false;
+    const double lengthMs = SongLengthMs();
+    const double endMs = lengthMs > 0.0 ? lengthMs : m_lastNoteMs;
+    m_failedAtPercent = endMs > 0.0 ? std::clamp( m_crowd.FailedAtMs() * 100.0 / endMs, 0.0, 100.0 ) : 0.0;
+    // A continuous show stops here: nothing was opened for a hand-off yet (the tail only starts
+    // once every note is judged, and a meter that lasted that long has not failed).
+    m_inShowTail = false;
+    m_songState = SongState::Failed;
+    m_lastJudgement.clear();
+    m_lastTiming.clear();
+    m_lastHint.clear();
+    m_callout.clear();
+    // The room takes it as the worst of misses: the crowd and the lights drop.
+    m_venueShow.SetPerformance( 0.f );
+    m_venueShow.OnMiss();
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: FAILED: the crowd meter emptied at %.0f ms (%.0f%% of the song), judged %d of %d, missed %d", m_crowd.FailedAtMs(), m_failedAtPercent,
+            m_perfect + m_great + m_good + m_missed - ( m_songStart.Perfect + m_songStart.Great + m_songStart.Good + m_songStart.Missed ), m_totalNotes, m_missed - m_songStart.Missed );
+    }
+    RecordResult();
+}
+
+
+void NoteHighwayCore::UpdateFailed( float inDeltaTime )
+{
+    // Hits are thrown away: nothing is judged once the song has failed.
+    MidiDevice::GetInstance().PumpMessages();
+    ApplyPendingTints();
+    const float step = std::clamp( inDeltaTime, 0.f, 0.1f );
+    m_failAge += step;
+    // A tape stopping: the speed sags, fastest at first, and the pitch goes down with it (nothing
+    // keeps it: the pitch shifter is song practice's, and is left out here). Partway in it fades.
+    const float progress = std::clamp( m_failAge / kFailWindDownSeconds, 0.f, 1.f );
+    const float speed = 1.f + ( kFailEndSpeed - 1.f ) * ( 1.f - ( 1.f - progress ) * ( 1.f - progress ) );
+    m_currentTrackPack.SetPlaybackSpeed( speed, false );
+    if( !m_failFading && m_failAge >= kFailFadeAfterSeconds )
+    {
+        m_failFading = true;
+        m_currentTrackPack.FadeOut( std::max( 0.05f, kFailWindDownSeconds - m_failAge ) );
+    }
+    // The highway and the venue slow down with the music (the clock runs on frame time alone:
+    // FMOD's position isn't steered to while the speed changes under it).
+    m_songTimeMs += static_cast<double>( step ) * 1000.0 * static_cast<double>( speed );
+    if( TrackMover && m_trackData )
+    {
+        Transform& mover = TrackMover->GetComponent<Transform>();
+        Vector3 position = mover.GetPosition();
+        position.z = static_cast<float>( VisualTimeMs() / 1000.0 ) * m_appliedSpeed;
+        mover.SetPosition( position );
+        UpdateWindow( VisualTimeMs() );
+    }
+    UpdateTargetPads( inDeltaTime );
+    m_venueShow.SetPerformance( 0.f );
+    m_venueShow.Update( VisualTimeMs(), inDeltaTime * speed );
+    if( m_failAge >= kFailWindDownSeconds )
+    {
+        // Over: the stems stop (at full speed again, should anything start this pack once more)
+        // and the results open.
+        m_currentTrackPack.Stop();
+        m_currentTrackPack.SetPlaybackSpeed( 1.f, false );
+        m_songState = SongState::Finished;
+        if( CommandLine::Has( "--highway-log" ) )
+        {
+            BRUH_FMT( "Highway: finished (failed), score %d, perfect %d great %d good %d missed %d, best combo %d", m_score, m_perfect, m_great, m_good, m_missed, m_maxCombo );
+        }
+    }
+    UpdateHud( inDeltaTime );
+}
+
+
+void NoteHighwayCore::UpdateCrowdHud( RmlUiCore& inUi, float inDeltaTime )
+{
+    // The crowd meter's widget (InGameMenu.rml, #crowd-meter). There is none at all outside a
+    // run that has a meter (HasCrowdMeter); a failed song keeps it, empty, through its wind-down.
+    const bool running = m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing || m_songState == SongState::Failed;
+    const bool shown = running && ( m_meterFailed || HasCrowdMeter() );
+    inUi.ModelSetNumber( kModel, "song_failed", m_songState == SongState::Failed );
+    inUi.ModelSetNumber( kModel, "crowd", shown );
+    if( !shown )
+    {
+        m_crowdDanger = false;
+        m_crowdPulse = 0.f;
+        inUi.ModelSetNumber( kModel, "crowd_danger", 0 );
+        inUi.ModelSetNumber( kModel, "crowd_grace", 0 );
+        inUi.ModelSetString( kModel, "crowd_fill", "0%" );
+        inUi.ModelSetString( kModel, "crowd_mark", "0%" );
+        inUi.ModelSetString( kModel, "crowd_glow", "0" );
+        inUi.ModelSetString( kModel, "crowd_opacity", "0" );
+        return;
+    }
+    // The bar eases to the value, so a hit or a miss reads as movement and not as a flicker.
+    const float value = static_cast<float>( m_crowd.Value() );
+    m_crowdShown += ( value - m_crowdShown ) * std::clamp( inDeltaTime / kCrowdEaseSeconds, 0.f, 1.f );
+    if( std::fabs( value - m_crowdShown ) < 0.001f )
+    {
+        m_crowdShown = value;
+    }
+    // Danger holds until the meter is clear of the mark (CrowdMeter::ShowsDanger), and its glow
+    // beats while it lasts. The grace shows quietly: the meter is there and can't drain yet.
+    m_crowdDanger = m_crowd.ShowsDanger( m_crowdDanger );
+    m_crowdPulse = m_crowdDanger ? m_crowdPulse + inDeltaTime : 0.f;
+    const float glow = m_crowdDanger ? 0.6f + 0.4f * std::sin( m_crowdPulse * kCrowdPulseHz * 6.2831853f ) : 0.f;
+    const bool grace = !m_meterFailed && m_crowd.InGrace( JudgeTimeMs() );
+    // Over a venue it comes and goes with the highway (UpdateHighwayRests): nothing can drain it
+    // while there are no notes. The debug panel's hidden highway keeps it, like the rest of the HUD.
+    const float opacity = m_venueShow.IsActive() && !m_highwayHidden && !m_meterFailed ? m_highwayShown * m_highwayShown * ( 3.f - 2.f * m_highwayShown ) : 1.f;
+    char text[24];
+    std::snprintf( text, sizeof( text ), "%.1f%%", std::clamp( m_crowdShown, 0.f, 1.f ) * 100.f );
+    inUi.ModelSetString( kModel, "crowd_fill", text );
+    std::snprintf( text, sizeof( text ), "%.1f%%", std::clamp( m_crowd.Tuning().Danger, 0.0, 1.0 ) * 100.0 );
+    inUi.ModelSetString( kModel, "crowd_mark", text );
+    std::snprintf( text, sizeof( text ), "%.2f", glow );
+    inUi.ModelSetString( kModel, "crowd_glow", text );
+    std::snprintf( text, sizeof( text ), "%.2f", opacity );
+    inUi.ModelSetString( kModel, "crowd_opacity", text );
+    inUi.ModelSetNumber( kModel, "crowd_danger", m_crowdDanger );
+    inUi.ModelSetNumber( kModel, "crowd_grace", grace );
+}
+
+
+void NoteHighwayCore::BeginPerformance()
+{
+    if( m_calibrating || PlayerProfile::GetInstance().File().empty() )
+    {
+        return;
+    }
+    const TrackData& track = *m_trackData;
+    const GameSettings& settings = GameSettings::GetInstance();
+    const GigSession& gig = GigSession::GetInstance();
+    const char* mode = track.m_practice ? "lesson" : m_songPractice.IsActive() ? "practice" : gig.IsStory() ? "story" : gig.IsActive() ? "gig" : "freePlay";
+    json& header = m_performanceHeader;
+    header = { { "version", 1 }, { "startedUtc", PlayerProfile::NowUtc() }, { "track", TrackDatabase::FavoriteKey( track ) },
+        { "title", track.m_trackName }, { "artist", track.m_artistName }, { "mode", mode }, { "bpm", track.m_bpm },
+        { "audioLatencyMs", settings.AudioLatency }, { "videoLatencyMs", settings.VideoLatency }, { "techniqueStrictness", settings.TechniqueStrictness },
+        { "noteColumns", { "songMs", "pad", "technique", "velocity", "secondPedal" } } };
+    if( track.m_practice && Practice::GetInstance().CurrentLesson() )
+    {
+        header["lessonId"] = Practice::GetInstance().CurrentLesson()->Id;
+    }
+    header["usedAutoplay"] = false;
+    // Keep the played chart with the take. A later edit or DLC removal cannot change its meaning.
+    json& notes = header["notes"] = json::array();
+    for( const NoteData& note : track.m_noteData )
+    {
+        notes.push_back( { static_cast<double>( note.m_triggerTime ) * 1000.0, static_cast<int>( note.m_editorLane ),
+            static_cast<int>( note.m_articulation ), note.m_velocity, note.m_secondPedal } );
+    }
+    json& bars = header["measureStartsMs"] = json::array();
+    for( const BeatLine& beat : m_beatLines )
+    {
+        if( beat.Measure )
+        {
+            bars.push_back( beat.TimeMs );
+        }
+    }
+    json& sections = header["sections"] = json::array();
+    for( const auto& section : track.m_venue.m_sections )
+    {
+        sections.push_back( { static_cast<double>( section.m_time ) * 1000.0, section.m_name } );
+    }
+    m_performanceEvents.reserve( track.m_noteData.size() );
+}
+
+
+void NoteHighwayCore::MarkPerformance( const char* inKind, double inSongMs, const NoteState* inNote, const Hit* inHit, double inOffsetMs )
+{
+    if( !m_performanceHeader.is_null() )
+    {
+        m_performanceEvents.push_back( { inKind, inNote ? inNote->ChartIndex : -1, inHit ? *inHit : Hit{}, inSongMs, inOffsetMs,
+            SpeedPercent(), m_score - m_songStart.Score, m_combo } );
+    }
+}
+
+
+void NoteHighwayCore::SavePerformance( const char* inOutcome )
+{
+    if( m_performanceHeader.is_null() )
+    {
+        return;
+    }
+    json header = std::move( m_performanceHeader );
+    std::vector<PerformanceEvent> events;
+    events.swap( m_performanceEvents );
+    if( events.empty() && std::string_view( inOutcome ) == "partial" )
+    {
+        return;
+    }
+    namespace fs = std::filesystem;
+    const fs::path root = CommandLine::Has( "--profile" ) ? fs::path( PlayerProfile::GetInstance().File() ).parent_path() : fs::path( VFS::Get().GetUserRoot() );
+    const fs::path directory = root / "PerformanceHistory";
+    const auto file = directory / ( std::to_string( header["startedUtc"].get<int64_t>() ) + "-" + std::to_string( EngineGUID::Generate() ) + ".jsonl" );
+    fs::path temp = file;
+    temp += ".tmp";
+    std::error_code error;
+    fs::create_directories( directory, error );
+    std::ofstream out( temp, std::ios::binary );
+    if( !out )
+    {
+        YIKES( "Could not create performance history file " + temp.string() );
+        return;
+    }
+    header["outcome"] = inOutcome;
+    header["endSongMs"] = m_songTimeMs;
+    header["usedNoFail"] = m_usedNoFail;
+    header["skippedAhead"] = m_skippedAhead;
+    header["endedUtc"] = PlayerProfile::NowUtc();
+    header["score"] = m_score - m_songStart.Score;
+    header["maxCombo"] = m_songMaxCombo;
+    out << header.dump( -1, ' ', false, json::error_handler_t::replace ) << '\n';
+    for( const PerformanceEvent& event : events )
+    {
+        json row = { { "kind", event.Kind }, { "songMs", event.SongMs }, { "speedPercent", event.Speed },
+            { "score", event.Score }, { "combo", event.Combo } };
+        if( event.ChartIndex >= 0 )
+        {
+            row["note"] = event.ChartIndex;
+        }
+        if( event.Input.Pad != PadId::Invalid )
+        {
+            row["input"] = event.Input.Source;
+            row["lane"] = LaneOf( event.Input.Pad );
+            if( event.Input.PadKnown )
+                row["pad"] = static_cast<int>( event.Input.Pad );
+            if( event.Input.TechniqueKnown )
+                row["technique"] = static_cast<int>( event.Input.Technique );
+            if( event.Input.Velocity >= 0 )
+                row["velocity"] = event.Input.Velocity;
+            if( event.ChartIndex >= 0 )
+                row["offsetMs"] = event.OffsetMs;
+        }
+        out << row.dump() << '\n';
+    }
+    out.close();
+    if( out )
+        fs::rename( temp, file, error );
+    if( !out || error )
+    {
+        YIKES( "Could not finish performance history file " + file.string() );
+        fs::remove( temp, error );
+    }
+}
+
+
 void NoteHighwayCore::RecordResult()
 {
+    SavePerformance( m_meterFailed ? "failed" : "completed" );
     m_resultNews.clear();
     m_resultBests.clear();
     m_resultUnlocks.clear();
     m_resultGig.clear();
-    static const bool recordAutoplay = CommandLine::Has( "--record-autoplay" );
-    if( !m_trackData || m_trackData->m_calibration || m_noFail || m_skippedAhead || ( m_autoplay != 0 && !recordAutoplay ) )
+    m_verdict = 0;
+    m_verdictDetail.clear();
+    m_verdictNote.clear();
+    if( HasNoStakes() )
+    {
+        // Song practice: nothing reaches the profile, a gig or the story bank. The results say
+        // so, and how the passes went.
+        m_resultNews = "Practice: no progression earned.";
+        if( const PracticePass* best = m_songPractice.BestPass() )
+        {
+            char summary[128];
+            const int passes = static_cast<int>( m_songPractice.History().size() );
+            if( passes > 1 )
+            {
+                std::snprintf( summary, sizeof( summary ), "Best of %d passes: %.1f%% at %d%% speed", passes, best->Accuracy(), best->SpeedPercent );
+            }
+            else
+            {
+                std::snprintf( summary, sizeof( summary ), "%.1f%% at %d%% speed", best->Accuracy(), best->SpeedPercent );
+            }
+            m_resultBests = summary;
+        }
+        return;
+    }
+    if( !RunIsRecorded() )
     {
         return;
     }
     PlayerProfile& profile = PlayerProfile::GetInstance();
     // (A continuous show's counts run on from song to song: this song's are what it added.)
-    const double accuracy = SongAccuracy();
+    const int perfect = m_perfect - m_songStart.Perfect;
+    const int great = m_great - m_songStart.Great;
+    const int good = m_good - m_songStart.Good;
+    // A run the crowd meter cut short answers for the whole chart: the notes it never reached
+    // count as missed (GigSession::ChartAccuracy), so dying a third of the way in can't post
+    // the accuracy of that third as a best.
+    const double accuracy = m_meterFailed ? GigSession::ChartAccuracy( perfect, great, good, m_totalNotes ) : SongAccuracy();
     char text[128];
     if( m_trackData->m_practice )
     {
@@ -2195,23 +3267,27 @@ void NoteHighwayCore::RecordResult()
     {
         const std::string key = TrackDatabase::FavoriteKey( *m_trackData );
         PlayerProfile::SongResult result;
-        result.Score = m_score - m_songStart.Score;
+        // A failed run may raise the best accuracy (over the whole chart, so never by much) but
+        // not the best score or combo.
+        result.Score = m_meterFailed ? 0 : m_score - m_songStart.Score;
         result.Accuracy = accuracy;
-        result.MaxCombo = m_songMaxCombo;
-        result.Missed = m_missed - m_songStart.Missed;
+        result.MaxCombo = m_meterFailed ? 0 : m_songMaxCombo;
+        // (A failed run's unplayed notes are misses too: it can never be a full combo.)
+        result.Missed = m_meterFailed ? std::max( 1, m_totalNotes - ( perfect + great + good ) ) : m_missed - m_songStart.Missed;
         result.TotalNotes = m_totalNotes;
         const PlayerProfile::SongRecord* before = profile.FindSong( key );
         const bool firstPlay = !before || before->Plays == 0;
+        // A failed run counts as a play and may raise the best accuracy, but it is never news.
         const PlayerProfile::Outcome outcome = profile.RecordSong( key, result );
-        if( outcome.FirstFullCombo )
+        if( !m_meterFailed && outcome.FirstFullCombo )
         {
             m_resultNews = "Full combo!";
         }
-        else if( outcome.NewBestScore && !firstPlay )
+        else if( !m_meterFailed && outcome.NewBestScore && !firstPlay )
         {
             m_resultNews = "New best score!";
         }
-        else if( outcome.NewBestAccuracy && !firstPlay )
+        else if( !m_meterFailed && outcome.NewBestAccuracy && !firstPlay )
         {
             m_resultNews = "New best accuracy!";
         }
@@ -2221,20 +3297,70 @@ void NoteHighwayCore::RecordResult()
             m_resultBests = text;
         }
         // A gig's song: the set's tally, and the gig completed when its last song passes it. A
-        // story set's song is banked as it lands, so leaving now keeps it.
+        // story set's song is banked as it lands, so leaving now keeps it: its best accuracy
+        // whatever the run, beaten only by a run that beat it (GigSession::SongBeaten).
         GigSession& gig = GigSession::GetInstance();
-        const bool setDone = gig.IsActive() && gig.RecordSong( m_trackIndex, accuracy );
+        const bool gigSong = gig.IsActive() && gig.CurrentTrack() == m_trackIndex;
+        const ProgressionStorySet* storySet = gigSong ? gig.StorySet() : nullptr;
+        const bool wasBeaten = gigSong && gig.CurrentBeaten();
+        GigSongRun run;
+        run.Accuracy = accuracy;
+        // (A meter that emptied in a state that doesn't fail the song still fails the run.)
+        run.MeterFailed = m_meterFailed || ( HasCrowdMeter() && m_crowd.Failed() );
+        const bool setDone = gig.IsActive() && gig.RecordSong( m_trackIndex, run );
         if( gig.IsStory() && !gig.IsOneSitting() )
         {
             gig.Bank( profile );
             profile.Save();
+        }
+        if( storySet )
+        {
+            // A campaign song's verdict (GigSession::Verdict), and what follows from it.
+            const GigVerdict verdict = GigSession::Verdict( run, *storySet );
+            m_verdict = static_cast<int>( verdict );
+            char detail[192];
+            if( verdict == GigVerdict::Failed )
+            {
+                std::snprintf( detail, sizeof( detail ), "The crowd walked out %.0f%% of the way through the song. Last the whole song and reach %.0f%% to beat it.", m_failedAtPercent, storySet->PassAccuracy );
+            }
+            else if( verdict == GigVerdict::NotEnough )
+            {
+                std::snprintf( detail, sizeof( detail ), "%.1f%% against a pass mark of %.0f%%. Reach the mark to beat the song.", accuracy, storySet->PassAccuracy );
+            }
+            else
+            {
+                std::snprintf( detail, sizeof( detail ), "%.1f%% against a pass mark of %.0f%%.", accuracy, storySet->PassAccuracy );
+            }
+            m_verdictDetail = detail;
+            const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+            const int next = gig.NextTrack();
+            if( verdict != GigVerdict::Beaten && gig.SittingOver() )
+            {
+                m_verdictNote = "This set is played in one sitting, so the run ends here. It starts again from the first song.";
+            }
+            else if( verdict != GigVerdict::Beaten && gig.IsContinuous() && !gig.CanGoOn() )
+            {
+                m_verdictNote = "The show stops here until this song is beaten.";
+            }
+            else if( verdict == GigVerdict::Beaten && !wasBeaten && gig.CanGoOn() && next >= 0 && next < static_cast<int>( tracks.size() ) )
+            {
+                // What beating it opened: the next song of the set.
+                m_verdictNote = "Next up: " + tracks[next].m_trackName;
+            }
         }
         if( setDone )
         {
             if( gig.Passed() )
             {
                 gig.Complete( profile );
-                std::snprintf( text, sizeof( text ), "%s played! The set averaged %.0f%% (%.0f%% needed).", gig.GigName().c_str(), gig.AverageAccuracy(), gig.PassAccuracy() );
+                if( storySet )
+                {
+                    std::snprintf( text, sizeof( text ), "%s played! Every song in the set is beaten.", gig.GigName().c_str() );
+                }
+                else
+                {
+                    std::snprintf( text, sizeof( text ), "%s played! The set averaged %.0f%% (%.0f%% needed).", gig.GigName().c_str(), gig.AverageAccuracy(), gig.PassAccuracy() );
+                }
             }
             else
             {
@@ -2257,6 +3383,11 @@ void NoteHighwayCore::RecordResult()
     if( CommandLine::Has( "--highway-log" ) )
     {
         BRUH_FMT( "Highway: recorded the result: '%s' / '%s', %d unlocks", m_resultNews.c_str(), m_resultBests.c_str(), static_cast<int>( unlocks.size() ) );
+        if( m_verdict != 0 )
+        {
+            static const char* const kVerdicts[] = { "none", "BEATEN", "NOT ENOUGH", "FAILED" };
+            BRUH_FMT( "Highway: verdict %s, %.1f%% recorded: '%s' / '%s' / '%s'", kVerdicts[std::clamp( m_verdict, 0, 3 )], accuracy, m_verdictDetail.c_str(), m_verdictNote.c_str(), m_resultGig.c_str() );
+        }
         for( const ProgressionUnlock& unlock : unlocks )
         {
             BRUH_FMT( "Highway: unlocked %s:%s (%s)", unlock.Kind.c_str(), unlock.Id.c_str(), unlock.Text.c_str() );
@@ -2265,22 +3396,170 @@ void NoteHighwayCore::RecordResult()
 }
 
 
+void NoteHighwayCore::SetupGuitar()
+{
+    // A library song with a guitar part, a guitarist in the band, and a gameplay scene to put the
+    // highway in. Lessons and the calibration are the drummer's alone.
+    m_guitarAudible = true;
+    m_vhPerUnit = 9.33f;
+    if( !m_trackData || m_trackData->m_practice || m_trackData->m_calibration || !TrackMover || !BandSession::GetInstance().HasGuitarist() )
+    {
+        return;
+    }
+    Transform& mover = TrackMover->GetComponent<Transform>();
+    const std::string folder = m_trackData->GetDirectory().empty() ? m_trackData->m_trackSourcePath : m_trackData->GetDirectory();
+    // The drums stay where they are; the guitar's board stands to their right.
+    const float centre = m_highwayWidth * 0.5f + kBandGap + GuitarHighway::kWidth * 0.5f;
+    if( !m_guitar.Setup( GetWorld(), mover, folder, BandSession::GetInstance().Difficulty(), centre ) )
+    {
+        if( CommandLine::Has( "--highway-log" ) )
+        {
+            BRUH_FMT( "Highway: no guitar part in %s", folder.c_str() );
+        }
+        return;
+    }
+    // The same beat lines as the drums' board.
+    {
+        std::vector<std::pair<double, bool>> beats;
+        beats.reserve( m_beatLines.size() );
+        for( const BeatLine& line : m_beatLines )
+        {
+            beats.emplace_back( line.TimeMs, line.Measure );
+        }
+        m_guitar.SetBeats( beats );
+    }
+    // The song runs to the guitar's last note too.
+    m_lastNoteMs = std::max( m_lastNoteMs, m_guitar.EndMs() );
+    // The camera slides to the middle of the pair and widens to take both in.
+    const float middle = ( centre + GuitarHighway::kWidth * 0.5f - m_highwayWidth * 0.5f ) * 0.5f;
+    if( Transform* cameraTransform = mover.GetChildByName( "Main Camera" ) )
+    {
+        if( cameraTransform->Parent && cameraTransform->Parent->HasComponent<Camera>() )
+        {
+            Camera& camera = cameraTransform->Parent->GetComponent<Camera>();
+            if( !m_cameraMoved )
+            {
+                m_cameraHome = cameraTransform->GetPosition();
+                m_cameraHomeFov = camera.GetFOV();
+                m_cameraMoved = true;
+            }
+            cameraTransform->SetPosition( Vector3( m_cameraHome.x + middle, m_cameraHome.y, m_cameraHome.z ) );
+            // Wide enough for the pair with room for a readout either side: a seven-lane drum
+            // board needs more than a four-lane one. Sized for a 16:9 screen (88.9vh to its edge).
+            const float pairHalf = ( m_highwayWidth + kBandGap + GuitarHighway::kWidth ) * 0.5f;
+            const float wantedVhPerUnit = ( 88.9f - kBandHudRoomVh ) / pairHalf;
+            const float fov = std::clamp( Mathf::Degrees( 2.f * std::atan( 100.f / ( 2.f * kStrikeDepth * wantedVhPerUnit ) ) ), kBandFov, kBandFovMax );
+            camera.SetFOV( fov );
+            m_vhPerUnit = 100.f / ( 2.f * kStrikeDepth * std::tan( Mathf::Radians( fov * 0.5f ) ) );
+        }
+    }
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        // The drummer's readouts follow their highway to its new place on screen, and the
+        // guitarist's stand outside the guitar's right rail.
+        ui->ModelSetString( kModel, "rail_offset", std::to_string( ( m_highwayWidth * 0.5f + 0.95f ) * m_vhPerUnit ) + "vh" );
+        ui->ModelSetString( kModel, "hud_shift", "translateX(" + std::to_string( -middle * m_vhPerUnit ) + "vh)" );
+        ui->ModelSetString( kModel, "guitar_offset", std::to_string( ( centre + GuitarHighway::kWidth * 0.5f + 0.95f - middle ) * m_vhPerUnit ) + "vh" );
+    }
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: guitar on %s, %d notes, first at %.0f ms", GuitarCharts::DifficultyName( m_guitar.Difficulty() ), static_cast<int>( m_guitar.Chart().Notes.size() ), m_guitar.FirstNoteMs() );
+    }
+}
+
+
+void NoteHighwayCore::ShutdownGuitar()
+{
+    m_guitar.Clear();
+    BandSession::GetInstance().SetPlaying( false );
+    if( m_cameraMoved && TrackMover )
+    {
+        if( Transform* cameraTransform = TrackMover->GetComponent<Transform>().GetChildByName( "Main Camera" ) )
+        {
+            cameraTransform->SetPosition( m_cameraHome );
+            if( cameraTransform->Parent && cameraTransform->Parent->HasComponent<Camera>() )
+            {
+                cameraTransform->Parent->GetComponent<Camera>().SetFOV( m_cameraHomeFov );
+            }
+        }
+    }
+    m_cameraMoved = false;
+    m_vhPerUnit = 9.33f;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetString( kModel, "hud_shift", "translateX(0vh)" );
+        ui->ModelSetString( kModel, "guitar_offset", "0vh" );
+    }
+}
+
+
+void NoteHighwayCore::UpdateGuitar( double inJudgeTimeMs )
+{
+    if( !m_guitar.IsActive() )
+    {
+        return;
+    }
+    BandSession& band = BandSession::GetInstance();
+    band.SetPlaying( true );
+    // The guitar's own autoplay (the debug panel's toggle, --guitar-autoplay), apart from the
+    // drums': either part can be played by hand while the other plays itself.
+    m_guitar.JudgeFrame( inJudgeTimeMs, SongMs( GuitarJudge::kWindowMs ), band.HeldFrets(), band.Strummed(), m_guitarAutoplay );
+    // The guitar stem is the guitarist's part: it drops out on a miss and comes back on a hit.
+    if( m_guitar.Audible() != m_guitarAudible )
+    {
+        m_guitarAudible = m_guitar.Audible();
+        m_currentTrackPack.SetGuitarVolume( m_guitarAudible ? 1.f : 0.f );
+    }
+}
+
+
+void NoteHighwayCore::UpdateGuitarHud( RmlUiCore& inUi )
+{
+    const GuitarJudge& judge = m_guitar.Judge();
+    const bool active = m_guitar.IsActive();
+    inUi.ModelSetNumber( kModel, "guitar", active ? 1 : 0 );
+    // A guitarist joined but this song has nothing for them: the HUD says so over the count-in.
+    inUi.ModelSetNumber( kModel, "guitar_missing", !active && m_trackData && !m_trackData->m_practice && !m_trackData->m_calibration && BandSession::GetInstance().HasGuitarist() ? 1 : 0 );
+    inUi.ModelSetString( kModel, "guitar_score", Grouped( judge.Score() ) );
+    inUi.ModelSetNumber( kModel, "guitar_streak", judge.Streak() );
+    inUi.ModelSetNumber( kModel, "guitar_multiplier", GuitarJudge::Multiplier( judge.Streak() ) );
+    inUi.ModelSetNumber( kModel, "guitar_hits", judge.Hits() );
+    inUi.ModelSetNumber( kModel, "guitar_missed", judge.Misses() );
+    inUi.ModelSetNumber( kModel, "guitar_total", judge.Total() );
+    inUi.ModelSetNumber( kModel, "guitar_best_streak", judge.BestStreak() );
+    char accuracy[16];
+    std::snprintf( accuracy, sizeof( accuracy ), "%.1f%%", judge.Accuracy() );
+    inUi.ModelSetString( kModel, "guitar_accuracy", accuracy );
+    inUi.ModelSetString( kModel, "guitar_difficulty", active ? GuitarCharts::DifficultyName( m_guitar.Difficulty() ) : "" );
+}
+
+
 void NoteHighwayCore::ResetScore()
 {
     m_score = m_combo = m_maxCombo = m_perfect = m_great = m_good = m_missed = m_wrongTechnique = 0;
+    m_guitar.ResetScore();
     m_songStart = Counts();
     m_songMaxCombo = 0;
     m_offsetSumMs = 0.0;
     m_offsetCount = 0;
     m_skippedAhead = false;
+    m_usedNoFail = false;
     m_lastJudgement.clear();
     m_resultNews.clear();
     m_resultBests.clear();
     m_resultUnlocks.clear();
     m_resultGig.clear();
+    m_verdict = 0;
+    m_verdictDetail.clear();
+    m_verdictNote.clear();
     m_lastHint.clear();
     m_lastTiming.clear();
     m_judgementAge = 10.f;
+    m_callout.clear();
+    m_calloutAge = 10.f;
+    m_streakShakeRemaining = 0.f;
+    m_streakBrokeAge = 10.f;
+    m_shownScore = 0.0;
     if( RmlUiCore* ui = GetEngine().RmlUi )
     {
         ui->ModelEnsure( kModel );
@@ -2292,8 +3571,14 @@ void NoteHighwayCore::ResetScore()
         ui->ModelSetNumber( kModel, "total_notes", m_totalNotes );
         ui->ModelSetNumber( kModel, "song_progress", 0 );
         ui->ModelSetNumber( kModel, "practice", 0 );
+        if( !m_trackData ) ui->ModelSetString( kModel, "rail_offset", "0vh" );
+        if( !m_guitar.IsActive() )
+        {
+            ui->ModelSetString( kModel, "hud_shift", "translateX(0vh)" );
+            ui->ModelSetString( kModel, "guitar_offset", "0vh" );
+        }
         m_storyCaption.clear();
-        for( const char* key : { "track_title", "track_artist", "judgement", "timing", "hint", "accuracy", "judgement_opacity", "song_clock", "avg_timing", "story_caption" } )
+        for( const char* key : { "track_title", "track_artist", "judgement", "timing", "hint", "accuracy", "judgement_opacity", "callout", "callout_opacity", "callout_transform", "score_text", "song_clock", "avg_timing", "story_caption" } )
         {
             ui->ModelSetString( kModel, key, "" );
         }
@@ -2353,6 +3638,11 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     std::snprintf( accuracyText, sizeof( accuracyText ), "%.1f%%", Accuracy() );
     // The judgement holds for a moment, then fades.
     const float opacity = std::clamp( 1.f - ( m_judgementAge - 0.35f ) / 0.3f, 0.f, 1.f );
+    // The callout lands oversized and settles, holds, then fades.
+    m_calloutAge += inDeltaTime;
+    const float calloutPop = std::clamp( m_calloutAge / kCalloutPopSeconds, 0.f, 1.f );
+    const float calloutScale = 1.f + 0.7f * ( 1.f - calloutPop ) * ( 1.f - calloutPop );
+    const float calloutOpacity = m_callout.empty() ? 0.f : std::clamp( 1.f - ( m_calloutAge - kCalloutPopSeconds - kCalloutHoldSeconds ) / kCalloutFadeSeconds, 0.f, 1.f );
 
     ui->ModelSetNumber( kModel, "playing", m_songState != SongState::Idle );
     // The debug panel's scrubber and clock.
@@ -2383,9 +3673,12 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     // song's start, so a long intro doesn't end the countdown long before there's anything to hit.
     // A show's hand-off has neither: the music never stops.
     const bool counting = !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing );
-    const double toFirstNoteMs = m_countInMs - m_songTimeMs;
+    // (In the player's seconds. A practice loop counts in to its own first note, every pass, and
+    // shows the title card only before the first.)
+    const double toFirstNoteMs = PlayerMs( ( m_songPractice.IsLooping() ? m_songPractice.FirstSpanNoteMs() : m_countInMs ) - m_songTimeMs );
     ui->ModelSetNumber( kModel, "countdown", counting && toFirstNoteMs > 0.0 && toFirstNoteMs <= kCountdownMs ? std::ceil( toFirstNoteMs / 1000.0 ) : 0.0 );
-    ui->ModelSetNumber( kModel, "countdown_intro", !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn ) );
+    ui->ModelSetNumber( kModel, "countdown_intro", !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn ) && m_songPractice.History().empty() );
+    UpdatePracticeHud( *ui );
     ui->ModelSetNumber( kModel, "score", m_score );
     ui->ModelSetNumber( kModel, "combo", m_combo );
     ui->ModelSetNumber( kModel, "multiplier", Multiplier( m_combo ) );
@@ -2413,13 +3706,27 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     // A gig in progress (CoreGame/GigSession.h): which song of the set, and what comes after.
     {
         const GigSession& gig = GigSession::GetInstance();
-        const bool inGig = gig.IsActive() && m_trackData && !m_trackData->m_practice && !m_trackData->m_calibration;
+        const bool inGig = gig.IsActive() && m_trackData && !m_trackData->m_practice && !m_trackData->m_calibration && !HasNoStakes();
         ui->ModelSetNumber( kModel, "gig", inGig ? 1 : 0 );
         ui->ModelSetString( kModel, "gig_name", inGig ? gig.GigName() : std::string() );
         ui->ModelSetString( kModel, "gig_progress", inGig ? "Song " + std::to_string( gig.SongIndex() + 1 ) + " of " + std::to_string( gig.SongCount() ) : std::string() );
-        ui->ModelSetNumber( kModel, "gig_next", inGig && !gig.IsLastSong() ? 1 : 0 );
+        // NEXT SONG only when the player may go on (a story song has to be beaten first).
+        ui->ModelSetNumber( kModel, "gig_next", inGig && gig.CanGoOn() ? 1 : 0 );
         ui->ModelSetString( kModel, "gig_result", m_resultGig );
+        // A campaign song's verdict on the results (GigVerdict; 0: none, a run that isn't one or
+        // wasn't recorded), its lines, and whether PRACTISE IT is offered (an unbeaten run).
+        static const char* const kVerdicts[] = { "", "BEATEN", "NOT ENOUGH", "FAILED" };
+        ui->ModelSetNumber( kModel, "verdict", m_verdict );
+        ui->ModelSetString( kModel, "verdict_text", kVerdicts[std::clamp( m_verdict, 0, 3 )] );
+        ui->ModelSetString( kModel, "verdict_detail", m_verdictDetail );
+        ui->ModelSetString( kModel, "verdict_note", m_verdictNote );
+        ui->ModelSetNumber( kModel, "can_practise", inGig && m_trackIndex >= 0 && ( m_verdict == static_cast<int>( GigVerdict::NotEnough ) || m_verdict == static_cast<int>( GigVerdict::Failed ) ) );
+        // A OneSitting set is played from the top: its Restart and Retry start the run again.
+        const bool startsOver = inGig && gig.RetryStartsOver();
+        ui->ModelSetString( kModel, "retry_label", startsOver ? "START THE RUN AGAIN" : "RETRY" );
+        ui->ModelSetString( kModel, "restart_label", startsOver ? "START THE RUN AGAIN" : "RESTART" );
     }
+    UpdateCrowdHud( *ui, inDeltaTime );
     // The delay calibration: what to do now, how far along, and what it found.
     ui->ModelSetNumber( kModel, "calibration", m_calibrating );
     if( m_calibrating )
@@ -2447,6 +3754,20 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
         ui->ModelSetNumber( kModel, "cal_can_apply", 0 );
     }
     ui->ModelSetString( kModel, "judgement_opacity", std::to_string( opacity ) );
+    ui->ModelSetString( kModel, "callout", calloutOpacity > 0.f ? m_callout : std::string() );
+    ui->ModelSetString( kModel, "callout_opacity", std::to_string( calloutOpacity ) );
+    ui->ModelSetString( kModel, "callout_transform", "scale(" + std::to_string( calloutScale ) + ")" );
+
+    // Keep the rolling score current between milestone readouts.
+    m_streakBrokeAge += inDeltaTime;
+    m_shownScore += ( m_score - m_shownScore ) * std::min( 1.0, static_cast<double>( inDeltaTime * kScoreRollRate ) );
+    if( std::fabs( m_score - m_shownScore ) < 1.0 || m_songState == SongState::Finished )
+    {
+        m_shownScore = m_score;
+    }
+    ui->ModelSetString( kModel, "score_text", Grouped( static_cast<int>( std::lround( m_shownScore ) ) ) );
+    UpdateGuitarHud( *ui );
+    UpdateStreakMeter( m_streakBrokeAge < kStreakBrokeSeconds, m_isPaused ? 0.f : inDeltaTime );
 }
 
 
@@ -2458,6 +3779,8 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         UpdatePreview( context.GetDeltaTime() );
         return;
     }
+    // The guitar is only "playing" (and kept out of the menus) on a frame that judges it.
+    BandSession::GetInstance().SetPlaying( false );
     std::vector<Hit> hits;
     // --pause-at <seconds>: pause there for a second, then resume (headless checks of the resume).
     static const float kPauseAt = CommandLine::GetFloat( "--pause-at", -1.f );
@@ -2491,6 +3814,7 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         m_noFail = ui->ModelGetNumber( kModel, "debug_nofail" ) != 0;
         m_autoplay = static_cast<int>( ui->ModelGetNumber( kModel, "debug_autoplay" ) );
         m_autoplayPlain = ui->ModelGetNumber( kModel, "debug_plain" ) != 0;
+        m_guitarAutoplay = ui->ModelGetNumber( kModel, "debug_guitar_autoplay" ) != 0;
         m_highwayHidden = ui->ModelGetNumber( kModel, "debug_highway_hidden" ) != 0;
     }
     else
@@ -2499,17 +3823,34 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         static const int kAutoplay = CommandLine::Has( "--highway-autoplay" ) ? ( CommandLine::Has( "--highway-autoplay-sloppy" ) ? 2 : 1 ) : 0;
         m_autoplay = kAutoplay;
         m_autoplayPlain = CommandLine::Has( "--highway-autoplay-plain" );
+        m_guitarAutoplay = CommandLine::Has( "--guitar-autoplay" );
+    }
+    if( m_songState == SongState::Failed )
+    {
+        // The crowd meter emptied: nothing more is judged, the music winds down, then the results.
+        UpdateFailed( context.GetDeltaTime() );
+        return;
     }
     ApplyPendingTints();
     ApplySpeed();
     UpdateMetronome();
     UpdateSongClock( context.GetDeltaTime() );
+    // No-fail marks the run from the first note it could touch (the earliest a hit or a miss
+    // can be judged), for good: RunIsRecorded, HasCrowdMeter.
+    if( m_songState != SongState::Loading && !m_calibrating && JudgeTimeMs() >= m_firstNoteMs - SongMs( static_cast<double>( kGoodWindowMs ) ) )
+    {
+        m_usedNoFail = m_usedNoFail || m_noFail;
+        if( m_autoplay > 0 && !m_performanceHeader.is_null() )
+        {
+            m_performanceHeader["usedAutoplay"] = true;
+        }
+    }
     // --seek <seconds>: jump there once the song starts (the debug scrubber, from the command line).
     static const float kSeekTo = CommandLine::GetFloat( "--seek", -1.f );
     if( kSeekTo >= 0.f && !m_seekedFromCommandLine && m_songState == SongState::Playing )
     {
         m_seekedFromCommandLine = true;
-        SeekTo( kSeekTo * 1000.0 );
+        ScrubTo( kSeekTo * 1000.0 );
     }
     // --show-skip <seconds>: in a continuous show, each song jumps to that long before its last
     // note once it starts (headless checks of every hand-off; the songs aren't recorded).
@@ -2532,8 +3873,22 @@ void NoteHighwayCore::Update( const UpdateContext& context )
             JudgeHit( hit );
         }
     }
-    const double judgeTime = JudgeTimeMs();
+    double judgeTime = JudgeTimeMs();
     JudgeMisses( judgeTime );
+    UpdateGuitar( judgeTime );
+    // The crowd meter has every judgement of this frame: has it emptied?
+    CheckCrowdMeter( judgeTime );
+    if( m_songState == SongState::Failed )
+    {
+        UpdateHud( context.GetDeltaTime() );
+        return;
+    }
+    // Song practice: at the loop's end the pass is closed and the next starts from its count-in.
+    if( m_songState == SongState::Playing && m_songPractice.ShouldWrap( judgeTime, kGoodWindowMs ) )
+    {
+        EndPracticePass();
+        judgeTime = JudgeTimeMs();
+    }
 
     // The highway is a direct read of the clock: a note crosses the bar when it should be hit.
     if( TrackMover && m_trackData )
@@ -2546,6 +3901,7 @@ void NoteHighwayCore::Update( const UpdateContext& context )
     if( m_trackData )
     {
         UpdateWindow( VisualTimeMs() );
+        m_guitar.UpdateVisuals( VisualTimeMs(), m_appliedSpeed, context.GetDeltaTime() );
     }
 
     UpdateTargetPads( context.GetDeltaTime() );
@@ -2564,7 +3920,8 @@ void NoteHighwayCore::Update( const UpdateContext& context )
 
     UpdateHighwayRests( context.GetDeltaTime() );
     // A continuous show's song plays its tail into the next one instead of finishing.
-    if( m_songState == SongState::Playing && judgeTime > m_lastNoteMs + kGoodWindowMs && !m_inShowTail && GigSession::GetInstance().IsContinuous()
+    const double lastWindowMs = m_lastNoteMs + SongMs( kGoodWindowMs );
+    if( m_songState == SongState::Playing && judgeTime > lastWindowMs && !m_inShowTail && !HasNoStakes() && GigSession::GetInstance().IsContinuous()
         && GigSession::GetInstance().CurrentTrack() == m_trackIndex && !GigSession::GetInstance().IsLastSong() )
     {
         StartShowTail();
@@ -2573,17 +3930,36 @@ void NoteHighwayCore::Update( const UpdateContext& context )
     {
         UpdateShowTail();
     }
-    // Done once every note has passed and the audio has stopped (or ran out long ago).
-    else if( m_songState == SongState::Playing && judgeTime > m_lastNoteMs + kGoodWindowMs )
+    // Done once every note has passed and the audio has stopped (or ran out long ago). A
+    // practice loop is done when it has played the passes it was asked for.
+    else if( m_songState == SongState::Playing && ( m_practiceDone || judgeTime > lastWindowMs ) )
     {
         const double lengthMs = static_cast<double>( m_currentTrackPack.GetLength() );
-        if( !m_currentTrackPack.IsPlaying() || m_songTimeMs > lengthMs + 2000.0 )
+        if( m_practiceDone || !m_currentTrackPack.IsPlaying() || m_songTimeMs > lengthMs + 2000.0 )
         {
-            m_songState = SongState::Finished;
-            RecordResult();
-            if( CommandLine::Has( "--highway-log" ) )
+            // A practice loop that runs to the song's end, on a recording that stops before the
+            // loop's own end comes round: the pass is over all the same, and the next one starts.
+            if( m_songPractice.IsLooping() && !m_practiceDone )
             {
-                BRUH_FMT( "Highway: finished, score %d, perfect %d great %d good %d missed %d, best combo %d", m_score, m_perfect, m_great, m_good, m_missed, m_maxCombo );
+                EndPracticePass();
+            }
+            if( !m_songPractice.IsLooping() || m_practiceDone )
+            {
+                if( m_practiceDone )
+                {
+                    m_currentTrackPack.FadeOut( kPracticeEndFadeSeconds );
+                }
+                else if( m_songPractice.IsActive() )
+                {
+                    // Practice with no loop: the song was the pass.
+                    m_songPractice.EndPass();
+                }
+                m_songState = SongState::Finished;
+                RecordResult();
+                if( CommandLine::Has( "--highway-log" ) )
+                {
+                    BRUH_FMT( "Highway: finished, score %d, perfect %d great %d good %d missed %d, best combo %d", m_score, m_perfect, m_great, m_good, m_missed, m_maxCombo );
+                }
             }
         }
     }
@@ -2592,12 +3968,33 @@ void NoteHighwayCore::Update( const UpdateContext& context )
     // --highway-log: once a second, the clock against FMOD and the score, to check sync by hand.
     static const bool logClock = CommandLine::Has( "--highway-log" );
     static double nextLogMs = 0.0;
+    if( logClock && m_songTimeMs < nextLogMs - 1500.0 )
+    {
+        // The clock went back (a seek, a practice loop): the lines carry on from there.
+        nextLogMs = 0.0;
+    }
+    if( logClock && m_practiceJumpFrames > 0 )
+    {
+        // The frames after a practice pass's jump back: a hitch there would show as a long one.
+        --m_practiceJumpFrames;
+        BRUH_FMT( "Highway: practice: frame %d after the jump took %.2f ms", 6 - m_practiceJumpFrames, context.GetDeltaTime() * 1000.f );
+    }
+    else if( logClock && m_songPractice.IsActive() )
+    {
+        ++m_passFrames;
+        m_passFrameSumMs += static_cast<double>( context.GetDeltaTime() ) * 1000.0;
+        m_passFrameMaxMs = std::max( m_passFrameMaxMs, static_cast<double>( context.GetDeltaTime() ) * 1000.0 );
+    }
     if( logClock && m_songTimeMs >= nextLogMs )
     {
         nextLogMs = std::floor( m_songTimeMs / 1000.0 ) * 1000.0 + 1000.0;
         BRUH_FMT( "Highway: song %.1f ms, audio %u ms (stems %u ms apart, metronome %s), judged %d (missed %d) of %d, first note %.0f ms, %d gems and %d beat lines live",
             m_songTimeMs, m_currentTrackPack.GetPositionMs(), m_currentTrackPack.StemSpreadMs(), !m_currentTrackPack.HasMetronome() ? "none" : m_currentTrackPack.IsMetronomePlaying() ? "playing" : "not playing", m_perfect + m_great + m_good + m_missed, m_missed, m_totalNotes, m_firstNoteMs,
             static_cast<int>( GetEntities().size() ), static_cast<int>( m_beatLive.End - m_beatLive.Begin ) );
+        if( HasCrowdMeter() )
+        {
+            BRUH_FMT( "Highway: crowd %.3f%s%s, waiting at %.0f ms", m_crowd.Value(), m_crowdDanger ? " DANGER" : "", m_crowd.InGrace( JudgeTimeMs() ) ? " (grace)" : "", m_crowd.WaitingAtMs() );
+        }
     }
 }
 

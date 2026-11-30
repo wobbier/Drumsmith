@@ -12,13 +12,63 @@
     .pause-logo { width: 75%; margin: 0 auto; }
     .pause-underline { margin-bottom: 12dp; }
 }
-/* Gameplay HUD (NoteHighwayCore fills it): score column, judgement, lead-in, results. */
-#hud { position: absolute; top: 40dp; left: 24dp; width: 260dp; }
-#hud-score { font-size: 44dp; font-weight: bold; }
-#hud-multiplier { font-size: 30dp; color: #ffffffa0; }
-#hud-multiplier.hot { color: #ff9933; }
-#hud-combo { font-size: 22dp; color: #66ff66; margin-top: 6dp; }
-#hud-accuracy { font-size: 18dp; color: #ffffffb0; margin-top: 6dp; }
+/* Gameplay HUD (NoteHighwayCore fills it): score cluster, judgement, lead-in, results. */
+/* The anchor spans the distance from the centre line to the chart's left rail. */
+#hud-anchor { position: absolute; right: 50%; bottom: 23%; height: 0; pointer-events: none; }
+#hud { position: absolute; right: 100%; bottom: 0; width: 23vh; padding: 1.3vh 1.6vh;
+    font-effect: shadow(1dp 2dp #09080bf0);
+    /* Keep the projected face inside the UI renderer's orthographic depth range. */
+    transform-origin: right bottom; transform: translateZ(1px) scaleZ(0) skewX(-19deg) perspective(65vh) rotateX(24deg); }
+#callout-text { font-family: Permanent Marker; font-size: 3.7vh; transform-origin: left bottom; }
+#hud-score { font-effect: shadow(2dp 3dp #09080bf0); font-size: 4.8vh; font-weight: bold; }
+#hud.m2 #callout-text { color: #ffd23f; }
+#hud.m3 #callout-text { color: #ff9933; }
+#hud.m4 #callout-text { color: #ff3d7f; }
+.pause-stats { margin-bottom: 12dp; color: #ced5dd; font-size: 18dp; }
+@media (max-aspect-ratio: 7/5) {
+    #hud-anchor { left: 1.5vh; right: auto; top: 29vh; bottom: auto; }
+    #hud { left: 0; right: auto; top: 0; bottom: auto; transform: none; }
+}
+/* The crowd meter (campaign songs only; NoteHighwayCore::UpdateCrowdHud). A bar standing at the strike line just
+   outside the highway's right rail, across from the streak strip on the left: its height is the meter, read out
+   of the corner of the eye. The tick is the danger mark. Grace (the opening seconds, when it can't drain) is
+   pale and thin; in danger it turns red, widens and its glow beats. The anchor spans the centre line to the rail. */
+#crowd-anchor { position: absolute; left: 50%; bottom: 23%; height: 0; pointer-events: none; }
+#crowd-meter { position: absolute; left: 100%; bottom: 0; width: 3vh; height: 30vh; }
+#crowd-track { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; background-color: #09080bc0; border: 0.3vh #ffffff70; border-radius: 0.5vh; }
+#crowd-fill { position: absolute; left: 0; bottom: 0; width: 100%; background-color: #5fe08a; }
+#crowd-mark { position: absolute; left: 0; width: 100%; height: 0.3vh; background-color: #ffffffb0; }
+#crowd-glow { position: absolute; left: -1.2vh; bottom: -1.2vh; width: 6.8vh; height: 32.4vh; background-color: #ff2a2a70; border-radius: 1.6vh; }
+#crowd-label { position: absolute; left: -2.6vh; top: 100%; width: 8.2vh; margin-top: 0.8vh; text-align: center; font-size: 1.5vh; letter-spacing: 0.25vh; color: #ffffffa0; font-effect: shadow(1dp 2dp #09080bf0); }
+#crowd-meter.grace #crowd-track { border-color: #ffffff38; }
+#crowd-meter.grace #crowd-fill { background-color: #9fb4c890; }
+#crowd-meter.grace #crowd-label { color: #ffffff60; }
+#crowd-meter.danger { width: 4.4vh; }
+#crowd-meter.danger #crowd-label { left: -1.9vh; }
+#crowd-meter.danger #crowd-track { border-color: #ff5a5a; }
+#crowd-meter.danger #crowd-fill { background-color: #ff3333; }
+#crowd-meter.danger #crowd-label { color: #ff6b6b; }
+#crowd-meter.failed #crowd-track { border-color: #ff3333; }
+@media (max-aspect-ratio: 7/5) {
+    #crowd-anchor { left: auto; right: 5vh; top: 59vh; bottom: auto; }
+    #crowd-meter { left: auto; right: 0; top: auto; bottom: 0; }
+}
+/* The guitarist's readout (a second highway beside the drums; NoteHighwayCore::UpdateGuitarHud): streak, multiplier
+   and score just outside the guitar highway's right rail. The anchor spans the centre line to that rail. */
+#guitar-anchor { position: absolute; left: 50%; bottom: 23%; height: 0; pointer-events: none; }
+#guitar-hud { position: absolute; left: 100%; bottom: 0; width: 23vh; padding: 1.3vh 1.6vh; font-effect: shadow(1dp 2dp #09080bf0); }
+#guitar-streak { font-family: Permanent Marker; font-size: 3.7vh; }
+#guitar-score { font-effect: shadow(2dp 3dp #09080bf0); font-size: 4.8vh; font-weight: bold; }
+#guitar-label { font-size: 1.65vh; letter-spacing: 0.25vh; color: #ffffffa0; margin-top: 0.5vh; }
+#guitar-hud.m2 #guitar-streak { color: #ffd23f; }
+#guitar-hud.m3 #guitar-streak { color: #ff9933; }
+#guitar-hud.m4 #guitar-streak { color: #ff3d7f; }
+#countdown-guitar { font-size: 22dp; color: #ffffffb0; margin-top: 10dp; }
+.results-guitar { margin-top: 14dp; }
+/* The crowd meter emptied: said over the highway while the music winds down, before the results. */
+#hud-failed { position: absolute; top: 26%; left: 0; width: 100%; text-align: center; }
+#failed-text { font-size: 13vh; font-weight: bold; letter-spacing: 1.2vh; color: #ff3333; font-effect: outline( 3dp #000000d0 ); }
+#failed-detail { font-size: 3vh; color: #ffffffd0; font-effect: outline( 2dp #000000c0 ); }
 #hud-lyrics { position: absolute; top: 24dp; left: 50%; width: 1000dp; max-width: 64vw; transform: translateX(-50%); text-align: center; }
 #hud-lyrics .lyric-line { font-size: 32dp; white-space: pre; font-effect: outline( 2dp #000000d0 ); }
 #hud-lyrics .lyric-sung { color: #ffc840; }
@@ -26,12 +76,16 @@
 /* A story moment's caption. Upright: only Inter Regular is loaded, and an italic face that isn't there draws nothing. */
 #hud-caption { position: absolute; top: 120dp; left: 50%; width: 900dp; max-width: 60vw; transform: translateX(-50%); text-align: center; font-size: 30dp; color: #ffe2c8; font-effect: outline( 2dp #000000e0 ); }
 #hud-lyrics .lyric-next { font-size: 22dp; margin-top: 4dp; white-space: pre; color: #ffffff80; font-effect: outline( 2dp #000000b0 ); }
-#hud-autoplay { font-size: 16dp; color: #ff9933; margin-top: 6dp; }
-#hud-judgement { position: absolute; top: 30%; left: 0; width: 100%; text-align: center; }
-#judgement-text { font-size: 52dp; font-weight: bold; color: #ffffff; font-effect: outline( 2dp #000000c0 ); }
-#judgement-text.perfect { color: #66ffff; }
+#guitar-autoplay { font-size: 1.65vh; letter-spacing: 0.1vh; color: #ffb376; margin-top: 0.5vh; }
+#hud-autoplay { font-size: 1.65vh; letter-spacing: 0.1vh; color: #ffb376; margin-top: 0.5vh; }
+/* Only what needs fixing is said (MISS, EARLY, LATE with the offset); a Perfect lights its pad and says nothing.
+   It sits just under the strike bar, where the eyes are and no notes are left to cover. */
+#hud-judgement { position: absolute; top: 83%; left: 0; width: 100%; text-align: center; }
+#judgement-text { font-size: 30dp; font-weight: bold; letter-spacing: 3dp; color: #ffffff; font-effect: outline( 2dp #000000c0 ); }
+#judgement-text.early { color: #66ccff; }
+#judgement-text.late { color: #ffb347; }
 #judgement-text.miss { color: #ff3333; }
-#judgement-timing { font-size: 20dp; color: #ffffffc0; font-effect: outline( 1dp #000000c0 ); }
+#judgement-timing { font-size: 16dp; color: #ffffffc0; font-effect: outline( 1dp #000000c0 ); }
 #judgement-hint { font-size: 26dp; font-weight: bold; color: #ff9933; margin-top: 4dp; font-effect: outline( 1dp #000000c0 ); }
 #hud-countdown { position: absolute; top: 22%; left: 0; width: 100%; text-align: center; font-effect: outline( 2dp #000000c0 ); }
 #countdown-title { font-size: 44dp; font-weight: bold; }
@@ -48,6 +102,17 @@
 #results .results-gig { font-size: 18dp; letter-spacing: 2dp; color: #ff9933; margin: -8dp 0 10dp; }
 #results .results-gig-result { font-size: 22dp; color: #ffffff; margin: -4dp 0 10dp; }
 #results .results-unlocks { font-size: 20dp; color: #ffd166; white-space: pre-line; margin: -4dp 0 12dp; }
+/* A campaign song's verdict (GigVerdict): BEATEN, NOT ENOUGH (under the pass mark) or FAILED (the crowd meter),
+   what it rests on, and what follows (the next song, a sitting that is over). */
+#results-verdict { font-size: 46dp; font-weight: bold; letter-spacing: 4dp; margin: -6dp 0 2dp; }
+#results-verdict.beaten { color: #66ff99; }
+#results-verdict.short { color: #ffb347; }
+#results-verdict.failed { color: #ff3333; }
+#results .results-verdict-detail { font-size: 20dp; color: #ffffffd0; max-width: 760dp; margin: 0 auto 4dp; }
+#results .results-verdict-note { font-size: 20dp; color: #ffd166; max-width: 760dp; margin: 0 auto 6dp; }
+/* The verdict lines and PRACTISE IT make the screen taller: it starts higher, and on a short window it scrolls
+   instead of running off the bottom. */
+#results { box-sizing: border-box; padding-top: 4vh; overflow-y: auto; }
 .results-grid { width: 360dp; margin: 0 auto 10dp; }
 .results-row { display: flex; justify-content: space-between; font-size: 22dp; padding: 4dp 0; border-bottom: 1dp #ffffff20; }
 #results .menu-link { font-size: 36dp; margin-top: 14dp; }

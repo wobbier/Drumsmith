@@ -29,8 +29,10 @@ void GameSettings::Save()
     RootJson["AudioLatency"] = AudioLatency;
     RootJson["VideoLatency"] = VideoLatency;
     RootJson["HighwaySpeed"] = HighwaySpeed;
+    RootJson["GuitarDifficulty"] = GuitarDifficulty;
     RootJson["Metronome"] = Metronome;
     RootJson["TechniqueStrictness"] = TechniqueStrictness;
+    RootJson["CrowdMeterMode"] = CrowdMeterMode;
     RootJson["StageLighting"] = StageLighting;
     RootJson["Venue"] = Venue;
     RootJson["VenueCamera"] = VenueCamera;
@@ -149,6 +151,11 @@ void GameSettings::Load()
         TechniqueStrictness = std::clamp( RootJson["TechniqueStrictness"].get<int>(), 0, 2 );
     }
 
+    if( RootJson.contains( "CrowdMeterMode" ) && RootJson["CrowdMeterMode"].is_number() )
+    {
+        CrowdMeterMode = std::clamp( RootJson["CrowdMeterMode"].get<int>(), 0, 1 );
+    }
+
     if( RootJson.contains( "StageLighting" ) && RootJson["StageLighting"].is_number() )
     {
         StageLighting = std::clamp( RootJson["StageLighting"].get<int>(), 0, 2 );
@@ -213,6 +220,10 @@ void GameSettings::Load()
     if( RootJson.contains( "HighwaySpeed" ) && RootJson["HighwaySpeed"].is_number() )
     {
         HighwaySpeed = std::clamp( RootJson["HighwaySpeed"].get<float>(), 0.5f, 2.f );
+    }
+    if( RootJson.contains( "GuitarDifficulty" ) && RootJson["GuitarDifficulty"].is_number_integer() )
+    {
+        GuitarDifficulty = std::clamp( RootJson["GuitarDifficulty"].get<int>(), 0, 3 );
     }
 }
 

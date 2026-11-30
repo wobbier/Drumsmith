@@ -1,0 +1,180 @@
+{
+    "AudioBusVolumes": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+    ],
+    "Build": {
+        "AlwaysInclude": [],
+        "Exclude": [],
+        "Scenes": []
+    },
+    "Gravity": [
+        0.0,
+        -9.8100004196167,
+        0.0
+    ],
+    "HardwareProfile": {
+        "Enforce": false,
+        "Name": ""
+    },
+    "InputActions": "Assets/Config/Input.inputactions",
+    "LayerCollision": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+    ],
+    "Layers": [
+        "Default",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    ],
+    "NavAgentTypes": [
+        {
+            "Height": 2.0,
+            "MaxClimb": 0.5,
+            "MaxSlope": 45.0,
+            "Name": "Humanoid",
+            "Radius": 0.5
+        }
+    ],
+    "NavAreas": [
+        {
+            "Cost": 1.0,
+            "Name": "Walkable"
+        },
+        {
+            "Cost": 1.0,
+            "Name": "Not Walkable"
+        },
+        {
+            "Cost": 2.0,
+            "Name": "Jump"
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        },
+        {
+            "Cost": 1.0,
+            "Name": ""
+        }
+    ],
+    "Product": {
+        "Icon": "",
+        "Name": "MitchGame",
+        "Org": "MitchEngine",
+        "StartupScene": "",
+        "Version": "0.1.0"
+    },
+    "TerrainStreaming": {
+        "CollisionBudgetMiB": 512,
+        "CpuBudgetMiB": 256,
+        "GpuBudgetMiB": 128,
+        "MaxLoads": 2
+    }
+}

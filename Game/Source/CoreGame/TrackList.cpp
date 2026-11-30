@@ -1231,3 +1231,187 @@ void TrackData::LoadNoteData()
 
     OnLoadNoteData( Root );
 }
+
+
+int TrackVerification::Count( TrackIssue::Level inLevel ) const
+{
+    return static_cast<int>( std::count_if( m_issues.begin(), m_issues.end(), [inLevel]( const TrackIssue& inIssue ) { return inIssue.m_level == inLevel; } ) );
+}
+
+
+bool TrackVerification::Has( const std::string& inCode ) const
+{
+    return std::any_of( m_issues.begin(), m_issues.end(), [&inCode]( const TrackIssue& inIssue ) { return inIssue.m_code == inCode; } );
+}
+
+
+int TrackVerification::Worst() const
+{
+    int worst = -1;
+    for( const TrackIssue& issue : m_issues ) worst = std::max( worst, static_cast<int>( issue.m_level ) );
+    return worst;
+}
+
+
+namespace
+{
+    std::string VerifyLower( std::string inText )
+    {
+        for( char& c : inText ) c = static_cast<char>( std::tolower( static_cast<unsigned char>( c ) ) );
+        return inText;
+    }
+
+
+    std::string VerifyExtension( const std::string& inFileName )
+    {
+        const size_t dot = inFileName.find_last_of( '.' );
+        return dot == std::string::npos ? std::string() : VerifyLower( inFileName.substr( dot + 1 ) );
+    }
+
+
+    std::string VerifyBaseName( const std::string& inFileName )
+    {
+        return VerifyLower( inFileName.substr( 0, inFileName.find_last_of( '.' ) ) );
+    }
+
+
+    bool VerifyIsAudio( const std::string& inFileName )
+    {
+        const std::string extension = VerifyExtension( inFileName );
+        return extension == "ogg" || extension == "opus" || extension == "mp3" || extension == "wav" || extension == "flac";
+    }
+}
+
+
+bool TrackVerify::IsMetronomeFile( const std::string& inFileName )
+{
+    if( !VerifyIsAudio( inFileName ) ) return false;
+    const std::string name = VerifyBaseName( inFileName );
+    for( const char* word : { "click", "metronome", "countin", "count-in", "count_in", "count in" } )
+    {
+        if( name.find( word ) != std::string::npos ) return true;
+    }
+    return false;
+}
+
+
+bool TrackVerify::IsPlayedStem( const std::string& inFileName )
+{
+    // AudioPack's list: these names, as .ogg only.
+    const std::string name = VerifyLower( inFileName );
+    for( const char* stem : { "crowd.ogg", "drums.ogg", "drums_1.ogg", "drums_2.ogg", "drums_3.ogg", "drums_4.ogg", "guitar.ogg", "vocals.ogg", "rhythm.ogg", "keys.ogg" } )
+    {
+        if( name == stem ) return true;
+    }
+    return false;
+}
+
+
+TrackVerification TrackVerify::Check( const TrackData& inTrack, const std::vector<std::string>& inFiles )
+{
+    TrackVerification result;
+    const auto add = [&result]( TrackIssue::Level inLevel, const char* inCode, const std::string& inText )
+    {
+        result.m_issues.push_back( { inLevel, inCode, inText } );
+    };
+    const auto hasFile = [&inFiles]( const std::string& inName )
+    {
+        const std::string name = VerifyLower( inName );
+        return !name.empty() && std::any_of( inFiles.begin(), inFiles.end(), [&name]( const std::string& inFile ) { return VerifyLower( inFile ) == name; } );
+    };
+
+    // The chart.
+    if( inTrack.m_noteCount <= 0 )
+    {
+        add( TrackIssue::Level::Error, "no-notes", "The chart has no notes" );
+    }
+    else if( inTrack.m_duration > 1.f && inTrack.m_noteCount / inTrack.m_duration < 0.25f )
+    {
+        add( TrackIssue::Level::Warning, "few-notes", "Very few notes for its length (" + std::to_string( inTrack.m_noteCount ) + "): the chart may be unfinished" );
+    }
+    if( !hasFile( "NoteData.txt" ) )
+    {
+        add( TrackIssue::Level::Error, "no-note-file", "NoteData.txt is missing" );
+    }
+
+    // The audio.
+    int playedStems = 0;
+    bool drumStems = false;
+    for( const std::string& file : inFiles )
+    {
+        if( !IsPlayedStem( file ) ) continue;
+        ++playedStems;
+        drumStems = drumStems || VerifyLower( file ).rfind( "drums", 0 ) == 0;
+    }
+    const bool hasSong = hasFile( inTrack.m_trackFileName );
+    if( inTrack.m_trackFileName.empty() )
+    {
+        add( playedStems > 0 ? TrackIssue::Level::Warning : TrackIssue::Level::Error, "no-audio-name", "No audio file is named (TrackFileName)" );
+    }
+    else if( !hasSong )
+    {
+        add( playedStems > 0 ? TrackIssue::Level::Warning : TrackIssue::Level::Error, "audio-missing",
+            "Audio file \"" + inTrack.m_trackFileName + "\" is missing" + ( playedStems > 0 ? " (only its stems will play)" : ": the song is silent" ) );
+    }
+    // A song file named for a title with "click" in it is not a click track.
+    const std::string title = VerifyLower( inTrack.m_trackName );
+    const auto namedForTitle = [&title]( const std::string& inFile )
+    {
+        return !title.empty() && VerifyBaseName( inFile ).find( title ) != std::string::npos;
+    };
+    for( const std::string& file : inFiles )
+    {
+        if( !IsMetronomeFile( file ) || namedForTitle( file ) ) continue;
+        const bool isSong = VerifyLower( file ) == VerifyLower( inTrack.m_trackFileName );
+        if( isSong || IsPlayedStem( file ) )
+        {
+            add( TrackIssue::Level::Error, "metronome-stem", "Stem \"" + file + "\" is a metronome and plays with the song" );
+        }
+        else
+        {
+            add( TrackIssue::Level::Warning, "metronome-file", "Metronome file \"" + file + "\" is in the folder (not played)" );
+        }
+    }
+    for( const std::string& file : inFiles )
+    {
+        // Stems the pack would play if they were .ogg.
+        if( VerifyIsAudio( file ) && !IsPlayedStem( file ) && IsPlayedStem( VerifyBaseName( file ) + ".ogg" ) )
+        {
+            add( TrackIssue::Level::Warning, "stem-format", "Stem \"" + file + "\" isn't .ogg and won't play" );
+        }
+    }
+    if( !drumStems && ( hasSong || playedStems > 0 ) )
+    {
+        add( TrackIssue::Level::Note, "no-drum-stems", "No separate drum stems: the drums can't be muted" );
+    }
+    if( inTrack.m_duration <= 1.f )
+    {
+        add( TrackIssue::Level::Warning, "no-duration", "The song's length is unknown" );
+    }
+
+    // The metadata.
+    if( inTrack.m_trackName.empty() ) add( TrackIssue::Level::Error, "no-title", "No title" );
+    if( inTrack.m_artistName.empty() ) add( TrackIssue::Level::Warning, "no-artist", "No artist" );
+    if( inTrack.m_year <= 0 ) add( TrackIssue::Level::Warning, "no-year", "No year" );
+    if( inTrack.m_albumArtFilename.empty() ) add( TrackIssue::Level::Warning, "no-art", "No album art" );
+    else if( !hasFile( inTrack.m_albumArtFilename ) ) add( TrackIssue::Level::Warning, "art-missing", "Album art \"" + inTrack.m_albumArtFilename + "\" is missing" );
+    if( inTrack.m_bpm <= 0 ) add( TrackIssue::Level::Warning, "no-bpm", "No tempo (BPM)" );
+    if( inTrack.m_albumName.empty() ) add( TrackIssue::Level::Note, "no-album", "No album" );
+    if( inTrack.m_genre.empty() ) add( TrackIssue::Level::Note, "no-genre", "No genre" );
+    if( inTrack.m_dlcSource.empty() ) add( TrackIssue::Level::Note, "no-source", "No source tag (DLCSource)" );
+
+    std::stable_sort( result.m_issues.begin(), result.m_issues.end(), []( const TrackIssue& inA, const TrackIssue& inB ) { return inA.m_level > inB.m_level; } );
+    return result;
+}
+
+
+TrackVerification TrackVerify::Check( const TrackData& inTrack )
+{
+    std::vector<std::string> files;
+    std::error_code error;
+    for( std::filesystem::directory_iterator it( inTrack.GetDirectory(), error ), end; !error && it != end; it.increment( error ) )
+    {
+        if( it->is_regular_file( error ) ) files.push_back( it->path().filename().generic_string() );
+    }
+    return Check( inTrack, files );
+}

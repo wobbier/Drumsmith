@@ -1,7 +1,10 @@
 #pragma once
 #include "Singleton.h"
 #include "JSON.h"
+#include "CoreGame/CrowdMeter.h"
+#include "CoreGame/RecordCollection.h"
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -136,10 +139,11 @@ struct ProgressionStorySong
     double OutroSeconds = 0.0;
 };
 
-// A booking of story mode (Design/Story-Mode-Setlists.md): five songs at one venue, played in
-// order. Each finished song is banked, so the set can be left and resumed; it passes when every
-// song is banked and their average reaches PassAccuracy. A OneSitting set banks nothing: the
-// whole run counts, start to finish.
+// A booking of story mode (Design/Story-Mode-Setlists.md): five songs at one venue, opened one
+// at a time. A song is beaten by a run that reaches PassAccuracy (GigSession::SongBeaten is the
+// rule); beating it opens the next, and the set passes when every song is beaten. Beaten songs
+// are kept, so the set can be left and resumed. A OneSitting set keeps nothing until it passes:
+// the whole run counts, start to finish, and one song not beaten ends it.
 struct ProgressionStorySet
 {
     std::string Id;
@@ -148,7 +152,10 @@ struct ProgressionStorySet
     std::string Description;
     std::string Venue;          // as ProgressionGig::Venue; empty keeps the player's own
     std::string VenueBase;      // the room the venue is dressed from (Club, Basement...)
-    double PassAccuracy = 70.0;
+    double PassAccuracy = 70.0; // what a run of one of its songs needs to beat the song
+    // The crowd meter for its songs ("Meter"; CoreGame/CrowdMeter.h). A set with no block keeps
+    // the defaults, and a value out of range is clamped as it loads.
+    CrowdMeterTuning Meter;
     bool OneSitting = false;
     // One continuous show: each song's last note leads straight into the next recording, with no
     // results screen until the set is over (NoteHighwayCore's hand-off).
@@ -185,10 +192,25 @@ struct ProgressionAudition
     std::vector<ProgressionCandidate> Candidates;
 };
 
+// Where a library track stands in the campaign (Progression::CampaignSong). Set points into the
+// Progression that answered, so it is good until that one loads its story again.
+struct ProgressionCampaignSong
+{
+    const ProgressionStorySet* Set = nullptr;   // the campaign set that plays it; null: not a campaign song
+    int Song = -1;                              // its place in Set->Songs
+    bool Beaten = false;                        // beaten in any campaign set that plays it
+
+    bool InCampaign() const { return Set != nullptr; }
+    bool Unbeaten() const { return Set != nullptr && !Beaten; }
+};
+
 // One thing a call to Evaluate unlocked.
 struct ProgressionUnlock
 {
-    std::string Kind;           // "tier", "item", "venue", "step", "milestone", "lessons", "story", "booking", "audition"
+    // "tier", "item", "venue", "step", "milestone", "lessons", "story", "booking", "audition"; a
+    // record of the collection is "tape", "vinyl" or "gold" with the song's key as its Id, and
+    // "collection" is one line for many records at once.
+    std::string Kind;
     std::string Id;
     std::string Text;           // for the player: "Moved into the Garage", "Unlocked: Practice pad"
 };
@@ -245,18 +267,41 @@ public:
     bool VenueOpen( const std::string& inVenue, const PlayerProfile& inProfile ) const;
     bool GigOpen( const ProgressionGig& inGig, const PlayerProfile& inProfile ) const;
 
-    // Story mode. A set is open when its requirement holds; it is passed once the profile says so.
+    // Story mode. A set is open (booked) when its requirement holds. It is passed when every song
+    // is beaten, or the profile says it passed (StorySongBeaten); Evaluate writes that down.
     bool StoryOpen( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const;
     bool StoryPassed( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const;
+    // Whether song inSong of the set is beaten: the profile's record says so
+    // (PlayerProfile::StoryRecord::Beaten), or the set has passed. A passed set counts every song
+    // as beaten, so a set passed before songs were beaten one by one (on its average, or in one
+    // sitting, which kept no songs) stays fully open. --unlock-all beats nothing. False for a
+    // song outside the set.
+    static bool StorySongBeaten( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile );
+    // Whether the player may play song inSong: the set is open, and it is the first song, or the
+    // one before it is beaten, or it is beaten itself (a beaten song can always be replayed).
+    // A OneSitting set is played from the top, so only its first song is ever open. --unlock-all
+    // opens every song of every set (a OneSitting set's first). False for a song outside the set.
+    bool StorySongOpen( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile ) const;
     // Each song of the set as an index into inTracks, -1 for one the library doesn't have (yet).
     // A real chart wins over a stand-in (DLCSource "story-stub") of the same song.
     std::vector<int> StorySetlist( const ProgressionStorySet& inSet, const std::vector<TrackData>& inTracks ) const;
-    // The song to play next: the first one not banked (0 for a OneSitting set, and once all are).
+    // The song to play next: the first one not beaten, which is always open in an open set (0
+    // for a OneSitting set, and once every song is beaten).
     int StoryNextSong( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const;
-    // The banked songs' average, the unbanked ones counting 0.
-    double StoryAverage( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const;
-    // The venue's state as song inSong starts: the flags of the songs before it that are banked.
+    // A song's best accuracy so far in the set (PlayerProfile::StoryRecord::Banked: any finished
+    // run counts, beaten or not), or -1 for none.
+    static double StorySongBest( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile );
+    // The venue's state as song inSong starts: the flags of the songs before it that are beaten.
     std::vector<std::string> StoryFlags( const ProgressionStorySet& inSet, int inSong, const PlayerProfile& inProfile ) const;
+    // Where a library track stands in the campaign: the set (of StorySets, never a proposed one)
+    // and song it is, matched as StorySetlist matches them, so a real chart, its stand-in and a
+    // second chart of the same recording all answer alike. A song two sets play is beaten once
+    // either has it beaten; Set and Song are then the first set where it is, else the first that
+    // plays it. Costs a pass over every campaign song: look a library up once, not every frame.
+    ProgressionCampaignSong CampaignSong( const TrackData& inTrack, const PlayerProfile& inProfile ) const;
+    // The same by song key (TrackDatabase::FavoriteKey) in inTracks; not a campaign song when no
+    // track has the key.
+    ProgressionCampaignSong CampaignSong( const std::string& inSongKey, const std::vector<TrackData>& inTracks, const PlayerProfile& inProfile ) const;
     // Whether the story's credits have rolled: a Credits set has been passed.
     bool StoryFinished( const PlayerProfile& inProfile ) const;
     // An audition to hold now: its set passed and its seat still empty. Optional ones too; null
@@ -281,10 +326,46 @@ public:
     // the practice pad (1 of 2 lessons)", "Ten songs played (4 of 10)". Empty for no such item.
     std::string HowToUnlock( const std::string& inItemId, const PlayerProfile& inProfile ) const;
 
+    // The record collection (CoreGame/RecordCollection.h; Docs/Hideout-and-Progression.md → The
+    // record collection). The rules are Progression.json's "Collection" block, the defaults
+    // without one.
+    const RecordRules& CollectionRules() const { return m_collection; }
+    // The songs the player owns, in shelf order, from the profile's song records and inTracks
+    // (TrackDatabase's list): each entry's title, artist and album art file are the track's, and
+    // a campaign song (CampaignSong) is owned once it is beaten. A song with no track in inTracks
+    // is left out; of two tracks in one folder name the first is the song.
+    std::vector<RecordEntry> Collection( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks ) const;
+    // The songs played most, at most inCount: by plays, then the latest played, then title. Any
+    // song played that inTracks still has, owned or not (RecordEntry::Format None).
+    std::vector<RecordEntry> MostPlayed( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, int inCount ) const;
+    // What the menu radio picks from (RecordCollection::RadioKeys), as indices into inTracks: the
+    // records on show in the profile's room (its HideoutTier's storage), then the favourites
+    // (inFavourites, song keys) inTracks has. Fewer than kMinRadioSongs of those and it is every
+    // song in inTracks; practice and calibration charts are never on it.
+    std::vector<int> RadioTracks( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, const std::set<std::string>& inFavourites ) const;
+    static constexpr int kMinRadioSongs = 2;
+
     // Moves the hideout up, grants rewards and records new unlocks in the profile until nothing
     // more changes. Returns what was new; their texts are also queued on the profile's Notices.
-    // Doesn't save the profile.
+    // A story set whose songs are all beaten is marked passed here (StoryRecord::Passed), so one
+    // that got there without a last run (a migrated profile) passes too. Doesn't save the profile.
+    //
+    // The game's own Progression (the one that loaded kFile) also announces the record collection
+    // against TrackDatabase's library, as the second form does. One built from JSON (tests)
+    // announces no records here.
     std::vector<ProgressionUnlock> Evaluate( PlayerProfile& ioProfile ) const;
+    // The same, with the library to announce the record collection against (null: no records).
+    // Each song on something better than was last announced is an unlock of kind "tape", "vinyl"
+    // or "gold" with its song key as the Id: "New tape: X", "X pressed to vinyl", "Gold pressing:
+    // X". More than RecordCollection::kMaxNoticeLines at once are one "collection" line.
+    // What was announced is kept in the profile's UnlockedItems ("tape:<song key>"...).
+    //
+    // The first look at a profile's collection (no kCollectionStarted in UnlockedItems) takes
+    // what a returning player already owns as known and says nothing. A profile with at most one
+    // song record is a new player's, and its first record is announced.
+    std::vector<ProgressionUnlock> Evaluate( PlayerProfile& ioProfile, const std::vector<TrackData>* inTracks ) const;
+    // In PlayerProfile::UnlockedItems once a profile's collection has been looked at.
+    static constexpr const char* kCollectionStarted = "collection:started";
 
     bool UnlockAll = false;
     // The grooves each song plays, by song key (TrackDatabase::FavoriteKey); LessonPatternIndex
@@ -292,6 +373,12 @@ public:
     std::map<std::string, std::vector<ProgressionSongLesson>> SongLessons;
 
 private:
+    // The collection's inputs from the library: what it knows of each song by song key, and the
+    // campaign songs among those the profile has a record for.
+    void CollectionInputs( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, RecordLibrary& outLibrary, RecordCampaign& outCampaign ) const;
+    // What the collection gained since it was last announced, as unlocks and notices.
+    void AnnounceCollection( PlayerProfile& ioProfile, const std::vector<TrackData>& inTracks, std::vector<ProgressionUnlock>& ioUnlocks ) const;
+
     std::vector<ProgressionTier> m_tiers;
     std::vector<ProgressionGig> m_gigs;
     std::vector<ProgressionLessonStep> m_steps;
@@ -301,4 +388,7 @@ private:
     std::vector<ProgressionStorySet> m_story;
     std::vector<ProgressionStorySet> m_proposed;
     std::vector<ProgressionAudition> m_auditions;
+    RecordRules m_collection;
+    // The one that loaded the game's files: Evaluate( profile ) reads TrackDatabase's library.
+    bool m_readsLibrary = false;
 };

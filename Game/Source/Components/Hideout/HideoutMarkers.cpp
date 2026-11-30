@@ -63,10 +63,30 @@ ME_REFLECT_BEGIN( HideoutBandName )
     ME_FIELD( FitLetters ).Range( 1, 64 ).Tooltip( "A longer name shrinks the text to keep it this wide" );
 ME_REFLECT_END()
 
-ME_REFLECT_ENUM( HideoutWhen::When, { { "Day", HideoutWhen::When::Day }, { "Night", HideoutWhen::When::Night }, { "MovingIn", HideoutWhen::When::MovingIn }, { "Settled", HideoutWhen::When::Settled } } )
+ME_REFLECT_ENUM( HideoutWhen::When, { { "Day", HideoutWhen::When::Day }, { "Night", HideoutWhen::When::Night }, { "MovingIn", HideoutWhen::When::MovingIn }, { "Settled", HideoutWhen::When::Settled }, { "Menu", HideoutWhen::When::Menu } } )
 
 ME_REFLECT_BEGIN( HideoutWhen )
-    ME_FIELD( Show ).Tooltip( "Day or Night: by the player's clock. MovingIn: only the first visit after moving into the room. Settled: every visit after" );
+    ME_FIELD( Show ).Tooltip( "Day or Night: by the player's clock. MovingIn: only the first visit after moving into the room. Settled: every visit after. Menu: in the hideout's menu, not behind the song library (whose shelf takes its place)" );
+ME_REFLECT_END()
+
+ME_REFLECT_ENUM( HideoutRecords::Kind, { { "Shelf", HideoutRecords::Kind::Shelf }, { "Crate", HideoutRecords::Kind::Crate }, { "Wall", HideoutRecords::Kind::Wall }, { "Tapes", HideoutRecords::Kind::Tapes }, { "Turntable", HideoutRecords::Kind::Turntable } } )
+
+ME_REFLECT_BEGIN( HideoutRecords )
+    ME_FIELD( Mode ).Tooltip( "How the records are kept. Shelf and Crate: standing in a row (the song library fills these). Wall, Tapes, Turntable: the room's own displays of the collection" );
+    ME_FIELD( Library ).Tooltip( "The song library's shelf: filled with the library's list, in its order, behind the library page" );
+    ME_FIELD( Unit ).Tooltip( "The collection's storage unit it shows (Progression.json Collection.Storage Id); not used by the library's shelf" );
+    ME_FIELD( Capacity ).Range( 0, 1000 ).Tooltip( "Records it holds; not used by the library's shelf" );
+    ME_FIELD( Along ).Tooltip( "The run's direction, first record to last (room space)" );
+    ME_FIELD( Out ).Tooltip( "The way a hovered record comes out: into the room for a shelf, up for a crate (room space)" );
+    ME_FIELD( Spacing ).Unit( Reflection::Unit::Meters ).Range( 0.005f, 0.5f ).Tooltip( "Between one record and the next" );
+    ME_FIELD( Slots ).Range( 3, 61 ).Tooltip( "Records on show at once (odd: the hovered one in the middle)" );
+    ME_FIELD( Sleeve ).Unit( Reflection::Unit::Meters ).Tooltip( "A record's full size: across the cover, height, thickness" );
+    ME_FIELD( SlideOut ).Unit( Reflection::Unit::Meters ).Range( 0.f, 1.f ).Tooltip( "How far the hovered record comes out of the run before it is held up to the camera (never less than clears its neighbours)" );
+    ME_FIELD( Lift ).Unit( Reflection::Unit::Meters ).Range( 0.f, 0.5f ).Tooltip( "How far the hovered record rises as it comes out of the run" );
+    ME_FIELD( Lean ).Unit( Reflection::Unit::Degrees ).Range( -30.f, 30.f ).Tooltip( "How far the resting records lean back" );
+    ME_FIELD( ViewOffset ).Unit( Reflection::Unit::Meters ).Tooltip( "The library's camera: where it stands, from the entity (room space); back far enough to show the room around the records" );
+    ME_FIELD( FieldOfView ).Unit( Reflection::Unit::Degrees ).Range( 10.f, 120.f ).Tooltip( "The library camera's vertical field of view" );
+    ME_FIELD( ScreenX ).Range( 0.f, 1.f ).Tooltip( "Where across the screen the run and the record held up over it sit (0 left, 1 right): the middle of the gap between the library's list and details" );
 ME_REFLECT_END()
 
 ME_REFLECT_ENUM( HideoutReadout::Source, { { "NowPlaying", HideoutReadout::Source::NowPlaying }, { "RecentSong", HideoutReadout::Source::RecentSong }, { "SongsPlayed", HideoutReadout::Source::SongsPlayed }, { "FullCombos", HideoutReadout::Source::FullCombos }, { "GigsPlayed", HideoutReadout::Source::GigsPlayed }, { "LessonsPassed", HideoutReadout::Source::LessonsPassed }, { "Wishlist", HideoutReadout::Source::Wishlist }, { "NextGoal", HideoutReadout::Source::NextGoal }, { "BandName", HideoutReadout::Source::BandName }, { "Clock", HideoutReadout::Source::Clock } } )
@@ -194,5 +214,16 @@ HideoutReadout::HideoutReadout()
 
 
 void HideoutReadout::Init()
+{
+}
+
+
+HideoutRecords::HideoutRecords()
+    : Component( "HideoutRecords" )
+{
+}
+
+
+void HideoutRecords::Init()
 {
 }

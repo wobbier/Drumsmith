@@ -9,6 +9,7 @@
 #include <thread>
 #include <vector>
 
+class TrackListMenuController;
 class TrackRadioUtils;
 class Hideout;
 
@@ -24,8 +25,19 @@ public:
     virtual ~MainMenuController();
 
     void Update( float dt );
+    // The song library's page in this scene (MenuCore finds it); null without one.
+    void SetLibrary( TrackListMenuController* inLibrary ) { m_library = inLibrary; }
+
+    virtual void OnSerialize( json& outJson ) final;
+    virtual void OnDeserialize( const json& inJson ) final;
 
 private:
+    // The song library over the room, and back: the two documents swap and the camera flies.
+    void SetLibraryOpen( bool inOpen );
+    // The scene comes up at the library (TrackList.lvl: back from a song).
+    bool m_startInLibrary = false;
+    bool m_libraryOpen = false;
+    TrackListMenuController* m_library = nullptr;
     void PopulateModel();
     void RefreshDevices();
     // The scene venues the Venue tab lists after the built-in rooms (VenueRegistry).

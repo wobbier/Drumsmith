@@ -79,7 +79,8 @@
                     "LensFringe": 0.15
                 },
                 {
-                    "Type": "MainMenuController"
+                    "Type": "MainMenuController",
+                    "StartInLibrary": false
                 },
                 {
                     "FilePath": "Assets/UI/MainMenu.rml",
@@ -88,6 +89,38 @@
             ],
             "DestroyOnLoad": true,
             "Name": "Main Camera"
+        },
+        {
+            "Components": [
+                {
+                    "Position": [
+                        0.0,
+                        0.0,
+                        0.0
+                    ],
+                    "Rotation": [
+                        0.0,
+                        -0.0,
+                        0.0
+                    ],
+                    "Scale": [
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "Type": "Transform"
+                },
+                {
+                    "Type": "TrackListMenuController"
+                },
+                {
+                    "FilePath": "Assets/UI/TrackList.rml",
+                    "Type": "UIDocument",
+                    "Visible": false
+                }
+            ],
+            "DestroyOnLoad": true,
+            "Name": "Song Library"
         }
     ]
 }

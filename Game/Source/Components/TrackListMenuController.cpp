@@ -1,4 +1,9 @@
+#include "CoreGame/BandSession.h"
+#include "CoreGame/GuitarChart.h"
 #include "Components/TrackListMenuController.h"
+
+#include "Midi/DrumMenuNav.h"
+#include <optick.h>
 #include "Config/PlayerProfile.h"
 #include <cstdio>
 #include <Cores/UI/RmlUiCore.h>
@@ -7,11 +12,18 @@
 #include <Events/SceneEvents.h>
 #include "CoreGame/TrackList.h"
 #include "CoreGame/ChartAdvice.h"
+#include "CoreGame/Progression.h"
 #include "Events/GameEvents.h"
 #include "Global/TrackRadio.h"
+#include "Hideout/Hideout.h"
+#include "Core/CommandLine.h"
 #include "UI/TrackRadioUtils.h"
 #include "UI/MusicLinks.h"
+#include <algorithm>
 #include <cctype>
+#include <cmath>
+#include <chrono>
+#include <map>
 #include <sstream>
 
 namespace
@@ -41,14 +53,195 @@ namespace
             if( haystack.find( word ) == std::string::npos ) return false;
         return true;
     }
+
+
+    // Dev builds: everything but Retail (and Profile, which is Retail with profilers). They get
+    // the filter on the verification marks and are told a locked song still plays for them.
+    bool IsDevBuild()
+    {
+#if USING( ME_RETAIL )
+        return false;
+#else
+        return true;
+#endif
+    }
+
+
+    // The list's rows, in dp, as Library.rcss sizes them (.song-library .track-slot): a row and
+    // the gap under it, and a heading with its margin.
+    constexpr float kRowDp = 80.f;
+    constexpr float kHeadingDp = 52.f;
+    // Rows kept ready above and below the view.
+    constexpr int kOverscanRows = 4;
+    // Cover sizes, texels on the longest side: a row's (and the details panel's first), and the
+    // details panel's once the selection has settled.
+    constexpr int kRowArtSize = 256;
+    constexpr int kDetailArtSize = 512;
+
+
+    const char* kIssueFilterNames[] = { "All", "Errors + warnings", "Errors", "Warnings", "Locked" };
 }
 
 
-TrackListMenuController::TrackListMenuController() : Component( "TrackListMenuController" ) {}
+namespace
+{
+    // The band's corner of the page (CoreGame/BandSession.h): the ROCK BAND button shows while a
+    // guitar controller is plugged in, asks for its Start, and then says who has joined.
+    void UpdateBandModel( RmlUiCore& inUi )
+    {
+        BandSession& band = BandSession::GetInstance();
+        if( band.IsListening() )
+        {
+            band.KeepListening();
+        }
+        inUi.ModelSetNumber( "song_library", "band_guitar", band.GuitarConnected() || band.HasGuitarist() ? 1 : 0 );
+        inUi.ModelSetNumber( "song_library", "band_state", band.SeatState() );
+        inUi.ModelSetString( "song_library", "band_label", band.SeatLabel() );
+        inUi.ModelSetString( "song_library", "band_difficulty", GuitarCharts::DifficultyName( band.Difficulty() ) );
+    }
+
+
+    // With a guitarist in the band, the details say whether the selected song has anything for
+    // them. Asked again only when the song or the band changes (it reads the song's notes.mid).
+    void UpdateGuitarDetail( RmlUiCore& inUi, int inTrackIndex )
+    {
+        static std::string shownFolder;
+        static bool shownJoined = false;
+        const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+        const bool joined = BandSession::GetInstance().HasGuitarist();
+        std::string folder;
+        if( inTrackIndex >= 0 && inTrackIndex < static_cast<int>( tracks.size() ) )
+        {
+            const TrackData& track = tracks[inTrackIndex];
+            folder = track.GetDirectory().empty() ? track.m_trackSourcePath : track.GetDirectory();
+        }
+        if( folder == shownFolder && joined == shownJoined )
+        {
+            return;
+        }
+        shownFolder = folder;
+        shownJoined = joined;
+        inUi.ModelSetString( "song_library", "detail_guitar", !joined || folder.empty() ? "" : GuitarCharts::HasPart( folder ) ? "Guitar part: yes" : "No guitar part: drums only" );
+    }
+}
+
+
+TrackListMenuController::TrackListMenuController()
+    : Component( "TrackListMenuController" )
+{
+}
+
+
+TrackListMenuController::~TrackListMenuController() = default;
+
+
+Entity* TrackListMenuController::GetEntity() const
+{
+    return Parent ? Parent.Get() : nullptr;
+}
+
+
+void TrackListMenuController::ShowRoom()
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui ) return;
+    const bool room = m_hideout && m_hideout->IsReady();
+    ui->ModelSetNumber( "song_library", "hideout", room ? 1 : 0 );
+    ui->ModelSetNumber( "song_library", "hideout_tier", room ? PlayerProfile::GetInstance().HideoutTier : 0 );
+}
+
+
+void TrackListMenuController::Prepare( Hideout& inHideout )
+{
+    m_hideout = &inHideout;
+    const auto started = std::chrono::steady_clock::now();
+    if( !m_modelReady ) PopulateModel();
+    ShowRoom();
+    // --library-row N: that row of the list hovered from the start (captures).
+    const int row = CommandLine::GetInt( "--library-row", -1 );
+    if( row >= 0 && !m_listed.empty() )
+    {
+        SelectTrack( m_listed[static_cast<size_t>( std::min<int>( row, static_cast<int>( m_listed.size() ) - 1 ) )] );
+        m_previewTrack = -1;
+    }
+    FillShelf();
+    INFO_FMT( "[Library]", "%d songs listed in %.0f ms", static_cast<int>( m_listed.size() ),
+        std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - started ).count() );
+}
+
+
+void TrackListMenuController::Open()
+{
+    OPTICK_EVENT( "TrackListMenuController::Open" );
+    m_closeRequested = false;
+    ShowRoom();
+    if( RmlUiCore* ui = GetEngine().RmlUi ) ui->ModelSetNumber( "song_library", "open", 1 );
+}
+
+
+void TrackListMenuController::Close()
+{
+    m_previewTrack = -1;
+    m_confirmRemove = -1;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( "song_library", "open", 0 );
+        ui->ModelSetNumber( "song_library", "filters_open", 0 );
+        ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
+    }
+}
+
+
+bool TrackListMenuController::TakeCloseRequest()
+{
+    const bool requested = m_closeRequested;
+    m_closeRequested = false;
+    return requested;
+}
+
+
+void TrackListMenuController::UpdateFormats()
+{
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    m_formats.assign( tracks.size(), RecordFormat::None );
+    std::map<std::string, RecordFormat> owned;
+    for( const RecordEntry& entry : Progression::GetInstance().Collection( PlayerProfile::GetInstance(), tracks ) )
+    {
+        owned[entry.Key] = entry.Format;
+    }
+    for( size_t i = 0; i < tracks.size(); ++i )
+    {
+        const auto found = owned.find( TrackDatabase::FavoriteKey( tracks[i] ) );
+        if( found != owned.end() )
+        {
+            m_formats[i] = found->second;
+        }
+    }
+}
+
+
+void TrackListMenuController::FillShelf()
+{
+    if( !m_hideout || !m_hideout->IsReady() )
+    {
+        return;
+    }
+    std::vector<Hideout::ShelfRecord> records;
+    records.reserve( m_listed.size() );
+    for( const int track : m_listed )
+    {
+        Hideout::ShelfRecord record;
+        record.Track = track;
+        record.Format = track >= 0 && track < static_cast<int>( m_formats.size() ) ? m_formats[static_cast<size_t>( track )] : RecordFormat::None;
+        records.push_back( record );
+    }
+    m_hideout->SetShelf( std::move( records ), m_selectedTrack );
+}
 
 
 void TrackListMenuController::PopulateModel()
 {
+    OPTICK_EVENT( "TrackListMenuController::PopulateModel" );
     RmlUiCore* ui = GetEngine().RmlUi;
     if( !ui ) return;
     auto& database = TrackDatabase::GetInstance();
@@ -60,6 +253,15 @@ void TrackListMenuController::PopulateModel()
         std::istringstream stream( Lower( m_search ) );
         for( std::string word; stream >> word; ) words.push_back( word );
     }
+    if( m_verification.size() != tracks.size() ) VerifyTracks();
+    if( m_formats.size() != tracks.size() ) UpdateFormats();
+    int errorCount = 0;
+    int warningCount = 0;
+    for( const TrackVerification& verification : m_verification )
+    {
+        errorCount += verification.Worst() == static_cast<int>( TrackIssue::Level::Error ) ? 1 : 0;
+        warningCount += verification.Worst() == static_cast<int>( TrackIssue::Level::Warning ) ? 1 : 0;
+    }
     std::vector<unsigned int> indices;
     indices.reserve( sorted.size() );
     unsigned int favoriteCount = 0;
@@ -68,15 +270,27 @@ void TrackListMenuController::PopulateModel()
     {
         if( m_favoritesOnly && !database.IsFavorite( tracks[index] ) ) continue;
         if( !MatchesSearch( tracks[index], words ) ) continue;
+        const int worst = m_verification[index].Worst();
+        if( m_issueFilter == 1 && worst < static_cast<int>( TrackIssue::Level::Warning ) ) continue;
+        if( m_issueFilter == 2 && worst != static_cast<int>( TrackIssue::Level::Error ) ) continue;
+        if( m_issueFilter == 3 && worst != static_cast<int>( TrackIssue::Level::Warning ) ) continue;
+        if( m_issueFilter == 4 && m_locks[index].State != 1 ) continue;
         indices.push_back( index );
     }
     ui->ModelEnsure( "song_library" );
-    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen" } )
+    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty" } )
         ui->ModelRegisterEvent( "song_library", event );
     if( !m_modelReady )
     {
         ui->ModelSetNumber( "song_library", "filters_open", 0 );
         ui->ModelSetNumber( "song_library", "selected", -1 );
+        UpdateBandModel( *ui );
+        ui->ModelSetString( "song_library", "detail_guitar", "" );
+        // Where the list is scrolled to and how tall it is (its <scroll-view> writes them, in dp).
+        ui->ModelSetNumber( "song_library", "list_top", 0 );
+        ui->ModelSetNumber( "song_library", "list_height", 0 );
+        ui->ModelSetString( "song_library", "list_total", "0dp" );
+        ui->ModelSetString( "song_library", "detail_art_hi", "" );
         // Every value the document binds exists before it loads, so it never reloads for one.
         for( const char* key : { "detail_title", "detail_artist", "detail_album", "detail_genre", "detail_art" } )
         {
@@ -91,6 +305,15 @@ void TrackListMenuController::PopulateModel()
         ui->ModelSetString( "song_library", "detail_best", "" );
         ui->ModelSetNumber( "song_library", "detail_ds_ready", 0 );
         ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
+        ui->ModelSetListCount( "song_library", "issues", 0 );
+        ui->ModelSetNumber( "song_library", "detail_verify", -1 );
+        ui->ModelSetNumber( "song_library", "detail_lock", 0 );
+        ui->ModelSetString( "song_library", "detail_lock_text", "" );
+        ui->ModelSetString( "song_library", "detail_record", "" );
+        ui->ModelSetNumber( "song_library", "hideout", 0 );
+        ui->ModelSetNumber( "song_library", "hideout_tier", 0 );
+        ui->ModelSetNumber( "song_library", "open", 0 );
+        ui->ModelSetNumber( "song_library", "dev", IsDevBuild() ? 1 : 0 );
         // The Track Editor lives in the editor: its button and F4 only show there.
 #if USING( ME_EDITOR )
         ui->ModelSetNumber( "song_library", "tools", 1 );
@@ -100,31 +323,20 @@ void TrackListMenuController::PopulateModel()
     }
     ui->ModelSetNumber( "song_library", "favorites_only", m_favoritesOnly );
     ui->ModelSetNumber( "song_library", "favorite_count", favoriteCount );
+    ui->ModelSetNumber( "song_library", "issue_filter", m_issueFilter );
+    ui->ModelSetString( "song_library", "issue_filter_name", kIssueFilterNames[m_issueFilter] );
+    ui->ModelSetNumber( "song_library", "error_count", errorCount );
+    ui->ModelSetNumber( "song_library", "warning_count", warningCount );
     ui->ModelSetNumber( "song_library", "sort", static_cast<int>( database.m_currentSort ) );
     ui->ModelSetNumber( "song_library", "filter", static_cast<int>( database.m_currentFilter ) );
     const char* sortNames[] = { "Default", "Title", "Artist", "Year" };
     ui->ModelSetString( "song_library", "sort_name", sortNames[static_cast<int>( database.m_currentSort )] );
     ui->ModelSetString( "song_library", "filter_name", database.m_currentFilter == TrackListFilter::None ? "All songs" : database.GetFilterName( database.m_currentFilter ) );
     const int count = static_cast<int>( std::min<size_t>( indices.size(), 4096 ) );
+    m_listed.assign( indices.begin(), indices.begin() + count );
     ui->ModelSetNumber( "song_library", "track_count", count );
-    ui->ModelSetListCount( "song_library", "tracks", count );
-    std::string previousCategory;
-    for( int row = 0; row < count; ++row )
-    {
-        const int index = static_cast<int>( indices[row] );
-        const TrackData& track = tracks[index];
-        const std::string category = Category( track, database.m_currentSort );
-        ui->ModelSetItemString( "song_library", "tracks", row, "category", category != previousCategory ? category : "" );
-        previousCategory = category;
-        ui->ModelSetItemNumber( "song_library", "tracks", row, "index", index );
-        ui->ModelSetItemString( "song_library", "tracks", row, "title", track.m_trackName );
-        ui->ModelSetItemString( "song_library", "tracks", row, "artist", track.m_artistName );
-        ui->ModelSetItemString( "song_library", "tracks", row, "art", TrackRadioUtils::ArtSource( track ) );
-        ui->ModelSetItemNumber( "song_library", "tracks", row, "year", track.m_year );
-        ui->ModelSetItemNumber( "song_library", "tracks", row, "notes", track.m_noteCount );
-        ui->ModelSetItemNumber( "song_library", "tracks", row, "favorite", database.IsFavorite( track ) );
-        ui->ModelSetItemString( "song_library", "tracks", row, "badge", TrackDatabase::SourceBadge( TrackDatabase::FilterForSource( track.m_dlcSource ) ) );
-    }
+    LayOutRows();
+    UpdateWindow();
     int filterRow = 0;
     ui->ModelSetListCount( "song_library", "filters", 0 );
     for( int i = 0; i < static_cast<int>( TrackListFilter::Count ); ++i )
@@ -146,14 +358,20 @@ void TrackListMenuController::PopulateModel()
         SelectTrack( static_cast<int>( indices.front() ) );
         m_previewTrack = -1;
     }
+    else
+    {
+        ShowVerification( m_selectedTrack );
+    }
     if( m_selectedTrack >= 0 && m_selectedTrack < static_cast<int>( tracks.size() ) )
         ui->ModelSetNumber( "song_library", "detail_favorite", database.IsFavorite( tracks[m_selectedTrack] ) );
+    FillShelf();
     m_modelReady = true;
 }
 
 
 void TrackListMenuController::SelectTrack( int inTrackIndex )
 {
+    OPTICK_EVENT( "TrackListMenuController::SelectTrack" );
     const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) || inTrackIndex == m_selectedTrack ) return;
     m_selectedTrack = inTrackIndex;
@@ -167,7 +385,9 @@ void TrackListMenuController::SelectTrack( int inTrackIndex )
     ui->ModelSetString( "song_library", "detail_artist", track.m_artistName );
     ui->ModelSetString( "song_library", "detail_album", track.m_albumName );
     ui->ModelSetString( "song_library", "detail_genre", track.m_genre );
-    ui->ModelSetString( "song_library", "detail_art", TrackRadioUtils::ArtSource( track ) );
+    // The row's own small cover at once (it is loaded already); the sharper one once settled.
+    ui->ModelSetString( "song_library", "detail_art", TrackRadioUtils::ArtSource( track, kRowArtSize ) );
+    ui->ModelSetString( "song_library", "detail_art_hi", "" );
     ui->ModelSetNumber( "song_library", "detail_year", track.m_year );
     ui->ModelSetNumber( "song_library", "detail_notes", track.m_noteCount );
     ui->ModelSetNumber( "song_library", "detail_favorite", TrackDatabase::GetInstance().IsFavorite( track ) );
@@ -183,6 +403,12 @@ void TrackListMenuController::SelectTrack( int inTrackIndex )
         best = text;
     }
     ui->ModelSetString( "song_library", "detail_best", best );
+    // What it is on the shelf (the record collection).
+    const RecordFormat format = inTrackIndex < static_cast<int>( m_formats.size() ) ? m_formats[static_cast<size_t>( inTrackIndex )] : RecordFormat::None;
+    const char* kRecordLines[] = { "Not in your collection yet", "On tape", "On vinyl", "Gold pressing" };
+    ui->ModelSetString( "song_library", "detail_record", kRecordLines[static_cast<int>( format )] );
+    if( m_hideout && m_hideout->IsReady() ) m_hideout->SelectRecord( inTrackIndex );
+    ShowVerification( inTrackIndex );
     // What the chart recommends is read from its notes once the selection has settled (Update).
     ui->ModelSetListCount( "song_library", "advice", 0 );
     m_adviceTrack = inTrackIndex;
@@ -190,12 +416,247 @@ void TrackListMenuController::SelectTrack( int inTrackIndex )
 }
 
 
+void TrackListMenuController::MarkPerfect( int inTrackIndex )
+{
+    // Dev builds: the song's record as a perfect run would leave it (100%, a full combo, one more
+    // play; no score, so a real best score stands), and a campaign song beaten, so its record
+    // shows on the shelf as a gold pressing without playing it.
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
+    {
+        return;
+    }
+    const TrackData& track = tracks[static_cast<size_t>( inTrackIndex )];
+    PlayerProfile& profile = PlayerProfile::GetInstance();
+    const Progression& progression = Progression::GetInstance();
+    PlayerProfile::SongResult result;
+    result.Accuracy = 100.0;
+    result.MaxCombo = track.m_noteCount;
+    result.TotalNotes = track.m_noteCount;
+    profile.RecordSong( TrackDatabase::FavoriteKey( track ), result );
+    const ProgressionCampaignSong place = progression.CampaignSong( track, profile );
+    if( place.InCampaign() && place.Song >= 0 )
+    {
+        PlayerProfile::StoryRecord& story = profile.Story[place.Set->Id];
+        story.SetBeaten( place.Song );
+        if( story.Banked.size() <= static_cast<size_t>( place.Song ) )
+        {
+            story.Banked.resize( static_cast<size_t>( place.Song ) + 1, -1.0 );
+        }
+        story.Banked[static_cast<size_t>( place.Song )] = 100.0;
+    }
+    progression.Evaluate( profile );
+    profile.Save();
+    INFO_FMT( "[Library]", "dev: %s marked perfect", track.m_trackName.c_str() );
+    // The shelf's formats and the campaign's locks (VerifyTracks) are worked out again, and the
+    // details read again (SelectTrack leaves the track it already has alone).
+    m_formats.clear();
+    m_verification.clear();
+    PopulateModel();
+    m_selectedTrack = -1;
+    SelectTrack( inTrackIndex );
+}
+
+
+void TrackListMenuController::LayOutRows()
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    const auto& database = TrackDatabase::GetInstance();
+    const auto& tracks = database.m_trackList.m_tracks;
+    m_rows.clear();
+    m_rows.reserve( m_listed.size() );
+    float top = 0.f;
+    std::string previousCategory;
+    for( const int index : m_listed )
+    {
+        ListedRow row;
+        row.Track = index;
+        row.Top = top;
+        const std::string category = Category( tracks[static_cast<size_t>( index )], database.m_currentSort );
+        if( category != previousCategory )
+        {
+            row.Category = category;
+            top += kHeadingDp;
+        }
+        previousCategory = category;
+        top += kRowDp;
+        m_rows.push_back( std::move( row ) );
+    }
+    char total[32];
+    std::snprintf( total, sizeof( total ), "%.0fdp", top );
+    ui->ModelSetString( "song_library", "list_total", total );
+    // Every slot is bound again: the list may hold anything at any place now.
+    for( int slot = 0; slot < static_cast<int>( m_slotRows.size() ); ++slot )
+    {
+        BindSlot( slot, -1 );
+    }
+}
+
+
+void TrackListMenuController::BindSlot( int inSlot, int inRow )
+{
+    OPTICK_EVENT( "TrackListMenuController::BindSlot" );
+    RmlUiCore* ui = GetEngine().RmlUi;
+    m_slotRows[static_cast<size_t>( inSlot )] = inRow;
+    if( inRow < 0 )
+    {
+        ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "index", -1 );
+        return;
+    }
+    auto& database = TrackDatabase::GetInstance();
+    const ListedRow& row = m_rows[static_cast<size_t>( inRow )];
+    const int index = row.Track;
+    const TrackData& track = database.m_trackList.m_tracks[static_cast<size_t>( index )];
+    char top[32];
+    std::snprintf( top, sizeof( top ), "%.0fdp", row.Top );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "top", top );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "category", row.Category );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "index", index );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "title", track.m_trackName );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "artist", track.m_artistName );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "art", TrackRadioUtils::ArtSource( track, kRowArtSize ) );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "year", track.m_year );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "notes", track.m_noteCount );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "favorite", database.IsFavorite( track ) );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "badge", TrackDatabase::SourceBadge( TrackDatabase::FilterForSource( track.m_dlcSource ) ) );
+    // The verification marks: the row's colour is its worst issue, the badges count each level.
+    const TrackVerification& verification = m_verification[static_cast<size_t>( index )];
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "verify", verification.Worst() );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "errors", verification.Count( TrackIssue::Level::Error ) );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "warnings", verification.Count( TrackIssue::Level::Warning ) );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "notes_count", verification.Count( TrackIssue::Level::Note ) );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "lock", m_locks[static_cast<size_t>( index )].State );
+}
+
+
+void TrackListMenuController::UpdateWindow()
+{
+    OPTICK_EVENT( "TrackListMenuController::UpdateWindow" );
+    RmlUiCore* ui = GetEngine().RmlUi;
+    // Until the page has been laid out its height isn't known: a tall screen's worth.
+    const double viewTop = std::max( ui->ModelGetNumber( "song_library", "list_top" ), 0.0 );
+    double viewHeight = ui->ModelGetNumber( "song_library", "list_height" );
+    if( viewHeight <= 0.0 )
+    {
+        viewHeight = 1200.0;
+    }
+    // Enough slots for the view and kOverscanRows either side (the scroll offset read here is
+    // a frame old). The pool only grows, so a resize never rebuilds the rows twice.
+    const int wanted = std::clamp( static_cast<int>( std::ceil( viewHeight / kRowDp ) ) + 2 * kOverscanRows + 1, 12, 96 );
+    if( wanted > static_cast<int>( m_slotRows.size() ) )
+    {
+        ui->ModelSetListCount( "song_library", "tracks", wanted );
+        m_slotRows.assign( static_cast<size_t>( wanted ), -1 );
+        for( int slot = 0; slot < wanted; ++slot )
+        {
+            BindSlot( slot, -1 );
+        }
+    }
+    const int pool = static_cast<int>( m_slotRows.size() );
+    const int count = static_cast<int>( m_rows.size() );
+    if( count == 0 )
+    {
+        return;
+    }
+    // The first row whose end is past the top of the view, then back by the overscan.
+    const auto past = std::upper_bound( m_rows.begin(), m_rows.end(), static_cast<float>( viewTop ), []( float inTop, const ListedRow& inRow ) { return inTop < inRow.Top; } );
+    int first = std::max( static_cast<int>( past - m_rows.begin() ) - 1 - kOverscanRows, 0 );
+    first = std::min( first, std::max( count - pool, 0 ) );
+    const int last = std::min( first + pool, count ) - 1;
+    for( int row = first; row <= last; ++row )
+    {
+        const int slot = row % pool;
+        if( m_slotRows[static_cast<size_t>( slot )] != row )
+        {
+            BindSlot( slot, row );
+        }
+    }
+}
+
+
+void TrackListMenuController::ShowDetailArt( int inTrackIndex )
+{
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inTrackIndex != m_selectedTrack || inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) ) return;
+    const std::string sharp = TrackRadioUtils::ArtSource( tracks[static_cast<size_t>( inTrackIndex )], kDetailArtSize );
+    // A cover the engine can't scale has only the one image.
+    ui->ModelSetString( "song_library", "detail_art_hi", sharp.find( "#image-" ) != std::string::npos ? sharp : std::string() );
+}
+
+
+void TrackListMenuController::VerifyTracks()
+{
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    m_verification.clear();
+    m_verification.reserve( tracks.size() );
+    for( const TrackData& track : tracks ) m_verification.push_back( TrackVerify::Check( track ) );
+    // The campaign's songs: locked until their set opens. Nothing here stops a song playing.
+    m_locks.assign( tracks.size(), Lock() );
+    const Progression& progression = Progression::GetInstance();
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    for( const ProgressionStorySet& set : progression.StorySets() )
+    {
+        const std::vector<int> setlist = progression.StorySetlist( set, tracks );
+        const bool open = progression.StoryOpen( set, profile );
+        const std::string need = open ? std::string() : progression.Describe( set.Requires, profile );
+        for( int song = 0; song < static_cast<int>( setlist.size() ); ++song )
+        {
+            if( setlist[song] < 0 || setlist[song] >= static_cast<int>( tracks.size() ) || m_locks[setlist[song]].State != 0 ) continue;
+            Lock& lock = m_locks[setlist[song]];
+            lock.State = open ? 2 : 1;
+            lock.Text = "Campaign: " + set.Name + ", song " + std::to_string( song + 1 ) + ( open ? " (unlocked" : " (locked" );
+            if( open && progression.UnlockAll ) lock.Text += " by --unlock-all";
+            if( !need.empty() ) lock.Text += ": " + need;
+            lock.Text += ")";
+            if( !open && IsDevBuild() ) lock.Text += ". Dev build: plays anyway.";
+        }
+    }
+}
+
+
+void TrackListMenuController::ShowVerification( int inTrackIndex )
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inTrackIndex < 0 || inTrackIndex >= static_cast<int>( m_verification.size() ) ) return;
+    const TrackVerification& verification = m_verification[inTrackIndex];
+    ui->ModelSetNumber( "song_library", "detail_verify", verification.Worst() );
+    ui->ModelSetListCount( "song_library", "issues", static_cast<int>( verification.m_issues.size() ) );
+    for( int i = 0; i < static_cast<int>( verification.m_issues.size() ); ++i )
+    {
+        ui->ModelSetItemNumber( "song_library", "issues", i, "level", static_cast<int>( verification.m_issues[i].m_level ) );
+        ui->ModelSetItemString( "song_library", "issues", i, "text", verification.m_issues[i].m_text );
+    }
+    ui->ModelSetNumber( "song_library", "detail_lock", m_locks[inTrackIndex].State );
+    ui->ModelSetString( "song_library", "detail_lock_text", m_locks[inTrackIndex].Text );
+}
+
+
 void TrackListMenuController::ShowAdvice( int inTrackIndex )
 {
+    OPTICK_EVENT( "TrackListMenuController::ShowAdvice" );
     auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     RmlUiCore* ui = GetEngine().RmlUi;
     if( !ui || inTrackIndex != m_selectedTrack || inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) ) return;
-    const std::vector<std::string>& advice = ChartAdvice::For( tracks[inTrackIndex] );
+    TrackData& track = tracks[inTrackIndex];
+    if( !track.m_adviceKnown && track.m_noteData.empty() )
+    {
+        // Its chart has to be read first: on a worker, into a copy (the library keeps charts
+        // unloaded). One at a time; a song pointed at meanwhile is asked for when this one is in.
+        if( !m_adviceJob.valid() )
+        {
+            m_adviceJobTrack = inTrackIndex;
+            m_adviceJob = std::async( std::launch::async, [chart = track]() mutable {
+                AdviceResult result;
+                chart.LoadNoteData();
+                result.Advice = ChartAdvice::Build( chart );
+                result.Authored = chart.m_authored;
+                return result;
+            } );
+        }
+        return;
+    }
+    const std::vector<std::string>& advice = ChartAdvice::For( track );
     ui->ModelSetListCount( "song_library", "advice", static_cast<int>( advice.size() ) );
     for( int i = 0; i < static_cast<int>( advice.size() ); ++i )
         ui->ModelSetItemString( "song_library", "advice", i, "text", advice[i] );
@@ -203,8 +664,33 @@ void TrackListMenuController::ShowAdvice( int inTrackIndex )
 }
 
 
+void TrackListMenuController::CollectAdvice( bool inWait )
+{
+    if( !m_adviceJob.valid() || ( !inWait && m_adviceJob.wait_for( std::chrono::seconds( 0 ) ) != std::future_status::ready ) )
+    {
+        return;
+    }
+    AdviceResult result = m_adviceJob.get();
+    auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    const int read = m_adviceJobTrack;
+    m_adviceJobTrack = -1;
+    if( read >= 0 && read < static_cast<int>( tracks.size() ) && !tracks[read].m_adviceKnown )
+    {
+        tracks[read].m_advice = std::move( result.Advice );
+        tracks[read].m_authored = result.Authored;
+        tracks[read].m_adviceKnown = true;
+    }
+    // The selected song's, now it is known, or its own read if the player moved on meanwhile.
+    if( !inWait && m_adviceTrack < 0 )
+    {
+        ShowAdvice( m_selectedTrack );
+    }
+}
+
+
 void TrackListMenuController::PreviewTrack( int inTrackIndex )
 {
+    OPTICK_EVENT( "TrackListMenuController::PreviewTrack" );
     auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) ) return;
     RadioArgs args;
@@ -244,14 +730,17 @@ void TrackListMenuController::ToggleFavorite( int inTrackIndex )
 
 void TrackListMenuController::Update( float inDeltaTime )
 {
-    if( !m_modelReady ) PopulateModel();
+    OPTICK_EVENT( "TrackListMenuController::Update" );
     RmlUiCore* ui = GetEngine().RmlUi;
-    if( !ui ) return;
-    if( GetEngine().GetInput().WasKeyPressed( KeyCode::Escape ) )
+    if( !ui || !m_modelReady ) return;
+    if( m_hideout && m_hideout->IsReady() ) m_hideout->UpdateLibrary( inDeltaTime );
+    UpdateBandModel( *ui );
+    UpdateGuitarDetail( *ui, m_selectedTrack );
+    if( DrumMenuNav::BackPressed() )
     {
         if( ui->ModelGetNumber( "song_library", "filters_open" ) != 0 ) ui->ModelSetNumber( "song_library", "filters_open", 0 );
         else if( !m_search.empty() ) { m_search.clear(); ui->ModelSetString( "song_library", "search", "" ); PopulateModel(); }
-        else { LoadSceneEvent event; event.Level = "Assets/MainMenu.lvl"; event.Queue(); }
+        else m_closeRequested = true;
     }
 #if USING( ME_EDITOR )
     // F4 pulls up the Track Editor on the selected song.
@@ -268,6 +757,9 @@ void TrackListMenuController::Update( float inDeltaTime )
         const json arguments = json::parse( ui->ModelLastEventArgs( "song_library" ), nullptr, false );
         const int index = arguments.is_array() && !arguments.empty() && arguments[0].is_number() ? arguments[0].get<int>() : -1;
         if( event == "play" ) { PlayTrack( index ); return; }
+        else if( event == "back" ) m_closeRequested = true;
+        else if( event == "band_guitar" ) BandSession::GetInstance().ClickSeat();
+        else if( event == "band_difficulty" ) BandSession::GetInstance().CycleDifficulty();
         else if( event == "select" ) SelectTrack( index );
         else if( event == "preview" ) { m_previewTrack = -1; PreviewTrack( index ); }
         else if( event == "toggle_filters" ) ui->ModelSetNumber( "song_library", "filters_open", !ui->ModelGetNumber( "song_library", "filters_open" ) );
@@ -292,6 +784,12 @@ void TrackListMenuController::Update( float inDeltaTime )
             PopulateModel();
             ui->ModelSetNumber( "song_library", "filters_open", 0 );
         }
+        else if( event == "issue_filter" && IsDevBuild() )
+        {
+            // Around the filters; a click on one by number picks it.
+            m_issueFilter = index >= 0 && index <= 4 ? index : ( m_issueFilter + 1 ) % 5;
+            PopulateModel();
+        }
         else if( event == "clear_search" )
         {
             m_search.clear();
@@ -299,6 +797,7 @@ void TrackListMenuController::Update( float inDeltaTime )
             PopulateModel();
         }
         else if( event == "edit" ) EditTrack( m_selectedTrack );
+        else if( event == "perfect" && IsDevBuild() ) MarkPerfect( m_selectedTrack );
         else if( event == "listen" && index >= 0 && index < static_cast<int>( MusicLinks::Service::Count ) )
         {
             // Out to the real thing: the song on a streaming service, in the player's browser.
@@ -325,18 +824,26 @@ void TrackListMenuController::Update( float inDeltaTime )
             m_confirmRemove = -1;
             m_previewTrack = -1;
             m_adviceTrack = -1;
+            // A read in flight is of a track index that is about to move.
+            CollectAdvice( true );
             if( TrackDatabase::GetInstance().RemoveTrack( m_selectedTrack ) )
             {
                 // Every index after it moved: list again, and select whatever is first.
                 m_selectedTrack = -1;
+                m_verification.clear();
+                m_formats.clear();
                 PopulateModel();
             }
             ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
         }
         else if( event == "stats" ) { LoadSceneEvent scene; scene.Level = "Assets/TrackStats.lvl"; scene.Queue(); return; }
     }
+    // The rows in view follow the scroll.
+    UpdateWindow();
+    CollectAdvice( false );
     if( m_adviceTrack >= 0 && ( m_adviceDelay -= inDeltaTime ) <= 0.f )
     {
+        ShowDetailArt( m_adviceTrack );
         ShowAdvice( m_adviceTrack );
         m_adviceTrack = -1;
     }

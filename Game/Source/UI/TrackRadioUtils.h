@@ -35,7 +35,10 @@ public:
 
     // An img src for a track's album art ("/Assets/DLC/..." so RmlUi resolves it through the VFS
     // instead of relative to the document), or the stock placeholder.
-    static std::string ArtSource( const TrackData& inTrack );
+    // inMaxSize > 0: a copy no longer than that on its longest side, decoded in the background
+    // (the engine's runtime images; Engine/Docs/UI-RmlUi-and-ImGui.md). A page showing many
+    // covers, or changing one often, wants that: 0 decodes the whole file on the main thread.
+    static std::string ArtSource( const TrackData& inTrack, int inMaxSize = 0 );
     // Stops the radio and loads the gameplay scene with TrackDatabase track inTrackIndex.
     static bool LaunchTrack( int inTrackIndex );
 

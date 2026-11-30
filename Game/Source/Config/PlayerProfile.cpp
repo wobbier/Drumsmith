@@ -4,9 +4,214 @@
 #include "CoreGame/Practice.h"
 #include "Path.h"
 #include <algorithm>
+#include <chrono>
+#include <climits>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <sstream>
+
+namespace
+{
+    // The Version a profile says it is. One with none, or with one that isn't a number of 1 or
+    // more, is the first format: Version was written from the start but never read before 2.
+    int VersionOf( const json& inRoot )
+    {
+        if( !inRoot.is_object() || !inRoot.contains( "Version" ) || !inRoot["Version"].is_number() )
+        {
+            return 1;
+        }
+        const double version = inRoot["Version"].get<double>();
+        if( !( version >= 1.0 ) )
+        {
+            return 1;
+        }
+        return version >= static_cast<double>( INT_MAX ) ? INT_MAX : static_cast<int>( version );
+    }
+
+
+    // The rule for a version 1 story song (DRU-94): one already banked counts as beaten, whatever
+    // its accuracy, so the profile of someone part-way through a set keeps every song it had
+    // opened. This is the only place that decides it.
+    bool V1BankedCountsAsBeaten( double inBanked )
+    {
+        return inBanked >= 0.0;
+    }
+
+
+    // 1 -> 2: each story record gains Beaten, a flag per song beside Banked. (Song records gain
+    // LastPlayed too; a record without one reads as 0, not known, so there is nothing to write.)
+    // A flag already there and true is kept: a migration never takes a beaten song away.
+    void MigrateV1ToV2( json& ioRoot )
+    {
+        if( !ioRoot.contains( "Story" ) || !ioRoot["Story"].is_object() )
+        {
+            return;
+        }
+        json& story = ioRoot["Story"];
+        for( auto it = story.begin(); it != story.end(); ++it )
+        {
+            json& entry = it.value();
+            if( !entry.is_object() )
+            {
+                continue;
+            }
+            const json none = json::array();
+            const json& banked = entry.contains( "Banked" ) && entry["Banked"].is_array() ? entry["Banked"] : none;
+            const json& had = entry.contains( "Beaten" ) && entry["Beaten"].is_array() ? entry["Beaten"] : none;
+            json beaten = json::array();
+            for( size_t i = 0; i < std::max( banked.size(), had.size() ); ++i )
+            {
+                const bool wasBeaten = i < had.size() && had[i].is_boolean() && had[i].get<bool>();
+                const bool wasBanked = i < banked.size() && banked[i].is_number() && V1BankedCountsAsBeaten( banked[i].get<double>() );
+                beaten.push_back( wasBeaten || wasBanked );
+            }
+            entry["Beaten"] = beaten;
+        }
+    }
+
+
+    // 2 -> 3: MemberLooks, the looks and names the player gave the band (and PlayerLook, their
+    // own, which a profile without one reads as unchanged). No version 2 profile has changed any,
+    // so every member is the candidate as they came: an empty object. One already
+    // there (an older build opened a newer file and saved it without it, then this ran again) is kept.
+    void MigrateV2ToV3( json& ioRoot )
+    {
+        if( !ioRoot.contains( "MemberLooks" ) || !ioRoot["MemberLooks"].is_object() )
+        {
+            ioRoot["MemberLooks"] = json::object();
+        }
+    }
+
+
+    // The migrations, oldest first: kMigrations[n] takes a profile from version n + 1 to n + 2,
+    // on the JSON, before anything is read from it. For the next format: raise
+    // PlayerProfile::kVersion, write its step above and add it to the end of this list.
+    // A step can run twice over one profile: an older build that opens a newer file saves it as
+    // its own version without the keys it doesn't know, and the step then derives them again
+    // (1 -> 2: every banked song is beaten again). So a step that changes a key older builds
+    // keep must be safe to apply twice.
+    using Migration = void ( * )( json& ioRoot );
+    const Migration kMigrations[] = {
+        MigrateV1ToV2,
+        MigrateV2ToV3,
+    };
+    static_assert( std::size( kMigrations ) == static_cast<size_t>( PlayerProfile::kVersion - 1 ), "one migration for each version before PlayerProfile::kVersion" );
+
+
+    // Brings a profile of inFromVersion (1 or more) up to PlayerProfile::kVersion. A profile
+    // already there, or from a newer build, is left as it is.
+    void Migrate( json& ioRoot, int inFromVersion )
+    {
+        for( int version = inFromVersion; version < PlayerProfile::kVersion; ++version )
+        {
+            kMigrations[version - 1]( ioRoot );
+            ioRoot["Version"] = version + 1;
+        }
+    }
+
+
+    // A time as LastPlayed keeps it. Missing, not a JSON integer (1700000000.0 isn't one) or
+    // before the epoch: 0, not known.
+    std::int64_t ReadTime( const json& inEntry, const char* inKey )
+    {
+        if( !inEntry.contains( inKey ) || !inEntry[inKey].is_number_integer() )
+        {
+            return 0;
+        }
+        return std::max<std::int64_t>( 0, inEntry[inKey].get<std::int64_t>() );
+    }
+
+
+    // Banked and Beaten at the same length, the longer one's: a song past the end of either is
+    // not banked (-1) and not beaten, so nothing is lost and nothing is gained.
+    void PadStoryRecord( PlayerProfile::StoryRecord& ioRecord )
+    {
+        const size_t songs = std::max( ioRecord.Banked.size(), ioRecord.Beaten.size() );
+        ioRecord.Banked.resize( songs, -1.0 );
+        ioRecord.Beaten.resize( songs, false );
+    }
+
+
+    // Copies a newer build's profile (inText, read from inFile) beside itself, as
+    // <file>.v<version>, or .v<version>.1, .2 and so on when that name holds a different file: a
+    // copy is never written over, since an earlier one can hold what a later one has lost. The
+    // same file is not copied twice. outCopy is the copy's name (the one tried, when it fails);
+    // false, with why, when there is no copy.
+    bool KeepNewerFile( const std::string& inFile, int inVersion, const std::string& inText, std::string& outCopy, std::string& outWhy )
+    {
+        const std::string base = inFile + ".v" + std::to_string( inVersion );
+        for( int n = 0;; ++n )
+        {
+            outCopy = n == 0 ? base : base + "." + std::to_string( n );
+            std::error_code error;
+            const std::filesystem::file_status status = std::filesystem::status( outCopy, error );
+            if( !std::filesystem::exists( status ) )
+            {
+                // Missing, or not to be looked at: the copy says which.
+                std::filesystem::copy_file( inFile, outCopy, std::filesystem::copy_options::none, error );
+                outWhy = error.message();
+                return !error;
+            }
+            if( !std::filesystem::is_regular_file( status ) )
+            {
+                outWhy = "something that isn't a file has that name";
+                return false;
+            }
+            std::ifstream in( outCopy, std::ios::binary );
+            std::stringstream text;
+            text << in.rdbuf();
+            if( in && text.str() == inText )
+            {
+                return true;
+            }
+        }
+    }
+}
+
+
+bool PlayerProfile::StoryRecord::IsBeaten( int inSong ) const
+{
+    return inSong >= 0 && inSong < static_cast<int>( Beaten.size() ) && Beaten[inSong];
+}
+
+
+void PlayerProfile::StoryRecord::SetBeaten( int inSong, bool inBeaten )
+{
+    if( inSong < 0 )
+    {
+        return;
+    }
+    if( inSong >= static_cast<int>( Beaten.size() ) )
+    {
+        if( !inBeaten )
+        {
+            return;
+        }
+        Beaten.resize( static_cast<size_t>( inSong ) + 1, false );
+    }
+    Beaten[inSong] = inBeaten;
+}
+
+
+int PlayerProfile::StoryRecord::BeatenCount() const
+{
+    return static_cast<int>( std::count( Beaten.begin(), Beaten.end(), true ) );
+}
+
+
+bool PlayerProfile::StoryRecord::AllBeaten( int inSongCount ) const
+{
+    for( int i = 0; i < inSongCount; ++i )
+    {
+        if( !IsBeaten( i ) )
+        {
+            return false;
+        }
+    }
+    return inSongCount > 0;
+}
+
 
 PlayerProfile::PlayerProfile()
     // --profile <file>: another profile for this run (tests and captures, which shouldn't touch the player's).
@@ -23,6 +228,12 @@ PlayerProfile::PlayerProfile( const std::string& inFile )
 
 
 PlayerProfile::Outcome PlayerProfile::RecordSong( const std::string& inSongKey, const SongResult& inResult )
+{
+    return RecordSong( inSongKey, inResult, NowUtc() );
+}
+
+
+PlayerProfile::Outcome PlayerProfile::RecordSong( const std::string& inSongKey, const SongResult& inResult, std::int64_t inPlayedAt )
 {
     Outcome outcome;
     if( inSongKey.empty() )
@@ -41,6 +252,10 @@ PlayerProfile::Outcome PlayerProfile::RecordSong( const std::string& inSongKey, 
     record.BestAccuracy = std::max( record.BestAccuracy, inResult.Accuracy );
     record.BestCombo = std::max( record.BestCombo, inResult.MaxCombo );
     record.FullCombo = record.FullCombo || fullCombo;
+    if( inPlayedAt > 0 )
+    {
+        record.LastPlayed = inPlayedAt;
+    }
     RecentSongs.erase( std::remove( RecentSongs.begin(), RecentSongs.end(), inSongKey ), RecentSongs.end() );
     RecentSongs.insert( RecentSongs.begin(), inSongKey );
     if( RecentSongs.size() > kRecentSongs )
@@ -91,6 +306,13 @@ const PlayerProfile::LessonRecord* PlayerProfile::FindLesson( const std::string&
 }
 
 
+const PlayerProfile::StoryRecord* PlayerProfile::FindStory( const std::string& inSetId ) const
+{
+    const auto it = Story.find( inSetId );
+    return it == Story.end() ? nullptr : &it->second;
+}
+
+
 int PlayerProfile::FullCombos() const
 {
     return static_cast<int>( std::count_if( m_songs.begin(), m_songs.end(), []( const auto& inEntry ) { return inEntry.second.FullCombo; } ) );
@@ -127,10 +349,17 @@ void PlayerProfile::SetLessonPassed( const std::string& inLessonId, bool inPasse
 }
 
 
+std::int64_t PlayerProfile::NowUtc()
+{
+    // system_clock counts from the Unix epoch, UTC, on every platform (C++20).
+    return static_cast<std::int64_t>( std::chrono::duration_cast<std::chrono::seconds>( std::chrono::system_clock::now().time_since_epoch() ).count() );
+}
+
+
 json PlayerProfile::ToJson() const
 {
     json root;
-    root["Version"] = 1;
+    root["Version"] = kVersion;
     json songs = json::object();
     for( const auto& [key, record] : m_songs )
     {
@@ -140,6 +369,7 @@ json PlayerProfile::ToJson() const
             { "BestAccuracy", record.BestAccuracy },
             { "BestCombo", record.BestCombo },
             { "FullCombo", record.FullCombo },
+            { "LastPlayed", record.LastPlayed },
         };
     }
     root["Songs"] = songs;
@@ -160,13 +390,35 @@ json PlayerProfile::ToJson() const
     json story = json::object();
     for( const auto& [id, record] : Story )
     {
+        StoryRecord padded = record;
+        PadStoryRecord( padded );
         story[id] = {
-            { "Banked", record.Banked },
-            { "Passed", record.Passed },
+            { "Banked", padded.Banked },
+            { "Beaten", padded.Beaten },
+            { "Passed", padded.Passed },
         };
     }
     root["Story"] = story;
     root["BandMembers"] = BandMembers;
+    // Only what was changed, as MemberLook keeps it.
+    const auto lookJson = []( const MemberLook& inLook ) {
+        json entry = json::object();
+        if( !inLook.Name.empty() ) entry["Name"] = inLook.Name;
+        if( !inLook.Body.empty() ) entry["Body"] = inLook.Body;
+        if( !inLook.Skin.empty() ) entry["Skin"] = inLook.Skin;
+        if( !inLook.Attachments.empty() ) entry["Attachments"] = inLook.Attachments;
+        return entry;
+    };
+    json looks = json::object();
+    for( const auto& [id, look] : MemberLooks )
+    {
+        if( !look.Empty() )
+        {
+            looks[id] = lookJson( look );
+        }
+    }
+    root["MemberLooks"] = looks;
+    root["PlayerLook"] = lookJson( PlayerLook );
     root["UnlockedItems"] = UnlockedItems;
     root["Notices"] = Notices;
     root["NewItems"] = NewItems;
@@ -178,11 +430,29 @@ json PlayerProfile::ToJson() const
 
 void PlayerProfile::FromJson( const json& inRoot )
 {
+    m_loadedVersion = VersionOf( inRoot );
+    if( inRoot.is_object() && m_loadedVersion < kVersion )
+    {
+        json migrated = inRoot;
+        Migrate( migrated, m_loadedVersion );
+        Read( migrated );
+        return;
+    }
+    // The current format, or a newer build's: read for the keys this build knows. What it
+    // doesn't know isn't kept, so ToJson can't write it back (Load keeps the file for that).
+    Read( inRoot );
+}
+
+
+void PlayerProfile::Read( const json& inRoot )
+{
     m_songs.clear();
     m_lessons.clear();
     CompletedGigs.clear();
     Story.clear();
     BandMembers.clear();
+    MemberLooks.clear();
+    PlayerLook = MemberLook();
     UnlockedItems.clear();
     Notices.clear();
     NewItems.clear();
@@ -208,6 +478,7 @@ void PlayerProfile::FromJson( const json& inRoot )
             record.BestAccuracy = entry.value( "BestAccuracy", 0.0 );
             record.BestCombo = entry.value( "BestCombo", 0 );
             record.FullCombo = entry.value( "FullCombo", false );
+            record.LastPlayed = ReadTime( entry, "LastPlayed" );
         }
     }
     if( inRoot.contains( "Lessons" ) && inRoot["Lessons"].is_object() )
@@ -257,6 +528,15 @@ void PlayerProfile::FromJson( const json& inRoot )
                     record.Banked.push_back( value.is_number() ? value.get<double>() : -1.0 );
                 }
             }
+            if( entry.contains( "Beaten" ) && entry["Beaten"].is_array() )
+            {
+                for( const json& value : entry["Beaten"] )
+                {
+                    record.Beaten.push_back( value.is_boolean() && value.get<bool>() );
+                }
+            }
+            // A file changed by hand can have one longer than the other.
+            PadStoryRecord( record );
         }
     }
     if( inRoot.contains( "BandMembers" ) && inRoot["BandMembers"].is_object() )
@@ -268,6 +548,46 @@ void PlayerProfile::FromJson( const json& inRoot )
                 BandMembers[seat] = member.get<std::string>();
             }
         }
+    }
+    // A look as MemberLook keeps it: what isn't a string (or a list of them) reads as unchanged.
+    const auto readLook = []( const json& inEntry ) {
+        MemberLook look;
+        if( !inEntry.is_object() )
+        {
+            return look;
+        }
+        const auto text = [&inEntry]( const char* inKey ) {
+            return inEntry.contains( inKey ) && inEntry[inKey].is_string() ? inEntry[inKey].get<std::string>() : std::string();
+        };
+        look.Name = text( "Name" );
+        look.Body = text( "Body" );
+        look.Skin = text( "Skin" );
+        if( inEntry.contains( "Attachments" ) && inEntry["Attachments"].is_array() )
+        {
+            for( const json& value : inEntry["Attachments"] )
+            {
+                if( value.is_string() && !value.get<std::string>().empty() )
+                {
+                    look.Attachments.push_back( value.get<std::string>() );
+                }
+            }
+        }
+        return look;
+    };
+    if( inRoot.contains( "MemberLooks" ) && inRoot["MemberLooks"].is_object() )
+    {
+        for( const auto& [id, entry] : inRoot["MemberLooks"].items() )
+        {
+            MemberLook look = readLook( entry );
+            if( !id.empty() && !look.Empty() )
+            {
+                MemberLooks[id] = std::move( look );
+            }
+        }
+    }
+    if( inRoot.contains( "PlayerLook" ) )
+    {
+        PlayerLook = readLook( inRoot["PlayerLook"] );
     }
     readSet( "UnlockedItems", UnlockedItems );
     if( inRoot.contains( "NewItems" ) && inRoot["NewItems"].is_array() )
@@ -327,12 +647,28 @@ void PlayerProfile::Load()
         return;
     }
     FromJson( root );
+    if( m_loadedVersion > kVersion )
+    {
+        // A newer build's profile. Saving writes this build's format, without whatever the newer
+        // one added, so the file is copied beside it first; if it can't be, nothing is saved.
+        std::string kept;
+        std::string why;
+        m_saveBlocked = !KeepNewerFile( m_file, m_loadedVersion, text.str(), kept, why );
+        if( m_saveBlocked )
+        {
+            YIKES( "PlayerProfile: " + m_file + " is version " + std::to_string( m_loadedVersion ) + ", newer than this build's " + std::to_string( kVersion ) + ", and couldn't be copied to " + kept + " (" + why + "); nothing will be saved this run" );
+        }
+        else
+        {
+            BRUH( "PlayerProfile: " + m_file + " is version " + std::to_string( m_loadedVersion ) + ", newer than this build's " + std::to_string( kVersion ) + "; it is kept as " + kept + " and will be saved as version " + std::to_string( kVersion ) );
+        }
+    }
 }
 
 
 void PlayerProfile::Save() const
 {
-    if( m_file.empty() )
+    if( m_file.empty() || m_saveBlocked )
     {
         return;
     }

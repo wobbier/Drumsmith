@@ -314,3 +314,37 @@ private:
     // Adds the song in inFolder (a folder holding TrackData.txt) to the list.
     void LoadSongFolder( const std::string& inFolder );
 };
+
+// What is wrong with a song as content (the library's verification marks). An Error means it
+// can't be played properly, a Warning that something a player notices is off, a Note that
+// metadata nobody depends on is missing.
+struct TrackIssue
+{
+    enum class Level : int { Note = 0, Warning, Error };
+    Level m_level = Level::Note;
+    std::string m_code;     // "no-notes", "metronome-stem"...: one per check, for tests and filters
+    std::string m_text;     // for the screen
+};
+
+struct TrackVerification
+{
+    std::vector<TrackIssue> m_issues;   // errors first, then warnings, then notes
+
+    int Count( TrackIssue::Level inLevel ) const;
+    bool Has( const std::string& inCode ) const;
+    // The worst level among the issues; -1 for a clean song.
+    int Worst() const;
+};
+
+namespace TrackVerify
+{
+    // Whether an audio file's name says it is a click track ("click.ogg", "Metronome.wav",
+    // "count-in.ogg"). By name only: a click mixed into song.ogg can't be seen from here.
+    bool IsMetronomeFile( const std::string& inFileName );
+    // The stems AudioPack plays beside the song's own file ("drums_1.ogg", "guitar.ogg"...).
+    bool IsPlayedStem( const std::string& inFileName );
+    // Checks the song's metadata against inFiles, the file names in its folder.
+    TrackVerification Check( const TrackData& inTrack, const std::vector<std::string>& inFiles );
+    // The same, listing the song's folder (TrackData::GetDirectory).
+    TrackVerification Check( const TrackData& inTrack );
+}

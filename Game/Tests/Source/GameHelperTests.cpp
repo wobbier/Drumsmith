@@ -7,6 +7,7 @@
 #include "CoreGame/Practice.h"
 #include "CoreGame/TrackList.h"
 #include "JSON.h"
+#include "Midi/DrumMenuNav.h"
 #include "Midi/MidiDevice.h"
 #include "UI/MusicLinks.h"
 #include <algorithm>
@@ -394,4 +395,38 @@ TEST_CASE( "A room's speaker pans by balance: the far side quieter, neither side
             CHECK( gain >= 0.f );
         }
     }
+}
+
+
+TEST_CASE( "The kit's pads drive the menus: snare accepts, toms move, a crash goes back" )
+{
+    UiNavAction action = UiNavAction::Back;
+    CHECK( DrumMenuNav::ActionFor( PadId::Snare, action ) );
+    CHECK( action == UiNavAction::Accept );
+    CHECK( DrumMenuNav::ActionFor( PadId::HighTom, action ) );
+    CHECK( action == UiNavAction::Up );
+    CHECK( DrumMenuNav::ActionFor( PadId::MidTom, action ) );
+    CHECK( action == UiNavAction::Down );
+    CHECK( DrumMenuNav::ActionFor( PadId::ClosedHiHat, action ) );
+    CHECK( action == UiNavAction::Left );
+    CHECK( DrumMenuNav::ActionFor( PadId::FloorTom, action ) );
+    CHECK( action == UiNavAction::Right );
+    CHECK( DrumMenuNav::ActionFor( PadId::Crash2, action ) );
+    CHECK( action == UiNavAction::Back );
+    // Feet and the far cymbals do nothing.
+    for( PadId pad : { PadId::Bass, PadId::HiHatPedal, PadId::Ride, PadId::Splash, PadId::China, PadId::Invalid } )
+    {
+        CHECK_FALSE( DrumMenuNav::ActionFor( pad, action ) );
+    }
+}
+
+
+TEST_CASE( "Of pads struck together only the loudest one that does something moves the menu" )
+{
+    UiNavAction action = UiNavAction::Back;
+    // A mid tom strike with the high tom ringing in sympathy, and a louder kick that means nothing.
+    CHECK( DrumMenuNav::Loudest( { { PadId::HighTom, 18 }, { PadId::MidTom, 96 }, { PadId::Bass, 120 } }, action ) );
+    CHECK( action == UiNavAction::Down );
+    CHECK_FALSE( DrumMenuNav::Loudest( { { PadId::Bass, 120 }, { PadId::Ride, 80 } }, action ) );
+    CHECK_FALSE( DrumMenuNav::Loudest( {}, action ) );
 }

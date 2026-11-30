@@ -1,0 +1,234 @@
+{
+ "Notes": [
+  {
+   "EditorLane": 0,
+   "NoteName": "bass1",
+   "TriggerTime": 0.0,
+   "TriggerTimeMS": 0
+  },
+  {
+   "EditorLane": 1,
+   "NoteName": "snare1",
+   "TriggerTime": 0.5,
+   "TriggerTimeMS": 500
+  },
+  {
+   "EditorLane": 3,
+   "NoteName": "closed_hh",
+   "TriggerTime": 1.0,
+   "TriggerTimeMS": 1000
+  },
+  {
+   "EditorLane": 3,
+   "NoteName": "closed_hh",
+   "TriggerTime": 1.5,
+   "TriggerTimeMS": 1500
+  },
+  {
+   "EditorLane": 0,
+   "NoteName": "bass1",
+   "TriggerTime": 2.0,
+   "TriggerTimeMS": 2000
+  },
+  {
+   "EditorLane": 1,
+   "NoteName": "snare1",
+   "TriggerTime": 2.5,
+   "TriggerTimeMS": 2500
+  },
+  {
+   "EditorLane": 3,
+   "NoteName": "closed_hh",
+   "TriggerTime": 3.0,
+   "TriggerTimeMS": 3000
+  },
+  {
+   "EditorLane": 4,
+   "NoteName": "crash1",
+   "TriggerTime": 3.5,
+   "TriggerTimeMS": 3500
+  }
+ ],
+ "Beats": [
+  [
+   0.0,
+   1
+  ],
+  [
+   0.5,
+   0
+  ],
+  [
+   1.0,
+   0
+  ],
+  [
+   1.5,
+   0
+  ],
+  [
+   2.0,
+   1
+  ],
+  [
+   2.5,
+   0
+  ],
+  [
+   3.0,
+   0
+  ],
+  [
+   3.5,
+   0
+  ],
+  [
+   4.0,
+   1
+  ],
+  [
+   4.5,
+   0
+  ],
+  [
+   5.0,
+   0
+  ],
+  [
+   5.5,
+   0
+  ],
+  [
+   6.0,
+   1
+  ],
+  [
+   6.5,
+   0
+  ],
+  [
+   7.0,
+   0
+  ],
+  [
+   7.5,
+   0
+  ],
+  [
+   8.0,
+   1
+  ],
+  [
+   8.5,
+   0
+  ],
+  [
+   9.0,
+   0
+  ],
+  [
+   9.5,
+   0
+  ],
+  [
+   10.0,
+   1
+  ],
+  [
+   10.5,
+   0
+  ],
+  [
+   11.0,
+   0
+  ],
+  [
+   11.5,
+   0
+  ],
+  [
+   12.0,
+   1
+  ],
+  [
+   12.5,
+   0
+  ],
+  [
+   13.0,
+   0
+  ],
+  [
+   13.5,
+   0
+  ],
+  [
+   14.0,
+   1
+  ],
+  [
+   14.5,
+   0
+  ],
+  [
+   15.0,
+   0
+  ],
+  [
+   15.5,
+   0
+  ],
+  [
+   16.0,
+   1
+  ]
+ ],
+ "Venue": {
+  "Lighting": [
+   [
+    0.0,
+    "verse"
+   ]
+  ],
+  "Sections": [
+   [
+    0.0,
+    "intro"
+   ],
+   [
+    8.0,
+    "chorus_1"
+   ]
+  ],
+  "Crowd": [
+   [
+    0.0,
+    "normal"
+   ]
+  ],
+  "Cameras": [
+   [
+    0.0,
+    "directed_all"
+   ]
+  ],
+  "Band": {
+   "drums": [
+    [
+     0.0,
+     "play"
+    ]
+   ]
+  },
+  "SongEvents": [
+   [
+    0.0,
+    "music_start"
+   ],
+   [
+    15.0,
+    "end"
+   ]
+  ]
+ }
+}

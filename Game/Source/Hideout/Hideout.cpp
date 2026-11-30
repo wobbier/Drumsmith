@@ -1,4 +1,5 @@
 #include "Hideout/Hideout.h"
+#include <optick.h>
 #include "Mathf.h"
 #include "CLog.h"
 #include "Dementia.h"
@@ -15,6 +16,7 @@
 #include "Components/Transform.h"
 #include "Config/PlayerProfile.h"
 #include "Core/CommandLine.h"
+#include "CoreGame/BandSession.h"
 #include "CoreGame/GigSession.h"
 #include "CoreGame/LessonPatterns.h"
 #include "CoreGame/Progression.h"
@@ -31,6 +33,7 @@
 #include "World/SceneSerializer.h"
 #include "World/SceneStreaming.h"
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -204,6 +207,7 @@ Hideout::~Hideout()
     m_kit.Clear();
     m_members.clear();
     m_memberKit.Clear();
+    ClearShelf();
 }
 
 
@@ -219,6 +223,7 @@ namespace
 
 void Hideout::BuildBand( const TrackData* inTrack )
 {
+    OPTICK_EVENT( "Hideout::BuildBand" );
     m_band.Clear();
     m_chart = TrackData();
     if( inTrack )
@@ -236,6 +241,10 @@ void Hideout::BuildBand( const TrackData* inTrack )
     drums.Yaw = m_drummerYaw;
     drums.Present = true;
     m_band.CastSeed = m_drummerCast;
+    // The drummer is the player, as they've made themselves (or as the band panel is trying them).
+    const BandRoster::Member player = m_rosterOpen && m_rosterSeat == BandRoster::kPlayerSeat ? m_rosterDraft : BandRoster::Player( PlayerProfile::GetInstance() );
+    m_band.Picks = {};
+    m_band.Picks[VenueData::Drums] = { player.Body, BandRoster::SkinTexture( player.Skin ) };
     // No song (or one with no chart): the drummer sits at the kit, idle.
     static const std::vector<NoteData> kNoNotes;
     static const std::vector<BeatData> kNoBeats;
@@ -315,18 +324,23 @@ void Hideout::ApplyFinish( float inDeltaTime )
 
 void Hideout::UpdateDrummer( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::UpdateDrummer" );
     if( !m_hasDrummer )
     {
         return;
     }
     TrackRadio& radio = TrackRadio::GetInstance();
-    const TrackData* track = radio.GetCurrentTrack();
-    if( track != m_bandTrack )
+    // Behind the library the radio is the hovered song's preview: the drummer sits it out, as it
+    // was, rather than build a band for every song pointed at. A room loaded there gets one with
+    // no song.
+    const bool unbuilt = m_bandTrack == reinterpret_cast<const void*>( 1 );
+    const TrackData* track = m_library ? nullptr : radio.GetCurrentTrack();
+    if( m_library ? unbuilt : track != m_bandTrack )
     {
         m_bandTrack = track;
         BuildBand( track );
     }
-    if( radio.IsPlaying() )
+    if( radio.IsPlaying() && track )
     {
         m_bandSeconds = radio.GetPositionMS() / 1000.0;
     }
@@ -352,33 +366,10 @@ void Hideout::BuildMembers( World& inWorld, const std::vector<Entity*>& inEntiti
     m_memberGroup = EntityHandle();
     const PlayerProfile& profile = PlayerProfile::GetInstance();
     const Progression& progression = Progression::GetInstance();
-    // Who sits in each seat: the candidate the player took at that seat's audition.
-    const auto candidateFor = [&]( const std::string& inSeat ) -> const ProgressionCandidate* {
-        const auto hired = profile.BandMembers.find( inSeat );
-        if( hired == profile.BandMembers.end() )
-        {
-            return nullptr;
-        }
-        for( const ProgressionAudition& audition : progression.Auditions() )
-        {
-            if( audition.Seat != inSeat )
-            {
-                continue;
-            }
-            for( const ProgressionCandidate& candidate : audition.Candidates )
-            {
-                if( candidate.Id == hired->second )
-                {
-                    return &candidate;
-                }
-            }
-        }
-        return nullptr;
-    };
     struct Spot
     {
         const HideoutMember* Marker;
-        const ProgressionCandidate* Candidate;
+        BandRoster::Member Look;
         Vector3 Feet;
     };
     std::vector<Spot> spots;
@@ -389,12 +380,13 @@ void Hideout::BuildMembers( World& inWorld, const std::vector<Entity*>& inEntiti
         {
             continue;
         }
-        // One spot a seat: the first in the room.
+        // One spot a seat: the first in the room. Who sits there is the candidate the player took
+        // at that seat's audition, as the player has made them over.
         const bool taken = std::any_of( spots.begin(), spots.end(), [&]( const Spot& inSpot ) { return inSpot.Marker->Seat == marker->Seat; } );
-        const ProgressionCandidate* candidate = taken ? nullptr : candidateFor( marker->Seat );
-        if( candidate )
+        BandRoster::Member look;
+        if( !taken && BandRoster::Find( marker->Seat, progression, profile, look ) )
         {
-            spots.push_back( { marker, candidate, entity->GetComponent<Transform>().GetWorldPosition() } );
+            spots.push_back( { marker, std::move( look ), entity->GetComponent<Transform>().GetWorldPosition() } );
         }
     }
     if( spots.empty() )
@@ -425,39 +417,68 @@ void Hideout::BuildMembers( World& inWorld, const std::vector<Entity*>& inEntiti
         member.Random = 0x9E3779B9u ^ static_cast<uint32_t>( ( i + 1 ) * 2654435761u );
         member.Phase = static_cast<float>( i ) * 0.37f;
         member.GlanceLeft = 2.f + static_cast<float>( i ) * 1.7f;
-
-        Performer::Look look;
-        const std::string model = "Assets/Models/People/" + spot.Candidate->Body + ".fbx";
-        for( const People::Person& person : People::kPeople )
-        {
-            if( model == person.Model )
-            {
-                look.ModelPath = person.Model;
-                look.Mouth = Vector3( person.Mouth );
-            }
-        }
-        if( !spot.Candidate->Clothes.empty() )
-        {
-            look.TexturePath = "Assets/Models/Venue/" + spot.Candidate->Clothes + ".png";
-        }
-        member.Body.Build( m_memberKit, group, member.Feet, member.Yaw, look );
-        member.Body.Show( false );
         if( member.Phone )
         {
             member.PhoneBody = m_memberKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.075f, 0.155f, 0.009f ), Vector3( 0.03f, 0.03f, 0.035f ), group,
                 Vector3( 0.f, 0.f, 0.f ), false, "Phone" );
-            if( m_memberGroup && member.PhoneBody )
-            {
-                member.PhoneBody->SetActive( false );
-            }
         }
-        INFO_FMT( "[Hideout]", "%s (%s) hangs out here", spot.Candidate->Name.c_str(), member.Seat.c_str() );
+        DressMember( member, spot.Look );
+        INFO_FMT( "[Hideout]", "%s (%s) hangs out here, as %s in %s", member.Look.Name.c_str(), member.Seat.c_str(), BandRoster::BodyName( member.Look.Body ).c_str(),
+            BandRoster::SkinName( member.Look.Skin ).c_str() );
     }
+}
+
+
+void Hideout::DressMember( Member& ioMember, const BandRoster::Member& inLook )
+{
+    Transform* group = m_memberGroup ? m_memberGroup->TryGetComponent<Transform>() : nullptr;
+    if( !group )
+    {
+        return;
+    }
+    // The figure they had goes, and everything under it (World destroys a hierarchy).
+    if( Transform* root = ioMember.Body.Root() )
+    {
+        if( root->Parent ) root->Parent->MarkForDelete();
+    }
+    ioMember.Body = Performer();
+    ioMember.Look = inLook;
+    Performer::Look look;
+    look.ModelPath = BandRoster::BodyModel( inLook.Body );
+    look.TexturePath = BandRoster::SkinTexture( inLook.Skin );
+    if( inLook.Body >= 0 && inLook.Body < People::kCount )
+    {
+        look.Mouth = Vector3( People::kPeople[inLook.Body].Mouth );
+    }
+    ioMember.Body.Build( m_memberKit, group, ioMember.Feet, ioMember.Yaw, look );
+    // Hidden until the model has loaded (UpdateMembers), so nobody shows in a T-pose.
+    ioMember.Body.Show( false );
+    ioMember.Shown = false;
+    if( ioMember.PhoneBody )
+    {
+        ioMember.PhoneBody->SetActive( false );
+    }
+}
+
+
+void Hideout::RebuildMembers()
+{
+    if( !m_world )
+    {
+        return;
+    }
+    std::vector<Entity*> hangouts;
+    for( const EntityHandle& handle : m_hangouts )
+    {
+        if( handle ) hangouts.push_back( handle.Get() );
+    }
+    BuildMembers( *m_world, hangouts );
 }
 
 
 void Hideout::UpdateMembers( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::UpdateMembers" );
     if( m_members.empty() )
     {
         return;
@@ -667,6 +688,7 @@ void Hideout::UpdateMembers( float inDeltaTime )
 
 void Hideout::UpdateFocus( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::UpdateFocus" );
     PostProcess* post = m_camera ? m_camera->TryGetComponent<PostProcess>() : nullptr;
     if( !post || !post->DepthOfField )
     {
@@ -703,6 +725,7 @@ void Hideout::ApplyBandName()
 
 void Hideout::UpdateMusic( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::UpdateMusic" );
     TrackRadio& radio = TrackRadio::GetInstance();
     const TrackData* track = radio.GetCurrentTrack();
     if( track != m_music.Track )
@@ -720,9 +743,27 @@ void Hideout::UpdateMusic( float inDeltaTime )
                 m_music.Measures.push_back( beat.m_measure );
             }
         }
-        else if( track && !track->GetDirectory().empty() )
+        // Otherwise from the chart beside it, read below.
+        m_beatReadWanted = track && track->m_beats.empty() && !track->GetDirectory().empty();
+    }
+    // A read that has finished is this song's grid, unless the radio has moved on since.
+    if( m_beatRead.valid() && m_beatRead.wait_for( std::chrono::seconds( 0 ) ) == std::future_status::ready )
+    {
+        BeatGrid grid = m_beatRead.get();
+        if( m_beatReadTrack == m_music.Track && !m_beatReadWanted )
         {
-            const Path file( track->GetDirectory() + "/NoteData.txt" );
+            m_music.Beats = std::move( grid.Beats );
+            m_music.Measures = std::move( grid.Measures );
+        }
+        m_beatReadTrack = nullptr;
+    }
+    if( m_beatReadWanted && !m_beatRead.valid() && track )
+    {
+        m_beatReadWanted = false;
+        m_beatReadTrack = track;
+        m_beatRead = std::async( std::launch::async, [directory = track->GetDirectory()]() {
+            BeatGrid grid;
+            const Path file( directory + "/NoteData.txt" );
             if( file.Exists )
             {
                 const json root = json::parse( File( file ).Read(), nullptr, false );
@@ -732,13 +773,14 @@ void Hideout::UpdateMusic( float inDeltaTime )
                     {
                         if( beat.is_array() && beat.size() >= 2 && beat[0].is_number() )
                         {
-                            m_music.Beats.push_back( beat[0].get<float>() );
-                            m_music.Measures.push_back( beat[1].is_number() && beat[1].get<int>() != 0 );
+                            grid.Beats.push_back( beat[0].get<float>() );
+                            grid.Measures.push_back( beat[1].is_number() && beat[1].get<int>() != 0 );
                         }
                     }
                 }
             }
-        }
+            return grid;
+        } );
     }
     const float level = radio.IsPlaying() ? radio.GetLevel() : 0.f;
     m_music.Level += ( level - m_music.Level ) * ( 1.f - std::exp( -inDeltaTime * 10.f ) );
@@ -768,6 +810,7 @@ void Hideout::UpdateMusic( float inDeltaTime )
 
 void Hideout::UpdateMotions( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::UpdateMotions" );
     m_time += inDeltaTime;
     constexpr float kTau = 6.2831853f;
     for( Motion& motion : m_motions )
@@ -895,6 +938,7 @@ void Hideout::UpdateMotions( float inDeltaTime )
 
 void Hideout::ApplyRadio( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::ApplyRadio" );
     const auto radio = std::find_if( m_stations.begin(), m_stations.end(), []( const Station& inStation ) { return inStation.Kind == static_cast<int>( HideoutStation::Kind::Radio ); } );
     if( radio == m_stations.end() )
     {
@@ -924,10 +968,11 @@ void Hideout::ApplyRadio( float inDeltaTime )
 
 const std::vector<const char*>& Hideout::Events()
 {
-    static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_song", "audition_pick", "audition_skip", "debug_story", "band_name_edit",
+    static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_song", "audition_pick", "audition_skip", "debug_story", "band_name_edit",
         "band_name_save", "band_name_cancel", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
-        "debug_freelook", "wish_show" };
+        "debug_freelook", "debug_hire", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_body", "roster_skin", "roster_default", "roster_save",
+        "roster_cancel", "guitar_seat", "guitar_seat_difficulty" };
     return kEvents;
 }
 
@@ -945,9 +990,26 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetNumber( inModel, "band_naming", 0 );
     inUi.ModelSetString( inModel, "band_label", "" );
     inUi.ModelSetString( inModel, "band_name_input", "" );
+    // The band panel (FillRoster).
+    inUi.ModelSetNumber( inModel, "roster_count", 0 );
+    inUi.ModelSetNumber( inModel, "roster_open", 0 );
+    inUi.ModelSetNumber( inModel, "roster_editing", 0 );
+    inUi.ModelSetNumber( inModel, "roster_changed", 0 );
+    inUi.ModelSetNumber( inModel, "roster_here", 0 );
+    inUi.ModelSetNumber( inModel, "roster_player", 0 );
+    for( const char* key : { "roster_label", "roster_status", "roster_seat", "roster_came", "roster_body", "roster_skin", "roster_name_input" } )
+    {
+        inUi.ModelSetString( inModel, key, "" );
+    }
+    inUi.ModelSetListCount( inModel, "roster_members", 0 );
     inUi.ModelSetListCount( inModel, "records", 0 );
     inUi.ModelSetListCount( inModel, "gigs", 0 );
     inUi.ModelSetListCount( inModel, "wishes", 0 );
+    // The guitarist's seat, on the gig board (CoreGame/BandSession.h).
+    inUi.ModelSetNumber( inModel, "guitar_seat", 0 );
+    inUi.ModelSetNumber( inModel, "guitar_seat_state", 0 );
+    inUi.ModelSetString( inModel, "guitar_seat_label", "" );
+    inUi.ModelSetString( inModel, "guitar_seat_difficulty", "" );
     // The debug menu (HideoutDebug.cpp).
     inUi.ModelSetNumber( inModel, "debug_allowed", DebugAllowed() ? 1 : 0 );
     inUi.ModelSetNumber( inModel, "debug_open", 0 );
@@ -964,16 +1026,82 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
 }
 
 
-bool Hideout::Start( World& inWorld, const EntityHandle& inCamera )
+bool Hideout::Start( World& inWorld, const EntityHandle& inCamera, bool inLibrary )
 {
     Clear();
-    // Home: a gig left some other way than its own buttons is over.
-    GigSession::GetInstance().End();
+    m_library = inLibrary;
+    m_arrived = false;
     m_world = &inWorld;
     m_camera = inCamera;
+    if( inLibrary )
+    {
+        // Not home yet: a gig, the progression rules and the hideout's news are left as they are.
+        return Load( false );
+    }
+    // Home: a gig left some other way than its own buttons is over.
+    GigSession::GetInstance().End();
     // The library's patterns (which songs play which lesson), read in the background.
     LessonPatternIndex::GetInstance().Request();
     return Load( true );
+}
+
+
+void Hideout::SetLibraryMode( bool inOn )
+{
+    OPTICK_EVENT( "Hideout::SetLibraryMode" );
+    if( m_library == inOn )
+    {
+        return;
+    }
+    m_library = inOn;
+    if( !m_ready )
+    {
+        return;
+    }
+    // A room without a shelf keeps its camera where it is.
+    const bool fly = m_hasCurrent && m_shelf.Has;
+    m_hover = -1;
+    m_highlightLevel = 0.f;
+    if( m_highlight )
+    {
+        m_highlight->GetComponent<Light>().Intensity = 0.f;
+    }
+    m_intro = -1.f;
+    if( inOn )
+    {
+        Choose( -1 );
+        SetFreeLook( false );
+        m_debugOpen = false;
+        // A tour under way is over; one not started yet still waits.
+        if( m_reveal >= 0 )
+        {
+            m_reveal = static_cast<int>( m_reveals.size() );
+        }
+        // The preview plays clean; back in the room the speaker closes in from there.
+        m_radioOpen = 1.f;
+        TrackRadio::GetInstance().SetSpeaker( RoomSpeaker(), 1.f, 0.f, 1.f );
+    }
+    if( fly )
+    {
+        m_flight = 0.f;
+        m_flightFrom = m_current;
+    }
+    if( inOn || m_arrived )
+    {
+        return;
+    }
+    // The first time home since the scene came up at the library.
+    GigSession::GetInstance().End();
+    LessonPatternIndex::GetInstance().Request();
+    PlayerProfile& profile = PlayerProfile::GetInstance();
+    if( !Progression::GetInstance().Evaluate( profile ).empty() )
+    {
+        // Something opened that the room wasn't built with: build it again (which arrives).
+        profile.Save();
+        Reload( false );
+        return;
+    }
+    Arrive( false );
 }
 
 
@@ -1037,12 +1165,6 @@ bool Hideout::Load( bool inEvaluate )
     }
     // Moving in: the first visit to a room above the last one shown (PlayerProfile::SeenTier).
     m_movingIn = profile.HideoutTier > profile.SeenTier;
-    if( m_movingIn )
-    {
-        profile.SeenTier = profile.HideoutTier;
-        profile.Save();
-    }
-
     // Every entity under the roots, parents first.
     std::vector<Entity*> entities;
     const std::function<void( Transform& )> walk = [&]( Transform& inTransform ) {
@@ -1095,6 +1217,8 @@ bool Hideout::Load( bool inEvaluate )
             case HideoutWhen::When::Night: remove = remove || day; break;
             case HideoutWhen::When::MovingIn: remove = remove || !m_movingIn; break;
             case HideoutWhen::When::Settled: remove = remove || m_movingIn; break;
+            // The stand-in sleeves: the library's shelf takes their place, below.
+            case HideoutWhen::When::Menu: break;
             }
         }
         if( remove )
@@ -1114,6 +1238,31 @@ bool Hideout::Load( bool inEvaluate )
         }
         return false;
     };
+
+    // The room's records: the player's own on the library's shelf, in the hideout too. A room
+    // without such a shelf keeps its stand-in sleeves.
+    std::vector<Entity*> shelves;
+    for( Entity* entity : entities )
+    {
+        const HideoutRecords* records = entity->TryGetComponent<HideoutRecords>();
+        Transform* transform = entity->TryGetComponent<Transform>();
+        if( records && records->Library && transform && !gone( transform ) )
+        {
+            shelves.push_back( entity );
+        }
+    }
+    if( !shelves.empty() )
+    {
+        for( Entity* entity : entities )
+        {
+            const HideoutWhen* when = entity->TryGetComponent<HideoutWhen>();
+            if( when && when->Show == HideoutWhen::When::Menu )
+            {
+                entity->MarkForDelete();
+                removed.push_back( entity );
+            }
+        }
+    }
 
     bool hasView = false;
     m_hasIntro = false;
@@ -1139,14 +1288,6 @@ bool Hideout::Load( bool inEvaluate )
             m_introFrom.Eye = view->IntroEye;
             m_introFrom.Target = view->IntroTarget;
             m_introFrom.FieldOfView = view->FieldOfView + 8.f;
-            // Once a session (and on moving in), not when a capture asks for a station.
-            static bool introPlayed = false;
-            const bool capture = CommandLine::Has( "--hideout-look" ) || CommandLine::Has( "--hideout-station" ) || CommandLine::Has( "--gig" );
-            if( m_hasIntro && ( !introPlayed || m_movingIn ) && !capture && !CommandLine::Has( "--no-hideout-intro" ) )
-            {
-                introPlayed = true;
-                ReplayIntro();
-            }
         }
         if( HideoutStation* marker = entity->TryGetComponent<HideoutStation>() )
         {
@@ -1210,12 +1351,6 @@ bool Hideout::Load( bool inEvaluate )
         };
         reach( transform );
         m_slots.push_back( { slot->Slot, centre, size, slot->ViewOffset } );
-    }
-    // The items just unlocked (PlayerProfile::NewItems), each where its slot's pieces are.
-    Tour( profile.NewItems );
-    if( m_reveals.empty() )
-    {
-        m_reveal = -1;
     }
     m_motions.clear();
     for( Entity* entity : entities )
@@ -1327,13 +1462,16 @@ bool Hideout::Load( bool inEvaluate )
     }
     // The band members the player has hired, each at their seat's HideoutMember.
     std::vector<Entity*> hangouts;
+    m_hangouts.clear();
     for( Entity* entity : entities )
     {
         if( entity->TryGetComponent<HideoutMember>() && !gone( &entity->GetComponent<Transform>() ) )
         {
             hangouts.push_back( entity );
+            m_hangouts.push_back( entity->GetComponent<Transform>().Parent );
         }
     }
+    LoadShelf( inWorld, shelves );
     BuildMembers( inWorld, hangouts );
     if( !hasView )
     {
@@ -1362,19 +1500,54 @@ bool Hideout::Load( bool inEvaluate )
     {
         m_overlayHidden = true;
     }
+    m_ready = true;
+    const double loadMs = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - started ).count();
+    INFO_FMT( "[Hideout]", "%s: %d stations, %d locked items hidden, %s%s, %s, %d entities, loaded in %.0f ms", scenePath.c_str(),
+        static_cast<int>( m_stations.size() ), hidden, day ? "day" : "night", m_movingIn ? ", moving in" : "",
+        m_shelf.Has ? "a shelf" : "no shelf", static_cast<int>( entities.size() ), loadMs );
+    if( !m_library )
+    {
+        Arrive( true );
+    }
+    return true;
+}
+
+
+void Hideout::Arrive( bool inIntro )
+{
+    m_arrived = true;
+    PlayerProfile& profile = PlayerProfile::GetInstance();
+    const Progression& progression = Progression::GetInstance();
+    if( m_movingIn )
+    {
+        profile.SeenTier = profile.HideoutTier;
+        profile.Save();
+    }
+    // The way in: once a session and on moving in, not when a capture asks for a station. Coming
+    // over from the library the camera is already in the room, so only a move in replays it.
+    static bool introPlayed = false;
+    const bool capture = CommandLine::Has( "--hideout-look" ) || CommandLine::Has( "--hideout-station" ) || CommandLine::Has( "--hideout-roster" ) || CommandLine::Has( "--gig" )
+        || CommandLine::Has( "--hideout-eye" );
+    if( m_hasIntro && ( ( inIntro && !introPlayed ) || m_movingIn ) && !capture && !CommandLine::Has( "--no-hideout-intro" ) )
+    {
+        introPlayed = true;
+        ReplayIntro();
+    }
+    // The items just unlocked (PlayerProfile::NewItems), each where its slot's pieces are.
     if( !profile.NewItems.empty() )
     {
+        Tour( profile.NewItems );
         profile.NewItems.clear();
         profile.Save();
     }
     m_notices = profile.Notices;
     m_noticeShown = !m_notices.empty();
+    INFO_FMT( "[Hideout]", "home: %d notices", static_cast<int>( m_notices.size() ) );
     if( !profile.Notices.empty() )
     {
         profile.Notices.clear();
         profile.Save();
     }
-    m_ready = true;
     // --hideout-show <item id>: the wishlist's SHOW ME for that item, once (captures).
     static bool shown = false;
     static const std::string kShow = CommandLine::GetString( "--hideout-show" );
@@ -1395,10 +1568,6 @@ bool Hideout::Load( bool inEvaluate )
         debugOpened = true;
         m_debugOpen = true;
     }
-    const double loadMs = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - started ).count();
-    INFO_FMT( "[Hideout]", "%s: %d stations, %d locked items hidden, %d notices, %s%s, %d entities, loaded in %.0f ms", scenePath.c_str(),
-        static_cast<int>( m_stations.size() ), hidden, static_cast<int>( m_notices.size() ), day ? "day" : "night", m_movingIn ? ", moving in" : "",
-        static_cast<int>( entities.size() ), loadMs );
     // --gig <id> [--gig-songs N] plays a gig straight away, once (for headless checks).
     static bool gigStarted = false;
     static const std::string kGig = CommandLine::GetString( "--gig" );
@@ -1407,12 +1576,12 @@ bool Hideout::Load( bool inEvaluate )
         gigStarted = true;
         if( const ProgressionStorySet* set = progression.FindStorySet( kGig ) )
         {
-            // A story set resumes where the profile left it (--story-song N plays song N instead);
-            // --gig-songs doesn't apply.
+            // A story set resumes where the profile left it (--story-song N plays song N instead,
+            // whatever is locked); --gig-songs doesn't apply.
             GigSession& session = GigSession::GetInstance();
             const int song = CommandLine::GetInt( "--story-song", 0 );
-            if( session.BeginStory( *set, progression.StorySetlist( *set, TrackDatabase::GetInstance().m_trackList.m_tracks ), PlayerProfile::GetInstance() )
-                && ( song <= 0 || session.JumpTo( song - 1 ) ) && session.LaunchCurrent() )
+            if( session.BeginStory( *set, progression.StorySetlist( *set, TrackDatabase::GetInstance().m_trackList.m_tracks ), PlayerProfile::GetInstance(), progression.UnlockAll )
+                && ( song <= 0 || session.JumpTo( song - 1, true ) ) && session.LaunchCurrent() )
             {
                 INFO_FMT( "[Hideout]", "--gig %s: story set, song %d", kGig.c_str(), session.SongIndex() + 1 );
             }
@@ -1457,7 +1626,6 @@ bool Hideout::Load( bool inEvaluate )
     {
         INFO_FMT( "[Hideout]", "station %d: %s", i, m_stations[i].Label.c_str() );
     }
-    return true;
 }
 
 
@@ -1468,6 +1636,7 @@ void Hideout::ReplayIntro()
         return;
     }
     m_intro = 0.f;
+    m_flight = -1.f;
     m_chosen = -1;
     m_introFrom.FieldOfView = FitToWindow( m_overview.FieldOfView + 8.f );
     m_current = m_introFrom;
@@ -1554,6 +1723,10 @@ void Hideout::Clear()
     m_members.clear();
     m_memberKit.Clear();
     m_memberGroup = EntityHandle();
+    m_hangouts.clear();
+    ClearShelf();
+    m_rosterOpen = false;
+    m_rosterSeat.clear();
     m_hasDrummer = false;
     m_bandTrack = reinterpret_cast<const void*>( 1 );
     m_bandShown = true;
@@ -1573,6 +1746,7 @@ void Hideout::Clear()
     m_hover = -1;
     m_highlightLevel = 0.f;
     m_freeLook = false;
+    m_flight = -1.f;
 }
 
 
@@ -1627,8 +1801,252 @@ Hideout::Pose Hideout::PoseOfReveal( const Reveal& inReveal ) const
 }
 
 
+Hideout::Pose Hideout::PoseOfMember( int inMember ) const
+{
+    const Member& member = m_members[inMember];
+    const glm::quat facing = Quaternion::FromEulerDegrees( Vector3( 0.f, member.Yaw, 0.f ) ).InternalQuat;
+    const bool standing = member.How == static_cast<int>( HideoutMember::Rest::Stand );
+    const glm::vec3 feet = member.Feet.InternalVector;
+    glm::vec3 head = feet + glm::vec3( 0.f, standing ? 1.6f : member.SeatHeight + 0.6f, 0.f );
+    if( member.Shown )
+    {
+        head = feet + facing * member.Body.HeadCentre();
+    }
+    return PoseOfFigure( feet, member.Yaw, head, standing, member.SeatHeight, inMember, false );
+}
+
+
+Hideout::Pose Hideout::PoseOfFigure( const glm::vec3& inFeet, float inYaw, const glm::vec3& inHead, bool inStanding, float inSeatHeight, int inSkipMember, bool inSkipDrummer ) const
+{
+    // From in front of them (they face into the room) and a little above, looking down over
+    // anyone sat on the floor before them: the top of the head down to the seat (or the feet,
+    // standing), with room to spare.
+    const glm::quat facing = Quaternion::FromEulerDegrees( Vector3( 0.f, inYaw, 0.f ) ).InternalQuat;
+    const bool standing = inStanding;
+    const glm::vec3 feet = inFeet;
+    const glm::vec3 head = inHead;
+    const float top = head.y + 0.3f;
+    const float bottom = feet.y + ( standing ? 0.f : inSeatHeight * 0.55f );
+    const glm::vec3 middle( head.x, ( top + bottom ) * 0.5f, head.z );
+    glm::vec3 ahead = facing * glm::vec3( 0.f, 0.f, 1.f );
+    ahead.y = 0.f;
+    ahead = glm::length( ahead ) > 0.01f ? glm::normalize( ahead ) : glm::vec3( 0.f, 0.f, 1.f );
+    // A little toward the room's overview too, which is clear of the walls.
+    glm::vec3 toOverview = m_overview.Eye.InternalVector - middle;
+    toOverview.y = 0.f;
+    if( glm::length( toOverview ) > 0.01f )
+    {
+        ahead = glm::normalize( ahead * 0.75f + glm::normalize( toOverview ) * 0.25f );
+    }
+    Pose pose;
+    pose.FieldOfView = FitToWindow( 38.f );
+    constexpr float kRadians = 0.01745329f;
+    const float distance = std::clamp( ( top - bottom ) * 0.5f / std::tan( pose.FieldOfView * 0.5f * kRadians ) * 1.12f, 1.6f, 3.6f );
+    // Who could stand in the way: the drummer and their kit, and the other members, each an
+    // upright cylinder. The camera swings round the member, a little at a time either way, until
+    // the line to their head and chest is clear of all of them.
+    struct Blocker
+    {
+        glm::vec3 Base;
+        float Height = 0.f;
+        float Radius = 0.f;
+    };
+    std::vector<Blocker> blockers;
+    if( m_hasDrummer && !inSkipDrummer )
+    {
+        blockers.push_back( { m_drummerFeet.InternalVector, 1.9f, 1.35f } );
+    }
+    for( int i = 0; i < static_cast<int>( m_members.size() ); ++i )
+    {
+        if( i != inSkipMember )
+        {
+            const bool up = m_members[i].How == static_cast<int>( HideoutMember::Rest::Stand );
+            blockers.push_back( { m_members[i].Feet.InternalVector, up ? 1.8f : m_members[i].SeatHeight + 0.75f, 0.38f } );
+        }
+    }
+    const auto blocked = [&blockers]( const glm::vec3& inEye, const glm::vec3& inAt ) {
+        for( int step = 1; step < 16; ++step )
+        {
+            const glm::vec3 point = inEye + ( inAt - inEye ) * ( static_cast<float>( step ) / 16.f );
+            for( const Blocker& blocker : blockers )
+            {
+                const glm::vec2 flat( point.x - blocker.Base.x, point.z - blocker.Base.z );
+                if( point.y > blocker.Base.y && point.y < blocker.Base.y + blocker.Height && glm::length( flat ) < blocker.Radius )
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    };
+    const glm::vec3 lift( 0.f, 0.45f, 0.f );
+    const glm::vec3 chest( head.x, head.y - 0.45f, head.z );
+    glm::vec3 eye = middle + ahead * distance + lift;
+    for( const float turn : { 0.f, 25.f, -25.f, 50.f, -50.f, 75.f, -75.f } )
+    {
+        const glm::vec3 way = glm::angleAxis( turn * kRadians, glm::vec3( 0.f, 1.f, 0.f ) ) * ahead;
+        const glm::vec3 candidate = middle + way * distance + lift;
+        if( !blocked( candidate, head ) && !blocked( candidate, chest ) )
+        {
+            eye = candidate;
+            ahead = way;
+            break;
+        }
+    }
+    pose.Target = Vector3( middle );
+    pose.Eye = Vector3( eye );
+    // The panel covers the left of the screen: aim left of them, as PoseOf does for a station.
+    const glm::vec3 right( ahead.z, 0.f, -ahead.x );
+    const float shift = distance * std::tan( pose.FieldOfView * 0.5f * kRadians ) * 0.55f;
+    pose.Target = pose.Target + Vector3( right * shift );
+    return pose;
+}
+
+
+int Hideout::RosterFigure() const
+{
+    if( !m_rosterOpen || m_rosterSeat.empty() )
+    {
+        return -1;
+    }
+    for( int i = 0; i < static_cast<int>( m_members.size() ); ++i )
+    {
+        if( m_members[i].Seat == m_rosterSeat ) return i;
+    }
+    return -1;
+}
+
+
+bool Hideout::RosterPose( Pose& outPose ) const
+{
+    if( !m_rosterOpen || m_rosterSeat.empty() )
+    {
+        return false;
+    }
+    if( m_rosterSeat == BandRoster::kPlayerSeat )
+    {
+        if( !m_hasDrummer )
+        {
+            return false;
+        }
+        // On the throne behind the kit: their head as posed once the body is in, else about where it'll be.
+        const glm::vec3 feet = m_drummerFeet.InternalVector;
+        glm::vec3 head = feet + glm::vec3( 0.f, 1.2f, 0.f );
+        if( m_bandShown && m_band.HasMember( VenueData::Drums ) )
+        {
+            head = m_band.HeadOf( VenueData::Drums ).InternalVector;
+        }
+        outPose = PoseOfFigure( feet, m_drummerYaw, head, false, 0.6f, -1, true );
+        return true;
+    }
+    const int figure = RosterFigure();
+    if( figure < 0 )
+    {
+        return false;
+    }
+    outPose = PoseOfMember( figure );
+    return true;
+}
+
+
+void Hideout::OpenRoster( const std::string& inSeat, RmlUiCore& inUi, const char* inModel )
+{
+    // Whoever was being made over goes back as saved first.
+    LeaveRoster( false );
+    m_rosterOpen = true;
+    m_rosterStatus.clear();
+    if( inSeat.empty() || !BandRoster::Find( inSeat, Progression::GetInstance(), PlayerProfile::GetInstance(), m_rosterDraft ) )
+    {
+        return;
+    }
+    Choose( -1 );
+    m_rosterSeat = inSeat;
+    inUi.ModelSetString( inModel, "roster_name_input", m_rosterDraft.Name );
+}
+
+
+void Hideout::LeaveRoster( bool inClose )
+{
+    if( m_rosterSeat == BandRoster::kPlayerSeat )
+    {
+        // The drummer as saved again: built afresh on the next update.
+        m_bandTrack = reinterpret_cast<const void*>( 1 );
+    }
+    const int figure = RosterFigure();
+    if( figure >= 0 )
+    {
+        BandRoster::Member saved;
+        Member& member = m_members[figure];
+        if( BandRoster::Find( member.Seat, Progression::GetInstance(), PlayerProfile::GetInstance(), saved )
+            && ( saved.Body != member.Look.Body || saved.Skin != member.Look.Skin ) )
+        {
+            DressMember( member, saved );
+        }
+        else
+        {
+            member.Look = saved;
+        }
+    }
+    m_rosterSeat.clear();
+    if( inClose )
+    {
+        m_rosterOpen = false;
+        m_rosterStatus.clear();
+    }
+}
+
+
+void Hideout::FillRoster( RmlUiCore& inUi, const char* inModel )
+{
+    const std::vector<BandRoster::Member> members = BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() );
+    inUi.ModelSetNumber( inModel, "roster_count", static_cast<double>( members.size() ) );
+    // The player is always first; the rest are hired.
+    const size_t hired = members.empty() ? 0 : members.size() - 1;
+    inUi.ModelSetString( inModel, "roster_label", hired == 0 ? std::string( "You: your look and name" )
+        : "You and the band: " + std::to_string( hired ) + ( hired == 1 ? " member" : " members" ) + " (looks and names)" );
+    inUi.ModelSetNumber( inModel, "roster_open", m_rosterOpen ? 1 : 0 );
+    inUi.ModelSetNumber( inModel, "roster_editing", m_rosterOpen && !m_rosterSeat.empty() ? 1 : 0 );
+    inUi.ModelSetString( inModel, "roster_status", m_rosterStatus );
+    if( !m_rosterOpen )
+    {
+        return;
+    }
+    inUi.ModelSetListCount( inModel, "roster_members", static_cast<int>( members.size() ) );
+    for( int i = 0; i < static_cast<int>( members.size() ); ++i )
+    {
+        const BandRoster::Member& member = members[i];
+        std::string seat = member.Seat == BandRoster::kPlayerSeat ? std::string( "you, drums" ) : BandRoster::SeatPlayer( member.Seat );
+        if( !seat.empty() ) seat[0] = static_cast<char>( std::toupper( static_cast<unsigned char>( seat[0] ) ) );
+        inUi.ModelSetItemString( inModel, "roster_members", i, "name", member.Name );
+        inUi.ModelSetItemString( inModel, "roster_members", i, "seat", seat );
+        inUi.ModelSetItemNumber( inModel, "roster_members", i, "index", i );
+        inUi.ModelSetItemNumber( inModel, "roster_members", i, "on", member.Seat == m_rosterSeat ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "roster_members", i, "changed", BandRoster::Changed( member ) ? 1 : 0 );
+    }
+    if( m_rosterSeat.empty() )
+    {
+        return;
+    }
+    const BandRoster::Member& draft = m_rosterDraft;
+    std::string seat = BandRoster::SeatPlayer( draft.Seat );
+    inUi.ModelSetString( inModel, "roster_seat", seat );
+    inUi.ModelSetString( inModel, "roster_came", draft.Candidate ? draft.Candidate->Name : std::string() );
+    inUi.ModelSetNumber( inModel, "roster_player", draft.Seat == BandRoster::kPlayerSeat ? 1 : 0 );
+    inUi.ModelSetString( inModel, "roster_body", "Body " + std::to_string( draft.Body + 1 ) + " of " + std::to_string( BandRoster::BodyCount() ) );
+    inUi.ModelSetString( inModel, "roster_skin", "Clothes " + std::to_string( draft.Skin + 1 ) + " of " + std::to_string( BandRoster::SkinCount() ) );
+    BandRoster::Member named = draft;
+    named.Name = inUi.ModelGetString( inModel, "roster_name_input" );
+    inUi.ModelSetNumber( inModel, "roster_changed", BandRoster::Changed( named ) ? 1 : 0 );
+    inUi.ModelSetNumber( inModel, "roster_here", RosterFigure() >= 0 || ( draft.Seat == BandRoster::kPlayerSeat && m_hasDrummer ) ? 1 : 0 );
+}
+
+
 void Hideout::Choose( int inStation )
 {
+    if( inStation >= 0 )
+    {
+        m_flight = -1.f;
+    }
     m_chosen = inStation;
     m_chosenAge = 0.f;
     m_actionDone = inStation < 0;
@@ -1661,6 +2079,12 @@ bool Hideout::Back()
     if( m_naming )
     {
         m_naming = false;
+        return true;
+    }
+    if( m_rosterOpen )
+    {
+        // Out of a member's make-over to the list, then out of the panel.
+        LeaveRoster( m_rosterSeat.empty() );
         return true;
     }
     // Only while the tour is playing: once it ends m_reveal stays at m_reveals.size(), not -1.
@@ -1759,6 +2183,7 @@ void Hideout::UpdateFreeLook( float inDeltaTime )
 
 void Hideout::ApplyCamera( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::ApplyCamera" );
     if( !m_camera )
     {
         return;
@@ -1768,7 +2193,11 @@ void Hideout::ApplyCamera( float inDeltaTime )
         UpdateFreeLook( inDeltaTime );
         return;
     }
-    const Pose goal = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() ) && m_chosen < 0 ? PoseOfReveal( m_reveals[m_reveal] ) : PoseOf( m_chosen );
+    Pose rosterPose;
+    const bool rosterView = m_chosen < 0 && RosterPose( rosterPose );
+    const Pose goal = m_library && m_shelf.Has ? PoseOfShelf()
+        : rosterView ? rosterPose
+        : m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() ) && m_chosen < 0 ? PoseOfReveal( m_reveals[m_reveal] ) : PoseOf( m_chosen );
     if( !m_hasCurrent )
     {
         m_current = goal;
@@ -1788,6 +2217,23 @@ void Hideout::ApplyCamera( float inDeltaTime )
             m_intro = -1.f;
         }
     }
+    else if( m_flight >= 0.f )
+    {
+        // To the library's shelf or back: up over the furniture and down onto the shelf (the
+        // same arc in reverse on the way out).
+        m_flight += inDeltaTime;
+        const float u = std::clamp( m_flight / kFlightSeconds, 0.f, 1.f );
+        const float e = u * u * u * ( u * ( u * 6.f - 15.f ) + 10.f );
+        const Vector3& shelfEnd = m_library ? goal.Eye : m_flightFrom.Eye;
+        const Vector3 over( shelfEnd.x, std::max( m_flightFrom.Eye.y, goal.Eye.y ) + kFlightRise, shelfEnd.z );
+        m_current.Eye = Mathf::Lerp( Mathf::Lerp( m_flightFrom.Eye, over, e ), Mathf::Lerp( over, goal.Eye, e ), e );
+        m_current.Target = Mathf::Lerp( m_flightFrom.Target, goal.Target, e );
+        m_current.FieldOfView = m_flightFrom.FieldOfView + ( goal.FieldOfView - m_flightFrom.FieldOfView ) * e;
+        if( u >= 1.f )
+        {
+            m_flight = -1.f;
+        }
+    }
     else
     {
         // Eased: most of the way in about half a second.
@@ -1801,7 +2247,12 @@ void Hideout::ApplyCamera( float inDeltaTime )
     static float sway = 0.f;
     sway += inDeltaTime;
     Vector3 eye = m_current.Eye;
-    if( m_chosen < 0 )
+    if( m_library )
+    {
+        // Behind the library the pointer is on the list, not looking around: a breath of sway.
+        eye = eye + Vector3( std::sin( sway * 0.21f ) * 0.012f, std::sin( sway * 0.33f ) * 0.006f, 0.f );
+    }
+    else if( m_chosen < 0 && !rosterView )
     {
         eye = eye + Vector3( std::sin( sway * 0.21f ) * 0.08f, std::sin( sway * 0.33f ) * 0.03f, 0.f );
         // The camera leans a little toward the pointer, as a head turns to look.
@@ -1831,6 +2282,7 @@ void Hideout::ApplyCamera( float inDeltaTime )
 
 void Hideout::UpdateLabels( RmlUiCore& inUi, const char* inModel )
 {
+    OPTICK_EVENT( "Hideout::UpdateLabels" );
     Camera* camera = m_camera ? m_camera->TryGetComponent<Camera>() : nullptr;
     inUi.ModelSetListCount( inModel, "stations", static_cast<int>( m_stations.size() ) );
     if( !camera )
@@ -1904,6 +2356,7 @@ void Hideout::UpdateLabels( RmlUiCore& inUi, const char* inModel )
 
 void Hideout::UpdateReadouts( float inDeltaTime )
 {
+    OPTICK_EVENT( "Hideout::UpdateReadouts" );
     m_readoutTime += inDeltaTime;
     if( m_readouts.empty() )
     {
@@ -2151,85 +2604,138 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
     {
         m_board.push_back( { nullptr, nullptr, &gig, progression.GigOpen( gig, profile ) ? progression.Setlist( gig, tracks ) : std::vector<int>() } );
     }
-    inUi.ModelSetListCount( inModel, "gigs", static_cast<int>( m_board.size() ) );
+    // The board as the page lists it: a card for each row of m_board, and under a booked story
+    // set's card a line for each of its songs (Song is its place in the set, -1 for the card).
+    struct Line
+    {
+        int Board = 0;
+        int Song = -1;
+        std::string Name;
+        std::string Description;
+        std::string Detail;
+        std::string Songs;
+        std::string State;
+        std::string Play = "PLAY THE GIG";
+        bool Open = false;
+        bool Beaten = false;
+        bool Locked = false;
+        std::vector<std::string> Candidates;
+    };
+    std::vector<Line> lines;
     for( int i = 0; i < static_cast<int>( m_board.size() ); ++i )
     {
         const BoardRow& row = m_board[i];
-        std::string name;
-        std::string description;
-        std::string detail;
-        std::string songs;
-        std::string state;
-        std::string play = "PLAY THE GIG";
-        bool open = false;
-        std::vector<std::string> candidates;
-        char text[200];
+        Line card;
+        card.Board = i;
+        std::vector<Line> songLines;
+        char text[256];
         if( row.Audition )
         {
             // The candidates each get a button; their pitch is the songs line.
             const ProgressionAudition& audition = *row.Audition;
-            name = "Auditions for " + audition.Seat;
-            description = audition.Description;
-            detail = audition.Optional ? "Pick one to join the band, or keep the seat empty." : "Pick one to join the band.";
+            card.Name = "Auditions for " + audition.Seat;
+            card.Description = audition.Description;
+            card.Detail = audition.Optional ? "Pick one to join the band, or keep the seat empty." : "Pick one to join the band.";
             for( const ProgressionCandidate& candidate : audition.Candidates )
             {
-                songs += ( songs.empty() ? "" : "\n" ) + candidate.Name + " (" + candidate.Leans + "): " + candidate.Description + " \"" + candidate.Pitch + "\"";
-                candidates.push_back( "TAKE " + candidate.Name );
+                card.Songs += ( card.Songs.empty() ? "" : "\n" ) + candidate.Name + " (" + candidate.Leans + "): " + candidate.Description + " \"" + candidate.Pitch + "\"";
+                card.Candidates.push_back( "TAKE " + candidate.Name );
             }
-            state = "NOW";
+            card.State = "NOW";
         }
         else if( row.Story )
         {
             const ProgressionStorySet& set = *row.Story;
+            const int count = static_cast<int>( set.Songs.size() );
             const bool passed = progression.StoryPassed( set, profile );
             const bool booked = progression.StoryOpen( set, profile );
             const int missing = static_cast<int>( std::count( row.Setlist.begin(), row.Setlist.end(), -1 ) );
             const bool proposed = std::any_of( progression.ProposedStorySets().begin(), progression.ProposedStorySets().end(), [&set]( const ProgressionStorySet& inSet ) { return &inSet == &set; } );
-            name = proposed ? "PROPOSED: " + set.Name : set.Name;
-            description = set.Description;
-            if( set.Continuous )
+            card.Name = proposed ? "PROPOSED: " + set.Name : set.Name;
+            card.Description = set.Description;
+            // The pass mark is each song's: what a run needs to beat it.
+            if( set.OneSitting )
             {
-                std::snprintf( text, sizeof( text ), "%d songs as one continuous show. Pass with an average of %.0f%%.", static_cast<int>( set.Songs.size() ), set.PassAccuracy );
+                std::snprintf( text, sizeof( text ), "%s%d songs %s. Play every one at %.0f%% or better: a song under that ends the run, and nothing is kept.",
+                    set.PostCredits ? "After the credits. " : "", count, set.Continuous ? "as one continuous show" : "in one sitting", set.PassAccuracy );
             }
-            else if( set.OneSitting )
+            else if( set.Continuous )
             {
-                std::snprintf( text, sizeof( text ), "%s%d songs in one sitting. Pass with an average of %.0f%%.", set.PostCredits ? "After the credits. " : "", static_cast<int>( set.Songs.size() ), set.PassAccuracy );
+                std::snprintf( text, sizeof( text ), "%d songs as one continuous show. %.0f%% or better beats a song; a song under that stops the show.", count, set.PassAccuracy );
             }
             else
             {
-                std::snprintf( text, sizeof( text ), "Act %d. %d songs, played in order. Pass with an average of %.0f%%.", set.Act, static_cast<int>( set.Songs.size() ), set.PassAccuracy );
+                std::snprintf( text, sizeof( text ), "Act %d. %d songs, one at a time. Play a song at %.0f%% or better to beat it and open the next.", set.Act, count, set.PassAccuracy );
             }
-            detail = text;
+            card.Detail = text;
             if( booked )
             {
-                // Each song, marked banked or still needing a chart.
-                const int next = progression.StoryNextSong( set, profile );
-                const auto record = profile.Story.find( set.Id );
-                for( int s = 0; s < static_cast<int>( set.Songs.size() ); ++s )
+                // A line for each song: beaten (with its best, and playable again), open to
+                // play, or locked behind the one before it. The set can't start while the
+                // library lacks any of its songs, so nothing is playable then, and each missing
+                // song says so.
+                int beatenCount = 0;
+                for( int s = 0; s < count; ++s )
                 {
                     const ProgressionStorySong& song = set.Songs[s];
-                    std::string line = std::to_string( s + 1 ) + ". " + song.Artist + " - " + song.Title;
-                    const bool banked = record != profile.Story.end() && s < static_cast<int>( record->second.Banked.size() ) && record->second.Banked[s] >= 0.0;
+                    const bool beaten = progression.StorySongBeaten( set, s, profile );
+                    const bool open = progression.StorySongOpen( set, s, profile );
+                    const double best = progression.StorySongBest( set, s, profile );
+                    beatenCount += beaten ? 1 : 0;
+                    Line line;
+                    line.Board = i;
+                    line.Song = s;
+                    line.Name = std::to_string( s + 1 ) + ". " + song.Artist + " - " + song.Title;
+                    line.Beaten = beaten;
+                    line.Play.clear();
+                    if( beaten )
+                    {
+                        line.State = "BEATEN";
+                        if( best >= 0.0 )
+                        {
+                            // One decimal, as the results screen prints it: 59.6 must not read as the mark.
+                            std::snprintf( text, sizeof( text ), "BEATEN  %.1f%%", best );
+                            line.State = text;
+                        }
+                    }
                     if( row.Setlist[s] < 0 )
                     {
-                        line += " (no chart yet)";
+                        line.State = "NO CHART";
+                        line.Detail = "Not in your library yet. The set can't start without it.";
+                        line.Locked = true;
                     }
-                    else if( banked && !set.OneSitting )
+                    else if( set.OneSitting )
                     {
-                        std::snprintf( text, sizeof( text ), " (%.0f%%)", record->second.Banked[s] );
-                        line += text;
+                        // Played from the top, every time: the one button is on its first song.
+                        line.Open = s == 0 && missing == 0;
                     }
-                    songs += ( songs.empty() ? "" : "\n" ) + line;
+                    else if( open )
+                    {
+                        line.Open = missing == 0;
+                        if( !beaten && best >= 0.0 )
+                        {
+                            std::snprintf( text, sizeof( text ), "Best so far %.1f%%. It takes %.0f%%.", best, set.PassAccuracy );
+                            line.Detail = text;
+                        }
+                    }
+                    else
+                    {
+                        line.State = "LOCKED";
+                        line.Detail = "Beat " + set.Songs[s - 1].Title + " first.";
+                        line.Locked = true;
+                    }
+                    if( line.Open )
+                    {
+                        line.Play = !set.OneSitting ? ( beaten ? "PLAY AGAIN" : "PLAY" ) : set.Continuous ? "START THE SHOW" : "START THE RUN";
+                    }
+                    songLines.push_back( std::move( line ) );
                 }
-                if( !set.OneSitting && next > 0 )
+                if( !passed && !set.OneSitting && beatenCount > 0 )
                 {
-                    std::snprintf( text, sizeof( text ), " Average so far: %.0f%%.", progression.StoryAverage( set, profile ) );
-                    detail += text;
-                    play = "PLAY SONG " + std::to_string( next + 1 );
+                    card.Detail += " " + std::to_string( beatenCount ) + " of " + std::to_string( count ) + " beaten.";
                 }
             }
-            open = booked && missing == 0;
-            state = passed ? "PASSED" : !booked ? "LOCKED" : missing > 0 ? "NEEDS " + std::to_string( missing ) + ( missing == 1 ? " CHART" : " CHARTS" ) : "";
+            card.State = passed ? "PASSED" : !booked ? "LOCKED" : missing > 0 ? "NEEDS " + std::to_string( missing ) + ( missing == 1 ? " CHART" : " CHARTS" ) : "";
         }
         else
         {
@@ -2237,36 +2743,52 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
             const bool gigOpen = progression.GigOpen( gig, profile );
             for( int track : row.Setlist )
             {
-                songs += ( songs.empty() ? "" : ", " ) + tracks[track].m_trackName;
+                card.Songs += ( card.Songs.empty() ? "" : ", " ) + tracks[track].m_trackName;
             }
-            if( gigOpen && songs.empty() )
+            if( gigOpen && card.Songs.empty() )
             {
-                songs = "No songs in your library yet.";
+                card.Songs = "No songs in your library yet.";
             }
             std::snprintf( text, sizeof( text ), "Side gig. %d songs at %s. Pass with an average of %.0f%%.", gig.Songs, gig.Venue.c_str(), gig.PassAccuracy );
-            name = gig.Name;
-            description = gig.Description;
-            detail = text;
-            open = gigOpen && !row.Setlist.empty();
-            state = profile.CompletedGigs.count( gig.Id ) > 0 ? "PLAYED" : gigOpen ? "" : "LOCKED";
+            card.Name = gig.Name;
+            card.Description = gig.Description;
+            card.Detail = text;
+            card.Open = gigOpen && !row.Setlist.empty();
+            card.State = profile.CompletedGigs.count( gig.Id ) > 0 ? "PLAYED" : gigOpen ? "" : "LOCKED";
         }
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "index", i );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "open", open ? 1 : 0 );
-        inUi.ModelSetItemString( inModel, "gigs", i, "name", name );
-        inUi.ModelSetItemString( inModel, "gigs", i, "description", description );
-        inUi.ModelSetItemString( inModel, "gigs", i, "detail", detail );
-        inUi.ModelSetItemString( inModel, "gigs", i, "songs", songs );
-        inUi.ModelSetItemString( inModel, "gigs", i, "state", state );
-        inUi.ModelSetItemString( inModel, "gigs", i, "play", play );
+        lines.push_back( std::move( card ) );
+        for( Line& line : songLines )
+        {
+            lines.push_back( std::move( line ) );
+        }
+    }
+    inUi.ModelSetListCount( inModel, "gigs", static_cast<int>( lines.size() ) );
+    for( int i = 0; i < static_cast<int>( lines.size() ); ++i )
+    {
+        const Line& line = lines[i];
+        const BoardRow& row = m_board[line.Board];
+        const bool card = line.Song < 0;
+        // Every line sets every key, so the page binds a card and a song line alike.
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "index", line.Board );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "song", line.Song );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "open", line.Open ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "beaten", line.Beaten ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "locked", line.Locked ? 1 : 0 );
+        inUi.ModelSetItemString( inModel, "gigs", i, "name", line.Name );
+        inUi.ModelSetItemString( inModel, "gigs", i, "description", line.Description );
+        inUi.ModelSetItemString( inModel, "gigs", i, "detail", line.Detail );
+        inUi.ModelSetItemString( inModel, "gigs", i, "songs", line.Songs );
+        inUi.ModelSetItemString( inModel, "gigs", i, "state", line.State );
+        inUi.ModelSetItemString( inModel, "gigs", i, "play", line.Play );
         // An audition's buttons: up to three candidates, and a pass for an optional seat.
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "candidates", static_cast<double>( candidates.size() ) );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "candidates", static_cast<double>( line.Candidates.size() ) );
         for( int c = 0; c < 3; ++c )
         {
-            inUi.ModelSetItemString( inModel, "gigs", i, "candidate" + std::to_string( c ), c < static_cast<int>( candidates.size() ) ? candidates[c] : std::string() );
+            inUi.ModelSetItemString( inModel, "gigs", i, "candidate" + std::to_string( c ), c < static_cast<int>( line.Candidates.size() ) ? line.Candidates[c] : std::string() );
         }
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "can_skip", row.Audition && row.Audition->Optional ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "can_skip", card && row.Audition && row.Audition->Optional ? 1 : 0 );
         // The debug menu's song buttons: any song of a story set whose songs are all there, locked or not.
-        const bool debugSongs = row.Story && !row.Story->Songs.empty() && DebugAllowed()
+        const bool debugSongs = card && row.Story && !row.Story->Songs.empty() && DebugAllowed()
             && std::find( row.Setlist.begin(), row.Setlist.end(), -1 ) == row.Setlist.end() && row.Setlist.size() == row.Story->Songs.size();
         inUi.ModelSetItemNumber( inModel, "gigs", i, "story_songs", debugSongs ? static_cast<double>( row.Story->Songs.size() ) : 0.0 );
     }
@@ -2326,8 +2848,26 @@ std::string Hideout::NextGoal() const
 }
 
 
+void Hideout::UpdateRoom( float inDeltaTime, bool inRadio )
+{
+    OPTICK_EVENT( "Hideout::UpdateRoom" );
+    ApplyCamera( inDeltaTime );
+    if( inRadio )
+    {
+        ApplyRadio( inDeltaTime );
+    }
+    UpdateMusic( inDeltaTime );
+    UpdateMotions( inDeltaTime );
+    UpdateDrummer( inDeltaTime );
+    UpdateMembers( inDeltaTime );
+    UpdateFocus( inDeltaTime );
+    UpdateReadouts( inDeltaTime );
+}
+
+
 Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char* inModel )
 {
+    OPTICK_EVENT( "Hideout::Update" );
     if( !m_ready )
     {
         inUi.ModelSetNumber( inModel, "hideout", 0 );
@@ -2345,14 +2885,37 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
             profile.Save();
         }
     }
-    ApplyCamera( inDeltaTime );
-    ApplyRadio( inDeltaTime );
-    UpdateMusic( inDeltaTime );
-    UpdateMotions( inDeltaTime );
-    UpdateDrummer( inDeltaTime );
-    UpdateMembers( inDeltaTime );
-    UpdateFocus( inDeltaTime );
-    UpdateReadouts( inDeltaTime );
+    // --hideout-roster <seat>[,<body>,<skin>]: the band panel open on that member, once, in that
+    // body and skin (cast indices, not saved) when given (captures).
+    static bool rosterAsked = false;
+    static const std::string kRoster = CommandLine::GetString( "--hideout-roster" );
+    if( !rosterAsked && !kRoster.empty() )
+    {
+        rosterAsked = true;
+        const size_t comma = kRoster.find( ',' );
+        OpenRoster( kRoster.substr( 0, comma ), inUi, inModel );
+        int body = -1;
+        int skin = -1;
+        if( comma != std::string::npos && std::sscanf( kRoster.c_str() + comma + 1, "%d,%d", &body, &skin ) == 2 && BandRoster::BodyWears( body, skin ) && !m_rosterSeat.empty() )
+        {
+            m_rosterDraft.Body = body;
+            m_rosterDraft.Skin = skin;
+            const int figure = RosterFigure();
+            if( figure >= 0 ) DressMember( m_members[figure], m_rosterDraft );
+            if( m_rosterSeat == BandRoster::kPlayerSeat ) m_bandTrack = reinterpret_cast<const void*>( 1 );
+        }
+        Pose start;
+        const bool framed = RosterPose( start );
+        if( framed )
+        {
+            m_current = start;
+            m_hasCurrent = true;
+        }
+        INFO_FMT( "[Hideout]", "roster: %s%s", kRoster.c_str(), m_rosterSeat.empty() ? " (no such member)" : !framed ? " (not in this room)" : "" );
+    }
+    UpdateRoom( inDeltaTime, true );
+    // The records on their shelf, none of them out.
+    UpdateShelf( inDeltaTime );
     if( DebugAllowed() && GetEngine().GetInput().WasKeyPressed( KeyCode::F2 ) )
     {
         m_debugOpen = !m_debugOpen;
@@ -2407,6 +2970,20 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     inUi.ModelSetString( inModel, "hideout_status", m_status );
     inUi.ModelSetNumber( inModel, "band_naming", m_naming ? 1 : 0 );
     inUi.ModelSetString( inModel, "band_label", profile.BandName.empty() ? "Name the band" : "The band: " + profile.BandName + " (rename)" );
+    FillRoster( inUi, inModel );
+    // The guitarist's seat: offered on the gig board while a guitar controller is plugged in.
+    // The wait for its Start lasts only while the board is up.
+    {
+        BandSession& band = BandSession::GetInstance();
+        if( band.IsListening() && m_panel == "gigs" )
+        {
+            band.KeepListening();
+        }
+        inUi.ModelSetNumber( inModel, "guitar_seat", band.GuitarConnected() || band.HasGuitarist() ? 1 : 0 );
+        inUi.ModelSetNumber( inModel, "guitar_seat_state", band.SeatState() );
+        inUi.ModelSetString( inModel, "guitar_seat_label", band.SeatLabel() );
+        inUi.ModelSetString( inModel, "guitar_seat_difficulty", GuitarCharts::DifficultyName( band.Difficulty() ) );
+    }
     std::string notice;
     if( m_noticeShown )
     {
@@ -2426,6 +3003,12 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     {
         return Action::None;
     }
+    // The kit opens the library over this room: no stop at the kit, straight on to the shelf.
+    if( static_cast<HideoutStation::Kind>( m_stations[m_chosen].Kind ) == HideoutStation::Kind::Kit )
+    {
+        Choose( -1 );
+        return Action::OpenLibrary;
+    }
     m_chosenAge += inDeltaTime;
     const Pose goal = PoseOf( m_chosen );
     if( m_chosenAge < 0.35f || ( Vector3::Distance( m_current.Eye, goal.Eye ) > 0.15f && m_chosenAge < 1.2f ) )
@@ -2440,9 +3023,6 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     };
     switch( static_cast<HideoutStation::Kind>( m_stations[m_chosen].Kind ) )
     {
-    case HideoutStation::Kind::Kit:
-        load( "Assets/TrackList.lvl" );
-        return Action::None;
     case HideoutStation::Kind::PracticePad:
         load( "Assets/Practice.lvl" );
         return Action::None;
@@ -2485,6 +3065,94 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         if( station >= 0 && station < static_cast<int>( m_stations.size() ) )
         {
             Choose( station );
+        }
+        return true;
+    }
+    if( inEvent.rfind( "roster_", 0 ) == 0 )
+    {
+        const auto step = [&inArgs]( int inValue, int inCount ) {
+            const int by = UIModel::ArgNumber( inArgs, 0, 1.0 ) < 0.0 ? -1 : 1;
+            return inCount > 0 ? ( ( inValue + by ) % inCount + inCount ) % inCount : 0;
+        };
+        // The figure in the room wears the draft as it changes.
+        const auto preview = [this]() {
+            if( m_rosterSeat == BandRoster::kPlayerSeat )
+            {
+                // The drummer is the band's: built afresh, in the draft, on the next update.
+                m_bandTrack = reinterpret_cast<const void*>( 1 );
+                return;
+            }
+            const int figure = RosterFigure();
+            if( figure >= 0 ) DressMember( m_members[figure], m_rosterDraft );
+        };
+        m_rosterStatus.clear();
+        if( inEvent == "roster_open" )
+        {
+            m_naming = false;
+            OpenRoster( std::string(), inUi, inModel );
+        }
+        else if( inEvent == "roster_close" )
+        {
+            LeaveRoster( true );
+        }
+        else if( inEvent == "roster_edit" )
+        {
+            const std::vector<BandRoster::Member> members = BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() );
+            const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+            if( index >= 0 && index < static_cast<int>( members.size() ) )
+            {
+                OpenRoster( members[index].Seat, inUi, inModel );
+            }
+        }
+        else if( m_rosterSeat.empty() )
+        {
+            return true;
+        }
+        else if( inEvent == "roster_body" )
+        {
+            m_rosterDraft.Body = step( m_rosterDraft.Body, BandRoster::BodyCount() );
+            // Every body wears every skin today; one that can't keeps to the first it can.
+            for( int i = 0; i < BandRoster::SkinCount() && !BandRoster::BodyWears( m_rosterDraft.Body, m_rosterDraft.Skin ); ++i )
+            {
+                m_rosterDraft.Skin = ( m_rosterDraft.Skin + 1 ) % BandRoster::SkinCount();
+            }
+            preview();
+        }
+        else if( inEvent == "roster_skin" )
+        {
+            const int from = m_rosterDraft.Skin;
+            do
+            {
+                m_rosterDraft.Skin = step( m_rosterDraft.Skin, BandRoster::SkinCount() );
+            } while( m_rosterDraft.Skin != from && !BandRoster::BodyWears( m_rosterDraft.Body, m_rosterDraft.Skin ) );
+            preview();
+        }
+        else if( inEvent == "roster_default" )
+        {
+            // As they came to the audition, or as the game started the player (what they wear on top stays).
+            BandRoster::Member came = BandRoster::Default( m_rosterDraft );
+            came.Attachments = m_rosterDraft.Attachments;
+            m_rosterDraft = came;
+            inUi.ModelSetString( inModel, "roster_name_input", m_rosterDraft.Name );
+            preview();
+        }
+        else if( inEvent == "roster_save" )
+        {
+            PlayerProfile& profile = PlayerProfile::GetInstance();
+            m_rosterDraft.Name = inUi.ModelGetString( inModel, "roster_name_input" );
+            BandRoster::Keep( m_rosterDraft, profile );
+            profile.Save();
+            BandRoster::Member saved;
+            BandRoster::Find( m_rosterDraft.Seat, Progression::GetInstance(), profile, saved );
+            const int figure = RosterFigure();
+            if( figure >= 0 ) m_members[figure].Look = saved;
+            m_rosterSeat.clear();
+            m_rosterStatus = saved.Name + " looks like that now.";
+            INFO_FMT( "[Hideout]", "%s (%s) is now %s in %s", saved.Name.c_str(), saved.Seat.c_str(), BandRoster::BodyName( saved.Body ).c_str(), BandRoster::SkinName( saved.Skin ).c_str() );
+        }
+        else if( inEvent == "roster_cancel" )
+        {
+            LeaveRoster( false );
         }
         return true;
     }
@@ -2534,6 +3202,16 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         m_noticeShown = false;
         return true;
     }
+    if( inEvent == "guitar_seat" )
+    {
+        BandSession::GetInstance().ClickSeat();
+        return true;
+    }
+    if( inEvent == "guitar_seat_difficulty" )
+    {
+        BandSession::GetInstance().CycleDifficulty();
+        return true;
+    }
     if( inEvent == "gig_play" )
     {
         const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
@@ -2544,7 +3222,7 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             return true;
         }
         GigSession& session = GigSession::GetInstance();
-        const bool begun = row->Story ? session.BeginStory( *row->Story, row->Setlist, PlayerProfile::GetInstance() ) : session.Begin( *row->Gig, row->Setlist );
+        const bool begun = row->Story ? session.BeginStory( *row->Story, row->Setlist, PlayerProfile::GetInstance(), Progression::GetInstance().UnlockAll ) : session.Begin( *row->Gig, row->Setlist );
         if( !begun || !session.LaunchCurrent() )
         {
             session.End();
@@ -2552,14 +3230,35 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         }
         return true;
     }
+    if( inEvent == "gig_pick" )
+    {
+        // A song of a story set, from its line on the board: any open one, beaten or not.
+        const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
+        const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
+        const Progression& progression = Progression::GetInstance();
+        const PlayerProfile& profile = PlayerProfile::GetInstance();
+        if( !row || !row->Story || !progression.StorySongOpen( *row->Story, song, profile ) )
+        {
+            m_status = "That song isn't open yet.";
+            return true;
+        }
+        GigSession& session = GigSession::GetInstance();
+        if( !session.BeginStory( *row->Story, row->Setlist, profile, progression.UnlockAll ) || !session.JumpTo( song ) || !session.LaunchCurrent() )
+        {
+            session.End();
+            m_status = "Couldn't start that song.";
+        }
+        return true;
+    }
     if( inEvent == "gig_song" && DebugAllowed() )
     {
-        // Debug: a story set from any song, whatever's locked or banked.
+        // Debug: a story set from any song, whatever's locked or beaten.
         const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
         const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, 0.0 ) );
         const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
         GigSession& session = GigSession::GetInstance();
-        if( !row || !row->Story || !session.BeginStory( *row->Story, row->Setlist, PlayerProfile::GetInstance() ) || !session.JumpTo( song ) || !session.LaunchCurrent() )
+        if( !row || !row->Story || !session.BeginStory( *row->Story, row->Setlist, PlayerProfile::GetInstance() ) || !session.JumpTo( song, true ) || !session.LaunchCurrent() )
         {
             session.End();
             m_status = "Couldn't start that song.";
@@ -2583,10 +3282,15 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             : pick >= 0 && pick < static_cast<int>( audition.Candidates.size() ) && progression.ChooseMember( audition.Id, audition.Candidates[pick].Id, profile );
         if( done )
         {
-            m_status = inEvent == "audition_skip" ? "The " + audition.Seat + " seat stays empty." : audition.Candidates[pick].Name + " is in the band.";
+            BandRoster::Member joined;
+            const bool named = inEvent != "audition_skip" && BandRoster::Find( audition.Seat, progression, profile, joined );
+            m_status = inEvent == "audition_skip" ? "The " + audition.Seat + " seat stays empty."
+                : ( named ? joined.Name : audition.Candidates[pick].Name ) + " is in the band. Change their look from THE BAND, under the goal.";
             progression.Evaluate( profile );
             profile.Save();
             FillGigs( inUi, inModel );
+            // They come and hang out at once.
+            RebuildMembers();
         }
         return true;
     }

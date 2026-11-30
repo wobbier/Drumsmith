@@ -4,6 +4,8 @@
 
 The practice page and its lessons: rudiments and grooves played on the note highway over a click, at a tempo the player chooses.
 
+Not to be confused with **song practice** (a library song slowed down, looping its sections, with nothing recorded): that is `PracticeSession` and `NoteHighwayCore`, described in `Docs/Gameplay-Note-Highway.md` → Song practice, and shares no code with the lessons here. The `--practice-speed`, `--practice-sections`, `--practice-passes` and `--practice-raw-pitch` flags are its; `--practice` and `--practice-bpm` are the lessons'.
+
 ## Overview
 
 A lesson is a short pattern in a data file. Starting one turns it into an ordinary chart (`TrackData`) in memory and writes a click track for its tempo as a WAV; the highway then plays that chart over that "song" exactly as it plays a library song. Nothing in `NoteHighwayCore` knows about lessons beyond three small switches (below), so the clock, judging, pause, the latency settings and the results all behave as in a song.
@@ -74,7 +76,7 @@ The grooves a song plays (at least two bars, not rhythm-only) go to `Progression
 ## How to Extend
 
 **Add a lesson:** add an entry to `Assets/Practice/Lessons.json`. No code. `--practice <index> --practice-bpm <bpm> --highway-autoplay` under `Engine/Tools/Headless.sh` plays it without a kit.
-Add `--record-autoplay` to record that run in `Profile.json` (and back up or delete a real profile first).
+That run is recorded in `Profile.json` like any other, so name a scratch one with `--profile <file>`.
 
 **Add a notation mark:** `PatternSteps` in `Practice.cpp` reads both notations into `Step`s.
 

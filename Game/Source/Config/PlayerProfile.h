@@ -1,6 +1,7 @@
 #pragma once
 #include "Singleton.h"
 #include "JSON.h"
+#include <cstdint>
 #include <map>
 #include <set>
 #include <string>
@@ -16,6 +17,13 @@ class PlayerProfile
     ME_SINGLETON_DEFINITION( PlayerProfile );
 
 public:
+    // The format ToJson writes. An older file is brought up to it on load, one step a version
+    // (PlayerProfile.cpp, kMigrations); a file with no Version is version 1.
+    //   1: the first format.
+    //   2: Story records gain Beaten, song records gain LastPlayed.
+    //   3: MemberLooks and PlayerLook, the band's and the player's own looks and names as the player changed them.
+    static constexpr int kVersion = 3;
+
     // How one play of a song went, as the results screen shows it.
     struct SongResult
     {
@@ -35,6 +43,9 @@ public:
         double BestAccuracy = 0.0;
         int BestCombo = 0;
         bool FullCombo = false;
+        // When it was last played: seconds since the Unix epoch, UTC. 0: not known (a record from
+        // before version 2 that hasn't been played since).
+        std::int64_t LastPlayed = 0;
     };
 
     // A practice lesson's results: the best accuracy, and the fastest tempo it passed at.
@@ -47,11 +58,46 @@ public:
     };
 
     // A story set's progress (CoreGame/Progression.h): each song's banked best accuracy (0 to 100,
-    // -1 for not banked yet), and whether the set has passed.
+    // -1 for not banked yet), whether each song has been beaten, and whether the set has passed.
+    // Banked and Beaten are both by the song's place in the set and are the same length in a
+    // loaded or saved profile; in between either may be the shorter one (a song past the end of
+    // Banked is not banked, one past the end of Beaten is not beaten), so read Beaten through
+    // IsBeaten. The profile doesn't know how many songs a set has, and Passed says nothing about
+    // Beaten here: a OneSitting set banks nothing, so one passed before version 2 has Passed set
+    // and no song beaten. Nothing below saves; the caller does.
     struct StoryRecord
     {
         std::vector<double> Banked;
+        std::vector<bool> Beaten;
         bool Passed = false;
+
+        // False for a song outside Beaten, so any index is safe to ask about.
+        bool IsBeaten( int inSong ) const;
+        // Marks a song beaten (growing Beaten to reach it) or not beaten. A negative song does nothing.
+        void SetBeaten( int inSong, bool inBeaten = true );
+        // How many flags are set, wherever they are: one past the set's last song (a set that
+        // lost a song, a file changed by hand) counts too, so ask AllBeaten whether a set is done.
+        int BeatenCount() const;
+        // Whether each of the set's first inSongCount songs is beaten; false for a set of none.
+        bool AllBeaten( int inSongCount ) const;
+    };
+
+    // A band member as the player has dressed and named them (CoreGame/BandRoster.h), by candidate
+    // id in MemberLooks. Only what the player changed is kept: an empty field is the candidate's
+    // own (Story.json), so a member nobody touched follows the candidate if that changes, and a
+    // body or skin that is no longer there falls back to it (BandRoster::Find).
+    struct MemberLook
+    {
+        std::string Name;       // what the player calls them; empty: the candidate's name
+        std::string Body;       // a People model name ("BodyType1_Mother_02"); empty: the candidate's
+        std::string Skin;       // a skin name ("PolygonTown_03_B"); empty: the candidate's
+        // What they wear on top (jewellery, chains, hats): ids, in the order put on. Nothing reads
+        // these yet; they are kept and written back as they are.
+        std::vector<std::string> Attachments;
+
+        // Nothing changed: the candidate as they came.
+        bool Empty() const { return Name.empty() && Body.empty() && Skin.empty() && Attachments.empty(); }
+        bool operator==( const MemberLook& inOther ) const = default;
     };
 
     // What a recorded result changed, for the results screen to say so.
@@ -69,11 +115,19 @@ public:
     // A profile kept in inFile (tests): read when it exists, written by Save. Empty keeps it in memory only.
     explicit PlayerProfile( const std::string& inFile );
 
+    // Records a play that ended now (the record's LastPlayed is NowUtc()).
     Outcome RecordSong( const std::string& inSongKey, const SongResult& inResult );
+    // The same for a play that ended at inPlayedAt (seconds since the Unix epoch, UTC), so a test
+    // can name the time. It is the latest play whatever the time says: LastPlayed becomes
+    // inPlayedAt even when that is earlier. 0 or less leaves LastPlayed as it was.
+    Outcome RecordSong( const std::string& inSongKey, const SongResult& inResult, std::int64_t inPlayedAt );
     Outcome RecordLesson( const PracticeLesson& inLesson, int inBpm, double inAccuracy );
 
     const SongRecord* FindSong( const std::string& inSongKey ) const;
     const LessonRecord* FindLesson( const std::string& inLessonId ) const;
+    // A story set's record by set id, or null for a set with none. (Story[id] makes an empty
+    // one, so read through this.)
+    const StoryRecord* FindStory( const std::string& inSetId ) const;
     const std::map<std::string, SongRecord>& Songs() const { return m_songs; }
     const std::map<std::string, LessonRecord>& Lessons() const { return m_lessons; }
 
@@ -86,6 +140,13 @@ public:
     std::map<std::string, StoryRecord> Story;
     // The band: who sits in each seat ("bass" -> a candidate id), chosen at the auditions.
     std::map<std::string, std::string> BandMembers;
+    // Each member's look as the player changed it, by candidate id (a member not in here is the
+    // candidate as they came). Kept for a candidate who has left the band too, so taking them
+    // back brings their look back. No entry is Empty in a loaded profile.
+    std::map<std::string, MemberLook> MemberLooks;
+    // The player's own drummer as they changed them (BandRoster's "drums" seat): empty fields are
+    // the drummer as the game first shows them.
+    MemberLook PlayerLook;
     // Every unlock so far, by kind and id ("item:practice-pad", "venue:club", "tier:garage"...;
     // CoreGame/Progression.h). An id in here was already announced.
     std::set<std::string> UnlockedItems;
@@ -110,16 +171,35 @@ public:
     // Marks a lesson passed (or not) without playing it: the hideout's debug menu.
     void SetLessonPassed( const std::string& inLessonId, bool inPassed );
 
+    // The time now as LastPlayed keeps it: seconds since the Unix epoch, UTC.
+    static std::int64_t NowUtc();
+
+    // The profile in the current format (Version is kVersion).
     json ToJson() const;
+    // Replaces the profile with inRoot's, migrating an older format first (inRoot itself is not
+    // changed). A newer format than kVersion is read for the keys this build knows; only loading
+    // the profile's own file keeps a copy of a newer one (Save).
     void FromJson( const json& inRoot );
+    // The Version of what FromJson last read, before any migration: 1 for a root with none (an
+    // empty object too), kVersion for a profile that has read nothing.
+    int LoadedVersion() const { return m_loadedVersion; }
+    // Writes the profile to its file, in this build's format. A file from a newer build was
+    // copied beside itself when it was loaded (<file>.v<its version>, never over another copy),
+    // since this drops what the newer build added. Nothing is written for a profile kept in
+    // memory, or when that copy couldn't be made.
     void Save() const;
     // Where Save writes; empty for a profile kept in memory.
     const std::string& File() const { return m_file; }
 
 private:
     void Load();
+    // Reads a root already in the current format.
+    void Read( const json& inRoot );
 
     std::string m_file;
+    int m_loadedVersion = kVersion;
+    // A newer build's file that couldn't be copied aside (Load): Save leaves it alone.
+    bool m_saveBlocked = false;
     std::map<std::string, SongRecord> m_songs;
     std::map<std::string, LessonRecord> m_lessons;
 };

@@ -58,6 +58,10 @@ public:
 
     void SetVolume( float inVolumePercent );
     void SetDrumVolume( float inVolumePercent );
+    // The guitar stem (guitar.ogg), when the song has one: a guitarist's part, as the drum stems
+    // are the drummer's.
+    void SetGuitarVolume( float inVolumePercent );
+    bool HasGuitarStem() const { return !m_guitarTracks.empty(); }
     // A click track laid over the song as one more stem (ClickTrack::MetronomeFile), so it
     // starts, pauses and seeks with the rest. Added after the song has started, it joins at the
     // next Seek. False when the file isn't there.
@@ -68,8 +72,17 @@ public:
     bool IsMetronomePlaying() const;
     // The song came with its drums on stems of their own.
     bool HasDrumStems() const { return !m_drumTracks.empty(); }
-    // Plays every stem faster or slower (pitch follows); 1 is normal. For the Track Editor.
-    void SetPlaybackSpeed( float inSpeed );
+    // Plays every stem faster or slower; 1 is normal. Pitch follows the speed (the Track Editor's
+    // scrub speeds) unless inKeepPitch asks for it to be put back: song practice, slowed to 0.5 at
+    // most, which is as far as FMOD's pitch shifter reaches. The shifter holds the sound back by
+    // OutputDelayMs.
+    void SetPlaybackSpeed( float inSpeed, bool inKeepPitch = false );
+    float GetPlaybackSpeed() const { return m_speed; }
+    // Whether the pitch shifter is in the path right now (a speed under 1 with inKeepPitch).
+    bool IsPitchKept() const { return m_pitchKept; }
+    // How long the pack's own effects delay what is heard behind GetPositionMs, in ms of real
+    // time: the pitch shifter's window while it is on, else 0.
+    float OutputDelayMs() const { return m_outputDelayMs; }
     float GetVolume();
     // Seeks every stem and restarts them together (see Update). Asynchronous: the stems are
     // non-blocking streams, so each seek completes on FMOD's loader thread in its own time.
@@ -109,6 +122,7 @@ private:
     bool LoadURL( const char* inURL, bool isDrumTrack = false );
     std::vector<AudioSource> m_sounds;
     std::vector<int> m_drumTracks;
+    std::vector<int> m_guitarTracks;
     int m_metronome = -1;
 
 #if USING( ME_FMOD )
@@ -119,8 +133,14 @@ private:
     FMOD::DSP* m_speakerDrive = nullptr;
     // GetLevel's meter: the group's head DSP, metering its output.
     bool m_metering = false;
+    // SetPlaybackSpeed's pitch correction, made on first use.
+    FMOD::DSP* m_pitchShift = nullptr;
 #endif
+    float m_speed = 1.f;
+    bool m_pitchKept = false;
+    float m_outputDelayMs = 0.f;
     bool m_seekPending = false;
+    int m_seekRetries = 0;
     unsigned long long m_seekStartClock = 0;   // the group DSP tick the stems restart on
     unsigned int m_seekTargetMs = 0;
     float m_seekFadeSeconds = 0.f;

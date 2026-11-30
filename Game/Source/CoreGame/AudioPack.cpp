@@ -1,4 +1,5 @@
 #include "AudioPack.h"
+#include <optick.h>
 
 #include <algorithm>
 #include <cmath>
@@ -18,6 +19,18 @@ namespace
 {
     // Long enough to smooth the step at a start or stop, short enough not to be heard as a fade.
     constexpr float kFadeInSeconds = 0.02f;
+    // The pitch shifter's window (samples at the mixer's rate; it delays the sound by as much).
+    // Measured offline through FMOD's WAV writer (Docs/Audio.md, Playback speed): at 1024 a bass
+    // note comes out mangled (two fifths of an 82 Hz tone's energy lands off the tone at 70%), at
+    // 4096 a drum hit smears to three times its length; 2048 keeps both.
+    constexpr int kPitchShiftWindow = 2048;
+    // FMOD's shifter reaches an octave either way.
+    // A seek that a stem didn't take is asked for again this many times at most, when the stem
+    // is further than the slack from where it was sent.
+    constexpr int kSeekRetries = 3;
+    constexpr unsigned int kSeekSlackMs = 100;
+    constexpr float kMinKeptSpeed = 0.5f;
+    constexpr float kMaxKeptSpeed = 2.f;
 
     unsigned long long MixerSamples( float inSeconds )
     {
@@ -29,6 +42,7 @@ namespace
 
 AudioPack::AudioPack( TrackData& inTrackData )
 {
+    OPTICK_EVENT( "AudioPack::AudioPack" );
     // The stems are resolved here and nothing keeps a pointer to inTrackData: it lives in the
     // TrackDatabase vector, which a reload (e.g. after a DLC download) reallocates under a live pack.
     const std::string sourceDir = Path( inTrackData.m_trackSourcePath ).GetDirectoryString();
@@ -53,7 +67,10 @@ AudioPack::AudioPack( TrackData& inTrackData )
     LoadStem( sourceDir, "drums_2.ogg", true );
     LoadStem( sourceDir, "drums_3.ogg", true );
     LoadStem( sourceDir, "drums_4.ogg", true );
-    LoadStem( sourceDir, "guitar.ogg" );
+    if( LoadStem( sourceDir, "guitar.ogg" ) )
+    {
+        m_guitarTracks.push_back( static_cast<int>( m_sounds.size() ) - 1 );
+    }
     LoadStem( sourceDir, "vocals.ogg" );
     LoadStem( sourceDir, "rhythm.ogg" );
     LoadStem( sourceDir, "keys.ogg" );
@@ -89,17 +106,26 @@ AudioPack& AudioPack::operator=( AudioPack&& other ) noexcept
 
     m_sounds = std::move( other.m_sounds );
     m_drumTracks = std::move( other.m_drumTracks );
+    m_guitarTracks = std::move( other.m_guitarTracks );
     m_metronome = other.m_metronome;
     other.m_metronome = -1;
     m_syncGroup = other.m_syncGroup;
     m_speakerEq = other.m_speakerEq;
     m_speakerDrive = other.m_speakerDrive;
     m_metering = other.m_metering;
+    m_pitchShift = other.m_pitchShift;
+    m_speed = other.m_speed;
+    m_pitchKept = other.m_pitchKept;
+    m_outputDelayMs = other.m_outputDelayMs;
 
     other.m_syncGroup = nullptr;
     other.m_metering = false;
     other.m_speakerEq = nullptr;
     other.m_speakerDrive = nullptr;
+    other.m_pitchShift = nullptr;
+    other.m_speed = 1.f;
+    other.m_pitchKept = false;
+    other.m_outputDelayMs = 0.f;
 
     return *this;
 }
@@ -107,12 +133,14 @@ AudioPack& AudioPack::operator=( AudioPack&& other ) noexcept
 
 void AudioPack::Reset()
 {
+    OPTICK_EVENT( "AudioPack::Reset" );
     Stop();
     m_sounds.clear();
     m_drumTracks.clear();
+    m_guitarTracks.clear();
     m_metronome = -1;
 
-    for( FMOD::DSP** dsp : { &m_speakerEq, &m_speakerDrive } )
+    for( FMOD::DSP** dsp : { &m_speakerEq, &m_speakerDrive, &m_pitchShift } )
     {
         if( *dsp )
         {
@@ -130,6 +158,9 @@ void AudioPack::Reset()
         m_syncGroup = nullptr;
     }
     m_metering = false;
+    m_speed = 1.f;
+    m_pitchKept = false;
+    m_outputDelayMs = 0.f;
 
 }
 
@@ -314,6 +345,11 @@ void AudioPack::Stop()
     {
         sound.Stop();
     }
+    // A seek still waiting has nothing left to start, and the long fade-in a resume asked for
+    // (Seek's inFadeInSeconds) isn't the next start's.
+    m_seekPending = false;
+    m_seekStartClock = 0;
+    m_seekFadeSeconds = 0.f;
 }
 
 
@@ -331,6 +367,15 @@ void AudioPack::SetDrumVolume( float inVolumePercent )
     for( auto sound : m_drumTracks )
     {
         m_sounds[sound].SetVolume(inVolumePercent);
+    }
+}
+
+
+void AudioPack::SetGuitarVolume( float inVolumePercent )
+{
+    for( auto sound : m_guitarTracks )
+    {
+        m_sounds[sound].SetVolume( inVolumePercent );
     }
 }
 
@@ -366,17 +411,62 @@ void AudioPack::SetMetronomeVolume( float inVolumePercent )
 }
 
 
-void AudioPack::SetPlaybackSpeed( float inSpeed )
+void AudioPack::SetPlaybackSpeed( float inSpeed, bool inKeepPitch )
 {
-    // On the group, so every stem changes on one mixer tick and stays in step.
-    if( m_syncGroup )
+    m_speed = std::max( inSpeed, 0.01f );
+    m_pitchKept = false;
+    m_outputDelayMs = 0.f;
+    if( !m_syncGroup )
     {
-        m_syncGroup->setPitch( std::max( inSpeed, 0.01f ) );
+        for( auto& sound : m_sounds )
+        {
+            sound.SetPlaybackSpeed( m_speed );
+        }
         return;
     }
-    for( auto& sound : m_sounds )
+    // On the group, so every stem changes on one mixer tick and stays in step. A group's pitch
+    // resamples its stems: slower is lower.
+    m_syncGroup->setPitch( m_speed );
+    // The pitch put back: one shifter on the group's mix at 1 / speed, so the stems can't come
+    // apart in it. At full speed it is bypassed: at a ratio of 1 it still delays the sound and
+    // plays it half as loud again.
+    const bool keep = inKeepPitch && std::fabs( m_speed - 1.f ) > 0.001f && m_speed >= kMinKeptSpeed - 0.001f && m_speed <= kMaxKeptSpeed + 0.001f;
+    if( keep && !m_pitchShift )
     {
-        sound.SetPlaybackSpeed( inSpeed );
+        FMOD::System* system = GetEngine().AudioThread->GetSystem();
+        if( system->createDSPByType( FMOD_DSP_TYPE_PITCHSHIFT, &m_pitchShift ) != FMOD_OK || !m_pitchShift )
+        {
+            m_pitchShift = nullptr;
+            return;
+        }
+        m_pitchShift->setParameterFloat( FMOD_DSP_PITCHSHIFT_FFTSIZE, static_cast<float>( kPitchShiftWindow ) );
+        m_pitchShift->setBypass( true );
+        // At the tail: the stems' mix goes through it before the group's fader (and the speaker
+        // effects, when the radio has them on).
+        m_syncGroup->addDSP( FMOD_CHANNELCONTROL_DSP_TAIL, m_pitchShift );
+    }
+    if( m_pitchShift )
+    {
+        bool bypassed = true;
+        m_pitchShift->getBypass( &bypassed );
+        if( keep )
+        {
+            m_pitchShift->setParameterFloat( FMOD_DSP_PITCHSHIFT_PITCH, std::clamp( 1.f / m_speed, 0.5f, 2.f ) );
+            if( bypassed )
+            {
+                // What it last held is from before it was switched off.
+                m_pitchShift->reset();
+            }
+        }
+        m_pitchShift->setBypass( !keep );
+        m_pitchKept = keep;
+    }
+    if( m_pitchKept )
+    {
+        // The shifter holds the sound back by its window (measured: 2047 samples at 2048).
+        int rate = 48000;
+        GetEngine().AudioThread->GetSystem()->getSoftwareFormat( &rate, nullptr, nullptr );
+        m_outputDelayMs = static_cast<float>( kPitchShiftWindow ) * 1000.f / static_cast<float>( std::max( rate, 1 ) );
     }
 }
 
@@ -418,6 +508,7 @@ void AudioPack::Seek( float inSeekPercent, float inFadeInSeconds )
     m_seekTargetMs = target;
     m_seekFadeSeconds = inFadeInSeconds;
     m_seekPending = true;
+    m_seekRetries = 0;
     m_seekStartClock = 0;
     m_seekStarted = std::chrono::steady_clock::now();
     Update();
@@ -457,6 +548,33 @@ void AudioPack::Update()
     if( !StemsSeeked() && !timedOut )
     {
         return;
+    }
+    // A stream that was busy when the seek was asked for doesn't take it: one started again
+    // after it had run out is still finding its way back to its start, and comes to rest there.
+    // Any stem that isn't where it was sent is sent again, and waited for.
+    if( !timedOut && m_seekRetries < kSeekRetries )
+    {
+        bool sentAgain = false;
+        for( auto& sound : m_sounds )
+        {
+            // (A stem shorter than the target was sent to its end, and has nothing to play.)
+            if( !sound.ChannelHandle || m_seekTargetMs >= sound.GetLength() )
+            {
+                continue;
+            }
+            const unsigned int wanted = m_seekTargetMs;
+            unsigned int position = 0;
+            if( sound.ChannelHandle->getPosition( &position, FMOD_TIMEUNIT_MS ) == FMOD_OK && ( position > wanted ? position - wanted : wanted - position ) > kSeekSlackMs )
+            {
+                sound.ChannelHandle->setPosition( wanted, FMOD_TIMEUNIT_MS );
+                sentAgain = true;
+            }
+        }
+        if( sentAgain )
+        {
+            ++m_seekRetries;
+            return;
+        }
     }
     m_seekPending = false;
     // One start for all, a little ahead so none is already past it when it's set. The group's
@@ -617,6 +735,7 @@ bool AudioPack::IsPlaying() const
 
 bool AudioPack::LoadStem( const std::string& inDirectory, const char* inFileName, bool isDrumTrack )
 {
+    OPTICK_EVENT( "AudioPack::LoadStem" );
     Path drumsPath( inDirectory + inFileName );
 
     if( !drumsPath.Exists )
@@ -714,6 +833,7 @@ AudioPack::~AudioPack()
 AudioPack::AudioPack( AudioPack&& other ) noexcept
     : m_sounds( std::move( other.m_sounds ) )
     , m_drumTracks( std::move( other.m_drumTracks ) )
+    , m_guitarTracks( std::move( other.m_guitarTracks ) )
     , m_metronome( std::exchange( other.m_metronome, -1 ) )
 {
 }
@@ -723,6 +843,7 @@ AudioPack& AudioPack::operator=( AudioPack&& other ) noexcept
 {
     m_sounds = std::move( other.m_sounds );
     m_drumTracks = std::move( other.m_drumTracks );
+    m_guitarTracks = std::move( other.m_guitarTracks );
     m_metronome = std::exchange( other.m_metronome, -1 );
     return *this;
 }
@@ -758,6 +879,11 @@ void AudioPack::SetDrumVolume( float )
 }
 
 
+void AudioPack::SetGuitarVolume( float )
+{
+}
+
+
 bool AudioPack::AddMetronome( const std::string& )
 {
     return false;
@@ -775,7 +901,7 @@ void AudioPack::SetMetronomeVolume( float )
 }
 
 
-void AudioPack::SetPlaybackSpeed( float )
+void AudioPack::SetPlaybackSpeed( float, bool )
 {
 }
 

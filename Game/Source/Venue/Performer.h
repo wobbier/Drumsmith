@@ -28,7 +28,8 @@ public:
         std::string ModelPath = "Assets/Models/People/BodyType1_Rigged.fbx";
         // The atlas the model's UVs index (the FBX names no texture): one of VenueKit::Skin's.
         std::string TexturePath = "Assets/Models/Venue/PolygonTown_01_A.png";
-        // The mouth, from the head bone (performer space): a dark piece there opens as they sing.
+        // The mouth, from the head bone (performer space): a dark piece there opens as they sing
+        // (shaped to the face when the model is one of People's, a box otherwise).
         Vector3 Mouth{ 0.f, -0.008f, 0.131f };
         float Height = 1.f;        // a scale on the whole figure
     };
@@ -103,6 +104,7 @@ public:
     // Performer-space points after Apply.
     glm::vec3 Chest() const { return m_chest; }
     glm::vec3 HeadCentre() const { return m_headPos; }
+    float ArmLength() const { return ( m_upperArm + m_forearm ) * m_look.Height; }
     glm::vec3 Shoulder( int inSide ) const { return m_shoulders[inSide]; }
     glm::vec3 Elbow( int inSide ) const { return m_elbows[inSide]; }
     // The palm's centre: where a held thing sits.
@@ -172,6 +174,8 @@ private:
     EntityHandle m_root;
     EntityHandle m_body;       // carries the Model
     EntityHandle m_mouth;
+    bool m_mouthShaped = false;    // the character's own (People::Person::MouthModel), not a box
+    glm::quat m_mouthTilt{ 1.f, 0.f, 0.f, 0.f };
     SharedPtr<Moonlight::Texture> m_skin;
     bool m_bound = false;
     bool m_bindFailed = false;

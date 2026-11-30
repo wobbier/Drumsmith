@@ -128,5 +128,25 @@
         { "Id": "Club", "Name": "the Club", "Requires": { "Gigs": [ "club-night" ] } },
         { "Id": "Festival", "Name": "the Festival", "Requires": { "Gigs": [ "festival-slot" ] } },
         { "Id": "Arena", "Name": "the Arena", "Requires": { "Gigs": [ "arena-headline" ] } }
-    ]
+    ],
+
+    "Collection": {
+        "Formats": {
+            "Tape": { "Accuracy": 60 },
+            "Vinyl": { "Accuracy": 90 },
+            "Gold": { "FullCombo": true }
+        },
+        "Storage": [
+            { "Id": "tape-stack", "Name": "Loose tapes", "Stores": "Tape", "Capacity": 3, "Appears": 1, "Tier": 0 },
+            { "Id": "tape-shoebox", "Name": "Shoebox of tapes", "Stores": "Tape", "Capacity": 17, "Appears": 4, "Tier": 0 },
+            { "Id": "tape-crate", "Name": "Milk crate of tapes", "Stores": "Tape", "Capacity": 20, "Appears": 21, "Tier": 1 },
+            { "Id": "tape-rack", "Name": "Tape rack", "Stores": "Tape", "Capacity": 40, "Appears": 36, "Tier": 2 },
+            { "Id": "tape-wall", "Name": "Wall of tapes", "Stores": "Tape", "Capacity": 80, "Appears": 56, "Tier": 3 },
+            { "Id": "vinyl-lean", "Name": "Records against the wall", "Stores": "Vinyl", "Capacity": 5, "Appears": 1, "Tier": 0 },
+            { "Id": "vinyl-crate", "Name": "Record crate", "Stores": "Vinyl", "Capacity": 15, "Appears": 6, "Tier": 0 },
+            { "Id": "vinyl-cabinet", "Name": "Record cabinet", "Stores": "Vinyl", "Capacity": 20, "Appears": 21, "Tier": 1 },
+            { "Id": "vinyl-shelves", "Name": "Record shelves", "Stores": "Vinyl", "Capacity": 40, "Appears": 36, "Tier": 2 },
+            { "Id": "vinyl-wall", "Name": "Wall of records", "Stores": "Vinyl", "Capacity": 80, "Appears": 56, "Tier": 3 }
+        ]
+    }
 }

@@ -10127,30 +10127,19 @@
       0.0
      ],
      "Rotation": [
-      0.0,
+      180.0,
       0.0,
       0.0
      ],
      "Scale": [
-      0.17,
-      0.16,
-      0.17
+      1.0,
+      0.9697,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.08,
-       0.2,
-       0.55
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateBlue.obj"
     }
    ]
   },
@@ -12232,35 +12221,24 @@
     {
      "Type": "Transform",
      "Position": [
-      2.62,
-      0.831,
-      1.2
+      2.58,
+      0.39,
+      1.23
      ],
      "Rotation": [
       0.0,
-      0.0,
+      3.0,
       0.0
      ],
      "Scale": [
-      0.24,
-      0.015,
-      0.095
+      0.68,
+      0.68,
+      0.68
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.24,
-       0.38,
-       0.3
-      ],
-      "Metallic": 0.0,
-      "Roughness": 1.0
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/Backyard/Models/BeachTowel.obj"
     }
    ]
   },
@@ -12436,71 +12414,19 @@
       0.0
      ],
      "Scale": [
-      0.11,
-      0.13,
-      0.33
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.14,
-       0.14,
-       0.15
-      ],
-      "Metallic": 0.2,
-      "Roughness": 0.45
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CassetteRadio.obj"
     }
    ]
   },
   {
-   "GUID": "46172ba8b312838e",
-   "Name": "Boombox Deck",
-   "DestroyOnLoad": true,
-   "Parent": "395f257445181780",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      2.909,
-      1.53,
-      2.8
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.0025,
-      0.05,
-      0.08
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.05,
-       0.05,
-       0.06
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.2
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "2584bb71ec559e26",
+   "GUID": "5812eac099dca6f5",
    "Name": "Display",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12547,7 +12473,7 @@
    ]
   },
   {
-   "GUID": "2823efa56f77ce57",
+   "GUID": "7b0732ba185894fd",
    "Name": "Now Playing",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12597,7 +12523,7 @@
    ]
   },
   {
-   "GUID": "7fd574e430bcb5b9",
+   "GUID": "7c237b5d3ec78cf2",
    "Name": "Boombox Handle",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12638,7 +12564,7 @@
    ]
   },
   {
-   "GUID": "1467c37da423f13a",
+   "GUID": "126a21e2ca081982",
    "Name": "Handle Mount -0.22",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12679,7 +12605,7 @@
    ]
   },
   {
-   "GUID": "3730e35373eba9b6",
+   "GUID": "5d74e524d11cba88",
    "Name": "Handle Mount 0.22",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12720,7 +12646,7 @@
    ]
   },
   {
-   "GUID": "6524fae4ac52df17",
+   "GUID": "681c7c2b65193aeb",
    "Name": "Speaker 0",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12759,10 +12685,10 @@
    ]
   },
   {
-   "GUID": "068935a6558574d8",
+   "GUID": "44e8547dcd870695",
    "Name": "Cone",
    "DestroyOnLoad": true,
-   "Parent": "6524fae4ac52df17",
+   "Parent": "681c7c2b65193aeb",
    "Components": [
     {
      "Type": "Transform",
@@ -12800,10 +12726,10 @@
    ]
   },
   {
-   "GUID": "56abef0511dee908",
+   "GUID": "5f1ff919bfe8cd0e",
    "Name": "Dust Cap",
    "DestroyOnLoad": true,
-   "Parent": "6524fae4ac52df17",
+   "Parent": "681c7c2b65193aeb",
    "Components": [
     {
      "Type": "Transform",
@@ -12841,7 +12767,7 @@
    ]
   },
   {
-   "GUID": "3fb4aa4f296d28f7",
+   "GUID": "3f235f824630dee9",
    "Name": "Speaker 1",
    "DestroyOnLoad": true,
    "Parent": "395f257445181780",
@@ -12880,10 +12806,10 @@
    ]
   },
   {
-   "GUID": "7177660c292cefe0",
+   "GUID": "181ab277c760bcbc",
    "Name": "Cone",
    "DestroyOnLoad": true,
-   "Parent": "3fb4aa4f296d28f7",
+   "Parent": "3f235f824630dee9",
    "Components": [
     {
      "Type": "Transform",
@@ -12921,10 +12847,10 @@
    ]
   },
   {
-   "GUID": "6d13cd75dd3d8dcf",
+   "GUID": "45eef55a624ac1ab",
    "Name": "Dust Cap",
    "DestroyOnLoad": true,
-   "Parent": "3fb4aa4f296d28f7",
+   "Parent": "3f235f824630dee9",
    "Components": [
     {
      "Type": "Transform",
@@ -12962,7 +12888,7 @@
    ]
   },
   {
-   "GUID": "42f6e31fe8432bda",
+   "GUID": "0dcc3fb108098068",
    "Name": "Radio",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -13007,7 +12933,7 @@
    ]
   },
   {
-   "GUID": "4df831a689b4313f",
+   "GUID": "1e541e12e817a35f",
    "Name": "Poster Death Squad",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -13061,7 +12987,7 @@
    ]
   },
   {
-   "GUID": "5f6406220ff3e1b6",
+   "GUID": "5003020dbe628b2c",
    "Name": "Poster Magazine",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -13115,7 +13041,7 @@
    ]
   },
   {
-   "GUID": "4a000137f7c9dda1",
+   "GUID": "2165365c28763fda",
    "Name": "TV",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -13141,10 +13067,10 @@
    ]
   },
   {
-   "GUID": "45ec0efa3dd9ed5d",
+   "GUID": "0303fa000c0e429a",
    "Name": "TV Crate",
    "DestroyOnLoad": true,
-   "Parent": "4a000137f7c9dda1",
+   "Parent": "2165365c28763fda",
    "Components": [
     {
      "Type": "Transform",
@@ -13154,38 +13080,27 @@
       0.0
      ],
      "Rotation": [
-      0.0,
+      180.0,
       0.0,
       0.0
      ],
      "Scale": [
-      0.23,
-      0.16,
-      0.18
+      1.3529,
+      0.9697,
+      1.0588
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.62,
-       0.08,
-       0.07
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
     }
    ]
   },
   {
-   "GUID": "3b705734ad9621e5",
+   "GUID": "376e9be2be9bcfc7",
    "Name": "Console",
    "DestroyOnLoad": true,
-   "Parent": "4a000137f7c9dda1",
+   "Parent": "2165365c28763fda",
    "Components": [
     {
      "Type": "Transform",
@@ -13223,10 +13138,10 @@
    ]
   },
   {
-   "GUID": "1295b96b65b11d38",
+   "GUID": "774ab55fbf372f00",
    "Name": "TV Body",
    "DestroyOnLoad": true,
-   "Parent": "4a000137f7c9dda1",
+   "Parent": "2165365c28763fda",
    "Components": [
     {
      "Type": "Transform",
@@ -13249,10 +13164,10 @@
    ]
   },
   {
-   "GUID": "2fe2d3081c0f7e92",
+   "GUID": "5938b65b640cc850",
    "Name": "Tube",
    "DestroyOnLoad": true,
-   "Parent": "1295b96b65b11d38",
+   "Parent": "774ab55fbf372f00",
    "Components": [
     {
      "Type": "Transform",
@@ -13290,10 +13205,10 @@
    ]
   },
   {
-   "GUID": "7c3ad71797ab0761",
+   "GUID": "6be974b72f803a27",
    "Name": "Screen",
    "DestroyOnLoad": true,
-   "Parent": "1295b96b65b11d38",
+   "Parent": "774ab55fbf372f00",
    "Components": [
     {
      "Type": "Transform",
@@ -13366,10 +13281,10 @@
    ]
   },
   {
-   "GUID": "5fd0e1107b42fd69",
+   "GUID": "09cb4723c68c688c",
    "Name": "Rabbit Ear -1",
    "DestroyOnLoad": true,
-   "Parent": "1295b96b65b11d38",
+   "Parent": "774ab55fbf372f00",
    "Components": [
     {
      "Type": "Transform",
@@ -13407,10 +13322,10 @@
    ]
   },
   {
-   "GUID": "4943637100991558",
+   "GUID": "0b5bbc6dcd867895",
    "Name": "Rabbit Ear 1",
    "DestroyOnLoad": true,
-   "Parent": "1295b96b65b11d38",
+   "Parent": "774ab55fbf372f00",
    "Components": [
     {
      "Type": "Transform",
@@ -13448,10 +13363,10 @@
    ]
   },
   {
-   "GUID": "71559fc008e21d10",
+   "GUID": "4ad9d19b6f61fd65",
    "Name": "TV Glow",
    "DestroyOnLoad": true,
-   "Parent": "1295b96b65b11d38",
+   "Parent": "774ab55fbf372f00",
    "Components": [
     {
      "Type": "Transform",
@@ -13499,7 +13414,7 @@
    ]
   },
   {
-   "GUID": "63c040c3d40efdd3",
+   "GUID": "1b1baab0a2a4e4ca",
    "Name": "Heater",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -13540,7 +13455,7 @@
    ]
   },
   {
-   "GUID": "0a97bb112a7e1308",
+   "GUID": "479eb9b9019d1bea",
    "Name": "Heater Coils",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -13612,7 +13527,7 @@
    ]
   },
   {
-   "GUID": "305031af46ee6829",
+   "GUID": "24e8ee69c5f1340a",
    "Name": "Tripod",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -13642,10 +13557,10 @@
    ]
   },
   {
-   "GUID": "4b07ea7033572593",
+   "GUID": "48d0cc76699305ac",
    "Name": "Rec Light",
    "DestroyOnLoad": true,
-   "Parent": "305031af46ee6829",
+   "Parent": "24e8ee69c5f1340a",
    "Components": [
     {
      "Type": "Transform",
@@ -13702,7 +13617,7 @@
    ]
   },
   {
-   "GUID": "3a99e5a90f770960",
+   "GUID": "4439e2a8c9762ab0",
    "Name": "Camcorder View",
    "DestroyOnLoad": true,
    "Parent": "0827a5dbe9f600d6",
@@ -13746,7 +13661,7 @@
    ]
   },
   {
-   "GUID": "2d39bfb9656c8747",
+   "GUID": "73eabf99fbd87f7d",
    "Name": "Furnace",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -13787,7 +13702,7 @@
    ]
   },
   {
-   "GUID": "0caa1f32d5e9cfa2",
+   "GUID": "5db74f3c7eb50768",
    "Name": "Furnace Panel",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -13828,7 +13743,7 @@
    ]
   },
   {
-   "GUID": "3e7550fbdb6f45fe",
+   "GUID": "610b73832047a7c8",
    "Name": "Pilot Light",
    "DestroyOnLoad": true,
    "Parent": "0827a5dbe9f600d6",
@@ -13900,7 +13815,7 @@
    ]
   },
   {
-   "GUID": "2b8f1c7261c7d7a0",
+   "GUID": "7960219413e5025d",
    "Name": "Furnace Flue",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -13941,7 +13856,7 @@
    ]
   },
   {
-   "GUID": "2ac42f5ae94db976",
+   "GUID": "0f66acd244613853",
    "Name": "Water Heater",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -13982,7 +13897,7 @@
    ]
   },
   {
-   "GUID": "20e0d7ce1d7bfc08",
+   "GUID": "62db2e47bdd3fb9c",
    "Name": "Heater Pipe 0",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14023,7 +13938,7 @@
    ]
   },
   {
-   "GUID": "2f738bb5dc7406fd",
+   "GUID": "07c9739eabd4c9d6",
    "Name": "Heater Pipe 1",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14064,7 +13979,7 @@
    ]
   },
   {
-   "GUID": "012b6e58d9ab9341",
+   "GUID": "4930f2d6c846b491",
    "Name": "Bench Top",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14118,7 +14033,7 @@
    ]
   },
   {
-   "GUID": "43287bab811db60e",
+   "GUID": "4e60817c1cd1cded",
    "Name": "Bench Leg -0.66",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14159,7 +14074,7 @@
    ]
   },
   {
-   "GUID": "2fc50e6ce18270e6",
+   "GUID": "0577e73755977ba8",
    "Name": "Bench Leg 0.66",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14200,7 +14115,7 @@
    ]
   },
   {
-   "GUID": "6348a55ba7b06c14",
+   "GUID": "4382f8ad82ff7183",
    "Name": "Bench Shelf",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14254,7 +14169,7 @@
    ]
   },
   {
-   "GUID": "2c1843f76db414be",
+   "GUID": "605b9f8e005c497d",
    "Name": "Toolbox",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14284,7 +14199,7 @@
    ]
   },
   {
-   "GUID": "158066075120841a",
+   "GUID": "0dfb5aa86cda5d6d",
    "Name": "Pegboard",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -14338,7 +14253,7 @@
    ]
   },
   {
-   "GUID": "796c20c78b9b86e5",
+   "GUID": "43de2ea3442dd415",
    "Name": "Hammer Handle",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14379,7 +14294,7 @@
    ]
   },
   {
-   "GUID": "4d9e016beef9eb6c",
+   "GUID": "7ee9835d00fde28e",
    "Name": "Hammer Head",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14420,7 +14335,7 @@
    ]
   },
   {
-   "GUID": "470f5d740572c28b",
+   "GUID": "61babd1397c8983e",
    "Name": "Wrench",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14461,7 +14376,7 @@
    ]
   },
   {
-   "GUID": "6ededaba14306ba1",
+   "GUID": "11550b87a040cf6a",
    "Name": "Spare Stick 0",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14502,7 +14417,7 @@
    ]
   },
   {
-   "GUID": "61c0af1362dbea48",
+   "GUID": "2d83b787773d1c2d",
    "Name": "Spare Stick 1",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14543,7 +14458,7 @@
    ]
   },
   {
-   "GUID": "57d7ea4a981062c7",
+   "GUID": "474a774b2d797b2b",
    "Name": "Spare Stick 2",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14584,7 +14499,7 @@
    ]
   },
   {
-   "GUID": "6d1fcf5000a82012",
+   "GUID": "2cf9370aa1aa1ab5",
    "Name": "Sticky Practice",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14638,7 +14553,7 @@
    ]
   },
   {
-   "GUID": "1ca1d0f96996861f",
+   "GUID": "36567f3f25f0ffe1",
    "Name": "Sticky Rent",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14692,7 +14607,7 @@
    ]
   },
   {
-   "GUID": "540b3517754080c3",
+   "GUID": "3f008a725a370a11",
    "Name": "Rudiment Chart",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14746,7 +14661,7 @@
    ]
   },
   {
-   "GUID": "6feb010ba5b01109",
+   "GUID": "4935189364a0a098",
    "Name": "Stick Can",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14787,7 +14702,7 @@
    ]
   },
   {
-   "GUID": "386370ea413006f0",
+   "GUID": "22499016893a9748",
    "Name": "Can Stick 0",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14828,7 +14743,7 @@
    ]
   },
   {
-   "GUID": "0fb3266812adc5fe",
+   "GUID": "01fb25f596019347",
    "Name": "Can Stick 1",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14869,7 +14784,7 @@
    ]
   },
   {
-   "GUID": "1961ee907c6cb0e8",
+   "GUID": "296413526d3c3d89",
    "Name": "Can Stick 2",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14910,7 +14825,7 @@
    ]
   },
   {
-   "GUID": "25170f073243abf3",
+   "GUID": "63f28e4cd7d8f7ef",
    "Name": "Can Stick 3",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14951,7 +14866,7 @@
    ]
   },
   {
-   "GUID": "7d2b77a05121a340",
+   "GUID": "37dd733849146cc3",
    "Name": "Phone Book",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -14992,7 +14907,7 @@
    ]
   },
   {
-   "GUID": "2636f88724526787",
+   "GUID": "452bd3677f40a22e",
    "Name": "Gaffer Tape",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15033,7 +14948,7 @@
    ]
   },
   {
-   "GUID": "739cc47da1d1f1cf",
+   "GUID": "1f64d820357bd946",
    "Name": "Magazine 0",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15074,7 +14989,7 @@
    ]
   },
   {
-   "GUID": "330939c215c346b7",
+   "GUID": "6df9c7be733f91af",
    "Name": "Magazine 1",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15115,7 +15030,7 @@
    ]
   },
   {
-   "GUID": "63b904fb74c2f949",
+   "GUID": "164ec16f3b9ea328",
    "Name": "Magazine 2",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15156,7 +15071,7 @@
    ]
   },
   {
-   "GUID": "6a13b202b4077dbb",
+   "GUID": "530fe74d34912985",
    "Name": "Magazine 3",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15197,7 +15112,7 @@
    ]
   },
   {
-   "GUID": "2df68d4e1f0d1311",
+   "GUID": "3ae29a89468c3e3b",
    "Name": "Practice Pad",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -15233,7 +15148,7 @@
    ]
   },
   {
-   "GUID": "145eb185971c3a58",
+   "GUID": "2df68d4e1f0d1311",
    "Name": "Practice Pad",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15263,10 +15178,10 @@
    ]
   },
   {
-   "GUID": "690dc493927ade50",
+   "GUID": "5d2064e4c5636ed8",
    "Name": "Pad",
    "DestroyOnLoad": true,
-   "Parent": "145eb185971c3a58",
+   "Parent": "2df68d4e1f0d1311",
    "Components": [
     {
      "Type": "Transform",
@@ -15304,10 +15219,10 @@
    ]
   },
   {
-   "GUID": "353c235b963175f9",
+   "GUID": "49e6f97e7f778e45",
    "Name": "Pad Rim",
    "DestroyOnLoad": true,
-   "Parent": "145eb185971c3a58",
+   "Parent": "2df68d4e1f0d1311",
    "Components": [
     {
      "Type": "Transform",
@@ -15345,10 +15260,10 @@
    ]
   },
   {
-   "GUID": "546350998565cc9f",
+   "GUID": "1fef48a9eebd76b2",
    "Name": "Pad Stick L",
    "DestroyOnLoad": true,
-   "Parent": "145eb185971c3a58",
+   "Parent": "2df68d4e1f0d1311",
    "Components": [
     {
      "Type": "Transform",
@@ -15386,10 +15301,10 @@
    ]
   },
   {
-   "GUID": "11cbd2ed3037ef57",
+   "GUID": "688b2f6b5c1e8f18",
    "Name": "Pad Stick R",
    "DestroyOnLoad": true,
-   "Parent": "145eb185971c3a58",
+   "Parent": "2df68d4e1f0d1311",
    "Components": [
     {
      "Type": "Transform",
@@ -15427,7 +15342,7 @@
    ]
   },
   {
-   "GUID": "1fb342be7444d8cb",
+   "GUID": "23644cdb93ecd983",
    "Name": "Metronome",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15457,10 +15372,10 @@
    ]
   },
   {
-   "GUID": "4843520e57abeea8",
+   "GUID": "1fb342be7444d8cb",
    "Name": "Metronome",
    "DestroyOnLoad": true,
-   "Parent": "1fb342be7444d8cb",
+   "Parent": "23644cdb93ecd983",
    "Components": [
     {
      "Type": "Transform",
@@ -15498,10 +15413,10 @@
    ]
   },
   {
-   "GUID": "7f41a27bd899cb22",
+   "GUID": "023554f9abc9968f",
    "Name": "Metronome Arm",
    "DestroyOnLoad": true,
-   "Parent": "1fb342be7444d8cb",
+   "Parent": "23644cdb93ecd983",
    "Components": [
     {
      "Type": "Transform",
@@ -15537,10 +15452,10 @@
    ]
   },
   {
-   "GUID": "1bcb0b60ed6542d7",
+   "GUID": "60460dc56876a637",
    "Name": "Arm",
    "DestroyOnLoad": true,
-   "Parent": "7f41a27bd899cb22",
+   "Parent": "023554f9abc9968f",
    "Components": [
     {
      "Type": "Transform",
@@ -15578,7 +15493,7 @@
    ]
   },
   {
-   "GUID": "5c7d577b8737e1e7",
+   "GUID": "4e5ff76fee21b22c",
    "Name": "Lava Lamp",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15608,10 +15523,10 @@
    ]
   },
   {
-   "GUID": "148133a64e9e7786",
+   "GUID": "0c138a2ca3710e23",
    "Name": "Lava",
    "DestroyOnLoad": true,
-   "Parent": "5c7d577b8737e1e7",
+   "Parent": "4e5ff76fee21b22c",
    "Components": [
     {
      "Type": "Transform",
@@ -15680,7 +15595,7 @@
    ]
   },
   {
-   "GUID": "20b2092cca4ad2f7",
+   "GUID": "2c47617b7c626919",
    "Name": "Lamp Arm 1",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15721,7 +15636,7 @@
    ]
   },
   {
-   "GUID": "0d5cfe44cccefdbb",
+   "GUID": "5461bee796355f6f",
    "Name": "Lamp Arm 2",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15762,7 +15677,7 @@
    ]
   },
   {
-   "GUID": "58e0a79523cfa9c0",
+   "GUID": "7842f9062bc13d74",
    "Name": "Lamp Shade",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15803,7 +15718,7 @@
    ]
   },
   {
-   "GUID": "119005df96df1b95",
+   "GUID": "404742412db34062",
    "Name": "Desk Lamp",
    "DestroyOnLoad": true,
    "Parent": "0827a5dbe9f600d6",
@@ -15844,7 +15759,7 @@
    ]
   },
   {
-   "GUID": "1f579211c5c4c77b",
+   "GUID": "79496cbd08165c1e",
    "Name": "Shop Light Chain A",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15885,7 +15800,7 @@
    ]
   },
   {
-   "GUID": "6d3dea6e889c13a2",
+   "GUID": "08bc30a1bc53d234",
    "Name": "Shop Light Chain B",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15926,7 +15841,7 @@
    ]
   },
   {
-   "GUID": "55a073d3eaf07a27",
+   "GUID": "7aabe802600b01da",
    "Name": "Shop Light",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -15967,7 +15882,7 @@
    ]
   },
   {
-   "GUID": "1559f3bd15c7e243",
+   "GUID": "589036e8bc20c0fa",
    "Name": "Tube",
    "DestroyOnLoad": true,
    "Parent": "0827a5dbe9f600d6",
@@ -16039,7 +15954,7 @@
    ]
   },
   {
-   "GUID": "6639b223f4fab926",
+   "GUID": "71fdb0299ac8396f",
    "Name": "Fridge",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16080,7 +15995,7 @@
    ]
   },
   {
-   "GUID": "14b8b9dc8fbf5a0f",
+   "GUID": "2215bdc1ae50cabf",
    "Name": "Fridge Handle",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16121,7 +16036,7 @@
    ]
   },
   {
-   "GUID": "4bd17fb1c262b2ec",
+   "GUID": "58db7303f784360a",
    "Name": "Sticky Dinner",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16175,130 +16090,97 @@
    ]
   },
   {
-   "GUID": "2f0e944c5dfa6598",
-   "Name": "Paper Ball 0",
+   "GUID": "0cf3a1d975f2c763",
+   "Name": "Gaffer Roll",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -2.35,
-      0.04,
-      3.05
+      -3.03,
+      0.84,
+      2.78
      ],
      "Rotation": [
       0.0,
-      0.0,
+      16.0,
       0.0
      ],
      "Scale": [
-      0.04,
-      0.0375,
-      0.04
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.92,
-       0.92,
-       0.88
-      ],
-      "Metallic": 0.0,
-      "Roughness": 1.0
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/GafferRoll.obj"
     }
    ]
   },
   {
-   "GUID": "35937b359d927541",
-   "Name": "Paper Ball 1",
+   "GUID": "4a0da974f7580ab6",
+   "Name": "Drum Key",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -2.2,
-      0.04,
-      2.92
+      -2.83,
+      0.84,
+      2.65
      ],
      "Rotation": [
       0.0,
-      0.0,
+      28.0,
       0.0
      ],
      "Scale": [
-      0.04,
-      0.0375,
-      0.04
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.92,
-       0.92,
-       0.88
-      ],
-      "Metallic": 0.0,
-      "Roughness": 1.0
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/DrumKey.obj"
     }
    ]
   },
   {
-   "GUID": "0d3efbf684f7f290",
-   "Name": "Paper Ball 2",
+   "GUID": "4a203c416cbebbaa",
+   "Name": "Spare Shaker",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -2.42,
-      0.04,
-      2.8
+      -2.94,
+      0.84,
+      2.6
      ],
      "Rotation": [
       0.0,
-      0.0,
+      -32.0,
       0.0
      ],
      "Scale": [
-      0.04,
-      0.0375,
-      0.04
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.92,
-       0.92,
-       0.88
-      ],
-      "Metallic": 0.0,
-      "Roughness": 1.0
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/EggShaker.obj"
     }
    ]
   },
   {
-   "GUID": "592957128ab0e5ac",
+   "GUID": "185eee5b6d6ebc45",
    "Name": "Gig Board",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -16352,7 +16234,7 @@
    ]
   },
   {
-   "GUID": "56a1275403e24556",
+   "GUID": "6b1c2451d6ca4262",
    "Name": "Board Frame Top",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -16393,7 +16275,7 @@
    ]
   },
   {
-   "GUID": "7060af54874d7940",
+   "GUID": "598a1b1adc1981c9",
    "Name": "Board Frame Bottom",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -16434,7 +16316,7 @@
    ]
   },
   {
-   "GUID": "4a57a7c7f9f5bf37",
+   "GUID": "2deff58977038f83",
    "Name": "Gig Board",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -16470,7 +16352,7 @@
    ]
   },
   {
-   "GUID": "2bfeab73bdb1c6f8",
+   "GUID": "708118ec439716fd",
    "Name": "Bassist Wanted",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16524,7 +16406,7 @@
    ]
   },
   {
-   "GUID": "22582cd9a0818704",
+   "GUID": "02ce9bde41bfb2ea",
    "Name": "Lawns Mowed",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16578,7 +16460,7 @@
    ]
   },
   {
-   "GUID": "15d3a2dcb43d7bc1",
+   "GUID": "360472982b1da39b",
    "Name": "Pin 4.619999999999999",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16619,7 +16501,7 @@
    ]
   },
   {
-   "GUID": "0616a2afecf12cab",
+   "GUID": "1db1a32e022cda69",
    "Name": "Pin 5.6",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16660,7 +16542,7 @@
    ]
   },
   {
-   "GUID": "0532dd29e7f70e62",
+   "GUID": "07f3674cc4891f83",
    "Name": "Flyer A",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16690,10 +16572,10 @@
    ]
   },
   {
-   "GUID": "1a0ca071e421b05c",
+   "GUID": "5f1785de9f0d36f2",
    "Name": "Flyer",
    "DestroyOnLoad": true,
-   "Parent": "0532dd29e7f70e62",
+   "Parent": "07f3674cc4891f83",
    "Components": [
     {
      "Type": "Transform",
@@ -16744,10 +16626,10 @@
    ]
   },
   {
-   "GUID": "505b9ffd6ed86065",
+   "GUID": "22244d203d76f76d",
    "Name": "Band On The Flyer",
    "DestroyOnLoad": true,
-   "Parent": "0532dd29e7f70e62",
+   "Parent": "07f3674cc4891f83",
    "Components": [
     {
      "Type": "Transform",
@@ -16794,10 +16676,10 @@
    ]
   },
   {
-   "GUID": "143077b9f16f06dd",
+   "GUID": "2624d9a2ab878717",
    "Name": "Pin",
    "DestroyOnLoad": true,
-   "Parent": "0532dd29e7f70e62",
+   "Parent": "07f3674cc4891f83",
    "Components": [
     {
      "Type": "Transform",
@@ -16835,7 +16717,7 @@
    ]
   },
   {
-   "GUID": "1120fa39339a1285",
+   "GUID": "7b5f88a49bb48469",
    "Name": "Flyer B",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -16865,10 +16747,10 @@
    ]
   },
   {
-   "GUID": "52e0d75157489f36",
+   "GUID": "2d7eb498c37bdcf4",
    "Name": "Flyer",
    "DestroyOnLoad": true,
-   "Parent": "1120fa39339a1285",
+   "Parent": "7b5f88a49bb48469",
    "Components": [
     {
      "Type": "Transform",
@@ -16919,10 +16801,10 @@
    ]
   },
   {
-   "GUID": "7dcb74bc69737503",
+   "GUID": "4cfe98bca127dac7",
    "Name": "Band On The Flyer",
    "DestroyOnLoad": true,
-   "Parent": "1120fa39339a1285",
+   "Parent": "7b5f88a49bb48469",
    "Components": [
     {
      "Type": "Transform",
@@ -16969,10 +16851,10 @@
    ]
   },
   {
-   "GUID": "54b2f99ce06d5048",
+   "GUID": "49dd71a0533be47b",
    "Name": "Pin",
    "DestroyOnLoad": true,
-   "Parent": "1120fa39339a1285",
+   "Parent": "7b5f88a49bb48469",
    "Components": [
     {
      "Type": "Transform",
@@ -17010,7 +16892,7 @@
    ]
   },
   {
-   "GUID": "1c86391b6c08a1e2",
+   "GUID": "27f6751ce6c8d7ad",
    "Name": "Flyer C",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17040,10 +16922,10 @@
    ]
   },
   {
-   "GUID": "2b2be27e07958c9a",
+   "GUID": "7ead3cffd3d53f1a",
    "Name": "Flyer",
    "DestroyOnLoad": true,
-   "Parent": "1c86391b6c08a1e2",
+   "Parent": "27f6751ce6c8d7ad",
    "Components": [
     {
      "Type": "Transform",
@@ -17094,10 +16976,10 @@
    ]
   },
   {
-   "GUID": "1a5c0a452d1c1295",
+   "GUID": "0289955b7a782fb8",
    "Name": "Band On The Flyer",
    "DestroyOnLoad": true,
-   "Parent": "1c86391b6c08a1e2",
+   "Parent": "27f6751ce6c8d7ad",
    "Components": [
     {
      "Type": "Transform",
@@ -17144,10 +17026,10 @@
    ]
   },
   {
-   "GUID": "09f9cb13f65d3d4d",
+   "GUID": "01188914c3570373",
    "Name": "Pin",
    "DestroyOnLoad": true,
-   "Parent": "1c86391b6c08a1e2",
+   "Parent": "27f6751ce6c8d7ad",
    "Components": [
     {
      "Type": "Transform",
@@ -17185,7 +17067,7 @@
    ]
   },
   {
-   "GUID": "005ba50c7db8cedd",
+   "GUID": "4f45e76f3b0a1d18",
    "Name": "Trophy Wall",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -17221,7 +17103,7 @@
    ]
   },
   {
-   "GUID": "5c81007a887e29d2",
+   "GUID": "6c5dedfeba97cfc9",
    "Name": "Certificate",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17275,7 +17157,7 @@
    ]
   },
   {
-   "GUID": "62e92ed2f07d93c2",
+   "GUID": "366f995662a68dff",
    "Name": "Ribbon",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17301,10 +17183,10 @@
    ]
   },
   {
-   "GUID": "0bea738b268f9e2c",
+   "GUID": "09180428d0664f52",
    "Name": "Rosette",
    "DestroyOnLoad": true,
-   "Parent": "62e92ed2f07d93c2",
+   "Parent": "366f995662a68dff",
    "Components": [
     {
      "Type": "Transform",
@@ -17342,10 +17224,10 @@
    ]
   },
   {
-   "GUID": "41f26e72ecac60ce",
+   "GUID": "1f9ad29e2d3e9041",
    "Name": "Rosette Middle",
    "DestroyOnLoad": true,
-   "Parent": "62e92ed2f07d93c2",
+   "Parent": "366f995662a68dff",
    "Components": [
     {
      "Type": "Transform",
@@ -17383,10 +17265,10 @@
    ]
   },
   {
-   "GUID": "243182e88ef70a5f",
+   "GUID": "59df9ad1b0f23522",
    "Name": "Tail -1",
    "DestroyOnLoad": true,
-   "Parent": "62e92ed2f07d93c2",
+   "Parent": "366f995662a68dff",
    "Components": [
     {
      "Type": "Transform",
@@ -17424,10 +17306,10 @@
    ]
   },
   {
-   "GUID": "5c444fbac5c4eeb5",
+   "GUID": "60b91295a40f380e",
    "Name": "Tail 1",
    "DestroyOnLoad": true,
-   "Parent": "62e92ed2f07d93c2",
+   "Parent": "366f995662a68dff",
    "Components": [
     {
      "Type": "Transform",
@@ -17465,7 +17347,7 @@
    ]
   },
   {
-   "GUID": "66668d7514833de4",
+   "GUID": "58d01a32262b7103",
    "Name": "Band Poster",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17495,10 +17377,10 @@
    ]
   },
   {
-   "GUID": "7dc9afacb33ce89a",
+   "GUID": "41ace8758ef6c505",
    "Name": "Poster",
    "DestroyOnLoad": true,
-   "Parent": "66668d7514833de4",
+   "Parent": "58d01a32262b7103",
    "Components": [
     {
      "Type": "Transform",
@@ -17549,7 +17431,7 @@
    ]
   },
   {
-   "GUID": "2eebeda2ea3767b5",
+   "GUID": "30fdb605c1ab3925",
    "Name": "PlaqueA",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17579,10 +17461,10 @@
    ]
   },
   {
-   "GUID": "0bf516ea8a0998c5",
+   "GUID": "6f42fc65617e9f8f",
    "Name": "Plaque",
    "DestroyOnLoad": true,
-   "Parent": "2eebeda2ea3767b5",
+   "Parent": "30fdb605c1ab3925",
    "Components": [
     {
      "Type": "Transform",
@@ -17620,10 +17502,10 @@
    ]
   },
   {
-   "GUID": "44b80a02391c1124",
+   "GUID": "05733ac45b64cf84",
    "Name": "Plate",
    "DestroyOnLoad": true,
-   "Parent": "2eebeda2ea3767b5",
+   "Parent": "30fdb605c1ab3925",
    "Components": [
     {
      "Type": "Transform",
@@ -17661,7 +17543,7 @@
    ]
   },
   {
-   "GUID": "4c42bf5dbc8e47dd",
+   "GUID": "3e1a88a601f7cfbf",
    "Name": "PlaqueB",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17691,10 +17573,10 @@
    ]
   },
   {
-   "GUID": "4b2c4ed2bee8563b",
+   "GUID": "29a9a3709f7e3e84",
    "Name": "Plaque",
    "DestroyOnLoad": true,
-   "Parent": "4c42bf5dbc8e47dd",
+   "Parent": "3e1a88a601f7cfbf",
    "Components": [
     {
      "Type": "Transform",
@@ -17732,10 +17614,10 @@
    ]
   },
   {
-   "GUID": "46ad71e8059bb30e",
+   "GUID": "4cc9499c19fe9ae6",
    "Name": "Plate",
    "DestroyOnLoad": true,
-   "Parent": "4c42bf5dbc8e47dd",
+   "Parent": "3e1a88a601f7cfbf",
    "Components": [
     {
      "Type": "Transform",
@@ -17773,7 +17655,7 @@
    ]
   },
   {
-   "GUID": "547e3897d028c699",
+   "GUID": "74decf07743512d1",
    "Name": "Gold Record",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17803,10 +17685,10 @@
    ]
   },
   {
-   "GUID": "6973d7137a4ccfa2",
+   "GUID": "6ed6f5754929295b",
    "Name": "Frame",
    "DestroyOnLoad": true,
-   "Parent": "547e3897d028c699",
+   "Parent": "74decf07743512d1",
    "Components": [
     {
      "Type": "Transform",
@@ -17844,10 +17726,10 @@
    ]
   },
   {
-   "GUID": "4b481c5f5a9e100a",
+   "GUID": "200c71c5a95abd41",
    "Name": "Record",
    "DestroyOnLoad": true,
-   "Parent": "547e3897d028c699",
+   "Parent": "74decf07743512d1",
    "Components": [
     {
      "Type": "Transform",
@@ -17885,10 +17767,10 @@
    ]
   },
   {
-   "GUID": "3b6840d0c0c75dd6",
+   "GUID": "53f3d8dc7fec88ef",
    "Name": "Record Label",
    "DestroyOnLoad": true,
-   "Parent": "547e3897d028c699",
+   "Parent": "74decf07743512d1",
    "Components": [
     {
      "Type": "Transform",
@@ -17926,7 +17808,7 @@
    ]
   },
   {
-   "GUID": "5893ba1c9c3bcc56",
+   "GUID": "6a61b3e6520a7dc7",
    "Name": "Signed Snare Head",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -17956,10 +17838,10 @@
    ]
   },
   {
-   "GUID": "4eb6720b8932e2c1",
+   "GUID": "0a10df9e5fedb738",
    "Name": "Snare Hoop",
    "DestroyOnLoad": true,
-   "Parent": "5893ba1c9c3bcc56",
+   "Parent": "6a61b3e6520a7dc7",
    "Components": [
     {
      "Type": "Transform",
@@ -17997,10 +17879,10 @@
    ]
   },
   {
-   "GUID": "1d56b82a804823c4",
+   "GUID": "50c02c75ba7a27ea",
    "Name": "Signed Head",
    "DestroyOnLoad": true,
-   "Parent": "5893ba1c9c3bcc56",
+   "Parent": "6a61b3e6520a7dc7",
    "Components": [
     {
      "Type": "Transform",
@@ -18038,7 +17920,7 @@
    ]
   },
   {
-   "GUID": "1019ec32d42fb7cc",
+   "GUID": "26105bbb053640e7",
    "Name": "Vinyl Shelf",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -18068,10 +17950,10 @@
    ]
   },
   {
-   "GUID": "20b81a8756929035",
+   "GUID": "19cac73a122f9328",
    "Name": "Shelf",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18109,10 +17991,10 @@
    ]
   },
   {
-   "GUID": "46f4203af9bef7a5",
+   "GUID": "3b21865fdff59d36",
    "Name": "Sleeve 0",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18146,14 +18028,18 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "0fa1d329a4bcc790",
+   "GUID": "3a183068710224cb",
    "Name": "Sleeve 1",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18187,14 +18073,18 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "08bf6430133602f9",
+   "GUID": "34b90cc0c3be8f0a",
    "Name": "Sleeve 2",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18228,14 +18118,18 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "20ec14474fb8e5c8",
+   "GUID": "09e02e4795f9747e",
    "Name": "Sleeve 3",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18269,14 +18163,18 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "6251abf90d9f7997",
+   "GUID": "29eaff32b476d190",
    "Name": "Sleeve 4",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18310,14 +18208,18 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "3fd2a8bad6a50486",
+   "GUID": "44942f54e188cac4",
    "Name": "Sleeve 5",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18351,14 +18253,18 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "478fb397f7919206",
+   "GUID": "7f9d8ca2f75e2247",
    "Name": "Sleeve 6",
    "DestroyOnLoad": true,
-   "Parent": "1019ec32d42fb7cc",
+   "Parent": "26105bbb053640e7",
    "Components": [
     {
      "Type": "Transform",
@@ -18392,11 +18298,15 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "58769337c0861fd8",
+   "GUID": "0a46e318be176324",
    "Name": "Laptop Crate",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -18409,76 +18319,24 @@
       1.9
      ],
      "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.18,
-      0.165,
-      0.18
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.62,
-       0.08,
-       0.07
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "143b9c85f40e6f3c",
-   "Name": "Crate Inside",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -1.3,
-      0.2,
-      1.9
-     ],
-     "Rotation": [
-      0.0,
+      180.0,
       0.0,
       0.0
      ],
      "Scale": [
-      0.15,
-      0.135,
-      0.15
+      1.0588,
+      1.0,
+      1.0588
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.3,
-       0.04,
-       0.03
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.7
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
     }
    ]
   },
   {
-   "GUID": "7a269c6fbd551d52",
+   "GUID": "2b372a6807ad10ce",
    "Name": "Laptop Base",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -18496,30 +18354,19 @@
       0.0
      ],
      "Scale": [
-      0.17,
-      0.01,
-      0.12
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.2,
-       0.2,
-       0.22
-      ],
-      "Metallic": 0.6,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/LaptopDeck.obj"
     }
    ]
   },
   {
-   "GUID": "4c1ed7577a0faee8",
+   "GUID": "1f8376cd6d984a3d",
    "Name": "Laptop Screen",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -18582,7 +18429,7 @@
    ]
   },
   {
-   "GUID": "2f4a179d6da7fe2d",
+   "GUID": "7a8c3c1e77d8d670",
    "Name": "Laptop",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -18618,17 +18465,17 @@
    ]
   },
   {
-   "GUID": "32b532a8c6cc15cc",
-   "Name": "Can 0",
+   "GUID": "66226f5cbd24555a",
+   "Name": "Keyboard Brick -0.21",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -1.05,
-      0.072,
-      1.94
+      -0.81,
+      0.082,
+      2.1
      ],
      "Rotation": [
       0.0,
@@ -18636,226 +18483,21 @@
       0.0
      ],
      "Scale": [
-      0.033,
-      0.06,
-      0.033
+      0.05,
+      0.082,
+      0.105
      ]
     },
     {
      "Type": "Mesh",
-     "MeshType": "Cylinder",
+     "MeshType": "Cube",
      "CastShadows": true,
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       0.1,
-       0.65,
-       0.2
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "303fafb43b361202",
-   "Name": "Can 1",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -1.55,
-      0.072,
-      1.8
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.033,
-      0.06,
-      0.033
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.05,
-       0.05,
-       0.06
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "2faf69a096656170",
-   "Name": "Can 2",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.75,
-      0.072,
-      1.89
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.033,
-      0.06,
-      0.033
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.65,
-       0.2
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "5358c8e652f84f1f",
-   "Name": "Can 3",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.68,
-      0.033,
-      0.88
-     ],
-     "Rotation": [
-      90.0,
-      90.0,
-      0.0
-     ],
-     "Scale": [
-      0.033,
-      0.06,
-      0.033
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.15,
-       0.3,
-       0.8
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "251d09d0cf9331e0",
-   "Name": "Can 4",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.4,
-      0.06,
-      2.3
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.033,
-      0.06,
-      0.033
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.05,
-       0.05,
-       0.06
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "18572b31f070b646",
-   "Name": "Beanbag",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.75,
-      0.24,
-      1.4
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.425,
-      0.23,
-      0.4
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.5,
-       0.2,
-       0.55
+       0.38,
+       0.19,
+       0.13
       ],
       "Metallic": 0.0,
       "Roughness": 0.95
@@ -18864,27 +18506,27 @@
    ]
   },
   {
-   "GUID": "1dd96e63c5d05003",
-   "Name": "Pizza Box 0",
+   "GUID": "397dff7baa40e8d7",
+   "Name": "Keyboard Brick 0.21",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.42,
-      0.025,
-      1.1
+      -0.39,
+      0.082,
+      2.1
      ],
      "Rotation": [
       0.0,
-      -5.0,
+      0.0,
       0.0
      ],
      "Scale": [
-      0.21,
-      0.02,
-      0.21
+      0.05,
+      0.082,
+      0.105
      ]
     },
     {
@@ -18894,51 +18536,38 @@
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       1.0,
-       1.0,
-       1.0
+       0.38,
+       0.19,
+       0.13
       ],
       "Metallic": 0.0,
-      "Roughness": 0.9,
-      "Textures": {
-       "Diffuse": {
-        "Path": "Assets/Hideout/Textures/PizzaBox.png"
-       }
-      },
-      "Tiling": [
-       1.0,
-       -1.0
-      ],
-      "Offset": [
-       0.0,
-       1.0
-      ]
+      "Roughness": 0.95
      }
     }
    ]
   },
   {
-   "GUID": "1b70108d9d4098f7",
-   "Name": "Pizza Box 1",
+   "GUID": "173bfb2a3d73fa84",
+   "Name": "Keyboard Plank",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.42,
-      0.07,
-      1.1
+      -0.6,
+      0.18,
+      2.1
      ],
      "Rotation": [
       0.0,
-      2.0,
+      0.0,
       0.0
      ],
      "Scale": [
-      0.21,
-      0.02,
-      0.21
+      0.385,
+      0.016,
+      0.125
      ]
     },
     {
@@ -18948,32 +18577,109 @@
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       1.0,
-       1.0,
-       1.0
+       0.45,
+       0.3,
+       0.18
       ],
       "Metallic": 0.0,
-      "Roughness": 0.9,
-      "Textures": {
-       "Diffuse": {
-        "Path": "Assets/Hideout/Textures/PizzaBox.png"
-       }
-      },
-      "Tiling": [
-       1.0,
-       -1.0
-      ],
-      "Offset": [
-       0.0,
-       1.0
-      ]
+      "Roughness": 0.9
      }
     }
    ]
   },
   {
-   "GUID": "7bcd1aed026103f5",
-   "Name": "Pizza Box 2",
+   "GUID": "758563db6341bb7a",
+   "Name": "Thrift Store Keys",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.65,
+      0.196,
+      2.1
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/MiniKeys.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "14b6d56ef3cfcc72",
+   "Name": "Keyboard Demos",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.29,
+      0.196,
+      2.09
+     ],
+     "Rotation": [
+      0.0,
+      -8.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/DemoTapes.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "17f21f8d302ed97e",
+   "Name": "Beanbag",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.75,
+      0.0,
+      1.4
+     ],
+     "Rotation": [
+      0.0,
+      25.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/Beanbag.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "7aa1139c5b460ff3",
+   "Name": "Snare Case",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
    "Components": [
@@ -18981,52 +18687,88 @@
      "Type": "Transform",
      "Position": [
       0.42,
-      0.115,
+      0.0,
       1.1
      ],
      "Rotation": [
       0.0,
-      9.0,
+      -17.0,
       0.0
      ],
      "Scale": [
-      0.21,
-      0.02,
-      0.21
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       1.0,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "Textures": {
-       "Diffuse": {
-        "Path": "Assets/Hideout/Textures/PizzaBox.png"
-       }
-      },
-      "Tiling": [
-       1.0,
-       -1.0
-      ],
-      "Offset": [
-       0.0,
-       1.0
-      ]
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/SnareCase.obj"
     }
    ]
   },
   {
-   "GUID": "6c6b2aa08f051316",
+   "GUID": "188c7d30070d515a",
+   "Name": "Tambourine",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.4,
+      0.232,
+      1.1
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/Tambourine.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "3841fdf45289e6d8",
+   "Name": "Egg Shaker",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.4,
+      0.232,
+      1.1
+     ],
+     "Rotation": [
+      0.0,
+      26.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/EggShaker.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "6e80b82fb27b3497",
    "Name": "Smoke Detector",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19067,7 +18809,7 @@
    ]
   },
   {
-   "GUID": "183b1b547228cc40",
+   "GUID": "022a21ef29f74378",
    "Name": "Smoke Detector Light",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19127,7 +18869,7 @@
    ]
   },
   {
-   "GUID": "73be8149730cf709",
+   "GUID": "22484ffbd0ee00b3",
    "Name": "Clothesline Hook",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19168,7 +18910,7 @@
    ]
   },
   {
-   "GUID": "5348d93cdf48cac1",
+   "GUID": "2ca35ea4b89c677b",
    "Name": "Clothesline",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19209,7 +18951,7 @@
    ]
   },
   {
-   "GUID": "4a6c80a4647ede61",
+   "GUID": "3d7171c8859b29b7",
    "Name": "Sock Peg",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19248,10 +18990,10 @@
    ]
   },
   {
-   "GUID": "388a4486272aff75",
+   "GUID": "481d135c435403ff",
    "Name": "Sock",
    "DestroyOnLoad": true,
-   "Parent": "4a6c80a4647ede61",
+   "Parent": "3d7171c8859b29b7",
    "Components": [
     {
      "Type": "Transform",
@@ -19289,7 +19031,7 @@
    ]
   },
   {
-   "GUID": "180a527fbfbe397e",
+   "GUID": "60a16371e4cfd44e",
    "Name": "Sock 2 Peg",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19328,10 +19070,10 @@
    ]
   },
   {
-   "GUID": "14e4401fc93e762c",
+   "GUID": "76c18b26dfaf2de0",
    "Name": "Sock 2",
    "DestroyOnLoad": true,
-   "Parent": "180a527fbfbe397e",
+   "Parent": "60a16371e4cfd44e",
    "Components": [
     {
      "Type": "Transform",
@@ -19369,7 +19111,7 @@
    ]
   },
   {
-   "GUID": "2018c588ef63abc5",
+   "GUID": "7dbc66b6b740f909",
    "Name": "Band Tee Peg",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19408,10 +19150,10 @@
    ]
   },
   {
-   "GUID": "755b0e6012f4bcad",
+   "GUID": "122de5b3de054ab6",
    "Name": "Band Tee",
    "DestroyOnLoad": true,
-   "Parent": "2018c588ef63abc5",
+   "Parent": "7dbc66b6b740f909",
    "Components": [
     {
      "Type": "Transform",
@@ -19449,10 +19191,10 @@
    ]
   },
   {
-   "GUID": "0ed0c4eabc8f161c",
+   "GUID": "3b05a659f62997d6",
    "Name": "Tee Sleeve -1",
    "DestroyOnLoad": true,
-   "Parent": "2018c588ef63abc5",
+   "Parent": "7dbc66b6b740f909",
    "Components": [
     {
      "Type": "Transform",
@@ -19490,10 +19232,10 @@
    ]
   },
   {
-   "GUID": "5ee5c6ac3a4faf4d",
+   "GUID": "71e665b6637697c2",
    "Name": "Tee Sleeve 1",
    "DestroyOnLoad": true,
-   "Parent": "2018c588ef63abc5",
+   "Parent": "7dbc66b6b740f909",
    "Components": [
     {
      "Type": "Transform",
@@ -19531,10 +19273,10 @@
    ]
   },
   {
-   "GUID": "04a2f44b9098545f",
+   "GUID": "2cfdc7218de4e7b5",
    "Name": "Tee Print",
    "DestroyOnLoad": true,
-   "Parent": "2018c588ef63abc5",
+   "Parent": "7dbc66b6b740f909",
    "Components": [
     {
      "Type": "Transform",
@@ -19562,10 +19304,10 @@
    ]
   },
   {
-   "GUID": "01929d22ea81eff6",
+   "GUID": "7651e622c29ed99e",
    "Name": "Tee Lettering",
    "DestroyOnLoad": true,
-   "Parent": "04a2f44b9098545f",
+   "Parent": "2cfdc7218de4e7b5",
    "Components": [
     {
      "Type": "Transform",
@@ -19603,7 +19345,7 @@
    ]
   },
   {
-   "GUID": "2ff44d5733574b6e",
+   "GUID": "0dbcad65d09f16d1",
    "Name": "Towel Peg",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19642,10 +19384,10 @@
    ]
   },
   {
-   "GUID": "311a789df377a290",
+   "GUID": "2274bdbb7442a738",
    "Name": "Towel",
    "DestroyOnLoad": true,
-   "Parent": "2ff44d5733574b6e",
+   "Parent": "0dbcad65d09f16d1",
    "Components": [
     {
      "Type": "Transform",
@@ -19683,7 +19425,7 @@
    ]
   },
   {
-   "GUID": "1b54ddf46bb66d35",
+   "GUID": "4e263ab3b48e8650",
    "Name": "Boxers Peg",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -19722,10 +19464,10 @@
    ]
   },
   {
-   "GUID": "740758ca3f28f3d1",
+   "GUID": "5c035fca9b406c51",
    "Name": "Boxers",
    "DestroyOnLoad": true,
-   "Parent": "1b54ddf46bb66d35",
+   "Parent": "4e263ab3b48e8650",
    "Components": [
     {
      "Type": "Transform",
@@ -19763,7 +19505,7 @@
    ]
   },
   {
-   "GUID": "1906d9235fc9c1dd",
+   "GUID": "426056919ade4c72",
    "Name": "Clock",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19804,7 +19546,7 @@
    ]
   },
   {
-   "GUID": "7fa0f6a5c9da993e",
+   "GUID": "029d16a2bd089555",
    "Name": "Clock Rim",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19845,7 +19587,7 @@
    ]
   },
   {
-   "GUID": "6ac90ffe8d7111e9",
+   "GUID": "5c79ba7a089c910c",
    "Name": "Clock Tick 0",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19886,7 +19628,7 @@
    ]
   },
   {
-   "GUID": "22e383a5452ee0f3",
+   "GUID": "4070d1482edcf57a",
    "Name": "Clock Tick 1",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19927,7 +19669,7 @@
    ]
   },
   {
-   "GUID": "013f50c70c7a67bc",
+   "GUID": "530724be02691db9",
    "Name": "Clock Tick 2",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -19968,7 +19710,7 @@
    ]
   },
   {
-   "GUID": "701bb3cea05efcba",
+   "GUID": "010fcf744e93812d",
    "Name": "Clock Tick 3",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20009,7 +19751,7 @@
    ]
   },
   {
-   "GUID": "55f2585003634b88",
+   "GUID": "12a942952f6b9f8e",
    "Name": "Clock Tick 4",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20050,7 +19792,7 @@
    ]
   },
   {
-   "GUID": "0b94b80b0b73e355",
+   "GUID": "0e1d8ca8f79e9de9",
    "Name": "Clock Tick 5",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20091,7 +19833,7 @@
    ]
   },
   {
-   "GUID": "1e5f4a9e37fc66ee",
+   "GUID": "2f94df828052da4a",
    "Name": "Clock Tick 6",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20132,7 +19874,7 @@
    ]
   },
   {
-   "GUID": "3987c86809eedb37",
+   "GUID": "48916a2d67da39e8",
    "Name": "Clock Tick 7",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20173,7 +19915,7 @@
    ]
   },
   {
-   "GUID": "2986d6aacc738524",
+   "GUID": "25748442a99d4fa5",
    "Name": "Clock Tick 8",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20214,7 +19956,7 @@
    ]
   },
   {
-   "GUID": "581db3d7447b04b3",
+   "GUID": "437a65598aec4f59",
    "Name": "Clock Tick 9",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20255,7 +19997,7 @@
    ]
   },
   {
-   "GUID": "08d34f77c9fbc962",
+   "GUID": "47c9a58a008e3599",
    "Name": "Clock Tick 10",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20296,7 +20038,7 @@
    ]
   },
   {
-   "GUID": "140cf5061ca64c61",
+   "GUID": "59b8de8ce227eb84",
    "Name": "Clock Tick 11",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20337,7 +20079,7 @@
    ]
   },
   {
-   "GUID": "0d2d52c84a1df82a",
+   "GUID": "5b4a7bf852780793",
    "Name": "Hour Hand",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20376,10 +20118,10 @@
    ]
   },
   {
-   "GUID": "02321dbf2ed3325e",
+   "GUID": "2c439e01cf202dcc",
    "Name": "Hour Hand Bar",
    "DestroyOnLoad": true,
-   "Parent": "0d2d52c84a1df82a",
+   "Parent": "5b4a7bf852780793",
    "Components": [
     {
      "Type": "Transform",
@@ -20417,7 +20159,7 @@
    ]
   },
   {
-   "GUID": "424aa65eeb2ea487",
+   "GUID": "6191a2de7c83f61a",
    "Name": "Minute Hand",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20456,10 +20198,10 @@
    ]
   },
   {
-   "GUID": "4e04a0bea73af0eb",
+   "GUID": "7e3e84cc484b0bd8",
    "Name": "Minute Hand Bar",
    "DestroyOnLoad": true,
-   "Parent": "424aa65eeb2ea487",
+   "Parent": "6191a2de7c83f61a",
    "Components": [
     {
      "Type": "Transform",
@@ -20497,7 +20239,7 @@
    ]
   },
   {
-   "GUID": "350e59a9b0e94828",
+   "GUID": "55bc158eba860a5a",
    "Name": "Second Hand",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20536,10 +20278,10 @@
    ]
   },
   {
-   "GUID": "12385634bb6c06f8",
+   "GUID": "6456114e108bdc67",
    "Name": "Second Hand Bar",
    "DestroyOnLoad": true,
-   "Parent": "350e59a9b0e94828",
+   "Parent": "55bc158eba860a5a",
    "Components": [
     {
      "Type": "Transform",
@@ -20577,7 +20319,7 @@
    ]
   },
   {
-   "GUID": "05a67de1f7eb9f48",
+   "GUID": "2783c3823f9acbf9",
    "Name": "Offcut",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -20618,7 +20360,7 @@
    ]
   },
   {
-   "GUID": "412c4ce75bbf956f",
+   "GUID": "6050e5e0afe2231a",
    "Name": "Fill",
    "DestroyOnLoad": true,
    "Parent": "62f8b07a6cbc4ffe",
@@ -20656,7 +20398,7 @@
    ]
   },
   {
-   "GUID": "4060096a62b8f1af",
+   "GUID": "3210e188aacf8166",
    "Name": "Rug",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -20691,10 +20433,10 @@
    ]
   },
   {
-   "GUID": "7b7d4a1217b0ca7c",
+   "GUID": "774934a34516233e",
    "Name": "Rug",
    "DestroyOnLoad": true,
-   "Parent": "4060096a62b8f1af",
+   "Parent": "3210e188aacf8166",
    "Components": [
     {
      "Type": "Transform",
@@ -20732,7 +20474,7 @@
    ]
   },
   {
-   "GUID": "0e01a41ed2c07f45",
+   "GUID": "7393c2542c8920c6",
    "Name": "Stick Bag",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -20762,10 +20504,10 @@
    ]
   },
   {
-   "GUID": "154140b4f357b548",
+   "GUID": "19748e272bc89869",
    "Name": "Bag",
    "DestroyOnLoad": true,
-   "Parent": "0e01a41ed2c07f45",
+   "Parent": "7393c2542c8920c6",
    "Components": [
     {
      "Type": "Transform",
@@ -20803,7 +20545,7 @@
    ]
   },
   {
-   "GUID": "7f2ee776caaf88c1",
+   "GUID": "3bc134336a0afdc0",
    "Name": "Spare Cymbal",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -20833,10 +20575,10 @@
    ]
   },
   {
-   "GUID": "7c75726420f9f721",
+   "GUID": "6fdeee68239c8ee7",
    "Name": "Stand",
    "DestroyOnLoad": true,
-   "Parent": "7f2ee776caaf88c1",
+   "Parent": "3bc134336a0afdc0",
    "Components": [
     {
      "Type": "Transform",
@@ -20874,10 +20616,10 @@
    ]
   },
   {
-   "GUID": "756ebc81ba6f2b7b",
+   "GUID": "01640d5a5824c994",
    "Name": "Cymbal",
    "DestroyOnLoad": true,
-   "Parent": "7f2ee776caaf88c1",
+   "Parent": "3bc134336a0afdc0",
    "Components": [
     {
      "Type": "Transform",
@@ -20915,10 +20657,10 @@
    ]
   },
   {
-   "GUID": "3de6f6e67f86f820",
+   "GUID": "2a00b783bbfc5bae",
    "Name": "Cymbal Leg 0",
    "DestroyOnLoad": true,
-   "Parent": "7f2ee776caaf88c1",
+   "Parent": "3bc134336a0afdc0",
    "Components": [
     {
      "Type": "Transform",
@@ -20956,10 +20698,10 @@
    ]
   },
   {
-   "GUID": "6bdad8e665622539",
+   "GUID": "66b04db7fa404fd9",
    "Name": "Cymbal Leg 1",
    "DestroyOnLoad": true,
-   "Parent": "7f2ee776caaf88c1",
+   "Parent": "3bc134336a0afdc0",
    "Components": [
     {
      "Type": "Transform",
@@ -20997,10 +20739,10 @@
    ]
   },
   {
-   "GUID": "3da096532574d718",
+   "GUID": "5f740536eff83502",
    "Name": "Cymbal Leg 2",
    "DestroyOnLoad": true,
-   "Parent": "7f2ee776caaf88c1",
+   "Parent": "3bc134336a0afdc0",
    "Components": [
     {
      "Type": "Transform",
@@ -21038,7 +20780,7 @@
    ]
   },
   {
-   "GUID": "5630ccf8a7aa065e",
+   "GUID": "1b24c5c22570fca9",
    "Name": "Neon Sign",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -21068,10 +20810,10 @@
    ]
   },
   {
-   "GUID": "47bb7e9d2e313000",
+   "GUID": "2098944be0d619d4",
    "Name": "Neon",
    "DestroyOnLoad": true,
-   "Parent": "5630ccf8a7aa065e",
+   "Parent": "1b24c5c22570fca9",
    "Components": [
     {
      "Type": "Transform",
@@ -21127,7 +20869,7 @@
    ]
   },
   {
-   "GUID": "5bb91e43a88e869f",
+   "GUID": "56ba6e61ba236037",
    "Name": "Acoustic Foam",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -21157,10 +20899,10 @@
    ]
   },
   {
-   "GUID": "7a8ec8249e9c56ed",
+   "GUID": "23f3a8d0bb0ebe59",
    "Name": "Foam 0.0",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21198,10 +20940,10 @@
    ]
   },
   {
-   "GUID": "0dbb7fa63d9439e7",
+   "GUID": "54ea930ef142d99b",
    "Name": "Foam 0.1",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21239,10 +20981,10 @@
    ]
   },
   {
-   "GUID": "5301863dc58d4a5b",
+   "GUID": "34eab21335e5ce6d",
    "Name": "Foam 0.2",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21280,10 +21022,10 @@
    ]
   },
   {
-   "GUID": "635c75d38f03888c",
+   "GUID": "3c998c7cadbc01ef",
    "Name": "Foam 1.0",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21321,10 +21063,10 @@
    ]
   },
   {
-   "GUID": "4ba95b1a92382df2",
+   "GUID": "474c42b33f68c1bc",
    "Name": "Foam 1.1",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21362,10 +21104,10 @@
    ]
   },
   {
-   "GUID": "5b9092df5e23d990",
+   "GUID": "14e58acd8e2bd9f1",
    "Name": "Foam 1.2",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21403,10 +21145,10 @@
    ]
   },
   {
-   "GUID": "468102e1110fe3dc",
+   "GUID": "41659b39cf421188",
    "Name": "Foam 2.0",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21444,10 +21186,10 @@
    ]
   },
   {
-   "GUID": "6266a838ac1a8e9b",
+   "GUID": "40fef0aa853a89fb",
    "Name": "Foam 2.1",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21485,10 +21227,10 @@
    ]
   },
   {
-   "GUID": "7d546c3903adc322",
+   "GUID": "6ff6da72b7c8ae24",
    "Name": "Foam 2.2",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21526,10 +21268,10 @@
    ]
   },
   {
-   "GUID": "5ae2e2243400068f",
+   "GUID": "04af3705441655d0",
    "Name": "Foam 3.0",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21567,10 +21309,10 @@
    ]
   },
   {
-   "GUID": "4a9a9dbda666fb11",
+   "GUID": "6b05da871bed46ac",
    "Name": "Foam 3.1",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21608,10 +21350,10 @@
    ]
   },
   {
-   "GUID": "2c23db5384361b33",
+   "GUID": "0801c8a269a1bd28",
    "Name": "Foam 3.2",
    "DestroyOnLoad": true,
-   "Parent": "5bb91e43a88e869f",
+   "Parent": "56ba6e61ba236037",
    "Components": [
     {
      "Type": "Transform",
@@ -21649,7 +21391,7 @@
    ]
   },
   {
-   "GUID": "7cc0730a8a98be11",
+   "GUID": "785373ed4225563e",
    "Name": "Mixing Desk",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -21679,10 +21421,10 @@
    ]
   },
   {
-   "GUID": "4a0eb7dc2bd3d801",
+   "GUID": "7736976641b38274",
    "Name": "Desk",
    "DestroyOnLoad": true,
-   "Parent": "7cc0730a8a98be11",
+   "Parent": "785373ed4225563e",
    "Components": [
     {
      "Type": "Transform",
@@ -21720,10 +21462,10 @@
    ]
   },
   {
-   "GUID": "1b8a43e502f80dcc",
+   "GUID": "194d12c1875041a1",
    "Name": "Desk Leg 0.58 1.7",
    "DestroyOnLoad": true,
-   "Parent": "7cc0730a8a98be11",
+   "Parent": "785373ed4225563e",
    "Components": [
     {
      "Type": "Transform",
@@ -21761,10 +21503,10 @@
    ]
   },
   {
-   "GUID": "37a33c1e89c5fc6a",
+   "GUID": "381c7a91af641aa8",
    "Name": "Desk Leg 0.58 2.1",
    "DestroyOnLoad": true,
-   "Parent": "7cc0730a8a98be11",
+   "Parent": "785373ed4225563e",
    "Components": [
     {
      "Type": "Transform",
@@ -21802,10 +21544,10 @@
    ]
   },
   {
-   "GUID": "449760ec5afcdeb6",
+   "GUID": "01caf834210cb307",
    "Name": "Desk Leg 1.42 1.7",
    "DestroyOnLoad": true,
-   "Parent": "7cc0730a8a98be11",
+   "Parent": "785373ed4225563e",
    "Components": [
     {
      "Type": "Transform",
@@ -21843,10 +21585,10 @@
    ]
   },
   {
-   "GUID": "33a3637065de0090",
+   "GUID": "683559dfb6822367",
    "Name": "Desk Leg 1.42 2.1",
    "DestroyOnLoad": true,
-   "Parent": "7cc0730a8a98be11",
+   "Parent": "785373ed4225563e",
    "Components": [
     {
      "Type": "Transform",
@@ -21884,7 +21626,7 @@
    ]
   },
   {
-   "GUID": "14e5e951c765baaf",
+   "GUID": "219c017e6eb610bb",
    "Name": "Wishlist",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -21910,10 +21652,10 @@
    ]
   },
   {
-   "GUID": "51484a6d746c3d3d",
+   "GUID": "39bbaf6271df57d6",
    "Name": "Wishlist Page",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -21973,10 +21715,10 @@
    ]
   },
   {
-   "GUID": "301d959d1aa3710b",
+   "GUID": "46189b1b16fd38f4",
    "Name": "Wishlist Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22014,10 +21756,10 @@
    ]
   },
   {
-   "GUID": "331b0e6f38346754",
+   "GUID": "30febfa07eaec55d",
    "Name": "Wishlist Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22055,10 +21797,10 @@
    ]
   },
   {
-   "GUID": "7957995634733d2a",
+   "GUID": "2ef11c8940b7eafc",
    "Name": "Wish 0",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22106,10 +21848,10 @@
    ]
   },
   {
-   "GUID": "2742e3c5dcd79d49",
+   "GUID": "4528a34e253bb98c",
    "Name": "Wish 1",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22157,10 +21899,10 @@
    ]
   },
   {
-   "GUID": "1c288c98bc5cef5b",
+   "GUID": "58ba6389822a268c",
    "Name": "Wish 2",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22208,10 +21950,10 @@
    ]
   },
   {
-   "GUID": "3aa4da1074b00041",
+   "GUID": "29d8048dc5078179",
    "Name": "Wish 3",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22259,10 +22001,10 @@
    ]
   },
   {
-   "GUID": "5b7531a2e8eeccdd",
+   "GUID": "52fb143cdd074c0e",
    "Name": "Wish 4",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22310,10 +22052,10 @@
    ]
   },
   {
-   "GUID": "606cbaac7da36993",
+   "GUID": "14afe83bf02620de",
    "Name": "Wish 5",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22361,10 +22103,10 @@
    ]
   },
   {
-   "GUID": "5f2a0bc8c2df43b8",
+   "GUID": "3187aea88e2c5f3e",
    "Name": "Wish 6",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22412,10 +22154,10 @@
    ]
   },
   {
-   "GUID": "6b880c5851522c07",
+   "GUID": "1249fc420545922b",
    "Name": "Wish 7",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22463,10 +22205,10 @@
    ]
   },
   {
-   "GUID": "1e90c25b7b3a0c4f",
+   "GUID": "567f223051c3fc4c",
    "Name": "Wish 8",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22514,10 +22256,10 @@
    ]
   },
   {
-   "GUID": "04a86874f04a5ea1",
+   "GUID": "7a6d30b8f28a1bb3",
    "Name": "Wishlist Footnote",
    "DestroyOnLoad": true,
-   "Parent": "14e5e951c765baaf",
+   "Parent": "219c017e6eb610bb",
    "Components": [
     {
      "Type": "Transform",
@@ -22555,7 +22297,7 @@
    ]
   },
   {
-   "GUID": "4bfd1bbba8c79707",
+   "GUID": "18891f73380447a1",
    "Name": "Wishlist",
    "DestroyOnLoad": true,
    "Parent": "4edbe78f8f894411",
@@ -22591,7 +22333,7 @@
    ]
   },
   {
-   "GUID": "7a96100384042cf5",
+   "GUID": "2e3a8bca5b58ec6b",
    "Name": "Practice Pad Goes Here",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -22622,10 +22364,10 @@
    ]
   },
   {
-   "GUID": "796bfa22485de324",
+   "GUID": "0180f39e340e2506",
    "Name": "Pad Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "7a96100384042cf5",
+   "Parent": "2e3a8bca5b58ec6b",
    "Components": [
     {
      "Type": "Transform",
@@ -22663,10 +22405,10 @@
    ]
   },
   {
-   "GUID": "0be74b307e88aefe",
+   "GUID": "1cff9dd7011ef3a4",
    "Name": "Pad Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "7a96100384042cf5",
+   "Parent": "2e3a8bca5b58ec6b",
    "Components": [
     {
      "Type": "Transform",
@@ -22704,10 +22446,10 @@
    ]
   },
   {
-   "GUID": "54cf70a7b1a26432",
+   "GUID": "59b7e44aed333aad",
    "Name": "Pad Tape 2",
    "DestroyOnLoad": true,
-   "Parent": "7a96100384042cf5",
+   "Parent": "2e3a8bca5b58ec6b",
    "Components": [
     {
      "Type": "Transform",
@@ -22745,10 +22487,10 @@
    ]
   },
   {
-   "GUID": "45e6d63b936e23fc",
+   "GUID": "227c4ba0d826b369",
    "Name": "Pad Tape 3",
    "DestroyOnLoad": true,
-   "Parent": "7a96100384042cf5",
+   "Parent": "2e3a8bca5b58ec6b",
    "Components": [
     {
      "Type": "Transform",
@@ -22786,10 +22528,10 @@
    ]
   },
   {
-   "GUID": "50d8afe673bf8474",
+   "GUID": "2ba655b6455fb54b",
    "Name": "Pad Note",
    "DestroyOnLoad": true,
-   "Parent": "7a96100384042cf5",
+   "Parent": "2e3a8bca5b58ec6b",
    "Components": [
     {
      "Type": "Transform",
@@ -22827,7 +22569,7 @@
    ]
   },
   {
-   "GUID": "2b20293139cfb14d",
+   "GUID": "090c8f1cb02a56df",
    "Name": "Metronome Note",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -22858,10 +22600,10 @@
    ]
   },
   {
-   "GUID": "266877f239ffefaa",
+   "GUID": "5618325c134efd09",
    "Name": "Sticky",
    "DestroyOnLoad": true,
-   "Parent": "2b20293139cfb14d",
+   "Parent": "090c8f1cb02a56df",
    "Components": [
     {
      "Type": "Transform",
@@ -22899,10 +22641,10 @@
    ]
   },
   {
-   "GUID": "0510e4a4c5338afb",
+   "GUID": "08d4e3cf0330ccf1",
    "Name": "Sticky Text",
    "DestroyOnLoad": true,
-   "Parent": "2b20293139cfb14d",
+   "Parent": "090c8f1cb02a56df",
    "Components": [
     {
      "Type": "Transform",
@@ -22940,7 +22682,7 @@
    ]
   },
   {
-   "GUID": "1539cbbc4ba94367",
+   "GUID": "38cb0c974c42ca65",
    "Name": "Neon Goes Here",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -22971,10 +22713,10 @@
    ]
   },
   {
-   "GUID": "3cd582446063f3c8",
+   "GUID": "57b0a8fa63bd4702",
    "Name": "Neon Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "1539cbbc4ba94367",
+   "Parent": "38cb0c974c42ca65",
    "Components": [
     {
      "Type": "Transform",
@@ -23012,10 +22754,10 @@
    ]
   },
   {
-   "GUID": "3ad824340a1b9c37",
+   "GUID": "0b073666de62e222",
    "Name": "Neon Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "1539cbbc4ba94367",
+   "Parent": "38cb0c974c42ca65",
    "Components": [
     {
      "Type": "Transform",
@@ -23053,10 +22795,10 @@
    ]
   },
   {
-   "GUID": "0edcddc97cb71176",
+   "GUID": "6f29192ed0544777",
    "Name": "Neon Tape 2",
    "DestroyOnLoad": true,
-   "Parent": "1539cbbc4ba94367",
+   "Parent": "38cb0c974c42ca65",
    "Components": [
     {
      "Type": "Transform",
@@ -23094,10 +22836,10 @@
    ]
   },
   {
-   "GUID": "3b9410fe6d1195ac",
+   "GUID": "59e8c3d109c84731",
    "Name": "Neon Tape 3",
    "DestroyOnLoad": true,
-   "Parent": "1539cbbc4ba94367",
+   "Parent": "38cb0c974c42ca65",
    "Components": [
     {
      "Type": "Transform",
@@ -23135,10 +22877,10 @@
    ]
   },
   {
-   "GUID": "6895369edf2ba7b2",
+   "GUID": "0397f26ab353c9ae",
    "Name": "Neon Note",
    "DestroyOnLoad": true,
-   "Parent": "1539cbbc4ba94367",
+   "Parent": "38cb0c974c42ca65",
    "Components": [
     {
      "Type": "Transform",
@@ -23176,7 +22918,7 @@
    ]
   },
   {
-   "GUID": "6914f6d4a323b95b",
+   "GUID": "1ae78f0b976d3bf0",
    "Name": "Gold Record Goes Here",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -23207,10 +22949,10 @@
    ]
   },
   {
-   "GUID": "7eea1fb06b310331",
+   "GUID": "7db8f95fbdf7bb73",
    "Name": "Record Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "6914f6d4a323b95b",
+   "Parent": "1ae78f0b976d3bf0",
    "Components": [
     {
      "Type": "Transform",
@@ -23248,10 +22990,10 @@
    ]
   },
   {
-   "GUID": "6ca6c6ad8c92c358",
+   "GUID": "506d10e88c103567",
    "Name": "Record Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "6914f6d4a323b95b",
+   "Parent": "1ae78f0b976d3bf0",
    "Components": [
     {
      "Type": "Transform",
@@ -23289,10 +23031,10 @@
    ]
   },
   {
-   "GUID": "2b2bf35cb07d5eed",
+   "GUID": "4246a4fdd7af9445",
    "Name": "Record Tape 2",
    "DestroyOnLoad": true,
-   "Parent": "6914f6d4a323b95b",
+   "Parent": "1ae78f0b976d3bf0",
    "Components": [
     {
      "Type": "Transform",
@@ -23330,10 +23072,10 @@
    ]
   },
   {
-   "GUID": "0ed10563bf0718f0",
+   "GUID": "223ddcb41edb0ecf",
    "Name": "Record Tape 3",
    "DestroyOnLoad": true,
-   "Parent": "6914f6d4a323b95b",
+   "Parent": "1ae78f0b976d3bf0",
    "Components": [
     {
      "Type": "Transform",
@@ -23371,10 +23113,10 @@
    ]
   },
   {
-   "GUID": "7d737d013a8a9147",
+   "GUID": "559e9bbb01901a8e",
    "Name": "Record Note",
    "DestroyOnLoad": true,
-   "Parent": "6914f6d4a323b95b",
+   "Parent": "1ae78f0b976d3bf0",
    "Components": [
     {
      "Type": "Transform",
@@ -23412,7 +23154,7 @@
    ]
   },
   {
-   "GUID": "51b1111deeb796be",
+   "GUID": "46023a14e8168f5f",
    "Name": "PlaqueA Goes Here",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -23443,10 +23185,10 @@
    ]
   },
   {
-   "GUID": "7bb8f66151a90782",
+   "GUID": "6dce9986140c1dc7",
    "Name": "PlaqueA Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "51b1111deeb796be",
+   "Parent": "46023a14e8168f5f",
    "Components": [
     {
      "Type": "Transform",
@@ -23484,10 +23226,10 @@
    ]
   },
   {
-   "GUID": "74b04fa2623f15b3",
+   "GUID": "2aa57af978bbd0a1",
    "Name": "PlaqueA Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "51b1111deeb796be",
+   "Parent": "46023a14e8168f5f",
    "Components": [
     {
      "Type": "Transform",
@@ -23525,10 +23267,10 @@
    ]
   },
   {
-   "GUID": "50c84f65a49e3540",
+   "GUID": "52df6baa4c393816",
    "Name": "PlaqueA Tape 2",
    "DestroyOnLoad": true,
-   "Parent": "51b1111deeb796be",
+   "Parent": "46023a14e8168f5f",
    "Components": [
     {
      "Type": "Transform",
@@ -23566,10 +23308,10 @@
    ]
   },
   {
-   "GUID": "13ef8bf376275e27",
+   "GUID": "6b578ebda57649a2",
    "Name": "PlaqueA Tape 3",
    "DestroyOnLoad": true,
-   "Parent": "51b1111deeb796be",
+   "Parent": "46023a14e8168f5f",
    "Components": [
     {
      "Type": "Transform",
@@ -23607,10 +23349,10 @@
    ]
   },
   {
-   "GUID": "5c378275412d64a6",
+   "GUID": "1a04957b347c9a88",
    "Name": "PlaqueA Note",
    "DestroyOnLoad": true,
-   "Parent": "51b1111deeb796be",
+   "Parent": "46023a14e8168f5f",
    "Components": [
     {
      "Type": "Transform",
@@ -23648,7 +23390,7 @@
    ]
   },
   {
-   "GUID": "2460c677919cbecd",
+   "GUID": "1b07f136a059db80",
    "Name": "PlaqueB Goes Here",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -23679,10 +23421,10 @@
    ]
   },
   {
-   "GUID": "516d094531b4aa66",
+   "GUID": "68803ebc1b16cb8b",
    "Name": "PlaqueB Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "2460c677919cbecd",
+   "Parent": "1b07f136a059db80",
    "Components": [
     {
      "Type": "Transform",
@@ -23720,10 +23462,10 @@
    ]
   },
   {
-   "GUID": "4ac7cd0a413db75c",
+   "GUID": "560ba3f232c1ce35",
    "Name": "PlaqueB Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "2460c677919cbecd",
+   "Parent": "1b07f136a059db80",
    "Components": [
     {
      "Type": "Transform",
@@ -23761,10 +23503,10 @@
    ]
   },
   {
-   "GUID": "589194d40d5dbd7c",
+   "GUID": "4853e01695cc589f",
    "Name": "PlaqueB Tape 2",
    "DestroyOnLoad": true,
-   "Parent": "2460c677919cbecd",
+   "Parent": "1b07f136a059db80",
    "Components": [
     {
      "Type": "Transform",
@@ -23802,10 +23544,10 @@
    ]
   },
   {
-   "GUID": "564c76717eaae6f8",
+   "GUID": "7b05e2e4a63125c5",
    "Name": "PlaqueB Tape 3",
    "DestroyOnLoad": true,
-   "Parent": "2460c677919cbecd",
+   "Parent": "1b07f136a059db80",
    "Components": [
     {
      "Type": "Transform",
@@ -23843,10 +23585,10 @@
    ]
   },
   {
-   "GUID": "767346b201cbd720",
+   "GUID": "10162cc13f615449",
    "Name": "PlaqueB Note",
    "DestroyOnLoad": true,
-   "Parent": "2460c677919cbecd",
+   "Parent": "1b07f136a059db80",
    "Components": [
     {
      "Type": "Transform",
@@ -23884,7 +23626,7 @@
    ]
   },
   {
-   "GUID": "0b09cd76f102c28e",
+   "GUID": "3a9d273c77f0ca63",
    "Name": "Band Poster Goes Here",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -23915,10 +23657,10 @@
    ]
   },
   {
-   "GUID": "710e5f649550757c",
+   "GUID": "3ab149d637267075",
    "Name": "Poster Tape 0",
    "DestroyOnLoad": true,
-   "Parent": "0b09cd76f102c28e",
+   "Parent": "3a9d273c77f0ca63",
    "Components": [
     {
      "Type": "Transform",
@@ -23956,10 +23698,10 @@
    ]
   },
   {
-   "GUID": "61a3d2b4e0e3d20c",
+   "GUID": "1e79e4d76e6e0ec7",
    "Name": "Poster Tape 1",
    "DestroyOnLoad": true,
-   "Parent": "0b09cd76f102c28e",
+   "Parent": "3a9d273c77f0ca63",
    "Components": [
     {
      "Type": "Transform",
@@ -23997,10 +23739,10 @@
    ]
   },
   {
-   "GUID": "679a235936fb0a0c",
+   "GUID": "203794f7e0587560",
    "Name": "Poster Tape 2",
    "DestroyOnLoad": true,
-   "Parent": "0b09cd76f102c28e",
+   "Parent": "3a9d273c77f0ca63",
    "Components": [
     {
      "Type": "Transform",
@@ -24038,10 +23780,10 @@
    ]
   },
   {
-   "GUID": "11af9543f1a8d053",
+   "GUID": "64b171d654678f51",
    "Name": "Poster Tape 3",
    "DestroyOnLoad": true,
-   "Parent": "0b09cd76f102c28e",
+   "Parent": "3a9d273c77f0ca63",
    "Components": [
     {
      "Type": "Transform",
@@ -24079,10 +23821,10 @@
    ]
   },
   {
-   "GUID": "737b80c402cfbf5a",
+   "GUID": "329e1af9340c8fb7",
    "Name": "Poster Note",
    "DestroyOnLoad": true,
-   "Parent": "0b09cd76f102c28e",
+   "Parent": "3a9d273c77f0ca63",
    "Components": [
     {
      "Type": "Transform",
@@ -24120,7 +23862,7 @@
    ]
   },
   {
-   "GUID": "12aa1509bb6d1656",
+   "GUID": "438fe5076cb31096",
    "Name": "Records In A Crate",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -24151,17 +23893,17 @@
    ]
   },
   {
-   "GUID": "7f67e491142d4185",
+   "GUID": "57346a4d73319d4b",
    "Name": "Record Crate",
    "DestroyOnLoad": true,
-   "Parent": "12aa1509bb6d1656",
+   "Parent": "438fe5076cb31096",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      2.98,
+      1.25,
       0.165,
-      3.5
+      2.95
      ],
      "Rotation": [
       0.0,
@@ -24169,40 +23911,29 @@
       0.0
      ],
      "Scale": [
-      0.17,
-      0.165,
-      0.17
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.62,
-       0.08,
-       0.07
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
     }
    ]
   },
   {
-   "GUID": "556769f991d36d1b",
+   "GUID": "031e30f0d623ab9d",
    "Name": "Crate Record 0",
    "DestroyOnLoad": true,
-   "Parent": "12aa1509bb6d1656",
+   "Parent": "438fe5076cb31096",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      2.98,
+      1.25,
       0.3,
-      3.4
+      2.85
      ],
      "Rotation": [
       8.0,
@@ -24229,21 +23960,25 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "2ecdd58b09d771d8",
+   "GUID": "233886435eaa9054",
    "Name": "Crate Record 1",
    "DestroyOnLoad": true,
-   "Parent": "12aa1509bb6d1656",
+   "Parent": "438fe5076cb31096",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      2.98,
+      1.25,
       0.3,
-      3.47
+      2.92
      ],
      "Rotation": [
       2.0,
@@ -24270,21 +24005,25 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "7512d19df4d6a4e8",
+   "GUID": "26f38454d7f2491b",
    "Name": "Crate Record 2",
    "DestroyOnLoad": true,
-   "Parent": "12aa1509bb6d1656",
+   "Parent": "438fe5076cb31096",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      2.98,
+      1.25,
       0.3,
-      3.54
+      2.99
      ],
      "Rotation": [
       -4.0,
@@ -24311,11 +24050,15 @@
       "Metallic": 0.0,
       "Roughness": 0.7
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Menu"
     }
    ]
   },
   {
-   "GUID": "2e88621808bb7109",
+   "GUID": "356b1cd9c275ef74",
    "Name": "FlyerA Card",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -24346,10 +24089,10 @@
    ]
   },
   {
-   "GUID": "2bd6fd94fbbd8c41",
+   "GUID": "487afbfa22cb69af",
    "Name": "Index Card",
    "DestroyOnLoad": true,
-   "Parent": "2e88621808bb7109",
+   "Parent": "356b1cd9c275ef74",
    "Components": [
     {
      "Type": "Transform",
@@ -24387,10 +24130,10 @@
    ]
   },
   {
-   "GUID": "2b4fa34516621ae0",
+   "GUID": "686b35e597fc47f3",
    "Name": "Card Text",
    "DestroyOnLoad": true,
-   "Parent": "2e88621808bb7109",
+   "Parent": "356b1cd9c275ef74",
    "Components": [
     {
      "Type": "Transform",
@@ -24428,7 +24171,7 @@
    ]
   },
   {
-   "GUID": "7131edb415fdfce0",
+   "GUID": "4419afac1769875a",
    "Name": "FlyerB Card",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -24459,10 +24202,10 @@
    ]
   },
   {
-   "GUID": "7551f930c6d8c250",
+   "GUID": "0dd0a92aa8d53212",
    "Name": "Index Card",
    "DestroyOnLoad": true,
-   "Parent": "7131edb415fdfce0",
+   "Parent": "4419afac1769875a",
    "Components": [
     {
      "Type": "Transform",
@@ -24500,10 +24243,10 @@
    ]
   },
   {
-   "GUID": "101f4fa317684b10",
+   "GUID": "67c9ab2a87a217b6",
    "Name": "Card Text",
    "DestroyOnLoad": true,
-   "Parent": "7131edb415fdfce0",
+   "Parent": "4419afac1769875a",
    "Components": [
     {
      "Type": "Transform",
@@ -24541,7 +24284,7 @@
    ]
   },
   {
-   "GUID": "700873fbe7a7e9a0",
+   "GUID": "7feca5a7990648fd",
    "Name": "FlyerC Card",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -24572,10 +24315,10 @@
    ]
   },
   {
-   "GUID": "50be36e8b7766077",
+   "GUID": "0c50880d9b44b53b",
    "Name": "Index Card",
    "DestroyOnLoad": true,
-   "Parent": "700873fbe7a7e9a0",
+   "Parent": "7feca5a7990648fd",
    "Components": [
     {
      "Type": "Transform",
@@ -24613,10 +24356,10 @@
    ]
   },
   {
-   "GUID": "651b6089b85655de",
+   "GUID": "56d02132d56f4300",
    "Name": "Card Text",
    "DestroyOnLoad": true,
-   "Parent": "700873fbe7a7e9a0",
+   "Parent": "7feca5a7990648fd",
    "Components": [
     {
      "Type": "Transform",
@@ -24654,7 +24397,7 @@
    ]
   },
   {
-   "GUID": "31673f7c4f027062",
+   "GUID": "6650e82ef8a58522",
    "Name": "Tally",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -24680,10 +24423,10 @@
    ]
   },
   {
-   "GUID": "36fb114d3bd99c18",
+   "GUID": "7957f6f7da0a4347",
    "Name": "Tally Paper",
    "DestroyOnLoad": true,
-   "Parent": "31673f7c4f027062",
+   "Parent": "6650e82ef8a58522",
    "Components": [
     {
      "Type": "Transform",
@@ -24721,10 +24464,10 @@
    ]
   },
   {
-   "GUID": "3555df02167e7694",
+   "GUID": "2ef4e4f5ec241afd",
    "Name": "Tally SongsPlayed",
    "DestroyOnLoad": true,
-   "Parent": "31673f7c4f027062",
+   "Parent": "6650e82ef8a58522",
    "Components": [
     {
      "Type": "Transform",
@@ -24771,10 +24514,10 @@
    ]
   },
   {
-   "GUID": "081381e1c6bd4f4d",
+   "GUID": "7770cf560eb314a1",
    "Name": "Tally FullCombos",
    "DestroyOnLoad": true,
-   "Parent": "31673f7c4f027062",
+   "Parent": "6650e82ef8a58522",
    "Components": [
     {
      "Type": "Transform",
@@ -24821,10 +24564,10 @@
    ]
   },
   {
-   "GUID": "6a641c03c9cec032",
+   "GUID": "3d53010d0f901069",
    "Name": "Tally GigsPlayed",
    "DestroyOnLoad": true,
-   "Parent": "31673f7c4f027062",
+   "Parent": "6650e82ef8a58522",
    "Components": [
     {
      "Type": "Transform",
@@ -24871,7 +24614,7 @@
    ]
   },
   {
-   "GUID": "0053614e9d1bad96",
+   "GUID": "232e1b76e8656463",
    "Name": "Moving Boxes",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -24901,10 +24644,10 @@
    ]
   },
   {
-   "GUID": "56d8d52eccd2c454",
+   "GUID": "34dfb057fe6fe596",
    "Name": "Box Drums",
    "DestroyOnLoad": true,
-   "Parent": "0053614e9d1bad96",
+   "Parent": "232e1b76e8656463",
    "Components": [
     {
      "Type": "Transform",
@@ -24955,10 +24698,10 @@
    ]
   },
   {
-   "GUID": "683762bb65d355b4",
+   "GUID": "1b19e5f855209d62",
    "Name": "Box Stuff",
    "DestroyOnLoad": true,
-   "Parent": "0053614e9d1bad96",
+   "Parent": "232e1b76e8656463",
    "Components": [
     {
      "Type": "Transform",
@@ -25009,10 +24752,10 @@
    ]
   },
   {
-   "GUID": "7fa88906e1b0a2e3",
+   "GUID": "6db9104df26e8f54",
    "Name": "Box Fragile",
    "DestroyOnLoad": true,
-   "Parent": "0053614e9d1bad96",
+   "Parent": "232e1b76e8656463",
    "Components": [
     {
      "Type": "Transform",
@@ -25063,7 +24806,7 @@
    ]
   },
   {
-   "GUID": "3475f8daba081d89",
+   "GUID": "17504bce31480a47",
    "Name": "Room Tone",
    "DestroyOnLoad": true,
    "Parent": "685384958d002869",
@@ -25089,10 +24832,10 @@
    ]
   },
   {
-   "GUID": "310cd58cb5284310",
+   "GUID": "53a9e7a7fe0a87ac",
    "Name": "Furnace Hum",
    "DestroyOnLoad": true,
-   "Parent": "3475f8daba081d89",
+   "Parent": "17504bce31480a47",
    "Components": [
     {
      "Type": "Transform",
@@ -25129,10 +24872,10 @@
    ]
   },
   {
-   "GUID": "7575dddb253bfd2f",
+   "GUID": "5f8b7c43185ddb35",
    "Name": "Tube Buzz",
    "DestroyOnLoad": true,
-   "Parent": "3475f8daba081d89",
+   "Parent": "17504bce31480a47",
    "Components": [
     {
      "Type": "Transform",
@@ -25169,10 +24912,10 @@
    ]
   },
   {
-   "GUID": "369c27a76c6d757d",
+   "GUID": "1bbc235ab2ff95be",
    "Name": "Fan Whir",
    "DestroyOnLoad": true,
-   "Parent": "3475f8daba081d89",
+   "Parent": "17504bce31480a47",
    "Components": [
     {
      "Type": "Transform",
@@ -25209,10 +24952,10 @@
    ]
   },
   {
-   "GUID": "117e8cb56ff69fcf",
+   "GUID": "5faebae9b5ac75bd",
    "Name": "Drip",
    "DestroyOnLoad": true,
-   "Parent": "3475f8daba081d89",
+   "Parent": "17504bce31480a47",
    "Components": [
     {
      "Type": "Transform",
@@ -25249,7 +24992,7 @@
    ]
   },
   {
-   "GUID": "71cb7216c4f77cda",
+   "GUID": "4a39ee0f1b955f1c",
    "Name": "Overview",
    "DestroyOnLoad": true,
    "Parent": "7604a179c9c3ec3f",
@@ -25289,7 +25032,7 @@
    ]
   },
   {
-   "GUID": "005966d41bf0f9de",
+   "GUID": "0da80abc0bab3737",
    "Name": "Hangout Bass",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -25328,7 +25071,7 @@
    ]
   },
   {
-   "GUID": "4befd7e081df3b1a",
+   "GUID": "2932e745a50e7c04",
    "Name": "Hangout Guitar",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -25367,7 +25110,7 @@
    ]
   },
   {
-   "GUID": "39e013b90fba771a",
+   "GUID": "7cc2db2dee8277b9",
    "Name": "Hangout Vocals",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -25406,7 +25149,7 @@
    ]
   },
   {
-   "GUID": "2d936810c58bfd4d",
+   "GUID": "243386387c51f58e",
    "Name": "Hangout Keys",
    "DestroyOnLoad": true,
    "Parent": "28cd3980cb877d4b",
@@ -25441,6 +25184,152 @@
       1.15,
       5.2
      ]
+    }
+   ]
+  },
+  {
+   "GUID": "1b7f0437555b785d",
+   "Name": "Library Shelf",
+   "DestroyOnLoad": true,
+   "Parent": "26105bbb053640e7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.05,
+      0.62,
+      3.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": true,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.035,
+     "Slots": 13,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "SlideOut": 0.2,
+     "Lift": 0.03,
+     "Lean": 6.0,
+     "ViewOffset": [
+      -2.0,
+      0.75,
+      -0.9
+     ],
+     "FieldOfView": 40.0,
+     "ScreenX": 0.585
+    }
+   ]
+  },
+  {
+   "GUID": "763316d47012f8ed",
+   "Name": "Library Crate",
+   "DestroyOnLoad": true,
+   "Parent": "438fe5076cb31096",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.25,
+      0.15,
+      2.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": true,
+     "Along": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Out": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Spacing": 0.022,
+     "Slots": 11,
+     "Sleeve": [
+      0.3,
+      0.3,
+      0.006
+     ],
+     "SlideOut": 0.22,
+     "Lift": 0.0,
+     "Lean": 12.0,
+     "ViewOffset": [
+      -0.25,
+      0.95,
+      -2.3
+     ],
+     "FieldOfView": 40.0,
+     "ScreenX": 0.585
+    }
+   ]
+  },
+  {
+   "GUID": "7b5ffb01e987f772",
+   "Name": "Demo Tapes",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.99,
+      1.38,
+      2.39
+     ],
+     "Rotation": [
+      0.0,
+      70.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/DemoTapes.obj"
     }
    ]
   }

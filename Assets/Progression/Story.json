@@ -9,6 +9,15 @@
    "Venue": "StoryBasement",
    "VenueBase": "Basement",
    "PassAccuracy": 60.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.1,
+    "Great": 0.08,
+    "Good": 0.06,
+    "Miss": 0.05,
+    "GraceSeconds": 15
+   },
    "Requires": {
     "StorySets": [],
     "Members": []
@@ -82,6 +91,15 @@
    "Venue": "StorySubway",
    "VenueBase": "Club",
    "PassAccuracy": 60.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.1,
+    "Great": 0.08,
+    "Good": 0.06,
+    "Miss": 0.053,
+    "GraceSeconds": 15
+   },
    "Requires": {
     "StorySets": [
      "s01-basement"
@@ -157,6 +175,15 @@
    "Venue": "StoryCoffeeShop",
    "VenueBase": "Club",
    "PassAccuracy": 65.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.1,
+    "Great": 0.08,
+    "Good": 0.06,
+    "Miss": 0.056,
+    "GraceSeconds": 12
+   },
    "Requires": {
     "StorySets": [
      "s02-busking"
@@ -233,6 +260,15 @@
    "Venue": "StoryDiveBar",
    "VenueBase": "Club",
    "PassAccuracy": 65.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.095,
+    "Great": 0.076,
+    "Good": 0.057,
+    "Miss": 0.059,
+    "GraceSeconds": 12
+   },
    "Requires": {
     "StorySets": [
      "s03-coffee-shop"
@@ -312,6 +348,15 @@
    "Venue": "StoryLegion",
    "VenueBase": "Club",
    "PassAccuracy": 65.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.095,
+    "Great": 0.076,
+    "Good": 0.057,
+    "Miss": 0.062,
+    "GraceSeconds": 10
+   },
    "Requires": {
     "StorySets": [
      "s04-dive-bar"
@@ -390,6 +435,15 @@
    "Venue": "StoryRollerRink",
    "VenueBase": "Club",
    "PassAccuracy": 70.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.09,
+    "Great": 0.072,
+    "Good": 0.054,
+    "Miss": 0.067,
+    "GraceSeconds": 10
+   },
    "Requires": {
     "StorySets": [
      "s05-legion"
@@ -469,6 +523,15 @@
    "Venue": "StoryRadioStation",
    "VenueBase": "Studio",
    "PassAccuracy": 70.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.09,
+    "Great": 0.072,
+    "Good": 0.054,
+    "Miss": 0.071,
+    "GraceSeconds": 9
+   },
    "Requires": {
     "StorySets": [
      "s06-roller-rink"
@@ -549,6 +612,15 @@
    "Venue": "StoryFoodCourt",
    "VenueBase": "Club",
    "PassAccuracy": 72.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.085,
+    "Great": 0.068,
+    "Good": 0.051,
+    "Miss": 0.077,
+    "GraceSeconds": 8
+   },
    "Requires": {
     "StorySets": [
      "s07-pledge-drive"
@@ -628,6 +700,15 @@
    "Venue": "StoryDriveIn",
    "VenueBase": "Festival",
    "PassAccuracy": 72.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.08,
+    "Great": 0.064,
+    "Good": 0.048,
+    "Miss": 0.083,
+    "GraceSeconds": 8
+   },
    "Requires": {
     "StorySets": [
      "s08-food-court"
@@ -708,6 +789,15 @@
    "Venue": "StorySteelMill",
    "VenueBase": "Festival",
    "PassAccuracy": 75.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.08,
+    "Great": 0.064,
+    "Good": 0.048,
+    "Miss": 0.091,
+    "GraceSeconds": 7
+   },
    "Requires": {
     "StorySets": [
      "s09-drive-in"
@@ -787,6 +877,15 @@
    "Venue": "StoryGardens",
    "VenueBase": "Arena",
    "PassAccuracy": 78.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.075,
+    "Great": 0.06,
+    "Good": 0.045,
+    "Miss": 0.095,
+    "GraceSeconds": 7
+   },
    "Requires": {
     "StorySets": [
      "s10-steel-mill"
@@ -867,6 +966,15 @@
    "Venue": "StoryStadium",
    "VenueBase": "Arena",
    "PassAccuracy": 80.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.07,
+    "Great": 0.056,
+    "Good": 0.042,
+    "Miss": 0.1,
+    "GraceSeconds": 6
+   },
    "Requires": {
     "StorySets": [
      "s11-gardens"
@@ -947,6 +1055,15 @@
    "Venue": "StoryEventHorizon",
    "VenueBase": "Arena",
    "PassAccuracy": 85.0,
+   "Meter": {
+    "Start": 0.5,
+    "Danger": 0.25,
+    "Perfect": 0.065,
+    "Great": 0.052,
+    "Good": 0.039,
+    "Miss": 0.111,
+    "GraceSeconds": 5
+   },
    "Requires": {
     "StorySets": [
      "s12-stadium"
@@ -1332,7 +1449,8 @@
       {
        "Cue": "section:fast_part|at:0.5",
        "Flags": [
-        "denied"
+        "denied",
+        "band_struck"
        ],
        "Caption": "Denied.",
        "CaptionSeconds": 2.5
@@ -1778,13 +1896,25 @@
        ]
       },
       {
-       "Cue": "section:verse_1+7.5",
+       "Cue": "section:verse_1",
+       "Flags": [
+        "pocket"
+       ]
+      },
+      {
+       "Cue": "section:verse_1+15.6",
+       "Flags": [
+        "license"
+       ]
+      },
+      {
+       "Cue": "section:chorus_1+6.25",
        "Flags": [
         "innocent"
        ]
       },
       {
-       "Cue": "section:chorus_1",
+       "Cue": "section:chorus_1+22.6",
        "Flags": [
         "loading"
        ]

@@ -55,16 +55,16 @@ namespace
     const glm::vec3 kZ( 0.f, 0.f, 1.f );
 
     // How far forward each member pitches in a fall's dive, degrees about their hips (90 is
-    // flat out face down, past it head first). The drummer stays on the throne; the keyboard
-    // player leans out over the keys, which go with them.
+    // flat out face down, past it head first). The kit and keys follow their players.
     float DivePitch( int inMember )
     {
         switch( inMember )
         {
-        case VenueData::Guitar: return 118.f;
-        case VenueData::Bass: return 128.f;
-        case VenueData::Vocals: return 136.f;
-        case VenueData::Keys: return 62.f;
+        case VenueData::Drums: return 158.f;
+        case VenueData::Guitar: return 163.f;
+        case VenueData::Bass: return 169.f;
+        case VenueData::Vocals: return 174.f;
+        case VenueData::Keys: return 154.f;
         default: return 0.f;
         }
     }
@@ -249,6 +249,29 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
     case StoryPose::Hidden:
         outScale = 0.001f;
         break;
+    case StoryPose::Struck:
+    {
+        // The bolt hits the raised hand. A second jolt catches them on the rebound.
+        const float second = std::max( t - 0.4f, 0.f );
+        const float recoil = std::exp( -3.f * t ) * std::sin( 12.f * t )
+            + 0.65f * std::exp( -4.f * second ) * std::sin( 15.f * second );
+        const float tip = VenueTiming::Smooth( t / 1.4f );
+        const float side = inIndex % 2 == 0 ? -1.f : 1.f;
+        outPosition.y += 1.2f + 0.32f * recoil - 0.35f * tip;
+        outPosition.x += side * ( 0.18f * recoil + 0.45f * tip );
+        outRotation.x += -36.f * recoil + 28.f * tip;
+        outRotation.z += side * ( 22.f * recoil + 31.f * tip );
+        if( inIndex == VenueData::Vocals && !inBackline )
+        {
+            outRotation.y += 180.f - 45.f * tip;
+            // For the paired flashes the hand stays at the point of contact as the feet swing out.
+            const glm::quat turn = Quaternion::FromEulerDegrees( outRotation ).InternalQuat;
+            const glm::quat start = Axis( member.Yaw + 180.f, kY );
+            const glm::vec3 hand( -0.05f, 2.07f, 0.4f );
+            outPosition = outPosition + Vector3( ( start * hand - turn * hand ) * ( 1.f - tip ) );
+        }
+        break;
+    }
     case StoryPose::Falling:
     {
         // Each tumbles their own way, drifting about their spot, and pulls back toward playing
@@ -315,15 +338,16 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     // Out of hiding (or into it) is a pop, not a grow.
     const bool pop = inFrom == StoryPose::Hidden || inTo == StoryPose::Hidden;
     const float u = pop ? 1.f : blend;
-    // The fall: how much of the hold it is, and how long it has lasted. The tumble comes first;
-    // from a couple of seconds in they straighten out into a dive.
-    m_fall = ( inTo == StoryPose::Falling ? u : 0.f ) + ( inFrom == StoryPose::Falling ? 1.f - u : 0.f );
-    m_fallSeconds = std::max( inTo == StoryPose::Falling ? inToSeconds : inFrom == StoryPose::Falling ? inFromSeconds : 0.f, 0.f );
-    m_dive = m_fall * VenueTiming::Smooth( ( m_fallSeconds - 2.f ) / 7.f );
+    // The legs lose their footing on contact. The gear and the headfirst pitch follow at the apex.
+    const auto falling = []( StoryPose pose ) { return pose == StoryPose::Struck || pose == StoryPose::Falling; };
+    m_fall = ( falling( inTo ) ? u : 0.f ) + ( falling( inFrom ) ? 1.f - u : 0.f );
+    const float plunge = ( inTo == StoryPose::Falling ? u : 0.f ) + ( inFrom == StoryPose::Falling ? 1.f - u : 0.f );
+    m_fallSeconds = inTo == StoryPose::Falling ? inToSeconds : inFrom == StoryPose::Falling ? inFromSeconds : 0.f;
+    m_dive = plunge * VenueTiming::Smooth( m_fallSeconds / 8.f );
     // In the air with what they play (a fall, or carried aloft): no floor under them, so nothing
     // that only stands on one comes along. The rug and the mic stands are gone, the singer's mic
     // is in their hand.
-    const auto airborne = []( StoryPose inPose ) { return inPose == StoryPose::Falling || inPose == StoryPose::Aloft || inPose == StoryPose::Reach || inPose == StoryPose::Shield; };
+    const auto airborne = []( StoryPose inPose ) { return inPose == StoryPose::Struck || inPose == StoryPose::Falling || inPose == StoryPose::Aloft || inPose == StoryPose::Reach || inPose == StoryPose::Shield; };
     m_air = ( airborne( inTo ) ? u : 0.f ) + ( airborne( inFrom ) ? 1.f - u : 0.f );
     // Hanging in the air without the fall's tumble: the legs float (FloatPose).
     const auto aloft = []( StoryPose inPose ) { return inPose == StoryPose::Aloft || inPose == StoryPose::Reach || inPose == StoryPose::Shield; };
@@ -335,8 +359,9 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     const auto up = []( StoryPose inPose, float inHeld ) { return inPose == StoryPose::Shield ? 1.f : inPose == StoryPose::Reach ? VenueTiming::Smooth( ( inHeld - kReachTurn ) / 1.6f ) : 0.f; };
     const auto shade = []( StoryPose inPose, float inHeld ) { return inPose == StoryPose::Shield ? VenueTiming::Smooth( inHeld / 0.6f ) : 0.f; };
     const bool pleading = inTo == StoryPose::Reach || inTo == StoryPose::Shield;
-    m_reach = pleading ? up( inTo, inToSeconds ) : up( inFrom, inFromSeconds ) * ( 1.f - u );
-    m_shield = pleading ? shade( inTo, inToSeconds ) : shade( inFrom, inFromSeconds ) * ( 1.f - u );
+    const float release = inTo == StoryPose::Struck ? VenueTiming::Smooth( ( inToSeconds - 0.5f ) / 0.5f ) : u;
+    m_reach = pleading ? up( inTo, inToSeconds ) : up( inFrom, inFromSeconds ) * ( 1.f - release );
+    m_shield = pleading ? shade( inTo, inToSeconds ) : shade( inFrom, inFromSeconds ) * ( 1.f - release );
     m_reachSeconds = inToSeconds;
     m_storied = true;
     for( int index = 0; index < VenueData::MemberCount; ++index )
@@ -382,8 +407,8 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
         place( member.Group->GetComponent<Transform>(), false, pitch );
         if( member.Backline )
         {
-            // The keyboard dives with its player; the rest of the backline keeps level.
-            place( member.Backline->GetComponent<Transform>(), true, index == VenueData::Keys ? pitch : 0.f );
+            // Keep the kit and keys under the hands as their players turn over.
+            place( member.Backline->GetComponent<Transform>(), true, ( index == VenueData::Keys || index == VenueData::Drums ) ? pitch : 0.f );
         }
         // In a fall the amps and wedges come loose: each drifts out from the band and about,
         // turning over and over its own way. The mic stands are gone.
@@ -402,8 +427,8 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             const float rate = 28.f + 30.f * ( 0.5f + 0.5f * std::sin( seed * 17.f ) );
             const glm::quat spin = glm::angleAxis( rate * kDeg * t, axis );
             Transform& loose = piece.Entity->GetComponent<Transform>();
-            loose.SetPosition( Vector3( piece.Rest.InternalVector + drift * m_fall ) );
-            loose.SetRotation( Quaternion( piece.Turn * glm::slerp( glm::quat( 1.f, 0.f, 0.f, 0.f ), spin, m_fall ) ) );
+            loose.SetPosition( Vector3( piece.Rest.InternalVector + drift * plunge ) );
+            loose.SetRotation( Quaternion( piece.Turn * glm::slerp( glm::quat( 1.f, 0.f, 0.f, 0.f ), spin, plunge ) ) );
         }
         if( member.MicStand )
         {
@@ -610,6 +635,24 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
     }
     DeriveFallbacks( inNotes );
 
+    // The characters the cast picks from: those no picked member on stage is (all of them when
+    // nobody is picked, so a song's cast is what it always was).
+    const auto onStage = [&]( int inIndex ) { return ( inIndex != VenueData::Keys || keys ) && inPlan.HasMember( inIndex ); };
+    std::vector<uint32_t> castable;
+    for( int model = 0; model < People::kCount; ++model )
+    {
+        bool picked = false;
+        for( int index = 0; index < VenueData::MemberCount; ++index )
+        {
+            picked = picked || ( onStage( index ) && Picks[index].Model == model );
+        }
+        if( !picked ) castable.push_back( static_cast<uint32_t>( model ) );
+    }
+    if( castable.empty() )
+    {
+        for( int model = 0; model < People::kCount; ++model ) castable.push_back( static_cast<uint32_t>( model ) );
+    }
+
     for( int index = 0; index < VenueData::MemberCount; ++index )
     {
         if( ( index == VenueData::Keys && !keys ) || !inPlan.HasMember( index ) )
@@ -643,11 +686,18 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
             while( std::gcd( step, inCount ) != 1 ) ++step;
             return ( song + inSalt + static_cast<uint32_t>( index ) * step ) % inCount;
         };
-        look.TexturePath = VenueKit::Skin( pick( VenueKit::SkinCount(), 0u ) );
-        member.Model = static_cast<int>( pick( static_cast<uint32_t>( People::kCount ), 7u ) );
+        // A picked member is who the player made them.
+        const Pick& chosen = Picks[index];
+        look.TexturePath = !chosen.Skin.empty() ? chosen.Skin : VenueKit::Skin( pick( VenueKit::SkinCount(), 0u ) );
+        member.Model = chosen.Model >= 0 && chosen.Model < People::kCount ? chosen.Model
+            : static_cast<int>( castable[pick( static_cast<uint32_t>( castable.size() ), 7u )] );
         look.ModelPath = People::kPeople[member.Model].Model;
         member.Skin = look.TexturePath;
         look.Mouth = Vector3( People::kPeople[member.Model].Mouth );
+        if( CommandLine::Has( "--band-debug" ) )
+        {
+            BRUH_FMT( "Band: %s is %s in %s%s", VenueData::MemberName( index ), look.ModelPath.c_str(), look.TexturePath.c_str(), chosen.Model >= 0 ? " (the player's pick)" : "" );
+        }
         member.Body.Build( inKit, &group, Vector3( 0.f, 0.f, 0.f ), 0.f, look );
         switch( index )
         {
@@ -963,9 +1013,9 @@ void Band::BuildDrums( VenueKit& inKit, Member& ioMember )
     {
         ioMember.Sticks[side] = inKit.Piece( Shape::Cylinder, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.02f, kStickLength, 0.02f ), Vector3( 0.85f, 0.7f, 0.45f ), &group );
     }
-    // A backing vocal mic on a boom, off to the drummer's right.
-    BuildMicStand( inKit, ioMember, Vector3( -0.75f, 0.f, 0.15f ), 1.12f );
-    if( ioMember.MicStand ) ioMember.MicStand->GetComponent<Transform>().SetRotation( Vector3( 0.f, 60.f, 0.f ) );
+    // The drummer turns left to sing. Rotate the grille's local -Z back toward their mouth.
+    BuildMicStand( inKit, ioMember, Vector3( -0.30f, 0.f, 0.25f ), 1.25f );
+    if( ioMember.MicStand ) ioMember.MicStand->GetComponent<Transform>().SetRotation( Vector3( 0.f, -65.f, 0.f ) );
 }
 
 
@@ -976,7 +1026,7 @@ void Band::BuildStringed( VenueKit& inKit, Member& ioMember, bool inBass )
     if( !ioMember.Instrument ) return;
     Transform& guitar = ioMember.Instrument->GetComponent<Transform>();
     // Authored to the same body origin, -X neck and +Z face as the hand/neck camera targets.
-    ioMember.NeckLength = inBass ? 0.86f : 0.62f;
+    ioMember.StringScale = inBass ? 0.81f : 0.648f;
     inKit.Prop( inBass ? "Assets/Models/Instruments/Runtime/Bass.obj" : "Assets/Models/Instruments/Runtime/Guitar.obj",
         Vector3( 0.f, 0.f, 0.f ), 1.f, 0.f, &guitar );
     if( ioMember.SeatHeight > 0.f || !ioMember.Gear ) return;
@@ -989,9 +1039,11 @@ void Band::BuildStringed( VenueKit& inKit, Member& ioMember, bool inBass )
     if( amp )
     {
         Transform& cabinet = amp->GetComponent<Transform>();
-        inKit.Box( Vector3( 0.f, 0.f, 0.f ), Vector3( 0.9f, 1.1f, 0.45f ), Vector3( 0.04f, 0.04f, 0.04f ), &cabinet );
-        inKit.Box( Vector3( 0.f, 0.f, 0.23f ), Vector3( 0.8f, 0.8f, 0.01f ), Vector3( 0.08f, 0.08f, 0.09f ), &cabinet );
-        inKit.Box( Vector3( 0.f, 0.48f, 0.23f ), Vector3( 0.06f, 0.03f, 0.01f ), Vector3( 1.f, 0.1f, 0.05f ), &cabinet, Vector3( 2.f, 0.2f, 0.1f ) );
+        inKit.Prop( inBass ? "Assets/Models/Venue/BandBassAmp.obj" : "Assets/Models/Venue/BandGuitarAmp.obj",
+            Vector3( 0.f, -ampAt.y, 0.f ), 1.f, 0.f, &cabinet );
+        // Pilot lamp on the head's faceplate, picked out even in a blackout.
+        inKit.Piece( Moonlight::MeshType::Sphere, Vector3( inBass ? 0.235f : 0.295f, inBass ? 0.425f : 0.387f, 0.169f ),
+            Vector3( 0.018f, 0.018f, 0.012f ), Vector3( 1.f, 0.1f, 0.05f ), &cabinet, Vector3( 2.f, 0.2f, 0.1f ) );
         ioMember.Loose.push_back( { amp, ampAt, glm::quat( 1.f, 0.f, 0.f, 0.f ), inBass ? 0.37f : 0.81f } );
     }
     BuildMicStand( inKit, ioMember, Vector3( 0.f, 0.f, 0.55f ), 1.46f );
@@ -1007,10 +1059,8 @@ void Band::BuildVocals( VenueKit& inKit, Member& ioMember )
     ioMember.HandMic = inKit.Group( "HandMic", &group );
     if( ioMember.HandMic )
     {
-        using Shape = Moonlight::MeshType;
         Transform& mic = ioMember.HandMic->GetComponent<Transform>();
-        inKit.Piece( Shape::Cylinder, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.032f, 0.17f, 0.032f ), Vector3( 0.05f, 0.05f, 0.06f ), &mic );
-        inKit.Piece( Shape::Sphere, Vector3( 0.f, kHandMicGrille, 0.f ), Vector3( 0.062f, 0.062f, 0.062f ), Vector3( 0.4f, 0.4f, 0.42f ), &mic );
+        inKit.Prop( "Assets/Models/Instruments/Runtime/HandMic.obj", Vector3( 0.f, 0.f, 0.f ), 1.f, 0.f, &mic );
         mic.SetScale( Vector3( 0.001f, 0.001f, 0.001f ) );
     }
     if( ioMember.SeatHeight > 0.f || !ioMember.Gear ) return;
@@ -1349,6 +1399,7 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
     // With no pedal part of its own the hi-hat foot keeps time, heel bouncing on the beat.
     pose.Legs[0].Toe = footFor( Limb::LeftFoot, m_strokes[static_cast<int>( Limb::LeftFoot )].empty() ? ( idle ? 8.f : 6.f + 9.f * pulse ) : 4.f );
     // The body first: the arms reach from wherever it puts the chest.
+    DivePose( ioMember, pose, true );
     ioMember.Body.Stand( pose );
     // Each stick points away from its own shoulder, pivoting in the hand: the hand goes up by a
     // part of the tip's lift and the wrist cocks the stick back for the rest. A hand reaching
@@ -1571,7 +1622,6 @@ void Band::SwingInstrument( Member& ioMember, const glm::vec3& inOffset, glm::ve
     }
     ioPosition = ioMember.GuitarAt + inOffset;
     ioRotation = ioMember.GuitarTilt;
-    Puppet::PlacePiece( ioMember.Instrument, ioPosition, ioRotation );
 }
 
 
@@ -1702,7 +1752,6 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
         fret = std::min( fret, 0.15f );
         lift = 0.035f * std::fabs( strum );
     }
-    const float neck = inIndex == VenueData::Bass ? 0.86f : 0.62f;
     Performer::Arm& strumArm = pose.Arms[1];
     strumArm.Reach = true;
     strumArm.Target = guitarPosition + guitarRotation * ( slap ? glm::vec3( -0.06f, 0.1f * strum, 0.09f ) : glm::vec3( 0.1f, 0.07f * strum, 0.08f ) );
@@ -1714,10 +1763,9 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
     strumArm.Grip = slap ? 0.3f : 0.6f;
     Performer::Arm& fretArm = pose.Arms[0];
     fretArm.Reach = true;
-    // 0 is the nut, 1 up toward the body: between the frets BuildStringed lays out (the scale
-    // length's spacing, the sixteenth at the body), from just behind the first to the fourteenth.
-    const float nut = -0.18f - neck;
-    const float scale = neck / ( 1.f - std::pow( 2.f, -16.f / 12.f ) );
+    // Match the authored nut-to-saddle distance and equal-tempered fret spacing.
+    const float scale = ioMember.StringScale;
+    const float nut = 0.17f - scale;
     const float handFret = 0.5f + 13.5f * fret;
     const float handX = nut + scale * ( 1.f - std::pow( 2.f, -handFret / 12.f ) );
     // The palm cups the neck's lower edge from underneath, the fingers reaching round the front
@@ -1729,7 +1777,34 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
     fretArm.Fingers = guitarRotation * glm::vec3( 0.f, 0.35f, 1.f );
     fretArm.Palm = guitarRotation * glm::vec3( 0.f, 1.f, 0.f );
     fretArm.Grip = 0.6f + 0.2f * wrap - 6.f * lift;
+    // Slide the strap position when either palm would overextend. Both contacts move with
+    // the instrument, so even a short performer can keep the charted fret and pick position.
+    const float reach = 0.95f * ioMember.Body.ArmLength();
+    glm::vec3 shift( 0.f );
+    for( int pass = 0; pass < 3; ++pass )
+    {
+        for( int side = 0; side < 2; ++side )
+        {
+            const glm::vec3 delta = pose.Arms[side].Target + shift - ioMember.Body.Shoulder( side );
+            const float distance = glm::length( delta );
+            if( distance > reach ) shift -= delta * ( ( distance - reach ) / distance );
+        }
+    }
+    Puppet::PlacePiece( ioMember.Instrument, guitarPosition + shift, guitarRotation );
+    fretArm.Target += shift;
+    strumArm.Target += shift;
     ioMember.Body.Apply( pose );
+    static const bool debugReach = CommandLine::Has( "--band-debug" );
+    if( debugReach && ioMember.Body.IsReady() )
+    {
+        const float left = glm::distance( ioMember.Body.Hand( 0 ), fretArm.Target );
+        const float right = glm::distance( ioMember.Body.Hand( 1 ), strumArm.Target );
+        if( left > 0.03f || right > 0.03f || int( inSeconds * 2 ) != int( m_lastSeconds * 2 ) )
+        {
+            BRUH_FMT( "%s hand error at %.2fs, fret %.3fm, pick %.3fm", inIndex == VenueData::Bass ? "Bass" : "Guitar",
+                inSeconds, left, right );
+        }
+    }
     (void)inEnergy;
 }
 
@@ -2194,14 +2269,19 @@ void Band::FloatPose( const Member& inMember, Performer::Pose& ioPose ) const
 void Band::DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const
 {
     FloatPose( inMember, ioPose );
-    const float dive = m_dive;
-    if( dive <= 0.f )
+    if( m_fall <= 0.f )
     {
         return;
     }
-    // Nobody walks out front in mid air.
-    ioPose.Offset *= 1.f - dive;
-    ioPose.Crouch *= 1.f - dive;
+    const float dive = m_dive;
+    const float tumble = m_fall - dive;
+    const float phase = m_poseSeconds * 4.2f + inMember.Phase;
+    const float wobble = std::sin( phase );
+    ioPose.Side += 24.f * wobble * tumble;
+    ioPose.Turn -= 30.f * wobble * tumble;
+    ioPose.HeadTilt -= 16.f * wobble * tumble;
+    ioPose.Offset *= 1.f - m_fall;
+    ioPose.Crouch *= 1.f - m_fall;
     if( !inKeepLean )
     {
         ioPose.Lean += ( -10.f - ioPose.Lean ) * dive;
@@ -2211,15 +2291,17 @@ void Band::DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKee
     {
         const float s = side == 0 ? -1.f : 1.f;
         Performer::Leg& leg = ioPose.Legs[side];
-        // From about where the foot is planted to trailing behind, the two kicking in turn.
-        const float kick = std::sin( m_fallSeconds * 2.3f + inMember.Phase + static_cast<float>( side ) * kPi );
-        // (From where the legs were floating, if they were: FloatPose.)
+        // First scissor and fold at the hip. As the body turns head down the boots
+        // stream behind it, still buffeted independently in the slipstream.
+        const float tuck = 0.5f + 0.5f * s * wobble;
+        const float flutter = std::sin( phase * 1.6f + side * 2.4f );
         const glm::vec3 planted = leg.Reach ? leg.Target : glm::vec3( s * ( 0.1f + 0.78f * std::sin( leg.Spread * kDeg ) ), 0.f, 0.f ) + ioPose.Offset;
-        const glm::vec3 trailing( s * 0.17f, 0.1f + 0.07f * kick, -0.3f - 0.1f * kick );
+        const glm::vec3 flailing( s * ( 0.18f + 0.19f * tuck ), 0.06f + 0.47f * tuck, 0.24f - 0.64f * tuck );
+        const glm::vec3 trailing( s * ( 0.15f + 0.04f * flutter ), 0.11f + 0.08f * flutter, -0.21f - 0.12f * flutter );
         leg.Reach = true;
-        leg.Target = planted + ( trailing - planted ) * dive;
-        leg.Pole = glm::vec3( s * 0.25f, 0.f, 1.f );
-        leg.Toe = 45.f * dive;
+        leg.Target = planted + ( flailing - planted ) * tumble + ( trailing - planted ) * dive;
+        leg.Pole = glm::vec3( s * 0.35f, 0.f, 1.f );
+        leg.Toe += ( 32.f + 15.f * flutter - leg.Toe ) * m_fall;
     }
 }
 
@@ -2292,10 +2374,7 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
                 {
                     SwingInstrument( member, pose.Offset, position, rotation, inDeltaTime );
                 }
-                else
-                {
-                    Puppet::PlacePiece( member.Instrument, position, rotation );
-                }
+                Puppet::PlacePiece( member.Instrument, position, rotation );
             }
             continue;
         }
@@ -2523,7 +2602,7 @@ float Band::Lift() const
 
 bool Band::NeckOf( int inMember, Vector3& outHeadstock, Vector3& outBody, Vector3& outFace, Vector3& outEdge ) const
 {
-    if( !HasMember( inMember ) || !m_members[inMember].Instrument || m_members[inMember].NeckLength <= 0.f )
+    if( !HasMember( inMember ) || !m_members[inMember].Instrument || m_members[inMember].StringScale <= 0.f )
     {
         return false;
     }
@@ -2533,7 +2612,7 @@ bool Band::NeckOf( int inMember, Vector3& outHeadstock, Vector3& outBody, Vector
     const Member& member = m_members[inMember];
     const Matrix4& world = member.Instrument->GetComponent<Transform>().GetLocalToWorldMatrix();
     const auto at = [&]( const glm::vec3& inLocal ) { return world.TransformPoint( Vector3( inLocal ) ) - VenueLayout::kVenueOrigin; };
-    outHeadstock = at( glm::vec3( -0.26f - member.NeckLength, 0.f, 0.02f ) );
+    outHeadstock = at( glm::vec3( 0.17f - member.StringScale - 0.14f, 0.f, 0.02f ) );
     outBody = at( glm::vec3( 0.05f, 0.f, 0.02f ) );
     outFace = at( glm::vec3( 0.f, 0.f, 1.f ) ) - at( glm::vec3( 0.f ) );
     outEdge = at( glm::vec3( 0.f, 1.f, 0.f ) ) - at( glm::vec3( 0.f ) );

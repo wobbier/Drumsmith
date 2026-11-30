@@ -23,7 +23,7 @@ button.disabled { color: #ffffff60; cursor: default; pointer-events: none; }
 .menu-link.red .underline { background-color: #ff3333; }
 .menu-link.disabled .underline { display: none; }
 .muted { color: #bcbcbc; }
-input { color: #ffffff; font-family: Inter; font-size: 20dp; tab-index: auto; }
+input { color: #ffffff; font-family: Inter; font-size: 20dp; tab-index: auto; nav: auto; }
 input.text { padding: 10dp; background-color: #242424; border-bottom: 2dp #ffffff80; }
 input.text:focus { border-bottom-color: #ff9933; }
 input.range { height: 24dp; cursor: pointer; }

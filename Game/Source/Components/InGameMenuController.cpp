@@ -1,3 +1,4 @@
+#include "CoreGame/BandSession.h"
 #include "Components/InGameMenuController.h"
 #include "Config/GameSettings.h"
 #include "Events/GameEvents.h"
@@ -6,6 +7,8 @@
 #include "CoreGame/Practice.h"
 #include "CoreGame/Calibration.h"
 #include "CoreGame/GigSession.h"
+#include "CoreGame/PracticeSession.h"
+#include "Config/PlayerProfile.h"
 #include "Core/CommandLine.h"
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
@@ -25,8 +28,13 @@ namespace
 
     // The menu key. In the editor plain Escape belongs to Havana (it frees the mouse and hands
     // input back to the editor while the song keeps playing), so the menu takes Shift+Escape there.
+    // The UI's back signal (a crash on the kit while the menu is up, a gamepad's East) counts too.
     bool MenuKeyPressed( Input& inInput )
     {
+        const RmlUiCore* ui = GetEngine().RmlUi;
+        if( ui != nullptr && ui->WasUiBackPressed() ) return true;
+        // The guitarist's Start (CoreGame/BandSession.h): their frets are busy with the song.
+        if( BandSession::GetInstance().HasGuitarist() && BandSession::GetInstance().StartPressed() ) return true;
         if( !inInput.WasKeyPressed( KeyCode::Escape ) ) return false;
 #if USING( ME_EDITOR )
         return inInput.IsKeyDown( KeyCode::LeftShift ) || inInput.IsKeyDown( KeyCode::RightShift );
@@ -69,9 +77,48 @@ void InGameMenuController::SetPaused( bool inPaused )
 
 void InGameMenuController::LeaveGig()
 {
+    PracticeSession::ClearRequest();
     GigSession::GetInstance().End();
     LoadSceneEvent load;
     load.Level = "Assets/MainMenu.lvl";
+    load.Queue();
+}
+
+
+void InGameMenuController::LeaveSong( bool inCalibration, bool inLesson )
+{
+    // Out of the song for good (not a Retry or a Restart): a song practice run's request goes
+    // with it, or the same song launched from the library next would be practice again, and
+    // unrecorded (PracticeSession::Request).
+    PracticeSession::ClearRequest();
+    LoadSceneEvent load;
+    load.Level = inCalibration ? "Assets/MainMenu.lvl" : inLesson ? "Assets/Practice.lvl" : "Assets/TrackList.lvl";
+    load.Queue();
+}
+
+
+void InGameMenuController::PractiseSong( int inTrackIndex )
+{
+    // The results' PRACTISE IT on a campaign song that wasn't beaten: out of the gig (a gig's
+    // song is never practice, and leaving keeps what was beaten), and the same song again as
+    // song practice: the whole song at full speed, no loop. Choosing a speed and sections is
+    // the practice setup's job.
+    if( inTrackIndex < 0 )
+    {
+        return;
+    }
+    GigSession::GetInstance().End();
+    PracticeRequest request;
+    request.TrackIndex = inTrackIndex;
+    PracticeSession::Request( request );
+    LoadSceneEvent load;
+    load.Level = "Assets/Example.lvl";
+    load.Callback = [inTrackIndex]()
+    {
+        LaunchPlayTrackEvent play;
+        play.TrackIndex = inTrackIndex;
+        play.Fire();
+    };
     load.Queue();
 }
 
@@ -84,7 +131,7 @@ void InGameMenuController::Update( float inDeltaTime )
     if( !m_modelReady )
     {
         ui->ModelEnsure( "in_game" );
-        for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "debug_nofail", "debug_autoplay", "debug_plain", "debug_highway", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave" } )
+        for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise" } )
             ui->ModelRegisterEvent( "in_game", event );
         ui->ModelSetString( "in_game", "status", "" );
         ui->ModelSetString( "in_game", "pause_hint", kPauseHint );
@@ -97,6 +144,9 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetNumber( "in_game", "debug_autoplay", autoplay );
         ui->ModelSetString( "in_game", "debug_autoplay_label", kAutoplayLabels[autoplay] );
         ui->ModelSetNumber( "in_game", "debug_plain", CommandLine::Has( "--highway-autoplay-plain" ) ? 1 : 0 );
+        // The guitarist's own autoplay, apart from the drums' (--guitar-autoplay): either part
+        // can be played by hand while the other plays itself.
+        ui->ModelSetNumber( "in_game", "debug_guitar_autoplay", CommandLine::Has( "--guitar-autoplay" ) ? 1 : 0 );
         // Hides the highway to watch the venue; the song still plays and scores (--hide-highway).
         ui->ModelSetNumber( "in_game", "debug_highway_hidden", CommandLine::Has( "--hide-highway" ) ? 1 : 0 );
         // The karaoke line (NoteHighwayCore::UpdateLyrics), registered up front so setting it
@@ -125,6 +175,26 @@ void InGameMenuController::Update( float inDeltaTime )
     }
     // On the results screen Escape leaves for the library instead of pausing.
     const bool finished = ui->ModelGetNumber( "in_game", "finished" ) != 0;
+    // The results open with the way onward focused, so one accept (Enter, a gamepad's South, the
+    // snare) carries on. Whichever of these the screen is showing, in this order.
+    if( !finished )
+    {
+        m_resultsFocused = false;
+    }
+    else if( !m_resultsFocused )
+    {
+        for( const char* id : { "results-gig-next", "results-continue", "results-lessons", "results-gig-leave", "calibration-apply", "calibration-retry" } )
+        {
+            for( const auto& loaded : ui->GetLoadedDocuments() )
+            {
+                auto* element = loaded.Document->GetElementById( id );
+                if( !m_resultsFocused && element && element->IsVisible( true ) )
+                {
+                    m_resultsFocused = element->Focus( true );
+                }
+            }
+        }
+    }
     // The kit was unplugged mid-song (MidiDevice::Poll): pause rather than let the notes go by.
     // It is opened again by itself when it comes back; the pause menu says which.
     const bool unplugged = MidiDevice::GetInstance().IsUnplugged();
@@ -161,9 +231,7 @@ void InGameMenuController::Update( float inDeltaTime )
     }
     else if( finished && menuKey )
     {
-        LoadSceneEvent load;
-        load.Level = calibration ? "Assets/MainMenu.lvl" : ui->ModelGetNumber( "in_game", "practice" ) != 0 ? "Assets/Practice.lvl" : "Assets/TrackList.lvl";
-        load.Queue();
+        LeaveSong( calibration, ui->ModelGetNumber( "in_game", "practice" ) != 0 );
     }
 #if USING( ME_EDITOR )
     else if( GetEngine().GetInput().WasKeyPressed( KeyCode::F4 ) )
@@ -207,8 +275,20 @@ void InGameMenuController::Update( float inDeltaTime )
             settings.Save();
             ui->ModelSetString( "in_game", "status", "Settings saved" );
         }
+        else if( event == "retry" && gig && GigSession::GetInstance().RetryStartsOver() )
+        {
+            // A OneSitting set is played from its first song or not at all: Restart mid-song and
+            // Retry on the results start the run again, so no one song can be replayed until it
+            // goes well. Nothing of the run in hand is kept.
+            GigSession& session = GigSession::GetInstance();
+            if( !session.StartOver( PlayerProfile::GetInstance() ) || !session.LaunchCurrent() )
+            {
+                LeaveGig();
+            }
+        }
         else if( event == "retry" )
         {
+            // (A song practice run keeps its request: Retry and Restart practise again.)
             const int trackIndex = static_cast<int>( ui->ModelGetNumber( "in_game", "track_index" ) );
             LoadSceneEvent load;
             load.Level = "Assets/Example.lvl";
@@ -249,9 +329,12 @@ void InGameMenuController::Update( float inDeltaTime )
         }
         else if( event == "exit" )
         {
-            LoadSceneEvent load;
-            load.Level = calibration ? "Assets/MainMenu.lvl" : ui->ModelGetNumber( "in_game", "practice" ) != 0 ? "Assets/Practice.lvl" : "Assets/TrackList.lvl";
-            load.Queue();
+            // The pause menu's Exit and the results' Continue.
+            LeaveSong( calibration, ui->ModelGetNumber( "in_game", "practice" ) != 0 );
+        }
+        else if( event == "practise" )
+        {
+            PractiseSong( static_cast<int>( ui->ModelGetNumber( "in_game", "track_index" ) ) );
         }
         else if( event == "cal_apply" )
         {
@@ -260,6 +343,7 @@ void InGameMenuController::Update( float inDeltaTime )
             {
                 settings.Save();
             }
+            PracticeSession::ClearRequest();
             LoadSceneEvent load;
             load.Level = "Assets/MainMenu.lvl";
             load.Queue();
@@ -273,6 +357,10 @@ void InGameMenuController::Update( float inDeltaTime )
             const int autoplay = ( static_cast<int>( ui->ModelGetNumber( "in_game", "debug_autoplay" ) ) + 1 ) % 3;
             ui->ModelSetNumber( "in_game", "debug_autoplay", autoplay );
             ui->ModelSetString( "in_game", "debug_autoplay_label", kAutoplayLabels[autoplay] );
+        }
+        else if( event == "debug_guitar_autoplay" )
+        {
+            ui->ModelSetNumber( "in_game", "debug_guitar_autoplay", ui->ModelGetNumber( "in_game", "debug_guitar_autoplay" ) == 0 );
         }
         else if( event == "debug_plain" )
         {

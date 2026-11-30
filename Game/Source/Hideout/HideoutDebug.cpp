@@ -220,7 +220,7 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
     }
     if( inEvent == "debug_story" && index >= 0 && index < static_cast<int>( progression.StorySets().size() ) )
     {
-        // Passed: every song banked at 100%. Not: the set forgotten, banked songs and all.
+        // Passed: every song beaten at 100%. Not: the set forgotten, its songs and all.
         KeepBackup();
         const ProgressionStorySet& set = progression.StorySets()[index];
         const bool passed = !progression.StoryPassed( set, profile );
@@ -228,6 +228,7 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
         {
             PlayerProfile::StoryRecord& record = profile.Story[set.Id];
             record.Banked.assign( set.Songs.size(), 100.0 );
+            record.Beaten.assign( set.Songs.size(), true );
             record.Passed = true;
         }
         else
@@ -302,6 +303,31 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
         profile.BandName = next < count ? kBandNames[next] : "";
         ApplyBandName();
         return done( profile.BandName.empty() ? "The band has no name" : "The band: " + profile.BandName, false );
+    }
+    if( inEvent == "debug_hire" )
+    {
+        KeepBackup();
+        // Every seat filled with its audition's first candidate, or (all filled) everyone let go.
+        // The looks the player gave them stay in the profile, for when they're back.
+        bool all = true;
+        for( const ProgressionAudition& audition : progression.Auditions() )
+        {
+            all = all && profile.BandMembers.count( audition.Seat ) > 0;
+        }
+        if( all )
+        {
+            profile.BandMembers.clear();
+        }
+        for( const ProgressionAudition& audition : progression.Auditions() )
+        {
+            if( !all && profile.BandMembers.count( audition.Seat ) == 0 && !audition.Candidates.empty() )
+            {
+                profile.BandMembers[audition.Seat] = audition.Candidates.front().Id;
+            }
+        }
+        LeaveRoster( true );
+        RebuildMembers();
+        return done( all ? "The band: nobody hired" : "The band: every seat filled", false );
     }
     if( inEvent == "debug_reset" )
     {

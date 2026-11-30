@@ -1,5 +1,6 @@
 #include "Components/DLCMenuController.h"
 
+#include "Midi/DrumMenuNav.h"
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
@@ -1073,7 +1074,7 @@ void DLCMenuController::Update( float inDeltaTime )
     }
     PumpTransfers();
 
-    if( GetEngine().GetInput().WasKeyPressed( KeyCode::Escape ) )
+    if( DrumMenuNav::BackPressed() )
     {
         if( ui->ModelGetNumber( kModel, "filters_open" ) != 0 )
         {

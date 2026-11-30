@@ -1,0 +1,16 @@
+{
+ "Title": "Track Editor Fixture",
+ "Artist": "Drumsmith Tests",
+ "Album": "",
+ "Genre": "",
+ "Year": 2026,
+ "Icon": "",
+ "AlbumArtFileName": "",
+ "DLCSource": "",
+ "NoteSpeed": 1.0,
+ "Duration": 16.0,
+ "BPM": 120,
+ "TrackFileName": "song.ogg",
+ "PreviewPercent": 0.0,
+ "NoteCount": 8
+}

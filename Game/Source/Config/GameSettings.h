@@ -35,9 +35,16 @@ public:
     bool Metronome = false;
     // Scroll speed of the note highway, as a multiple of each chart's NoteSpeed (0.5 to 2).
     float HighwaySpeed = 1.f;
+    // The guitarist's chart (GuitarDifficulty: 0 easy to 3 expert), chosen in the song library
+    // once a guitar has joined (CoreGame/BandSession.h).
+    int GuitarDifficulty = 3;
     // How playing the right pad with the wrong technique (closed for open hi-hat, head for a
     // rimshot) is judged: 0 off (it's a hit), 1 lenient (one grade lower, combo kept), 2 strict (a miss).
     int TechniqueStrictness = 1;
+    // The crowd meter that can fail a campaign song (CoreGame/CrowdMeter.h): 0 standard, 1 relaxed
+    // (a miss costs half as much, CrowdMeter::kRelaxedDrain).
+    int CrowdMeterMode = 0;
+    bool CrowdMeterRelaxed() const { return CrowdMeterMode == 1; }
     // The stage lights behind the highway (Docs/Stage-Lighting.md): 0 off, 1 on without strobes or
     // flashes (photosensitivity), 2 full show.
     int StageLighting = 2;

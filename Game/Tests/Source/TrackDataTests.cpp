@@ -354,3 +354,69 @@ TEST_CASE( "Story cues: a chart's own Story cue moves a set's moment, the rest k
     CHECK( VenueShow::StoryMomentTime( venue, { "band_ghost", "loading" }, "section:chorus_1", 200.0, 5.0, 190.0 ) == doctest::Approx( 71.5 ) );
     CHECK( VenueShow::StoryMomentTime( venue, { "defib" }, "last_note+0.5", 200.0, 5.0, 190.0 ) == doctest::Approx( 190.5 ) );
 }
+
+
+TEST_CASE( "TrackVerify: a complete song is clean" )
+{
+    TrackData track;
+    track.m_trackName = "Song";
+    track.m_artistName = "Artist";
+    track.m_albumName = "Album";
+    track.m_genre = "Rock";
+    track.m_dlcSource = "rb2";
+    track.m_year = 2001;
+    track.m_bpm = 120;
+    track.m_duration = 200.f;
+    track.m_noteCount = 900;
+    track.m_trackFileName = "song.ogg";
+    track.m_albumArtFilename = "album.png";
+    const std::vector<std::string> files = { "song.ogg", "drums_1.ogg", "album.png", "NoteData.txt", "TrackData.txt" };
+    CHECK( TrackVerify::Check( track, files ).m_issues.empty() );
+    CHECK( TrackVerify::Check( track, files ).Worst() == -1 );
+
+    SUBCASE( "a click stem that plays is an error, one that doesn't a warning" )
+    {
+        track.m_trackFileName = "click.ogg";
+        std::vector<std::string> withClick = files;
+        withClick.push_back( "click.ogg" );
+        withClick.push_back( "Metronome.wav" );
+        const TrackVerification result = TrackVerify::Check( track, withClick );
+        CHECK( result.Has( "metronome-stem" ) );
+        CHECK( result.Has( "metronome-file" ) );
+        CHECK( result.Worst() == static_cast<int>( TrackIssue::Level::Error ) );
+        CHECK( result.m_issues.front().m_level == TrackIssue::Level::Error );
+    }
+
+    SUBCASE( "a song named for a title with click in it is no metronome" )
+    {
+        track.m_trackName = "Click Click Boom";
+        track.m_trackFileName = "Click Click Boom.ogg";
+        const TrackVerification result = TrackVerify::Check( track, { "Click Click Boom.ogg", "drums.ogg", "album.png", "NoteData.txt" } );
+        CHECK( result.m_issues.empty() );
+    }
+
+    SUBCASE( "no notes, missing audio" )
+    {
+        track.m_noteCount = 0;
+        const TrackVerification result = TrackVerify::Check( track, { "album.png", "NoteData.txt" } );
+        CHECK( result.Has( "no-notes" ) );
+        CHECK( result.Has( "audio-missing" ) );
+        CHECK( result.Count( TrackIssue::Level::Error ) == 2 );
+    }
+
+    SUBCASE( "incomplete metadata is graded" )
+    {
+        track.m_artistName.clear();
+        track.m_albumName.clear();
+        track.m_year = 0;
+        track.m_albumArtFilename = "gone.png";
+        const TrackVerification result = TrackVerify::Check( track, files );
+        CHECK( result.Has( "no-artist" ) );
+        CHECK( result.Has( "no-year" ) );
+        CHECK( result.Has( "art-missing" ) );
+        CHECK( result.Has( "no-album" ) );
+        CHECK( result.Count( TrackIssue::Level::Error ) == 0 );
+        CHECK( result.Count( TrackIssue::Level::Warning ) == 3 );
+        CHECK( result.Count( TrackIssue::Level::Note ) == 1 );
+    }
+}

@@ -2,6 +2,8 @@
 
 > Verified against game commit 1714270, 2026-07-10. Engine submodule at 047f57b8.
 >
+> Updated 2026-11-29 against the working tree (on game commit 63e7ea2): menus from the kit (`DrumMenuNav`). Tried with a virtual ALSA kit in headless runs (hideout, settings, library, pause menu); the results screen and a real kit not yet.
+>
 > Updated 2026-11-17 against the working tree (the Linear ticket pass, DRU-14 to DRU-54, on game commit 4f29840; engine submodule at c5bb6135): hot-plug, device matching, rebinding in the game and the caveats. The rest is as last verified.
 
 How drum hits get from hardware into the game: the `MidiDevice` RtMidi wrapper, the `PadId`/`PadMappingStorage` binding layer, and where each is consumed.
@@ -18,6 +20,7 @@ Drumsmith reads MIDI input through an **RtMidi callback**: RtMidi's thread stamp
 | `Game/Source/Editor/PadBindings.h` | `PadId` enum, `PadUtils` mappings, `PadDefinition`, `PadMappingStorage` — **runtime code despite living under `Editor/`** |
 | `Game/Source/Editor/PadBindings.cpp` | `PadBindingWidget` (editor rebinding UI) + `PadMappingStorage` load |
 | `Game/Source/Components/MainMenuController.cpp` | The game's own rebinding page (Settings > Drum Kit) |
+| `Game/Source/Midi/DrumMenuNav.h` | The menus driven from the kit: the pad-to-action map, the filters, `BackPressed` |
 | `Assets/Config/PadMappings.json` | Persisted bindings (`PadMap` array of `{ID, NAME, KB, MIDI}`) |
 | `ThirdParty/rtmidi/` | RtMidi library (ALSA/CoreMIDI/WinMM backends) |
 
@@ -73,8 +76,28 @@ Splash and china have no standard notes (theirs clash with crash edges) and need
 | `TrackEditor::Render` (charting/audition) | Once per UI frame, only while the editor window is focused | editor builds |
 | `PadBindingWidget::Render` (capture) | While the capture button is armed | editor builds |
 | `MainMenuController::UpdateKitBinding` (Settings) | Every frame while the settings panel is open: the kit page's capture and its Last hit line | none |
+| `DrumMenuNav::Update` (menus from the kit) | Every frame from `MenuCore`, before the pages tick, while the menus own the kit (below) | none |
 
-The device is opened for gameplay in `NoteHighwayCore::OnAddedToWorld` using `GameSettings::PreferredMidiDevice`, and by the settings panel when it opens or a device is chosen. `rtmidi` links on **all** platforms (`Game.sharpmake.cs` adds it for Win64, UWP, macOS, and Linux, with ALSA via `libasound.so` on Linux). Gameplay judges each note-on at its arrival time (`Docs/Gameplay-Note-Highway.md`).
+The device is opened by the first menu frame of a run (`DrumMenuNav::Update`), for gameplay in `NoteHighwayCore::OnAddedToWorld` using `GameSettings::PreferredMidiDevice`, and by the settings panel when it opens or a device is chosen. `rtmidi` links on **all** platforms (`Game.sharpmake.cs` adds it for Win64, UWP, macOS, and Linux, with ALSA via `libasound.so` on Linux). Gameplay judges each note-on at its arrival time (`Docs/Gameplay-Note-Highway.md`).
+
+### Menus from the kit (`DrumMenuNav`)
+
+`Game/Source/Midi/DrumMenuNav.h/.cpp`. A pad hit is one step of menu navigation, sent through the engine's `RmlUiCore::InjectUiNav` (the path a gamepad uses; `Engine/Docs/UI-RmlUi-and-ImGui.md`).
+
+| Pad | Does |
+|-----|------|
+| Snare | Accept (clicks the focused button) |
+| High tom / mid tom | Up / down |
+| Hi-hat (open or closed) / floor tom | Left / right (tabs, sliders, choices in a row) |
+| Crash 1 or 2 | Back (what Escape does on that page) |
+| Kick, hi-hat pedal, ride, splash, china | Nothing |
+
+The map is `DrumMenuNav::ActionFor`, fixed in code. Rim, cross-stick and bell notes count as their pad. A note bound to several pads counts as the first of them that does something.
+
+- **Who owns the queue.** `MidiDevice::PumpMessages` empties the one queue, so `MenuCore` decides each frame whether the menus may read it. In a menu scene they may, except while Settings > Drum Kit is the open tab (that page reads pads to bind them, so there the kit does not navigate). In the song scene they may only while the `in_game` model says `paused` or `finished`: `MenuCore` updates before `NoteHighwayCore`, so reading during play would take the song's notes. The kit cannot open the pause menu.
+- **Filters**, all in `DrumMenuNav::Update`: of the hits read in one frame only the loudest that does something counts (crosstalk); nothing counts for 70 ms after an action (double triggers); nothing counts for 1.5 s after the menus take the kit over (the last hits of a song must not press a button on its results); a hit older than 250 ms is dropped (it waited out a scene load). There is no velocity floor.
+- **Back** reaches the pages as `DrumMenuNav::BackPressed()`: the Escape key or `RmlUiCore::WasUiBackPressed()`, so a gamepad's East goes back too.
+- Each action logs a `[DrumMenuNav]` line.
 
 ## How to Extend
 

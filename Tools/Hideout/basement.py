@@ -19,6 +19,7 @@ import random
 from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
                         boombox_display, clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
+from hideoutgen import later, menu_only, milk_crate, records  # noqa: E402
 
 H = 3.2        # half the width
 D = 6.0        # the back wall's face
@@ -211,7 +212,7 @@ def kit_corner(s, geo, items, stations, lights):
     station(s, stations, "Kit", "Kit", (0.0, 0.95, 4.55), (0.3, 0.7, -2.1), 42)
     # The box fan on a milk crate, blowing at the drummer.
     fan = s.group("Box Fan", items, (-1.55, 0.0, 4.75))
-    s.box("Fan Crate", fan, (0.0, 0.16, 0.0), (0.34, 0.32, 0.34), PLASTIC_BLUE, rough=0.6)
+    milk_crate(s, fan, "Fan Crate", (0.0, 0.16, 0.0), (0.34, 0.32, 0.34), "CrateBlue", inverted=True)
     s.box("Fan Frame", fan, (0.0, 0.58, 0.0), (0.12, 0.52, 0.52), (0.82, 0.8, 0.76), rough=0.5)
     hub = s.entity("Fan Blades", fan, (0.07, 0.6, 0.0))
     motion(hub, "Spin", speed=720.0, axis=(1, 0, 0))
@@ -277,7 +278,7 @@ def couch_corner(s, geo, items, stations, lights):
     motion(tail, "Sway", amount=14.0, speed=0.13, axis=(0, 1, 0))
     rod(s, tail, "Cat Tail", (0.0, 0.0, 0.0), (0.17, -0.01, 0.12), 0.04, (0.8, 0.44, 0.18))
     s.box("Cat Stripes", cat, (0.0, 0.15, 0.05), (0.2, 0.04, 0.3), (0.6, 0.3, 0.1), shape="Sphere", rough=0.95, shadows=False)
-    s.box("Blanket", items, (2.62, 0.831, 1.20), (0.48, 0.03, 0.19), (0.24, 0.38, 0.3), rough=1.0)
+    s.prop("Blanket", items, "Assets/Venues/Backyard/Models/BeachTowel.obj", (2.58, 0.39, 1.23), yaw=3.0, scale=0.68)
     # The boombox on its shelf over the couch, speakers pumping.
     shelf_x = H - 0.18
     s.slab("Radio Shelf", geo, H - 0.36, H, 1.34, 1.38, 2.3, 3.3, WOOD, rough=0.8)
@@ -285,8 +286,7 @@ def couch_corner(s, geo, items, stations, lights):
         s.box(f"Shelf Bracket {z}", geo, (H - 0.1, 1.25, z), (0.18, 0.16, 0.02), STEEL, metallic=0.6)
     radio = slot(s, items, "Radio", "Radio")
     rx, ry, rz = shelf_x, 1.51, 2.8
-    s.box("Boombox", radio, (rx, ry, rz), (0.22, 0.26, 0.66), (0.14, 0.14, 0.15), rough=0.45, metallic=0.2)
-    s.box("Boombox Deck", radio, (rx - 0.111, ry + 0.02, rz), (0.005, 0.1, 0.16), (0.05, 0.05, 0.06), rough=0.2)
+    s.prop("Boombox", radio, "Assets/Hideout/Models/CassetteRadio.obj", (rx, ry, rz))
     boombox_display(s, radio, (rx - 0.112, ry + 0.095, rz), "-x")
     rod(s, radio, "Boombox Handle", (rx, ry + 0.17, rz - 0.22), (rx, ry + 0.17, rz + 0.22), 0.02, CHROME, metallic=0.9)
     for dz in (-0.22, 0.22):
@@ -304,7 +304,7 @@ def couch_corner(s, geo, items, stations, lights):
     poster(s, items, "Poster Magazine", "PosterMagazine", (H - 0.012, 1.86, 3.48), 0.3, 0.41, "-x", tilt=-4.0)
     # The CRT on a milk crate, static on, rabbit ears up; the console under it.
     tv = s.group("TV", items, (2.15, 0.0, 3.82))
-    s.box("TV Crate", tv, (0.0, 0.16, 0.0), (0.46, 0.32, 0.36), PLASTIC_RED, rough=0.6)
+    milk_crate(s, tv, "TV Crate", (0.0, 0.16, 0.0), (0.46, 0.32, 0.36), "CrateRed", inverted=True)
     s.box("Console", tv, (0.0, 0.345, 0.0), (0.3, 0.05, 0.22), (0.16, 0.16, 0.18), rough=0.4)
     screen_dir = (-0.6, -0.8)
     yaw = math.degrees(math.atan2(screen_dir[0], screen_dir[1]))
@@ -415,12 +415,13 @@ def workbench(s, geo, items, stations, lights):
                  emissive=(0.85, 0.93, 1.0), emissive_intensity=5.0, shadows=False)
     glow_light(tube, color=(0.82, 0.92, 1.0), intensity=7.0, range_=4.5, volumetric=0.4)
     motion(tube, "Flicker", amount=0.95, speed=1.2)
-    # The mini fridge (mom's note on it), and the trash.
+    # The mini fridge (mom's note on it), with the kit repair supplies on top.
     s.box("Fridge", items, (-H + 0.27, 0.42, 2.72), (0.5, 0.84, 0.5), (0.86, 0.86, 0.84), rough=0.35)
     s.box("Fridge Handle", items, (-H + 0.525, 0.6, 2.92), (0.02, 0.3, 0.025), CHROME, metallic=0.9)
     poster(s, items, "Sticky Dinner", "StickyDinner", (-H + 0.523, 0.62, 2.69), 0.11, 0.11, "+x", tilt=-4.0)
-    for i, (x, z) in enumerate(((-2.35, 3.05), (-2.2, 2.92), (-2.42, 2.8))):
-        s.box(f"Paper Ball {i}", items, (x, 0.04, z), (0.08, 0.075, 0.08), (0.92, 0.92, 0.88), shape="Sphere", rough=1.0)
+    s.prop("Gaffer Roll", items, "Assets/Hideout/Models/GafferRoll.obj", (-H + 0.17, 0.84, 2.78), yaw=16)
+    s.prop("Drum Key", items, "Assets/Hideout/Models/DrumKey.obj", (-H + 0.37, 0.84, 2.65), yaw=28)
+    s.prop("Spare Shaker", items, "Assets/Hideout/Models/EggShaker.obj", (-H + 0.26, 0.84, 2.60), yaw=-32)
 
 
 def gig_board(s, geo, items, stations):
@@ -471,28 +472,30 @@ def trophies(s, items, stations):
     shelf = slot(s, items, "Vinyl Shelf", "Shelf")
     s.slab("Shelf", shelf, H - 0.3, H, 0.0, 0.62, 3.25, 3.75, WOOD, rough=0.8)
     for i in range(7):
-        s.box(f"Sleeve {i}", shelf, (H - 0.15, 0.77, 3.3 + i * 0.065), (0.25, 0.3, 0.02),
-              [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7)
+        menu_only(s.box(f"Sleeve {i}", shelf, (H - 0.15, 0.77, 3.3 + i * 0.065), (0.25, 0.3, 0.02),
+                        [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7))
+    # The song library's records stand on it (behind the library page).
+    later(s, lambda: records(s, shelf, "Library Shelf", (H - 0.15, 0.62, 3.5)))
 
 
 def front(s, geo, items, stations):
-    """By the camera: the laptop on its milk crate (the DLC), the beanbag, the cans, the pizza."""
+    """By the camera: the laptop on its milk crate (the DLC), the beanbag, a thrift-store keyboard and hand percussion."""
     cx, cz = -1.3, 1.9
-    s.box("Laptop Crate", items, (cx, 0.165, cz), (0.36, 0.33, 0.36), PLASTIC_RED, rough=0.6)
-    s.box("Crate Inside", items, (cx, 0.2, cz), (0.3, 0.27, 0.3), (0.3, 0.04, 0.03), rough=0.7)
-    s.box("Laptop Base", stations, (cx, 0.34, cz - 0.02), (0.34, 0.02, 0.24), (0.2, 0.2, 0.22), metallic=0.6, rough=0.4)
+    milk_crate(s, items, "Laptop Crate", (cx, 0.165, cz), (0.36, 0.33, 0.36), "CrateRed", inverted=True)
+    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (cx, 0.34, cz - 0.02))
     textured(s.box("Laptop Screen", stations, (cx, 0.456, cz + 0.123), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
                    shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1)
     station(s, stations, "Laptop", "Laptop", (cx, 0.45, cz), (0.35, 0.5, -0.95), 40)
-    cans = ((cx + 0.25, 0.072, cz + 0.04, (0.1, 0.65, 0.2)), (cx - 0.25, 0.072, cz - 0.1, (0.05, 0.05, 0.06)),
-            (-0.75, 0.072, 1.89, (0.1, 0.65, 0.2)), (-0.68, 0.033, 0.88, (0.15, 0.3, 0.8)), (-0.4, 0.06, 2.3, (0.05, 0.05, 0.06)))
-    for i, (x, y, z, colour) in enumerate(cans):
-        rot = (90, 30 * i, 0) if y < 0.05 else (0, 0, 0)
-        s.box(f"Can {i}", items, (x, y, z), (0.066, 0.12, 0.066), colour, shape="Cylinder", rot=rot, metallic=0.8, rough=0.3)
-    s.box("Beanbag", items, (-0.75, 0.24, 1.4), (0.85, 0.46, 0.8), (0.5, 0.2, 0.55), shape="Sphere", rough=0.95)
-    for i in range(3):
-        textured(s.box(f"Pizza Box {i}", items, (0.42, 0.025 + i * 0.045, 1.1), (0.42, 0.04, 0.42), (1, 1, 1), rot=(0, 7 * i - 5, 0),
-                       rough=0.9), "PizzaBox")
+    # A board across two bricks brings the thrift-store keys up to beanbag height.
+    for dx in (-0.21, 0.21):
+        s.box(f"Keyboard Brick {dx}", items, (-0.60 + dx, 0.082, 2.10), (0.10, 0.164, 0.21), (0.38, 0.19, 0.13), rough=0.95)
+    s.box("Keyboard Plank", items, (-0.60, 0.18, 2.10), (0.77, 0.032, 0.25), WOOD, rough=0.9)
+    s.prop("Thrift Store Keys", items, "Assets/Hideout/Models/MiniKeys.obj", (-0.65, 0.196, 2.10))
+    s.prop("Keyboard Demos", items, "Assets/Hideout/Models/DemoTapes.obj", (-0.29, 0.196, 2.09), yaw=-8)
+    s.prop("Beanbag", items, "Assets/Hideout/Models/Beanbag.obj", (-0.75, 0.0, 1.4), yaw=25.0)
+    s.prop("Snare Case", items, "Assets/Hideout/Models/SnareCase.obj", (0.42, 0, 1.10), yaw=-17)
+    s.prop("Tambourine", items, "Assets/Hideout/Models/Tambourine.obj", (0.40, 0.232, 1.10), yaw=7)
+    s.prop("Egg Shaker", items, "Assets/Hideout/Models/EggShaker.obj", (0.40, 0.232, 1.10), yaw=26)
     # The smoke detector, its light blinking.
     s.box("Smoke Detector", geo, (0.65, JOIST - 0.02, 2.2), (0.13, 0.04, 0.13), OFFWHITE, shape="Cylinder")
     led = s.box("Smoke Detector Light", geo, (0.68, JOIST - 0.041, 2.2), (0.012, 0.012, 0.012), (1, 0.05, 0.05), shape="Sphere",
@@ -579,10 +582,13 @@ def stand_ins(s, items):
     tape_outline(s, band, "Poster Tape", (H - 0.012, 1.55, wz - 0.42), 0.4, 0.6, facing="-x", colour=tape)
     scrawl(s, band, "Poster Note", (H - 0.015, 1.58, wz - 0.42), "OUR\nPOSTER\nHERE", 0.1, red, facing="-x", font=MARKER, tilt=-4.0)
     crate = stand_in(s, items, "Records In A Crate", "Shelf")
-    s.box("Record Crate", crate, (H - 0.22, 0.165, 3.5), (0.34, 0.33, 0.34), PLASTIC_RED, rough=0.6)
+    # On open floor in front of the kit, not in the corner: the library's camera looks over it at the room.
+    milk_crate(s, crate, "Record Crate", (1.25, 0.165, 2.95), (0.34, 0.33, 0.34), "CrateRed")
     for i in range(3):
-        s.box(f"Crate Record {i}", crate, (H - 0.22, 0.3, 3.4 + i * 0.07), (0.3, 0.3, 0.012), [(0.9, 0.8, 0.2), (0.1, 0.1, 0.1), (0.2, 0.5, 0.8)][i],
-              rot=(8 - i * 6, 0, 0), rough=0.7)
+        menu_only(s.box(f"Crate Record {i}", crate, (1.25, 0.3, 2.85 + i * 0.07), (0.3, 0.3, 0.012), [(0.9, 0.8, 0.2), (0.1, 0.1, 0.1), (0.2, 0.5, 0.8)][i],
+                        rot=(8 - i * 6, 0, 0), rough=0.7))
+    later(s, lambda: records(s, crate, "Library Crate", (1.25, 0.15, 2.95), mode="Crate", along=(0, 0, -1), out=(0, 1, 0), spacing=0.022, slots=11,
+                             sleeve=(0.3, 0.3, 0.006), slide_out=0.22, lift=0.0, lean=12.0, view=(-0.25, 0.95, -2.3)))
     gz = 5.1
     for slot_name, y, dz, text in (("FlyerA", 1.62, -0.08, "GIG #1\n???"), ("FlyerB", 1.45, 0.18, "a REAL\ngig"), ("FlyerC", 1.7, 0.05, "FEST\n(lol)")):
         card = stand_in(s, items, f"{slot_name} Card", slot_name)
@@ -674,4 +680,5 @@ def build_basement():
     # Start partway down the stairs so the glide into the room clears the trimmer and treads.
     view(s, marks, (0.15, 1.5, -1.3), (0.05, 0.92, 4.4), 56.0, intro_eye=(-2.65, 2.09, 1.08), intro_target=(-0.6, 0.6, 3.6))
     band(s, items)
+    later(s, lambda: s.prop("Demo Tapes", items, "Assets/Hideout/Models/DemoTapes.obj", (H - 0.21, 1.38, 2.39), yaw=70))
     return s

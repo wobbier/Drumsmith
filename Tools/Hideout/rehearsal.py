@@ -21,6 +21,7 @@ import random
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
+from hideoutgen import later, menu_only, record_crate, records  # noqa: E402
 
 H = 3.9        # half the width
 D = 7.4        # the back wall's face
@@ -362,12 +363,12 @@ def lounge(s, geo, items, stations, lights):
     s.box("Couch Tape", items, (3.05, 0.47, 1.1), (0.05, 0.004, 0.32), (0.55, 0.55, 0.55), rot=(0, 20, 0), metallic=0.4, rough=0.4)
     # The cat came too. It has opinions about the band next door.
     cat(s, items, (3.25, 0.5, 2.0), yaw=160.0)
-    # The road case coffee table: the laptop, cans, a pizza box, the lava lamp once it's earned.
+    # The road case coffee table: the laptop, sampler, hand percussion, the lava lamp once it's earned.
     tx, tz = 2.25, 1.45
     road_case(s, items, "Coffee Case", (tx, 0.0, tz), (0.9, 0.44, 0.5), yaw=90.0)
     top = 0.45
-    s.box("Laptop Base", stations, (tx, top + 0.01, tz - 0.12), (0.34, 0.02, 0.24), (0.2, 0.2, 0.22), metallic=0.6, rough=0.4)
-    textured(s.box("Laptop Screen", stations, (tx + 0.0, top + 0.13, tz - 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(-12, 0, 0), rough=0.2,
+    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (tx, top + 0.01, tz - 0.12))
+    textured(s.box("Laptop Screen", stations, (tx, top + 0.128, tz + 0.013), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
                    shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1)
     station(s, stations, "Laptop", "Laptop", (tx, top + 0.1, tz - 0.1), (-0.2, 0.45, -0.8), 40)
     # Fairy lights along the wall over the couch, warm white.
@@ -384,9 +385,10 @@ def lounge(s, geo, items, stations, lights):
         if prev:
             rod(s, lights, f"Fairy Wire {i}", prev, p, 0.004, (0.1, 0.1, 0.1), shadows=False)
         prev = p
-    for i, (dx, dz, colour) in enumerate(((0.22, 0.25, (0.1, 0.65, 0.2)), (-0.2, 0.3, (0.05, 0.05, 0.06)), (0.28, -0.3, (0.9, 0.85, 0.15)))):
-        s.box(f"Can {i}", items, (tx + dx, top + 0.06, tz + dz), (0.066, 0.12, 0.066), colour, shape="Cylinder", metallic=0.8, rough=0.3)
-    textured(s.box("Pizza Box", items, (tx - 0.05, top + 0.02, tz + 0.55), (0.42, 0.04, 0.42), (1, 1, 1), rot=(0, 12, 0), rough=0.9), "PizzaBox")
+    s.prop("Beat Sampler", items, "Assets/Hideout/Models/BeatSampler.obj", (tx - 0.06, 0.44, tz + 0.26), yaw=5)
+    s.prop("Gaffer Roll", items, "Assets/Hideout/Models/GafferRoll.obj", (tx + 0.15, 0.44, tz + 0.30))
+    s.prop("Egg Shaker", items, "Assets/Hideout/Models/EggShaker.obj", (tx + 0.16, 0.44, tz - 0.33), yaw=25)
+    s.prop("Drum Key", items, "Assets/Hideout/Models/DrumKey.obj", (tx + 0.08, 0.44, tz - 0.34), yaw=-12)
     lamp = slot(s, items, "Lava Lamp", "Lamp")
     blob = s.box("Lava", lamp, (tx - 0.25, top + 0.17, tz - 0.4), (0.1, 0.3, 0.1), (0.9, 0.3, 0.6), shape="Capsule", emissive=(1.0, 0.25, 0.55),
                  emissive_intensity=4.0)
@@ -399,7 +401,7 @@ def lounge(s, geo, items, stations, lights):
         s.box(f"Sticker {i}", items, (fx - 0.278, 0.3 + i * 0.13, fz - 0.15 + 0.1 * (i % 2)), (0.004, 0.08, 0.1), colour, rot=(i * 13 - 20, 0, 0), shadows=False)
     radio = slot(s, items, "Radio", "Radio")
     rx, ry, rz = fx, 1.05, fz
-    s.box("Boombox", radio, (rx, ry, rz), (0.24, 0.3, 0.72), (0.62, 0.63, 0.66), rough=0.3, metallic=0.7)
+    s.prop("Boombox", radio, "Assets/Hideout/Models/ChromeRadio.obj", (rx, ry, rz), scale=1.1)
     rod(s, radio, "Boombox Handle", (rx, ry + 0.19, rz - 0.25), (rx, ry + 0.19, rz + 0.25), 0.022, CHROME, metallic=0.9)
     boombox_display(s, radio, (rx - 0.122, ry + 0.1, rz), "-x", width=0.26)
     for i, z in enumerate((rz - 0.22, rz + 0.22)):
@@ -456,8 +458,11 @@ def lounge(s, geo, items, stations, lights):
     shelf = slot(s, items, "Vinyl Shelf", "Shelf")
     s.slab("Vinyl Shelf", shelf, H - 0.32, H, 0.0, 0.62, 4.85, 5.4, WOOD, rough=0.8)
     for i in range(8):
-        s.box(f"Sleeve {i}", shelf, (H - 0.16, 0.45, 4.9 + i * 0.06), (0.26, 0.3, 0.02),
-              [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7)
+        menu_only(s.box(f"Sleeve {i}", shelf, (H - 0.16, 0.45, 4.9 + i * 0.06), (0.26, 0.3, 0.02),
+                        [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7))
+    # The song library's records stand on it; a milk crate of them until it's in.
+    later(s, lambda: records(s, shelf, "Library Shelf", (H - 0.16, 0.62, 5.125), slots=15))
+    later(s, lambda: record_crate(s, items, "Records In A Crate", "Shelf", (1.25, 3.5), "CrateBlue"))
     tally(s, items, (H - 0.012, 1.1, tz + 0.15), "-x", ink=INK)
     # What's still to come, in paint pen on the black wall.
     for slot_name, centre, size, text in (("GoldRecord", (H - 0.012, 2.15, tz + 0.3), (0.34, 0.4), "GOLD\nRECORD"),
@@ -571,4 +576,5 @@ def build_rehearsal():
     # The overview from the doorway; the way in starts out in the hallway.
     view(s, marks, (0.0, 1.65, -1.25), (0.0, 1.05, 5.6), 60.0, intro_eye=(-0.2, 1.7, -3.9), intro_target=(0.1, 1.2, 2.0))
     band(s, items)
+    later(s, lambda: s.prop("Pedalboard", items, "Assets/Hideout/Models/Pedalboard.obj", (0.27, 0, 3.92), yaw=-12))
     return s

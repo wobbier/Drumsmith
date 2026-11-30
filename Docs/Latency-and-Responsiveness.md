@@ -1,6 +1,8 @@
 # Latency and Responsiveness
 
 > Verified against game commit 1714270, 2026-07-10. Engine submodule at 047f57b8.
+>
+> Updated 2026-11-27 against the working tree (DRU-99, on game commit 63e7ea2): Song practice speed. The rest is as last verified.
 
 The end-to-end timing story: every stage between a stick hitting a pad and the game responding, which clock each stage runs on, what compensation exists today, and the engine constraints that bound any fix. Facts only — the ranked improvement plan lives in `Docs/State-of-the-Game.md`.
 
@@ -72,6 +74,17 @@ These are derivations from the mechanics above, not measurements — see "How to
 - The **calibration** (below) measures both settings and writes them.
 - Hit windows: Perfect ±30, Great ±60, Good ±90 ms, the same for every chart (`Docs/Gameplay-Note-Highway.md`).
 - Chart-side: notes recorded in the `TrackEditor` inherit the full input→UI-frame latency at authoring time, silently baking the charter's setup latency into `NoteData.txt` (`Docs/Songs-and-DLC.md`).
+
+### Song practice speed
+
+Song practice (`Docs/Gameplay-Note-Highway.md` → Song practice) plays the stems at 50 to 100% and the song clock advances by frame time times that speed. Everything the player's body and hardware set stays in real milliseconds and is converted to song time where it meets the clock (`NoteHighwayCore::SongMs` / `PlayerMs`; the table in `Docs/Gameplay-Note-Highway.md` → Song time and the player's time):
+
+- Judge time = clock - (`AudioLatency` + pitch shifter delay) x speed; visual time = judge time + `VideoLatency` x speed. By this arithmetic the latency settings carry over to practice unchanged; that holds if all of `AudioLatency` is delay in real time, and has not been checked on hardware at a slowed speed.
+- The pitch shifter that keeps slowed audio in tune holds the sound back by its window, 42.7 ms at 48 kHz (`AudioPack::OutputDelayMs`, measured offline: `Docs/Audio.md` → Playback speed). It is added to the audio latency while the shifter is on, and is 0 at 100% or with the pitch left to follow the speed.
+- A MIDI hit is judged at judge time - its age x speed.
+- A hit's offset from its note is `( hit - note ) / speed` real ms, and the Perfect / Great / Good windows (30 / 60 / 90 ms) are held against that, so they are as wide for the player at 50% as at 100%. The offsets on the HUD and the results' average timing are real ms too.
+
+Headless at 70% with autoplay (2026-11-27, lavapipe, FMOD's silent output) the clock tracked FMOD's position as at full speed, and autoplay 35 ms late scored every note Great (35 ms is 24.5 ms of song at that speed, inside the Perfect window if the windows had been held in song time).
 
 ### Engine constraints on any fix
 

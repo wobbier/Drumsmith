@@ -10,6 +10,7 @@
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "Config/GameSettings.h"
+#include "CoreGame/BandRoster.h"
 #include "CoreGame/GigSession.h"
 #include "CoreGame/Progression.h"
 #include "Core/CommandLine.h"
@@ -428,6 +429,17 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
             hash = ( hash ^ static_cast<uint8_t>( c ) ) * 16777619u;
         }
         m_band.CastSeed = set.empty() ? -1 : static_cast<int>( hash & 0x7fffffffu );
+    }
+    // The members the player hired are on stage as the player made them, in every show; the
+    // seats nobody has are cast as above.
+    m_band.Picks = {};
+    for( const BandRoster::Member& member : BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) )
+    {
+        const int index = BandRoster::StageMember( member.Seat );
+        if( index >= 0 && index < VenueData::MemberCount )
+        {
+            m_band.Picks[index] = { member.Body, BandRoster::SkinTexture( member.Skin ) };
+        }
     }
     m_band.Build( m_kit, &root, m_plan, m_venue, inTrack.m_noteData, m_beats, m_bpm );
     m_carried = {};
@@ -1730,6 +1742,17 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
     {
         return;
     }
+    // The Play clips run on the frame's time, the story on the song's clock: they are put back on
+    // the clock when it jumps (a seek, a retry, a practice loop), while it stands still (a pause:
+    // a scrub with the song held shows each clip where the playhead is) and as it starts again,
+    // and after a gap in the updates.
+    const auto now = std::chrono::steady_clock::now();
+    const bool gap = std::chrono::duration<double>( now - m_storyUpdated ).count() > 0.5;
+    m_storyUpdated = now;
+    const bool stalled = std::fabs( inSeconds - m_storySeconds ) < 1e-6;
+    m_storyJumped = inSeconds < m_storySeconds - 0.05 || inSeconds - m_storySeconds > 1.0;
+    m_storyRetime = m_storyJumped || stalled || m_storyStalled || gap;
+    m_storyStalled = stalled;
     for( StoryProp& prop : m_storyProps )
     {
         if( !prop.Entity )
@@ -1756,6 +1779,7 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
         const float eased = prop.Shown * prop.Shown * ( 3.f - 2.f * prop.Shown );
         prop.Entity->GetComponent<Transform>().SetScale( prop.Scale * std::max( eased, 0.0001f ) );
     }
+    m_storySeconds = inSeconds;
     // Its lights dim with it: by every prop above them, so a group inside a hidden group is dark.
     for( const StoryLight& entry : m_storyLights )
     {
@@ -2453,6 +2477,8 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
 {
     const bool first = ioProp.Shown < 0.f;
     ioProp.Shown = inSet ? 1.f : 0.f;
+    // The song's clock left the clips behind since the last frame (UpdateStory).
+    const bool jumped = !first && m_storyRetime;
     if( ioProp.Mode == VenueStory::Motion::Clock )
     {
         // Held to the song's clock from the flag's landing, whatever the frame rate, a pause or a
@@ -2488,9 +2514,28 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
             sequence->Speed = inSet ? 1.f : ioProp.Speed;
             continue;
         }
-        // Play: once as the flag lands; already landed when the song starts (or a seek past it),
-        // at its end; a seek back before it, at its start.
-        if( inSet && !ioProp.Played )
+        // Play: once as the flag lands; already landed when the song starts, at its end; a seek
+        // back before it, at its start. A seek to after it puts the clip where it would have got
+        // to by then, playing on from there (the Earth that sinks away under a climb is as far
+        // down as the sky says they are high, wherever the scrubber lands).
+        if( inSet && jumped )
+        {
+            // A prop shown until its flag lands has been so since before the song.
+            const double since = ioProp.WhenSet ? ( inSeconds - StoryFlagTime( ioProp.Flag ) ) * std::max( sequence->Speed, 0.f ) : 1e9;
+            const float duration = sequence->GetDuration();
+            sequence->Pause();
+            sequence->Seek( static_cast<float>( std::clamp( since, 0.0, static_cast<double>( duration ) ) ) );
+            // (Held there while the clock stands still: it plays on when the song does.)
+            if( since < duration && !m_storyStalled )
+            {
+                sequence->Play( false );
+            }
+            if( m_storyJumped && CommandLine::Has( "--highway-log" ) )
+            {
+                BRUH_FMT( "Venue: story clip on '%s' re-timed to %.1f of %.1f s by a jump to %.1f s", ioProp.Flag.c_str(), sequence->GetTime(), duration, inSeconds );
+            }
+        }
+        else if( inSet && !ioProp.Played )
         {
             if( first )
             {
@@ -2517,7 +2562,7 @@ void VenueShow::UpdateStoryBand( double inSeconds, float inDeltaTime )
     static const std::pair<const char*, Band::StoryPose> kPoses[] = { { "band_playing", Band::StoryPose::Playing }, { "band_hidden", Band::StoryPose::Hidden },
         { "band_falling", Band::StoryPose::Falling }, { "band_rising", Band::StoryPose::Rising }, { "band_down", Band::StoryPose::Down },
         { "band_floating", Band::StoryPose::Floating }, { "band_aloft", Band::StoryPose::Aloft },
-        { "band_reach", Band::StoryPose::Reach }, { "band_shield", Band::StoryPose::Shield } };
+        { "band_reach", Band::StoryPose::Reach }, { "band_shield", Band::StoryPose::Shield }, { "band_struck", Band::StoryPose::Struck } };
     constexpr double kBlendSeconds = 2.5;
     (void)inDeltaTime;
     // The poses landed by now, in order.
@@ -2561,7 +2606,12 @@ void VenueShow::UpdateStoryBand( double inSeconds, float inDeltaTime )
         }
     }
     const double held = inSeconds - toAt;
-    const float blend = VenueTiming::Smooth( static_cast<float>( held / kBlendSeconds ) );
+    double blendSeconds = kBlendSeconds;
+    if( to == Band::StoryPose::Struck )
+        blendSeconds = 0.08;
+    else if( from == Band::StoryPose::Struck && to == Band::StoryPose::Falling )
+        blendSeconds = 0.45;
+    const float blend = VenueTiming::Smooth( static_cast<float>( held / blendSeconds ) );
     const float ghost = ghostAt > inSeconds ? 0.f : std::clamp( static_cast<float>( inSeconds - ghostAt ) / 2.f, 0.f, 1.f );
     m_bandStoried = true;
     m_band.SetStoryState( from, static_cast<float>( toAt - fromAt ), to, static_cast<float>( held ), blend, ghost );

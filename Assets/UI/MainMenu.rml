@@ -10,11 +10,35 @@
     <!-- The hideout (Docs/Hideout-and-Progression.md): the room is the menu; a label over each station. -->
     <div id="hideout" data-if="hideout > 0 && !settings_open">
         <div id="hideout-overlay" data-if="debug_overlay_hidden == 0">
-        <div id="hideout-header" data-if="hideout_focus < 0">
+        <div id="hideout-header" data-if="hideout_focus < 0 && roster_open == 0">
             <img class="hideout-logo" src="img/2x/Asset 2@2x.png"/>
             <p class="hideout-room">{{hideout_room}}</p>
             <p class="hideout-goal">{{hideout_goal}}</p>
             <button id="band-name-link" class="band-link" data-event-click="band_name_edit">{{band_label}}</button>
+            <button id="band-roster-link" class="band-link" data-if="roster_count > 0" data-event-click="roster_open">{{roster_label}}</button>
+        </div>
+        <!-- The band panel (Hideout::FillRoster): each hired member's look and name; the room's figure is the preview. -->
+        <div id="roster-panel" data-if="roster_open > 0">
+            <h2>You and the band</h2>
+            <div class="roster-members">
+                <button class="roster-member" data-for="member : roster_members" data-class-on="member.on > 0" data-event-click="roster_edit(member.index)"><span class="roster-name">{{member.name}}</span><span class="roster-seat">{{member.seat}}{{member.changed > 0 ? ' (made over)' : ''}}</span></button>
+            </div>
+            <div id="roster-edit" data-if="roster_editing > 0">
+                <p class="roster-note" data-if="roster_player > 0">You, at the drums. Your name and the look you play in, here and on stage.</p>
+                <p class="roster-note" data-if="roster_player == 0">Your {{roster_seat}}. They came to the audition as {{roster_came}}.<span data-if="roster_here == 0"> They're not in this room; you'll see them on stage.</span></p>
+                <label class="roster-label" for="roster-name-input">Name</label>
+                <input id="roster-name-input" type="text" maxlength="24" data-value="roster_name_input"/>
+                <div class="roster-step"><button id="roster-body-prev" class="roster-arrow" data-event-click="roster_body(-1)">&lt;</button><span>{{roster_body}}</span><button id="roster-body-next" class="roster-arrow" data-event-click="roster_body(1)">&gt;</button></div>
+                <div class="roster-step"><button id="roster-skin-prev" class="roster-arrow" data-event-click="roster_skin(-1)">&lt;</button><span>{{roster_skin}}</span><button id="roster-skin-next" class="roster-arrow" data-event-click="roster_skin(1)">&gt;</button></div>
+                <div class="band-name-buttons">
+                    <button id="roster-save" class="band-button save" data-event-click="roster_save">KEEP IT</button>
+                    <button id="roster-cancel" class="band-button" data-event-click="roster_cancel">Never mind</button>
+                    <button id="roster-default" class="band-button" data-if="roster_changed > 0" data-event-click="roster_default">{{roster_player > 0 ? 'As you started' : 'As they came'}}</button>
+                </div>
+            </div>
+            <p class="roster-hint" data-if="roster_editing == 0">Pick someone (you too) to change their look or their name. It's saved, and it's how they look on stage too.</p>
+            <p class="roster-status" data-if="roster_status != ''">{{roster_status}}</p>
+            <button id="roster-close" class="band-button" data-event-click="roster_close">Done</button>
         </div>
         <div id="band-name-panel" data-if="band_naming > 0">
             <h2>Name the band</h2>
@@ -26,7 +50,7 @@
             </div>
         </div>
         <div data-for="station : stations">
-            <button class="station-label" data-if="station.shown > 0" data-style-left="station.left" data-style-top="station.top" data-style-transform="station.tilt" data-event-click="station(station.index)" data-event-mouseover="station_hover(station.index)" data-event-mouseout="station_hover(-1)" data-event-focus="station_hover(station.index)" data-event-blur="station_hover(-1)"><span class="station-name">{{station.label}}</span><span class="station-hint">{{station.hint}}</span></button>
+            <button class="station-label" data-attrif-autofocus="station.index == 0" data-if="station.shown > 0 && roster_open == 0" data-style-left="station.left" data-style-top="station.top" data-style-transform="station.tilt" data-event-click="station(station.index)" data-event-mouseover="station_hover(station.index)" data-event-mouseout="station_hover(-1)" data-event-focus="station_hover(station.index)" data-event-blur="station_hover(-1)"><span class="station-name">{{station.label}}</span><span class="station-hint">{{station.hint}}</span></button>
         </div>
         <div id="hideout-focus" data-if="hideout_focus >= 0">
             <h1>{{hideout_title}}</h1>
@@ -42,28 +66,39 @@
                 </div>
             </div>
             <div id="hideout-gigs" class="hideout-panel" data-if="hideout_panel == 'gigs'">
-                <div class="gig-card" data-for="gig : gigs" data-class-locked="gig.state == 'LOCKED'">
-                    <div class="gig-title"><span>{{gig.name}}</span><span class="gig-state" data-if="gig.state != ''">{{gig.state}}</span></div>
-                    <p>{{gig.description}}</p>
-                    <p class="gig-detail">{{gig.detail}}</p>
-                    <p class="gig-songs" data-if="gig.songs != ''">{{gig.songs}}</p>
-                    <button class="gig-play" data-if="gig.open > 0" data-event-click="gig_play(gig.index)">{{gig.play}}</button>
-                    <button class="gig-play" data-if="gig.candidates > 0" data-event-click="audition_pick(gig.index, 0)">{{gig.candidate0}}</button>
-                    <button class="gig-play" data-if="gig.candidates > 1" data-event-click="audition_pick(gig.index, 1)">{{gig.candidate1}}</button>
-                    <button class="gig-play" data-if="gig.candidates > 2" data-event-click="audition_pick(gig.index, 2)">{{gig.candidate2}}</button>
-                    <button class="gig-play gig-skip" data-if="gig.can_skip > 0" data-event-click="audition_skip(gig.index)">KEEP THE SEAT EMPTY</button>
-                    <div class="gig-debug" data-if="debug_allowed > 0 && gig.story_songs > 0"><span>DEBUG: PLAY SONG</span>
-                        <button data-if="gig.story_songs > 0" data-event-click="gig_song(gig.index, 0)">1</button>
-                        <button data-if="gig.story_songs > 1" data-event-click="gig_song(gig.index, 1)">2</button>
-                        <button data-if="gig.story_songs > 2" data-event-click="gig_song(gig.index, 2)">3</button>
-                        <button data-if="gig.story_songs > 3" data-event-click="gig_song(gig.index, 3)">4</button>
-                        <button data-if="gig.story_songs > 4" data-event-click="gig_song(gig.index, 4)">5</button></div>
+                <div id="guitar-seat" data-if="guitar_seat > 0">
+                    <button id="guitar-seat-join" class="seat-button" data-class-listening="guitar_seat_state == 1" data-class-joined="guitar_seat_state == 2" data-event-click="guitar_seat"><span>{{guitar_seat_label}}</span></button>
+                    <button id="guitar-seat-difficulty" class="seat-button joined" data-if="guitar_seat_state == 2" data-event-click="guitar_seat_difficulty"><span>Guitar: {{guitar_seat_difficulty}}</span></button>
+                    <p class="seat-note" data-if="guitar_seat_state == 2">The guitarist plays along where a song has a guitar part. The gig is still won or lost on the drums.</p>
+                </div>
+                <div class="gig-line" data-for="gig : gigs">
+                    <div class="gig-card" data-if="gig.song < 0" data-class-locked="gig.state == 'LOCKED'">
+                        <div class="gig-title"><span>{{gig.name}}</span><span class="gig-state" data-if="gig.state != ''">{{gig.state}}</span></div>
+                        <p>{{gig.description}}</p>
+                        <p class="gig-detail">{{gig.detail}}</p>
+                        <p class="gig-songs" data-if="gig.songs != ''">{{gig.songs}}</p>
+                        <button class="gig-play" data-if="gig.open > 0" data-event-click="gig_play(gig.index)">{{gig.play}}</button>
+                        <button class="gig-play" data-if="gig.candidates > 0" data-event-click="audition_pick(gig.index, 0)">{{gig.candidate0}}</button>
+                        <button class="gig-play" data-if="gig.candidates > 1" data-event-click="audition_pick(gig.index, 1)">{{gig.candidate1}}</button>
+                        <button class="gig-play" data-if="gig.candidates > 2" data-event-click="audition_pick(gig.index, 2)">{{gig.candidate2}}</button>
+                        <button class="gig-play gig-skip" data-if="gig.can_skip > 0" data-event-click="audition_skip(gig.index)">KEEP THE SEAT EMPTY</button>
+                        <div class="gig-debug" data-if="debug_allowed > 0 && gig.story_songs > 0"><span>DEBUG: PLAY SONG</span>
+                            <button data-if="gig.story_songs > 0" data-event-click="gig_song(gig.index, 0)">1</button>
+                            <button data-if="gig.story_songs > 1" data-event-click="gig_song(gig.index, 1)">2</button>
+                            <button data-if="gig.story_songs > 2" data-event-click="gig_song(gig.index, 2)">3</button>
+                            <button data-if="gig.story_songs > 3" data-event-click="gig_song(gig.index, 3)">4</button>
+                            <button data-if="gig.story_songs > 4" data-event-click="gig_song(gig.index, 4)">5</button></div>
+                    </div>
+                    <div class="gig-song" data-if="gig.song >= 0" data-class-beaten="gig.beaten > 0" data-class-locked="gig.locked > 0">
+                        <div class="song-title"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span><button class="song-play" data-if="gig.open > 0" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button></div>
+                        <p class="song-note" data-if="gig.detail != ''">{{gig.detail}}</p>
+                    </div>
                 </div>
             </div>
             <p class="hideout-status" data-if="hideout_status != ''">{{hideout_status}}</p>
             <button id="hideout-back" class="menu-link blue" data-event-click="hideout_back">&lt; Back<span class="underline"></span></button>
         </div>
-        <div id="hideout-corner" data-if="hideout_focus < 0">
+        <div id="hideout-corner" data-if="hideout_focus < 0 && roster_open == 0">
             <button id="hideout-vocals" class="corner-link" onclick="load-scene:Assets/Vocals.lvl">Vocal Test</button>
             <button id="hideout-exit" class="corner-link" onclick="quit">Exit</button>
             <button id="hideout-debug-link" class="corner-link" data-if="debug_allowed > 0" data-event-click="debug_toggle">Debug (F2)</button>
@@ -110,6 +145,7 @@
             <h3>Band and view</h3>
             <div class="debug-row">
                 <button id="debug-name" class="debug-chip" data-event-click="debug_name">Next band name</button>
+                <button id="debug-hire" class="debug-chip" data-event-click="debug_hire">Hire / let go the band</button>
                 <button id="debug-overlay" class="debug-chip" data-event-click="debug_overlay">{{debug_overlay_hidden > 0 ? 'Show the menu' : 'Hide the menu'}}</button>
                 <button id="debug-freelook" class="debug-chip" data-class-on="debug_freelook > 0" data-event-click="debug_freelook">Free look</button>
             </div>
@@ -121,7 +157,7 @@
         <img class="brand-logo" src="img/2x/Asset 2@2x.png"/>
         <img class="brand-underline" src="img/Underline.png"/>
         <div class="main-menu-items">
-            <button id="play" class="menu-link blue" autofocus onclick="load-scene:Assets/TrackList.lvl">PLAY<span class="underline"></span></button>
+            <button id="play" class="menu-link blue" autofocus data-event-click="open_library">PLAY<span class="underline"></span></button>
             <button id="practice" class="menu-link green" onclick="load-scene:Assets/Practice.lvl">PRACTICE<span class="underline"></span></button>
             <button id="dlc" class="menu-link pink" onclick="load-scene:Assets/DLC.lvl">DLC<span class="underline"></span></button>
             <button id="vocals" class="menu-link pink" onclick="load-scene:Assets/Vocals.lvl">Vocal Test<span class="underline"></span></button>
@@ -150,6 +186,11 @@
                 <button id="technique-off" class="device-choice" data-class-selected="technique == 0" data-event-click="technique(0)">Off: any stroke on the right drum counts</button>
                 <button id="technique-lenient" class="device-choice" data-class-selected="technique == 1" data-event-click="technique(1)">Lenient: wrong stroke is one grade lower</button>
                 <button id="technique-strict" class="device-choice" data-class-selected="technique == 2" data-event-click="technique(2)">Strict: wrong stroke is a miss</button>
+            </div>
+            <div class="setting-row">
+                <label>Crowd Meter <span>campaign songs: misses drain it, and an empty meter ends the song</span></label>
+                <button id="crowd-meter-standard" class="device-choice" data-class-selected="crowd_meter == 0" data-event-click="crowd_meter(0)">Standard</button>
+                <button id="crowd-meter-relaxed" class="device-choice" data-class-selected="crowd_meter == 1" data-event-click="crowd_meter(1)">Relaxed: a miss costs half as much</button>
             </div>
             <div class="setting-row">
                 <label>Lyrics <span>karaoke lines, where the chart has them</span></label>

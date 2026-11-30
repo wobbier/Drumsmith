@@ -333,6 +333,14 @@ private:
     std::vector<StoryProp> m_storyProps;
     // When the song's own flags land (its cue), in song seconds; -1 for no story.
     double m_storyCue = -1.0;
+    // The song clock at the last UpdateStory: a jump from it (a seek) re-times the Play props.
+    double m_storySeconds = 0.0;
+    // Since then: the clock jumped, it stood still, the Play props are to be re-timed; and when
+    // that update was (a gap in them re-times too).
+    bool m_storyJumped = false;
+    bool m_storyStalled = false;
+    bool m_storyRetime = false;
+    std::chrono::steady_clock::time_point m_storyUpdated;
     // The song's moments: when each lands, and its flags.
     std::vector<std::pair<double, std::set<std::string>>> m_storyMoments;
     // How much of the highway shows (SetHighwayShown), as last put on its camera.

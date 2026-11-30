@@ -19,6 +19,7 @@ import random
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
+from hideoutgen import later, menu_only, records  # noqa: E402
 
 H = 4.6        # half the width
 D = 8.2        # the back wall's face
@@ -135,7 +136,7 @@ def kit(s, geo, items, stations, lights):
         a = math.radians(120 * k)
         rod(s, items, f"Headphone Stand Leg {k}", (-1.4 + 0.2 * math.cos(a), 0.0, 6.9 + 0.2 * math.sin(a)), (-1.4, 0.3, 6.9), 0.015, BLACK)
     rod(s, items, "Headphone Stand", (-1.4, 0.3, 6.9), (-1.4, 1.2, 6.9), 0.02, BLACK)
-    s.box("Headphones", items, (-1.4, 1.2, 6.9), (0.2, 0.2, 0.06), (0.08, 0.08, 0.09), shape="Sphere", rough=0.5)
+    s.prop("Headphones", items, "Assets/Hideout/Models/Headphones.obj", (-1.4, 1.2, 6.9), yaw=24.0)
     # Gobos either side, on wheels.
     for side, yaw in ((-1, 25.0), (1, -25.0)):
         g = s.group(f"Gobo {side}", items, (kx + side * 2.0, 0.0, 6.4))
@@ -223,9 +224,7 @@ def control_room(s, geo, items, stations, lights):
                     emissive_intensity=10.0, shadows=False)
         motion(led, "Blink", amount=0.6, speed=0.3 + 0.17 * i, phase=0.13 * i)
     # The engineer's chair, the producer's couch along the back, a desk lamp.
-    s.box("Chair Seat", items, (x0 - 0.6, 0.5, 4.6), (0.5, 0.08, 0.5), BLACK, rough=0.5)
-    s.box("Chair Back", items, (x0 - 0.38, 0.85, 4.6), (0.06, 0.6, 0.45), BLACK, rough=0.5)
-    rod(s, items, "Chair Post", (x0 - 0.6, 0.08, 4.6), (x0 - 0.6, 0.48, 4.6), 0.04, CHROME, metallic=0.9)
+    s.prop("Engineer Chair", items, "Assets/Hideout/Models/EngineerChair.obj", (x0 - 0.6, 0.0, 4.6))
     s.prop("Producer Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (x0 - 2.0, 0.0, z1 - 0.5), yaw=0.0)
     lamp = (cx + 0.45, 1.3, cz1 + 0.2)
     shade = s.box("Desk Lamp", items, lamp, (0.18, 0.12, 0.18), (0.15, 0.3, 0.2), shape="Cylinder", metallic=0.5, emissive=(1.0, 0.7, 0.4),
@@ -258,8 +257,8 @@ def booth(s, geo, items, stations, lights):
     # Inside: the mic with its pop filter, a stool, a warm light.
     mic = (-H + 1.0, 0.0, bz0 + 1.0)
     rod(s, items, "Booth Mic Stand", mic, (mic[0], 1.5, mic[2]), 0.025, BLACK, metallic=0.5)
-    s.box("Booth Mic", items, (mic[0], 1.6, mic[2] - 0.05), (0.07, 0.2, 0.07), (0.85, 0.85, 0.88), shape="Capsule", metallic=0.8)
-    s.box("Pop Filter", items, (mic[0], 1.6, mic[2] - 0.2), (0.16, 0.16, 0.01), (0.1, 0.1, 0.1), rot=(90, 0, 0), shape="Cylinder", rough=0.5)
+    s.prop("Booth Ribbon Mic", items, "Assets/Hideout/Models/RibbonMic.obj", (mic[0], 1.50, mic[2]))
+    s.box("Pop Filter", items, (mic[0], 1.6, mic[2] - 0.2), (0.16, 0.01, 0.16), (0.1, 0.1, 0.1), rot=(90, 0, 0), shape="Cylinder", rough=0.5)
     s.prop("Booth Stool", items, "Assets/Models/Venue/Stool.obj", (mic[0] + 0.1, 0.0, mic[2] + 0.5), scale=0.9)
     light(s, lights, "Booth Light", (-H + 1.0, 2.4, bz0 + 1.0), color=(1.0, 0.72, 0.45), intensity=4.0, range_=3.0)
     # RECORDING, over the door: lit while the radio plays.
@@ -314,14 +313,14 @@ def lounge(s, geo, items, stations, lights):
     for dx in (-0.25, 0.25):
         for dz in (-0.5, 0.5):
             s.box(f"Table Leg {dx} {dz}", items, (tx + dx, 0.19, tz + dz), (0.04, 0.38, 0.04), WALNUT)
-    s.box("Laptop Base", stations, (tx, 0.435, tz - 0.15), (0.24, 0.02, 0.34), (0.75, 0.75, 0.78), metallic=0.8, rough=0.3)
-    scr = s.group("Laptop Lid", stations, (tx - 0.12, 0.55, tz - 0.15))
-    scr.components[0]["Rotation"] = [0.0, -90.0, 0.0]
-    textured(s.box("Laptop Screen", scr, (0.0, 0.0, 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(-12, 0, 0), rough=0.2, shadows=False), "LaptopScreen",
+    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (tx, 0.435, tz - 0.15), yaw=90.0)
+    scr = s.group("Laptop Lid", stations, (tx + 0.14, 0.553, tz - 0.15))
+    scr.components[0]["Rotation"] = [0.0, 90.0, 0.0]
+    textured(s.box("Laptop Screen", scr, (0.0, 0.0, 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2, shadows=False), "LaptopScreen",
              emissive=True, emissive_intensity=1.1)
     station(s, stations, "Laptop", "Laptop", (tx, 0.5, tz - 0.15), (-0.95, 0.5, -0.2), 40)
-    for i, (dz, colour) in enumerate(((0.25, (0.6, 0.12, 0.1)), (0.38, (0.92, 0.9, 0.85)))):
-        s.box(f"Mug {i}", items, (tx + 0.1, 0.47, tz + dz), (0.08, 0.1, 0.08), colour, shape="Cylinder", rough=0.4)
+    s.prop("Listening Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (tx + 0.10, 0.425, tz + 0.17), yaw=90)
+    s.prop("Demo Tapes", items, "Assets/Hideout/Models/DemoTapes.obj", (tx - 0.14, 0.425, tz + 0.27), yaw=78)
     lamp = slot(s, items, "Lava Lamp", "Lamp")
     blob = s.box("Lava", lamp, (tx, 0.58, tz + 0.42), (0.1, 0.3, 0.1), (0.9, 0.3, 0.6), shape="Capsule", emissive=(1.0, 0.25, 0.55), emissive_intensity=4.0)
     glow_light(blob, color=(1.0, 0.3, 0.6), intensity=1.5, range_=2.0)
@@ -360,8 +359,20 @@ def lounge(s, geo, items, stations, lights):
     speaker(station(s, stations, "Radio", "Radio", (rx, 0.85, rz), (-1.4, 0.55, -0.4), 40))
     shelf = slot(s, items, "Records", "Shelf")
     for i in range(12):
-        s.box(f"Sleeve {i}", shelf, (rx - 0.05, 0.3, rz - 0.4 + i * 0.065), (0.32, 0.31, 0.02),
-              [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1), (0.9, 0.9, 0.85)][i % 5], rough=0.7)
+        menu_only(s.box(f"Sleeve {i}", shelf, (rx - 0.05, 0.3, rz - 0.4 + i * 0.065), (0.32, 0.31, 0.02),
+                        [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1), (0.9, 0.9, 0.85)][i % 5], rough=0.7))
+    # Beside the hi-fi, between it and the guitars, an open walnut cube of records: the song
+    # library's (it's the studio's own, there whether the record shelf item is in or not).
+    def record_cube():
+        x0, x1, z0, z1 = H - 0.42, H - 0.02, 4.45, 4.9
+        cube = s.group("Record Cube", items)
+        s.slab("Record Cube Bottom", cube, x0, x1, 0.0, 0.03, z0, z1, WALNUT, rough=0.5)
+        s.slab("Record Cube Top", cube, x0, x1, 0.42, 0.45, z0, z1, WALNUT, rough=0.5)
+        s.slab("Record Cube Side A", cube, x0, x1, 0.03, 0.42, z0, z0 + 0.02, WALNUT, rough=0.5)
+        s.slab("Record Cube Side B", cube, x0, x1, 0.03, 0.42, z1 - 0.02, z1, WALNUT, rough=0.5)
+        s.slab("Record Cube Back", cube, x1 - 0.02, x1, 0.03, 0.42, z0 + 0.02, z1 - 0.02, WALNUT, rough=0.5)
+        records(s, cube, "Library Shelf", (H - 0.22, 0.03, (z0 + z1) / 2), slots=11, spacing=0.03, lean=4.0, slide_out=0.36)
+    later(s, record_cube)
     # A floor lamp by the couch.
     fl = (H - 0.5, 0.0, w0 - 0.35)
     rod(s, items, "Floor Lamp Pole", fl, (fl[0], 1.6, fl[2]), 0.025, BRASS, metallic=0.8)
@@ -535,4 +546,5 @@ def build_studio():
     # The way in: from the drummer's shoulder, back out to the door.
     view(s, marks, (0.1, 1.75, -1.35), (0.2, 1.2, 6.0), 58.0, intro_eye=(0.75, 1.3, 4.5), intro_target=(0.4, 1.0, 6.4))
     band(s, items)
+    later(s, lambda: s.prop("Reel-to-Reel", items, "Assets/Hideout/Models/ReelToReel.obj", (H - 0.22, 0.45, 4.675), yaw=90))
     return s

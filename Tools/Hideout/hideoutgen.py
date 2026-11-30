@@ -55,6 +55,68 @@ def slot(s, parent, name, slot_name, pos=(0, 0, 0), view=None):
     return e
 
 
+def records(s, parent, name, base, mode="Shelf", along=(0, 0, 1), out=(-1, 0, 0), spacing=0.035, slots=13,
+            sleeve=(0.31, 0.31, 0.006), slide_out=0.2, lift=0.03, lean=6.0, view=(-2.0, 0.75, -0.9), fov=40.0,
+            screen_x=0.585, library=True, unit="", capacity=0):
+    """HideoutRecords: where the room keeps records. base is the middle of the run, at the bottom of
+    the records; along runs first to last, out is the way a hovered record comes out (into the
+    room; up for a crate) before it is held up to the camera. With library, the song library fills
+    it with its list, the camera at view (from base) with fov: back far enough to show the room
+    around the run, the run low in the picture and the held record over it, both at screen_x
+    across it (the middle of the gap in the library's page). Directions are room space."""
+    e = s.entity(name, parent, base)
+    comp = {"Type": "HideoutRecords", "Mode": mode, "Library": bool(library), "Along": vec(along), "Out": vec(out),
+            "Spacing": _r(spacing), "Slots": int(slots), "Sleeve": vec(sleeve), "SlideOut": _r(slide_out), "Lift": _r(lift),
+            "Lean": _r(lean), "ViewOffset": vec(view), "FieldOfView": _r(fov), "ScreenX": _r(screen_x)}
+    if unit:
+        comp["Unit"] = unit
+        comp["Capacity"] = int(capacity)
+    e.add(comp)
+    return e
+
+
+def milk_crate(s, parent, name, centre, size, model, inverted=False):
+    # The deck carries equipment on an upside-down crate. Sleeves stand inside an upright one.
+    entity = s.entity(name, parent, centre, (180 if inverted else 0, 0, 0),
+                      (size[0] / 0.34, size[1] / 0.33, size[2] / 0.34))
+    return entity.add({"Type": "Model", "ModelPath": f"Assets/Hideout/Models/{model}.obj"})
+
+
+def record_crate(s, parent, name, slot_name, centre, model, view=(-0.25, 0.95, -2.3)):
+    """A milk crate of records while the slot's shelf is locked (its stand-in), holding the song
+    library's records (a Crate marker): their tops stand out of it, and the hovered one rises. It
+    stands on open floor, its records facing the library's camera (along -z, the camera in front),
+    with the kit behind it."""
+    crate = stand_in(s, parent, name, slot_name)
+    x, z = centre
+    milk_crate(s, crate, "Record Crate", (x, 0.165, z), (0.34, 0.33, 0.34), model)
+    records(s, crate, "Library Crate", (x, 0.15, z), mode="Crate", along=(0, 0, -1), out=(0, 1, 0), spacing=0.022, slots=11,
+            sleeve=(0.3, 0.3, 0.006), slide_out=0.22, lift=0.0, lean=12.0, view=view)
+    return crate
+
+
+def menu_only(e):
+    """The room's stand-in sleeves (HideoutWhen Menu): there only in a room without a library
+    shelf, whose real records replace them."""
+    e.add({"Type": "HideoutWhen", "Show": "Menu"})
+    return e
+
+
+def later(s, build):
+    """Runs build() once the room is done (finish()): what it makes comes after everything else,
+    so every entity made before keeps its GUID (venuegen hashes the entity count into each)."""
+    if not hasattr(s, "_later"):
+        s._later = []
+    s._later.append(build)
+
+
+def finish(s):
+    """The builds later() put off, in order. make_hideout.py calls it before writing the room."""
+    builds, s._later = getattr(s, "_later", []), []
+    for build in builds:
+        build()
+
+
 def drummer(s, parent, pos, yaw=180.0, cast=0, energy=0.55, finish=None, metallic=0.0, roughness=0.4):
     """The player's drummer and kit (Band): pos is the throne, the kit is in front, yaw 180 faces -z.
     finish: the drum shells' lacquer (None keeps the kit's oxblood); the kit gets better with the room."""

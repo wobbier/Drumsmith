@@ -26,6 +26,16 @@ public:
     // When 0 or more, the cast (each member's character and skin) is this one whatever the song,
     // instead of a different cast every song. The hideout's drummer is always the player's.
     int CastSeed = -1;
+    // A member the player has picked (a hired seat's saved look, CoreGame/BandRoster.h): this
+    // character in this skin whatever CastSeed or the song would cast. Model is a People::kPeople
+    // index (-1, the default: cast as usual), Skin a texture path from People::kSkins (empty: cast
+    // as usual). The rest of the cast keeps clear of the picked characters where it can.
+    struct Pick
+    {
+        int Model = -1;
+        std::string Skin;
+    };
+    std::array<Pick, VenueData::MemberCount> Picks;
     // The characters (People::kPeople indices) no member on stage is: the crowd's.
     std::vector<int> SpareModels() const;
     void Update( double inSeconds, float inDeltaTime, float inCrowdEnergy );
@@ -40,7 +50,7 @@ public:
     // them see-through and pale, glowing: a ghost of themselves. Reach and Shield are Aloft
     // with the singer's free hand at work: up toward the light overhead, the fingers spread
     // (Reach), then brought across in front of the eyes against it (Shield).
-    enum class StoryPose : int { Playing = 0, Hidden, Falling, Rising, Down, Floating, Aloft, Reach, Shield };
+    enum class StoryPose : int { Playing = 0, Hidden, Falling, Rising, Down, Floating, Aloft, Reach, Shield, Struck };
     void SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo, float inToSeconds, float inBlend, float inGhost );
     // A member's spot on something that moves (a trailer on its hitch, a truck on the road):
     // where its marker is now (venue space) and how far it has turned since the scene was read.
@@ -135,7 +145,7 @@ private:
         EntityHandle Tambourine;   // the singer's percussion, shown only while playing it
         EntityHandle Cowbell;
         EntityHandle Instrument;   // guitar or bass (a group), the mic for the singer
-        float NeckLength = 0.f;    // guitar or bass, for the neck camera
+        float StringScale = 0.f;   // nut to bridge saddle in metres, also used by the neck camera
         // The guitar's pose relative to the figure's step (pose.Offset), damped: it hangs on a
         // strap and has weight, so it follows the torso's lean and bob without its jerks.
         // Two cascaded eases (a critically damped follow), the second stage drawn.

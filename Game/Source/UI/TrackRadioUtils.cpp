@@ -1,6 +1,10 @@
 #include "TrackRadioUtils.h"
+#include <optick.h>
 #include "Global/TrackRadio.h"
 #include "CoreGame/TrackList.h"
+#include "CoreGame/Progression.h"
+#include "Config/GameSettings.h"
+#include "Config/PlayerProfile.h"
 #include "UI/UIModelUtils.h"
 #include "Events/GameEvents.h"
 #include <Events/SceneEvents.h>
@@ -8,7 +12,9 @@
 #include <Engine/Engine.h>
 #include "Path.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <string>
 
 namespace
 {
@@ -107,13 +113,20 @@ void TrackRadioUtils::PlayNextRandomTrack()
         return;
     }
 
-    const int trackCount = static_cast<int>( tracks.size() );
+    // The records on show in the player's room and their favourites, or the whole library
+    // while there are too few of those (Progression::RadioTracks).
+    const std::vector<int> pool = Progression::GetInstance().RadioTracks( PlayerProfile::GetInstance(), tracks, GameSettings::GetInstance().FavoriteTracks );
+    if( pool.empty() )
+    {
+        return;
+    }
+    const int poolCount = static_cast<int>( pool.size() );
     static int lastIndex = -1;
     int randomIndex;
     do
     {
-        randomIndex = m_random( 0, trackCount - 1 );
-    } while( trackCount > 1 && randomIndex == lastIndex );
+        randomIndex = pool[static_cast<size_t>( m_random( 0, poolCount - 1 ) )];
+    } while( poolCount > 1 && randomIndex == lastIndex );
     lastIndex = randomIndex;
 
     RadioArgs radioArgs;
@@ -191,7 +204,7 @@ void TrackRadioUtils::Show()
 }
 
 
-std::string TrackRadioUtils::ArtSource( const TrackData& inTrack )
+std::string TrackRadioUtils::ArtSource( const TrackData& inTrack, int inMaxSize )
 {
     if( !inTrack.m_albumArtPath.empty() )
     {
@@ -199,7 +212,16 @@ std::string TrackRadioUtils::ArtSource( const TrackData& inTrack )
         const Path art( inTrack.m_albumArtPath );
         if( art.Exists && art.IsFile )
         {
-            return "/" + art.GetLocalPathString();
+            std::string source = "/" + art.GetLocalPathString();
+            // Runtime images are pngs and jpgs.
+            const size_t dot = source.find_last_of( '.' );
+            std::string extension = dot == std::string::npos ? std::string() : source.substr( dot + 1 );
+            std::transform( extension.begin(), extension.end(), extension.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+            if( inMaxSize > 0 && ( extension == "png" || extension == "jpg" || extension == "jpeg" ) )
+            {
+                source += "#image-" + std::to_string( inMaxSize );
+            }
+            return source;
         }
     }
     return "img/track-bg.png";
@@ -208,6 +230,7 @@ std::string TrackRadioUtils::ArtSource( const TrackData& inTrack )
 
 void TrackRadioUtils::UpdateModel()
 {
+    OPTICK_EVENT( "TrackRadioUtils::UpdateModel" );
     RmlUiCore* ui = GetEngine().RmlUi;
     if( !ui )
     {
@@ -221,7 +244,7 @@ void TrackRadioUtils::UpdateModel()
     ui->ModelSetNumber( m_model, "radio_visible", track != nullptr && m_visibleTimer > 0.f );
     ui->ModelSetString( m_model, "radio_title", track ? track->m_trackName : "" );
     ui->ModelSetString( m_model, "radio_artist", track ? track->m_artistName : "" );
-    ui->ModelSetString( m_model, "radio_art", track ? ArtSource( *track ) : "img/track-bg.png" );
+    ui->ModelSetString( m_model, "radio_art", track ? ArtSource( *track, 256 ) : "img/track-bg.png" );
     ui->ModelSetString( m_model, "radio_position", FormatTime( position ) );
     ui->ModelSetString( m_model, "radio_duration", FormatTime( duration ) );
     if( m_seekHold <= 0.f )

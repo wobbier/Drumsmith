@@ -222,13 +222,14 @@ ME_REGISTER_COMPONENT_FOLDER( HideoutView, "Hideout" )
 // Part of the room that is only there sometimes. Day and Night follow the player's clock (day is
 // 7:00 to 19:00; the hideout debug menu and --hideout-time day|night override it): the sun through
 // the window by day, the streetlight by night. MovingIn is the first visit after moving into the
-// room (boxes not unpacked yet), Settled every visit after.
+// room (boxes not unpacked yet), Settled every visit after. Menu is there only in a room without
+// a library shelf: where there is one (HideoutRecords), its real records take the place of these.
 class HideoutWhen
     : public Component<HideoutWhen>
 {
     ME_REFLECTABLE( HideoutWhen )
 public:
-    enum class When : int { Day = 0, Night, MovingIn, Settled };
+    enum class When : int { Day = 0, Night, MovingIn, Settled, Menu };
 
     HideoutWhen();
 
@@ -274,3 +275,53 @@ public:
     float Scroll = 0.f;
 };
 ME_REGISTER_COMPONENT_FOLDER( HideoutReadout, "Hideout" )
+
+
+// Where the room keeps records (Docs/Hideout-and-Progression.md → The library's shelf). With
+// Library set, the song library (which loads the player's room behind it) fills it with the
+// library's list in its order: a window of Slots records around the hovered song, which slides out
+// to show its cover. The entity's position is the middle of the run, at the bottom of the records.
+// Directions are room space (an entity's Euler angles come back from its quaternion as any
+// equivalent set, so they aren't used). Of the markers the room keeps (a locked shelf's stand-in
+// crate has one too), the library takes the first with Library set.
+class HideoutRecords
+    : public Component<HideoutRecords>
+{
+    ME_REFLECTABLE( HideoutRecords )
+public:
+    // How the records are kept. The library builds Shelf and Crate (records standing in a row);
+    // Wall, Tapes and Turntable are for the room's own displays of the collection.
+    enum class Kind : int { Shelf = 0, Crate, Wall, Tapes, Turntable };
+
+    HideoutRecords();
+
+    virtual void Init() final;
+
+    Kind Mode = Kind::Shelf;
+    bool Library = true;
+    // The collection's storage unit it shows (RecordStorageUnit::Id) and how many it holds, for
+    // the room's own displays; the library's shelf doesn't use them.
+    std::string Unit;
+    int Capacity = 0;
+    // The run, first record to last, and the way a record comes out (into the room; up for a crate).
+    Vector3 Along{ 0.f, 0.f, 1.f };
+    Vector3 Out{ -1.f, 0.f, 0.f };
+    float Spacing = 0.035f;
+    // Records on show at once, the hovered one in the middle (odd).
+    int Slots = 13;
+    // A record's full size: across the cover, its height, its thickness.
+    Vector3 Sleeve{ 0.31f, 0.31f, 0.006f };
+    // How far the hovered record comes out of the run, and rises, before it is held up to the
+    // camera. It always comes out at least far enough to clear its neighbours.
+    float SlideOut = 0.2f;
+    float Lift = 0.03f;
+    // How far the resting records lean back, degrees.
+    float Lean = 6.f;
+    // The library's camera: where it stands from the entity (room space; back far enough to
+    // show the room), its vertical field of view, and where across the screen (0 left .. 1
+    // right) the run and the record held up over it sit.
+    Vector3 ViewOffset{ -2.f, 0.75f, -0.9f };
+    float FieldOfView = 40.f;
+    float ScreenX = 0.585f;
+};
+ME_REGISTER_COMPONENT_FOLDER( HideoutRecords, "Hideout" )

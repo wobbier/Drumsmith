@@ -1,4 +1,5 @@
 #include "TrackRadio.h"
+#include <optick.h>
 #include "Events/AudioEvents.h"
 #include "CoreGame/TrackList.h"
 #include "Path.h"
@@ -47,6 +48,7 @@ void TrackRadio::PlayGuest( const TrackData& inTrack, bool inUsePreviewMarker )
 
 void TrackRadio::Start( TrackData& inTrack, int inTrackIndex, bool inUsePreviewMarker )
 {
+    OPTICK_EVENT( "TrackRadio::Start" );
     // Fade the old song out under the new one's load rather than cutting it off.
     m_audioPack.FadeOut( kHandOverFadeSeconds );
     m_fadingPack = std::move( m_audioPack );
@@ -143,6 +145,7 @@ void TrackRadio::SetSpeaker( const RoomSpeaker& inSpeaker, float inOpen, float i
 
 void TrackRadio::Update( float dt )
 {
+    OPTICK_EVENT( "TrackRadio::Update" );
     // A new song's pack plays from the same place as the last.
     m_audioPack.SetSpeaker( m_speaker, m_speakerOpen, m_speakerPan, m_speakerLevel );
     if( m_fadingTimer > 0.f )

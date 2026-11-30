@@ -4,61 +4,146 @@
    "ID": 0,
    "KB": 5,
    "MIDI": 36,
+   "MIDIExtra": [
+    {
+     "Articulation": "Normal",
+     "Note": 35
+    }
+   ],
    "NAME": "Bass"
   },
   {
    "ID": 1,
    "KB": 22,
    "MIDI": 40,
+   "MIDIExtra": [
+    {
+     "Articulation": "CrossStick",
+     "Note": 37
+    }
+   ],
    "NAME": "Snare"
   },
   {
    "ID": 2,
    "KB": 23,
    "MIDI": 46,
+   "MIDIExtra": [
+    {
+     "Articulation": "Normal",
+     "Note": 26
+    }
+   ],
    "NAME": "OpenHiHat"
   },
   {
    "ID": 3,
    "KB": 28,
-   "MIDI": 46,
+   "MIDI": 42,
+   "MIDIExtra": [
+    {
+     "Articulation": "Normal",
+     "Note": 22
+    }
+   ],
    "NAME": "ClosedHiHat"
   },
   {
    "ID": 4,
    "KB": 24,
    "MIDI": 49,
+   "MIDIExtra": [
+    {
+     "Articulation": "Normal",
+     "Note": 55
+    }
+   ],
    "NAME": "Crash"
   },
   {
    "ID": 5,
    "KB": 10,
    "MIDI": 48,
+   "MIDIExtra": [
+    {
+     "Articulation": "Rim",
+     "Note": 50
+    }
+   ],
    "NAME": "HighTom"
   },
   {
    "ID": 6,
    "KB": 11,
    "MIDI": 45,
+   "MIDIExtra": [
+    {
+     "Articulation": "Rim",
+     "Note": 47
+    }
+   ],
    "NAME": "MidTom"
   },
   {
    "ID": 7,
    "KB": 6,
    "MIDI": 43,
+   "MIDIExtra": [
+    {
+     "Articulation": "Rim",
+     "Note": 58
+    }
+   ],
    "NAME": "FloorTom"
   },
   {
    "ID": 8,
    "KB": 21,
    "MIDI": 51,
+   "MIDIExtra": [
+    {
+     "Articulation": "Bell",
+     "Note": 53
+    },
+    {
+     "Articulation": "Normal",
+     "Note": 59
+    }
+   ],
    "NAME": "Ride"
   },
   {
    "ID": 9,
    "KB": 0,
    "MIDI": 51,
+   "MIDIExtra": [
+    {
+     "Articulation": "Normal",
+     "Note": 52
+    }
+   ],
    "NAME": "Crash2"
+  },
+  {
+   "ID": 10,
+   "KB": 0,
+   "MIDI": 44,
+   "MIDIExtra": [],
+   "NAME": "HiHatPedal"
+  },
+  {
+   "ID": 11,
+   "KB": 0,
+   "MIDI": 51,
+   "MIDIExtra": [],
+   "NAME": "Splash"
+  },
+  {
+   "ID": 12,
+   "KB": 0,
+   "MIDI": 51,
+   "MIDIExtra": [],
+   "NAME": "China"
   }
  ]
 }

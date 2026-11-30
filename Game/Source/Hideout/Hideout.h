@@ -1,5 +1,7 @@
 #pragma once
 #include "CoreGame/AudioPack.h"
+#include "CoreGame/BandRoster.h"
+#include "CoreGame/RecordCollection.h"
 #include "CoreGame/TrackList.h"
 #include "ECS/EntityHandle.h"
 #include "JSON.h"
@@ -7,6 +9,7 @@
 #include "Venue/VenueKit.h"
 #include "Math/Vector2.h"
 #include "Math/Vector3.h"
+#include <future>
 #include <string>
 #include <vector>
 
@@ -18,6 +21,7 @@ struct ProgressionGig;
 struct ProgressionStorySet;
 class Transform;
 class Camera;
+namespace Moonlight { class Texture; }
 
 // The main menu's room (Docs/Hideout-and-Progression.md): the hideout tier's scene loaded behind
 // the menu, its unlocked items, the camera flying between the stations, and the labels over them
@@ -26,15 +30,16 @@ class Hideout
 {
 public:
     // What choosing a station asks of the menu.
-    enum class Action { None, OpenSettings, ShowRadio, Quit };
+    enum class Action { None, OpenLibrary, OpenSettings, ShowRadio, Quit };
 
     Hideout() = default;
     // Gives the radio back its full sound.
     ~Hideout();
 
     // Loads the profile's room under the menu camera's world. False (and the old flat menu
-    // stays) when there is no room to load.
-    bool Start( World& inWorld, const EntityHandle& inCamera );
+    // stays) when there is no room to load. inLibrary starts at the song library's shelf
+    // (SetLibraryMode), with the hideout's own arrival left for when it is first shown.
+    bool Start( World& inWorld, const EntityHandle& inCamera, bool inLibrary = false );
     void Clear();
     bool IsReady() const { return m_ready; }
     // The room again, from the profile as it is now (the debug menu's changes). inEvaluate runs
@@ -71,6 +76,25 @@ public:
     // Back to the overview (the settings panel closed).
     void ReturnToOverview() { Choose( -1 ); }
 
+    // The song library is a page over the same room (MainMenuController and
+    // TrackListMenuController; Docs/Hideout-and-Progression.md → The library's shelf): the camera
+    // flies to its shelf (HideoutRecords) and back. While it is up, UpdateLibrary runs instead of
+    // Update: nothing is saved and no RmlUi model is written.
+    void SetLibraryMode( bool inOn );
+    void UpdateLibrary( float inDeltaTime );
+    // A song on the shelf: its track (an index into TrackDatabase's list) and what it's owned on.
+    struct ShelfRecord
+    {
+        int Track = -1;
+        RecordFormat Format = RecordFormat::None;
+    };
+    // The library's list, in its order, and the hovered song (a track index; -1: the first).
+    void SetShelf( std::vector<ShelfRecord> inRecords, int inSelectedTrack );
+    // The hovered song: its record slides out. A track not on the shelf leaves it as it is.
+    void SelectRecord( int inTrack );
+    // The room has a shelf for the library.
+    bool HasShelf() const { return m_shelf.Has; }
+
 private:
     struct Station
     {
@@ -90,6 +114,9 @@ private:
 
     // Start's work, and Reload's: the room's scene, its markers, the drummer.
     bool Load( bool inEvaluate );
+    // The player is in the hideout itself, in a room just loaded or for the first time since:
+    // its intro, the new items' tour, the notices, the capture flags.
+    void Arrive( bool inIntro );
     void Choose( int inStation );
     static float WindowAspect();
     static float FitToWindow( float inVerticalDegrees );
@@ -175,6 +202,12 @@ private:
     Pose m_introFrom;
     bool m_hasIntro = false;
     static constexpr float kIntroSeconds = 4.5f;
+    // The move to the library's shelf and back (SetLibraryMode): seconds into it, < 0 when
+    // there's none, and how high it arcs over the higher of its ends.
+    float m_flight = -1.f;
+    Pose m_flightFrom;
+    static constexpr float kFlightSeconds = 0.8f;
+    static constexpr float kFlightRise = 0.45f;
     // The first visit after moving into this room (PlayerProfile::SeenTier): the boxes are out.
     bool m_movingIn = false;
     // Every item slot in the room (not the stand-ins), the locked ones' too: where its pieces
@@ -232,6 +265,16 @@ private:
         float Level = 0.f;                // smoothed loudness, 0..1
     };
     MusicClock m_music;
+    // A song's beat grid being read from its chart file, off the main thread (parsing a chart
+    // takes milliseconds, and the library's previews change song with every hover).
+    struct BeatGrid
+    {
+        std::vector<float> Beats;
+        std::vector<bool> Measures;
+    };
+    std::future<BeatGrid> m_beatRead;
+    const void* m_beatReadTrack = nullptr;
+    bool m_beatReadWanted = false;
 
     struct Readout
     {
@@ -281,6 +324,29 @@ private:
     std::vector<BandNamePart> m_bandNameParts;
     bool m_naming = false;
 
+    // The band panel (THE BAND under the goal): every hired member, and one made over at a time.
+    // The draft is what the panel shows and the room's figure wears while it's open; KEEP IT
+    // writes it to the profile (PlayerProfile::MemberLooks, through BandRoster::Keep), anything
+    // else puts the member back as saved.
+    bool m_rosterOpen = false;
+    std::string m_rosterSeat;           // the member being made over; empty: the list
+    BandRoster::Member m_rosterDraft;
+    std::string m_rosterStatus;
+    void OpenRoster( const std::string& inSeat, RmlUiCore& inUi, const char* inModel );
+    // Back to the list (inClose: closes the panel too), the member's figure as saved.
+    void LeaveRoster( bool inClose );
+    void FillRoster( RmlUiCore& inUi, const char* inModel );
+    // The camera on the member being made over, in front of them, the panel to their left: a
+    // figure at inFeet facing inYaw with its head at inHead, clear of the drummer and kit (unless
+    // inSkipDrummer) and of every member but inSkipMember.
+    Pose PoseOfFigure( const glm::vec3& inFeet, float inYaw, const glm::vec3& inHead, bool inStanding, float inSeatHeight, int inSkipMember, bool inSkipDrummer ) const;
+    Pose PoseOfMember( int inMember ) const;
+    // Where the camera goes while the band panel has someone open: false when it has nobody, or
+    // nobody this room shows (a hired member with no spot here).
+    bool RosterPose( Pose& outPose ) const;
+    // The room's figure for the member being made over (into m_members), -1 when this room has none.
+    int RosterFigure() const;
+
     // The drummer: where, who, and the chart of the song they're playing along with.
     bool m_hasDrummer = false;
     Vector3 m_drummerFeet;
@@ -320,6 +386,7 @@ private:
         Vector3 Feet;           // room space
         float Yaw = 0.f;
         Performer Body;
+        BandRoster::Member Look; // who they are and what they wear, as built
         EntityHandle PhoneBody; // the phone, carried in their hands
         bool Shown = false;
         // Their own idle: a phase so no two breathe or shift together, and the glance under way.
@@ -334,5 +401,83 @@ private:
     EntityHandle m_memberGroup;
     // Builds one at each HideoutMember whose seat is filled.
     void BuildMembers( World& inWorld, const std::vector<Entity*>& inEntities );
+    // BuildMembers again from the room's HideoutMember markers (a seat just filled).
+    void RebuildMembers();
+    // The member's figure again in inLook (the band panel's preview): hidden until it has loaded.
+    void DressMember( Member& ioMember, const BandRoster::Member& inLook );
     void UpdateMembers( float inDeltaTime );
+    std::vector<EntityHandle> m_hangouts;   // the room's HideoutMember markers
+
+    // The song library is up over the room (SetLibraryMode).
+    bool m_library = false;
+    // Arrive() has run for this scene.
+    bool m_arrived = false;
+    // What a frame of the room does whoever it's for: the camera, the radio as the room hears it
+    // (inRadio), the motions, the drummer, the members, the focus, the readouts.
+    void UpdateRoom( float inDeltaTime, bool inRadio );
+
+    // The library's shelf (HideoutRecords.cpp): the marker's run, the records on show, and the
+    // library's list they show a window of.
+    struct ShelfRun
+    {
+        bool Has = false;
+        int Mode = 0;           // HideoutRecords::Kind
+        Vector3 Base;
+        Vector3 Along;
+        Vector3 Out;
+        float Spacing = 0.035f;
+        int Slots = 13;
+        Vector3 Sleeve;
+        float SlideOut = 0.2f;
+        float Lift = 0.03f;
+        float Lean = 6.f;
+        Vector3 ViewOffset;
+        float FieldOfView = 40.f;
+        float ScreenX = 0.585f;
+    };
+    ShelfRun m_shelf;
+    // One record on show, kept and rebound as the window moves: a sleeve (vinyl, gold, or a plain
+    // one for a song not owned) or a tape.
+    struct Sleeve
+    {
+        EntityHandle Root;
+        EntityHandle Body;
+        EntityHandle Front;     // the cover, both faces
+        EntityHandle Back;
+        EntityHandle Hole;      // a plain sleeve's die-cut centre
+        EntityHandle Disc;
+        EntityHandle Label;     // the disc's paper label: the album art, on both faces
+        EntityHandle Peek;      // that label seen through a plain sleeve's die-cut centre
+        EntityHandle Sticker;   // a gold pressing's mark
+        EntityHandle Case;      // a tape
+        EntityHandle Card;
+        EntityHandle Spine;
+        int Bound = -1;         // the list position it shows
+        RecordFormat Format = RecordFormat::None;
+        SharedPtr<Moonlight::Texture> Art;
+        bool ArtShown = false;
+        Vector3 Tint;
+        float Out = 0.f;        // 0 resting .. 1 out
+        float DiscOut = -1.f;   // how far out of its sleeve the disc was last put (-1: not yet)
+        bool Shown = false;
+    };
+    std::vector<Sleeve> m_sleeves;
+    VenueKit m_recordKit;
+    EntityHandle m_recordGroup;
+    std::vector<ShelfRecord> m_shelfList;
+    int m_shelfPos = 0;         // the hovered list position
+    float m_shelfScroll = 0.f;  // the run's middle, easing toward it
+    bool m_shelfSnap = true;
+    // Each track's album art file, worked out once ("" for none).
+    std::vector<std::string> m_artByTrack;
+    std::vector<bool> m_artKnown;
+    // The marker of the room's shelf (the first with Library set), then the records built.
+    void LoadShelf( World& inWorld, const std::vector<Entity*>& inMarkers );
+    void ClearShelf();
+    void BindSleeve( Sleeve& ioSleeve, int inPosition );
+    void UpdateShelf( float inDeltaTime );
+    const std::string& ArtOf( int inTrack );
+    Pose PoseOfShelf() const;
+    // How far in front of the camera the pointed-at record is held.
+    float HoldDistance( float inFieldOfView ) const;
 };

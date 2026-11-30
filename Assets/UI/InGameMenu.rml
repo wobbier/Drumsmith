@@ -5,26 +5,48 @@
     <link type="text/rcss" href="InGameMenu.rcss"/>
 </head>
 <body data-model="in_game">
-    <div id="pause-hint" data-if="!paused && !finished">{{pause_hint}}</div>
-    <div id="hud" data-if="playing && !finished && !calibration">
-        <div id="hud-score">{{score}}</div>
-        <div id="hud-multiplier" data-class-hot="multiplier > 1">x{{multiplier}}</div>
-        <div id="hud-combo" data-if="combo >= 5">{{combo}} combo</div>
-        <div id="hud-accuracy">{{accuracy}}</div>
-        <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
+    <div id="pause-hint" data-if="!paused && !finished && countdown_intro">{{pause_hint}}</div>
+    <div id="hud-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && callout != '' && !countdown_intro && countdown == 0">
+        <div id="hud" data-style-opacity="callout_opacity" data-class-m2="multiplier == 2" data-class-m3="multiplier == 3" data-class-m4="multiplier >= 4">
+            <div id="callout-text" data-style-transform="callout_transform">{{callout}}</div>
+            <div id="hud-score">{{score_text}}</div>
+            <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
+        </div>
     </div>
-    <div id="hud-lyrics" data-if="playing && !finished && lyrics_shown">
+    <div id="crowd-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="crowd && playing && !paused && !finished && !calibration && !countdown_intro">
+        <div id="crowd-meter" data-style-opacity="crowd_opacity" data-class-danger="crowd_danger" data-class-grace="crowd_grace" data-class-failed="song_failed">
+            <div id="crowd-glow" data-style-opacity="crowd_glow"></div>
+            <div id="crowd-track">
+                <div id="crowd-fill" data-style-height="crowd_fill"></div>
+                <div id="crowd-mark" data-style-bottom="crowd_mark"></div>
+            </div>
+            <div id="crowd-label">CROWD</div>
+        </div>
+    </div>
+    <div id="guitar-anchor" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro">
+        <div id="guitar-hud" data-class-m2="guitar_multiplier == 2" data-class-m3="guitar_multiplier == 3" data-class-m4="guitar_multiplier >= 4">
+            <div id="guitar-streak"><span>{{guitar_streak}}</span><span id="guitar-multiplier"> x{{guitar_multiplier}}</span></div>
+            <div id="guitar-score">{{guitar_score}}</div>
+            <div id="guitar-label">GUITAR / {{guitar_difficulty}}</div>
+            <div id="guitar-autoplay" data-if="debug_guitar_autoplay">AUTOPLAY</div>
+        </div>
+    </div>
+    <div id="hud-failed" data-if="song_failed && playing && !paused && !finished">
+        <div id="failed-text">FAILED</div>
+        <div id="failed-detail">The crowd has had enough</div>
+    </div>
+    <div id="hud-lyrics" data-if="playing && !paused && !finished && lyrics_shown && !countdown_intro && countdown == 0 && story_caption == ''">
         <div class="lyric-line"><span class="lyric-sung">{{lyric_sung}}</span><span class="lyric-rest">{{lyric_rest}}</span></div>
         <div class="lyric-next">{{lyric_next}}</div>
     </div>
-    <div id="hud-caption" data-if="playing && !finished && story_caption != ''">{{story_caption}}</div>
+    <div id="hud-caption" data-if="playing && !paused && !finished && story_caption != ''">{{story_caption}}</div>
     <div id="hud-calibration" data-if="playing && !finished && calibration">
         <div id="calibration-prompt">{{cal_prompt}}</div>
         <div id="calibration-detail">{{cal_detail}}</div>
         <div id="calibration-progress">{{cal_progress}}</div>
     </div>
-    <div id="hud-judgement" data-if="playing && !finished && judgement != ''" data-style-opacity="judgement_opacity">
-        <div id="judgement-text" data-class-miss="judgement == 'MISS'" data-class-perfect="judgement == 'PERFECT'">{{judgement}}</div>
+    <div id="hud-judgement" data-style-transform="hud_shift" data-if="playing && !paused && !finished && (judgement != '' || hint != '')" data-style-opacity="judgement_opacity">
+        <div id="judgement-text" data-class-miss="judgement == 'MISS'" data-class-early="judgement == 'EARLY'" data-class-late="judgement == 'LATE'">{{judgement}}</div>
         <div id="judgement-timing">{{timing}}</div>
         <div id="judgement-hint" data-if="hint != ''">{{hint}}</div>
     </div>
@@ -32,17 +54,19 @@
         <div class="debug-row">
             <span class="debug-title">DEBUG (F8)</span>
             <button class="debug-toggle" data-class-on="debug_nofail" data-event-click="debug_nofail">No fail: {{debug_nofail ? 'ON' : 'OFF'}}</button>
-            <button class="debug-toggle" data-class-on="debug_autoplay > 0" data-event-click="debug_autoplay">Autoplay: {{debug_autoplay_label}}</button>
+            <button class="debug-toggle" data-class-on="debug_autoplay > 0" data-event-click="debug_autoplay">{{guitar ? 'Drums auto' : 'Autoplay'}}: {{debug_autoplay_label}}</button>
+            <button class="debug-toggle" data-if="guitar" data-class-on="debug_guitar_autoplay" data-event-click="debug_guitar_autoplay">Guitar auto: {{debug_guitar_autoplay ? 'ON' : 'OFF'}}</button>
             <button class="debug-toggle" data-class-on="debug_plain" data-event-click="debug_plain">Strokes: {{debug_plain ? 'PLAIN' : 'CHART'}}</button>
             <button class="debug-toggle" data-class-on="debug_highway_hidden" data-event-click="debug_highway">Highway: {{debug_highway_hidden ? 'HIDDEN' : 'SHOWN'}}</button>
             <span class="debug-clock">{{song_clock}}</span>
         </div>
         <input id="debug-seek" type="range" min="0" max="1000" step="1" data-attr-value="song_progress" data-event-change="debug_seek(ev.value)"/>
     </div>
-    <div id="hud-countdown" data-if="playing && (countdown > 0 || countdown_intro)">
-        <div id="countdown-title">{{track_title}}</div>
-        <div id="countdown-artist">{{track_artist}}</div>
+    <div id="hud-countdown" data-if="playing && !paused && (countdown > 0 || countdown_intro)">
+        <div id="countdown-title" data-if="countdown_intro">{{track_title}}</div>
+        <div id="countdown-artist" data-if="countdown_intro">{{track_artist}}</div>
         <div id="countdown-number" data-if="countdown > 0">{{countdown}}</div>
+        <div id="countdown-guitar" data-if="guitar_missing && countdown_intro">This song has no guitar part</div>
     </div>
     <div id="calibration-results" data-if="finished && calibration">
         <h2>Calibration</h2>
@@ -62,6 +86,9 @@
         <p class="results-artist">{{track_artist}}</p>
         <p class="results-gig" data-if="gig > 0">{{gig_name}}: {{gig_progress}}</p>
         <p class="results-autoplay" data-if="debug_autoplay > 0">Autoplayed ({{debug_autoplay_label}})</p>
+        <p id="results-verdict" data-if="verdict > 0" data-class-beaten="verdict == 1" data-class-short="verdict == 2" data-class-failed="verdict == 3">{{verdict_text}}</p>
+        <p class="results-verdict-detail" data-if="verdict > 0">{{verdict_detail}}</p>
+        <p class="results-verdict-note" data-if="verdict_note != ''">{{verdict_note}}</p>
         <div id="results-score">{{score}}</div>
         <p class="results-news" data-if="result_news != ''">{{result_news}}</p>
         <p class="results-bests" data-if="result_bests != ''">{{result_bests}}</p>
@@ -77,10 +104,16 @@
             <div class="results-row"><span>Wrong technique</span><span>{{wrong_technique}}</span></div>
             <div class="results-row"><span>Best combo</span><span>{{max_combo}} / {{total_notes}}</span></div>
         </div>
-        <div><button id="results-retry" class="menu-link orange" data-event-click="retry">RETRY<span class="underline"></span></button></div>
+        <div class="results-grid results-guitar" data-if="guitar">
+            <div class="results-row"><span>Guitar ({{guitar_difficulty}})</span><span>{{guitar_score}}</span></div>
+            <div class="results-row"><span>Notes hit</span><span>{{guitar_hits}} / {{guitar_total}} ({{guitar_accuracy}})</span></div>
+            <div class="results-row"><span>Best streak</span><span>{{guitar_best_streak}}</span></div>
+        </div>
+        <div><button id="results-retry" class="menu-link orange" data-event-click="retry">{{retry_label}}<span class="underline"></span></button></div>
         <div data-if="gig > 0 && gig_next > 0"><button id="results-gig-next" class="menu-link green" data-event-click="gig_next">NEXT SONG<span class="underline"></span></button></div>
+        <div data-if="gig > 0 && can_practise > 0"><button id="results-practise" class="menu-link pink" data-event-click="practise">PRACTISE IT<span class="underline"></span></button></div>
         <div data-if="gig > 0"><button id="results-gig-leave" class="menu-link blue" data-event-click="gig_leave">BACK TO THE HIDEOUT<span class="underline"></span></button></div>
-        <div data-if="!practice && gig == 0"><button id="results-continue" class="menu-link green" onclick="load-scene:Assets/TrackList.lvl">CONTINUE<span class="underline"></span></button></div>
+        <div data-if="!practice && gig == 0"><button id="results-continue" class="menu-link green" data-event-click="exit">CONTINUE<span class="underline"></span></button></div>
         <div data-if="practice"><button id="results-lessons" class="menu-link green" onclick="load-scene:Assets/Practice.lvl">LESSONS<span class="underline"></span></button></div>
     </div>
     <div id="pause-overlay" data-if="paused">
@@ -88,8 +121,9 @@
             <img class="pause-logo" src="img/2x/Asset 2@2x.png"/>
             <img class="pause-underline" src="img/Underline.png"/>
             <p id="midi-notice" class="muted" data-if="midi_notice != ''">{{midi_notice}}</p>
+            <p class="pause-stats" data-if="playing && !calibration">{{score}} points · {{accuracy}} accuracy · {{combo}} streak</p>
             <div><button id="resume" class="menu-link green" data-event-click="resume">RESUME<span class="underline"></span></button></div>
-            <div><button id="restart" class="menu-link pink" data-event-click="retry">RESTART<span class="underline"></span></button></div>
+            <div><button id="restart" class="menu-link pink" data-event-click="retry">{{restart_label}}<span class="underline"></span></button></div>
             <div><button id="options" class="menu-link orange" data-event-click="options">OPTIONS<span class="underline"></span></button></div>
             <div><button class="menu-link red" data-event-click="exit">EXIT<span class="underline"></span></button></div>
         </div>

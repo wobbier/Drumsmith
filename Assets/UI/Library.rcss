@@ -84,7 +84,15 @@ body.library-page { background-color: #121212; font-family: Inter; }
 .song-library .song-row.selected .row-go { visibility: visible; }
 .song-library .favorite-toggle { right: 12dp; top: 18dp; padding: 2dp 8dp; font-size: 24dp; border-bottom-width: 0; }
 .song-library .library-details { padding: 16dp 20dp; background-color: #00000060; border-left: 1dp #ffffff18; }
-.song-library .detail-art { display: block; width: 20vw; height: 20vw; margin: 0 auto; border-radius: 6dp; }
+.song-library .detail-art-frame { display: block; position: relative; width: 20vw; height: 20vw; margin: 0 auto; }
+.song-library .detail-art { display: block; position: absolute; left: 0; top: 0; width: 20vw; height: 20vw; margin: 0; border-radius: 6dp; }
+/* The list is a window of row slots, each placed in the full run by its song's place
+   (TrackListMenuController: kRowDp 80, kHeadingDp 52; keep these sizes in step with it). */
+.song-library scroll-view { display: block; }
+.song-library .track-window { display: block; position: relative; }
+.song-library .track-slot { display: block; position: absolute; left: 0; right: 0; }
+.song-library .track-slot-body { display: block; }
+.song-library .track-slot .track-category { box-sizing: border-box; height: 44dp; margin: 0 0 8dp; padding: 18dp 0 6dp; line-height: 19dp; }
 .song-library .detail-copy { padding: 16dp 0 0; }
 .song-library .library-details h1 { font-size: 28dp; margin: 0 0 4dp; }
 .song-library .library-details h2 { font-size: 20dp; font-weight: normal; margin: 0 0 12dp; color: #ffffffd0; }
@@ -117,3 +125,48 @@ body.library-page { background-color: #121212; font-family: Inter; }
 }
 /* The player's record of the song (PlayerProfile). */
 .library-details .detail-best { margin: 6dp 0; font-size: 16dp; color: #ffd166; }
+/* Verification marks (TrackVerify): the row's edge and tint are its worst issue, the badges count
+   each level, and the details list every issue. */
+.song-library .song-row.verify-ok { border-left-color: #66cc6690; }
+.song-library .song-row.verify-warning { border-left-color: #ffb020; background-color: #ffb02014; }
+.song-library .song-row.verify-error { border-left-color: #ff4040; background-color: #ff404020; }
+.song-library .song-row.verify-warning:hover, .song-library .song-row.verify-warning.selected { border-left-color: #ffb020; background-color: #ffb0202c; }
+.song-library .song-row.verify-error:hover, .song-library .song-row.verify-error.selected { border-left-color: #ff4040; background-color: #ff404038; }
+.badge.verify-error { color: #fff; background-color: #d03030; }
+.badge.verify-warning { background-color: #ffb020; }
+.badge.verify-note { background-color: #8fb4d8; }
+.badge.verify-ok { background-color: #66cc66; }
+.badge.lock.locked { color: #fff; background-color: #8a4fd0; }
+.badge.lock.unlocked { background-color: #b8a0e8; }
+.verify-error-text { color: #ff6060; }
+.verify-warning-text { color: #ffb020; }
+.song-library .detail-verify { margin: 10dp 0 0; padding: 8dp 10dp; background-color: #00000050; border-left: 3dp #ffffff30; border-radius: 4dp; }
+.song-library .detail-verify p { margin: 0 0 3dp; font-size: 14dp; color: #a8c4e0; }
+.song-library .detail-verify .verify-issue.warning { color: #ffb020; }
+.song-library .detail-verify .verify-issue.error { color: #ff6060; }
+.song-library .detail-verify .verify-lock { color: #b8a0e8; }
+.song-library .detail-verify .verify-lock.locked { color: #c090ff; }
+
+/* The song library with the player's room behind it (TrackListMenuController; the hovered record
+   held up in the gap between the list and the details, 43vw to 74vw: HideoutRecords' ScreenX is
+   its middle): no backdrop, the list and details narrower, the panels darker so they read over
+   the room. */
+body.library-page.song-library.hideout { background-color: transparent; }
+.song-library.hideout .library-list, .song-library.hideout .library-search { right: 57vw; }
+.song-library.hideout .library-details { width: 26vw; }
+/* By the window's height, so an ultrawide window's cover doesn't push PLAY off the panel. */
+.song-library.hideout .detail-art-frame, .song-library.hideout .detail-art { width: 28vh; height: 28vh; }
+.song-library.hideout .song-row { background-color: #000000a8; }
+.song-library.hideout .song-row:hover, .song-library.hideout .song-row.selected { background-color: #1c1a18e0; }
+.song-library.hideout .library-details { background-color: #000000b8; }
+.song-library.hideout .track-category { font-effect: shadow( 1dp 1dp #000000 ); }
+.song-library.hideout .empty-library { background-color: #000000a8; padding: 12dp; }
+.song-library .detail-record { color: #ffcc66; font-size: 15dp; letter-spacing: 1dp; }
+/* The page shares the main menu's scene: it fades in as the camera flies to the shelf. */
+body.library-page.song-library { opacity: 0; transition: opacity 0.35s cubic-out; }
+body.library-page.song-library.open { opacity: 1; }
+/* The band (CoreGame/BandSession.h): the ROCK BAND button is only on the page while a guitar controller is plugged in. */
+.library-page .library-header .band-link { color: #ff9933; margin-right: 8dp; }
+.library-page .library-header .band-link.listening { color: #ffffff; background-color: #ff993340; }
+.library-page .library-header .band-link.joined { color: #5fe08a; }
+.library-page .library-details .detail-guitar { color: #5fe08a; }

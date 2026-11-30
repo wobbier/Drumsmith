@@ -1,0 +1,117 @@
+# usage: Havana --scene Assets/Example.lvl --editor-exec Assets/Scenes/Tests/TrackEditorFlows.edscript --frame-time 0.016666667
+# The Track Editor (Docs/Songs-and-DLC.md): editing a copy of a small fixture chart (no audio: the
+# playhead runs silently), an event of each kind, undo, the clipboard, saving, and the preview of
+# the real highway and venue in its three modes.
+wait 20
+show-window Track Editor
+wait 3
+track-open-copy Assets/Scenes/Tests/TrackEditorFixture | .tmp/TrackEditorFlows/Song
+wait 3
+track-assert-count Notes | 8
+track-assert-dirty 0
+
+# A note moved in time and to the next lane: one undo step.
+track-select Notes | 0
+track-move 0.25 | 1
+track-assert-time Notes | 0 | 0.25
+track-assert-row Notes | 0 | 1
+track-assert-dirty 1
+track-undo
+track-assert-time Notes | 0 | 0
+track-assert-row Notes | 0 | 0
+track-assert-dirty 0
+track-redo
+track-assert-time Notes | 0 | 0.25
+# A nudge along the grid: half a beat at 120 BPM.
+track-select Notes | 0
+track-nudge 0.5
+track-assert-time Notes | 0 | 0.5
+
+# An event of each kind of track.
+track-add Lighting | 2 | 2 | 0
+track-assert-count Lighting | 2
+track-add Star Power | 4 | 8 | 0
+track-add Drum Fills | 8 | 9 | 0
+track-add Spotlights | 1 | 3 | 2
+track-assert-row Spotlights | 0 | 2
+track-add Pyro | 5 | 5 | 0
+track-add Fog | 1 | 1 | 0
+track-add Light Keyframes | 3 | 3 | 0
+track-add Beats | 16.5 | 16.5 | 0
+track-assert-count Beats | 34
+track-add Singalong | 2 | 4 | 1
+track-assert-row Singalong | 0 | 1
+track-add Lyrics | 2 | 2 | 0
+# A span keeps its length when moved; undo puts it back.
+track-select Star Power | 0
+track-move 1 | 0
+track-assert-time Star Power | 0 | 5
+track-undo
+track-assert-time Star Power | 0 | 4
+
+# The clipboard, across tracks.
+track-select Notes | all
+track-select Lighting | all | add
+track-copy
+track-paste 8
+track-assert-count Notes | 16
+track-assert-count Lighting | 4
+track-undo
+track-assert-count Notes | 8
+track-assert-count Lighting | 2
+track-select Notes | 7
+track-delete
+track-assert-count Notes | 7
+
+# The timeline, laid out for charting and for venue work.
+track-zoom-fit
+track-view notes
+wait 3
+panel-screenshot Track Editor | .tmp/TrackEditorFlows_notes.png
+track-view venue
+wait 3
+panel-screenshot Track Editor | .tmp/TrackEditorFlows_venue.png
+assert-images .tmp/TrackEditorFlows_notes.png | .tmp/TrackEditorFlows_venue.png | different
+track-view all
+
+# Saving clears the unsaved mark and writes the files.
+track-save
+track-assert-dirty 0
+assert-file .tmp/TrackEditorFlows/Song/NoteData.txt | 1
+
+# A loop zone: playing into its end goes back to its start, and without one the playhead plays on.
+track-loop 0.5 | 1.5
+track-seek 1
+track-play
+wait 90
+track-assert-playhead 0.5 | 1.5
+track-loop off
+wait 90
+track-assert-playhead 2 | 100
+track-pause
+track-seek 0
+
+# The preview: the game's highway and venue at the playhead, then each alone.
+track-preview start
+wait 240
+track-assert-preview 1
+track-seek 1.2
+wait 60
+screenshot .tmp/TrackEditorFlows_both.png
+track-preview-mode highway
+wait 30
+screenshot .tmp/TrackEditorFlows_highway.png
+track-preview-mode scene
+wait 30
+screenshot .tmp/TrackEditorFlows_scene.png
+assert-images .tmp/TrackEditorFlows_both.png | .tmp/TrackEditorFlows_highway.png | different
+assert-images .tmp/TrackEditorFlows_highway.png | .tmp/TrackEditorFlows_scene.png | different
+# An edit reaches the running preview without restarting it.
+track-preview-mode both
+track-add Notes | 2.1 | 2.1 | 1
+wait 30
+track-assert-preview 1
+track-preview stop
+wait 30
+track-assert-preview 0
+quit

@@ -1,5 +1,11 @@
 #include "Components/MainMenuController.h"
 
+#include "Midi/DrumMenuNav.h"
+#include <optick.h>
+#include "Core/CommandLine.h"
+#include "Components/TrackListMenuController.h"
+
+#include <Components/UI/UIDocument.h>
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
@@ -86,6 +92,47 @@ MainMenuController::~MainMenuController()
     {
         m_serverCheck->Thread.join();
     }
+}
+
+
+void MainMenuController::OnSerialize( json& outJson )
+{
+    outJson["StartInLibrary"] = m_startInLibrary;
+}
+
+
+void MainMenuController::OnDeserialize( const json& inJson )
+{
+    m_startInLibrary = inJson.value( "StartInLibrary", false );
+}
+
+
+void MainMenuController::SetLibraryOpen( bool inOpen )
+{
+    OPTICK_EVENT( "MainMenuController::SetLibraryOpen" );
+    if( !m_library )
+    {
+        return;
+    }
+    m_libraryOpen = inOpen;
+    const auto show = []( Entity* inEntity, bool inVisible ) {
+        if( inEntity && inEntity->HasComponent<UIDocument>() )
+        {
+            inEntity->GetComponent<UIDocument>().Visible = inVisible;
+        }
+    };
+    show( Parent ? Parent.Get() : nullptr, !inOpen );
+    show( m_library->GetEntity(), inOpen );
+    m_hideout->SetLibraryMode( inOpen );
+    if( inOpen )
+    {
+        m_library->Open();
+    }
+    else
+    {
+        m_library->Close();
+    }
+    INFO_FMT( "[Library]", "%s", inOpen ? "open" : "closed" );
 }
 
 
@@ -197,7 +244,7 @@ void MainMenuController::PopulateModel()
     }
     const GameSettings& settings = GameSettings::GetInstance();
     ui->ModelEnsure( kModel );
-    for( const char* event : { "open_settings", "close_settings", "save_settings", "select_device", "refresh_devices", "convert_dlc", "calibrate", "bind_key", "bind_midi", "kit_clear", "kit_standard", "settings_tab", "server_add", "server_remove", "server_test", "technique", "stage_lighting", "venue", "venue_camera", "venue_style", "venue_pick", "song_venues", "lyrics", "metronome" } )
+    for( const char* event : { "open_library", "open_settings", "close_settings", "save_settings", "select_device", "refresh_devices", "convert_dlc", "calibrate", "bind_key", "bind_midi", "kit_clear", "kit_standard", "settings_tab", "server_add", "server_remove", "server_test", "technique", "crowd_meter", "stage_lighting", "venue", "venue_camera", "venue_style", "venue_pick", "song_venues", "lyrics", "metronome" } )
     {
         ui->ModelRegisterEvent( kModel, event );
     }
@@ -214,6 +261,7 @@ void MainMenuController::PopulateModel()
     ui->ModelSetNumber( kModel, "video_delay", settings.VideoLatency );
     ui->ModelSetNumber( kModel, "highway_speed", std::round( settings.HighwaySpeed * 100.f ) );
     ui->ModelSetNumber( kModel, "technique", settings.TechniqueStrictness );
+    ui->ModelSetNumber( kModel, "crowd_meter", settings.CrowdMeterMode );
     ui->ModelSetNumber( kModel, "stage_lighting", settings.StageLighting );
     ui->ModelSetNumber( kModel, "venue", settings.Venue );
     ui->ModelSetNumber( kModel, "venue_camera", settings.VenueCamera );
@@ -478,7 +526,12 @@ void MainMenuController::OpenSettings( bool inOpen )
 
 void MainMenuController::Update( float dt )
 {
-    m_radioUtils->OnUpdate( dt );
+    OPTICK_EVENT( "MainMenuController::Update" );
+    // Behind the library the radio is its previews: no song of the radio's own starts.
+    if( !m_libraryOpen )
+    {
+        m_radioUtils->OnUpdate( dt );
+    }
     if( !m_modelReady )
     {
         PopulateModel();
@@ -492,17 +545,47 @@ void MainMenuController::Update( float dt )
     if( !m_hideoutTried && Parent )
     {
         m_hideoutTried = true;
+        const bool inLibrary = m_startInLibrary && m_library;
         if( std::shared_ptr<World> world = GetEngine().GetWorld().lock() )
         {
-            m_hideout->Start( *world, Parent );
+            m_hideout->Start( *world, Parent, inLibrary );
+        }
+        // The list goes up with the room, so opening it later is only a camera move.
+        if( m_library )
+        {
+            m_library->Prepare( *m_hideout );
+            SetLibraryOpen( inLibrary );
         }
     }
+    // --library-toggle-frames 600,1200,1800: the library opened, closed, opened... on those
+    // updates of the menu, as the kit and Back do (profiler captures of the hand-over).
+    if( m_library )
+    {
+        static const std::string kToggles = CommandLine::GetString( "--library-toggle-frames" );
+        static int updates = 0;
+        ++updates;
+        if( !kToggles.empty() && ( "," + kToggles + "," ).find( "," + std::to_string( updates ) + "," ) != std::string::npos )
+        {
+            INFO_FMT( "[Library]", "--library-toggle-frames: update %d", updates );
+            SetLibraryOpen( !m_libraryOpen );
+        }
+    }
+    // The open library has the frame, its Escape included.
+    if( m_libraryOpen && m_library )
+    {
+        m_library->Update( dt );
+        if( m_library->TakeCloseRequest() )
+        {
+            SetLibraryOpen( false );
+        }
+        return;
+    }
     const bool settingsOpen = ui->ModelGetNumber( kModel, "settings_open" ) != 0;
-    if( !settingsOpen && GetEngine().GetInput().WasKeyPressed( KeyCode::Escape ) )
+    if( !settingsOpen && DrumMenuNav::BackPressed() )
     {
         m_hideout->Back();
     }
-    if( settingsOpen && GetEngine().GetInput().WasKeyPressed( KeyCode::Escape ) )
+    if( settingsOpen && DrumMenuNav::BackPressed() )
     {
         // Escape first cancels a pad being bound, then closes the panel.
         if( m_bindKind != 0 )
@@ -526,7 +609,12 @@ void MainMenuController::Update( float dt )
         {
             continue;
         }
-        if( event == "open_settings" )
+        if( event == "open_library" )
+        {
+            SetLibraryOpen( true );
+            return;
+        }
+        else if( event == "open_settings" )
         {
             OpenSettings( true );
         }
@@ -543,6 +631,14 @@ void MainMenuController::Update( float dt )
             const int strictness = std::clamp( static_cast<int>( UIModel::ArgNumber( args, 0, 1.0 ) ), 0, 2 );
             GameSettings::GetInstance().TechniqueStrictness = strictness;
             ui->ModelSetNumber( kModel, "technique", strictness );
+            ui->ModelSetString( kModel, "settings_status", "" );
+        }
+        else if( event == "crowd_meter" )
+        {
+            // The campaign's crowd meter (CoreGame/CrowdMeter.h): 0 standard, 1 relaxed.
+            const int mode = std::clamp( static_cast<int>( UIModel::ArgNumber( args, 0, 0.0 ) ), 0, 1 );
+            GameSettings::GetInstance().CrowdMeterMode = mode;
+            ui->ModelSetNumber( kModel, "crowd_meter", mode );
             ui->ModelSetString( kModel, "settings_status", "" );
         }
         else if( event == "stage_lighting" )
@@ -738,6 +834,9 @@ void MainMenuController::Update( float dt )
     }
     switch( m_hideout->Update( dt, *ui, kModel ) )
     {
+    case Hideout::Action::OpenLibrary:
+        SetLibraryOpen( true );
+        return;
     case Hideout::Action::OpenSettings:
         OpenSettings( true );
         break;
