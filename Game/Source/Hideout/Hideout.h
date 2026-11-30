@@ -91,6 +91,8 @@ private:
     // Start's work, and Reload's: the room's scene, its markers, the drummer.
     bool Load( bool inEvaluate );
     void Choose( int inStation );
+    static float WindowAspect();
+    static float FitToWindow( float inVerticalDegrees );
     Pose PoseOf( int inStation ) const;
     void ApplyCamera( float inDeltaTime );
     // The menu music as the radio in the room plays it: muffled and off to its side from across
