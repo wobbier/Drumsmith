@@ -1,6 +1,7 @@
 #include "Hideout/Hideout.h"
 #include "CLog.h"
 #include "Dementia.h"
+#include "Mathf.h"
 #include "Components/Camera.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Graphics/Mesh.h"
@@ -50,30 +51,6 @@ namespace
         static const char* kHints[] = { "The kit: play a song", "The practice pad: lessons", "The radio", "The laptop: more songs",
             "The wall: your records", "The mixer: settings", "The board: gigs", "Leave", "The gear still to come" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kHints ) ) ? kHints[inKind] : "";
-    }
-
-
-    Vector3 Lerp( const Vector3& a, const Vector3& b, float t )
-    {
-        return Vector3( a.x + ( b.x - a.x ) * t, a.y + ( b.y - a.y ) * t, a.z + ( b.z - a.z ) * t );
-    }
-
-
-    float Distance( const Vector3& a, const Vector3& b )
-    {
-        const float dx = a.x - b.x, dy = a.y - b.y, dz = a.z - b.z;
-        return std::sqrt( dx * dx + dy * dy + dz * dz );
-    }
-
-
-    // Euler degrees (pitch, yaw, 0) that point a camera's local +Z from inEye at inTarget (as
-    // Tools/Venues/venuegen.py look_rotation; positive pitch looks down).
-    Vector3 LookRotation( const Vector3& inEye, const Vector3& inTarget )
-    {
-        const float dx = inTarget.x - inEye.x, dy = inTarget.y - inEye.y, dz = inTarget.z - inEye.z;
-        const float horizontal = std::sqrt( dx * dx + dz * dz );
-        constexpr float kDegrees = 57.29578f;
-        return Vector3( std::atan2( -dy, horizontal ) * kDegrees, std::atan2( dx, dz ) * kDegrees, 0.f );
     }
 
 
@@ -365,7 +342,7 @@ void Hideout::UpdateFocus( float inDeltaTime )
     {
         return;
     }
-    const float distance = Distance( m_current.Eye, m_current.Target );
+    const float distance = Vector3::Distance( m_current.Eye, m_current.Target );
     m_focus += ( distance - m_focus ) * ( 1.f - std::exp( -inDeltaTime * 5.f ) );
     post->DoFFocusDistance = m_focus;
 }
@@ -597,7 +574,7 @@ void Hideout::ApplyRadio( float inDeltaTime )
     // From across the room a small speaker, a little more of the song the nearer the camera is;
     // at the radio, all the room's speaker can play (m_speaker: a boombox in the basement, a
     // hi-fi in the studio).
-    const float distance = Distance( m_current.Eye, radio->Position );
+    const float distance = Vector3::Distance( m_current.Eye, radio->Position );
     const float goal = atRadio ? 1.f : 0.35f * std::clamp( 1.f - ( distance - 1.5f ) / 4.f, 0.f, 1.f );
     m_radioOpen += ( goal - m_radioOpen ) * ( 1.f - std::exp( -inDeltaTime * 3.f ) );
     // Panned to where it is: right of the camera is +1.
@@ -897,7 +874,7 @@ bool Hideout::Load( bool inEvaluate )
                     const Vector3 scale = child->GetScale();
                     half = std::max( { std::abs( scale.x ), std::abs( scale.y ), std::abs( scale.z ) } );
                 }
-                size = std::max( size, Distance( child->GetWorldPosition(), centre ) + half );
+                size = std::max( size, Vector3::Distance( child->GetWorldPosition(), centre ) + half );
                 reach( *child );
             }
         };
@@ -1369,7 +1346,7 @@ void Hideout::SetFreeLook( bool inOn )
         m_intro = -1.f;
         m_reveal = static_cast<int>( m_reveals.size() );
         m_freeEye = m_current.Eye;
-        const Vector3 look = LookRotation( m_current.Eye, m_current.Target );
+        const Vector3 look = Mathf::LookEulerDegrees( m_current.Target - m_current.Eye );
         m_freePitch = look.x;
         m_freeYaw = look.y;
         m_freeFov = m_current.FieldOfView;
@@ -1455,8 +1432,8 @@ void Hideout::ApplyCamera( float inDeltaTime )
         m_intro += inDeltaTime;
         const float u = std::clamp( m_intro / kIntroSeconds, 0.f, 1.f );
         const float e = u * u * u * ( u * ( u * 6.f - 15.f ) + 10.f );
-        m_current.Eye = Lerp( m_introFrom.Eye, goal.Eye, e );
-        m_current.Target = Lerp( m_introFrom.Target, goal.Target, e );
+        m_current.Eye = Mathf::Lerp( m_introFrom.Eye, goal.Eye, e );
+        m_current.Target = Mathf::Lerp( m_introFrom.Target, goal.Target, e );
         m_current.FieldOfView = m_introFrom.FieldOfView + ( goal.FieldOfView - m_introFrom.FieldOfView ) * e;
         if( u >= 1.f )
         {
@@ -1468,8 +1445,8 @@ void Hideout::ApplyCamera( float inDeltaTime )
         // Eased: most of the way in about half a second.
         m_intro = -1.f;
         const float t = 1.f - std::exp( -inDeltaTime * 6.f );
-        m_current.Eye = Lerp( m_current.Eye, goal.Eye, t );
-        m_current.Target = Lerp( m_current.Target, goal.Target, t );
+        m_current.Eye = Mathf::Lerp( m_current.Eye, goal.Eye, t );
+        m_current.Target = Mathf::Lerp( m_current.Target, goal.Target, t );
         m_current.FieldOfView += ( goal.FieldOfView - m_current.FieldOfView ) * t;
     }
     // A slow sway in the overview, so the room doesn't look like a still.
@@ -1491,12 +1468,12 @@ void Hideout::ApplyCamera( float inDeltaTime )
                 lean = Vector3( ( mouse.x / size.x - 0.5f ) * 0.3f, -( mouse.y / size.y - 0.5f ) * 0.12f, 0.f );
             }
         }
-        m_parallax = Lerp( m_parallax, lean, 1.f - std::exp( -inDeltaTime * 2.5f ) );
+        m_parallax = Mathf::Lerp( m_parallax, lean, 1.f - std::exp( -inDeltaTime * 2.5f ) );
         eye = eye + m_parallax;
     }
     Transform& transform = m_camera->GetComponent<Transform>();
     transform.SetPosition( eye );
-    transform.SetRotation( LookRotation( eye, m_current.Target ) );
+    transform.SetRotation( Mathf::LookEulerDegrees( m_current.Target - eye ) );
     if( Camera* camera = m_camera->TryGetComponent<Camera>() )
     {
         camera->SetFOV( m_current.FieldOfView );
@@ -2062,7 +2039,7 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         {
             const Vector3 at = showing ? m_reveals[m_reveal].Centre : m_stations[m_hover].Position;
             const Vector3 toward = m_current.Eye - at;
-            const float length = std::max( 0.01f, Distance( m_current.Eye, at ) );
+            const float length = std::max( 0.01f, Vector3::Distance( m_current.Eye, at ) );
             m_highlight->GetComponent<Transform>().SetPosition( at + toward * ( 0.7f / length ) + Vector3( 0.f, 0.35f, 0.f ) );
         }
         m_highlight->GetComponent<Light>().Intensity = 3.5f * m_highlightLevel;
@@ -2102,7 +2079,7 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     }
     m_chosenAge += inDeltaTime;
     const Pose goal = PoseOf( m_chosen );
-    if( m_chosenAge < 0.35f || ( Distance( m_current.Eye, goal.Eye ) > 0.15f && m_chosenAge < 1.2f ) )
+    if( m_chosenAge < 0.35f || ( Vector3::Distance( m_current.Eye, goal.Eye ) > 0.15f && m_chosenAge < 1.2f ) )
     {
         return Action::None;
     }
