@@ -187,3 +187,24 @@ quadrantChart
 ## 7. Reassessment Triggers
 
 Re-rate this doc when any of: item 1 or 2 lands (the scorecard's two worst rows flip); the engine ships fixed timestep or vsync options (re-derive the latency budget); scoring exists (new "game loop" sections become factual docs); or a real latency measurement (loopback test) contradicts the derived budget in [Latency-and-Responsiveness.md](Latency-and-Responsiveness.md).
+
+## 8. Frame Time (assessed 2026-11-30, game 44e0755, engine c6e71768)
+
+Measured on the development machine (Profile build, RTX 4090, 5120x1440). The engine side of this is in `Engine/Docs/State-of-the-Engine.md` (theme F); the numbers are in `Engine/Docs/Rendering-Pipeline.md` and [Latency-and-Responsiveness.md](Latency-and-Responsiveness.md).
+
+- **The game is GPU-bound at this resolution**, in every gameplay scene. After the engine pass: the highway forest 9.0 ms a frame (10.3 before), the arena 6.2 (6.6), the afterlife 6.3 (6.9), the hideout at the display's 240 Hz. What is left on the GPU is the opaque pass, volumetric fog, the forest's depth prepass and the shadow cascades, roughly in that order.
+- **What changed the feel is latency, not frame rate**: the picture now trails the frame that made it by about 16 ms in the forest instead of 31, and 9 instead of 20 in the arena. `VideoLatency` values calibrated before this are too large.
+
+What the game itself does that costs the most, in the order I would take it:
+
+1. **The highway forest moves the world past the stage.** The `Trees`, `Poles`, `Dashes` and `Bridges` sequences scroll about 7,700 of the scene's 7,965 transforms every frame, so nothing in it is ever at rest for the renderer: every tree's draw data, shadow caster and GPU cull record is updated every frame, and the shadow cascades can never be reused. The engine now makes each of those updates cheap, but the cheapest tree is one that didn't move. Moving the truck, band and cameras down a road that stands still (and recycling scenery behind them) would take render preparation in that venue to near nothing. It is a content change to `story_afterlife_art.py` and every shot in the venue, so it wants eyes on it.
+2. **The crowd.** Every posed figure writes five transforms a frame and every mob figure one, about 3,200 transforms resolved and 7,800 mesh commands touched a frame in the arena, and every piece casts shadows. Cheapest first: no shadows from the mob (it is over an eighth of all casters, so the caster list is rebuilt every frame); a frame-rate independent stride for the far rows; then posing the mob in the vertex shader from per-instance data so its transforms never move.
+3. **Materials that change every frame.** About 122 material revisions a frame from the stage's lenses and LED pieces mean the renderer can never skip its material checks during a song. Quantising the levels (most frames would then change nothing) is a small change; a per-instance emissive beside `Mesh::InstanceData` in the engine is the proper one.
+4. **The HUD is set wholesale every frame**: about 85 model writes and 25 formatted strings a frame whether or not anything changed. A dirty flag from `ApplyJudgement` covers most of it.
+5. **Note gems are created and destroyed per note** through the prefab path. A pool per gem type removes the spikes on dense charts.
+6. **Menu**: `TrackRadioUtils::UpdateModel` builds a `Path` (a filesystem stat) every frame, `Hideout::NextGoal` walks the track list every frame, and the room speaker makes about 33 FMOD calls a frame with no change test.
+
+Traps found on the way:
+
+- `Transform::SetScale` ignores a zero scale. `StageLights::UpdateLasers` relied on it to hide the laser bars (fixed: they are deactivated). `NoteHighwayCore::HideNote`, its beat lines and `GuitarHighway` still call `SetScale( 0 )` for "gone this frame"; it does nothing, and they are only right because the world deletes the entity before the frame is drawn.
+- On Direct3D the engine's volumetric fog falls back to its slow path (`Engine/Docs/State-of-the-Engine.md`, theme F). Every venue forces 64 fog steps, so a Windows build should be measured before anything else is tuned there.

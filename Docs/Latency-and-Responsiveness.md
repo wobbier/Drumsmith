@@ -3,6 +3,8 @@
 > Verified against game commit 1714270, 2026-07-10. Engine submodule at 047f57b8.
 >
 > Updated 2026-11-27 against the working tree (DRU-99, on game commit 63e7ea2): Song practice speed. The rest is as last verified.
+>
+> Updated 2026-11-30 against game commit 44e0755, engine c6e71768: the visual feedback row, the render queue section and the vsync constraint (the engine's render thread, frame latency and frame pacing).
 
 The end-to-end timing story: every stage between a stick hitting a pad and the game responding, which clock each stage runs on, what compensation exists today, and the engine constraints that bound any fix. Facts only — the ranked improvement plan lives in `Docs/State-of-the-Game.md`.
 
@@ -18,7 +20,8 @@ Drumsmith judges hits once per rendered frame in `NoteHighwayCore::Update`, agai
 | `Game/Source/Midi/MidiDevice.cpp` | The RtMidi callback that stamps arrival times |
 | `Game/Source/CoreGame/AudioPack.cpp` | `GetPositionMs` (what the clock steers toward), DSP-clock start scheduling |
 | `Engine/Source/Engine/Engine.cpp` | `Engine::Run` — the frame phase order below |
-| `Engine/Modules/Moonlight/Source/Renderer.cpp` | `BGFX_RESET_VSYNC` (unconditional) |
+| `Engine/Modules/Moonlight/Source/Renderer.cpp` | VSync (`Graphics.VSync`), frames in flight (`kDefaultMaxFrameLatency`), the render thread |
+| `Engine/Source/Engine/FramePacer.h` | Starts each frame just in time for the GPU (`Graphics.LowLatency`) |
 | `Engine/Source/Cores/AudioCore.cpp` | FMOD init (default mixer settings) + per-frame `System::update` |
 
 ## How It Works
@@ -52,10 +55,27 @@ sequenceDiagram
 | Queue → judge | 0–1 frame to read, **0 ms of judging error** | The hit is judged at its arrival time; the frame only delays the response |
 | Keyboard | 0–1 frame of judging error | SDL key state, no timestamp |
 | Song clock | about 10 ms of FMOD tracking error (headless measurement) | Frame-time clock steered toward FMOD's position at each mixer update |
-| Visual feedback | 1 frame + display | Hit note scaled to zero in the judging frame → present (vsync) → scanout |
+| Visual feedback | the frame's own work + the GPU's time for it + display (see The render queue) | Hit note gone in the judging frame → the GPU finishes that frame → present → scanout |
 | Audio feedback | On a miss only | The drum stems mute on a miss and return on the next hit; there is no hit sound (`Docs/Audio.md`) |
 
 These are derivations from the mechanics above, not measurements — see "How to measure".
+
+### The render queue
+
+The judging frame's picture is not on screen "one frame" later. It reaches the display when the GPU has finished it, and when the GPU is the limit (every gameplay scene at 5120x1440 on the development machine) frames used to queue behind it: bgfx kept three in flight, so a frame was made from input about three GPU frames old. The engine now keeps two, runs bgfx's backend on a render thread, and starts each frame just in time for the GPU instead of as early as possible (`Engine/Docs/Rendering-Pipeline.md` → Threads, frame latency and pacing; the player's `Graphics.LowLatency` setting, on by default).
+
+Measured 2026-11-30 (Profile build, RTX 4090, 5120x1440 borderless, from a frame's start to the GPU finishing it; an upper bound taken from the frame log's CPU-clock columns, scanout not included):
+
+| Scene | Frame time | Before | Now |
+|-------|-----------|--------|-----|
+| Kickstart My Heart (highway forest) | 9 to 10 ms | 30.9 ms | 16.0 ms |
+| Arena venue | 6.2 ms | about 20 ms | 9.0 ms |
+| Free Bird (afterlife) | 6.3 ms | about 21 ms | 9.1 ms |
+| Hideout, VSync at 240 Hz | 4.2 ms | 12.5 ms | 7.1 ms |
+
+"Before" for the forest is the old single-threaded renderer with three frames in flight; for the other three it is the render thread with two in flight and pacing off, which measured within a millisecond of the old path in the forest (31.9 against 30.9 ms).
+
+What this means for the settings: `VideoLatency` compensates for this delay, so a value calibrated before 2026-11-30 is now 10 to 15 ms too large on a GPU-bound machine. Calibrate again. The delay also follows the scene less than it did (it was three times the GPU's frame time; it is now about one), so one calibrated value fits heavy and light venues better. Judging is unaffected: it reads the song clock and MIDI arrival times, not the display.
 
 ### Clock inventory
 
@@ -90,10 +110,10 @@ Headless at 70% with autoplay (2026-11-27, lavapipe, FMOD's silent output) the c
 
 Each constraint links the doc that states it:
 
-- **Main-thread-only**: `EventManager`, `World` (entity create/destroy), `ResourceCache`, and bgfx submission must stay on the main thread (`Engine/CLAUDE.md` hard rules; `Engine/Docs/Jobs-and-Events.md`). A MIDI callback thread therefore may **not** touch note entities, fire events, or load resources — it can only enqueue into a queue the main thread drains.
+- **Main-thread-only**: `EventManager`, `World` (entity create/destroy), `ResourceCache`, and bgfx submission must stay on the main thread (bgfx's backend, the graphics API calls, runs on the engine's render thread in game builds; nothing of the game's runs there) (`Engine/CLAUDE.md` hard rules; `Engine/Docs/Jobs-and-Events.md`). A MIDI callback thread therefore may **not** touch note entities, fire events, or load resources — it can only enqueue into a queue the main thread drains.
 - **Events are synchronous and not thread-safe** (`Engine/Docs/Jobs-and-Events.md`) — no cross-thread event delivery exists.
 - **FMOD Core API is thread-safe** as initialized (`FMOD_INIT_NORMAL`, no `FMOD_INIT_THREAD_UNSAFE` — `Engine/Source/Cores/AudioCore.cpp`), so `System::playSound` on preloaded `FMOD_CREATESAMPLE` sounds is legal from a non-main thread. Preloading itself must happen on the main thread if it goes through `ResourceCache`; `Drumset::loadSound` uses raw FMOD and carries no such restriction, but is main-thread today.
-- **Vsync is not optional**: `BGFX_RESET_VSYNC` is set unconditionally in `Renderer.cpp` — the poll cadence floor is the display refresh, and there is no frame-rate cap logic beyond it (the `FPS = 144` constant in `Engine/Source/Engine/Engine.h` is unused).
+- **VSync and the frame cap are player settings** (`Graphics.VSync`, `Graphics.MaxFrameRate`; `Engine/Docs/Player-Settings.md`), as is `Graphics.LowLatency`. With VSync on, the frame pacer times each frame against the display's refresh rather than queueing it early.
 - **Variable timestep**: no fixed-tick simulation exists to decouple judgment cadence from render cadence (`Engine/Docs/Architecture.md`; fixed timestep is a stated engine priority motivated by this game).
 - **Menus are RmlUi documents composited every frame** (`Engine/Docs/UI-RmlUi-and-ImGui.md`) — UI-side feedback (combo counters etc.) no longer has a 60 fps cap, but model values reach the screen on the frame after they are set.
 - **`CameraCore` updates in LateUpdate** (`Engine/Docs/Architecture.md`) — camera-dependent visuals computed in `Update` see last frame's camera.
