@@ -188,7 +188,7 @@ quadrantChart
 
 Re-rate this doc when any of: item 1 or 2 lands (the scorecard's two worst rows flip); the engine ships fixed timestep or vsync options (re-derive the latency budget); scoring exists (new "game loop" sections become factual docs); or a real latency measurement (loopback test) contradicts the derived budget in [Latency-and-Responsiveness.md](Latency-and-Responsiveness.md).
 
-## 8. Frame Time (assessed 2026-11-30, game 44e0755, engine c6e71768)
+## 8. Frame Time (assessed 2026-11-30, game 44e0755, engine c6e71768; hitches against engine fae5746c plus the text warm-up)
 
 Measured on the development machine (Profile build, RTX 4090, 5120x1440). The engine side of this is in `Engine/Docs/State-of-the-Engine.md` (theme F); the numbers are in `Engine/Docs/Rendering-Pipeline.md` and [Latency-and-Responsiveness.md](Latency-and-Responsiveness.md).
 
@@ -203,6 +203,13 @@ What the game itself does that costs the most, in the order I would take it:
 4. **The HUD is set wholesale every frame**: about 85 model writes and 25 formatted strings a frame whether or not anything changed. A dirty flag from `ApplyJudgement` covers most of it.
 5. **Note gems are created and destroyed per note** through the prefab path. A pool per gem type removes the spikes on dense charts.
 6. **Menu**: `TrackRadioUtils::UpdateModel` builds a `Path` (a filesystem stat) every frame, `Hideout::NextGoal` walks the track list every frame, and the room speaker makes about 33 FMOD calls a frame with no change test.
+
+Hitches, as against frame time (the same forest capture, traced frame by frame):
+
+- **The first judgement of a song cost a frame**: the HUD's outlined text built its glyph textures the first time it showed. Fixed in the engine (text warm-up; [UI-and-Menus.md](UI-and-Menus.md) → HUD text and the first frame it shows). Story captions with characters outside ASCII can still do it once each.
+- **Every camera cut in the forest cost about 25 frames of extra main-thread work**: some 3,100 tree parts cross-faded their level of detail at once, each drawn on its own. The engine now snaps levels on a cut (`Engine/Docs/Rendering-Pipeline.md` → LOD crossfade); trees wrapping round their loop did the same and snap too.
+- **After any hitch, frames could start in pairs for most of a second** (3 ms, 17 ms, 3 ms... at an unchanged frame rate): the engine's frame pacer planned from a stale time. Fixed (`Engine/Docs/Rendering-Pipeline.md` → Frame pacing, The turn).
+- With those three gone the longest frame of the 14 s capture is 5.5 ms of main-thread work against a median 3.1-3.3.
 
 Traps found on the way:
 

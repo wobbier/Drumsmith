@@ -424,6 +424,8 @@ private:
 	std::string m_lyricSung;
 	std::string m_lyricRest;
 	std::string m_lyricNext;
+	// This song's lyric and title characters were handed to the UI's text warm-up.
+	bool m_lyricsWarmed = false;
 	// The story caption the HUD shows (VenueShow::StoryCaption).
 	std::string m_storyCaption;
 	float m_venueSwapTimer = 0.f;

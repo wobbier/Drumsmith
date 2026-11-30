@@ -514,6 +514,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
         ui->ModelSetNumber( kModel, "practice", inTrackData.m_practice );
     }
     m_lyrics.Clear();
+    m_lyricsWarmed = false;
     // A lesson's sticking is its lyric line, whatever the lyrics setting says.
     if( GameSettings::GetInstance().LyricsOnHud() || inTrackData.m_practice )
     {
@@ -661,6 +662,7 @@ void NoteHighwayCore::BeginPreview( TrackData& inTrackData )
     m_previewRearm = true;
     m_isPaused = false;
     m_lyrics.Clear();
+    m_lyricsWarmed = false;
     if( GameSettings::GetInstance().LyricsOnHud() )
     {
         m_lyrics.Build( inTrackData.m_venue.m_lyrics, inTrackData.m_venue.m_vocalPhrases, inTrackData.m_venue.m_vocalNotes );
@@ -712,6 +714,7 @@ void NoteHighwayCore::RefreshPreview( int inParts )
         m_venueShow.Clear();
         BuildVenue();
         m_lyrics.Clear();
+        m_lyricsWarmed = false;
         if( GameSettings::GetInstance().LyricsOnHud() )
         {
             m_lyrics.Build( m_trackData->m_venue.m_lyrics, m_trackData->m_venue.m_vocalPhrases, m_trackData->m_venue.m_vocalNotes );
@@ -3591,6 +3594,24 @@ void NoteHighwayCore::UpdateLyrics( RmlUiCore& inUi )
 {
     // The karaoke line: what's been sung of it, the rest, and the next line under it. Set only
     // when they change.
+    if( !m_lyricsWarmed )
+    {
+        // The HUD's fonts get this song's characters before it plays (RmlUiCore::WarmText). An
+        // accent or a curly quote the UI has not drawn yet rebuilds the lyric line's glyph
+        // textures on the frame it first shows: several milliseconds, mid-song.
+        m_lyricsWarmed = true;
+        std::string text;
+        for( const Lyrics::Line& line : m_lyrics.Lines() )
+        {
+            text += line.Text;
+        }
+        if( m_trackData )
+        {
+            text += m_trackData->m_trackName;
+            text += m_trackData->m_artistName;
+        }
+        inUi.WarmText( text );
+    }
     std::string sung;
     std::string rest;
     std::string next;

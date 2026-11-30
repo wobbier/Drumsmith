@@ -4,6 +4,8 @@
 >
 > Updated 2026-11-17 against the working tree (the Linear ticket pass, DRU-14 to DRU-54, on game commit 4f29840; engine submodule at c5bb6135): the tabbed settings panel (Drum Kit, Songs), the library's details, the DLC catalogue, the pause menu and the practice page. The rest is as last verified.
 
+> Updated 2026-11-30 (on game commit 7480573, engine fae5746c plus the text warm-up): HUD text and the first frame it shows.
+>
 > Updated 2026-11-27 against the working tree (DRU-98, on game commit 63e7ea2): the in-game crowd meter and results verdict, the pause menu's restart in a one-sitting set, the Crowd Meter setting.
 >
 > Updated 2026-11-29 against the working tree (on game commit 63e7ea2): Back from any device and navigation from the kit (The controller pattern).
@@ -123,6 +125,13 @@ Escape or Resume toggles the overlay (in editor builds **Shift+Escape**: plain E
 - **The meter** (`#crowd-anchor` / `#crowd-meter`) exists only in a campaign song's recorded run (`crowd`). It is a bar standing at the strike line outside the highway's right rail: `#crowd-anchor` is as wide as the centre line to the rail (`rail_offset`, the value the score callout on the left uses), and the bar hangs off its right end. `crowd_fill` is the fill's height, `crowd_mark` the danger tick's, and the classes `grace` (pale: it can't drain yet), `danger` (red and wider, with `#crowd-glow` beating through `crowd_glow`) and `failed` change its look. RmlUi has no JavaScript and the pages use no keyframes, so the beat is a model value. On a screen narrower than 7:5 it moves to the right edge.
 - **FAILED** (`#hud-failed`, `song_failed`) covers the highway for the 1.8 s the music winds down.
 - **The results** (`#results`) gain a verdict for a campaign song (`#results-verdict` with the class `beaten`, `short` or `failed`; `verdict_detail`, `verdict_note`), NEXT SONG only when the song is beaten (`gig_next`), and PRACTISE IT after an unbeaten run (`can_practise`, the `practise` event: `InGameMenuController::PractiseSong` ends the gig and plays the song as song practice). CONTINUE raises `exit` now instead of loading the library itself, so the controller can drop a practice request on the way. The screen scrolls when it is taller than the window.
+
+### HUD text and the first frame it shows (`in_game`)
+
+The HUD's labels are outlined or shadowed (`font-effect` in `InGameMenu.rcss`) and most are hidden under a `data-if` until they are needed: the judgement and its timing, the lyric lines, the caption, FAILED. RmlUi builds a font's glyph textures the first time they are drawn, so the first judgement of a song used to cost a frame (9.8 ms of main-thread work against 3.3, in every run of a capture on the development machine). The engine now builds them when the document loads (`RmlUiCore::WarmText`, `Engine/Docs/UI-RmlUi-and-ImGui.md` → Text warm-up).
+
+- `NoteHighwayCore::UpdateLyrics` hands the song's lyric lines, title and artist to `WarmText` once per song (`m_lyricsWarmed`), so an accent or a curly quote in a lyric doesn't rebuild the lyric line's textures the first time it is sung.
+- Not covered: a story caption's characters (`VenueShow::StoryCaption` is asked by time, not listed), and text sizes that change with the window (`vh` units) after a resize.
 
 ### Practice (`practice_menu`)
 
