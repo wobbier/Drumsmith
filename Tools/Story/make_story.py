@@ -10,6 +10,7 @@ placed in the campaign yet) go to the game file's own ProposedSets, which nothin
     python3 Tools/Story/make_story.py
 """
 import json
+import math
 import os
 import sys
 
@@ -35,6 +36,9 @@ VENUES = {
     "s13-event-horizon": "StoryEventHorizon",
 }
 GIG_VENUES = {"Club", "Festival", "Arena"}
+# A set's crowd meter tuning (CoreGame/CrowdMeter.h), per second of music. The game clamps each
+# value and uses its own default for a key that is left out.
+METER_KEYS = ("Start", "Danger", "Perfect", "Great", "Good", "Miss", "GraceSeconds")
 
 
 def scene_there(scene):
@@ -77,6 +81,21 @@ def song(entry):
     return out
 
 
+def meter(entry):
+    block = entry.get("Meter")
+    if block is None:
+        return {}
+    if not isinstance(block, dict):
+        sys.exit(f"{entry['Id']}: Meter must be an object of {', '.join(METER_KEYS)}")
+    unknown = sorted(set(block) - set(METER_KEYS))
+    if unknown:
+        sys.exit(f"{entry['Id']}: Meter has no key {', '.join(unknown)} (it takes {', '.join(METER_KEYS)})")
+    for key, value in block.items():
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            sys.exit(f"{entry['Id']}: Meter's {key} must be a number, not {value!r}")
+    return {key: block[key] for key in METER_KEYS if key in block}
+
+
 def story_set(entry):
     reward = entry.get("Reward") or {}
     requires = entry.get("Requires") or {}
@@ -88,10 +107,12 @@ def story_set(entry):
         "Venue": venue(entry),
         "VenueBase": entry.get("VenueBase", ""),
         "PassAccuracy": round(entry.get("PassAccuracy", 0.7) * 100.0, 1),
-        "Requires": {"StorySets": requires.get("Sets", []), "Members": requires.get("Members", [])},
-        "Songs": [song(s) for s in entry["Songs"]],
-        "Rewards": [reward["Item"]] if reward.get("Item") else [],
     }
+    if meter(entry):
+        out["Meter"] = meter(entry)
+    out["Requires"] = {"StorySets": requires.get("Sets", []), "Members": requires.get("Members", [])}
+    out["Songs"] = [song(s) for s in entry["Songs"]]
+    out["Rewards"] = [reward["Item"]] if reward.get("Item") else []
     for key in ("Credits", "PostCredits", "OneSitting", "Continuous"):
         if entry.get(key):
             out[key] = True

@@ -46,8 +46,9 @@ def export(source, name):
         wreck(parts)
 
     # Each export contains both sides of one axle. The four tandem axles
-    # share a mesh, including the inner tyres and the outer chrome hardware.
-    wheels = ('Road tire', 'Pressed wheel rim', 'Wheel dish', 'Oil hub', 'Lug nut', 'Rim vent')
+    # share a mesh, including the inner tyres and the outer chrome hardware. (The bead and rim
+    # lip are curves on the tyres: left in the body they ride its springs off the wheels.)
+    wheels = ('Road tire', 'Moulded sidewall bead', 'Pressed wheel rim', 'Rolled rim lip', 'Wheel dish', 'Oil hub', 'Lug nut', 'Rim vent')
     body, steer, dual = [], [], []
     tractor, trailer = [], []
     for obj, src in parts:

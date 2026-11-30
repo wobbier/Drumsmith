@@ -197,7 +197,8 @@ def kit_corner(s, dress):
     base = (dx + 1.55, 0, dz + 0.55)
     rod(s, kit, "Boom stand", base, (base[0], 2.05, base[2]), 0.03, (0.06, 0.06, 0.07), metallic=0.5)
     rod(s, kit, "Boom arm", (base[0], 2.05, base[2]), (dx + 0.35, 2.3, dz - 0.6), 0.022, (0.06, 0.06, 0.07), metallic=0.5)
-    s.box("Room mic", kit, (dx + 0.35, 2.24, dz - 0.6), (0.06, 0.16, 0.06), (0.75, 0.75, 0.78), shape="Cylinder", metallic=0.8, rough=0.3)
+    mic = s.prop("Room mic", kit, "Assets/Hideout/Models/RibbonMic.obj", (dx + 0.35, 2.3, dz - 0.6))
+    mic.components[0]["Rotation"] = [180, 0, 0]
     for k in range(3):
         a = math.radians(k * 120)
         rod(s, kit, f"Boom leg {k}", (base[0], 0.35, base[2]), (base[0] + 0.32 * math.sin(a), 0.01, base[2] + 0.32 * math.cos(a)), 0.02, (0.06, 0.06, 0.07))

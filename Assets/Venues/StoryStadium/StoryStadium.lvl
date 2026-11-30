@@ -17435,7 +17435,7 @@
      "Type": "Transform",
      "Position": [
       0.0,
-      0.17,
+      0.0,
       0.0
      ],
      "Rotation": [
@@ -17444,31 +17444,20 @@
       0.0
      ],
      "Scale": [
-      0.31,
-      0.17,
-      0.25
+      0.515,
+      0.56,
+      0.76
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.03,
-       0.03,
-       0.035
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.5
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/FlightCaseWide.obj"
     }
    ]
   },
   {
-   "GUID": "037ae40fd5bea2e3",
-   "Name": "Case corners",
+   "GUID": "1b1e0d6de8aa619d",
+   "Name": "Bucket grip mat",
    "DestroyOnLoad": true,
    "Parent": "6b618a82baa790db",
    "Components": [
@@ -17476,7 +17465,7 @@
      "Type": "Transform",
      "Position": [
       0.0,
-      0.34,
+      0.343,
       0.0
      ],
      "Rotation": [
@@ -17485,9 +17474,9 @@
       0.0
      ],
      "Scale": [
-      0.32,
-      0.01,
-      0.26
+      0.215,
+      0.007,
+      0.195
      ]
     },
     {
@@ -17497,12 +17486,12 @@
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       0.5,
-       0.5,
-       0.52
+       0.07,
+       0.065,
+       0.06
       ],
-      "Metallic": 0.8,
-      "Roughness": 0.9
+      "Metallic": 0.0,
+      "Roughness": 0.95
      }
     }
    ]

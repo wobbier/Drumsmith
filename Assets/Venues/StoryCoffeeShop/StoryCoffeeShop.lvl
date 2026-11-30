@@ -9120,7 +9120,7 @@
      "Type": "Transform",
      "Position": [
       1.62,
-      0.3,
+      0.0,
       2.45
      ],
      "Rotation": [
@@ -9129,25 +9129,14 @@
       0.0
      ],
      "Scale": [
-      0.17,
-      0.3,
-      0.17
+      1.12,
+      0.8571,
+      1.14
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.26,
-       0.15,
-       0.09
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/Stool.obj"
     }
    ]
   },
@@ -18721,30 +18710,19 @@
       -1.2
      ],
      "Rotation": [
-      36.3268,
-      28.0725,
+      36.32682595212023,
+      28.07248693585296,
       0.0
      ],
      "Scale": [
-      0.08,
-      0.08,
-      0.1
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.04,
-       0.04,
-       0.045
-      ],
-      "Metallic": 0.6,
-      "Roughness": 0.9
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/ClampLamp.obj"
     }
    ]
   },
@@ -18806,30 +18784,19 @@
       -1.2
      ],
      "Rotation": [
-      36.3268,
-      -28.0725,
+      36.32682595212023,
+      -28.07248693585296,
       0.0
      ],
      "Scale": [
-      0.08,
-      0.08,
-      0.1
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.04,
-       0.04,
-       0.045
-      ],
-      "Metallic": 0.6,
-      "Roughness": 0.9
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/ClampLamp.obj"
     }
    ]
   },

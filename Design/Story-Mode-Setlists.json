@@ -27,6 +27,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.6,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.1,
+        "Great": 0.08,
+        "Good": 0.06,
+        "Miss": 0.05,
+        "GraceSeconds": 15
+      },
       "NotesPerSecond": [
         1.0,
         3.0
@@ -223,6 +232,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.6,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.1,
+        "Great": 0.08,
+        "Good": 0.06,
+        "Miss": 0.053,
+        "GraceSeconds": 15
+      },
       "NotesPerSecond": [
         1.5,
         3.5
@@ -421,6 +439,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.65,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.1,
+        "Great": 0.08,
+        "Good": 0.06,
+        "Miss": 0.056,
+        "GraceSeconds": 12
+      },
       "NotesPerSecond": [
         2.0,
         4.0
@@ -623,6 +650,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.65,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.095,
+        "Great": 0.076,
+        "Good": 0.057,
+        "Miss": 0.059,
+        "GraceSeconds": 12
+      },
       "NotesPerSecond": [
         2.5,
         5.0
@@ -830,6 +866,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.65,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.095,
+        "Great": 0.076,
+        "Good": 0.057,
+        "Miss": 0.062,
+        "GraceSeconds": 10
+      },
       "NotesPerSecond": [
         3.0,
         6.0
@@ -1037,6 +1082,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.7,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.09,
+        "Great": 0.072,
+        "Good": 0.054,
+        "Miss": 0.067,
+        "GraceSeconds": 10
+      },
       "NotesPerSecond": [
         3.5,
         6.5
@@ -1249,6 +1303,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.7,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.09,
+        "Great": 0.072,
+        "Good": 0.054,
+        "Miss": 0.071,
+        "GraceSeconds": 9
+      },
       "NotesPerSecond": [
         4.0,
         7.0
@@ -1469,6 +1532,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.72,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.085,
+        "Great": 0.068,
+        "Good": 0.051,
+        "Miss": 0.077,
+        "GraceSeconds": 8
+      },
       "NotesPerSecond": [
         4.5,
         8.0
@@ -1687,6 +1759,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.72,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.08,
+        "Great": 0.064,
+        "Good": 0.048,
+        "Miss": 0.083,
+        "GraceSeconds": 8
+      },
       "NotesPerSecond": [
         5.0,
         8.5
@@ -1907,6 +1988,15 @@
       ],
       "OptionalOnStage": [],
       "PassAccuracy": 0.75,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.08,
+        "Great": 0.064,
+        "Good": 0.048,
+        "Miss": 0.091,
+        "GraceSeconds": 7
+      },
       "NotesPerSecond": [
         6.0,
         10.0
@@ -2161,6 +2251,15 @@
         "keys"
       ],
       "PassAccuracy": 0.78,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.075,
+        "Great": 0.06,
+        "Good": 0.045,
+        "Miss": 0.095,
+        "GraceSeconds": 7
+      },
       "NotesPerSecond": [
         6.5,
         11.0
@@ -2419,6 +2518,15 @@
         "keys"
       ],
       "PassAccuracy": 0.8,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.07,
+        "Great": 0.056,
+        "Good": 0.042,
+        "Miss": 0.1,
+        "GraceSeconds": 6
+      },
       "NotesPerSecond": [
         7.0,
         12.0
@@ -2642,6 +2750,15 @@
         "keys"
       ],
       "PassAccuracy": 0.85,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.065,
+        "Great": 0.052,
+        "Good": 0.039,
+        "Miss": 0.111,
+        "GraceSeconds": 5
+      },
       "NotesPerSecond": [
         8.0,
         13.0
@@ -3282,7 +3399,8 @@
             {
               "On": "section:fast_part|at:0.5",
               "StateAfter": [
-                "denied"
+                "denied",
+                "band_struck"
               ],
               "Shot": "story/denied",
               "Do": "Denied, as the tempo breaks. The light and the gates go out at a stroke; a red glare where they stood, and lightning down out of it onto the singer's raised hand, twice.",
@@ -3870,15 +3988,31 @@
               "Do": "Match cut on a stick stroke: the cop's hands giving CPR on Earth, slow motion, the trailer still burning, red and blue across his face."
             },
             {
-              "On": "section:verse_1+7.5",
+              "On": "section:verse_1",
+              "StateAfter": [
+                "pocket"
+              ],
+              "Shot": "story/pocket",
+              "Do": "Earth, the same road, the cop still pumping. Low across the drummer’s hip: a beam of light comes up out of their pocket and stands into the night. The camera draws back and up as the cop’s head turns to it."
+            },
+            {
+              "On": "section:verse_1+15.6",
+              "StateAfter": [
+                "license"
+              ],
+              "Shot": "story/license",
+              "Do": "Earth. A medic has the compressions; the cop kneels beside the drummer with the card from that pocket in both hands, its light on his face. From in front of him, round to over his shoulder and down onto it: LICENSE TO ROCK."
+            },
+            {
+              "On": "section:chorus_1+6.25",
               "StateAfter": [
                 "innocent"
               ],
               "Shot": "story/innocent",
-              "Do": "Earth, the same road, a medic on the compressions now. Over the cop’s shoulder: his partner holds up a sheet off the dispatch, INNOCENT stamped across it. The camera goes back behind his head as he looks up from it, and the focus goes out to the drummer under the medic’s hands."
+              "Do": "Earth, the same road. The licence has been run: over the cop’s shoulder, his partner holds up a sheet off the dispatch, INNOCENT stamped across it. The camera goes back behind his head as he looks up from it, and the focus goes out to the drummer under the medic’s hands."
             },
             {
-              "On": "section:chorus_1",
+              "On": "section:chorus_1+22.6",
               "StateAfter": [
                 "loading"
               ],

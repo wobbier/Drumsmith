@@ -3601,34 +3601,23 @@
      "Type": "Transform",
      "Position": [
       1.25,
-      2.24,
+      2.3,
       2.65
      ],
      "Rotation": [
-      0.0,
-      0.0,
-      0.0
+      180,
+      0,
+      0
      ],
      "Scale": [
-      0.03,
-      0.08,
-      0.03
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.75,
-       0.75,
-       0.78
-      ],
-      "Metallic": 0.8,
-      "Roughness": 0.3
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/RibbonMic.obj"
     }
    ]
   },

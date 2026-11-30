@@ -415,7 +415,8 @@ def dead(s, parent, label, who, at, yaw, **pose):
 def crash_site(s, parent, venue, o, flags, cop=None, ems=False, burning=True, lying=None, wreck_at=(3.0, 0.0, -2.0), ambulance=True):
     """The crash site around o: the wreck (burning), the band on the asphalt and a dropped stick.
     flags: the flags the figures change at ('wake': the drummer opens their eyes, 'nod': the cop
-    nods, 'relieved': a medic takes the compressions over from the cop, 'lifted': the drummer is
+    nods, 'noticed': the cop at the compressions is the caller's from then on, 'relieved': a medic
+    takes the compressions over from the cop, 'lifted': the drummer is
     off the road, on the gurney, and the cop with them). cop: (x, yaw,
     z) where the cop kneels giving CPR (None: no cop). ems: the medics and (ambulance) their
     ambulance and stretcher. lying: who lies where ({member: (x, z, yaw)} relative to o) instead of the usual
@@ -451,7 +452,7 @@ def crash_site(s, parent, venue, o, flags, cop=None, ems=False, burning=True, ly
         ahead = P_rot((0, 0, 0.22), cop[1])
         cpos = (cop[0] + ahead[0], 0, cop[2] + ahead[2])
         # Compressions, about 110 a minute (in slow motion under a SlowMotion group).
-        P.actor(s, P.between(s, g, 'Cop CPR', flags.get('cop'), flags.get('relieved') or flags.get('lifted') or flags.get('nod'), 0.0 if flags.get('lifted') else 0.2, cpos), 'Cop',
+        P.actor(s, P.between(s, g, 'Cop CPR', flags.get('cop'), flags.get('noticed') or flags.get('relieved') or flags.get('lifted') or flags.get('nod'), 0.0 if flags.get('lifted') else 0.2, cpos), 'Cop',
                 *COP_LOOK, cpos, cop[1], motion=P.compressions(venue), **P.kneeling_over())
         if flags.get('relieved'):
             # A medic has the compressions from then on, in the cop's place (a cut: no fade).
@@ -992,7 +993,8 @@ def highway():
         s.light(f'Deck strobe {i}', trailer_body, rel((x * 0.4, 4.42, 8.74), HITCH), 'Point', (1, 1, 1), 900.0, 16, show='Strobe', group=i)
     for x in (-0.98, 0.98):
         A.glow_card(s, tractor, V, 'Tractor headlight', rel((x, 1.23, 15.51), TRACTOR_MID), 0.8, (1.0, 0.95, 0.8), 6.0)
-    s.light('Tractor headlights', tractor, rel((0, 1.23, 15.55), TRACTOR_MID), 'Spot', (1.0, 0.93, 0.8), 6000.0, 90, rot=(6, 0, 0), inner=14, outer=32)
+    lamp = rel((0.98, 1.23, 15.55), TRACTOR_MID)
+    A.headlights(s, tractor, lamp[0], lamp[1], lamp[2], 6000.0, 90, inner=14, outer=32, name='Tractor headlight')
     for x in (-1.01, 1.01):
         A.particles(s, tractor, 'Stack smoke', rel((x, 3.96, 10.81), TRACTOR_MID), Shape='Cone', ConeAngle=8, ShapeRadius=0.1, Lifetime=[0.8, 1.4],
                     Speed=[2, 4], Size=[0.3, 0.6], EndSize=4.0, StartColor=[0.12, 0.12, 0.13], StartColor2=[0.2, 0.2, 0.2], EndColor=[0.1, 0.1, 0.1], StartAlpha=0.5,
@@ -1003,18 +1005,6 @@ def highway():
                               StartColor=[1.0, 0.8, 0.3], StartColor2=[1.0, 0.45, 0.08], EndColor=[0.8, 0.1, 0.01], Intensity=7.0, Gravity=0.2, Drag=0.6, NoiseStrength=0.5,
                               Blend='Additive', EmissionRate=0, BurstCount=0, MaxParticles=300, Texture=A.tex(V, 'Puff'), FadeIn=0.05)
             jet.add({'Type': 'VenueAccent', 'Beats': 4, 'Particles': 220})
-    # A chain dragging off each back corner, throwing sparks down the road (swinging with the
-    # trailer, not bouncing with its body: it lies on the road).
-    ground_contact = P.clip(V, 'ChainContact', JUMP_FRAMES, [P.track('Position', [
-        (0, (0, 0, 0)), (RAMP_FRAMES, (0, 0, 0)), (RAMP_FRAMES + 1, (0, -1000, 0)),
-        (int(LAND), (0, -1000, 0)), (int(LAND) + 1, (0, 0, 0)), (JUMP_FRAMES, (0, 0, 0))])])
-    scrape = CIR.clocked(s, trailer, 'Chains against asphalt', 'big_air', ground_contact, loop=False)
-    for x in (-1.22, 1.22):
-        s.box('Drag chain', trailer, rel((x, 0.42, 0.8), HITCH), (0.05, 0.9, 0.05), (0.2, 0.2, 0.22), rot=(-35, 0, 0), metallic=0.8, shadows=False)
-        A.particles(s, scrape, 'Chain sparks', rel((x, 0.06, 0.52), HITCH), (-78, 0, 0), Shape='Cone', ConeAngle=16, ShapeRadius=0.05, Lifetime=[0.35, 0.9], Speed=[14, 34], Size=[0.03, 0.07],
-                    StartColor=[1.0, 0.85, 0.5], StartColor2=[1.0, 0.55, 0.15], EndColor=[0.9, 0.2, 0.02], Intensity=7.0, Gravity=0.6, Drag=0.1, NoiseStrength=0.8,
-                    Blend='Additive', EmissionRate=70, MaxParticles=90, Alignment='Stretched', StretchFactor=0.035, FadeIn=0.02)
-        s.light('Spark light', scrape, rel((x, 0.5, 0.40), HITCH), 'Point', (1.0, 0.6, 0.2), 30.0, 5)
 
     # The cruiser behind, the cop at the wheel: driving, then the radio, then the nod. (It holds
     # its place behind the rig, so the shots through its windscreen hold theirs.)
@@ -1466,8 +1456,8 @@ def hell():
     A.particles(s, no, 'Thunderhead', (0, GATE_FAR + 3, 3), Shape='Sphere', ShapeRadius=13.0, Lifetime=[2.5, 4.5], Speed=[1.0, 4.0], Size=[9.0, 17.0], EndSize=1.5,
                 StartColor=[0.05, 0.03, 0.04], StartColor2=[0.12, 0.05, 0.06], EndColor=[0.03, 0.02, 0.03], StartAlpha=0.6, EndAlpha=0.0, FadeIn=0.12, Gravity=0.0, Drag=0.3,
                 NoiseStrength=1.5, NoiseFrequency=0.2, Blend='Alpha', Lit=False, EmissionRate=70, MaxParticles=320, Texture=A.tex(V, 'Puff'), AngularVelocity=[-25, 25])
-    A.glow_card(s, no, V, 'The refusal', (0, GATE_FAR - 3, 3), 26.0, (1.0, 0.05, 0.02), 3.0, (90, 0, 0))
-    A.glow_card(s, no, V, 'The refusal, its heart', (0, GATE_FAR - 4, 3), 9.0, (1.0, 0.4, 0.25), 5.0, (90, 0, 0))
+    A.glow_card(s, no, V, 'The refusal', (0, GATE_FAR - 3, 3), 18.0, (1.0, 0.05, 0.02), 0.9, (90, 0, 0))
+    A.glow_card(s, no, V, 'The refusal, its heart', (0, GATE_FAR - 4, 3), 4.5, (1.0, 0.4, 0.25), 1.6, (90, 0, 0))
     s.light('Refusal', no, (0, 18, 3), 'Point', (1.0, 0.12, 0.06), 7000.0, 70, fog=CIR.FOG)
     # And out of it the bolt, down the way they came up, onto the hand the singer holds against
     # it: lightning, so it is there for a few frames, gone, and strikes again by another path
@@ -1480,8 +1470,8 @@ def hell():
         flicker = P.play(s, denied, f'The bolt {i}', 'denied', P.clip(V, name, 20, [P.track('Scale', keys)]), struck)
         away = tuple(g - c for g, c in zip(GATE_AT, struck))
         A.model(s, flicker, 'Bolt', A.bolt(V, seed), away, look_rotation(GATE_AT, struck), (1.5, 1.5, math.dist(GATE_AT, struck)),
-                A.mat(V, 'Glow', (0, 0, 0), glow=(1.0, 0.85, 0.8), power=60.0, additive=True, both=True), shadows=False)
-        A.glow_card(s, flicker, V, 'Where it strikes', (0, 0, 0), 2.6 - 0.6 * i, (1.0, 0.8, 0.7), 4.0)
+                A.mat(V, 'Glow', (0, 0, 0), glow=(1.0, 0.85, 0.8), power=22.0, additive=True, both=True), shadows=False)
+        A.glow_card(s, flicker, V, 'Where it strikes', (0, 0, 0), 0.85 - 0.2 * i, (1.0, 0.8, 0.7), 2.2)
 
     # The free fall ('free_fall' until they hit): the air tearing up past them, a pale trail over each of
     # them, so they show as streaks against the night from the ground.
@@ -1944,9 +1934,9 @@ def hell():
     def up_from_eyes(degrees):
         return (lens[0], lens[1] + 40 * math.sin(math.radians(degrees)), lens[2] + 40 * math.cos(math.radians(degrees)))
     shot(s, marks, 'reach', lens, up_from_eyes(34), 72, 6.35, hand=True, pov=True, end=(lens, up_from_eyes(38), 66))
-    # (From nearly in line with them, so the singer, the bolt and the thunderhead stand over one
-    # another, and the lead takes all three clear of the highway together.)
-    shot(s, marks, 'denied', (1.2, 1.0, -5.0), (0.2, 9.5, 9), 72, 1.55, hand=True, lead='l', end=((1.1, 1.1, -4.6), (0.2, 10.5, 9), 74))
+    # (From behind the singer and off their shoulder, so the elbow and the path down from
+    # the cloud show in profile as the bolt hits.)
+    shot(s, marks, 'denied', (3.3, 1.0, -4.0), (0.0, 6.0, 5.2), 72, 1.55, hand=True, lead='l', end=((3.5, 1.1, -3.8), (0.0, 5.8, 5.2), 74))
     shot(s, marks, 'apex', (-11.0, 1.0, -7.0), (0, 3.0, 3.0), 46, 4.85, lead='r', end=((-10.5, 1.4, -6.6), (0, 3.0, 3.0), 44))
     # (Out to the side of them and tipped 18 degrees off straight down toward them: that near
     # straight down the Director keeps the picture's top toward +z, so they are to one side of it

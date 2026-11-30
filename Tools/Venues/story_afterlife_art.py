@@ -183,8 +183,8 @@ def _draw(name, path):
     elif name == 'Innocent':
         # The sheet the cop is shown at the crash site (My Hero): a line or two of a typed
         # dispatch, and across the middle of it, as tall as will go, the one word.
-        typed = text_mask(['STATE POLICE DISPATCH', '', 'RE. PURSUIT MILE 66', '', '', '', '', '', '', '', '',
-                           'WRONG VEHICLE', 'CALL OFF PURSUIT', ''], S, S, 2)
+        typed = text_mask(['STATE POLICE DISPATCH', '', 'RE. LICENSE TO ROCK', '', '', '', '', '', '', '', '',
+                           'LICENSE VALID', 'CALL OFF PURSUIT', ''], S, S, 2)
         word, px, py = set(), 5, 11
         for ci, ch in enumerate('INNOCENT'):
             bits = FONT[ch]
@@ -203,6 +203,36 @@ def _draw(name, path):
             if (x, y) in typed:
                 return (0.2, 0.2, 0.22)
             return (0.93, 0.92, 0.86)
+    elif name == 'License':
+        # The card out of the drummer's pocket (My Hero): a driving licence's layout, a photo on
+        # the left, and what it licenses in the biggest type that fits. (The card is 1.6 times as
+        # wide as it is high, so everything here is drawn narrow.)
+        title = text_mask(['STATE OF ROCK'], S, 44, 2)
+        words = set()
+        for line, y0, scale in (('LICENSE', 58, 3), ('TO ROCK', 106, 3), ('CLASS  DRUMS', 160, 1), ('EXP.  NEVER', 178, 1), ('VALID IN ALL', 200, 1), ('STATES OF MIND', 216, 1)):
+            for ci, ch in enumerate(line):
+                bits = FONT.get(ch, FONT[' '])
+                for r in range(7):
+                    for c in range(5):
+                        if bits[r * 5 + c] == '1':
+                            for dy in range(scale * 2):
+                                for dx in range(scale):
+                                    words.add((112 + (ci * 6 + c) * scale + dx, y0 + r * scale * 2 + dy))
+
+        def f(x, y):
+            if y < 44:
+                return (0.95, 0.93, 0.85) if (x, y) in title else (0.03, 0.05, 0.2)
+            if 44 <= y < 50 or y >= 236:
+                return (0.85, 0.6, 0.12)
+            if 14 <= x < 98 and 62 <= y < 222:
+                # The photo: head and shoulders against a pale blue.
+                u, v = (x - 56) / 42.0, (y - 62) / 160.0
+                if math.hypot(u / 0.5, (v - 0.36) / 0.21) < 1 or (v > 0.6 and abs(u) < 0.42 + (v - 0.6) * 1.2):
+                    return (0.07, 0.06, 0.07)
+                return (0.5, 0.65, 0.8)
+            if (x, y) in words:
+                return (0.45, 0.02, 0.02) if y < 140 else (0.08, 0.08, 0.12)
+            return (0.95, 0.9, 0.72)
     else:
         raise KeyError(name)
     texture(path, S, f, alpha=(name in ('Puff', 'CloudPuff')))
@@ -1721,23 +1751,28 @@ def bolt(venue, seed):
     def build(m):
         rng = random.Random(seed)
 
-        def run(p0, p1, n, jag, w0, w1):
-            pts = []
-            for i in range(n + 1):
-                q = lerp(p0, p1, i / n)
-                k = 0.0 if i in (0, n) else jag
-                pts.append((q[0] + rng.uniform(-k, k), q[1] + rng.uniform(-k, k), q[2]))
+        def run(p0, p1, levels, jag, w0, w1):
+            # Displace long spans first so small forks follow a coherent lightning channel.
+            pts = [p0, p1]
+            for _ in range(levels):
+                split = [pts[0]]
+                for a, b in zip(pts, pts[1:]):
+                    x, y, z = lerp(a, b, rng.uniform(0.38, 0.62))
+                    split.extend([(x + rng.uniform(-jag, jag), y + rng.uniform(-jag, jag), z), b])
+                pts = split
+                jag *= 0.56
+            n = len(pts) - 1
             for i in range(n):
                 a, b = pts[i], pts[i + 1]
                 for ax in ((1, 0, 0), (0, 1, 0)):
                     ha, hb = mul(ax, w0 + (w1 - w0) * i / n), mul(ax, w0 + (w1 - w0) * (i + 1) / n)
                     m.face([sub(a, ha), add(a, ha), add(b, hb), sub(b, hb)], uvs=[(0, 0.5), (1, 0.5), (1, 0.5), (0, 0.5)], both=True)
             return pts
-        main = run((0, 0, 0), (0, 0, 1), 16, 1.0, 0.22, 0.1)
-        for _ in range(5):
-            a = main[rng.randrange(2, 13)]
-            b = (a[0] + rng.uniform(-2.5, 2.5), a[1] + rng.uniform(-2.5, 2.5), min(a[2] + rng.uniform(0.1, 0.22), 0.97))
-            run(a, b, 5, 0.5, 0.09, 0.02)
+        main = run((0, 0, 0), (0, 0, 1), 6, 1.3, 0.12, 0.055)
+        for _ in range(9):
+            a = main[rng.randrange(6, 52)]
+            b = (a[0] + rng.uniform(-2.2, 2.2), a[1] + rng.uniform(-2.2, 2.2), min(a[2] + rng.uniform(0.06, 0.19), 0.98))
+            run(a, b, 3, 0.38, 0.045, 0.005)
     return prop(venue, f'Bolt{seed}', build, 'Glow')
 
 

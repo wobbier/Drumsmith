@@ -3,8 +3,13 @@ Fighters - My Hero"), far off along +x in heaven's scene. Each cut to Earth is t
 happens to the band, one place at a time, each on its own story flag:
 
   cpr            the crash site at night: the cop's hands on the drummer's chest (slow motion)
-  innocent       the same road, a medic on the compressions now: the cop's partner holds a sheet
-                 off the dispatch up to him, INNOCENT across it, and he looks from it to the drummer
+  pocket         the same road: a beam of light comes up out of the drummer's pocket, and the cop,
+                 still pumping, turns his head to it
+  license        the same road, a medic on the compressions now: the cop on his knees beside the
+                 drummer with the card out of that pocket in both hands, its light on his face:
+                 LICENSE TO ROCK
+  innocent       the same road: the cop's partner holds a sheet off the dispatch up to him (the
+                 licence was run), INNOCENT across it, and he looks from it to the drummer
   loading        the same road: the drummer on a gurney going into the back of an ambulance
   ambulance_run  the highway: the ambulance at speed inside an escort of cruisers, a helicopter over it
   defib          inside that ambulance: paddles on the drummer's chest, everything on a hook or a
@@ -451,7 +456,7 @@ def crash(s, root, marks, V, M):
     M.cruiser(s, earth, V, (E[0] - 7.5, 0, E[2] - 9), 24, door_open=True)
     # The cop kneels at the drummer's chest (the body lies at yaw 200 from its feet at (-1, 1)), facing across it.
     cop_at = (-1.26, 110, 2.48)
-    hand = M.crash_site(s, earth, V, site, {'lifted': 'loading', 'relieved': 'innocent', 'cop': None}, cop=cop_at, ems=True, wreck_at=(4.0, 0, -2.0), ambulance=False)
+    hand = M.crash_site(s, earth, V, site, {'lifted': 'loading', 'noticed': 'pocket', 'relieved': 'license', 'cop': None}, cop=cop_at, ems=True, wreck_at=(4.0, 0, -2.0), ambulance=False)
     cop_eye = (E[0] + cop_at[0], 1.0, E[2] + 6 + cop_at[2])
     for i, (x, z, yaw) in enumerate(((-9.5, -20, 20), (-3.0, -24, -30), (4.5, -22, 60), (-12.0, 12, 80))):
         A.flare(s, earth, V, f'Flare {i}', (E[0] + x, 0, E[2] + z), yaw)
@@ -506,6 +511,7 @@ def crash(s, root, marks, V, M):
     P.actor(s, loading, 'Cop', COP[0], COP[1], cop_stands, 75, Lean=4.0, Nod=8.0, HeadTurn=P.turn_to(cop_stands, 75, (0, 1.0, -3.4), 50.0),
             LeftArm=P.arm(8, 10, 18), RightArm=P.arm(68, 12, 28, grip=0.05))
 
+    licence(s, earth, marks, V, M, site, cop_at)
     innocent(s, earth, marks, V, M, site)
 
     cop_ground = (cop_eye[0], 0, cop_eye[2])
@@ -513,12 +519,12 @@ def crash(s, root, marks, V, M):
     cop_hands = at(cop_ground, M.P_rot((0, 0.3, 0.75), cop_at[1]))
     # From low beside his hands up to his face, so the driver from the chase is known; both to the
     # left of the picture while the highway is up. (The holds of the cuts to Earth run on just past
-    # the chart's next camera cut, 34.3, 56.2, 74.1, 220.7 and 233.2 s in the Harmonix chart: ended
+    # the chart's next camera cut, 34.3, 46.8, 62.4, 78.7, 96.7, 220.7 and 233.2 s in the Harmonix chart: ended
     # before it, the director put up the cut in progress for a fraction of a second.)
     M.shot(s, marks, 'cpr', (cop_hands[0] + 0.9, 0.3, cop_hands[2] - 1.5), cop_hands, 34, 9.5, hand=True, focus=True, lead='l',
            end=((cop_eye[0] + 1.5, 0.75, cop_eye[2] - 1.0), cop_head, 30))
     # From the road beside the gurney as it starts to move, up to the open doors as it goes in.
-    M.shot(s, marks, 'loading', w((2.7, 0.9, -5.9)), w((0, 1.1, -4.0)), 42, 8.7, hand=True, focus=True, lead='r',
+    M.shot(s, marks, 'loading', w((2.7, 0.9, -5.9)), w((0, 1.1, -4.0)), 42, 8.75, hand=True, focus=True, lead='r',
            end=(w((1.7, 1.55, -5.9)), w((-0.05, 1.25, -1.9)), 36))
     return hand, cop_head
 
@@ -560,8 +566,92 @@ def innocent(s, earth, marks, V, M, site):
     # shoulder, the focus going out to the drummer under the medic's hands. While the highway is
     # up, the sheet and then the drummer are on the right of the picture and his head on the left
     # (the lens wide enough at the start for the whole sheet to fit there).
-    M.shot(s, marks, 'innocent', w((0.44, 1.6, -0.42)), w(sheet), 34, 8.3, hand=True, focus=True, lead='r',
+    M.shot(s, marks, 'innocent', w((0.44, 1.6, -0.42)), w(sheet), 34, 7.15, hand=True, focus=True, lead='r',
            end=(w((-0.5, 1.66, -1.2)), chest, 20))
+
+
+GOLD = (1.0, 0.82, 0.45)    # the licence's light
+POCKET = (0.13, 0.25, -0.9)  # the drummer's right hip pocket, in the body's space (see licence)
+
+
+def licence(s, earth, marks, V, M, site, cop_at):
+    """The licence to rock. From the flag pocket a beam of light stands up out of the drummer's
+    right hip pocket (the cop's side) and the cop, still at the compressions, turns his head to
+    it; from the flag license until innocent a medic has the compressions (crash_site,
+    'relieved') and the cop kneels a little down the body, sat up, the card in both hands and its
+    light on his face. Points given in the body's space are from the drummer's feet, +x to their
+    right and -z up the body to the head; in a figure's, from the floor under his knees."""
+    bx, bz, byaw = M.LYING['drummer']
+
+    def on_body(p):
+        return at(site, at((bx, 0, bz), M.P_rot(p, byaw)))
+    pocket = on_body(POCKET)
+    ahead = M.P_rot((0, 0, 0.22), cop_at[1])
+    cpos, cyaw = at(site, (cop_at[0] + ahead[0], 0, cop_at[2] + ahead[2])), cop_at[1]
+
+    # pocket: three more compressions (the clip plays once from the flag, in the site's slow
+    # motion: 6.4 s), his head coming round to the light during the second.
+    over = P.kneeling_over()
+    turn = P.turn_to(cpos, cyaw, pocket, 60.0)
+    lh, rh = over['LeftArm']['Hand'], over['RightArm']['Hand']
+
+    def pump(base, deep, at_frame):
+        keys = []
+        for k in range(3):
+            keys += [(16 * k, base), (16 * k + at_frame, deep)]
+        return keys + [(48, base)]
+    sees = P.clip(V, 'CopSeesLight', 48, [
+        P.ftrack('Bow', pump(over['Bow'], over['Bow'] + 6, 5), 'SmoothStep'),
+        P.ftrack('LeftArm.Hand', pump(lh, (lh[0], lh[1] - 0.05, lh[2]), 5), 'SmoothStep'),
+        P.ftrack('RightArm.Hand', pump(rh, (rh[0], rh[1] - 0.05, rh[2]), 5), 'SmoothStep'),
+        P.ftrack('HeadTurn', [(0, 0.0), (10, 0.0), (28, turn), (48, turn)], 'SmoothStep'),
+        P.ftrack('Turn', [(0, 0.0), (10, 0.0), (30, 16.0), (48, 16.0)], 'SmoothStep'),
+        P.ftrack('Nod', [(0, 15), (10, 17), (28, -6), (48, -10)], 'SmoothStep')])
+    seeing = P.between(s, earth, 'Cop sees the light', 'pocket', 'license', 0.0, cpos)
+    cop = P.actor(s, seeing, 'Cop', COP[0], COP[1], cpos, cyaw, motion=sees, once=True, **over)
+    cop.add({'Type': 'VenueStory', 'Flag': 'pocket', 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': 'Play', 'Speed': 1.0})
+    # The beam grows up out of the pocket when the flag lands and is gone (a cut) once the card
+    # is out: a wide soft shaft with a thin hot one up the middle of it, leaning a little.
+    beam = P.gated(s, earth, 'Pocket light', 'pocket', True, 1.2, pocket)
+    beam = P.gated(s, beam, 'Pocket light (until license)', 'license', False, 0.0, pocket)
+    top = at(pocket, (1.2, 45.0, 2.0))
+    A.shaft(s, beam, V, 'Beam', pocket, top, 1.6, GOLD, 0.3)
+    A.shaft(s, beam, V, 'Beam core', pocket, top, 0.5, (1.0, 0.95, 0.8), 0.8)
+    s.box('Card in the pocket', beam, at(pocket, (0, 0.01, 0)), (0.07, 0.025, 0.012), GOLD, rot=(0, byaw, 0), emissive=GOLD, emissive_intensity=9.0, shadows=False)
+    s.light('Pocket light', beam, at(pocket, (0, 0.45, 0)), 'Point', GOLD, 0.8, 4.0, fog=0.0)
+    # From the road by the drummer's left knee, across the hips; then back and up, to the beam
+    # going up into the night and the cop's face turned to it. No lead: the shot is aimed between
+    # the two, so the beam stands to the left of the highway and the cop to the right of it.
+    face = at(cpos, M.P_rot((0, 0.95, 0.45), cyaw))
+    look = tuple((a + b) / 2 for a, b in zip(face, at(pocket, (0, 0.9, 0))))
+    M.shot(s, marks, 'pocket', on_body((-0.75, 0.35, -0.55)), on_body((POCKET[0], 0.3, POCKET[2] - 0.25)), 40, 6.45, hand=True, focus=True,
+           end=(on_body((-1.3, 0.5, -0.1)), look, 42))
+
+    # license: the cop, 0.75 m down the body from where the medic kneels now, turned a little
+    # toward the drummer's face.
+    down = M.P_rot((0, 0, 0.75), byaw)
+    kpos, kyaw = at(cpos, down), cyaw - 20.0
+
+    def w(p):
+        return at(kpos, rot(p, (0, kyaw, 0)))
+    g = P.between(s, earth, 'License', 'license', 'innocent', 0.0, kpos)
+    card, eyes = (0.1, 0.92, 0.36), (0.0, 1.3, 0.08)
+    P.actor(s, g, 'Cop', COP[0], COP[1], kpos, kyaw, 'Kneeling', Bow=8.0, Lean=2.0, Nod=30.0, LeftLeg=P.leg(8), RightLeg=P.leg(8),
+            LeftArm=P.arm(hand=(card[0] - 0.125, card[1] - 0.04, card[2] - 0.03), pole=(-1, -0.8, -0.2), fingers=(0.3, 0.5, 1), palm=(1, 0, 0), grip=0.35),
+            RightArm=P.arm(hand=(card[0] + 0.14, card[1] - 0.05, card[2] - 0.03), pole=(1, -0.8, -0.2), fingers=(-0.3, 0.5, 1), palm=(-1, 0, 0), grip=0.15))
+    # The card faces his eyes (more than twice a licence's size: it has to be read over his shoulder), a
+    # plain back to it, and its light on his face from just beyond it.
+    tilt = (-48, kyaw + 180, 0)
+    A.model(s, g, 'License', A.sign_face(V, 'License'), w(card), tilt, (0.095, 0.06, 1),
+            A.mat(V, 'License', (0.8, 0.8, 0.8), glow=(1, 1, 1), power=0.45, rough=1.0), shadows=False)
+    s.box('License back', g, at(w(card), rot((0, 0, -0.003), tilt)), (0.19, 0.12, 0.003), (0.9, 0.8, 0.55), rot=tilt, emissive=GOLD, emissive_intensity=1.5, shadows=False)
+    s.light('License light', g, w((0.0, 0.98, 0.5)), 'Point', GOLD, 0.6, 2.5, fog=0.0)
+    # From his right and a little in front, low, on his face in the card's light; then back past
+    # his right arm (well clear of it: nearer, the move went through his elbow) to over that
+    # shoulder and down onto the card, near enough to read and the lens wide enough for the whole
+    # card to stay in the picture when the highway turns it out to the right.
+    M.shot(s, marks, 'license', w((1.3, 1.0, 0.95)), w(eyes), 32, 6.45, hand=True, focus=True, lead='r',
+           end=(w((0.45, 1.7, -0.7)), w(card), 24))
 
 
 # ---- the highway run and the inside of the ambulance: ambulance_run, defib, shock -----------

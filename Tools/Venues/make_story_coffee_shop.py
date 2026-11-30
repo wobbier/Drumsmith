@@ -388,7 +388,7 @@ def kit_corner(s, root):
     g = s.group("The kit where a two-top was", root)
     model(s, g, "Rug", RUG, (0, 0.004, 1.85), 90, 0.82)
     # A little side table with the house brushes in their espresso tin and a tea towel.
-    s.box("Side stool", g, (1.62, 0.3, 2.45), (0.34, 0.6, 0.34), WALNUT, shape="Cylinder")
+    model(s, g, "Side stool", "Assets/Models/Venue/Stool.obj", (1.62, 0, 2.45), 0, (1.12, 0.6 / 0.7, 1.14))
     s.box("Espresso tin", g, (1.6, 0.68, 2.42), (0.12, 0.16, 0.12), (0.62, 0.16, 0.12), metallic=0.6, rough=0.4, shape="Cylinder")
     s.box("Tin label", g, (1.6, 0.68, 2.42), (0.125, 0.07, 0.125), (0.92, 0.86, 0.66), shape="Cylinder")
     for i, (dx, dz, lean) in enumerate(((-0.02, 0.0, 8), (0.025, 0.01, -6), (0.0, -0.025, 4))):
@@ -598,7 +598,8 @@ def lights(s, root):
     rig = s.group("Clamp lamps", g)
     for i, x in enumerate((-1.6, 1.6)):
         at = (x, H - 0.3, -1.2)
-        s.box(f"Clamp lamp {i + 1}", rig, at, (0.16, 0.16, 0.2), BLACK, rot=look_rotation(at, KIT_CENTRE), metallic=0.6)
+        lamp = s.prop(f"Clamp lamp {i + 1}", rig, "Assets/Models/Venue/ClampLamp.obj", at)
+        lamp.components[0]["Rotation"] = look_rotation(at, KIT_CENTRE)
         s.light(f"Clamp wash {i + 1}", rig, at, "Spot", (1.0, 0.7, 0.45), 160.0, 9.0, rot=look_rotation(at, KIT_CENTRE),
                 inner=22, outer=44, show="Wash", group=i)
     s.light("Follow on the drummer", rig, (0.0, H - 0.25, -3.6), "Spot", (1.0, 0.84, 0.68), 220.0, 11.0,

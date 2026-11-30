@@ -752,8 +752,9 @@ def story_stage(s, root):
     s.prop("Sticks on the bucket", low, M("Sticks"), (0, 0.37, 0), 20, 1.0)
     up_pos = (-1.25, RISER, 6.4)
     up = s.story("Bucket answered", g, "bucket_answered", True, 0.6, up_pos)
-    s.box("Case under the bucket", up, (0, 0.17, 0), (0.62, 0.34, 0.5), (0.03, 0.03, 0.035), rough=0.5)
-    s.box("Case corners", up, (0, 0.34, 0), (0.64, 0.02, 0.52), (0.5, 0.5, 0.52), metallic=0.8)
+    case = s.prop("Case under the bucket", up, "Assets/Models/Venue/FlightCaseWide.obj", (0, 0, 0))
+    case.components[0]["Scale"] = [0.515, 0.56, 0.76]
+    s.box("Bucket grip mat", up, (0, 0.343, 0), (0.43, 0.014, 0.39), (0.07, 0.065, 0.06), rough=0.95)
     s.prop("Subway bucket", up, M("Bucket"), (0, 0.35, 0), -12, 1.0)
     s.light("Spot on the bucket", up, (0, 5.4, -2.2), "Spot", WARM, 700.0, 10,
             rot=look_rotation((-1.25, 8.6, 4.2), (-1.25, 3.8, 6.4)), inner=6, outer=13)
