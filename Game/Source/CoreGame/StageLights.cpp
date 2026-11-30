@@ -1047,8 +1047,18 @@ void StageLights::UpdateLasers( const CueState& inCue, double inSeconds, double 
         Transform& bar = laser.Bar->GetComponent<Transform>();
         if( m_laserLevel < 0.02f )
         {
-            bar.SetScale( Vector3( 0.f, 0.f, 0.f ) );
+            // Out of the show: switched off, so they aren't drawn at all. (They used to be scaled
+            // to zero here, which Transform::SetScale refuses: after their first use the bars
+            // stayed up at full length with their last faint tint for the rest of the song.)
+            if( laser.Bar->IsActiveSelf() )
+            {
+                laser.Bar->SetActive( false );
+            }
             continue;
+        }
+        if( !laser.Bar->IsActiveSelf() )
+        {
+            laser.Bar->SetActive( true );
         }
         // Each projector's fan opens and closes over two measures and tips with the beat; the
         // outer projectors lean outward.
