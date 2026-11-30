@@ -59,12 +59,39 @@ def drum(name,c,r,depth,kick=False):
     for side in [-1,1]:
         v=side*depth/2
         ring(name+' inner hoop',at(0,0,v),r*.94,.003,chrome,'Z' if kick else 'Y')
-        rod(name+' head',at(0,0,v),at(0,0,v+side*.004),r*.96,black if kick and side==1 else head,48)
+        if kick and side == 1:
+            # Offset sound port in the resonant head, with a dark interior and a brass eyelet.
+            face_z = z + v + .004
+            verts = []
+            for cx, cy, radius in ((x, y, r*.96), (x+.127, y-.093, .052)):
+                verts.extend([(cx+radius*math.cos(i*math.tau/48), cy+radius*math.sin(i*math.tau/48), face_z)
+                              for i in range(48)])
+            mesh = bpy.data.meshes.new('Ported head')
+            mesh.from_pydata(verts, [], [(i,(i+1)%48,48+(i+1)%48,48+i) for i in range(48)])
+            obj = bpy.data.objects.new('Ported head', mesh)
+            bpy.context.collection.objects.link(obj)
+            finish(obj, 'Ported head', black)
+            ring('Port binding',(x+.127,y-.093,face_z),.053,.003,gold,'Z')
+            rod('Port shadow',(x+.127,y-.093,face_z-.003),(x+.127,y-.093,face_z-.001),.052,black,32)
+            for sign in (-1,1):
+                rod('Kick chevron',(x+sign*.086,y+.088,face_z+.002),(x,y+.051,face_z+.002),.005,head,8)
+        else:
+            rod(name+' head',at(0,0,v),at(0,0,v+side*.004),r*.96,head,48)
+        if kick:
+            ring('Maple bass hoop',at(0,0,v+side*.006),r-.006,.012,wood,'Z')
         ring(name+' hoop',at(0,0,v+side*.009),r,.009,chrome,'Z' if kick else 'Y')
         for i in range(10 if kick else 8):
             a=i*math.tau/(10 if kick else 8); xx=(r+.008)*math.cos(a); yy=(r+.008)*math.sin(a)
             rod(name+' tension lug',at(xx,yy,side*(depth/2-.055)),at(xx,yy,side*(depth/2-.02)),.009,chrome,12)
             rod(name+' tension screw',at(xx,yy,side*(depth/2-.02)),at(xx,yy,side*(depth/2+.008)),.003,chrome,12)
+    if name == 'Snare':
+        box('Strainer body',at(r+.013,0,0),(.021,.062,.04),chrome)
+        rod('Throw lever',at(r+.016,0,.012),at(r+.036,.019,.05),.005,black,10)
+        for wire in range(9):
+            dx = (wire-4)*.004
+            rod('Snare wire',at(dx,-r*.91,-depth/2-.005),at(dx,r*.91,-depth/2-.005),.001,chrome,6)
+    else:
+        ring(name+' inlaid shell band',at(0,0,-depth*.28),r+.001,.0025,gold,'Z' if kick else 'Y')
     # Named parent is the drum's animation pivot; children retain their world transforms.
     bpy.ops.object.empty_add(location=c); parent=bpy.context.object; parent.name=name
     for o in set(bpy.data.objects)-start-{parent}: o.parent=parent; o.matrix_parent_inverse=parent.matrix_world.inverted()
@@ -92,24 +119,35 @@ def cymbal(name,x,y,z,r):
 
 def drumkit():
     drum('Kick',(0,.31,.9),.3,.44,True)
-    drum('Snare',(-.28,.65,.32),.18,.13)
-    drum('Tom1',(-.24,.91,.74),.14,.2)
-    drum('Tom2',(.17,.91,.76),.15,.22)
-    drum('FloorTom',(.52,.56,.45),.21,.42)
-    stand('Snare basket',-.28,.32,.59)
-    for x in [-.24,.17]:rod('Tom mount',(0,.56,.88),(x,.86,.74),.014,chrome)
+    drum('Snare',(-.16,.671,.6),.18,.13)
+    drum('Tom1',(-.15,.846,.82),.14,.2)
+    drum('Tom2',(.18,.836,.82),.15,.22)
+    drum('FloorTom',(.52,.466,.52),.21,.42)
+    stand('Snare basket',-.16,.6,.59)
     for i in range(3):
-        a=i*math.tau/3; x=.52+.22*math.cos(a); z=.45+.22*math.sin(a)
-        rod('Floor tom leg',(x,.55,z),(x,.025,z),.009,chrome)
+        a = i*math.tau/3
+        rod('Basket arm',(-.16,.54,.6),(-.16+.178*math.cos(a),.611,.6+.178*math.sin(a)),.008,chrome)
+    rod('Tom tree',(0,.60,.88),(0,.73,.88),.018,chrome)
+    for x in (-.15,.18):
+        rod('Tom mount',(0,.72,.88),(x,.75,.82),.012,chrome)
+    for i in range(3):
+        a=i*math.tau/3; x=.52+.214*math.cos(a); z=.52+.214*math.sin(a)
+        rod('Floor tom leg',(x,.48,z),(x,.17,z),.009,chrome)
+        foot=(x+.036*math.cos(a),.015,z+.036*math.sin(a))
+        rod('Splayed lower leg',(x,.17,z),foot,.009,chrome)
+        rod('Leg boot',foot,(foot[0],.005,foot[2]),.014,black)
     for x in [-.28,.28]:rod('Kick spur',(x,.26,.96),(x*1.4,.025,1.1),.012,chrome)
-    for args in [('HiHat',-.61,.9,.3,.18),('Crash1',-.65,1.19,.87,.23),('Crash2',.55,1.26,1.02,.24),('Ride',.79,1.02,.61,.28)]:cymbal(*args)
-    rod('HiHat lower plate',(-.61,.88,.3),(-.61,.884,.3),.18,gold,64)
-    for x,z in [(0,.55),(-.61,.24)]:
+    for args in [('HiHat',-.44,.97,.56,.18),('Crash1',-.6,1.26,.98,.23),
+                 ('Crash2',.55,1.30,1.04,.24),('Ride',.72,1.04,.76,.28)]:cymbal(*args)
+    rod('HiHat lower plate',(-.44,.945,.56),(-.44,.95,.56),.18,gold,48)
+    for x,z in [(.12,.52),(-.26,.44)]:
         box('Pedal base',(x,.018,z),(.09,.024,.23),black)
         box('Pedal footboard',(x,.04,z),(.065,.012,.18),chrome)
         for j in range(5):box('Pedal grip',(x,.048,z-.06+j*.025),(.06,.004,.004),black,.001)
-    rod('Kick beater shaft',(0,.055,.65),(0,.29,.67),.005,chrome)
-    rod('Kick felt beater',(0,.29,.65),(0,.29,.7),.026,head)
+    rod('HiHat pedal linkage',(-.26,.035,.51),(-.44,.085,.56),.006,chrome)
+    rod('Kick pedal tower',(.12,.03,.62),(.12,.13,.62),.015,black)
+    rod('Kick beater shaft',(.12,.12,.62),(.12,.29,.66),.005,chrome)
+    rod('Kick felt beater',(.12,.29,.65),(.12,.29,.681),.026,head)
     stand('Throne',0,-.04,.49)
     rod('Throne cushion',(0,.49,-.04),(0,.58,-.04),.19,black,48)
 
@@ -132,7 +170,9 @@ def outline(name,points,depth,mat,z=0):
     return o
 
 def stringed(bass=False):
-    neck=.86 if bass else .62; nut=-.18-neck; count=4 if bass else 6
+    scale = 0.81 if bass else 0.648  # vibrating string, nut to bridge saddle
+    nut = 0.17 - scale
+    count = 4 if bass else 6
     # Neck runs through the pocket and into the body: no floating fretboard across a cutaway.
     # Guitar: rounded single-cut body. Bass: offset double-cut with restrained horns.
     points=([(.29,-.015),(.265,.09),(.19,.145),(.10,.15),(.015,.12),(-.065,.095),(-.17,.12),(-.265,.10),(-.28,.075),(-.245,.06),(-.18,.045),(-.16,.025),(-.16,-.026),(-.195,-.055),(-.23,-.075),(-.22,-.10),(-.16,-.105),(-.065,-.075),(.025,-.115),(.12,-.155),(.22,-.13)] if bass else
@@ -155,7 +195,6 @@ def stringed(bass=False):
     box('Neck mounting plate',(-.13,0,-.030),(.065,.045,.003),chrome,.003)
     outline('Headstock',[(nut+.016,.024),(nut-.045,.031),(nut-.15,.046),(nut-.19,.032),(nut-.195,-.011),(nut-.16,-.029),(nut-.045,-.025),(nut+.016,-.024)],.026,wood,.01)
     box('Nut',(nut,0,.038),(.006,.052,.009),white,.001)
-    scale=neck/(1-2**(-16/12))
     for fret in range(1,22):
         x=nut+scale*(1-2**(-fret/12))
         if x>-.085:break
@@ -170,7 +209,7 @@ def stringed(bass=False):
     box('Bridge',(.17,0,.045),(.043,.08,.016),chrome,.004)
     for j in range(count):
         y=-.021+j*.042/(count-1)
-        rod('String %d'%(j+1),(nut,y,.045),(.19,y,.058),.00065 if bass else .0004,chrome,6)
+        rod('String %d'%(j+1),(nut,y,.045),(.17,y,.061),.00065 if bass else .0004,chrome,6)
         box('Bridge saddle',(.17,y,.058),(.024,.008,.005),chrome,.001)
         tx=nut-.035-j*(.035 if bass else .023)
         rod('Headstock string',(nut,y,.045),(tx,.025,.04),.00065 if bass else .0004,chrome,6)
@@ -186,24 +225,34 @@ def stringed(bass=False):
 
 def micstand():
     # Local root at floor; microphone height follows Band::BuildMicStand default.
-    rod('Weighted base',(0,.008,0),(0,.035,0),.15,black,64)
-    ring('Base edge',(0,.023,0),.143,.008,black)
+    rod('Tripod socket',(0,.105,0),(0,.18,0),.027,black,16,r2=.021)
+    for i in range(3):
+        angle = (i + 0.25) * math.tau / 3
+        x, z = math.cos(angle), math.sin(angle)
+        rod('Folding leg',(.014*x,.145,.014*z),(.245*x,.022,.245*z),.012,black,10)
+        rod('Leg brace',(.018*x,.07,.018*z),(.142*x,.079,.142*z),.006,chrome,8)
+        rod('Foot ferrule',(.219*x,.032,.219*z),(.255*x,.017,.255*z),.016,black,10)
+    rod('Boom pivot',(-.034,1.40,0),(.034,1.40,0),.032,black,16)
+    rod('Pivot wing screw',(.036,1.40,0),(.048,1.40,0),.021,chrome,8)
+    rod('Counterweight',(0,1.355,.125),(0,1.377,.070),.023,black,12)
+    rod('Short boom',(0,1.355,.125),(0,1.46,-.055),.009,chrome,16)
     rod('Lower tube',(0,.035,0),(0,.86,0),.012,black,24)
-    rod('Telescoping tube',(0,.8,0),(0,1.47,0),.008,chrome,24)
+    rod('Telescoping tube',(0,.8,0),(0,1.40,0),.008,chrome,24)
     rod('Height clutch',(0,.79,0),(0,.86,0),.021,black,24)
     for y in [.8,.815,.83,.845]:ring('Clutch grip',(0,y,0),.021,.0015,black)
-    rod('Mic clip',(0,1.46,.005),(0,1.50,-.055),.023,black)
+    rod('Mic clip',(0,1.46,-.055),(0,1.50,-.047),.023,black)
     rod('Microphone body',(0,1.48,.015),(0,1.53,-.12),.021,black,32,r2=.025)
-    rod('Grille',(0,1.53,-.12),(0,1.55,-.18),.029,chrome,32,r2=.023)
+    rod('Grille collar',(0,1.526,-.109),(0,1.53,-.12),.027,gold,24)
+    rod('Grille',(0,1.53,-.12),(0,1.55,-.18),.029,black,24,r2=.023)
     axis=Vector((0,.02,-.06)).normalized(); centre=Vector((0,1.54,-.15))
-    for j in range(13):
-        c=centre+axis*((j-6)*.004)
+    for j in range(9):
+        c=centre+axis*((j-4)*.006)
         ob=ring('Grille woven ring',c,.027,.0007,chrome,'Z')
         ob.rotation_euler=axis.to_track_quat('Z','Y').to_euler()
     u=Vector((1,0,0));v=axis.cross(u)
-    for i in range(24):
-        off=(u*math.cos(i*math.tau/24)+v*math.sin(i*math.tau/24))*.027
-        rod('Grille woven rib',centre+off-axis*.026,centre+off+axis*.026,.00065,black,6)
+    for i in range(16):
+        off=(u*math.cos(i*math.tau/16)+v*math.sin(i*math.tau/16))*.027
+        rod('Grille woven rib',centre+off-axis*.026,centre+off+axis*.026,.0008,chrome,6)
     # Cable drops from the mic and loops naturally onto the floor.
     cu=bpy.data.curves.new('Cable','CURVE');cu.dimensions='3D';cu.bevel_depth=.003;cu.bevel_resolution=2
     sp=cu.splines.new('BEZIER');ps=[(0,1.48,.03),(.045,1.35,.08),(.035,.8,.04),(.025,.1,.03),(.15,.008,.2),(.38,.008,.17),(.45,.008,-.05),(.3,.008,-.18),(.12,.008,-.14)]

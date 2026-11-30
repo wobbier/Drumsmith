@@ -4,21 +4,129 @@
   "coordinates": "Y up, +Z front; stringed neck along -X",
   "objects": [
     {
-      "name": "Weighted base",
+      "name": "Tripod socket",
       "parent": null,
       "position": [
         0.0,
-        0.0215000007301569,
+        0.14249999821186066,
         0.0
       ]
     },
     {
-      "name": "Base edge",
+      "name": "Folding leg",
+      "parent": null,
+      "position": [
+        0.11215028911828995,
+        0.08349999785423279,
+        0.06475000083446503
+      ]
+    },
+    {
+      "name": "Leg brace",
+      "parent": null,
+      "position": [
+        0.06928203254938126,
+        0.07450000196695328,
+        0.03999999910593033
+      ]
+    },
+    {
+      "name": "Foot ferrule",
+      "parent": null,
+      "position": [
+        0.20524802803993225,
+        0.024500001221895218,
+        0.1184999942779541
+      ]
+    },
+    {
+      "name": "Folding leg.001",
+      "parent": null,
+      "position": [
+        -0.11215028911828995,
+        0.08349999785423279,
+        0.06475000083446503
+      ]
+    },
+    {
+      "name": "Leg brace.001",
+      "parent": null,
+      "position": [
+        -0.06928203254938126,
+        0.07450000196695328,
+        0.03999999910593033
+      ]
+    },
+    {
+      "name": "Foot ferrule.001",
+      "parent": null,
+      "position": [
+        -0.20524802803993225,
+        0.024500001221895218,
+        0.1184999942779541
+      ]
+    },
+    {
+      "name": "Folding leg.002",
+      "parent": null,
+      "position": [
+        -2.378876315932064e-17,
+        0.08349999785423279,
+        -0.12950000166893005
+      ]
+    },
+    {
+      "name": "Leg brace.002",
+      "parent": null,
+      "position": [
+        -1.469576190014977e-17,
+        0.07450000196695328,
+        -0.07999999821186066
+      ]
+    },
+    {
+      "name": "Foot ferrule.002",
+      "parent": null,
+      "position": [
+        -4.3536193160948104e-17,
+        0.024500001221895218,
+        -0.2369999885559082
+      ]
+    },
+    {
+      "name": "Boom pivot",
       "parent": null,
       "position": [
         0.0,
-        0.023000000044703484,
+        1.399999976158142,
         0.0
+      ]
+    },
+    {
+      "name": "Pivot wing screw",
+      "parent": null,
+      "position": [
+        0.041999999433755875,
+        1.399999976158142,
+        0.0
+      ]
+    },
+    {
+      "name": "Counterweight",
+      "parent": null,
+      "position": [
+        0.0,
+        1.3659999370574951,
+        0.09749999642372131
+      ]
+    },
+    {
+      "name": "Short boom",
+      "parent": null,
+      "position": [
+        0.0,
+        1.4075000286102295,
+        0.03500000014901161
       ]
     },
     {
@@ -35,7 +143,7 @@
       "parent": null,
       "position": [
         0.0,
-        1.1349999904632568,
+        1.100000023841858,
         0.0
       ]
     },
@@ -90,7 +198,7 @@
       "position": [
         0.0,
         1.4800000190734863,
-        -0.02500000037252903
+        -0.050999999046325684
       ]
     },
     {
@@ -100,6 +208,15 @@
         0.0,
         1.5049999952316284,
         -0.05249999836087227
+      ]
+    },
+    {
+      "name": "Grille collar",
+      "parent": null,
+      "position": [
+        0.0,
+        1.527999997138977,
+        -0.1145000010728836
       ]
     },
     {
@@ -125,21 +242,12 @@
       "parent": null,
       "position": [
         0.0,
-        1.5336754322052002,
-        -0.13102634251117706
+        1.534307837486267,
+        -0.13292370736598969
       ]
     },
     {
       "name": "Grille woven ring.002",
-      "parent": null,
-      "position": [
-        0.0,
-        1.5349403619766235,
-        -0.1348210722208023
-      ]
-    },
-    {
-      "name": "Grille woven ring.003",
       "parent": null,
       "position": [
         0.0,
@@ -148,25 +256,16 @@
       ]
     },
     {
+      "name": "Grille woven ring.003",
+      "parent": null,
+      "position": [
+        0.0,
+        1.538102626800537,
+        -0.1443079113960266
+      ]
+    },
+    {
       "name": "Grille woven ring.004",
-      "parent": null,
-      "position": [
-        0.0,
-        1.5374701023101807,
-        -0.142410546541214
-      ]
-    },
-    {
-      "name": "Grille woven ring.005",
-      "parent": null,
-      "position": [
-        0.0,
-        1.538735032081604,
-        -0.14620527625083923
-      ]
-    },
-    {
-      "name": "Grille woven ring.006",
       "parent": null,
       "position": [
         0.0,
@@ -175,25 +274,16 @@
       ]
     },
     {
-      "name": "Grille woven ring.007",
+      "name": "Grille woven ring.005",
       "parent": null,
       "position": [
         0.0,
-        1.5412648916244507,
-        -0.15379473567008972
+        1.5418972969055176,
+        -0.15569210052490234
       ]
     },
     {
-      "name": "Grille woven ring.008",
-      "parent": null,
-      "position": [
-        0.0,
-        1.542529821395874,
-        -0.15758946537971497
-      ]
-    },
-    {
-      "name": "Grille woven ring.009",
+      "name": "Grille woven ring.006",
       "parent": null,
       "position": [
         0.0,
@@ -202,25 +292,16 @@
       ]
     },
     {
-      "name": "Grille woven ring.010",
+      "name": "Grille woven ring.007",
       "parent": null,
       "position": [
         0.0,
-        1.5450595617294312,
-        -0.16517893970012665
+        1.5456920862197876,
+        -0.16707630455493927
       ]
     },
     {
-      "name": "Grille woven ring.011",
-      "parent": null,
-      "position": [
-        0.0,
-        1.5463244915008545,
-        -0.1689736694097519
-      ]
-    },
-    {
-      "name": "Grille woven ring.012",
+      "name": "Grille woven ring.008",
       "parent": null,
       "position": [
         0.0,
@@ -241,22 +322,13 @@
       "name": "Grille woven rib.001",
       "parent": null,
       "position": [
-        0.026079997420310974,
-        1.5333704948425293,
-        -0.15220984816551208
+        0.024944746866822243,
+        1.5301977396011353,
+        -0.15326741337776184
       ]
     },
     {
       "name": "Grille woven rib.002",
-      "parent": null,
-      "position": [
-        0.02338268607854843,
-        1.5271927118301392,
-        -0.15426908433437347
-      ]
-    },
-    {
-      "name": "Grille woven rib.003",
       "parent": null,
       "position": [
         0.019091883674263954,
@@ -265,25 +337,16 @@
       ]
     },
     {
+      "name": "Grille woven rib.003",
+      "parent": null,
+      "position": [
+        0.010332453064620495,
+        1.5163352489471436,
+        -0.1578882336616516
+      ]
+    },
+    {
       "name": "Grille woven rib.004",
-      "parent": null,
-      "position": [
-        0.013500000350177288,
-        1.5178171396255493,
-        -0.15739426016807556
-      ]
-    },
-    {
-      "name": "Grille woven rib.005",
-      "parent": null,
-      "position": [
-        0.006988114211708307,
-        1.5152583122253418,
-        -0.1582472324371338
-      ]
-    },
-    {
-      "name": "Grille woven rib.006",
       "parent": null,
       "position": [
         1.653273275805395e-18,
@@ -292,25 +355,16 @@
       ]
     },
     {
-      "name": "Grille woven rib.007",
+      "name": "Grille woven rib.005",
       "parent": null,
       "position": [
-        -0.006988114211708307,
-        1.5152583122253418,
-        -0.1582472324371338
+        -0.010332453064620495,
+        1.5163352489471436,
+        -0.1578882336616516
       ]
     },
     {
-      "name": "Grille woven rib.008",
-      "parent": null,
-      "position": [
-        -0.013500000350177288,
-        1.5178171396255493,
-        -0.15739426016807556
-      ]
-    },
-    {
-      "name": "Grille woven rib.009",
+      "name": "Grille woven rib.006",
       "parent": null,
       "position": [
         -0.019091883674263954,
@@ -319,25 +373,16 @@
       ]
     },
     {
-      "name": "Grille woven rib.010",
+      "name": "Grille woven rib.007",
       "parent": null,
       "position": [
-        -0.02338268607854843,
-        1.5271927118301392,
-        -0.15426908433437347
+        -0.024944746866822243,
+        1.5301977396011353,
+        -0.15326741337776184
       ]
     },
     {
-      "name": "Grille woven rib.011",
-      "parent": null,
-      "position": [
-        -0.026079997420310974,
-        1.5333704948425293,
-        -0.15220984816551208
-      ]
-    },
-    {
-      "name": "Grille woven rib.012",
+      "name": "Grille woven rib.008",
       "parent": null,
       "position": [
         -0.027000000700354576,
@@ -346,25 +391,16 @@
       ]
     },
     {
-      "name": "Grille woven rib.013",
+      "name": "Grille woven rib.009",
       "parent": null,
       "position": [
-        -0.026079997420310974,
-        1.5466294288635254,
-        -0.14779016375541687
+        -0.024944746866822243,
+        1.5498021841049194,
+        -0.14673259854316711
       ]
     },
     {
-      "name": "Grille woven rib.014",
-      "parent": null,
-      "position": [
-        -0.02338268607854843,
-        1.5528072118759155,
-        -0.14573092758655548
-      ]
-    },
-    {
-      "name": "Grille woven rib.015",
+      "name": "Grille woven rib.010",
       "parent": null,
       "position": [
         -0.019091883674263954,
@@ -373,25 +409,16 @@
       ]
     },
     {
-      "name": "Grille woven rib.016",
+      "name": "Grille woven rib.011",
       "parent": null,
       "position": [
-        -0.013500000350177288,
-        1.5621827840805054,
-        -0.1426057517528534
+        -0.010332453064620495,
+        1.5636646747589111,
+        -0.14211177825927734
       ]
     },
     {
-      "name": "Grille woven rib.017",
-      "parent": null,
-      "position": [
-        -0.006988114211708307,
-        1.564741611480713,
-        -0.14175277948379517
-      ]
-    },
-    {
-      "name": "Grille woven rib.018",
+      "name": "Grille woven rib.012",
       "parent": null,
       "position": [
         -4.959819620621032e-18,
@@ -400,25 +427,16 @@
       ]
     },
     {
-      "name": "Grille woven rib.019",
+      "name": "Grille woven rib.013",
       "parent": null,
       "position": [
-        0.006988114211708307,
-        1.564741611480713,
-        -0.14175277948379517
+        0.010332453064620495,
+        1.5636646747589111,
+        -0.14211177825927734
       ]
     },
     {
-      "name": "Grille woven rib.020",
-      "parent": null,
-      "position": [
-        0.013500000350177288,
-        1.5621827840805054,
-        -0.1426057517528534
-      ]
-    },
-    {
-      "name": "Grille woven rib.021",
+      "name": "Grille woven rib.014",
       "parent": null,
       "position": [
         0.019091883674263954,
@@ -427,21 +445,12 @@
       ]
     },
     {
-      "name": "Grille woven rib.022",
+      "name": "Grille woven rib.015",
       "parent": null,
       "position": [
-        0.02338268607854843,
-        1.5528072118759155,
-        -0.14573092758655548
-      ]
-    },
-    {
-      "name": "Grille woven rib.023",
-      "parent": null,
-      "position": [
-        0.026079997420310974,
-        1.5466294288635254,
-        -0.14779016375541687
+        0.024944746866822243,
+        1.5498021841049194,
+        -0.14673259854316711
       ]
     },
     {
@@ -454,5 +463,5 @@
       ]
     }
   ],
-  "triangles": 13220
+  "triangles": 10540
 }
