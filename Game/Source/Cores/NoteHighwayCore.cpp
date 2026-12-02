@@ -26,12 +26,16 @@
 #include "Venue/VenueLayout.h"
 #include "ECS/Core.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include "Utils/GUID.h"
+#if USING( ME_DEBUG_PANELS )
+#include <imgui.h>
+#endif
 #include "VFS/VFS.h"
 
 namespace
@@ -253,6 +257,9 @@ void NoteHighwayCore::OnAddedToWorld()
     MidiDevice::GetInstance().OpenMidiDevice( GameSettings::GetInstance().PreferredMidiDevice );
     // Every HUD value exists before the document loads, so it never reloads for one.
     ResetScore();
+#if USING( ME_DEBUG_PANELS )
+    m_venuePanel = DebugPanels::Get().Add( "Venue/Venues", [this]() { DrawVenuePanel(); } );
+#endif
 }
 
 
@@ -262,6 +269,11 @@ void NoteHighwayCore::OnRemovedFromWorld()
     m_pauseTrackSubscription.reset();
     m_resumeTrackSubscription.reset();
     m_seekTrackSubscription.reset();
+#if USING( ME_DEBUG_PANELS )
+    m_venuePanel.Reset();
+    m_venuePanelPick.reset();
+    m_venuePanelNext = false;
+#endif
 }
 
 
@@ -535,6 +547,88 @@ void NoteHighwayCore::BuildVenue()
         m_venueShow.Build( GetWorld(), *m_trackData, camera ? camera->Parent : EntityHandle() );
     }
 }
+
+
+#if USING( ME_DEBUG_PANELS )
+void NoteHighwayCore::DrawVenuePanel()
+{
+    if( !m_venueShow.IsActive() )
+    {
+        ImGui::TextDisabled( "No venue is up: play a song with Settings > Venue on." );
+        return;
+    }
+    const std::vector<VenueShow::VenueStop> stops = VenueShow::Stops( m_venuePanelHidden );
+    std::string showing = m_venueShow.GetSceneId();
+    for( const VenueShow::VenueStop& stop : stops )
+    {
+        if( m_venueShow.IsShowing( stop ) )
+        {
+            showing = stop.Label;
+        }
+    }
+    ImGui::Text( "Showing: %s", showing.c_str() );
+    if( ImGui::Button( "Next (F7)" ) )
+    {
+        m_venuePanelNext = true;
+    }
+    ImGui::SameLine();
+    ImGui::Checkbox( "Hidden venues", &m_venuePanelHidden );
+    ImGui::SetNextItemWidth( -1.f );
+    ImGui::InputTextWithHint( "##VenueFilter", "Filter", m_venuePanelFilter, sizeof( m_venuePanelFilter ) );
+    const auto lower = []( std::string inText ) {
+        std::transform( inText.begin(), inText.end(), inText.begin(), []( unsigned char inChar ) { return static_cast<char>( std::tolower( inChar ) ); } );
+        return inText;
+    };
+    const std::string filter = lower( m_venuePanelFilter );
+    if( ImGui::BeginChild( "##VenueList", ImVec2( 0.f, ImGui::GetTextLineHeightWithSpacing() * 16.f ), ImGuiChildFlags_Border ) )
+    {
+        bool scenes = false;
+        for( size_t i = 0; i < stops.size(); ++i )
+        {
+            const VenueShow::VenueStop& stop = stops[i];
+            if( !filter.empty() && lower( stop.Label ).find( filter ) == std::string::npos && lower( stop.SceneId ).find( filter ) == std::string::npos )
+            {
+                continue;
+            }
+            if( !stop.SceneId.empty() && !scenes )
+            {
+                scenes = true;
+                ImGui::SeparatorText( "Scenes" );
+            }
+            ImGui::PushID( static_cast<int>( i ) );
+            const std::string label = stop.Hidden ? stop.Label + "  (hidden)" : stop.Label;
+            if( ImGui::Selectable( label.c_str(), m_venueShow.IsShowing( stop ) ) )
+            {
+                m_venuePanelPick = stop;
+            }
+            if( !stop.SceneId.empty() && ImGui::IsItemHovered() )
+            {
+                ImGui::SetTooltip( "%s\n%s", stop.SceneId.c_str(), stop.ScenePath.c_str() );
+            }
+            ImGui::PopID();
+        }
+    }
+    ImGui::EndChild();
+}
+
+
+void NoteHighwayCore::ApplyVenuePanelPick()
+{
+    if( m_venuePanelNext )
+    {
+        m_venuePanelNext = false;
+        m_venueSwapTimer = 0.f;
+        m_venueShow.NextStyle();
+    }
+    if( m_venuePanelPick )
+    {
+        const VenueShow::VenueStop stop = *m_venuePanelPick;
+        m_venuePanelPick.reset();
+        m_venueSwapTimer = 0.f;
+        m_venueShow.ShowStop( stop );
+    }
+}
+#endif
 
 
 void NoteHighwayCore::BuildNotes()
@@ -3794,6 +3888,10 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
 
 void NoteHighwayCore::Update( const UpdateContext& context )
 {
+#if USING( ME_DEBUG_PANELS )
+    // Paused or previewing too: the panel is how a venue is looked at.
+    ApplyVenuePanelPick();
+#endif
     if( m_songState == SongState::Preview )
     {
         // The Track Editor drives: it has the clock, and the MIDI queue for recording.

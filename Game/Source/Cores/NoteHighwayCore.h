@@ -13,10 +13,12 @@
 #include "CoreGame/PracticeSession.h"
 #include "CoreGame/CrowdMeter.h"
 #include "Cores/GuitarHighway.h"
+#include "Engine/DebugPanels.h"
 #include <array>
 #include <chrono>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -429,6 +431,17 @@ private:
 	// The story caption the HUD shows (VenueShow::StoryCaption).
 	std::string m_storyCaption;
 	float m_venueSwapTimer = 0.f;
+#if USING( ME_DEBUG_PANELS )
+	// F4's Venue/Venues panel: every venue F7 steps through, one click away. A pick is built on
+	// the next Update (ApplyVenuePanelPick), not inside the ImGui draw.
+	void DrawVenuePanel();
+	void ApplyVenuePanelPick();
+	DebugPanels::Handle m_venuePanel;
+	std::optional<VenueShow::VenueStop> m_venuePanelPick;
+	bool m_venuePanelNext = false;
+	bool m_venuePanelHidden = false;
+	char m_venuePanelFilter[64] = {};
+#endif
 
 	// Score
 	int m_score = 0;

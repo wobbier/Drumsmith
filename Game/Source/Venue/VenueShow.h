@@ -67,6 +67,21 @@ public:
     // Festival, then each venue scene the menu lists, and round again. The highway on top carries
     // on regardless.
     void NextStyle();
+    // One venue F7 can step to: a built-in room, or a venue scene from the registry.
+    struct VenueStop
+    {
+        std::string Label;
+        int Style = -1;          // the room, when SceneId is empty
+        std::string SceneId;     // the registry id
+        std::string ScenePath;
+        bool Hidden = false;     // usable (--venue) but not listed in the menu, nor stepped to by F7
+    };
+    // Every venue F7 steps through, in its order (the rooms, then the listed scenes), and with
+    // inHidden the hidden ones after them: the debug panel's venue list.
+    static std::vector<VenueStop> Stops( bool inHidden );
+    // Tears the venue down and builds inStop in its place, mid-song, as F7 does.
+    void ShowStop( const VenueStop& inStop );
+    bool IsShowing( const VenueStop& inStop ) const;
     // The room, or the room a scene venue dresses as.
     Style GetStyle() const { return m_style; }
     // The venue scene showing (its registry id or path); empty for a procedural room.

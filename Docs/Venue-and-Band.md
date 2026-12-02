@@ -96,7 +96,7 @@ The room around it is a `VenueShow::Style`:
 
 `BuildArenaDetail` adds a cyan portal frame, segmented cyan/amber LED fins flanking the main screen, pleated wing curtains, stage access stairs, detailed PA grilles, open-web roof trusses, acoustic wall bays and concourse fascias. Synty speakers and cases dress the wings and mixing platform; railings and console faders detail front of house. Static accents use restrained emission and no additional lights or per-frame animation. All props are owned by `VenueKit`, so room swaps clear them with the rest of the set.
 
-**Room** in settings picks one (or Random: one per song, repeatable by title). **F7** during a song tears the venue down and builds the next room in its place (`VenueShow::NextStyle`); the highway on top carries on, which is the point of the layering. The director keeps wide shots inside the room (`Director::SetRoomBack`).
+**Room** in settings picks one (or Random: one per song, repeatable by title). **F7** during a song tears the venue down and builds the next room in its place (`VenueShow::NextStyle`); the highway on top carries on, which is the point of the layering. Outside Retail, the debug panels' **Venue > Venues** panel (F4 in a game build, View > Debug Panels in the editor; the engine's `DebugPanels`) lists every venue F7 steps through, with a filter and a *Hidden venues* box for the hidden ones, and builds the one clicked the same way (`VenueShow::Stops` / `ShowStop`, applied on `NoteHighwayCore`'s next update, paused or previewing too). *Next (F7)* there does what F7 does. The director keeps wide shots inside the room (`Director::SetRoomBack`).
 
 ### The band
 

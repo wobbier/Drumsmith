@@ -46,7 +46,7 @@ The three built-in rooms (Arena, Club, Festival) are not scenes: they are proced
 
 Rules 4 and 5 only pick venues free play has unlocked (`Progression::VenueOpen`, `Docs/Hideout-and-Progression.md` → Venues in free play): a locked pick falls back to an open room, else the first open scene venue.
 
-F7 and `--venue-swap-every` cycle Arena, Club, Festival, then each non-hidden scene venue, then back to Arena; an F7 pick wins over `--venue-style`.
+F7 and `--venue-swap-every` cycle Arena, Club, Festival, then each non-hidden scene venue, then back to Arena; an F7 pick wins over `--venue-style`. F4's **Venue > Venues** debug panel (not in Retail) jumps straight to any of them, hidden ones included when *Hidden venues* is ticked.
 
 ## Units and axes
 

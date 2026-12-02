@@ -228,6 +228,82 @@ void VenueShow::NextStyle()
 }
 
 
+std::vector<VenueShow::VenueStop> VenueShow::Stops( bool inHidden )
+{
+    std::vector<VenueStop> stops;
+    for( int style = 0; style < static_cast<int>( Style::Count ); ++style )
+    {
+        VenueStop stop;
+        stop.Label = StyleName( static_cast<Style>( style ) );
+        stop.Style = style;
+        stops.push_back( stop );
+    }
+    VenueRegistry& registry = VenueRegistry::GetInstance();
+    if( registry.Get().empty() )
+    {
+        registry.Reload();
+    }
+    // The listed scenes in NextStyle's order, then (asked for) the hidden ones.
+    for( const bool hidden : { false, true } )
+    {
+        if( hidden && !inHidden )
+        {
+            break;
+        }
+        for( const VenueEntry& venue : registry.Get() )
+        {
+            if( venue.Hidden != hidden )
+            {
+                continue;
+            }
+            VenueStop stop;
+            stop.Label = venue.Name.empty() ? venue.Id : venue.Name;
+            stop.SceneId = venue.Id;
+            stop.ScenePath = venue.ScenePath;
+            stop.Hidden = venue.Hidden;
+            stops.push_back( stop );
+        }
+    }
+    return stops;
+}
+
+
+void VenueShow::ShowStop( const VenueStop& inStop )
+{
+    if( !m_world || !m_track || !m_highwayCamera )
+    {
+        return;
+    }
+    World& world = *m_world;
+    const TrackData& track = *m_track;
+    const EntityHandle highway = m_highwayCamera;
+    if( inStop.SceneId.empty() )
+    {
+        Build( world, track, highway, inStop.Style );
+        return;
+    }
+    VenueChoice choice;
+    choice.IsScene = true;
+    choice.ScenePath = inStop.ScenePath;
+    choice.Id = inStop.SceneId;
+    choice.Reason = "the debug panel";
+    Clear();
+    m_world = &world;
+    m_track = &track;
+    if( Wanted( track ) ) BuildChoice( world, track, highway, choice );
+}
+
+
+bool VenueShow::IsShowing( const VenueStop& inStop ) const
+{
+    if( !IsActive() )
+    {
+        return false;
+    }
+    return inStop.SceneId.empty() ? m_sceneId.empty() && static_cast<int>( m_style ) == inStop.Style : m_sceneId == inStop.SceneId;
+}
+
+
 bool VenueShow::Wanted( const TrackData& inTrack ) const
 {
     // A practice lesson has no show: just the highway and the click.
