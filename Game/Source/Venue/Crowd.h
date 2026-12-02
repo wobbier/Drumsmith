@@ -95,12 +95,12 @@ private:
     std::vector<int> m_models;
     std::vector<MobFigure> m_mob;
     std::vector<std::array<float, 4>> m_keepClear;
-    // Where the posed crowd stands: each Posed area's rows, from its front back to BackZ (the
-    // last row built), widening from its front.
+    // Where the posed crowd stands: each Posed area's rows, from its Front edge back to
+    // BackDepth (the last row built), widening from its front.
     struct Rows
     {
         VenuePlan::CrowdArea Area;
-        float BackZ = 0.f;
+        float BackDepth = 0.f;
     };
     std::vector<Rows> m_rows;
 
@@ -118,14 +118,15 @@ private:
     uint32_t m_frame = 0;
     float m_frameTime = 1.f / 60.f;   // smoothed, for how often the back rows are posed
 
-    // The crowd surfer: a figure carried over the heads from the back toward the barricade.
+    // The crowd surfer: a figure carried over the heads of the first posed area, from the back
+    // of its rows toward its front (the barricade, in a room). Depths from its Front edge.
     Puppet m_surfer;
     bool m_surfRequested = false;
     float m_surfProgress = -1.f;   // < 0: nobody up
-    float m_surfX = 0.f;
-    float m_surfFromZ = -12.f;     // carried from here (the back of the front rows) ..
-    float m_surfToZ = -2.2f;       // .. to here (just short of the barricade)
-    float m_surfCentreX = 0.f;
+    VenuePlan::CrowdArea m_surfArea;
+    float m_surfAcross = 0.f;
+    float m_surfFromDepth = 10.f;  // carried from here (the back of the front rows) ..
+    float m_surfToDepth = 0.f;     // .. to here (just short of the barricade)
     Vector3 m_surfPosition;
     int m_surfCount = 0;
 };

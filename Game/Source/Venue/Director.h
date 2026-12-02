@@ -158,6 +158,10 @@ private:
         float Time = 0.f;
         std::string Name;
         Plan Shot;
+        // A cut handed to one of the venue's camera spots: the shot it would have been, taken
+        // instead while that spot isn't on show (VenuePlan::CameraSpot::Shown).
+        Plan Plain;
+        bool HasPlain = false;
     };
 
     // A graded look (one per post-processing name).
@@ -203,6 +207,11 @@ private:
     // A point placed for the drummer facing the crowd, turned with the drummer's spot (the kit
     // is built in their frame).
     Vector3 AtDrums( const Vector3& inPoint ) const { return m_plan.TurnWith( VenueData::Drums, inPoint ); }
+    // A camera's place (or aim) from a member, given for them facing the crowd, turned with their
+    // spot's yaw, so a shot of someone turned to the side is still from in front of them. Not the
+    // drummer's (their framings of the kit turn with AtDrums; the rest stay in venue axes) and
+    // not nobody's (inMember -1): those come back as given.
+    Vector3 FromMember( int inMember, const Vector3& inOffset ) const;
     // How far a story pose has the band off the floor (Band::Lift): every camera placed for a
     // band standing on it rides up with them, so a shot of the kick drum isn't of the air under it.
     float BandLift() const;
@@ -210,8 +219,12 @@ private:
     // A point placed for the procedural rooms' stage, moved to this venue's (VenuePlan::ShotOffset).
     // It goes up with a band lifted off the floor (BandLift).
     Vector3 OnStage( const Vector3& inPoint ) const { return inPoint + m_plan.ShotOffset + Vector3( 0.f, BandLift(), 0.f ); }
-    // The venue's camera spots: the inPick'th of a kind (wrapping), null when it has none.
+    // The venue's camera spots: the inPick'th of a kind (wrapping) among those on show, null
+    // when it has none there.
     const VenuePlan::CameraSpot* SpotFor( VenuePlan::CameraSpot::Kind inKind, int inPick ) const;
+    // A cut to one of the venue's camera spots whose place isn't on show (a story group hidden):
+    // the cut's plain shot instead (Cut::Plain), else a wide of its subjects. True when it changed.
+    bool AvoidHiddenSpot( Plan& ioPlan, const Cut* inCut ) const;
     // Where a camera spot looks: along its aim, as far off as inSubject (or the band's middle).
     Vector3 SpotTarget( const VenuePlan::CameraSpot& inSpot, const Vector3* inSubject ) const;
     // Turns some of the cuts over to the venue's close and custom camera spots.
@@ -241,13 +254,18 @@ private:
     // small cameras, the one bolted to the guitar, the one run down the pit and the one held up in the crowd.
     static float LensFor( const Plan& inPlan );
     void ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vector3& inSubject, float inFov, bool inCut, float inDeltaTime );
+    // The director's own framing of the band's front line, the drummer not among them: near, far,
+    // behind, the close-ups, the neck camera, the hero angle and the long lens on a member (or a
+    // duo) out front. Not the venue's camera spots or story shots.
+    bool OfFrontLine( const Plan& inPlan ) const;
     void BuildFallbackCuts( const VenueData& inVenue, float inSongLength );
     // Charts without looks: the concert look through intros, bridges, breakdowns and quiet parts.
     void BuildFallbackLooks( const VenueData& inVenue );
     void FillAutoCuts( const VenueData& inVenue, float inSongLength );
     void AddNeckShots( const VenueData& inVenue );
-    // outUp is world up, except for the neck camera, which rolls with the guitar.
-    void Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3& outTarget, float& outFov, Vector3* outUp = nullptr ) const;
+    // outUp is world up, except for the neck camera, which rolls with the guitar. outRoll: the
+    // venue camera spot's Roll (degrees), which Update applies once the aim is final.
+    void Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3& outTarget, float& outFov, Vector3* outUp = nullptr, float* outRoll = nullptr ) const;
     Vector3 SubjectPoint( const Plan& inPlan, bool inHead ) const;
     // Lead room: a one-member shot is turned so its subject stands off to one side, clear of the
     // highway drawn up the middle of the screen, looking across the frame (0: the shot has none).

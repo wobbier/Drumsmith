@@ -1,10 +1,12 @@
 # Practice
 
 > Verified against the working tree on 2026-11-18 (game commit 35983a4 plus the uncommitted lesson-song links). Engine submodule at f401189d.
+>
+> The campaign's locks on a lesson's song list were checked against the code on 2026-12-02 (DRU-105, working tree on game commit 8e6c4ec).
 
 The practice page and its lessons: rudiments and grooves played on the note highway over a click, at a tempo the player chooses.
 
-Not to be confused with **song practice** (a library song slowed down, looping its sections, with nothing recorded): that is `PracticeSession` and `NoteHighwayCore`, described in `Docs/Gameplay-Note-Highway.md` → Song practice, and shares no code with the lessons here. The `--practice-speed`, `--practice-sections`, `--practice-passes` and `--practice-raw-pitch` flags are its; `--practice` and `--practice-bpm` are the lessons'.
+Not to be confused with **song practice** (a library song slowed down, looping its sections, with nothing recorded): that is `PracticeSession` and `NoteHighwayCore`, described in `Docs/Gameplay-Note-Highway.md` → Song practice (with its ways in: the library, the gig board, the records station, the results after a campaign song isn't beaten), and shares no code with the lessons here; its practice panel (speed, sections, the loop) is in `Docs/UI-and-Menus.md` → Song practice panel. The `--practice-speed`, `--practice-sections`, `--practice-passes` and `--practice-raw-pitch` flags are its; `--practice` and `--practice-bpm` are the lessons'.
 
 ## Overview
 
@@ -69,9 +71,9 @@ A lesson passes at `PassAccuracy` percent (default 90) or better, at `PassBpm` o
 
 A one-bar pattern needs two matched bars in a row to make a section.
 
-`LessonPatternIndex` runs it over the library on a worker thread, once a session, from each song's `NoteData.txt`. The practice page and the hideout start it; it takes a second or two for a hundred songs. `Poll` (main thread) takes the results. The practice page then lists up to six songs under each lesson, *Songs with this groove* or *Songs with its rhythm*: each with its bars and where the longest run starts, and a PLAY that launches the song (`TrackRadioUtils::LaunchTrack`).
+`LessonPatternIndex` runs it over the library on a worker thread, once a session, from each song's `NoteData.txt`. The practice page and the hideout start it; it takes a second or two for a hundred songs. `Poll` (main thread) takes the results. The practice page then lists up to six songs under each lesson, *Songs with this groove* or *Songs with its rhythm*: each with its bars and where the longest run starts, and a PLAY that launches the song (`TrackRadioUtils::LaunchTrack`); a campaign song not beaten yet has RADIO ONLY there instead (`TrackRadioUtils::CanLaunch`; only an unbeaten campaign song is locked: `Docs/Hideout-and-Progression.md` → Radio-only campaign songs), and its line says where it is in the campaign (`TrackRadioUtils::LockedLine`). The list has no PRACTISE.
 
-The grooves a song plays (at least two bars, not rhythm-only) go to `Progression::SongLessons`. `Progression::Evaluate` then opens such a lesson for a player who has finished the song (`lesson:<id>`, "New lesson: Rock beat (you played it in Enter Sandman)"), whatever the ladder says. A locked groove's song list says so. On the development library (2026-11-18) it found 25 songs that play a lesson, and 12 song and groove pairs that can open one (`[Patterns]` in the log).
+The grooves a song plays (at least two bars, not rhythm-only) go to `Progression::SongLessons`. `Progression::Evaluate` then opens such a lesson for a player who has finished the song (`lesson:<id>`, "New lesson: Rock beat (you played it in Enter Sandman)"), whatever the ladder says. A locked groove's song list says so: "Play one of these and the lesson opens.", or "Beat these in the campaign, then play one to open the lesson." when every song listed is a campaign song not beaten yet. On the development library (2026-11-18) it found 25 songs that play a lesson, and 12 song and groove pairs that can open one (`[Patterns]` in the log).
 
 ## How to Extend
 

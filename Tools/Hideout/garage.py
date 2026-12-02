@@ -18,7 +18,9 @@ import random
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import later, menu_only, record_crate, records  # noqa: E402
+from hideoutgen import later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
+from records_dress import (CARDBOARD, PLANK, cinder_block, ledge_wall, record_face_out, record_milk_crate, record_row, shoebox,  # noqa: E402
+                           tape_pile)
 
 H = 3.8        # half the width
 D = 7.2        # the back wall's face (the door)
@@ -35,7 +37,7 @@ PARTY = [(1.0, 0.85, 0.55), (1.0, 0.3, 0.2), (0.3, 0.8, 1.0), (1.0, 0.85, 0.55),
 
 
 def shell(s, geo):
-    textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D + 0.2, (1, 1, 1), rough=0.75), "ConcreteFloor", (3.8, 4.4),
+    textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D + 0.2, (1, 1, 1), rough=0.75), "ConcreteFloor", (1.9, 2.2),
              tint=(1.18, 1.18, 1.16))
     for name, x0, x1 in (("Left Wall", -H - 0.12, -H), ("Right Wall", H, H + 0.12)):
         textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.9), "Drywall", (7.4, 2.4))
@@ -486,6 +488,72 @@ def band(s, items):
     member(s, items, "vocals", (2.5, 0.0, 6.3), 215.0, "Stand", phone=True, look_at=drummer_head)
 
 
+def collection(s, items):
+    """The player's own records (Tools/Hideout/records_dress.py), each storage unit's furniture
+    appearing with the unit, under the gig board on the left wall: three milk crates on the floor
+    (the first records in a blue one, a red one beside it, then a blue crate of tapes), and once
+    the cabinet's in, a plank on stacked cinder blocks over them with records on it. The first
+    tapes piled on the amp, a shoebox of them on the floor in front of the crates. The five most played stand
+    on a plank ledge over the gig board and the pegboard."""
+    shows = s.group("Collection", items)
+    wall = -H                      # the left wall's face
+    z0, z1 = 1.84, 3.34            # the plank's ends (the foam above stops at 2.33, the bench starts at 3.35)
+    plank_top = 0.594
+    ledge_wall(s, shows, "Most Played", (wall, 2.32, 3.0), "+x", count=5, spacing=0.36)
+    tape_pile(s, shows, "Loose Tapes", (1.42, 0.76, 4.83))     # on the amp
+    shoebox(s, shows, "Shoebox Of Tapes", (-2.93, 0.0, 3.02), yaw=-100.0)
+    # The crates stand out from under the plank a little, so their front records show.
+    cx = wall + 0.4
+    record_milk_crate(s, shows, "First Crate", (cx, 2.24), "vinyl-lean", capacity=5, model="CrateBlue", yaw=-90.0)
+    record_milk_crate(s, shows, "Second Crate", (cx, 2.59), "vinyl-crate", capacity=15, model="CrateRed", yaw=-90.0)
+    tape_crate(s, shows, "Crate Of Tapes", (cx, 2.94))
+    # A clamp lamp on the gig board's bottom edge, bent down onto the crates (the corner is dark at
+    # night): below the ledge's covers from everywhere, and out of the practice pad's shot.
+    eye, aim = (-3.56, 1.04, 2.4), (-3.3, 0.3, 2.68)
+    s.box("Lamp Clamp", shows, (-3.765, 1.12, 2.4), (0.04, 0.05, 0.04), (0.15, 0.15, 0.16), metallic=0.5, rough=0.5)
+    rod(s, shows, "Lamp Arm", (-3.75, 1.12, 2.4), (-3.58, 1.07, 2.4), 0.012, (0.15, 0.15, 0.16), metallic=0.5)
+    lamp = s.entity("Clamp Lamp", shows, eye, look_rotation(eye, aim))
+    s.box("Lamp Shade", lamp, (0.0, 0.0, 0.0), (0.13, 0.1, 0.13), (0.72, 0.73, 0.75), rot=(90.0, 0.0, 0.0), shape="Cylinder",
+          metallic=0.6, rough=0.35)
+    s.box("Lamp Bulb", lamp, (0.0, 0.0, 0.035), (0.055, 0.055, 0.055), (1.0, 0.9, 0.7), shape="Sphere", emissive=(1.0, 0.85, 0.6),
+          emissive_intensity=6.0, shadows=False)
+    light(s, shows, "Clamp Lamp Light", eye, kind="Spot", color=(1.0, 0.84, 0.62), intensity=3.5, range_=2.4,
+          rot=look_rotation(eye, aim), inner=34.0, outer=64.0)
+    # The cabinet: a plank on cinder blocks three high, the crates under it.
+    at = (wall + 0.11, plank_top, 2.6)
+    cab = record_face_out(s, shows, "Plank Records Face Out", at, "+x", "vinyl-cabinet", 4, lean=12.0)
+
+    def local(p):                  # room space to the cabinet marker's (its children are placed relative to it)
+        return tuple(round(p[i] - at[i], 4) for i in range(3))
+    record_row(s, shows, "Plank Records", (wall + 0.185, plank_top, 3.02), (0.0, 0.0, 1.0), "vinyl-cabinet", 16, spacing=0.014)
+    for k, z in enumerate((1.96, 3.22)):
+        for level in range(3):
+            cinder_block(s, cab, f"Leg {k}.{level}", local((wall + 0.2 + 0.012 * ((level + k) % 2), 0.095 + 0.19 * level, z)),
+                         yaw=(2.0 if level % 2 else -1.5))
+    plank = s.box("Plank", cab, local((wall + 0.2, plank_top - 0.012, (z0 + z1) / 2)), (0.4, 0.024, z1 - z0), (1, 1, 1),
+                  rot=(0.3, 0.0, 0.0), rough=0.85)
+    textured(plank, "Plywood", (0.25, (z1 - z0) / 1.2), tint=PLANK)
+    cinder_block(s, cab, "Bookend", local((wall + 0.2, plank_top + 0.095, 3.22)), yaw=0.0)
+    s.box("Record Mailer", cab, local((wall + 0.2, plank_top + 0.025, 2.12)), (0.34, 0.05, 0.34), CARDBOARD, rot=(0.0, 8.0, 0.0), rough=0.9)
+
+
+def tape_crate(s, parent, name, centre):
+    """A milk crate of tapes (tape-crate, 20): two rows of ten standing in it on a board laid
+    halfway down, fanned back as in the shoebox so the J-cards show from above, to the room
+    (+x). The board alone until the shoebox is full."""
+    x, z = centre
+    floor = 0.165
+    first = None
+    for i, dz in enumerate((-0.062, 0.062)):
+        e = record_display(s, parent, f"{name} {i}", (x, floor, z + dz), mode="Tapes", unit="tape-crate", capacity=10,
+                           along=(-1.0, 0.0, 0.0), spacing=0.02, lean=38.0, covers=0)
+        if first is None:
+            first = e
+            milk_crate(s, e, "Milk Crate", (0.0, 0.165 - floor, -dz), (0.34, 0.33, 0.34), "CrateBlue")
+            s.box("Crate Board", e, (0.0, -0.006, -dz), (0.3, 0.012, 0.3), (0.42, 0.36, 0.28), rough=0.9)
+    return first
+
+
 def build_garage():
     s = Scene(seed=2102)
     root = s.group("Hideout Garage")
@@ -511,4 +579,7 @@ def build_garage():
     view(s, marks, (0.2, 1.62, -1.5), (0.0, 1.0, 5.2), 60.0, intro_eye=(-2.75, 1.65, -1.9), intro_target=(-0.4, 1.0, 3.0))
     band(s, items)
     later(s, lambda: s.prop("Extension Reel", items, "Assets/Hideout/Models/ExtensionReel.obj", (-H + 0.39, 0.25, 4.69), yaw=12))
+    later(s, lambda: collection(s, items))
+    # The records station: the camera on the crates and the plank from the room, the panel to its left.
+    later(s, lambda: records_station(s, stations, (-3.4, 0.5, 2.02), (2.3, 1.05, -0.2), 55.0))
     return s

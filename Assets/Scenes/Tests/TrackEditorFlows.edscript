@@ -86,8 +86,10 @@ track-play
 wait 90
 track-assert-playhead 0.5 | 1.5
 track-loop off
+# Start just before the old loop end, so passing it needs a fifth of a second of play, not a frame count.
+track-seek 1.4
 wait 90
-track-assert-playhead 2 | 100
+track-assert-playhead 1.6 | 100
 track-pause
 track-seek 0
 

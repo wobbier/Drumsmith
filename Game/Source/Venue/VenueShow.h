@@ -238,10 +238,15 @@ private:
         Performer Body;
         // Its entity's VenueBeat (an index into m_beatProps), for the nod on the beat; -1 none.
         int Beat = -1;
+        // This frame's pose (Posed: it is shown, so it has one), and the push on its chest as
+        // the rest of its body feels it.
+        Performer::Pose Pose;
+        bool Posed = false;
+        float Rock = 0.f;
     };
     std::vector<Figure> m_figures;
     void BuildFigures();
-    void UpdateFigures();
+    void UpdateFigures( float inDeltaTime );
     // The band's spots that ride something that moves (a VenueSpot under a swaying trailer):
     // each member goes where their marker is now (Band::Carry).
     void CarrySpots( float inDeltaTime );

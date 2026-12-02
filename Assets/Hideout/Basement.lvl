@@ -200,12 +200,12 @@
        }
       },
       "Tiling": [
-       3.2,
-       -3.8
+       1.6,
+       -1.9
       ],
       "Offset": [
        0.0,
-       3.8
+       1.9
       ]
      }
     }
@@ -25330,6 +25330,895 @@
     {
      "Type": "Model",
      "ModelPath": "Assets/Hideout/Models/DemoTapes.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "53a19818f164741c",
+   "Name": "Collection",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0890e7bb9cbf80b5",
+   "Name": "Most Played",
+   "DestroyOnLoad": true,
+   "Parent": "53a19818f164741c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.68,
+      1.52,
+      5.956
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Wall",
+     "Library": false,
+     "Capacity": 3,
+     "Along": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Spacing": 0.34,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 12.0,
+     "GoldFirst": false
+    }
+   ]
+  },
+  {
+   "GUID": "4586591e0f2b0521",
+   "Name": "Loose Tapes",
+   "DestroyOnLoad": true,
+   "Parent": "53a19818f164741c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.98,
+      1.38,
+      3.17
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 3,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.018,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 0,
+     "Stack": true,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-stack"
+    }
+   ]
+  },
+  {
+   "GUID": "3f8dcb17afde6d53",
+   "Name": "Shoebox Of Tapes",
+   "DestroyOnLoad": true,
+   "Parent": "53a19818f164741c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1521,
+      0.005,
+      2.7402
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 17,
+     "Along": [
+      -0.2079,
+      0.0,
+      0.9781
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.022,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 38.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-shoebox"
+    }
+   ]
+  },
+  {
+   "GUID": "13d12e7706b3954e",
+   "Name": "Shoebox",
+   "DestroyOnLoad": true,
+   "Parent": "3f8dcb17afde6d53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0021,
+      -0.005,
+      0.0098
+     ],
+     "Rotation": [
+      0.0,
+      -12.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3876b3f7043921ae",
+   "Name": "Box Bottom",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.0025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7b5b44bf9ff850fd",
+   "Name": "Box Side -1",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0725,
+      0.025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7bd0acff018eac1f",
+   "Name": "Box End -1",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2245
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.025,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2541d3517b36b6a9",
+   "Name": "Box Side 1",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0725,
+      0.025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "62d4d72058382f9b",
+   "Name": "Box End 1",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      0.2245
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.025,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3bbac8a9b29111ea",
+   "Name": "Box Label",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2282
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.0175,
+      0.0008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.93,
+       0.92,
+       0.88
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "204b1e2b0fef6bda",
+   "Name": "Box Label Text",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2295
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "SIZE 10",
+     "Size": 0.014,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.12
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "4656b44e30d5c523",
+   "Name": "Lid Top",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.18,
+      0.002,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.08,
+      0.002,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "21a66b91901d4cd5",
+   "Name": "Lid Rim -1",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.105,
+      0.016,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.014,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "176961bc5fee0ed6",
+   "Name": "Lid Rim 1",
+   "DestroyOnLoad": true,
+   "Parent": "13d12e7706b3954e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.255,
+      0.016,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.014,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7ba4b107b02d6d85",
+   "Name": "First Crate",
+   "DestroyOnLoad": true,
+   "Parent": "53a19818f164741c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.98,
+      0.15,
+      4.8
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": false,
+     "Capacity": 15,
+     "Along": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.3,
+      0.3,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-lean"
+    }
+   ]
+  },
+  {
+   "GUID": "69c61247a055c6aa",
+   "Name": "Crate Turn",
+   "DestroyOnLoad": true,
+   "Parent": "7ba4b107b02d6d85",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "592f5b8c06578298",
+   "Name": "Milk Crate",
+   "DestroyOnLoad": true,
+   "Parent": "69c61247a055c6aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.165,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateBlue.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "7e14818537b3f1fa",
+   "Name": "Second Crate",
+   "DestroyOnLoad": true,
+   "Parent": "53a19818f164741c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.98,
+      0.15,
+      5.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": false,
+     "Capacity": 15,
+     "Along": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.3,
+      0.3,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-crate"
+    }
+   ]
+  },
+  {
+   "GUID": "1313f2f88ece448a",
+   "Name": "Crate Turn",
+   "DestroyOnLoad": true,
+   "Parent": "7e14818537b3f1fa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2c2df7b163db60f6",
+   "Name": "Milk Crate",
+   "DestroyOnLoad": true,
+   "Parent": "1313f2f88ece448a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.165,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "7f42d7a91ac7c02a",
+   "Name": "Records Station",
+   "DestroyOnLoad": true,
+   "Parent": "4edbe78f8f894411",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.9,
+      0.45,
+      5.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "Records",
+     "ViewOffset": [
+      2.1,
+      1.05,
+      -0.75
+     ],
+     "FieldOfView": 50.0
     }
    ]
   }

@@ -37,6 +37,8 @@ namespace
     // short a chart cut next to a story shot can be before it is a flash and is left out.
     constexpr float kStoryGroupLead = 0.8f;
     constexpr double kStoryCutGuard = 1.2;
+    // A cut's name while its camera spot isn't on show and its plain shot is taken instead.
+    constexpr const char* kHiddenSpotSuffix = " (spot hidden)";
 
     bool StartsWith( const std::string& inText, const char* inPrefix )
     {
@@ -228,7 +230,10 @@ void Director::Build( World& inWorld, const VenuePlan& inPlan, const VenueData& 
         // The cut list as it will play, chart cuts and the director's own.
         for( const Cut& cut : m_cuts )
         {
-            BRUH_FMT( "Venue: cut list %.2f s %s (framing %d)", cut.Time, cut.Name.c_str(), static_cast<int>( cut.Shot.Frame ) );
+            // (A cut to one of the venue's camera spots names it.)
+            const bool spot = cut.Shot.Frame == Framing::Spot && !m_plan.Cameras.empty();
+            BRUH_FMT( "Venue: cut list %.2f s %s (framing %d%s%s)", cut.Time, cut.Name.c_str(), static_cast<int>( cut.Shot.Frame ),
+                spot ? ", spot " : "", spot ? m_plan.Cameras[static_cast<size_t>( std::max( cut.Shot.Variant, 0 ) ) % m_plan.Cameras.size()].Tag.c_str() : "" );
         }
     }
     m_looks = mv && !inVenue.m_mvPostFx.empty() ? inVenue.m_mvPostFx : inVenue.m_postFx;
@@ -445,7 +450,7 @@ Director::Plan Director::PlanFor( const std::string& inName, int inIndex ) const
         {
             const int member = MemberFromWord( who );
             if( member >= 0 ) plan.Subjects = { member };
-            if( style == "cls" ) plan.Frame = Framing::CloseHand;
+            if( style == "cls" ) plan.Frame = member == VenueData::Vocals ? Framing::CloseHead : Framing::CloseHand;
             else if( style == "kd" ) plan.Frame = Framing::Kick;
             else if( style == "np" || style == "pnt" ) plan.Frame = Framing::CloseHead;
             else if( style == "lt" ) plan.Frame = Framing::Behind;
@@ -540,6 +545,12 @@ void Director::Vary( Plan& ioPlan )
         ioPlan.Subjects = { kept };
     }
     const int subject = ioPlan.Subjects.size() == 1 ? ioPlan.Subjects[0] : -1;
+    // The singer's hands aren't the story (one on the stand, one loose at their side, the next
+    // player along filling the frame): a close-up of the singer is of their face, whoever asks.
+    if( ioPlan.Frame == Framing::CloseHand && subject == VenueData::Vocals )
+    {
+        ioPlan.Frame = Framing::CloseHead;
+    }
     switch( ioPlan.Frame )
     {
     case Framing::Far:
@@ -971,7 +982,52 @@ const VenuePlan::CameraSpot* Director::SpotFor( VenuePlan::CameraSpot::Kind inKi
     {
         if( spot.Shot == inKind ) spots.push_back( &spot );
     }
-    return spots.empty() ? nullptr : spots[static_cast<size_t>( std::max( inPick, 0 ) ) % spots.size()];
+    // The pick among them all, or the next on show after it: another spot of the kind hiding or
+    // showing doesn't move a shot held on this one.
+    for( size_t step = 0; step < spots.size(); ++step )
+    {
+        const VenuePlan::CameraSpot* spot = spots[( static_cast<size_t>( std::max( inPick, 0 ) ) + step ) % spots.size()];
+        if( spot->Shown() ) return spot;
+    }
+    return nullptr;
+}
+
+
+bool Director::AvoidHiddenSpot( Plan& ioPlan, const Cut* inCut ) const
+{
+    if( ioPlan.Frame != Framing::Spot || m_plan.Cameras.empty() )
+    {
+        return false;
+    }
+    const VenuePlan::CameraSpot& spot = m_plan.Cameras[static_cast<size_t>( std::max( ioPlan.Variant, 0 ) ) % m_plan.Cameras.size()];
+    if( spot.Shown() )
+    {
+        return false;
+    }
+    if( inCut && inCut->HasPlain )
+    {
+        ioPlan = inCut->Plain;
+        return true;
+    }
+    // Nothing to go back to: a wide of whoever it was on, held by the same hand.
+    Plan plain;
+    plain.Frame = Framing::Far;
+    plain.Subjects = ioPlan.Subjects;
+    plain.Variant = ioPlan.Variant;
+    plain.Handheld = ioPlan.Handheld;
+    plain.Device = ioPlan.Device;
+    ioPlan = plain;
+    return true;
+}
+
+
+Vector3 Director::FromMember( int inMember, const Vector3& inOffset ) const
+{
+    if( inMember < 0 || inMember == VenueData::Drums )
+    {
+        return inOffset;
+    }
+    return m_plan.TurnOffset( inMember, inOffset );
 }
 
 
@@ -1036,6 +1092,8 @@ void Director::AddSpotCuts()
             const int member = aimedAt[pick];
             const bool fits = shot.Subjects.empty() || std::find( shot.Subjects.begin(), shot.Subjects.end(), member ) != shot.Subjects.end();
             if( !fits ) continue;
+            m_cuts[i].Plain = shot;
+            m_cuts[i].HasPlain = true;
             shot.Frame = Framing::Spot;
             shot.Variant = extras[pick];
             shot.Handheld = false;
@@ -1123,6 +1181,11 @@ void Director::KeepToOwnSpots()
         if( pick < 0 )
         {
             continue;
+        }
+        if( !cut.HasPlain )
+        {
+            cut.Plain = shot;
+            cut.HasPlain = true;
         }
         shot.Frame = Framing::Spot;
         shot.Variant = pick;
@@ -1234,6 +1297,14 @@ void Director::BuildGuestCuts()
         shot.Device = m_spotDevice[guests[pick]];
         clips[i].Name = m_plan.Cameras[guests[pick]].Tag;
         clips[i].Shot = shot;
+        // While that guest's spot isn't on show: held up in the crowd instead.
+        clips[i].Plain = Plan();
+        clips[i].Plain.Frame = Framing::CrowdPov;
+        clips[i].Plain.Handheld = true;
+        clips[i].Plain.Variant = asked.Variant;
+        clips[i].Plain.Subjects = asked.Subjects;
+        clips[i].Plain.Device = shot.Device;
+        clips[i].HasPlain = true;
     }
     m_cuts = clips;
 }
@@ -1390,6 +1461,16 @@ Vector3 Director::SubjectPoint( const Plan& inPlan, bool inHead ) const
 
 void Director::Contain( Vector3& ioEye, bool inAmongCrowd ) const
 {
+    // Out of the floor a scene keeps clear (a pillar, a desk: VenueCrowdKeepOut) unless over its
+    // top: a camera among the crowd steps out of the pillar it would stand in. (First, so the
+    // pit and the room below still have the last word.)
+    for( const VenuePlan::Footprint& keep : m_plan.KeepOuts )
+    {
+        if( ioEye.y < keep.Bottom || ioEye.y > keep.Top + 0.3f ) continue;
+        const Vector3 out = keep.PushOut( ioEye.x, ioEye.z, 0.3f );
+        ioEye.x = out.x;
+        ioEye.z = out.z;
+    }
     // Low cameras stay out of the audience: in the photo pit between the barricade and the stage,
     // or up over their heads. The limit eases back as the camera rises (free by about 4.6 m), so
     // a jib booming up out of the pit moves off over the crowd without a jump.
@@ -1412,7 +1493,7 @@ void Director::Contain( Vector3& ioEye, bool inAmongCrowd ) const
 }
 
 
-void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3& outTarget, float& outFov, Vector3* outUp ) const
+void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3& outTarget, float& outFov, Vector3* outUp, float* outRoll ) const
 {
     // A shot in venue space: where the camera sits and looks, then how it moves while held.
     const float side = ( inPlan.Variant % 2 == 0 ) ? -1.f : 1.f;
@@ -1428,6 +1509,9 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
     bool amongCrowd = false;
     // A camera spot of the venue's own: where its author put it, not kept to the room.
     bool authored = false;
+    // Its roll (VenuePlan::CameraSpot::Roll), handed back in outRoll.
+    float roll = 0.f;
+    if( outRoll ) *outRoll = 0.f;
     const auto pick = [this, &inPlan]( VenuePlan::CameraSpot::Kind inKind ) { return SpotFor( inKind, inPlan.Variant ); };
     if( outUp ) *outUp = Vector3::Up;
     Vector3 headstock;
@@ -1518,7 +1602,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         if( subject >= 0 )
         {
             outTarget = SubjectPoint( inPlan, false );
-            outEye = outTarget + Vector3( side * 3.f, 1.4f, -9.f );
+            outEye = outTarget + FromMember( subject, Vector3( side * 3.f, 1.4f, -9.f ) );
             outFov = 30.f;
         }
         else if( const VenuePlan::CameraSpot* spot = pick( VenuePlan::CameraSpot::Kind::Wide ) )
@@ -1527,6 +1611,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
             outEye = spot->Eye;
             outTarget = SpotTarget( *spot, nullptr );
             outFov = spot->FieldOfView;
+            roll = spot->Roll;
             authored = true;
             drift = 2.f * side;
             dolly = 1.f;
@@ -1553,7 +1638,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         {
             outTarget = SubjectPoint( inPlan, false ) + Vector3( 0.f, 0.15f, 0.f );
             const float distance = duo ? 5.f : subject == VenueData::Drums ? 3.4f : 3.f;
-            outEye = outTarget + Vector3( side * ( 1.2f + alt ), 0.25f - alt * 0.5f, -distance );
+            outEye = outTarget + FromMember( subject, Vector3( side * ( 1.2f + alt ), 0.25f - alt * 0.5f, -distance ) );
             outFov = duo ? 48.f : 42.f;
         }
         else
@@ -1570,8 +1655,8 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         {
             // Over their shoulder at the crowd they're playing to, rising a little as it's held.
             const Vector3 chest = SubjectPoint( inPlan, false );
-            outEye = chest + Vector3( side * 0.75f, 0.55f + 0.35f * std::min( progress, 1.5f ), 2.3f );
-            outTarget = chest + Vector3( -side * 1.2f, -0.3f, -12.f );
+            outEye = chest + FromMember( subject, Vector3( side * 0.75f, 0.55f + 0.35f * std::min( progress, 1.5f ), 2.3f ) );
+            outTarget = chest + FromMember( subject, Vector3( -side * 1.2f, -0.3f, -12.f ) );
             outFov = 54.f;
             dolly = 0.4f;
         }
@@ -1593,13 +1678,16 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         }
         break;
     case Framing::CloseHead:
+    {
         // (No subject: the singer, where there is one; DropAbsent makes it a wide otherwise.)
+        const bool singer = subject < 0 && !duo && m_band && m_band->HasMember( VenueData::Vocals );
         outTarget = subject >= 0 || duo ? SubjectPoint( inPlan, true )
-            : m_band && m_band->HasMember( VenueData::Vocals ) ? m_band->HeadOf( VenueData::Vocals ) : OnStage( Vector3( 0.f, 2.9f, 1.6f ) );
-        outEye = outTarget + Vector3( side * 0.7f, 0.05f - alt * 0.2f, -1.4f );
+            : singer ? m_band->HeadOf( VenueData::Vocals ) : OnStage( Vector3( 0.f, 2.9f, 1.6f ) );
+        outEye = outTarget + FromMember( singer ? VenueData::Vocals : subject, Vector3( side * 0.7f, 0.05f - alt * 0.2f, -1.4f ) );
         outFov = 32.f;
         drift = 7.f * side;
         break;
+    }
     case Framing::Neck:    // no guitar to ride: a close-up of the hands instead
     case Framing::CloseHand:
         if( subject == VenueData::Drums )
@@ -1611,7 +1699,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         else
         {
             outTarget = m_band && subject >= 0 ? m_band->HandsOf( subject ) : SubjectPoint( inPlan, false );
-            outEye = outTarget + Vector3( side * 0.5f, 0.25f, -1.1f );
+            outEye = outTarget + FromMember( subject, Vector3( side * 0.5f, 0.25f, -1.1f ) );
             outFov = 34.f;
         }
         drift = 6.f * side;
@@ -1661,6 +1749,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
             outEye.y = std::max( outEye.y, 0.8f );
             outTarget = SpotTarget( *spot, nullptr );
             outFov = spot->FieldOfView;
+            roll = spot->Roll;
             authored = true;
             break;
         }
@@ -1707,6 +1796,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         if( const VenuePlan::CameraSpot* spot = pick( VenuePlan::CameraSpot::Kind::Desk ) )
         {
             outEye = spot->Eye;
+            roll = spot->Roll;
             authored = true;
         }
         else
@@ -1762,7 +1852,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         const bool there = m_band && subject >= 0 && m_band->HasMember( subject );
         const Vector3 feet = there ? m_band->FeetOf( subject ) : m_plan.SpotOf( VenueData::Vocals ).Feet;
         outTarget = ( there ? m_band->HeadOf( subject ) : feet + Vector3( 0.f, 1.7f, 0.f ) ) + Vector3( 0.f, -0.3f, 0.f );
-        outEye = feet + Vector3( side * 0.85f, 0.32f, -1.3f );
+        outEye = feet + FromMember( there ? subject : VenueData::Vocals, Vector3( side * 0.85f, 0.32f, -1.3f ) );
         outFov = 50.f;
         drift = 6.f * side;
         dolly = 0.25f;
@@ -1814,6 +1904,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
             outEye = Lerp( a.Eye, b.Eye, u );
             forward = Lerp( a.Forward, b.Forward, u );
             outFov = a.FieldOfView + ( b.FieldOfView - a.FieldOfView ) * u;
+            roll = a.Roll + std::remainder( b.Roll - a.Roll, 360.f ) * u;
         }
         else
         {
@@ -1839,12 +1930,14 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
                 p0.Eye = p1.Eye * 2.f - p2.Eye;
                 p0.Forward = p1.Forward * 2.f - p2.Forward;
                 p0.FieldOfView = 2.f * p1.FieldOfView - p2.FieldOfView;
+                p0.Roll = 2.f * p1.Roll - p2.Roll;
             }
             if( shot.Linear && k + 2 > last )
             {
                 p3.Eye = p2.Eye * 2.f - p1.Eye;
                 p3.Forward = p2.Forward * 2.f - p1.Forward;
                 p3.FieldOfView = 2.f * p2.FieldOfView - p1.FieldOfView;
+                p3.Roll = 2.f * p2.Roll - p1.Roll;
             }
             const float t2 = t * t;
             const float t3 = t2 * t;
@@ -1855,6 +1948,9 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
             outEye = p0.Eye * w0 + p1.Eye * w1 + p2.Eye * w2 + p3.Eye * w3;
             forward = p0.Forward * w0 + p1.Forward * w1 + p2.Forward * w2 + p3.Forward * w3;
             outFov = std::clamp( p0.FieldOfView * w0 + p1.FieldOfView * w1 + p2.FieldOfView * w2 + p3.FieldOfView * w3, 2.f, 120.f );
+            // Each roll taken the short way round from p1's.
+            const auto shortWay = [&p1]( float inRoll ) { return p1.Roll + std::remainder( inRoll - p1.Roll, 360.f ); };
+            roll = shortWay( p0.Roll ) * w0 + p1.Roll * w1 + shortWay( p2.Roll ) * w2 + shortWay( p3.Roll ) * w3;
         }
         // The target is the focus point: where the shot's "f" says, else well ahead.
         float reach = 10.f;
@@ -1884,6 +1980,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         outEye = spot.Eye;
         outTarget = SpotTarget( spot, subject >= 0 || duo ? &chest : nullptr );
         outFov = spot.FieldOfView;
+        roll = spot.Roll;
         authored = true;
         drift = 2.f * side;
         dolly = 0.3f;
@@ -1896,6 +1993,7 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
     const Vector3 toward = ( outTarget - outEye ).Normalized();
     outEye = outEye + toward * ( dolly * progress );
     if( !authored ) Contain( outEye, amongCrowd );
+    if( outRoll ) *outRoll = roll;
 }
 
 
@@ -2116,7 +2214,7 @@ void Director::ApplyGrade( float inDeltaTime )
     post.BloomIntensity = 0.12f * m_grade.Bloom * ( 1.f - 0.6f * m_daylight );
     post.BloomThreshold = m_grade.BloomThreshold + 0.6f * m_daylight;
     post.VignetteIntensity = m_grade.Vignette;
-    post.ExposureCompensation = m_grade.Exposure + m_closeExposure + m_hunt;
+    post.ExposureCompensation = m_grade.Exposure + m_closeExposure + m_hunt + m_plan.Exposure;
     // A home video's standard definition: the venue renders that many lines tall and is scaled up
     // soft. (Changing the scale rebuilds the camera's targets, so only when it really changes.)
     if( m_main->HasComponent<Camera>() )
@@ -2236,7 +2334,7 @@ void Director::UpdateFeed( double inSeconds, float inDeltaTime, int inCutIndex )
     const bool wide = m_feedVariant == 3;
     const Vector3 target = wide ? m_band->ChestOf( m_feedSubject ) : head + Vector3( 0.f, -0.1f, 0.f );
     // The operator stands in the pit: low and to one side, tracking the subject loosely.
-    const Vector3 eye = target + Vector3( side * 1.1f, -0.5f, wide ? -3.2f : -1.8f );
+    const Vector3 eye = target + FromMember( m_feedSubject, Vector3( side * 1.1f, -0.5f, wide ? -3.2f : -1.8f ) );
     const float t = static_cast<float>( inSeconds );
     const Vector3 shake( 0.02f * std::sin( t * 1.9f ), 0.015f * std::sin( t * 2.6f ), 0.f );
     // Eased per second, not per frame, so it tracks the same at any frame rate.
@@ -2387,6 +2485,25 @@ float Director::LensFor( const Plan& inPlan )
 }
 
 
+bool Director::OfFrontLine( const Plan& inPlan ) const
+{
+    switch( inPlan.Frame )
+    {
+    case Framing::Far: case Framing::Near: case Framing::Behind: case Framing::CloseHead: case Framing::CloseHand:
+    case Framing::Neck: case Framing::LowHero: case Framing::LongLens:
+        break;
+    default:
+        return false;
+    }
+    if( inPlan.Subjects.empty() )
+    {
+        // A close-up or a hero angle of nobody in particular is of the singer.
+        return ( inPlan.Frame == Framing::CloseHead || inPlan.Frame == Framing::LowHero ) && m_band && m_band->HasMember( VenueData::Vocals );
+    }
+    return std::find( inPlan.Subjects.begin(), inPlan.Subjects.end(), static_cast<int>( VenueData::Drums ) ) == inPlan.Subjects.end();
+}
+
+
 void Director::ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vector3& inSubject, float inFov, bool inCut, float inDeltaTime )
 {
     if( !m_main || !m_main->HasComponent<PostProcess>() )
@@ -2411,7 +2528,13 @@ void Director::ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vecto
     }
     // The rig is balanced for the wide picture: up close the same light on a white shirt burns
     // out, so the nearer the subject the further the lens is stopped down (eased with the focus).
-    m_closeExposure = -1.1f * ( 1.f - VenueTiming::Smooth( ( m_focus - 1.5f ) / 10.f ) );
+    // A venue lit by its own lights, without the rig, has no follow spot that hot on the band:
+    // what lights them is the scene's own, balanced for the picture as it is, and stopped down
+    // the guitarist, bassist, singer and keys were in the dark (DRU-68). So the director's own
+    // framings of them aren't. (The drummer's shots, the venue's own camera spots and story
+    // shots keep it: they were framed and lit with it, and the Backyard's kit has a worklight of
+    // its own that would burn out.)
+    m_closeExposure = m_plan.BuildRig || !OfFrontLine( inPlan ) ? -1.1f * ( 1.f - VenueTiming::Smooth( ( m_focus - 1.5f ) / 10.f ) ) : 0.f;
     PostProcess& post = m_main->GetComponent<PostProcess>();
     // Ghosts are see-through, and what is see-through takes the blur of whatever is behind it
     // (Engine/Docs/Depth-of-Field.md): a lens focused on a ghost leaves the ghost soft. So the
@@ -2481,6 +2604,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
             plan = m_cuts[0].Shot;
             held = static_cast<float>( inSeconds ) + 10.f;
             m_shotName = m_cuts[0].Name;
+            if( AvoidHiddenSpot( plan, &m_cuts[0] ) ) m_shotName += kHiddenSpotSuffix;
         }
         else if( it == m_cuts.begin() )
         {
@@ -2511,6 +2635,9 @@ void Director::Update( double inSeconds, float inDeltaTime )
             plan = m_cuts[index].Shot;
             held = static_cast<float>( inSeconds ) - m_cuts[index].Time;
             m_shotName = m_cuts[index].Name;
+            // A camera spot whose place isn't on show now (a story group hidden) is never cut to:
+            // the cut's plain shot instead, named apart so going from one to the other is a cut.
+            if( AvoidHiddenSpot( plan, &m_cuts[index] ) ) m_shotName += kHiddenSpotSuffix;
         }
         // A big moment gets a hero shot: the crane going up over the crowd, a run in to the
         // band, or over the band at the crowd, the same one for the same moment. The guitar's
@@ -2526,13 +2653,22 @@ void Director::Update( double inSeconds, float inDeltaTime )
             held = static_cast<float>( inSeconds - m_bigStart );
             m_shotName = pick == 0 ? "big_moment_crane" : pick == 1 ? "big_moment_push" : "big_moment_reverse";
         }
+        std::vector<int> peaks;
         if( m_accentPhase >= 0.f && m_accentPhase < 1.f && HasPeakShots() && plan.Frame != Framing::Neck && m_footage == 0 )
         {
-            const size_t pick = std::min( static_cast<size_t>( m_accentPhase * m_peakSpots.size() ), m_peakSpots.size() - 1 );
+            // (Only those on show.)
+            for( int peak : m_peakSpots )
+            {
+                if( m_plan.Cameras[peak].Shown() ) peaks.push_back( peak );
+            }
+        }
+        if( !peaks.empty() )
+        {
+            const size_t pick = std::min( static_cast<size_t>( m_accentPhase * peaks.size() ), peaks.size() - 1 );
             plan = Plan();
             plan.Frame = Framing::Spot;
             plan.Handheld = true;
-            plan.Variant = m_peakSpots[pick];
+            plan.Variant = peaks[pick];
             m_shotName = m_plan.Cameras[plan.Variant].Tag;
             index = -4;
             held = 0.f;
@@ -2614,7 +2750,9 @@ void Director::Update( double inSeconds, float inDeltaTime )
     static const bool kLogCuts = CommandLine::Has( "--highway-log" );
     if( cut && kLogCuts )
     {
-        BRUH_FMT( "Venue: cut at %.2f s to %s (framing %d, variant %d)", inSeconds, m_shotName.c_str(), static_cast<int>( plan.Frame ), plan.Variant );
+        const bool spot = plan.Frame == Framing::Spot && !m_plan.Cameras.empty();
+        BRUH_FMT( "Venue: cut at %.2f s to %s (framing %d, variant %d%s%s)", inSeconds, m_shotName.c_str(), static_cast<int>( plan.Frame ), plan.Variant,
+            spot ? ", spot " : "", spot ? m_plan.Cameras[static_cast<size_t>( std::max( plan.Variant, 0 ) ) % m_plan.Cameras.size()].Tag.c_str() : "" );
     }
     if( !forcedShot.empty() || cut )
     {
@@ -2634,7 +2772,8 @@ void Director::Update( double inSeconds, float inDeltaTime )
     Vector3 target;
     float fov = 45.f;
     Vector3 up = Vector3::Up;
-    Frame( plan, plan.Frame == Framing::Arrival ? m_arrivalElapsed : plan.Frame == Framing::Story ? held : m_moveTime, eye, target, fov, &up );
+    float spotRoll = 0.f;
+    Frame( plan, plan.Frame == Framing::Arrival ? m_arrivalElapsed : plan.Frame == Framing::Story ? held : m_moveTime, eye, target, fov, &up, &spotRoll );
     if( plan.Device > 0 )
     {
         if( cut )
@@ -2748,6 +2887,8 @@ void Director::Update( double inSeconds, float inDeltaTime )
     eye = m_eye;
     target = m_target;
     up = m_up;
+    // A venue camera spot's roll, about the aim as eased and led (VenuePlan::CameraSpot::Roll).
+    if( spotRoll != 0.f ) up = VenuePlan::CameraSpot::RolledUp( target - eye, spotRoll );
     fov = m_fov;
     ApplyFocus( plan, eye, subject, fov, cut, dt );
     const bool bolted = plan.Frame == Framing::Neck;
@@ -2927,7 +3068,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
         post.Temperature = m_grade.Temperature;
         post.Tint = m_grade.Tint;
         post.EraColorBits = m_grade.ColorBits;
-        post.ExposureCompensation = m_grade.Exposure;
+        post.ExposureCompensation = m_grade.Exposure + m_plan.Exposure;
         post.LutContribution = m_grade.Lut;
         post.FilmGrain = m_grade.Grain;
     }

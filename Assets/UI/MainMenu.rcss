@@ -129,6 +129,9 @@ body.main-menu-page.hideout { decorator: none; }
 .gig-song .song-play:hover, .gig-song .song-play:focus { background-color: #a6ffc6; }
 .gig-song.beaten .song-play { color: #ffffff; background-color: #ffffff30; }
 .gig-song.beaten .song-play:hover, .gig-song.beaten .song-play:focus { color: #000000; background-color: #a6ffc6; }
+/* Song practice of a beaten or next-up song (Hideout gig_practise): slowed down, looped, nothing recorded. */
+.gig-song .song-practise, .gig-song.beaten .song-practise { color: #ffffff; background-color: #8a4fd0; }
+.gig-song .song-practise:hover, .gig-song .song-practise:focus, .gig-song.beaten .song-practise:hover, .gig-song.beaten .song-practise:focus { color: #ffffff; background-color: #a46ce8; }
 #hideout-focus .gig-song .song-note { margin: 3dp 0 0 30dp; font-size: 15dp; color: #ffd166; }
 #hideout-focus .gig-song.locked .song-note { color: #ffffff80; }
 #hideout-focus .hideout-status { color: #ff6666; }
@@ -242,6 +245,12 @@ body.basement #hideout-focus .wish-row .wish-description { color: #2a2218b0; }
 #hideout-debug .debug-wide { display: block; width: 100%; margin: 8dp 0 2dp; padding: 7dp 10dp; font-size: 15dp; font-weight: bold; text-align: center; color: #07090c; background-color: #7fd3ff; }
 #hideout-debug .debug-wide.warn { color: #ffffff; background-color: #8a2b2b; }
 #hideout-debug .debug-wide:hover, #hideout-debug .debug-wide:focus { background-color: #ffd166; color: #07090c; }
+#hideout-debug .debug-set-row { align-items: center; }
+#hideout-debug .debug-set { flex: 1; margin: 0 6dp 0 0; font-size: 13dp; color: #d8e2ec; }
+#hideout-debug .debug-song { display: flex; align-items: center; }
+#hideout-debug .debug-song .debug-toggle { width: 82%; }
+#hideout-debug .debug-label { margin: 3dp 6dp 3dp 0; padding: 5dp 0; font-size: 13dp; color: #8fa3b5; }
+#hideout-debug .debug-line { margin: 2dp 0 4dp; font-size: 13dp; color: #d8e2ec; }
 #hideout-debug .debug-status { margin-top: 10dp; min-height: 18dp; font-size: 14dp; color: #66ff99; }
 /* The basement's writing is in marker and pen (Assets/Fonts: Permanent Marker, Gochi Hand). */
 body.basement .station-label .station-name { font-family: Permanent Marker; font-weight: normal; font-size: 27dp; letter-spacing: 0; }
@@ -316,3 +325,60 @@ body.studio #hideout-corner .corner-link { decorator: vertical-gradient( #e2c27c
 body.basement #hideout-reveal .reveal-how, body.garage #hideout-reveal .reveal-how { font-family: Gochi Hand; font-size: 21dp; color: #2a2218; }
 body.rehearsal #hideout-reveal .reveal-how { font-family: Gochi Hand; font-size: 21dp; color: #f2f2ec; }
 body.studio #hideout-reveal .reveal-how { color: #e2c27c; }
+/* The records station (Hideout::FillCollection): wider than the other panels, the collection's
+   covers scrolling in their own box under the picked record, so its buttons stay in view. */
+#hideout-focus.wide { display: flex; flex-direction: column; width: 900dp; max-width: 58vw; overflow-y: hidden; }
+#hideout-focus.wide h1, #hideout-focus.wide > p, #hideout-focus.wide .menu-link { flex: none; }
+#hideout-collection { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; margin-top: 0; overflow-y: auto; }
+#hideout-collection > p, #hideout-collection .coll-head, #hideout-collection .coll-strip, #hideout-collection .coll-detail { flex: none; }
+#hideout-focus #hideout-collection .coll-counts { margin: 0 0 4dp; font-size: 20dp; font-weight: bold; color: #ffffff; }
+#hideout-focus #hideout-collection .coll-next { margin: 0 0 2dp; font-size: 15dp; color: #ffd166; }
+#hideout-collection .coll-head { margin: 12dp 0 6dp; font-size: 14dp; font-weight: bold; letter-spacing: 2dp; color: #ffffffa0; border-bottom: 1dp #ffffff30; }
+.coll-strip { display: flex; }
+#hideout-collection .coll-tile { display: block; width: 116dp; margin: 0 6dp 6dp 0; padding: 4dp; text-align: left; background-color: #ffffff0c; border: 2dp #ffffff00; }
+#hideout-collection .coll-tile.top { width: 128dp; }
+#hideout-collection .coll-tile:hover, #hideout-collection .coll-tile:focus { background-color: #ff993340; }
+#hideout-collection .coll-tile.on { border-color: #ffd166; background-color: #ffd16624; }
+.coll-tile .coll-cover { display: block; position: relative; width: 108dp; height: 108dp; }
+.coll-tile.top .coll-cover { width: 120dp; height: 120dp; }
+.coll-tile .coll-cover img { display: block; width: 100%; height: 100%; }
+.coll-tile .coll-name { display: block; height: 18dp; margin-top: 4dp; overflow: hidden; white-space: nowrap; font-size: 14dp; color: #ffffff; }
+.coll-tile .coll-line { display: block; height: 16dp; overflow: hidden; white-space: nowrap; font-size: 12dp; color: #ffffffa0; }
+.coll-tile .coll-rank { position: absolute; right: 4dp; bottom: 2dp; font-size: 24dp; font-weight: bold; color: #ffffff; }
+/* The format mark: a tape label, a black vinyl tag, a gold sticker. */
+.coll-mark { position: absolute; left: 3dp; top: 3dp; padding: 1dp 5dp; font-size: 11dp; font-weight: bold; letter-spacing: 1dp; color: #ffffff; background-color: #000000c0; }
+.coll-mark.tape { color: #1a1408; background-color: #e9dfbfe8; }
+.coll-mark.vinyl { color: #ffffff; background-color: #101014e8; border: 1dp #ffffff80; }
+.coll-mark.gold { color: #2a1d0a; background-color: #f2c14ef0; }
+.coll-mark.big { position: static; display: inline-block; font-size: 13dp; padding: 2dp 8dp; }
+.coll-detail { display: flex; margin-top: 12dp; padding: 10dp; background-color: #ffffff10; border-left: 3dp #ffd166; }
+.coll-detail .coll-art { display: block; flex: none; width: 168dp; height: 168dp; margin-right: 14dp; }
+.coll-detail .coll-about { display: block; flex: 1; }
+#hideout-focus .coll-detail p { margin: 2dp 0; }
+#hideout-focus .coll-detail .coll-title { margin-top: 6dp; font-size: 24dp; font-weight: bold; color: #ffffff; }
+#hideout-focus .coll-detail .coll-artist { font-size: 17dp; color: #ffffffc0; }
+#hideout-focus .coll-detail .coll-plays { font-size: 15dp; color: #dddddd; }
+/* Always there (empty for gold), so the buttons below don't move from record to record. */
+#hideout-focus .coll-detail .coll-upgrade { min-height: 20dp; font-size: 15dp; color: #ffd166; }
+#hideout-focus .coll-detail .coll-status { font-size: 15dp; color: #66ff99; }
+.coll-actions { display: flex; margin-top: 8dp; }
+.coll-actions .coll-action { display: block; width: auto; margin: 0 8dp 0 0; padding: 7dp 12dp; font-size: 16dp; font-weight: bold; letter-spacing: 1dp; color: #ffffff; background-color: #ffffff24; }
+.coll-actions .coll-action.play { color: #000000; background-color: #66ff99; }
+.coll-actions .coll-action:hover, .coll-actions .coll-action:focus { color: #000000; background-color: #a6ffc6; }
+.coll-grid { display: flex; flex-wrap: wrap; flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: flex-start; }
+body.basement #hideout-focus #hideout-collection .coll-counts { font-family: Permanent Marker; font-weight: normal; font-size: 22dp; }
+body.basement #hideout-focus #hideout-collection .coll-next { font-family: Gochi Hand; font-size: 18dp; }
+body.basement #hideout-focus .coll-detail .coll-title { font-family: Permanent Marker; font-weight: normal; }
+body.basement #hideout-focus .coll-detail .coll-upgrade { font-family: Gochi Hand; font-size: 18dp; }
+/* A shorter window: smaller covers above the grid so a row or two of it still shows. */
+@media (max-height: 960px) {
+    #hideout-focus.wide h1 { font-size: 30dp; }
+    #hideout-focus.wide > p { display: none; }
+    #hideout-collection .coll-tile.top { width: 92dp; }
+    .coll-tile.top .coll-cover { width: 84dp; height: 84dp; }
+    .coll-tile.top .coll-line { display: none; }
+    .coll-detail .coll-art { width: 120dp; height: 120dp; }
+    #hideout-collection .coll-head { margin: 6dp 0 4dp; }
+    #hideout-collection .coll-tile { width: 92dp; }
+    .coll-tile .coll-cover { width: 84dp; height: 84dp; }
+}

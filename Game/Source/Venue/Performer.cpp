@@ -5,6 +5,7 @@
 #include "Animation/IKSolver.h"
 #include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/Model.h"
+#include "Components/Graphics/Outline.h"
 #include "Components/Transform.h"
 #include "Graphics/ModelResource.h"
 #include "Graphics/Texture.h"
@@ -28,6 +29,19 @@ namespace
     constexpr float kKneeOnFloor = 0.06f;
     constexpr float kAnkleOnFloor = 0.065f;
     constexpr float kFootLaidBack = 150.f;
+    // The breastbone: how far up from the breastbone's bone (spine.002) toward the ribs' it is,
+    // and how far the skin is in front of that line. Measured on the Town characters.
+    constexpr float kBreastboneUp = 0.42f;
+    constexpr float kBreastboneFront = 0.14f;
+    // A chest gives this far and no further, metres; the belly comes up by a share of it.
+    constexpr float kMostPress = 0.07f;
+    constexpr float kBellyRise = 0.3f;
+    // What a full compression (5 cm) does to the rest of a body: the head rolled back, the
+    // arms lifted and bent as the shoulders come round, degrees.
+    constexpr float kFullPress = 0.05f;
+    constexpr float kRockHead = 5.f;
+    constexpr float kRockArmRaise = 2.f;
+    constexpr float kRockArmElbow = 5.f;
 
     const glm::quat kIdentity( 1.f, 0.f, 0.f, 0.f );
     const glm::vec3 kX( 1.f, 0.f, 0.f );
@@ -68,7 +82,8 @@ namespace
     bool SameStance( const Performer::Pose& inA, const Performer::Pose& inB )
     {
         bool same = inA.Offset == inB.Offset && inA.Thrown == inB.Thrown && inA.Crouch == inB.Crouch && inA.Bow == inB.Bow && inA.Kneeling == inB.Kneeling && inA.Lean == inB.Lean && inA.Side == inB.Side && inA.Turn == inB.Turn
-            && inA.Nod == inB.Nod && inA.HeadTurn == inB.HeadTurn && inA.HeadTilt == inB.HeadTilt && inA.Seated == inB.Seated && inA.SeatHeight == inB.SeatHeight;
+            && inA.Nod == inB.Nod && inA.HeadTurn == inB.HeadTurn && inA.HeadTilt == inB.HeadTilt && inA.Seated == inB.Seated && inA.SeatHeight == inB.SeatHeight
+            && inA.Press == inB.Press && inA.Rock == inB.Rock;
         for( int side = 0; side < 2 && same; ++side )
         {
             const Performer::Leg& a = inA.Legs[side];
@@ -91,6 +106,30 @@ void Performer::Show( bool inShown )
     if( m_root && m_root->IsActiveSelf() != inShown )
     {
         m_root->SetActive( inShown );
+    }
+}
+
+
+void Performer::SetOutline( bool inOn, const Vector3& inColor, float inWidth )
+{
+    if( !m_body )
+    {
+        return;
+    }
+    Outline* outline = m_body->TryGetComponent<Outline>();
+    if( !outline )
+    {
+        if( !inOn )
+        {
+            return;
+        }
+        outline = &m_body->AddComponent<Outline>();
+    }
+    outline->Color = inColor;
+    outline->Width = inWidth;
+    if( outline->IsEnabled() != inOn )
+    {
+        outline->SetEnabled( inOn );
     }
 }
 
@@ -231,6 +270,18 @@ bool Performer::Bind( Model& inModel )
         m_curlAxis[side] = glm::normalize( glm::cross( m_fingers[side], m_palm[side] ) );
         m_thumbAxis[side] = glm::normalize( glm::cross( Of( side, Thumb2 ).BindPosition - Of( side, Thumb1 ).BindPosition, m_palm[side] ) );
     }
+    // The bones under the two that give with a pressed chest, as they sit on them.
+    const int gives[2] = { Spine1, Spine2 };
+    for( int i = 0; i < 2; ++i )
+    {
+        const Bone& bone = m_bones[gives[i]];
+        m_giveKids[i].clear();
+        for( Transform* kid : bone.Node->GetChildren() )
+        {
+            m_giveKids[i].push_back( glm::conjugate( bone.BindWorld ) * ( m_facing * kid->GetWorldPosition().InternalVector - bone.BindPosition ) );
+        }
+    }
+    m_gave = false;
     m_upperArm = glm::length( Of( 0, Forearm ).Offset );
     m_forearm = glm::length( Of( 0, Wrist ).Offset );
     m_leg = glm::length( Of( 0, Shin ).Offset ) + glm::length( Of( 0, Foot ).Offset );
@@ -302,6 +353,24 @@ void Performer::Rest( Bone& ioBone )
     ioBone.World = anchor.World * ioBone.Rest;
     ioBone.Position = anchor.Position + anchor.World * ioBone.Offset;
     ioBone.Node->SetRotation( Quaternion( ioBone.BindLocal ) );
+}
+
+
+void Performer::Give( int inCentre, const glm::vec3& inShift )
+{
+    Bone& bone = m_bones[inCentre];
+    const std::vector<glm::vec3>& kids = m_giveKids[inCentre == Spine1 ? 0 : 1];
+    const std::vector<Transform*>& children = bone.Node->GetChildren();
+    if( children.size() != kids.size() )
+    {
+        return;
+    }
+    const glm::quat toModel = glm::conjugate( m_facing );
+    bone.Node->SetWorldPosition( Vector3( toModel * ( bone.Position + inShift ) ) );
+    for( size_t i = 0; i < kids.size(); ++i )
+    {
+        children[i]->SetWorldPosition( Vector3( toModel * ( bone.Position + bone.World * kids[i] ) ) );
+    }
 }
 
 
@@ -450,7 +519,9 @@ void Performer::PoseBody( const Pose& inPose )
     const float thighLength = glm::length( Of( 0, Shin ).Offset );
     const float shinLength = glm::length( Of( 0, Foot ).Offset );
     const glm::quat spineTurn = Axis( inPose.Turn * 0.7f, kY ) * Axis( inPose.Lean, kX ) * Axis( -inPose.Side, kZ );
-    const glm::quat headTurn = Axis( inPose.HeadTurn, kY ) * Axis( inPose.Nod, kX ) * Axis( -inPose.HeadTilt, kZ );
+    // A push on the chest rolls the head back.
+    const float rock = std::clamp( inPose.Rock, 0.f, kMostPress ) / kFullPress;
+    const glm::quat headTurn = Axis( inPose.HeadTurn, kY ) * Axis( inPose.Nod - kRockHead * rock, kX ) * Axis( -inPose.HeadTilt, kZ );
 
     // Where the feet go, before the hips: the hips sit no higher than the legs reach.
     std::array<glm::vec3, 2> ankles;
@@ -543,6 +614,20 @@ void Performer::PoseBody( const Pose& inPose )
     Turn( m_bones[Neck2], m_spine * Part( headTurn, 0.5f ) * m_bones[Neck2].BindWorld );
     Turn( m_bones[Head], m_headRotation * m_bones[Head].BindWorld );
 
+    // The breastbone, and the chest giving under a press on it: its bone goes back into the body
+    // and the belly's comes up, the ribs, shoulders and neck staying where they are.
+    const Bone& breast = m_bones[Spine2];
+    const glm::quat chestTurn = breast.World * glm::conjugate( breast.BindWorld );
+    m_chestFacing = chestTurn * kZ;
+    m_breastbone = ( glm::mix( breast.Position, m_bones[Ribs].Position, kBreastboneUp ) + m_chestFacing * kBreastboneFront ) * m_look.Height;
+    const float press = std::clamp( inPose.Press * invScale, 0.f, kMostPress );
+    if( press > 0.f || m_gave )
+    {
+        Give( Spine1, m_bones[Spine1].World * glm::conjugate( m_bones[Spine1].BindWorld ) * kZ * ( press * kBellyRise ) );
+        Give( Spine2, m_chestFacing * -press );
+        m_gave = press > 0.f;
+    }
+
     for( int side = 0; side < 2; ++side )
     {
         Bone& thigh = Of( side, Thigh );
@@ -575,6 +660,8 @@ void Performer::PoseUnbound( const Pose& inPose )
     m_spineBase = base;
     m_chest = base + glm::vec3( 0.f, 0.45f, 0.1f ) * m_look.Height;
     m_headPos = base + glm::vec3( 0.f, 0.73f, 0.03f ) * m_look.Height;
+    m_breastbone = base + glm::vec3( 0.f, 0.32f, 0.12f ) * m_look.Height;
+    m_chestFacing = kZ;
     m_mouthPos = m_headPos + glm::vec3( 0.f, -0.11f, 0.1f ) * m_look.Height;
     for( int side = 0; side < 2; ++side )
     {
@@ -613,9 +700,17 @@ void Performer::Apply( const Pose& inPose )
     }
     PoseBody( inPose );
     const float invScale = 1.f / std::max( 0.01f, m_look.Height );
+    const float rock = std::clamp( inPose.Rock, 0.f, kMostPress ) / kFullPress;
     for( int side = 0; side < 2; ++side )
     {
-        PoseArm( side, inPose.Arms[side], invScale );
+        Arm arm = inPose.Arms[side];
+        if( rock > 0.f && !arm.Reach )
+        {
+            // The shoulders come round under a push on the chest: an arm lying loose shifts.
+            arm.Raise += kRockArmRaise * rock;
+            arm.Elbow += kRockArmElbow * rock;
+        }
+        PoseArm( side, arm, invScale );
     }
     if( m_mouth )
     {

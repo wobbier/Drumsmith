@@ -6,6 +6,7 @@
 #include <glm/vec3.hpp>
 #include <array>
 #include <string>
+#include <vector>
 
 class Model;
 namespace Moonlight { class Texture; }
@@ -80,6 +81,11 @@ public:
         float HeadTurn = 0.f;
         float HeadTilt = 0.f;
         float Mouth = 0.f;         // 0 shut, 1 wide open
+        // Hands on the chest (compressions): Press is how far the breastbone is pushed in, in
+        // metres; the ribcage gives under it and the belly comes up. Rock is the same push as the
+        // rest of the body feels it (a moment behind): the head rolls back, the arms shift.
+        float Press = 0.f;
+        float Rock = 0.f;
         bool Seated = false;       // the hip joints at SeatHeight
         // On the knees: each knee on the floor under its hip, the shin laid back along the floor
         // (a leg that reaches goes where it is told instead). The root is under the knees.
@@ -99,12 +105,15 @@ public:
     bool IsReady() { return Ready(); }
     // Off: not drawn and not skinned (a figure waiting for its scene). Apply still works.
     void Show( bool inShown );
+    // A coloured silhouette around the body (the engine's Outline on the model), or none.
+    void SetOutline( bool inOn, const Vector3& inColor, float inWidth );
 
     Transform* Root() const;
     // Performer-space points after Apply.
     glm::vec3 Chest() const { return m_chest; }
     glm::vec3 HeadCentre() const { return m_headPos; }
     float ArmLength() const { return ( m_upperArm + m_forearm ) * m_look.Height; }
+    float Height() const { return m_look.Height; }
     glm::vec3 Shoulder( int inSide ) const { return m_shoulders[inSide]; }
     glm::vec3 Elbow( int inSide ) const { return m_elbows[inSide]; }
     // The palm's centre: where a held thing sits.
@@ -117,6 +126,10 @@ public:
     glm::vec3 Mouth() const { return m_mouthPos; }
     // Just above the hips.
     glm::vec3 SpineBase() const { return m_spineBase; }
+    // The middle of the breastbone, on the skin, as it sits with nothing pressing on it, and the
+    // way the chest faces there: where hands go for compressions.
+    glm::vec3 Breastbone() const { return m_breastbone; }
+    glm::vec3 ChestFacing() const { return m_chestFacing; }
 
 private:
     // The bones posed: the spine up to the head, then each side's arm, fingers and leg.
@@ -169,6 +182,9 @@ private:
     void Solve( Bone& ioRoot, Bone& ioMid, Bone& ioTip, const glm::vec3& inTarget, const glm::vec3& inPole );
     glm::quat TurnHand( int inSide, const glm::quat& inFollow, const Arm& inArm, const glm::vec3& inForearm ) const;
     void CurlFingers( int inSide, float inGrip );
+    // Moves a spine bone (performer space, from where its anchor puts it) and leaves the bones
+    // under it where they were, so only the skin weighted to it goes: a chest pushed in.
+    void Give( int inCentre, const glm::vec3& inShift );
 
     Look m_look;
     EntityHandle m_root;
@@ -196,6 +212,10 @@ private:
     std::array<glm::vec3, 2> m_grip{};         // the palm's centre, from the wrist
     std::array<glm::vec3, 2> m_curlAxis{};     // fingers curl about it, toward the palm
     std::array<glm::vec3, 2> m_thumbAxis{};
+    // The chest that gives under a press: the belly's bone and the breastbone's, and where the
+    // bones under each sit on it at the bind pose (its own frame, in the order of its children).
+    std::array<std::vector<glm::vec3>, 2> m_giveKids;
+    bool m_gave = false;       // the last pose moved them
 
     glm::vec3 m_chest{ 0.f, 1.35f, 0.f };
     glm::vec3 m_headPos{ 0.f, 1.67f, 0.f };
@@ -203,6 +223,8 @@ private:
     glm::quat m_spine{ 1.f, 0.f, 0.f, 0.f };
     glm::quat m_headRotation{ 1.f, 0.f, 0.f, 0.f };
     glm::vec3 m_spineBase{ 0.f, 0.95f, 0.f };
+    glm::vec3 m_breastbone{ 0.f, 1.27f, 0.12f };
+    glm::vec3 m_chestFacing{ 0.f, 0.f, 1.f };
     std::array<glm::vec3, 2> m_shoulders{ glm::vec3( -0.19f, 1.39f, 0.f ), glm::vec3( 0.19f, 1.39f, 0.f ) };
     std::array<glm::vec3, 2> m_elbows{ glm::vec3( -0.25f, 1.1f, 0.f ), glm::vec3( 0.25f, 1.1f, 0.f ) };
     std::array<glm::vec3, 2> m_hands{ glm::vec3( -0.25f, 0.8f, 0.f ), glm::vec3( 0.25f, 0.8f, 0.f ) };

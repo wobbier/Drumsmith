@@ -6,8 +6,10 @@
 #include "CoreGame/Practice.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/TrackList.h"
+#include "UI/TrackRadioUtils.h"
 #include "Venue/VenueRegistry.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -521,6 +523,200 @@ TEST_CASE( "Hideout: every room has a spot for each seat the story auditions" )
         }
         // Nothing for a seat nobody auditions for.
         CHECK( spots.size() == seats.size() );
+    }
+}
+
+
+TEST_CASE( "Hideout: every room shows the collection on a wall, in crates or shelves and in tapes, for every unit it has" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Progression.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
+    if( !progressionFile )
+    {
+        MESSAGE( "Progression.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream progressionText;
+    progressionText << progressionFile.rdbuf();
+    const Progression progression( json::parse( progressionText.str() ) );
+    const RecordRules& rules = progression.CollectionRules();
+    REQUIRE( !progression.Tiers().empty() );
+    REQUIRE( !rules.Units.empty() );
+
+    int previousWall = 0;
+    for( size_t tier = 0; tier < progression.Tiers().size(); ++tier )
+    {
+        const std::string& path = progression.Tiers()[tier].Scene;
+        CAPTURE( path );
+        std::ifstream scene( root / path );
+        REQUIRE( scene );
+        std::stringstream sceneText;
+        sceneText << scene.rdbuf();
+        const json level = json::parse( sceneText.str() );
+        REQUIRE( level.contains( "Entities" ) );
+        // The room's own displays (not the library's shelf): their modes, units and wall places.
+        bool wall = false, records = false, tapes = false;
+        int wallCapacity = 0;
+        std::set<std::string> units;
+        for( const json& entity : level["Entities"] )
+        {
+            for( const json& component : entity.value( "Components", json::array() ) )
+            {
+                if( component.value( "Type", std::string() ) != "HideoutRecords" || component.value( "Library", true ) )
+                {
+                    continue;
+                }
+                const std::string mode = component.value( "Mode", std::string( "Shelf" ) );
+                const std::string unit = component.value( "Unit", std::string() );
+                CAPTURE( mode );
+                CAPTURE( unit );
+                if( mode == "Wall" )
+                {
+                    wall = true;
+                    // A wall of "the rest" (0) would hide how many it shows.
+                    CHECK( component.value( "Capacity", 0 ) > 0 );
+                    wallCapacity += component.value( "Capacity", 0 );
+                }
+                records = records || mode == "Crate" || mode == "Shelf";
+                tapes = tapes || mode == "Tapes";
+                if( !unit.empty() )
+                {
+                    // No typo: every unit a display names is in the rules, and is in this room.
+                    const RecordStorageUnit* known = rules.FindUnit( unit );
+                    REQUIRE( known != nullptr );
+                    CHECK( known->Tier <= static_cast<int>( tier ) );
+                    units.insert( unit );
+                }
+            }
+        }
+        CHECK( wall );
+        CHECK( records );
+        CHECK( tapes );
+        // Every unit the room has is on show somewhere in it, so no record goes missing on moving up.
+        for( const RecordStorageUnit& unit : rules.Units )
+        {
+            if( unit.Tier <= static_cast<int>( tier ) )
+            {
+                CAPTURE( unit.Id );
+                CHECK( units.count( unit.Id ) == 1 );
+            }
+        }
+        // The most-played wall never gets smaller as the band moves up.
+        CHECK( wallCapacity >= previousWall );
+        previousWall = wallCapacity;
+    }
+}
+
+
+TEST_CASE( "Hideout: every room's records station has its label in the overview, so it can be chosen" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Progression.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
+    if( !progressionFile )
+    {
+        MESSAGE( "Progression.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream progressionText;
+    progressionText << progressionFile.rdbuf();
+    const Progression progression( json::parse( progressionText.str() ) );
+    REQUIRE( !progression.Tiers().empty() );
+    auto vec = []( const json& inValue ) {
+        return std::array<float, 3>{ inValue.at( 0 ).get<float>(), inValue.at( 1 ).get<float>(), inValue.at( 2 ).get<float>() };
+    };
+    for( const ProgressionTier& tier : progression.Tiers() )
+    {
+        CAPTURE( tier.Scene );
+        std::ifstream scene( root / tier.Scene );
+        REQUIRE( scene );
+        std::stringstream sceneText;
+        sceneText << scene.rdbuf();
+        const json level = json::parse( sceneText.str() );
+        REQUIRE( level.contains( "Entities" ) );
+        // Each entity's parent and local transform. The markers sit under unrotated groups (the
+        // generators' layout), so a world position is the sum up the chain.
+        std::map<std::string, std::string> parents;
+        std::map<std::string, std::array<float, 3>> positions;
+        std::map<std::string, std::array<float, 3>> rotations;
+        std::string overview;
+        float fieldOfView = 0.f;
+        std::vector<std::pair<std::string, std::array<float, 3>>> records;
+        for( const json& entity : level["Entities"] )
+        {
+            const std::string guid = entity.value( "GUID", std::string() );
+            parents[guid] = entity.value( "Parent", std::string() );
+            for( const json& component : entity.value( "Components", json::array() ) )
+            {
+                const std::string type = component.value( "Type", std::string() );
+                if( type == "Transform" )
+                {
+                    positions[guid] = vec( component.at( "Position" ) );
+                    rotations[guid] = vec( component.at( "Rotation" ) );
+                }
+                if( type == "HideoutView" )
+                {
+                    overview = guid;
+                    fieldOfView = component.value( "FieldOfView", 45.f );
+                }
+                if( type == "HideoutStation" && component.value( "Station", std::string() ) == "Records" )
+                {
+                    records.push_back( { guid, component.contains( "LabelOffset" ) ? vec( component["LabelOffset"] ) : std::array<float, 3>{ 0.f, 0.f, 0.f } } );
+                }
+            }
+        }
+        auto world = [&]( const std::string& inGuid ) {
+            std::array<float, 3> sum{ 0.f, 0.f, 0.f };
+            for( std::string up = inGuid; !up.empty() && positions.count( up ); up = parents[up] )
+            {
+                if( up != inGuid )
+                {
+                    const std::array<float, 3>& rotation = rotations[up];
+                    CHECK( ( rotation[0] == 0.f && rotation[1] == 0.f && rotation[2] == 0.f ) );
+                }
+                for( int i = 0; i < 3; ++i )
+                {
+                    sum[i] += positions[up][i];
+                }
+            }
+            return sum;
+        };
+        REQUIRE( !overview.empty() );
+        REQUIRE( records.size() == 1 );
+        // The overview's camera as Hideout::Load builds it: local +Z, pitch then yaw.
+        const std::array<float, 3> eye = world( overview );
+        constexpr float kRadians = 0.01745329f;
+        const float pitch = rotations[overview][0] * kRadians, yaw = rotations[overview][1] * kRadians;
+        const std::array<float, 3> forward{ std::sin( yaw ) * std::cos( pitch ), -std::sin( pitch ), std::cos( yaw ) * std::cos( pitch ) };
+        const std::array<float, 3> right{ std::cos( yaw ), 0.f, -std::sin( yaw ) };
+        const std::array<float, 3> up{ forward[1] * right[2] - forward[2] * right[1], forward[2] * right[0] - forward[0] * right[2],
+                                       forward[0] * right[1] - forward[1] * right[0] };
+        // The label (HideoutStation::LabelOffset from the station) is in front of the camera and on a
+        // 16:9 screen, where Hideout::UpdateLabels shows it; behind the camera it is hidden and the
+        // station can't be chosen.
+        const std::array<float, 3> station = world( records[0].first );
+        std::array<float, 3> to{};
+        for( int i = 0; i < 3; ++i )
+        {
+            to[i] = station[i] + records[0].second[i] - eye[i];
+        }
+        const float depth = to[0] * forward[0] + to[1] * forward[1] + to[2] * forward[2];
+        CAPTURE( depth );
+        REQUIRE( depth > 0.5f );
+        const float halfHeight = std::tan( fieldOfView * 0.5f * kRadians );
+        const float x = ( to[0] * right[0] + to[1] * right[1] + to[2] * right[2] ) / depth / ( halfHeight * 16.f / 9.f );
+        const float y = ( to[0] * up[0] + to[1] * up[1] + to[2] * up[2] ) / depth / halfHeight;
+        CAPTURE( x );
+        CAPTURE( y );
+        CHECK( std::abs( x ) < 0.95f );
+        CHECK( std::abs( y ) < 0.95f );
     }
 }
 
@@ -1117,6 +1313,103 @@ TEST_CASE( "Story: a library track knows its place in the campaign, and a propos
     const std::vector<ProgressionUnlock> unlocks = progression.Evaluate( fresh );
     CHECK( unlocks.empty() );
     CHECK( fresh.FindStory( "maybe" )->Passed );
+}
+
+
+namespace
+{
+    // CampaignSongs answers for every track as CampaignSong does for each.
+    void CheckLookupMatches( const Progression& inProgression, const std::vector<TrackData>& inTracks, const PlayerProfile& inProfile )
+    {
+        const std::vector<ProgressionCampaignSong> places = inProgression.CampaignSongs( inTracks, inProfile );
+        REQUIRE( places.size() == inTracks.size() );
+        for( size_t i = 0; i < inTracks.size(); ++i )
+        {
+            CAPTURE( i );
+            const ProgressionCampaignSong one = inProgression.CampaignSong( inTracks[i], inProfile );
+            CHECK( places[i].Set == one.Set );
+            CHECK( places[i].Song == one.Song );
+            CHECK( places[i].Beaten == one.Beaten );
+        }
+    }
+}
+
+
+TEST_CASE( "Library: a campaign song not beaten is radio only, its chart and its stand-in alike" )
+{
+    Progression progression( Journey() );
+    json root = Story();
+    root["ProposedSets"] = json::parse( R"([
+        { "Id": "maybe", "Name": "Maybe", "Songs": [ { "Artist": "Muse", "Title": "Hysteria" } ] }
+    ])" );
+    progression.LoadStory( root );
+    std::vector<TrackData> tracks = { Recording( "Lorde", "Royals" ), Recording( "Queen", "We Will Rock You" ), Recording( "Lorde", "Royals" ),
+        Recording( "Muse", "Hysteria" ), Recording( "Toto", "Africa" ), Recording( "Jet", "Are You Gonna Be My Girl" ),
+        Recording( "Queen", "We Will Rock You" ), Recording( "Lorde", "Royals" ) };
+    // Royals: a stand-in found only by its link (retitled), a real chart found by its names. We
+    // Will Rock You: a real chart and a stand-in, both by name. The last Royals is a practice chart.
+    tracks[0].m_dlcSource = "story-stub";
+    tracks[0].m_trackName = "Royals Stand-In";
+    tracks[0].m_links["Spotify"] = "https://open.spotify.com/track/AAA";
+    tracks[6].m_dlcSource = "story-stub";
+    tracks[7].m_practice = true;
+    PlayerProfile profile( "" );
+    progression.Evaluate( profile );
+    CheckLookupMatches( progression, tracks, profile );
+    const std::vector<ProgressionCampaignSong> fresh = progression.CampaignSongs( tracks, profile );
+
+    // A new player: every campaign song is radio only, and both charts of a song agree.
+    CHECK_FALSE( progression.SongPlayable( tracks[0], profile ) );
+    CHECK_FALSE( progression.SongPlayable( tracks[2], profile ) );
+    CHECK_FALSE( progression.SongPlayable( tracks[1], profile ) );
+    CHECK_FALSE( progression.SongPlayable( tracks[6], profile ) );
+    CHECK_FALSE( progression.SongPlayable( tracks[5], profile ) );
+    CHECK_FALSE( progression.SongPlayable( fresh[0] ) );
+    REQUIRE( fresh[0].InCampaign() );
+    CHECK( fresh[0].Set->Id == "s1" );
+    CHECK( fresh[0].Song == 0 );
+    // The line a locked song shows names its set and place; a song outside the campaign has none.
+    CHECK( TrackRadioUtils::LockedLine( fresh[1] ) == "On the radio. Beat it in the campaign to play it: The Basement, song 2." );
+    CHECK( TrackRadioUtils::LockedLine( fresh[4] ).empty() );
+    // The rest of the library plays: no set's song, a proposed set's, a practice chart.
+    CHECK( progression.SongPlayable( tracks[3], profile ) );
+    CHECK( progression.SongPlayable( tracks[4], profile ) );
+    CHECK( progression.SongPlayable( tracks[7], profile ) );
+    CHECK( progression.SongPlayable( fresh[4] ) );
+    // The next one to beat is the open set's first, under either chart; a later song and a song
+    // of a set not booked yet are not.
+    CHECK( progression.CampaignNextUp( fresh[0], profile ) );
+    CHECK( progression.CampaignNextUp( fresh[2], profile ) );
+    CHECK_FALSE( progression.CampaignNextUp( fresh[1], profile ) );
+    CHECK_FALSE( progression.CampaignNextUp( fresh[5], profile ) );
+    CHECK_FALSE( progression.CampaignNextUp( fresh[4], profile ) );
+
+    // Beating Royals opens both its charts, and We Will Rock You is next up under both of its.
+    profile.Story["s1"].SetBeaten( 0 );
+    CheckLookupMatches( progression, tracks, profile );
+    const std::vector<ProgressionCampaignSong> beaten = progression.CampaignSongs( tracks, profile );
+    CHECK( progression.SongPlayable( tracks[0], profile ) );
+    CHECK( progression.SongPlayable( tracks[2], profile ) );
+    CHECK( progression.SongPlayable( beaten[0] ) );
+    CHECK( progression.SongPlayable( beaten[2] ) );
+    CHECK_FALSE( progression.CampaignNextUp( beaten[0], profile ) );
+    CHECK_FALSE( progression.SongPlayable( beaten[1] ) );
+    CHECK_FALSE( progression.SongPlayable( beaten[6] ) );
+    CHECK( progression.CampaignNextUp( beaten[1], profile ) );
+    CHECK( progression.CampaignNextUp( beaten[6], profile ) );
+
+    // A song two sets play opens once either has it beaten.
+    profile.Story["s3"].Passed = true;
+    CheckLookupMatches( progression, tracks, profile );
+    CHECK( progression.SongPlayable( tracks[5], profile ) );
+
+    // --unlock-all opens every song.
+    PlayerProfile other( "" );
+    progression.UnlockAll = true;
+    CHECK( progression.SongPlayable( tracks[1], other ) );
+    CHECK( progression.SongPlayable( progression.CampaignSong( tracks[6], other ) ) );
+    progression.UnlockAll = false;
+    CHECK_FALSE( progression.SongPlayable( tracks[1], other ) );
 }
 
 

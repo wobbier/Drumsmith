@@ -75,7 +75,7 @@ bool GigSession::LaunchCurrent() const
         StageStory( m_storySet, m_song );
         ApplyVenue();
     }
-    return TrackRadioUtils::LaunchTrack( CurrentTrack() );
+    return TrackRadioUtils::LaunchTrack( CurrentTrack(), TrackLaunch::Gig );
 }
 
 

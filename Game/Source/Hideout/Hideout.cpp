@@ -30,6 +30,8 @@
 #include "Global/TrackRadio.h"
 #include "Events/SceneEvents.h"
 #include "UI/UIModelUtils.h"
+#include "UI/TrackRadioUtils.h"
+#include "CoreGame/PracticeSession.h"
 #include "World/SceneSerializer.h"
 #include "World/SceneStreaming.h"
 #include <algorithm>
@@ -44,7 +46,7 @@ namespace
 {
     const char* KindName( int inKind )
     {
-        static const char* kNames[] = { "PLAY", "PRACTICE", "RADIO", "DLC", "RECORDS", "SETTINGS", "GIGS", "EXIT", "WISHLIST" };
+        static const char* kNames[] = { "PLAY", "PRACTICE", "RADIO", "DLC", "RECORDS", "SETTINGS", "GIGS", "EXIT", "WISHLIST", "COLLECTION" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kNames ) ) ? kNames[inKind] : "";
     }
 
@@ -53,7 +55,8 @@ namespace
     const char* KindHint( int inKind )
     {
         static const char* kHints[] = { "The kit: play a song", "The practice pad: lessons", "The radio", "The laptop: more songs",
-            "The wall: your records", "The mixer: settings", "The board: gigs", "Leave", "The gear still to come" };
+            "The wall: your records", "The mixer: settings", "The board: gigs", "Leave", "The gear still to come",
+            "Your records: play one, or put it on" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kHints ) ) ? kHints[inKind] : "";
     }
 
@@ -208,6 +211,7 @@ Hideout::~Hideout()
     m_members.clear();
     m_memberKit.Clear();
     ClearShelf();
+    ClearRecords();
 }
 
 
@@ -968,11 +972,11 @@ void Hideout::ApplyRadio( float inDeltaTime )
 
 const std::vector<const char*>& Hideout::Events()
 {
-    static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_song", "audition_pick", "audition_skip", "debug_story", "band_name_edit",
+    static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_practise", "gig_song", "audition_pick", "audition_skip", "debug_story", "band_name_edit",
         "band_name_save", "band_name_cancel", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
-        "debug_freelook", "debug_hire", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_body", "roster_skin", "roster_default", "roster_save",
-        "roster_cancel", "guitar_seat", "guitar_seat_difficulty" };
+        "debug_freelook", "debug_hire", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
+        "roster_cancel", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
 }
 
@@ -1005,6 +1009,8 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetListCount( inModel, "records", 0 );
     inUi.ModelSetListCount( inModel, "gigs", 0 );
     inUi.ModelSetListCount( inModel, "wishes", 0 );
+    // The records station's panel (FillCollection, HideoutRecords.cpp).
+    RegisterCollection( inUi, inModel );
     // The guitarist's seat, on the gig board (CoreGame/BandSession.h).
     inUi.ModelSetNumber( inModel, "guitar_seat", 0 );
     inUi.ModelSetNumber( inModel, "guitar_seat_state", 0 );
@@ -1019,7 +1025,10 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetNumber( inModel, "debug_backup", 0 );
     inUi.ModelSetString( inModel, "debug_status", "" );
     inUi.ModelSetString( inModel, "debug_clock", "" );
-    for( const char* list : { "debug_rooms", "debug_items", "debug_gigs", "debug_story", "debug_steps" } )
+    inUi.ModelSetString( inModel, "debug_cset_name", "" );
+    inUi.ModelSetString( inModel, "debug_song", "" );
+    inUi.ModelSetString( inModel, "debug_owned", "" );
+    for( const char* list : { "debug_rooms", "debug_items", "debug_gigs", "debug_story", "debug_steps", "debug_csongs" } )
     {
         inUi.ModelSetListCount( inModel, list, 0 );
     }
@@ -1239,6 +1248,60 @@ bool Hideout::Load( bool inEvaluate )
         return false;
     };
 
+    // The room's own record displays (HideoutRecords without Library): which records each shows,
+    // from the collection as it is now. A display whose storage unit isn't in the room yet goes,
+    // and what stands under it (its crate, its shoebox) with it.
+    std::vector<Entity*> displays;
+    std::vector<RecordDisplayPlan> displayPlans;
+    {
+        std::vector<RecordDisplaySpec> specs;
+        for( Entity* entity : entities )
+        {
+            const HideoutRecords* records = entity->TryGetComponent<HideoutRecords>();
+            Transform* transform = entity->TryGetComponent<Transform>();
+            if( !records || records->Library || !transform || gone( transform ) )
+            {
+                continue;
+            }
+            RecordDisplaySpec spec;
+            spec.Shows = records->Mode == HideoutRecords::Kind::Wall ? RecordDisplaySpec::Kind::Wall
+                : records->Mode == HideoutRecords::Kind::Turntable ? RecordDisplaySpec::Kind::Turntable : RecordDisplaySpec::Kind::Run;
+            spec.Unit = records->Unit;
+            spec.Capacity = records->Capacity;
+            spec.Rank = records->Rank;
+            spec.GoldFirst = records->GoldFirst;
+            specs.push_back( spec );
+            displays.push_back( entity );
+        }
+        if( !specs.empty() )
+        {
+            const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+            const std::vector<RecordEntry> collection = progression.Collection( profile, tracks );
+            const RecordCounts counts = RecordCollection::Count( collection );
+            const RecordStorage storage = RecordCollection::Store( progression.CollectionRules(), counts, profile.HideoutTier );
+            const std::vector<RecordEntry> mostPlayed = RecordDisplayPlanner::HasWall( specs ) ? progression.MostPlayed( profile, tracks, 1 << 20 ) : std::vector<RecordEntry>();
+            displayPlans = RecordDisplayPlanner::Plan( progression.CollectionRules(), collection, storage, mostPlayed, specs );
+            INFO_FMT( "[Hideout]", "the collection: %d tapes, %d vinyl, %d gold (%d owned), %d record displays", counts.Tapes, counts.Vinyls, counts.Golds, counts.Owned(),
+                static_cast<int>( specs.size() ) );
+        }
+        for( size_t i = 0; i < displays.size(); ++i )
+        {
+            if( !displayPlans[i].Shown )
+            {
+                displays[i]->MarkForDelete();
+                removed.push_back( displays[i] );
+            }
+        }
+        // A display under one that just went goes with it (its records aren't its children).
+        for( size_t i = 0; i < displays.size(); ++i )
+        {
+            if( displayPlans[i].Shown && gone( &displays[i]->GetComponent<Transform>() ) )
+            {
+                displayPlans[i].Shown = false;
+            }
+        }
+    }
+
     // The room's records: the player's own on the library's shelf, in the hideout too. A room
     // without such a shelf keeps its stand-in sleeves.
     std::vector<Entity*> shelves;
@@ -1295,6 +1358,7 @@ bool Hideout::Load( bool inEvaluate )
             station.Kind = static_cast<int>( marker->Station );
             station.Label = marker->Label.empty() ? KindName( station.Kind ) : marker->Label;
             station.Position = transform->GetWorldPosition();
+            station.LabelAt = station.Position + marker->LabelOffset;
             station.ViewOffset = marker->ViewOffset;
             station.FieldOfView = marker->FieldOfView;
             m_stations.push_back( station );
@@ -1472,6 +1536,7 @@ bool Hideout::Load( bool inEvaluate )
         }
     }
     LoadShelf( inWorld, shelves );
+    BuildRecords( inWorld, displays, displayPlans );
     BuildMembers( inWorld, hangouts );
     if( !hasView )
     {
@@ -1725,8 +1790,10 @@ void Hideout::Clear()
     m_memberGroup = EntityHandle();
     m_hangouts.clear();
     ClearShelf();
+    ClearRecords();
     m_rosterOpen = false;
     m_rosterSeat.clear();
+    m_rosterHover.clear();
     m_hasDrummer = false;
     m_bandTrack = reinterpret_cast<const void*>( 1 );
     m_bandShown = true;
@@ -1949,6 +2016,24 @@ bool Hideout::RosterPose( Pose& outPose ) const
 }
 
 
+void Hideout::UpdateRosterHover()
+{
+    // The band panel's gold (#ffd166): the orange hover colour sinks into the rooms' warm light.
+    const Vector3 kColor( 1.f, 0.82f, 0.4f );
+    const float kWidth = 0.025f;
+    const std::string& hover = m_rosterOpen ? m_rosterHover : std::string();
+    for( Member& member : m_members )
+    {
+        member.Body.SetOutline( !hover.empty() && member.Seat == hover, kColor, kWidth );
+    }
+    // The drummer is rebuilt with each song, so it's set every frame rather than on the change.
+    if( m_bandShown )
+    {
+        m_band.SetOutline( VenueData::Drums, hover == BandRoster::kPlayerSeat, kColor, kWidth );
+    }
+}
+
+
 void Hideout::OpenRoster( const std::string& inSeat, RmlUiCore& inUi, const char* inModel )
 {
     // Whoever was being made over goes back as saved first.
@@ -1992,6 +2077,7 @@ void Hideout::LeaveRoster( bool inClose )
     {
         m_rosterOpen = false;
         m_rosterStatus.clear();
+        m_rosterHover.clear();
     }
 }
 
@@ -2302,7 +2388,7 @@ void Hideout::UpdateLabels( RmlUiCore& inUi, const char* inModel )
     for( int i = 0; i < static_cast<int>( m_stations.size() ); ++i )
     {
         const Station& station = m_stations[i];
-        const glm::vec4 clip = viewProjection * glm::vec4( station.Position.x, station.Position.y, station.Position.z, 1.f );
+        const glm::vec4 clip = viewProjection * glm::vec4( station.LabelAt.x, station.LabelAt.y, station.LabelAt.z, 1.f );
         Spot& spot = spots[i];
         // Not during the intro: the labels come up once the camera is in the room.
         const bool touring = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() );
@@ -2619,6 +2705,8 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         bool Open = false;
         bool Beaten = false;
         bool Locked = false;
+        // A story song that can be practised (beaten, or next up: TrackRadioUtils::CanPractise).
+        bool Practise = false;
         std::vector<std::string> Candidates;
     };
     std::vector<Line> lines;
@@ -2728,6 +2816,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
                     {
                         line.Play = !set.OneSitting ? ( beaten ? "PLAY AGAIN" : "PLAY" ) : set.Continuous ? "START THE SHOW" : "START THE RUN";
                     }
+                    line.Practise = row.Setlist[s] >= 0 && TrackRadioUtils::CanPractise( row.Setlist[s] );
                     songLines.push_back( std::move( line ) );
                 }
                 if( !passed && !set.OneSitting && beatenCount > 0 )
@@ -2774,6 +2863,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         inUi.ModelSetItemNumber( inModel, "gigs", i, "open", line.Open ? 1 : 0 );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "beaten", line.Beaten ? 1 : 0 );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "locked", line.Locked ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "practise", line.Practise ? 1 : 0 );
         inUi.ModelSetItemString( inModel, "gigs", i, "name", line.Name );
         inUi.ModelSetItemString( inModel, "gigs", i, "description", line.Description );
         inUi.ModelSetItemString( inModel, "gigs", i, "detail", line.Detail );
@@ -2860,6 +2950,8 @@ void Hideout::UpdateRoom( float inDeltaTime, bool inRadio )
     UpdateMotions( inDeltaTime );
     UpdateDrummer( inDeltaTime );
     UpdateMembers( inDeltaTime );
+    UpdateRosterHover();
+    UpdateRecords( inDeltaTime );
     UpdateFocus( inDeltaTime );
     UpdateReadouts( inDeltaTime );
 }
@@ -2886,9 +2978,17 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         }
     }
     // --hideout-roster <seat>[,<body>,<skin>]: the band panel open on that member, once, in that
-    // body and skin (cast indices, not saved) when given (captures).
+    // body and skin (cast indices, not saved) when given (captures). hover:<seat> opens the list
+    // with that seat's name pointed at instead.
     static bool rosterAsked = false;
     static const std::string kRoster = CommandLine::GetString( "--hideout-roster" );
+    if( !rosterAsked && kRoster.rfind( "hover:", 0 ) == 0 )
+    {
+        rosterAsked = true;
+        OpenRoster( std::string(), inUi, inModel );
+        m_rosterHover = kRoster.substr( 6 );
+        INFO_FMT( "[Hideout]", "roster: the list, %s pointed at", m_rosterHover.c_str() );
+    }
     if( !rosterAsked && !kRoster.empty() )
     {
         rosterAsked = true;
@@ -2949,7 +3049,7 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         m_highlightLevel += ( ( lit ? 1.f : 0.f ) - m_highlightLevel ) * ( 1.f - std::exp( -inDeltaTime * 8.f ) );
         if( lit )
         {
-            const Vector3 at = showing ? m_reveals[m_reveal].Centre : m_stations[m_hover].Position;
+            const Vector3 at = showing ? m_reveals[m_reveal].Centre : m_stations[m_hover].LabelAt;
             const Vector3 toward = m_current.Eye - at;
             const float length = std::max( 0.01f, Vector3::Distance( m_current.Eye, at ) );
             m_highlight->GetComponent<Transform>().SetPosition( at + toward * ( 0.7f / length ) + Vector3( 0.f, 0.35f, 0.f ) );
@@ -2998,6 +3098,12 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     inUi.ModelSetString( inModel, "hideout_title", chosen ? m_stations[m_chosen].Label : std::string() );
     inUi.ModelSetString( inModel, "hideout_hint", chosen ? KindHint( m_stations[m_chosen].Kind ) : std::string() );
 
+    // A record just put on the radio from the records panel: the radio widget slides in to say so.
+    if( m_collectionRadioShown )
+    {
+        m_collectionRadioShown = false;
+        return Action::ShowRadio;
+    }
     // The station's action, once the camera has nearly arrived.
     if( !chosen || m_actionDone )
     {
@@ -3046,6 +3152,11 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         FillWishlist( inUi, inModel );
         m_panel = "wishlist";
         return Action::None;
+    case HideoutStation::Kind::Records:
+        m_collectionPick = -1;
+        FillCollection( inUi, inModel );
+        m_panel = "collection";
+        return Action::None;
     case HideoutStation::Kind::Door:
         return Action::Quit;
     case HideoutStation::Kind::Kit:
@@ -3072,6 +3183,14 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
     }
     if( inEvent.rfind( "roster_", 0 ) == 0 )
     {
+        if( inEvent == "roster_hover" )
+        {
+            // Only the room's outline follows the pointer; the panel's status stays.
+            const std::vector<BandRoster::Member> members = BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() );
+            const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+            m_rosterHover = index >= 0 && index < static_cast<int>( members.size() ) ? members[index].Seat : std::string();
+            return true;
+        }
         const auto step = [&inArgs]( int inValue, int inCount ) {
             const int by = UIModel::ArgNumber( inArgs, 0, 1.0 ) < 0.0 ? -1 : 1;
             return inCount > 0 ? ( ( inValue + by ) % inCount + inCount ) % inCount : 0;
@@ -3184,6 +3303,10 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         m_naming = false;
         return true;
     }
+    if( inEvent.rfind( "coll_", 0 ) == 0 )
+    {
+        return CollectionEvent( inEvent, inArgs, inUi, inModel );
+    }
     if( inEvent == "wish_show" )
     {
         ShowItem( static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) ) );
@@ -3229,6 +3352,24 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         {
             session.End();
             m_status = "Couldn't start the gig.";
+        }
+        return true;
+    }
+    if( inEvent == "gig_practise" )
+    {
+        // A story song's line, beaten or next up: song practice of it, opening on the practice
+        // panel, and back to the hideout after (TrackRadioUtils::LaunchPractice).
+        const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
+        const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
+        const int track = row && row->Story && song >= 0 && song < static_cast<int>( row->Setlist.size() ) ? row->Setlist[song] : -1;
+        PracticeRequest request;
+        request.TrackIndex = track;
+        request.ReturnToHideout = true;
+        INFO_FMT( "[Hideout]", "Gig board: practise track %d", track );
+        if( track < 0 || !TrackRadioUtils::LaunchPractice( request ) )
+        {
+            m_status = "That song can't be practised yet.";
         }
         return true;
     }

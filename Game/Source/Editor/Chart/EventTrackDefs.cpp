@@ -453,6 +453,16 @@ std::vector<std::unique_ptr<IEventTrack>> EventTracks::Build( TrackData& inChart
     spans( "Star Power", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFFF0D060, inChart.m_starPower );
     spans( "Drum Fills", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFF60D0A0, inChart.m_drumFills );
     spans( "Drum Solos", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFF6090F0, inChart.m_drumSolos );
+    spans( "Big Rock Endings", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFF5060F0, inChart.m_bigRockEndings );
+    spans( "Drum Rolls", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFFD090E0, inChart.m_drumRolls );
+    spans( "Drum Double Rolls", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFFE0A0B0, inChart.m_drumDoubleRolls );
+    // Practice mode's assist samples (EVENTS notes 24-26; imported, nothing plays them yet).
+    tracks.push_back( std::make_unique<TimeTrack>( "Assist Kick", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFF4A9FE5,
+        inChart.m_practiceAssist[static_cast<int>( TrackData::AssistSample::Kick )] ) );
+    tracks.push_back( std::make_unique<TimeTrack>( "Assist Snare", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFF334FCB,
+        inChart.m_practiceAssist[static_cast<int>( TrackData::AssistSample::Snare )] ) );
+    tracks.push_back( std::make_unique<TimeTrack>( "Assist Hi-Hat", TrackGroup::Gameplay, ChartDomain::Phrases, 0xFF73EDF3,
+        inChart.m_practiceAssist[static_cast<int>( TrackData::AssistSample::HiHat )] ) );
 
     cues( "Sections", TrackGroup::Structure, ChartDomain::Venue, 0xFFE0C080, venue.m_sections,
         { "intro", "verse_1", "prechorus_1", "chorus_1", "verse_2", "chorus_2", "bridge", "breakdown", "solo", "chorus_3", "outro" } );
@@ -514,6 +524,8 @@ std::vector<std::unique_ptr<IEventTrack>> EventTracks::Build( TrackData& inChart
     }
     spans( "Singalong", TrackGroup::Band, ChartDomain::Venue, 0xFFE8B0D0, venue.m_singalong, true );
     spans( "Guitar Solos", TrackGroup::Band, ChartDomain::Venue, 0xFF70A0FF, venue.m_guitarSolos );
+    spans( "Guitar Open Notes", TrackGroup::Band, ChartDomain::Venue, 0xFFB0E0FF, venue.m_guitarOpenNotes );
+    spans( "Bass Open Notes", TrackGroup::Band, ChartDomain::Venue, 0xFFFFC0A0, venue.m_bassOpenNotes );
 
     cues( "Lyrics", TrackGroup::Lyrics, ChartDomain::Venue, 0xFFE8E8E8, venue.m_lyrics );
     spans( "Vocal Phrases", TrackGroup::Lyrics, ChartDomain::Venue, 0xFFB0B0F0, venue.m_vocalPhrases );

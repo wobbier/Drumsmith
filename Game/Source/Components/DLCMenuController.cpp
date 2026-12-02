@@ -11,6 +11,9 @@
 #include "File.h"
 #include "Global/TrackRadio.h"
 #include "UI/TrackRadioUtils.h"
+#include "CoreGame/Progression.h"
+#include "CoreGame/TrackList.h"
+#include "Config/PlayerProfile.h"
 #include "UI/MusicLinks.h"
 #include "UI/UIModelUtils.h"
 #include "Web/HttpDownload.h"
@@ -34,6 +37,20 @@ namespace
     // Catalogue art is cached under a dot-folder the library scan skips; a song's own download
     // brings its art again, into the song's folder.
     constexpr const char* kArtCache = "Assets/DLC/.catalogue/";
+
+
+    // An installed song the library can't start (a campaign song not beaten yet): what it says
+    // instead of PLAY (TrackRadioUtils::LockedLine). Empty for a song that plays, or isn't installed.
+    std::string LockText( int inInstalledIndex )
+    {
+        const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+        if( inInstalledIndex < 0 || inInstalledIndex >= static_cast<int>( tracks.size() ) || TrackRadioUtils::CanLaunch( inInstalledIndex ) )
+        {
+            return std::string();
+        }
+        const std::string line = TrackRadioUtils::LockedLine( Progression::GetInstance().CampaignSong( tracks[static_cast<size_t>( inInstalledIndex )], PlayerProfile::GetInstance() ) );
+        return line.empty() ? std::string( "Not playable yet." ) : line;
+    }
 
 
     std::string Trim( std::string inText )
@@ -183,7 +200,7 @@ void DLCMenuController::PopulateModel()
 #else
     ui->ModelSetNumber( kModel, "tools", 0 );
 #endif
-    for( const char* key : { "detail_title", "detail_artist", "detail_album", "detail_source", "detail_art", "detail_state", "detail_badge", "detail_server" } )
+    for( const char* key : { "detail_title", "detail_artist", "detail_album", "detail_source", "detail_art", "detail_state", "detail_badge", "detail_server", "detail_lock_text" } )
     {
         ui->ModelSetString( kModel, key, "" );
     }
@@ -891,6 +908,8 @@ void DLCMenuController::RefreshRow( int inTrack )
     const CatalogueTrack& track = m_catalogue[inTrack];
     ui->ModelSetItemString( kModel, "tracks", row, "art", ArtSource( track ) );
     ui->ModelSetItemNumber( kModel, "tracks", row, "installed", track.InstalledIndex >= 0 );
+    // A campaign song not beaten yet is installed but radio only: no PLAY on its row.
+    ui->ModelSetItemNumber( kModel, "tracks", row, "locked", LockText( track.InstalledIndex ).empty() ? 0 : 1 );
     ui->ModelSetItemNumber( kModel, "tracks", row, "busy", track.Busy );
     ui->ModelSetItemNumber( kModel, "tracks", row, "update", track.UpdateAvailable && !track.Busy );
     ui->ModelSetItemString( kModel, "tracks", row, "badge", TrackDatabase::SourceBadge( FilterForSource( track.Source ) ) );
@@ -958,6 +977,7 @@ void DLCMenuController::SelectTrack( int inTrack )
     ui->ModelSetString( kModel, "detail_art", ArtSource( track ) );
     ui->ModelSetNumber( kModel, "detail_files", static_cast<int>( track.Files.size() ) );
     ui->ModelSetNumber( kModel, "detail_installed", track.InstalledIndex >= 0 );
+    ui->ModelSetString( kModel, "detail_lock_text", LockText( track.InstalledIndex ) );
     ui->ModelSetNumber( kModel, "detail_busy", track.Busy );
     ui->ModelSetString( kModel, "detail_state", track.State );
     if( track.InstalledIndex >= 0 )
@@ -978,7 +998,11 @@ void DLCMenuController::PlayInstalled( int inTrack )
     {
         return;
     }
-    TrackRadioUtils::LaunchTrack( m_catalogue[inTrack].InstalledIndex );
+    // A locked song has no PLAY (LockText); LaunchTrack refuses one anyway, and the details say why.
+    if( !TrackRadioUtils::LaunchTrack( m_catalogue[inTrack].InstalledIndex ) )
+    {
+        SelectTrack( inTrack );
+    }
 }
 
 

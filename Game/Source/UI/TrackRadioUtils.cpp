@@ -3,6 +3,9 @@
 #include "Global/TrackRadio.h"
 #include "CoreGame/TrackList.h"
 #include "CoreGame/Progression.h"
+#include "CoreGame/GigSession.h"
+#include "CoreGame/PracticeSession.h"
+#include "Core/CommandLine.h"
 #include "Config/GameSettings.h"
 #include "Config/PlayerProfile.h"
 #include "UI/UIModelUtils.h"
@@ -122,11 +125,28 @@ void TrackRadioUtils::PlayNextRandomTrack()
     }
     const int poolCount = static_cast<int>( pool.size() );
     static int lastIndex = -1;
-    int randomIndex;
-    do
+    int randomIndex = -1;
+    // --radio-song TEXT: the first song is the first track whose title has TEXT in it (captures).
+    static bool firstPick = true;
+    if( firstPick && CommandLine::Has( "--radio-song" ) )
     {
-        randomIndex = pool[static_cast<size_t>( m_random( 0, poolCount - 1 ) )];
-    } while( poolCount > 1 && randomIndex == lastIndex );
+        const std::string wanted = CommandLine::GetString( "--radio-song" );
+        for( int i = 0; i < static_cast<int>( tracks.size() ) && randomIndex < 0; ++i )
+        {
+            if( !wanted.empty() && tracks[static_cast<size_t>( i )].m_trackName.find( wanted ) != std::string::npos )
+            {
+                randomIndex = i;
+            }
+        }
+    }
+    firstPick = false;
+    if( randomIndex < 0 )
+    {
+        do
+        {
+            randomIndex = pool[static_cast<size_t>( m_random( 0, poolCount - 1 ) )];
+        } while( poolCount > 1 && randomIndex == lastIndex );
+    }
     lastIndex = randomIndex;
 
     RadioArgs radioArgs;
@@ -170,17 +190,101 @@ void TrackRadioUtils::PlayLatestTrack()
 
 bool TrackRadioUtils::PlayRadioTrack()
 {
-    // LaunchTrack range-checks the index.
-    return LaunchTrack( TrackRadio::GetInstance().GetCurrentTrackIndex() );
+    // LaunchTrack range-checks the index, and refuses a campaign song not beaten yet: the
+    // widget keeps playing it and says why (radio_lock_text).
+    if( !LaunchTrack( TrackRadio::GetInstance().GetCurrentTrackIndex() ) )
+    {
+        Show();
+        return false;
+    }
+    return true;
 }
 
 
-bool TrackRadioUtils::LaunchTrack( int inTrackIndex )
+bool TrackRadioUtils::CanLaunch( int inTrackIndex )
 {
     const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
     {
         return false;
+    }
+    // A gig in progress plays its own songs, whatever the library would say.
+    const GigSession& gig = GigSession::GetInstance();
+    if( gig.IsActive() && gig.CurrentTrack() == inTrackIndex )
+    {
+        return true;
+    }
+    return Progression::GetInstance().SongPlayable( tracks[static_cast<size_t>( inTrackIndex )], PlayerProfile::GetInstance() );
+}
+
+
+bool TrackRadioUtils::CanPractise( int inTrackIndex )
+{
+    if( CanLaunch( inTrackIndex ) )
+    {
+        return true;
+    }
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
+    {
+        return false;
+    }
+    const Progression& progression = Progression::GetInstance();
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    return progression.CampaignNextUp( progression.CampaignSong( tracks[static_cast<size_t>( inTrackIndex )], profile ), profile );
+}
+
+
+bool TrackRadioUtils::LaunchPractice( const PracticeRequest& inRequest )
+{
+    if( GigSession::GetInstance().IsActive() || !CanPractise( inRequest.TrackIndex ) )
+    {
+        INFO_FMT( "[Library]", "Track %d can't be practised now", inRequest.TrackIndex );
+        return false;
+    }
+    PracticeRequest request = inRequest;
+    request.Setup = true;
+    PracticeSession::Request( request );
+    if( !LaunchTrack( request.TrackIndex, TrackLaunch::Practice ) )
+    {
+        PracticeSession::ClearRequest();
+        return false;
+    }
+    return true;
+}
+
+
+std::string TrackRadioUtils::LockedLine( const ProgressionCampaignSong& inPlace )
+{
+    if( !inPlace.InCampaign() )
+    {
+        return std::string();
+    }
+    return "On the radio. Beat it in the campaign to play it: " + inPlace.Set->Name + ", song " + std::to_string( inPlace.Song + 1 ) + ".";
+}
+
+
+bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow )
+{
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
+    {
+        return false;
+    }
+    // Practice with no request waiting for the song, or during a gig (whose songs the highway
+    // never takes as practice), would be a recorded play: the library's rule then.
+    if( inHow == TrackLaunch::Practice && ( GigSession::GetInstance().IsActive() || !PracticeSession::RequestFor( inTrackIndex, tracks[inTrackIndex].m_trackSourcePath ) ) )
+    {
+        inHow = TrackLaunch::Library;
+    }
+    if( inHow == TrackLaunch::Library && !CanLaunch( inTrackIndex ) )
+    {
+        INFO_FMT( "[Library]", "%s is a campaign song not beaten yet: radio only", tracks[inTrackIndex].m_trackName.c_str() );
+        return false;
+    }
+    if( inHow != TrackLaunch::Practice )
+    {
+        PracticeSession::ClearRequest();
     }
     const std::string trackId = tracks[inTrackIndex].m_trackSourcePath;
     TrackRadio::GetInstance().Stop();
@@ -201,6 +305,8 @@ bool TrackRadioUtils::LaunchTrack( int inTrackIndex )
 void TrackRadioUtils::Show()
 {
     m_visibleTimer = kVisibleSeconds;
+    // The lock is worked out again as the widget comes up: the profile may have moved on.
+    m_lockTrackIndex = -2;
 }
 
 
@@ -247,6 +353,17 @@ void TrackRadioUtils::UpdateModel()
     ui->ModelSetString( m_model, "radio_art", track ? ArtSource( *track, 256 ) : "img/track-bg.png" );
     ui->ModelSetString( m_model, "radio_position", FormatTime( position ) );
     ui->ModelSetString( m_model, "radio_duration", FormatTime( duration ) );
+    // Whether the widget's Play starts it, worked out again only when the song changes.
+    const int trackIndex = track ? radio.GetCurrentTrackIndex() : -1;
+    if( trackIndex != m_lockTrackIndex || ( track && track->m_trackSourcePath != m_lockTrackPath ) )
+    {
+        m_lockTrackIndex = trackIndex;
+        m_lockTrackPath = track ? track->m_trackSourcePath : std::string();
+        m_locked = trackIndex >= 0 && !CanLaunch( trackIndex );
+        m_lockText = m_locked ? LockedLine( Progression::GetInstance().CampaignSong( *track, PlayerProfile::GetInstance() ) ) : std::string();
+    }
+    ui->ModelSetNumber( m_model, "radio_locked", m_locked ? 1 : 0 );
+    ui->ModelSetString( m_model, "radio_lock_text", m_lockText );
     if( m_seekHold <= 0.f )
     {
         m_pushedProgress = duration > 0.f ? std::round( std::clamp( position / duration, 0.f, 1.f ) * 1000.f ) : 0.0;

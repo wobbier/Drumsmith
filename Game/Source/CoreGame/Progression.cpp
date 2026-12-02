@@ -838,33 +838,113 @@ std::vector<std::string> Progression::StoryFlags( const ProgressionStorySet& inS
 }
 
 
+namespace
+{
+    // A campaign song as StorySetlist matches a track to it, worked out once for many tracks.
+    struct CampaignKey
+    {
+        const ProgressionStorySet* Set = nullptr;
+        int Song = -1;
+        std::string Spotify;
+        std::string Artist;
+        std::string Title;
+        bool Beaten = false;
+    };
+
+
+    std::vector<CampaignKey> CampaignKeys( const std::vector<ProgressionStorySet>& inSets, const PlayerProfile& inProfile )
+    {
+        std::vector<CampaignKey> keys;
+        for( const ProgressionStorySet& set : inSets )
+        {
+            for( int i = 0; i < static_cast<int>( set.Songs.size() ); ++i )
+            {
+                const ProgressionStorySong& song = set.Songs[static_cast<size_t>( i )];
+                CampaignKey key;
+                key.Set = &set;
+                key.Song = i;
+                key.Spotify = SpotifyId( song.Spotify );
+                key.Artist = MatchName( song.Artist, true );
+                key.Title = MatchName( song.Title, false );
+                key.Beaten = Progression::StorySongBeaten( set, i, inProfile );
+                keys.push_back( std::move( key ) );
+            }
+        }
+        return keys;
+    }
+
+
+    // StorySetlist's matching of one track: the recording's link, else the same artist and title.
+    // A set's first song that matches is the one; the first set where it is beaten wins, else the
+    // first set that plays it.
+    ProgressionCampaignSong CampaignSongOf( const TrackData& inTrack, const std::vector<CampaignKey>& inKeys )
+    {
+        ProgressionCampaignSong found;
+        if( inTrack.m_practice || inTrack.m_calibration )
+        {
+            return found;
+        }
+        const auto link = inTrack.m_links.find( "Spotify" );
+        const std::string spotify = link != inTrack.m_links.end() ? SpotifyId( link->second ) : std::string();
+        const std::string artist = MatchName( inTrack.m_artistName, true );
+        const std::string title = MatchName( inTrack.m_trackName, false );
+        const ProgressionStorySet* matchedSet = nullptr;
+        for( const CampaignKey& key : inKeys )
+        {
+            if( key.Set == matchedSet )
+            {
+                continue;
+            }
+            const bool byLink = !key.Spotify.empty() && spotify == key.Spotify;
+            if( !byLink && ( key.Artist != artist || key.Title != title ) )
+            {
+                continue;
+            }
+            matchedSet = key.Set;
+            if( !found.Set || key.Beaten )
+            {
+                found.Set = key.Set;
+                found.Song = key.Song;
+                found.Beaten = key.Beaten;
+            }
+            if( key.Beaten )
+            {
+                break;
+            }
+        }
+        return found;
+    }
+}
+
+
 ProgressionCampaignSong Progression::CampaignSong( const TrackData& inTrack, const PlayerProfile& inProfile ) const
 {
-    ProgressionCampaignSong found;
-    // Matched as a library of this one track, so it is StorySetlist's own matching.
-    const std::vector<TrackData> one = { inTrack };
-    for( const ProgressionStorySet& set : m_story )
+    return CampaignSongOf( inTrack, CampaignKeys( m_story, inProfile ) );
+}
+
+
+std::vector<ProgressionCampaignSong> Progression::CampaignSongs( const std::vector<TrackData>& inTracks, const PlayerProfile& inProfile ) const
+{
+    const std::vector<CampaignKey> keys = CampaignKeys( m_story, inProfile );
+    std::vector<ProgressionCampaignSong> places;
+    places.reserve( inTracks.size() );
+    for( const TrackData& track : inTracks )
     {
-        const std::vector<int> setlist = StorySetlist( set, one );
-        const auto it = std::find( setlist.begin(), setlist.end(), 0 );
-        if( it == setlist.end() )
-        {
-            continue;
-        }
-        const int song = static_cast<int>( it - setlist.begin() );
-        const bool beaten = StorySongBeaten( set, song, inProfile );
-        if( !found.Set || beaten )
-        {
-            found.Set = &set;
-            found.Song = song;
-            found.Beaten = beaten;
-        }
-        if( beaten )
-        {
-            break;
-        }
+        places.push_back( CampaignSongOf( track, keys ) );
     }
-    return found;
+    return places;
+}
+
+
+bool Progression::SongPlayable( const TrackData& inTrack, const PlayerProfile& inProfile ) const
+{
+    return SongPlayable( CampaignSong( inTrack, inProfile ) );
+}
+
+
+bool Progression::CampaignNextUp( const ProgressionCampaignSong& inPlace, const PlayerProfile& inProfile ) const
+{
+    return inPlace.Unbeaten() && StoryOpen( *inPlace.Set, inProfile ) && StoryNextSong( *inPlace.Set, inProfile ) == inPlace.Song;
 }
 
 

@@ -20,6 +20,8 @@ from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRA
                         boombox_display, clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import later, menu_only, milk_crate, records  # noqa: E402
+from hideoutgen import records_station  # noqa: E402
+from records_dress import record_milk_crate, shoebox, tape_pile, taped_wall  # noqa: E402
 
 H = 3.2        # half the width
 D = 6.0        # the back wall's face
@@ -39,7 +41,7 @@ BULB_COLOURS = [(1.0, 0.12, 0.08), (0.1, 0.9, 0.2), (0.15, 0.35, 1.0), (1.0, 0.6
 
 def shell(s, geo):
     # Slab and block walls. The stairs exit through the ceiling above the front wall.
-    textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D, (1, 1, 1), rough=0.92), "ConcreteFloor", (3.2, 3.8))
+    textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D, (1, 1, 1), rough=0.92), "ConcreteFloor", (1.6, 1.9))
     textured(s.slab("Back Wall", geo, -H, H, 0.0, TOP, D, D + 0.12, (1, 1, 1), rough=0.95), "ConcreteBlock", (4.0, 2.94))
     for name, x0, x1 in (("Left Wall", -H - 0.12, -H), ("Right Wall", H, H + 0.12)):
         textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.95), "ConcreteBlock", (4.75, 2.94))
@@ -648,6 +650,20 @@ def band(s, items):
     member(s, items, "keys", (-2.7, 0.0, 1.34), 0.0, "Perch", seat_height=0.47, look_at=drummer_head)
 
 
+def collection(s, items):
+    """The player's own records (Tools/Hideout/records_dress.py), each storage unit's furniture
+    appearing with the unit: the first three tapes piled by the boombox, then a shoebox of them on
+    the floor by the keys; the first records in a blue milk crate under the gig board, a red one
+    beside it later, their covers to the room. The three most played are taped to the egg cartons left of the sheet."""
+    shows = s.group("Collection", items)
+    taped_wall(s, shows, "Most Played", (-1.68, 1.52, D - 0.04), "-z", count=3, spacing=0.34, crooked=12.0)
+    tape_pile(s, shows, "Loose Tapes", (H - 0.22, 1.38, 3.17))
+    shoebox(s, shows, "Shoebox Of Tapes", (0.15, 0.0, 2.75), yaw=-12.0)
+    # Against the wall under the gig board, the covers to the room (and past the lally column).
+    record_milk_crate(s, shows, "First Crate", (-2.98, 4.8), "vinyl-lean", capacity=5, model="CrateBlue", yaw=-90.0)
+    record_milk_crate(s, shows, "Second Crate", (-2.98, 5.19), "vinyl-crate", capacity=15, model="CrateRed", yaw=-90.0)
+
+
 def build_basement():
     s = Scene(seed=2101)
     root = s.group("Hideout Basement")
@@ -681,4 +697,7 @@ def build_basement():
     view(s, marks, (0.15, 1.5, -1.3), (0.05, 0.92, 4.4), 56.0, intro_eye=(-2.65, 2.09, 1.08), intro_target=(-0.6, 0.6, 3.6))
     band(s, items)
     later(s, lambda: s.prop("Demo Tapes", items, "Assets/Hideout/Models/DemoTapes.obj", (H - 0.21, 1.38, 2.39), yaw=70))
+    later(s, lambda: collection(s, items))
+    # The records station: the crates, from over the box fan, the covers facing the camera.
+    later(s, lambda: records_station(s, stations, (-2.9, 0.45, 5.0), (2.1, 1.05, -0.75), 50.0))
     return s

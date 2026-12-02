@@ -90,8 +90,8 @@
      "Frame": 0,
      "Value": [
       -0.015,
-      0.29,
-      0.53,
+      0.005,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -100,8 +100,8 @@
      "Frame": 5,
      "Value": [
       -0.015,
-      0.24,
-      0.53,
+      -0.045,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -110,8 +110,8 @@
      "Frame": 16,
      "Value": [
       -0.015,
-      0.29,
-      0.53,
+      0.005,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -120,8 +120,8 @@
      "Frame": 21,
      "Value": [
       -0.015,
-      0.24,
-      0.53,
+      -0.045,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -130,8 +130,8 @@
      "Frame": 32,
      "Value": [
       -0.015,
-      0.29,
-      0.53,
+      0.005,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -140,8 +140,8 @@
      "Frame": 37,
      "Value": [
       -0.015,
-      0.24,
-      0.53,
+      -0.045,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -150,8 +150,8 @@
      "Frame": 48,
      "Value": [
       -0.015,
-      0.29,
-      0.53,
+      0.005,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -167,8 +167,8 @@
      "Frame": 0,
      "Value": [
       0.015,
-      0.32,
-      0.53,
+      0.035,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -177,8 +177,8 @@
      "Frame": 5,
      "Value": [
       0.015,
-      0.27,
-      0.53,
+      -0.015,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -187,8 +187,8 @@
      "Frame": 16,
      "Value": [
       0.015,
-      0.32,
-      0.53,
+      0.035,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -197,8 +197,8 @@
      "Frame": 21,
      "Value": [
       0.015,
-      0.27,
-      0.53,
+      -0.015,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -207,8 +207,8 @@
      "Frame": 32,
      "Value": [
       0.015,
-      0.32,
-      0.53,
+      0.035,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -217,8 +217,8 @@
      "Frame": 37,
      "Value": [
       0.015,
-      0.27,
-      0.53,
+      -0.015,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -227,8 +227,8 @@
      "Frame": 48,
      "Value": [
       0.015,
-      0.32,
-      0.53,
+      0.035,
+      0.0,
       0
      ],
      "Interpolation": "SmoothStep"

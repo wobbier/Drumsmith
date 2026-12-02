@@ -21459,43 +21459,6 @@
    ]
   },
   {
-   "GUID": "65abdbabe4c1cf13",
-   "Name": "Speaker-side hand lamp",
-   "DestroyOnLoad": true,
-   "Parent": "034fe80ddcb6603e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -5.8,
-      3.65,
-      -4.05
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Light",
-     "LightType": "Point",
-     "Color": [
-      1.0,
-      0.09,
-      0.3
-     ],
-     "Intensity": 2.0,
-     "Range": 8.6
-    }
-   ]
-  },
-  {
    "GUID": "09d8c76c9127d6bd",
    "Name": "Crate of coloured paper",
    "DestroyOnLoad": true,
@@ -21606,43 +21569,6 @@
      "BurstCount": 0,
      "MaxParticles": 256,
      "SoftParticleDistance": 0
-    }
-   ]
-  },
-  {
-   "GUID": "2332ac3ba20a1912",
-   "Name": "Poolside hand lamp",
-   "DestroyOnLoad": true,
-   "Parent": "034fe80ddcb6603e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      4.45,
-      3.65,
-      -4.05
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Light",
-     "LightType": "Point",
-     "Color": [
-      0.12,
-      0.86,
-      1.0
-     ],
-     "Intensity": 2.0,
-     "Range": 8.6
     }
    ]
   },

@@ -30,6 +30,10 @@
 .radio-times { display: flex; justify-content: space-between; font-size: 13dp; color: #cccccc; }
 #radio-skip, #radio-play { width: auto; margin: 0; padding: 10dp 12dp; font-size: 16dp; background-color: #ffffff25; }
 #radio-play { color: #77cc77; }
+/* A campaign song not beaten yet (radio_locked): it plays, but Play doesn't start it. The lock
+   line takes the caption's place. */
+#radio-play.disabled { color: #ffffff50; background-color: #ffffff10; }
+#radio-lock { font-size: 12dp; line-height: 1.2; color: #c090ff; margin-bottom: 4dp; }
 @media (max-height: 800px) {
     #track-radio { height: 150dp; width: 520dp; }
     .radio-art { width: 150dp; height: 150dp; }
@@ -37,12 +41,14 @@
     #radio-title { font-size: 22dp; }
     #radio-artist { font-size: 17dp; }
     .radio-caption { margin-bottom: 5dp; }
+    #radio-lock { margin-bottom: 3dp; }
     .radio-controls { margin-top: 8dp; }
 }
 @media (max-width: 1000px) {
     #track-radio { max-width: 42vw; height: 116dp; }
     .radio-art { width: 116dp; height: 116dp; }
     .radio-caption { display: none; }
+    #radio-lock { font-size: 11dp; margin-bottom: 2dp; }
     #radio-title { font-size: 18dp; }
     #radio-artist { font-size: 14dp; }
     .radio-controls { gap: 6dp; margin-top: 4dp; }

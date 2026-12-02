@@ -1,5 +1,6 @@
 #include "Venue/StageSet.h"
 #include "Venue/VenueKit.h"
+#include "Venue/VenueLayout.h"
 #include "Venue/VenuePlan.h"
 #include "Venue/VenueTiming.h"
 #include "Components/Transform.h"
@@ -229,6 +230,27 @@ void StageSet::Build( VenueKit& inKit, Transform& inRoot, const VenuePlan& inPla
 }
 
 
+Transform& StageSet::MemberFrame( VenueKit& inKit, Transform& inRoot, int inMember, Vector3& outShift ) const
+{
+    outShift = Vector3( 0.f, 0.f, 0.f );
+    const float turn = m_plan.TurnFromRoom( inMember );
+    if( turn == 0.f )
+    {
+        return inRoot;
+    }
+    const Vector3 feet = m_plan.SpotOf( inMember ).Feet;
+    EntityHandle pivot = inKit.Group( "Turned dressing", &inRoot, feet );
+    if( !pivot )
+    {
+        return inRoot;
+    }
+    Transform& frame = pivot->GetComponent<Transform>();
+    frame.SetRotation( Vector3( 0.f, turn, 0.f ) );
+    outShift = feet;
+    return frame;
+}
+
+
 void StageSet::BuildRig( VenueKit& inKit, Transform& inRoot, int inStyle )
 {
     const float deck = m_plan.Stage.Height;
@@ -343,19 +365,23 @@ void StageSet::BuildBackline( VenueKit& inKit, Transform& inRoot, bool inHasKeys
         inKit.Piece( Shape::Cube, Vector3( 3.9f, bassTop + 0.012f, bassZ - 0.03f ), Vector3( 0.3f, 0.024f, 0.26f ), Vector3( 0.5f, 0.5f, 0.52f ), &inRoot, kNone, false, "Towel" );
     }
 
-    if( inHasKeys )
+    if( inHasKeys && m_plan.SpotOf( 4 ).Gear )
     {
-        // The keys corner: a rotary cabinet and a combo behind the player, a rug under them.
+        // The keys corner: a rotary cabinet and a combo behind the player, a rug under them, all
+        // turned with the player (DRU-69) and on the floor they stand on.
         const Vector3 spot = m_plan.SpotOf( 4 ).Feet;
+        const float floor = spot.y;
+        Vector3 shift;
+        Transform& keys = MemberFrame( inKit, inRoot, 4, shift );
         const Vector3 wood( 0.16f, 0.08f, 0.04f );
-        inKit.Box( Vector3( spot.x - 0.25f, deck + 0.52f, spot.z + 1.5f ), Vector3( 0.74f, 1.04f, 0.52f ), wood, &inRoot );
+        inKit.Box( Vector3( spot.x - 0.25f, floor + 0.52f, spot.z + 1.5f ) - shift, Vector3( 0.74f, 1.04f, 0.52f ), wood, &keys );
         for( float y : { 0.2f, 0.26f, 0.32f, 0.84f, 0.9f, 0.96f } )
         {
-            inKit.Piece( Shape::Cube, Vector3( spot.x - 0.25f, deck + y, spot.z + 1.5f - 0.265f ), Vector3( 0.6f, 0.03f, 0.012f ), kBlack, &inRoot, kNone, false, "Louvre" );
+            inKit.Piece( Shape::Cube, Vector3( spot.x - 0.25f, floor + y, spot.z + 1.5f - 0.265f ) - shift, Vector3( 0.6f, 0.03f, 0.012f ), kBlack, &keys, kNone, false, "Louvre" );
         }
-        Cabinet( inKit, inRoot, Vector3( spot.x + 0.7f, deck, spot.z + 1.55f ), Vector3( 0.6f, 0.5f, 0.3f ), tolex, cloth );
-        inKit.Piece( Shape::Cube, Vector3( spot.x + 0.92f, deck + 0.46f, spot.z + 1.55f - 0.16f ), Vector3( 0.02f, 0.02f, 0.01f ), kNone, &inRoot, Vector3( 0.2f, 3.f, 0.4f ), false, "Pilot" );
-        Put( inKit, inRoot, kDrumRug, Vector3( spot.x, deck, spot.z + 0.2f ), 0.f, 0.6f );
+        Cabinet( inKit, keys, Vector3( spot.x + 0.7f, floor, spot.z + 1.55f ) - shift, Vector3( 0.6f, 0.5f, 0.3f ), tolex, cloth );
+        inKit.Piece( Shape::Cube, Vector3( spot.x + 0.92f, floor + 0.46f, spot.z + 1.55f - 0.16f ) - shift, Vector3( 0.02f, 0.02f, 0.01f ), kNone, &keys, Vector3( 0.2f, 3.f, 0.4f ), false, "Pilot" );
+        Put( inKit, keys, kDrumRug, Vector3( spot.x, floor, spot.z + 0.2f ) - shift, 0.f, 0.6f );
     }
 
     // At their feet: pedalboards off to the outside (the soloist's walk forward stays clear), a
@@ -364,24 +390,33 @@ void StageSet::BuildBackline( VenueKit& inKit, Transform& inRoot, bool inHasKeys
     const Vector3 pedalLeds[4] = { Vector3( 3.f, 0.2f, 0.1f ), Vector3( 0.2f, 3.f, 0.3f ), Vector3( 3.f, 0.2f, 0.1f ), Vector3( 0.2f, 0.8f, 3.f ) };
     for( float side : { -1.f, 1.f } )
     {
-        const Vector3 spot = m_plan.SpotOf( side < 0.f ? 1 : 2 ).Feet;
-        // Theirs, unless the plan leaves them out: pedalboard, wedge, setlist and marks.
-        if( m_plan.HasMember( side < 0.f ? 1 : 2 ) )
+        const int member = side < 0.f ? 1 : 2;
+        const Vector3 spot = m_plan.SpotOf( member ).Feet;
+        // Theirs, unless the plan leaves them out: pedalboard, wedge, setlist and marks, on the
+        // floor they stand on and turned with them (DRU-69); none for a spot without its gear.
+        if( m_plan.HasMember( member ) && m_plan.SpotOf( member ).Gear )
         {
-            const Vector3 board( spot.x + side * 0.75f, deck, spot.z - 0.75f );
-            inKit.Piece( Shape::Cube, board + Vector3( 0.f, 0.02f, 0.f ), Vector3( 0.66f, 0.04f, 0.34f ), kBlack, &inRoot, kNone, false, "Pedalboard" );
+            const float floor = spot.y;
+            Vector3 shift;
+            Transform& own = MemberFrame( inKit, inRoot, member, shift );
+            const Vector3 board( spot.x + side * 0.75f, floor, spot.z - 0.75f );
+            inKit.Piece( Shape::Cube, board + Vector3( 0.f, 0.02f, 0.f ) - shift, Vector3( 0.66f, 0.04f, 0.34f ), kBlack, &own, kNone, false, "Pedalboard" );
             const int pedals = side < 0.f ? 4 : 2;
             for( int i = 0; i < pedals; ++i )
             {
                 const float x = board.x + ( static_cast<float>( i ) - ( pedals - 1 ) * 0.5f ) * 0.15f;
-                inKit.Piece( Shape::Cube, Vector3( x, deck + 0.065f, board.z ), Vector3( 0.09f, 0.05f, 0.14f ), pedalColors[i], &inRoot, kNone, false, "Pedal" );
-                inKit.Piece( Shape::Cube, Vector3( x, deck + 0.093f, board.z + 0.05f ), Vector3( 0.014f, 0.008f, 0.014f ), kNone, &inRoot, pedalLeds[i], false, "LED" );
+                inKit.Piece( Shape::Cube, Vector3( x, floor + 0.065f, board.z ) - shift, Vector3( 0.09f, 0.05f, 0.14f ), pedalColors[i], &own, kNone, false, "Pedal" );
+                inKit.Piece( Shape::Cube, Vector3( x, floor + 0.093f, board.z + 0.05f ) - shift, Vector3( 0.014f, 0.008f, 0.014f ), kNone, &own, pedalLeds[i], false, "LED" );
             }
-            Wedge( inKit, inRoot, Vector3( spot.x + side * 0.7f, deck, 1.25f ), 0.f );
+            // The wedge down at the lip, as far in front of them as in the rooms.
+            Wedge( inKit, own, Vector3( spot.x + side * 0.7f, floor, spot.z + ( 1.25f - VenueLayout::kMemberSpots[member].z ) ) - shift, 0.f );
             // The setlist, taped down beside the mic stand, and a spike mark where they stand.
-            inKit.Piece( Shape::Cube, Vector3( spot.x - side * 0.45f, deck + 0.003f, spot.z - 0.8f ), Vector3( 0.21f, 0.004f, 0.3f ), kPaper, &inRoot, kNone, false, "Setlist" );
-            inKit.Piece( Shape::Cube, Vector3( spot.x, deck + 0.002f, spot.z - 0.3f ), Vector3( 0.3f, 0.003f, 0.04f ), Vector3( 0.5f, 0.42f, 0.05f ), &inRoot, kNone, false, "Tape" );
-            inKit.Piece( Shape::Cube, Vector3( spot.x, deck + 0.002f, spot.z - 0.2f ), Vector3( 0.04f, 0.003f, 0.2f ), Vector3( 0.5f, 0.42f, 0.05f ), &inRoot, kNone, false, "Tape" );
+            inKit.Piece( Shape::Cube, Vector3( spot.x - side * 0.45f, floor + 0.003f, spot.z - 0.8f ) - shift, Vector3( 0.21f, 0.004f, 0.3f ), kPaper, &own, kNone, false, "Setlist" );
+            inKit.Piece( Shape::Cube, Vector3( spot.x, floor + 0.002f, spot.z - 0.3f ) - shift, Vector3( 0.3f, 0.003f, 0.04f ), Vector3( 0.5f, 0.42f, 0.05f ), &own, kNone, false, "Tape" );
+            inKit.Piece( Shape::Cube, Vector3( spot.x, floor + 0.002f, spot.z - 0.2f ) - shift, Vector3( 0.04f, 0.003f, 0.2f ), Vector3( 0.5f, 0.42f, 0.05f ), &own, kNone, false, "Tape" );
+        }
+        if( m_plan.HasMember( member ) )
+        {
             // A DI box by the amps, and the cable run from the backline toward the front.
             inKit.Piece( Shape::Cube, Vector3( spot.x + side * 1.6f, deck + 0.03f, 5.3f ), Vector3( 0.12f, 0.06f, 0.16f ), Vector3( 0.3f, 0.05f, 0.05f ), &inRoot, kNone, false, "DI" );
             Put( inKit, inRoot, kCableA, Vector3( spot.x + side * 0.2f, deck, 5.1f ), side * 12.f );
@@ -398,16 +433,18 @@ void StageSet::BuildBackline( VenueKit& inKit, Transform& inRoot, bool inHasKeys
         }
         // A fan on each side of the deck, blowing across the front line.
     }
-    // The singer's setlist and mark, and a rug to stand on.
-    if( !m_plan.HasMember( 3 ) )
+    // The singer's setlist and mark, turned with them.
+    if( !m_plan.HasMember( 3 ) || !m_plan.SpotOf( 3 ).Gear )
     {
         return;
     }
     const Vector3 singer = m_plan.SpotOf( 3 ).Feet;
-    inKit.Piece( Shape::Cube, Vector3( singer.x, deck + 0.003f, singer.z - 0.85f ), Vector3( 0.21f, 0.004f, 0.3f ), kPaper, &inRoot, kNone, false, "Setlist" );
+    Vector3 shift;
+    Transform& own = MemberFrame( inKit, inRoot, 3, shift );
+    inKit.Piece( Shape::Cube, Vector3( singer.x, singer.y + 0.003f, singer.z - 0.85f ) - shift, Vector3( 0.21f, 0.004f, 0.3f ), kPaper, &own, kNone, false, "Setlist" );
     for( float turn : { 45.f, -45.f } )
     {
-        EntityHandle mark = inKit.Piece( Shape::Cube, Vector3( singer.x, deck + 0.002f, singer.z + 0.25f ), Vector3( 0.3f, 0.003f, 0.04f ), Vector3( 0.6f, 0.6f, 0.58f ), &inRoot, kNone, false, "Tape" );
+        EntityHandle mark = inKit.Piece( Shape::Cube, Vector3( singer.x, singer.y + 0.002f, singer.z + 0.25f ) - shift, Vector3( 0.3f, 0.003f, 0.04f ), Vector3( 0.6f, 0.6f, 0.58f ), &own, kNone, false, "Tape" );
         if( mark ) mark->GetComponent<Transform>().SetRotation( Vector3( 0.f, turn, 0.f ) );
     }
 }
@@ -420,34 +457,38 @@ void StageSet::BuildRiser( VenueKit& inKit, Transform& inRoot )
     const float riserZ = m_plan.Stage.RiserZ;
     // The drum riser (3.4 x 2.8 m, its front at z 5.7): an aluminium frame round the top, black
     // skirts, an LED fascia across the front that thumps with the kick, a rug under the kit and
-    // steps up its side.
+    // steps up its side. Laid out for a drummer at x 0 facing the crowd; it goes where the
+    // drummer sits and turns with them (DRU-69).
     const float top = deck + riserHeight;
     const float centreZ = riserZ + 0.5f;
     const float front = centreZ - 1.4f;
     const float width = 3.4f;
-    inKit.Piece( Shape::Cube, Vector3( 0.f, top - 0.03f, front - 0.02f ), Vector3( width + 0.06f, 0.06f, 0.04f ), kAlu, &inRoot, kNone, false, "Trim" );
+    Vector3 shift;
+    Transform& riser = MemberFrame( inKit, inRoot, 0, shift );
+    shift.x -= m_plan.SpotOf( 0 ).Feet.x;
+    inKit.Piece( Shape::Cube, Vector3( 0.f, top - 0.03f, front - 0.02f ) - shift, Vector3( width + 0.06f, 0.06f, 0.04f ), kAlu, &riser, kNone, false, "Trim" );
     for( float side : { -1.f, 1.f } )
     {
-        inKit.Piece( Shape::Cube, Vector3( side * ( width * 0.5f + 0.02f ), top - 0.03f, centreZ ), Vector3( 0.04f, 0.06f, 2.84f ), kAlu, &inRoot, kNone, false, "Trim" );
-        inKit.Piece( Shape::Cube, Vector3( side * ( width * 0.5f + 0.015f ), deck + ( riserHeight - 0.06f ) * 0.5f, centreZ ), Vector3( 0.02f, riserHeight - 0.06f, 2.8f ), kBlack, &inRoot, kNone, false, "Skirt" );
+        inKit.Piece( Shape::Cube, Vector3( side * ( width * 0.5f + 0.02f ), top - 0.03f, centreZ ) - shift, Vector3( 0.04f, 0.06f, 2.84f ), kAlu, &riser, kNone, false, "Trim" );
+        inKit.Piece( Shape::Cube, Vector3( side * ( width * 0.5f + 0.015f ), deck + ( riserHeight - 0.06f ) * 0.5f, centreZ ) - shift, Vector3( 0.02f, riserHeight - 0.06f, 2.8f ), kBlack, &riser, kNone, false, "Skirt" );
     }
     const float cell = width / static_cast<float>( kFasciaSegments );
     for( int i = 0; i < kFasciaSegments; ++i )
     {
         const float x = -width * 0.5f + ( static_cast<float>( i ) + 0.5f ) * cell;
-        m_fascia.push_back( inKit.Piece( Shape::Cube, Vector3( x, deck + 0.27f, front - 0.045f ), Vector3( cell - 0.04f, 0.42f, 0.02f ), kNone, &inRoot, Vector3( 0.02f, 0.02f, 0.03f ), false, "Fascia" ) );
+        m_fascia.push_back( inKit.Piece( Shape::Cube, Vector3( x, deck + 0.27f, front - 0.045f ) - shift, Vector3( cell - 0.04f, 0.42f, 0.02f ), kNone, &riser, Vector3( 0.02f, 0.02f, 0.03f ), false, "Fascia" ) );
     }
     // The rug: a touch narrower than the riser, the long way across it.
-    Put( inKit, inRoot, kDrumRug, Vector3( 0.f, top, centreZ ), 0.f, 0.92f );
+    Put( inKit, riser, kDrumRug, Vector3( 0.f, top, centreZ ) - shift, 0.f, 0.92f );
     // Steps on the bass side, clear of the floor lights along the back.
-    inKit.Box( Vector3( width * 0.5f + 0.32f, deck + 0.2f, centreZ + 0.9f ), Vector3( 0.56f, 0.4f, 0.7f ), kDeckColor, &inRoot );
-    inKit.Box( Vector3( width * 0.5f + 0.82f, deck + 0.1f, centreZ + 0.9f ), Vector3( 0.44f, 0.2f, 0.7f ), kDeckColor, &inRoot );
+    inKit.Box( Vector3( width * 0.5f + 0.32f, deck + 0.2f, centreZ + 0.9f ) - shift, Vector3( 0.56f, 0.4f, 0.7f ), kDeckColor, &riser );
+    inKit.Box( Vector3( width * 0.5f + 0.82f, deck + 0.1f, centreZ + 0.9f ) - shift, Vector3( 0.44f, 0.2f, 0.7f ), kDeckColor, &riser );
     // The drummer's wedge on the hi-hat side, their setlist, water and a towel.
-    Wedge( inKit, inRoot, Vector3( -1.3f, top, centreZ + 0.35f ), -100.f );
-    inKit.Piece( Shape::Cube, Vector3( 1.25f, top + 0.045f, front + 0.3f ), Vector3( 0.21f, 0.004f, 0.3f ), kPaper, &inRoot, kNone, false, "Setlist" );
-    Put( inKit, inRoot, kBottle, Vector3( -1.5f, top, front + 0.2f ) );
-    Put( inKit, inRoot, kBottle, Vector3( -1.38f, top, front + 0.26f ) );
-    inKit.Piece( Shape::Cube, Vector3( 1.5f, top + 0.012f, centreZ + 1.2f ), Vector3( 0.3f, 0.024f, 0.24f ), Vector3( 0.5f, 0.5f, 0.52f ), &inRoot, kNone, false, "Towel" );
+    Wedge( inKit, riser, Vector3( -1.3f, top, centreZ + 0.35f ) - shift, -100.f );
+    inKit.Piece( Shape::Cube, Vector3( 1.25f, top + 0.045f, front + 0.3f ) - shift, Vector3( 0.21f, 0.004f, 0.3f ), kPaper, &riser, kNone, false, "Setlist" );
+    Put( inKit, riser, kBottle, Vector3( -1.5f, top, front + 0.2f ) - shift );
+    Put( inKit, riser, kBottle, Vector3( -1.38f, top, front + 0.26f ) - shift );
+    inKit.Piece( Shape::Cube, Vector3( 1.5f, top + 0.012f, centreZ + 1.2f ) - shift, Vector3( 0.3f, 0.024f, 0.24f ), Vector3( 0.5f, 0.5f, 0.52f ), &riser, kNone, false, "Towel" );
 }
 
 

@@ -1,0 +1,2462 @@
+{
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "432dc9a40371407e",
+   "Name": "Hideout Records Test",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "30bf88f3970f6644",
+   "Name": "Room",
+   "DestroyOnLoad": true,
+   "Parent": "432dc9a40371407e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6e636bc027985c0e",
+   "Name": "Displays",
+   "DestroyOnLoad": true,
+   "Parent": "432dc9a40371407e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "354410031316d843",
+   "Name": "Markers",
+   "DestroyOnLoad": true,
+   "Parent": "432dc9a40371407e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "47797e37cbd5bafa",
+   "Name": "Floor",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.05,
+      2.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.2,
+      0.05,
+      3.85
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.29,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0d71514a3cf4d760",
+   "Name": "Ceiling",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.25,
+      2.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.2,
+      0.05,
+      3.85
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.6,
+       0.56
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5a8832172fa5e3a6",
+   "Name": "Back Wall",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.6,
+      6.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.2,
+      1.6,
+      0.05
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.6,
+       0.56
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "161ace696929bf42",
+   "Name": "Left Wall",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.25,
+      1.6,
+      2.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      1.6,
+      3.85
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.6,
+       0.56
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "030d759cbe3f3708",
+   "Name": "Right Wall",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.25,
+      1.6,
+      2.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      1.6,
+      3.85
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.6,
+       0.56
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "67984c28a0cdf6a6",
+   "Name": "Key Light",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.9,
+      1.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.93,
+      0.85
+     ],
+     "Intensity": 22.0,
+     "Range": 10.0,
+     "CastShadows": true
+    }
+   ]
+  },
+  {
+   "GUID": "1b6bb2624e212040",
+   "Name": "Back Light",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.8,
+      4.8
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.93,
+      0.85
+     ],
+     "Intensity": 16.0,
+     "Range": 8.0
+    }
+   ]
+  },
+  {
+   "GUID": "31fc6eff14084db6",
+   "Name": "Left Light",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.4,
+      2.7,
+      3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.95,
+      0.9
+     ],
+     "Intensity": 9.0,
+     "Range": 6.0
+    }
+   ]
+  },
+  {
+   "GUID": "0d28427031df7e8c",
+   "Name": "Right Light",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.4,
+      2.7,
+      3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.95,
+      0.9
+     ],
+     "Intensity": 9.0,
+     "Range": 6.0
+    }
+   ]
+  },
+  {
+   "GUID": "4b69c0cfa3e8173c",
+   "Name": "Records tape-stack",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.2,
+      0.45,
+      1.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 3,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.018,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": true,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-stack"
+    }
+   ]
+  },
+  {
+   "GUID": "68eacd0cf65feb56",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "4b69c0cfa3e8173c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.225,
+      0.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2581ff6ac67228e6",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "4b69c0cfa3e8173c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      -0.212
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "tape-stack",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "484284c7014726b1",
+   "Name": "Records tape-shoebox",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.6,
+      0.45,
+      1.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 17,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-shoebox"
+    }
+   ]
+  },
+  {
+   "GUID": "6f6ededace9eaaa5",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "484284c7014726b1",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.225,
+      0.22
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "00263b48241c2729",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "484284c7014726b1",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      -0.232
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "tape-shoebox",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "6592312703e8dd7d",
+   "Name": "Records tape-crate",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.45,
+      1.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-crate"
+    }
+   ]
+  },
+  {
+   "GUID": "6697866db9b3e311",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "6592312703e8dd7d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.225,
+      0.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0a587eeb775013bb",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "6592312703e8dd7d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      -0.262
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "tape-crate",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "33dc958940a47fc5",
+   "Name": "Records tape-rack",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.6,
+      0.45,
+      1.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 40,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-rack"
+    }
+   ]
+  },
+  {
+   "GUID": "3d74b2d8b3746e5a",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "33dc958940a47fc5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.225,
+      0.45
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5069e43b170f2daa",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "33dc958940a47fc5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      -0.462
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "tape-rack",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "510f4a2033ccfda8",
+   "Name": "Records tape-wall",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.2,
+      0.45,
+      1.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 80,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-wall"
+    }
+   ]
+  },
+  {
+   "GUID": "471e1b48c4ea7b92",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "510f4a2033ccfda8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.225,
+      0.85
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "252c98c2f3b53885",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "510f4a2033ccfda8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.225,
+      -0.862
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "tape-wall",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "7e08e55d6649bb03",
+   "Name": "Records vinyl-lean",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.2,
+      0.6,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": false,
+     "Capacity": 5,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.03,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 14.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-lean"
+    }
+   ]
+  },
+  {
+   "GUID": "21b2b6ae1c536c60",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "7e08e55d6649bb03",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.3,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "69a9a260be029880",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "7e08e55d6649bb03",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      -0.162
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "vinyl-lean",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "71ee939a9ee2dd5f",
+   "Name": "Records vinyl-crate",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.6,
+      0.6,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": false,
+     "Capacity": 15,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.03,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-crate"
+    }
+   ]
+  },
+  {
+   "GUID": "4a79899c94a2801f",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "71ee939a9ee2dd5f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3a860fcbbc66dddc",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "71ee939a9ee2dd5f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      -0.312
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "vinyl-crate",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "1272bafedcba0d48",
+   "Name": "Records vinyl-cabinet",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.03,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-cabinet"
+    }
+   ]
+  },
+  {
+   "GUID": "4306f2dda857fb4d",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "1272bafedcba0d48",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.3,
+      0.375
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3dfb594246cbe64f",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "1272bafedcba0d48",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      -0.387
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "vinyl-cabinet",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "67028ca3b531c66b",
+   "Name": "Records vinyl-shelves",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.6,
+      0.6,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": false,
+     "Capacity": 40,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.014,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-shelves"
+    }
+   ]
+  },
+  {
+   "GUID": "0c1b3ad33724562a",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "67028ca3b531c66b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.3,
+      0.355
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74f32f98f2c4ce03",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "67028ca3b531c66b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      -0.367
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "vinyl-shelves",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "3ce1d5187505702c",
+   "Name": "Records vinyl-wall",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.2,
+      0.6,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": false,
+     "Capacity": 80,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.014,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-wall"
+    }
+   ]
+  },
+  {
+   "GUID": "41505643819090f1",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "3ce1d5187505702c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.3,
+      0.635
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "557b99265875c83a",
+   "Name": "Label",
+   "DestroyOnLoad": true,
+   "Parent": "3ce1d5187505702c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.3,
+      -0.647
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "vinyl-wall",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "01032db21ff9ba0a",
+   "Name": "Most Played Wall",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.25,
+      6.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Wall",
+     "Library": false,
+     "Capacity": 10,
+     "Along": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Spacing": 0.46,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 5,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Frame": [
+      0.08,
+      0.07,
+      0.06
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "19eef0e174c7bb0e",
+   "Name": "Wall Label",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.98,
+      6.18
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "MOST PLAYED (FRAMED, 1-10)",
+     "Size": 0.09,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "55459f97cc8e8775",
+   "Name": "Crooked Wall",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.9,
+      2.2,
+      6.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Wall",
+     "Library": false,
+     "Capacity": 3,
+     "Along": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Spacing": 0.4,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 10,
+     "Columns": 0,
+     "Crooked": 9.0,
+     "GoldFirst": false
+    }
+   ]
+  },
+  {
+   "GUID": "192bd8a4fd73ec32",
+   "Name": "Crooked Label",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.9,
+      2.55,
+      6.18
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "RANK 11-13, CROOKED",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "6bb9961cd4ba1a42",
+   "Name": "Gold Wall",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9,
+      2.2,
+      6.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Wall",
+     "Library": false,
+     "Capacity": 3,
+     "Along": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Spacing": 0.4,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": true,
+     "Frame": [
+      0.75,
+      0.6,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "36cb439e36986f92",
+   "Name": "Gold Label",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9,
+      2.55,
+      6.18
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "GOLD FIRST",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "204f4bb319fbff6d",
+   "Name": "Turntable Stand",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.4,
+      0.35,
+      0.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.35,
+      0.225
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4e25a266d5ebf325",
+   "Name": "Turntable Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.4,
+      0.74,
+      0.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.04,
+      0.18
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.12,
+       0.12,
+       0.13
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "44111c8e458ca8c3",
+   "Name": "Platter",
+   "DestroyOnLoad": true,
+   "Parent": "30bf88f3970f6644",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.45,
+      0.79,
+      0.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.155,
+      0.01,
+      0.155
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.6,
+       0.62
+      ],
+      "Metallic": 0.6,
+      "Roughness": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "792dcc7afda0468d",
+   "Name": "Turntable",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.45,
+      0.8,
+      0.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Turntable",
+     "Library": false,
+     "Capacity": 0,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.022,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false
+    }
+   ]
+  },
+  {
+   "GUID": "0795a4263ed07e26",
+   "Name": "Turntable Label",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.4,
+      0.35,
+      0.37
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "TURNTABLE",
+     "Size": 0.06,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.93,
+      0.85
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "181842786017f342",
+   "Name": "Kit",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.0,
+      3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "Kit",
+     "ViewOffset": [
+      0.0,
+      0.6,
+      -2.5
+     ],
+     "FieldOfView": 50
+    }
+   ]
+  },
+  {
+   "GUID": "5add27c45e87c0aa",
+   "Name": "Records Station",
+   "DestroyOnLoad": true,
+   "Parent": "6e636bc027985c0e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.0,
+      0.6,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "Records",
+     "ViewOffset": [
+      2.2,
+      0.9,
+      -2.3
+     ],
+     "FieldOfView": 52
+    }
+   ]
+  },
+  {
+   "GUID": "2b8a15441d2ede95",
+   "Name": "Overview",
+   "DestroyOnLoad": true,
+   "Parent": "354410031316d843",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.9,
+      -1.2
+     ],
+     "Rotation": [
+      9.8193,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutView",
+     "FieldOfView": 66.0
+    }
+   ]
+  }
+ ]
+}

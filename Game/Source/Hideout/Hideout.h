@@ -4,12 +4,14 @@
 #include "CoreGame/RecordCollection.h"
 #include "CoreGame/TrackList.h"
 #include "ECS/EntityHandle.h"
+#include "Hideout/RecordDisplayPlan.h"
 #include "JSON.h"
 #include "Venue/Band.h"
 #include "Venue/VenueKit.h"
 #include "Math/Vector2.h"
 #include "Math/Vector3.h"
 #include <future>
+#include <map>
 #include <string>
 #include <vector>
 
@@ -95,6 +97,24 @@ public:
     // The room has a shelf for the library.
     bool HasShelf() const { return m_shelf.Has; }
 
+    // The room's own displays of the player's collection as built when it loaded (HideoutRecords
+    // without Library; Hideout::BuildRecords), in scene order: the marker, the storage unit it is
+    // part of, where it is and which way it runs (room space), and the records it shows, in its
+    // order. A display whose unit isn't in the room yet isn't here.
+    struct RecordDisplay
+    {
+        std::string Name;       // the marker entity's name
+        int Mode = 0;           // HideoutRecords::Kind
+        std::string Unit;
+        bool UnknownUnit = false;   // Unit names no storage unit of the rules (it shows nothing)
+        int Capacity = 0;       // the marker's (0: the rest of its unit or list)
+        Vector3 Centre;         // the marker's position
+        Vector3 Along;
+        Vector3 Out;
+        std::vector<RecordEntry> Records;
+    };
+    const std::vector<RecordDisplay>& RecordDisplays() const { return m_displays; }
+
 private:
     struct Station
     {
@@ -102,6 +122,7 @@ private:
         int Kind = 0;
         std::string Label;
         Vector3 Position;
+        Vector3 LabelAt;        // Position + HideoutStation::LabelOffset: the label and hover light
         Vector3 ViewOffset;
         float FieldOfView = 45.f;
     };
@@ -312,6 +333,26 @@ private:
     bool m_debugHasBackup = false;
     json m_debugBackup;
     std::string m_debugStatus;
+    // The debug menu's campaign and records rows: the story set shown (an index into
+    // Progression::StorySets; -1 until the menu first opens, then the player's next set) and the
+    // song the record buttons change (a song key, as PlayerProfile::Songs; empty for none).
+    int m_debugSet = -1;
+    std::string m_debugSong;
+    // What those rows show, worked out again (DebugRefresh) after every debug change and when the
+    // menu opens, not every frame: the collection is a pass over the library.
+    struct DebugSongRow
+    {
+        std::string Key;    // empty: the library has no chart for it
+        std::string Name;
+        std::string State;
+        bool Beaten = false;
+    };
+    bool m_debugDirty = true;
+    std::vector<DebugSongRow> m_debugRows;
+    std::string m_debugSetName;
+    std::string m_debugSongLine;
+    std::string m_debugOwnedLine;
+    void DebugRefresh();
 
     struct BandNamePart
     {
@@ -330,6 +371,9 @@ private:
     // else puts the member back as saved.
     bool m_rosterOpen = false;
     std::string m_rosterSeat;           // the member being made over; empty: the list
+    std::string m_rosterHover;          // the seat whose name is under the pointer (or focused) in the list
+    // Outlines the figure (or the drummer) whose name is pointed at in the band panel.
+    void UpdateRosterHover();
     BandRoster::Member m_rosterDraft;
     std::string m_rosterStatus;
     void OpenRoster( const std::string& inSeat, RmlUiCore& inUi, const char* inModel );
@@ -480,4 +524,61 @@ private:
     Pose PoseOfShelf() const;
     // How far in front of the camera the pointed-at record is held.
     float HoldDistance( float inFieldOfView ) const;
+
+    // The room's own record displays (HideoutRecords.cpp; Docs/Hideout-and-Progression.md → The
+    // room's record displays): built once as the room loads, from the plan Load made for the
+    // markers that stayed (RecordDisplayPlanner), each record wearing its album art.
+    std::vector<RecordDisplay> m_displays;
+    VenueKit m_displayKit;
+    EntityHandle m_displayGroup;
+    // Each album art file's texture, by path and size, held while the room is up.
+    std::map<std::string, SharedPtr<Moonlight::Texture>> m_displayArt;
+    // A cover or label whose art is still loading: the art goes on once it is in.
+    struct PendingArt
+    {
+        EntityHandle Piece;
+        SharedPtr<Moonlight::Texture> Art;
+        Vector3 Tint;
+        bool Label = false;
+    };
+    std::vector<PendingArt> m_pendingArt;
+    // A turntable's record: spun while the radio plays, its label the radio song's art.
+    struct Turntable
+    {
+        EntityHandle Spin;
+        EntityHandle Label;
+        std::string Song = "-"; // the radio song shown (its file, m_trackSourcePath); "-" before the first
+        SharedPtr<Moonlight::Texture> Art;  // its label's art, held while it is shown
+        float Angle = 0.f;
+    };
+    std::vector<Turntable> m_turntables;
+    void BuildRecords( World& inWorld, const std::vector<Entity*>& inMarkers, const std::vector<RecordDisplayPlan>& inPlans );
+    void ClearRecords();
+    void UpdateRecords( float inDeltaTime );
+    // One record of a display at inPosition, its cover facing inFacing (turned inRoll degrees
+    // about it): a sleeve, or a cassette for a tape. inWall: always a sleeve, and a gold pressing
+    // shows only its sticker, no disc out of the top. inPrinted: its cover
+    // is printed (the art, or the drawn fallback); otherwise only its body shows.
+    void BuildDisplayRecord( Transform* inParent, const RecordEntry& inEntry, const Vector3& inPosition, const Vector3& inFacing, float inRoll, const Vector3& inSleeve,
+        bool inPrinted, bool inWall, uint32_t inArtSize );
+    // The texture for an art file at that size (held), or null when there is no such file.
+    SharedPtr<Moonlight::Texture> DisplayArt( const std::string& inPath, uint32_t inSize );
+
+    // The records station's panel (HideoutRecords.cpp; Docs/Hideout-and-Progression.md → The
+    // records station): the collection as covers, the most played on top, the counts and the next
+    // storage unit, and the picked record with what it takes to press it and three ways to play
+    // it. Read when the panel opens (Progression::Collection), not every frame.
+    static void RegisterCollection( RmlUiCore& inUi, const char* inModel );
+    void FillCollection( RmlUiCore& inUi, const char* inModel );
+    // The picked record's details (coll_* values) and which tile is on.
+    void FillCollectionPick( RmlUiCore& inUi, const char* inModel );
+    // coll_pick(i), coll_radio, coll_play, coll_practise.
+    bool CollectionEvent( const std::string& inEvent, const json& inArgs, RmlUiCore& inUi, const char* inModel );
+    std::vector<RecordEntry> m_collection;
+    // Each record's track (an index into TrackDatabase's list; -1: none has its key any more).
+    std::vector<int> m_collectionTracks;
+    std::vector<int> m_collectionStrip;
+    int m_collectionPick = -1;  // an index into m_collection; -1 before the panel picks one
+    // A record was just put on the radio: Update asks the menu to show the radio widget.
+    bool m_collectionRadioShown = false;
 };

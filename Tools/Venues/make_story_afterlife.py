@@ -1879,7 +1879,7 @@ def hell():
     A.glow_card(s, smoke, V, 'The way up, its mouth', (0, 58, 3.5), 14.0, (1.0, 0.98, 0.92), 5.0, (-90, 0, 0))
     s.light('Smoke glow', smoke, (0, 14, 3), 'Spot', (1, 0.98, 0.94), 26000.0, 40, rot=(90, 0, 0), inner=14, outer=26)
 
-    # A few more places to shoot the show from. The director cuts to them all song, the crash
+    # A few more places to shoot the show from. The director cuts to these all song, the crash
     # site and the fall too, so they stand within 9 m of the shaft's axis, inside the lips of
     # every circle's ledges (out over the lake, on the terraces or at the head of the stairs they
     # were outside the shaft's wall all down the fall, and shot the band through it, small, from
@@ -1891,6 +1891,12 @@ def hell():
     s.camera_spot('Camera low, side on', marks, (-8.6, 1.0, 0.4), (0, 2.0, 3.4), 'Custom', 44, 'side')
     s.camera_spot('Camera high behind', marks, (6.5, 9.5, 9.0), (0, 1.2, 2.5), 'Custom', 46, 'high')
     s.camera_spot('Camera over the stairs', marks, (1.0, 10.5, -5.0), (0, 1.0, 3.5), 'Custom', 40, 'stairs')
+    # And two for the floor of hell alone, under its group: the director never cuts to a camera
+    # spot while what carries it is hidden (Director::AvoidHiddenSpot), so these are out of the
+    # crash site, the climb and the fall, and back once they have landed. Low over the lake,
+    # across the fire at the island; from the head of the stairs, down them at the band.
+    s.camera_spot('Camera lake', h, (-17, 1.2, -9), (0, 2.4, 4.5), 'Custom', 40, 'lake')
+    s.camera_spot('Camera stair head', h, (1.5, top_y + 2.2, zt + 1.5), (0, 1.0, 3.5), 'Custom', 38, 'stairhead')
 
     # Story shots.
     shot(s, marks, 'ghost_hand', beside_hand(hand, 180, 0.95, 0.6, 0.12), (hand[0], 0.05, hand[2]), 28, 9, focus=True,

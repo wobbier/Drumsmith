@@ -188,6 +188,20 @@ double CrowdMeter::WaitingAtMs() const
 }
 
 
+bool CrowdMeter::Empty( double inTimeMs )
+{
+    if( m_failed || m_moments.empty() || !std::isfinite( inTimeMs ) )
+    {
+        return false;
+    }
+    m_value = 0.0;
+    m_lowest = 0.0;
+    m_failed = true;
+    m_failedAtMs = inTimeMs;
+    return true;
+}
+
+
 void CrowdMeter::Settle()
 {
     while( !m_failed && m_next < m_moments.size() && m_moments[m_next].Judged + m_moments[m_next].Skipped >= m_moments[m_next].Notes )

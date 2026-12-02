@@ -16858,16 +16858,17 @@
       "Toe": 0.0
      },
      "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 12.0,
+      "Raise": 60.0,
+      "Spread": 0.0,
+      "Elbow": 20.0,
       "Grip": 0.1,
       "Reach": true,
       "Hand": [
        -0.015,
-       0.29,
-       0.53
+       0.005,
+       0.0
       ],
+      "OnChest": true,
       "Pole": [
        -1.0,
        -0.1,
@@ -16885,16 +16886,17 @@
       ]
      },
      "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 12.0,
+      "Raise": 60.0,
+      "Spread": 0.0,
+      "Elbow": 20.0,
       "Grip": 0.3,
       "Reach": true,
       "Hand": [
        0.015,
-       0.32,
-       0.53
+       0.035,
+       0.0
       ],
+      "OnChest": true,
       "Pole": [
        1.0,
        -0.1,
@@ -127240,7 +127242,71 @@
    ]
   },
   {
-   "GUID": "1a172406bb39070c",
+   "GUID": "74f438025ad60e86",
+   "Name": "Camera lake",
+   "DestroyOnLoad": true,
+   "Parent": "407960a6d53cd64f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -17.0,
+      1.2,
+      -9.0
+     ],
+     "Rotation": [
+      -3.164,
+      51.5463,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 40.0,
+     "Tag": "lake"
+    }
+   ]
+  },
+  {
+   "GUID": "726d59b123507387",
+   "Name": "Camera stair head",
+   "DestroyOnLoad": true,
+   "Parent": "407960a6d53cd64f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.5,
+      11.2,
+      -23.5
+     ],
+     "Rotation": [
+      20.6663,
+      -3.1798,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 38.0,
+     "Tag": "stairhead"
+    }
+   ]
+  },
+  {
+   "GUID": "529dda4d99b277eb",
    "Name": "Story ghost_hand",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127272,7 +127338,7 @@
    ]
   },
   {
-   "GUID": "29c0f72711acddc7",
+   "GUID": "52b22283f6de0c1d",
    "Name": "Story ghost_hand w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127304,7 +127370,7 @@
    ]
   },
   {
-   "GUID": "014328a9a260381d",
+   "GUID": "4ab0689e67ed885e",
    "Name": "Story ghost_hand end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127336,7 +127402,7 @@
    ]
   },
   {
-   "GUID": "2cf0151b7f21c691",
+   "GUID": "3ff16416310c57f3",
    "Name": "Story crash_survey",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127368,7 +127434,7 @@
    ]
   },
   {
-   "GUID": "0263c8499f80fed4",
+   "GUID": "4ff70ae200a18f94",
    "Name": "Story crash_survey w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127400,7 +127466,7 @@
    ]
   },
   {
-   "GUID": "37310f2a3d5a082f",
+   "GUID": "65951cc8b22baa15",
    "Name": "Story crash_survey end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127432,7 +127498,7 @@
    ]
   },
   {
-   "GUID": "62e4eb1bc1a566e4",
+   "GUID": "407d0b8c19408f23",
    "Name": "Story ascent",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127464,7 +127530,7 @@
    ]
   },
   {
-   "GUID": "22489ed6c1144e00",
+   "GUID": "600c6d5176f368c4",
    "Name": "Story ascent end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127496,7 +127562,7 @@
    ]
   },
   {
-   "GUID": "491fa9333ddc43dd",
+   "GUID": "00c7b0adcd77f126",
    "Name": "Story heavens_light",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127528,7 +127594,7 @@
    ]
   },
   {
-   "GUID": "11e09992e1145898",
+   "GUID": "65965571fc242ae0",
    "Name": "Story heavens_light end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127560,7 +127626,7 @@
    ]
   },
   {
-   "GUID": "38fed06528ac4d33",
+   "GUID": "2b19e8132a1f40d4",
    "Name": "Story chorus_singer",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127592,7 +127658,7 @@
    ]
   },
   {
-   "GUID": "0e8633d999157e26",
+   "GUID": "47fa6879042632f6",
    "Name": "Story chorus_singer end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127624,7 +127690,7 @@
    ]
   },
   {
-   "GUID": "3c1336958f31f371",
+   "GUID": "7bdd8e27bf3f6b14",
    "Name": "Story chorus_guitar",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127656,7 +127722,7 @@
    ]
   },
   {
-   "GUID": "732d6740aa92dd39",
+   "GUID": "6cd9ed74a87ad488",
    "Name": "Story chorus_guitar end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127688,7 +127754,7 @@
    ]
   },
   {
-   "GUID": "76cb249202545258",
+   "GUID": "2797bcd7610187ec",
    "Name": "Story chorus_bass",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127720,7 +127786,7 @@
    ]
   },
   {
-   "GUID": "5608bc2499eda6cf",
+   "GUID": "35565443280506cd",
    "Name": "Story chorus_bass end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127752,7 +127818,7 @@
    ]
   },
   {
-   "GUID": "22879f0cbd55065e",
+   "GUID": "05fbd6d889521803",
    "Name": "Story chorus_drums",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127784,7 +127850,7 @@
    ]
   },
   {
-   "GUID": "05733419fe0ebcfa",
+   "GUID": "5232195ca05bac79",
    "Name": "Story chorus_drums end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127816,7 +127882,7 @@
    ]
   },
   {
-   "GUID": "7f638eb59fc33a8b",
+   "GUID": "7f23fe2a04eb7333",
    "Name": "Story reach",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127848,7 +127914,7 @@
    ]
   },
   {
-   "GUID": "54e4b899ef0da3fb",
+   "GUID": "244de57f277d0f9a",
    "Name": "Story reach end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127880,7 +127946,7 @@
    ]
   },
   {
-   "GUID": "50af89bc7a475571",
+   "GUID": "2048b11d2018bd8b",
    "Name": "Story denied",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127912,7 +127978,7 @@
    ]
   },
   {
-   "GUID": "4934ae05933adef4",
+   "GUID": "7b97f5ff60fe9c49",
    "Name": "Story denied end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127944,7 +128010,7 @@
    ]
   },
   {
-   "GUID": "7730b2bea971cce5",
+   "GUID": "174cb07adcabe1e3",
    "Name": "Story apex",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -127976,7 +128042,7 @@
    ]
   },
   {
-   "GUID": "3922bf3109537c4f",
+   "GUID": "3efe3f906ac87e80",
    "Name": "Story apex end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128008,7 +128074,7 @@
    ]
   },
   {
-   "GUID": "12b24c3823b81d8b",
+   "GUID": "277a52465d5a4956",
    "Name": "Story free_fall",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128040,7 +128106,7 @@
    ]
   },
   {
-   "GUID": "22aee942400ff38b",
+   "GUID": "2919ea77eaeef0e6",
    "Name": "Story free_fall end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128072,7 +128138,7 @@
    ]
   },
   {
-   "GUID": "088287a7e89bab7c",
+   "GUID": "0670952a4d342869",
    "Name": "Story crash_returns",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128104,7 +128170,7 @@
    ]
   },
   {
-   "GUID": "637f809d94c1312a",
+   "GUID": "35f1ced2a13e041a",
    "Name": "Story crash_returns w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128136,7 +128202,7 @@
    ]
   },
   {
-   "GUID": "55c241a37ab7ae7a",
+   "GUID": "4852bf380af8952a",
    "Name": "Story crash_returns w2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128168,7 +128234,7 @@
    ]
   },
   {
-   "GUID": "7387a4d3506e535a",
+   "GUID": "3fd5b24d2c5ef08a",
    "Name": "Story crash_returns w3",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128200,7 +128266,7 @@
    ]
   },
   {
-   "GUID": "6a4e147d59e90977",
+   "GUID": "48a9ca7dd6a7a303",
    "Name": "Story crash_returns w4",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128232,7 +128298,7 @@
    ]
   },
   {
-   "GUID": "4e76a3149e6e49d0",
+   "GUID": "75c3e4d51049c008",
    "Name": "Story crash_returns w5",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128264,7 +128330,7 @@
    ]
   },
   {
-   "GUID": "39fc7db427b2b687",
+   "GUID": "10ee0eb76785820e",
    "Name": "Story crash_returns w6",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128296,7 +128362,7 @@
    ]
   },
   {
-   "GUID": "62dcff0c075ee0a0",
+   "GUID": "7ede2404e6c455c2",
    "Name": "Story crash_returns w7",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128328,7 +128394,7 @@
    ]
   },
   {
-   "GUID": "06668fcf436a8416",
+   "GUID": "47df765738ed1b5a",
    "Name": "Story crash_returns end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128360,7 +128426,7 @@
    ]
   },
   {
-   "GUID": "2a0ccc99b2a6cf23",
+   "GUID": "058a4985ca3bcf1e",
    "Name": "Story ghosts_stand",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128392,7 +128458,7 @@
    ]
   },
   {
-   "GUID": "61f44937a58967e2",
+   "GUID": "5db4a41d5b843ae6",
    "Name": "Story ghosts_stand w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128424,7 +128490,7 @@
    ]
   },
   {
-   "GUID": "55547d5e2507bba8",
+   "GUID": "5d65b97a6237a51d",
    "Name": "Story ghosts_stand w2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128456,7 +128522,7 @@
    ]
   },
   {
-   "GUID": "406423e08361034f",
+   "GUID": "2ae3230a53ac901d",
    "Name": "Story ghosts_stand end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128488,7 +128554,7 @@
    ]
   },
   {
-   "GUID": "64c4f18508c72d6d",
+   "GUID": "5f92a970019bb786",
    "Name": "Story cop_runs",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128520,7 +128586,7 @@
    ]
   },
   {
-   "GUID": "5845c5c2dc198d66",
+   "GUID": "6fccd6bc9d82d8da",
    "Name": "Story cop_runs end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128552,7 +128618,7 @@
    ]
   },
   {
-   "GUID": "2d43ce4114ce9554",
+   "GUID": "437a1eabd5a3ebea",
    "Name": "Story cop_kneels",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128584,7 +128650,7 @@
    ]
   },
   {
-   "GUID": "1d76316308f074c9",
+   "GUID": "6234ff96358f318c",
    "Name": "Story cop_kneels end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128616,7 +128682,7 @@
    ]
   },
   {
-   "GUID": "0c1d86216c70ffee",
+   "GUID": "14d1a6133556d58f",
    "Name": "Story own_body",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128648,7 +128714,7 @@
    ]
   },
   {
-   "GUID": "59117668b2556e1b",
+   "GUID": "2e9d62c1a3b8a29c",
    "Name": "Story own_body end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128680,7 +128746,7 @@
    ]
   },
   {
-   "GUID": "3e695f745d5a8ad9",
+   "GUID": "69e1e3bfbd57f819",
    "Name": "Story cop_cpr",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128712,7 +128778,7 @@
    ]
   },
   {
-   "GUID": "0a64d82b33fff3be",
+   "GUID": "6f65913bb036a4bc",
    "Name": "Story cop_cpr end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128744,7 +128810,7 @@
    ]
   },
   {
-   "GUID": "39c2d8d1ec58d0d3",
+   "GUID": "7b7f13a180a4864d",
    "Name": "Story left_behind",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128776,7 +128842,7 @@
    ]
   },
   {
-   "GUID": "2c7aad7165e08a67",
+   "GUID": "4e50b2307c724652",
    "Name": "Story left_behind w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128808,7 +128874,7 @@
    ]
   },
   {
-   "GUID": "46f0ae74ec825c0d",
+   "GUID": "2ec3ac4607e6b362",
    "Name": "Story left_behind end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128840,7 +128906,7 @@
    ]
   },
   {
-   "GUID": "14e6aa84e20f3d5a",
+   "GUID": "66e21c563fbd8cda",
    "Name": "Story crash_crane",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128872,7 +128938,7 @@
    ]
   },
   {
-   "GUID": "456d3a3b42454a81",
+   "GUID": "31a08d8204921ee5",
    "Name": "Story crash_crane end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128904,7 +128970,7 @@
    ]
   },
   {
-   "GUID": "6b83345260cf8021",
+   "GUID": "1e28046447c9d246",
    "Name": "Story last_look",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128936,7 +129002,7 @@
    ]
   },
   {
-   "GUID": "499d4fcefec4e0cd",
+   "GUID": "455783fd322fbccc",
    "Name": "Story last_look end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -128968,7 +129034,7 @@
    ]
   },
   {
-   "GUID": "42e0134b95c5e1db",
+   "GUID": "0fd7df4b9c7f19ca",
    "Name": "Story fell",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129000,7 +129066,7 @@
    ]
   },
   {
-   "GUID": "2a673db55a5ab509",
+   "GUID": "391a780e87b0297a",
    "Name": "Story fell w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129032,7 +129098,7 @@
    ]
   },
   {
-   "GUID": "2a45517bf9067b20",
+   "GUID": "36ca1fefb0a1fd37",
    "Name": "Story fell end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129064,7 +129130,7 @@
    ]
   },
   {
-   "GUID": "5499e5da93df9f02",
+   "GUID": "40b2d0a7707c6427",
    "Name": "Story in_circle_1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129096,7 +129162,7 @@
    ]
   },
   {
-   "GUID": "352d40f37c84c159",
+   "GUID": "751f2b148b727f0c",
    "Name": "Story in_circle_1 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129128,7 +129194,7 @@
    ]
   },
   {
-   "GUID": "2b3dd4d5500a961d",
+   "GUID": "16ad799e58fcac7c",
    "Name": "Story in_circle_1_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129160,7 +129226,7 @@
    ]
   },
   {
-   "GUID": "6abb5b47bb8bfc6a",
+   "GUID": "4ac1beaf56678047",
    "Name": "Story in_circle_1_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129192,7 +129258,7 @@
    ]
   },
   {
-   "GUID": "3cafc0feb7eeaaf6",
+   "GUID": "3557e048b1dcec63",
    "Name": "Story in_circle_2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129224,7 +129290,7 @@
    ]
   },
   {
-   "GUID": "76b42717466237d0",
+   "GUID": "25691cfb7363571a",
    "Name": "Story in_circle_2 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129256,7 +129322,7 @@
    ]
   },
   {
-   "GUID": "1061fb87b3e89d42",
+   "GUID": "579cb507b8e98eb6",
    "Name": "Story in_circle_2_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129288,7 +129354,7 @@
    ]
   },
   {
-   "GUID": "21b24aa56c77d914",
+   "GUID": "6f480452e13d41ad",
    "Name": "Story in_circle_2_b w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129320,7 +129386,7 @@
    ]
   },
   {
-   "GUID": "6f862cc655c4f208",
+   "GUID": "5cd3cbb1d2710aec",
    "Name": "Story in_circle_2_b w2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129352,7 +129418,7 @@
    ]
   },
   {
-   "GUID": "1b40c272278b22d4",
+   "GUID": "37c5d586bf427736",
    "Name": "Story in_circle_2_b w3",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129384,7 +129450,7 @@
    ]
   },
   {
-   "GUID": "66851b92add1d23b",
+   "GUID": "4de785ad32df1188",
    "Name": "Story in_circle_2_b w4",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129416,7 +129482,7 @@
    ]
   },
   {
-   "GUID": "1297bd93343950b7",
+   "GUID": "36528924f1bb2a80",
    "Name": "Story in_circle_2_b w5",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129448,7 +129514,7 @@
    ]
   },
   {
-   "GUID": "75c786baa3565f04",
+   "GUID": "7802117dcf5e39d7",
    "Name": "Story in_circle_2_b w6",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129480,7 +129546,7 @@
    ]
   },
   {
-   "GUID": "3479966359387ea2",
+   "GUID": "726836c8e88b0b52",
    "Name": "Story in_circle_2_b w7",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129512,7 +129578,7 @@
    ]
   },
   {
-   "GUID": "3b30c481370372f6",
+   "GUID": "59f5d1f82eeade62",
    "Name": "Story in_circle_2_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129544,7 +129610,7 @@
    ]
   },
   {
-   "GUID": "4213d20cc99b3a0d",
+   "GUID": "1bc2dd31787cc8ae",
    "Name": "Story in_circle_3",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129576,7 +129642,7 @@
    ]
   },
   {
-   "GUID": "3152f908240d1750",
+   "GUID": "6d34d0d741afac14",
    "Name": "Story in_circle_3 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129608,7 +129674,7 @@
    ]
   },
   {
-   "GUID": "382d4e13353a91b6",
+   "GUID": "2646bde199222f56",
    "Name": "Story in_circle_3_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129640,7 +129706,7 @@
    ]
   },
   {
-   "GUID": "20b3cc30793cef60",
+   "GUID": "2f3267d5ad02c103",
    "Name": "Story in_circle_3_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129672,7 +129738,7 @@
    ]
   },
   {
-   "GUID": "11e458a494b5dd27",
+   "GUID": "21714eec8aea31f1",
    "Name": "Story in_circle_3_c",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129704,7 +129770,7 @@
    ]
   },
   {
-   "GUID": "5a101bd427168728",
+   "GUID": "7061a3ebd7f9f764",
    "Name": "Story in_circle_3_c w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129736,7 +129802,7 @@
    ]
   },
   {
-   "GUID": "4b27072eca184177",
+   "GUID": "0a7ce8e78b95d858",
    "Name": "Story in_circle_3_c w2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129768,7 +129834,7 @@
    ]
   },
   {
-   "GUID": "0e5357952c4e62e8",
+   "GUID": "76cbbbce9c75ea80",
    "Name": "Story in_circle_3_c w3",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129800,7 +129866,7 @@
    ]
   },
   {
-   "GUID": "30a70b4d08a1d7fd",
+   "GUID": "271566ed7ab829d7",
    "Name": "Story in_circle_3_c w4",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129832,7 +129898,7 @@
    ]
   },
   {
-   "GUID": "0c9492064260bc7a",
+   "GUID": "19ae5226d14e0944",
    "Name": "Story in_circle_3_c w5",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129864,7 +129930,7 @@
    ]
   },
   {
-   "GUID": "43405902d8e6c46b",
+   "GUID": "07fe3ba45f3a3928",
    "Name": "Story in_circle_3_c w6",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129896,7 +129962,7 @@
    ]
   },
   {
-   "GUID": "7be6ee5f9382f4ff",
+   "GUID": "4b3eb93250d3fb5e",
    "Name": "Story in_circle_3_c w7",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129928,7 +129994,7 @@
    ]
   },
   {
-   "GUID": "278a1147e8aae72a",
+   "GUID": "6434b996cfbd568d",
    "Name": "Story in_circle_3_c w8",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129960,7 +130026,7 @@
    ]
   },
   {
-   "GUID": "79a5e341087ba97c",
+   "GUID": "7d99f5458ecb7571",
    "Name": "Story in_circle_3_c w9",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -129992,7 +130058,7 @@
    ]
   },
   {
-   "GUID": "34b511f7bb43d553",
+   "GUID": "259c6bb56b4df247",
    "Name": "Story in_circle_3_c w10",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130024,7 +130090,7 @@
    ]
   },
   {
-   "GUID": "55e7cad5d9df369d",
+   "GUID": "7f12b706d2c018f6",
    "Name": "Story in_circle_3_c w11",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130056,7 +130122,7 @@
    ]
   },
   {
-   "GUID": "6cb39c10c574f5a0",
+   "GUID": "645c07e1d034ac11",
    "Name": "Story in_circle_3_c w12",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130088,7 +130154,7 @@
    ]
   },
   {
-   "GUID": "5969be2383da9fc8",
+   "GUID": "4bf38ea94226cdb8",
    "Name": "Story in_circle_3_c w13",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130120,7 +130186,7 @@
    ]
   },
   {
-   "GUID": "5a1f352a0427aa29",
+   "GUID": "7da9717432ceca8b",
    "Name": "Story in_circle_3_c w14",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130152,7 +130218,7 @@
    ]
   },
   {
-   "GUID": "7a0db5083dc74838",
+   "GUID": "6838dc268e71f19e",
    "Name": "Story in_circle_3_c w15",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130184,7 +130250,7 @@
    ]
   },
   {
-   "GUID": "520991d79a20af69",
+   "GUID": "15692332419f0f88",
    "Name": "Story in_circle_3_c end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130216,7 +130282,7 @@
    ]
   },
   {
-   "GUID": "141a8903a2f2bfec",
+   "GUID": "1e50bb9c5fe71b4e",
    "Name": "Story in_circle_4",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130248,7 +130314,7 @@
    ]
   },
   {
-   "GUID": "7c3170920828d0a8",
+   "GUID": "5a85c92d4ec6941d",
    "Name": "Story in_circle_4 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130280,7 +130346,7 @@
    ]
   },
   {
-   "GUID": "0d9623d78ce113fc",
+   "GUID": "4d73c0f7d55c9659",
    "Name": "Story in_circle_4_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130312,7 +130378,7 @@
    ]
   },
   {
-   "GUID": "0d4c968a83048fc7",
+   "GUID": "1cd2a74786d18999",
    "Name": "Story in_circle_4_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130344,7 +130410,7 @@
    ]
   },
   {
-   "GUID": "4719e4fdc15fa346",
+   "GUID": "77565ed9366cf179",
    "Name": "Story in_circle_5",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130376,7 +130442,7 @@
    ]
   },
   {
-   "GUID": "6169ad5f8fde2ee4",
+   "GUID": "79e71b2f16f2ea91",
    "Name": "Story in_circle_5 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130408,7 +130474,7 @@
    ]
   },
   {
-   "GUID": "29e67a5ea1131929",
+   "GUID": "291097fcd86ca677",
    "Name": "Story in_circle_5_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130440,7 +130506,7 @@
    ]
   },
   {
-   "GUID": "36844365e5adbea9",
+   "GUID": "2fcb4e8849b3ab3c",
    "Name": "Story in_circle_5_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130472,7 +130538,7 @@
    ]
   },
   {
-   "GUID": "369889ec63a0a2f9",
+   "GUID": "4a3ce31b6c1398f2",
    "Name": "Story in_circle_6",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130504,7 +130570,7 @@
    ]
   },
   {
-   "GUID": "3559b63a70b95004",
+   "GUID": "7a90b5cff0069023",
    "Name": "Story in_circle_6 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130536,7 +130602,7 @@
    ]
   },
   {
-   "GUID": "4c0e5eb1e958e794",
+   "GUID": "685aa25344c903dc",
    "Name": "Story in_circle_6_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130568,7 +130634,7 @@
    ]
   },
   {
-   "GUID": "478da6af855a7912",
+   "GUID": "3c8c29daa0d9c136",
    "Name": "Story in_circle_6_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130600,7 +130666,7 @@
    ]
   },
   {
-   "GUID": "3241c5269f638ad7",
+   "GUID": "3a4c5b0481635456",
    "Name": "Story in_circle_7",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130632,7 +130698,7 @@
    ]
   },
   {
-   "GUID": "20ef6cd604347fad",
+   "GUID": "677dc02642ec7e44",
    "Name": "Story in_circle_7 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130664,7 +130730,7 @@
    ]
   },
   {
-   "GUID": "34d249a33c92d26f",
+   "GUID": "19a0afce1ffb7c31",
    "Name": "Story in_circle_7_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130696,7 +130762,7 @@
    ]
   },
   {
-   "GUID": "4895928030c2754c",
+   "GUID": "295bd743d501bc43",
    "Name": "Story in_circle_7_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130728,7 +130794,7 @@
    ]
   },
   {
-   "GUID": "26ee0f4b61cdc368",
+   "GUID": "5260e0ffe27b9564",
    "Name": "Story in_circle_8",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130760,7 +130826,7 @@
    ]
   },
   {
-   "GUID": "179ef2ecfd8db101",
+   "GUID": "659c9bf7c74742e1",
    "Name": "Story in_circle_8 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130792,7 +130858,7 @@
    ]
   },
   {
-   "GUID": "5745e7b488aefcf1",
+   "GUID": "30a69e294959d4b1",
    "Name": "Story in_circle_8_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130824,7 +130890,7 @@
    ]
   },
   {
-   "GUID": "6c1d16ff33af1a5d",
+   "GUID": "310b07b2a2070298",
    "Name": "Story in_circle_8_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130856,7 +130922,7 @@
    ]
   },
   {
-   "GUID": "18702b57fc6613dc",
+   "GUID": "2ed8252cc89945b7",
    "Name": "Story in_circle_9",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130888,7 +130954,7 @@
    ]
   },
   {
-   "GUID": "2443b53d1b47c2c9",
+   "GUID": "51ca698491e7bafe",
    "Name": "Story in_circle_9 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130920,7 +130986,7 @@
    ]
   },
   {
-   "GUID": "096dceba48f538d2",
+   "GUID": "2fb4b3466b972350",
    "Name": "Story in_circle_9_b",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130952,7 +131018,7 @@
    ]
   },
   {
-   "GUID": "099057795234ae01",
+   "GUID": "4baf2416c46cce6c",
    "Name": "Story in_circle_9_b end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -130984,7 +131050,7 @@
    ]
   },
   {
-   "GUID": "189ee4db2db55459",
+   "GUID": "508367cf2588347a",
    "Name": "Story landed",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131016,7 +131082,7 @@
    ]
   },
   {
-   "GUID": "244b91d2dd0d169f",
+   "GUID": "3c40ea741ecc115c",
    "Name": "Story landed end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131048,7 +131114,7 @@
    ]
   },
   {
-   "GUID": "6ce6742e97bdf3c2",
+   "GUID": "73910dc815f75802",
    "Name": "Story frozen_wide",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131080,7 +131146,7 @@
    ]
   },
   {
-   "GUID": "67712d3072cacafb",
+   "GUID": "3c83781024e8a1a0",
    "Name": "Story frozen_wide end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131112,7 +131178,7 @@
    ]
   },
   {
-   "GUID": "7efd0ec525fa594f",
+   "GUID": "5752ec96fdbaed3c",
    "Name": "Story satan_faces",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131144,7 +131210,7 @@
    ]
   },
   {
-   "GUID": "0207a7a61a13180b",
+   "GUID": "48a90156df386dea",
    "Name": "Story satan_faces end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131176,7 +131242,7 @@
    ]
   },
   {
-   "GUID": "411b193afe38d30b",
+   "GUID": "66b1a3bbd15f3fad",
    "Name": "Story thaw_1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131208,7 +131274,7 @@
    ]
   },
   {
-   "GUID": "589202b544b20363",
+   "GUID": "727496489e4c0d7f",
    "Name": "Story thaw_1 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131240,7 +131306,7 @@
    ]
   },
   {
-   "GUID": "06264db7a2f86d47",
+   "GUID": "5803c92351f878ab",
    "Name": "Story thaw_2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131272,7 +131338,7 @@
    ]
   },
   {
-   "GUID": "44ed0853a871ec9f",
+   "GUID": "2462f821c118145a",
    "Name": "Story thaw_2 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131304,7 +131370,7 @@
    ]
   },
   {
-   "GUID": "2b34f42318e890c9",
+   "GUID": "5e98e31ea143b120",
    "Name": "Story thaw_3",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131336,7 +131402,7 @@
    ]
   },
   {
-   "GUID": "6d946bfbfd85a7e6",
+   "GUID": "39b745b4a5f30d84",
    "Name": "Story thaw_3 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131368,7 +131434,7 @@
    ]
   },
   {
-   "GUID": "1a72564b903e0d10",
+   "GUID": "05f27d34174ceb69",
    "Name": "Story thaw_4",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131400,7 +131466,7 @@
    ]
   },
   {
-   "GUID": "2735cafa7047d2c1",
+   "GUID": "6ba1868af32d1402",
    "Name": "Story thaw_4 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131432,7 +131498,7 @@
    ]
   },
   {
-   "GUID": "55b8eb62ec0dd854",
+   "GUID": "6e369b00bb142907",
    "Name": "Story thawed",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131464,7 +131530,7 @@
    ]
   },
   {
-   "GUID": "29ae7622c898df2f",
+   "GUID": "7d937c8511f65943",
    "Name": "Story thawed end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131496,7 +131562,7 @@
    ]
   },
   {
-   "GUID": "19a7ad8ac739a157",
+   "GUID": "30a3a4bbb8b1542b",
    "Name": "Story stairs_reveal",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131528,7 +131594,7 @@
    ]
   },
   {
-   "GUID": "38af5a2434d55c26",
+   "GUID": "76c06be80499de06",
    "Name": "Story stairs_reveal w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131560,7 +131626,7 @@
    ]
   },
   {
-   "GUID": "368919f8c56ed5b1",
+   "GUID": "137e2da43563129a",
    "Name": "Story stairs_reveal w2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131592,7 +131658,7 @@
    ]
   },
   {
-   "GUID": "6b6c3284e9092240",
+   "GUID": "769ac65fddc1ea1a",
    "Name": "Story stairs_reveal end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131624,7 +131690,7 @@
    ]
   },
   {
-   "GUID": "4ac79bf3fa46a877",
+   "GUID": "7214817f0b20f9e3",
    "Name": "Story hell_wide",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131656,7 +131722,7 @@
    ]
   },
   {
-   "GUID": "74ccda7e424d6ba4",
+   "GUID": "6c0df430132ab98d",
    "Name": "Story hell_wide w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131688,7 +131754,7 @@
    ]
   },
   {
-   "GUID": "350664cda44b430a",
+   "GUID": "4081a9d46f16883e",
    "Name": "Story hell_wide end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131720,7 +131786,7 @@
    ]
   },
   {
-   "GUID": "521c9d6214fd3a1b",
+   "GUID": "28f01e222ca264af",
    "Name": "Story encore_called",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131752,7 +131818,7 @@
    ]
   },
   {
-   "GUID": "64ba719ee94b96e6",
+   "GUID": "629dc7fdec775478",
    "Name": "Story encore_called end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131784,7 +131850,7 @@
    ]
   },
   {
-   "GUID": "2fc1ec6268b4c133",
+   "GUID": "64bc84ccd8c59427",
    "Name": "Story throne_view",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131816,7 +131882,7 @@
    ]
   },
   {
-   "GUID": "16f8998f8e1546c7",
+   "GUID": "531ace0e4921224c",
    "Name": "Story throne_view end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131848,7 +131914,7 @@
    ]
   },
   {
-   "GUID": "20d8058f02fa328f",
+   "GUID": "2b2cd339e7cd8248",
    "Name": "Story demon_catch",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131880,7 +131946,7 @@
    ]
   },
   {
-   "GUID": "49e3cefc8e0eda8c",
+   "GUID": "3645c8250ff56de9",
    "Name": "Story demon_catch end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131912,7 +131978,7 @@
    ]
   },
   {
-   "GUID": "7b19667e19b04e79",
+   "GUID": "65dec6fec381666c",
    "Name": "Story satan_nods",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131944,7 +132010,7 @@
    ]
   },
   {
-   "GUID": "2ae744774ce8d70b",
+   "GUID": "0d090439afc21587",
    "Name": "Story satan_nods end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -131976,7 +132042,7 @@
    ]
   },
   {
-   "GUID": "353958ca69403a95",
+   "GUID": "6026db6b19c54b3e",
    "Name": "Story closer_1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132008,7 +132074,7 @@
    ]
   },
   {
-   "GUID": "3cbe46f32fda1444",
+   "GUID": "262ab489aa62a310",
    "Name": "Story closer_1 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132040,7 +132106,7 @@
    ]
   },
   {
-   "GUID": "7f3a85d6b512a35e",
+   "GUID": "39768af2b15ba7be",
    "Name": "Story cavern_orbit",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132072,7 +132138,7 @@
    ]
   },
   {
-   "GUID": "45b274c6d0d65607",
+   "GUID": "01332a97a67e506d",
    "Name": "Story cavern_orbit w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132104,7 +132170,7 @@
    ]
   },
   {
-   "GUID": "3f9ada79e49a9757",
+   "GUID": "636e45daede2aff3",
    "Name": "Story cavern_orbit end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132136,7 +132202,7 @@
    ]
   },
   {
-   "GUID": "3594ac974636fb73",
+   "GUID": "277997983aafb92f",
    "Name": "Story satan_air_drums",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132168,7 +132234,7 @@
    ]
   },
   {
-   "GUID": "7f62fdf1f70a0a73",
+   "GUID": "347b7d159491f07a",
    "Name": "Story satan_air_drums end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132200,7 +132266,7 @@
    ]
   },
   {
-   "GUID": "451ac68e8840b236",
+   "GUID": "1bbc07bff2262f42",
    "Name": "Story closer_2",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132232,7 +132298,7 @@
    ]
   },
   {
-   "GUID": "32d760ff2144473b",
+   "GUID": "5abfb32b24a26082",
    "Name": "Story closer_2 end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132264,7 +132330,7 @@
    ]
   },
   {
-   "GUID": "53d27a63ec6cafb5",
+   "GUID": "36e84066b9f3488d",
    "Name": "Story satan_stands",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132296,7 +132362,7 @@
    ]
   },
   {
-   "GUID": "70d2666ef4a5954e",
+   "GUID": "6bcb59e2c34820a1",
    "Name": "Story satan_stands end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132328,7 +132394,7 @@
    ]
   },
   {
-   "GUID": "213ee52ef7aa90dc",
+   "GUID": "5a58299b4f21189e",
    "Name": "Story phone_call",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132360,7 +132426,7 @@
    ]
   },
   {
-   "GUID": "67d125ca4a5cfe52",
+   "GUID": "6fce9832638835c7",
    "Name": "Story phone_call end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132392,7 +132458,7 @@
    ]
   },
   {
-   "GUID": "6dc506958f18951f",
+   "GUID": "483886f1a6b26ce3",
    "Name": "Story smoke_rises",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132424,7 +132490,7 @@
    ]
   },
   {
-   "GUID": "13489257ed4066ff",
+   "GUID": "248345121d5e3553",
    "Name": "Story smoke_rises w1",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",
@@ -132456,7 +132522,7 @@
    ]
   },
   {
-   "GUID": "0b830eba7558aabd",
+   "GUID": "26cf206e181a2f76",
    "Name": "Story smoke_rises end",
    "DestroyOnLoad": true,
    "Parent": "3917247cec7c2bb4",

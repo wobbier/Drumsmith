@@ -27,12 +27,13 @@
         <div class="track-slot" data-for="track : tracks" data-style-top="track.top">
         <div class="track-slot-body" data-if="track.index >= 0">
             <h2 class="track-category" data-if="track.category != ''">{{track.category}}</h2>
-            <div class="song-row" data-class-verify-error="track.verify == 2" data-class-verify-warning="track.verify == 1" data-class-verify-ok="dev && 1 > track.verify" data-class-selected="selected == track.index" data-event-mouseover="select(track.index)">
+            <div class="song-row" data-class-locked="track.lock == 1" data-class-verify-error="track.verify == 2" data-class-verify-warning="track.verify == 1" data-class-verify-ok="dev && 1 > track.verify" data-class-selected="selected == track.index" data-event-mouseover="select(track.index)">
                 <button class="row-play" data-attrif-autofocus="selected == track.index" data-event-click="play(track.index)" data-event-focus="select(track.index)">
                     <img class="song-art" data-attr-src="track.art"/>
                     <span class="row-text">
                         <span class="song-title">{{track.title}}</span>
                         <span class="song-artist">{{track.artist}}</span>
+                        <span class="song-lock-line" data-if="track.lock == 1">{{track.lock_line}}</span>
                     </span>
                     <span class="row-meta">
                         <span class="badge lock locked" data-if="track.lock == 1">LOCKED</span>
@@ -45,7 +46,8 @@
                         <span class="song-year">{{track.year}}</span>
                         <span class="song-notes">{{track.notes}} notes</span>
                     </span>
-                    <span class="row-go">PLAY</span>
+                    <span class="row-go" data-if="track.lock != 1">PLAY</span>
+                    <span class="row-go listen" data-if="track.lock == 1">LISTEN</span>
                 </button>
                 <button class="favorite-toggle" data-class-on="track.favorite" data-event-click="favorite(track.index)" data-event-focus="select(track.index)"><span data-if="track.favorite">&#x2605;</span><span data-if="!track.favorite">&#x2606;</span></button>
             </div>
@@ -72,7 +74,11 @@
                 <p class="verify-lock" data-if="detail_lock != 0" data-class-locked="detail_lock == 1">{{detail_lock_text}}</p>
                 <p class="verify-issue" data-for="issue : issues" data-class-error="issue.level == 2" data-class-warning="issue.level == 1"><span data-if="issue.level == 2">ERROR </span><span data-if="issue.level == 1">WARN </span><span data-if="issue.level == 0">NOTE </span>{{issue.text}}</p>
             </div>
-            <button id="play-selected" class="detail-play" data-event-click="play(selected)">PLAY</button>
+            <button id="play-selected" class="detail-play" data-if="detail_lock != 1" data-event-click="play(selected)">PLAY</button>
+            <!-- A campaign song not beaten yet plays on the radio only; the campaign's next one can be practised, like any
+                 song the library plays (slowed down, looping sections, nothing recorded). -->
+            <button id="practise-selected" class="detail-play practise" data-class-secondary="detail_lock != 1" data-if="detail_lock != 1 || detail_next_up > 0" data-event-click="practise(selected)">PRACTISE</button>
+            <div id="locked-selected" class="detail-play locked" data-if="detail_lock == 1 && detail_next_up == 0"><span>RADIO ONLY</span></div>
             <div class="detail-chips">
                 <button class="chip" data-event-click="preview(selected)">Preview</button>
                 <button class="chip" data-class-on="detail_favorite" data-event-click="favorite(selected)"><span data-if="detail_favorite">&#x2605; Favorited</span><span data-if="!detail_favorite">&#x2606; Favorite</span></button>

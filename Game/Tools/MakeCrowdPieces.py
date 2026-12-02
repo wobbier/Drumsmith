@@ -37,6 +37,10 @@ SKINS = "Assets/Models/Venue"
 SKIN_ATLAS = "Assets/Models/Venue/PolygonTown_Crowd.png"
 LO_RATIO = 0.3
 PALM = 0.07                                    # the palm's centre past the wrist, metres
+FRONT_COUNT = 12                               # the body's front, sampled upward
+FRONT_BASE = -0.10                             # from this far under the hips (a skirt's flare)
+FRONT_STEP = 0.05                              # metres between samples
+FRONT_HALF_WIDTH = 0.14                        # each across this much of the body's middle
 MOUTH_WIDTH = 0.05                             # the mouth piece, metres across
 MOUTH_PROUD = 0.001                            # its front, off the face's surface
 MOUTH_DEPTH = 0.008                            # and how far its back sinks into the head
@@ -175,14 +179,27 @@ def cut(source):
     lips = [p.z for piece, corners in full for p, n, uv in corners if 0.02 < abs(p.x) < 0.045 and -0.035 < p.y - head.y < 0.02]
     mouth = Vector((0.0, -0.008, (max(lips) if lips else head.z + 0.13) - head.z))
     tilt = write_mouth(out_dir, source, full, head + mouth)
+    # The front of the body from the top of the thighs up (skirt, belly, chest): what a
+    # strapped-on guitar rests on.
+    # Sampled across each forward-facing triangle: the corners alone miss a band on big facets.
+    grid = [(a / 6.0, b / 6.0) for a in range(7) for b in range(7 - a)]
+    surface = [corners[0][0] * (1.0 - a - b) + corners[1][0] * a + corners[2][0] * b
+               for piece, corners in full if piece in ("Legs", "Torso") and corners[0][1].z > 0.1 for a, b in grid]
+    surface = [p for p in surface if abs(p.x) < FRONT_HALF_WIDTH]
+    front = []
+    for i in range(FRONT_COUNT):
+        level = hips.y + FRONT_BASE + FRONT_STEP * i
+        band = [p.z for p in surface if abs(p.y - level) <= FRONT_STEP * 0.5]
+        front.append((max(band) - hips.z) if band else (front[-1] if front else 0.12))
     print("PIECES", name, sum(v for k, v in counts.items() if "_" not in k), "triangles,", sum(v for k, v in counts.items() if k.endswith("_Lo") and k != "Body_Lo"), "decimated, mouth", round(mouth.z, 3))
 
     def both(piece):
         return '{ "%s/%s.obj", "%s/%s_Lo.obj" }' % (out_dir, piece, out_dir, piece)
 
-    return '        { "%s", %s, %s, %s,\n            { %s, %s }, "%s/Body_Lo.obj",\n            %s, %s, { %s, %s }, %.4ff, %s, "%s/Mouth.obj", %.2ff },\n' % (
+    return '        { "%s", %s, %s, %s,\n            { %s, %s }, "%s/Body_Lo.obj",\n            %s, %s, { %s, %s }, %.4ff, %s, "%s/Mouth.obj", %.2ff,\n            { %s } },\n' % (
         source, both("Legs"), both("Torso"), both("Head"), both("ArmL"), both("ArmR"), out_dir,
-        vec(hips), vec(neck), vec(shoulders[0]), vec(shoulders[1]), arm_length, vec(mouth), out_dir, tilt)
+        vec(hips), vec(neck), vec(shoulders[0]), vec(shoulders[1]), arm_length, vec(mouth), out_dir, tilt,
+        ", ".join("%.4ff" % depth for depth in front))
 
 
 def write_mouth(out_dir, source, triangles, centre):
@@ -326,6 +343,9 @@ namespace People
     // A character: its rigged model (the band's Performer), and the rigid pieces a crowd figure is
     // made of (Puppet; each [0] at full detail, [1] decimated) with where they join, in figure
     // space at a scale of 1.
+    constexpr int kFrontCount = %d;
+    constexpr float kFrontBase = %.3ff;
+    constexpr float kFrontStep = %.3ff;
     struct Person
     {
         const char* Model;
@@ -341,6 +361,7 @@ namespace People
         glm::vec3 Mouth;            // from the head bone
         const char* MouthModel;     // the mouth piece, shaped to the face around Mouth (its pivot)
         float MouthTilt;            // degrees about x that stand the piece's height along the face
+        float Front[kFrontCount];   // the body's front ahead of Hips, every kFrontStep up from kFrontBase above them
     };
 
     inline const Person kPeople[] = {
@@ -358,4 +379,4 @@ namespace People
 %s    };
     constexpr int kSkinCount = %d;
 }
-""" % (PEOPLE, "".join(rows), len(rows), SKIN_ATLAS, atlas[1], atlas[2], atlas[3], "".join('        "%s",\n' % path for path in atlas[0]), len(atlas[0])))
+""" % (PEOPLE, FRONT_COUNT, FRONT_BASE, FRONT_STEP, "".join(rows), len(rows), SKIN_ATLAS, atlas[1], atlas[2], atlas[3], "".join('        "%s",\n' % path for path in atlas[0]), len(atlas[0])))

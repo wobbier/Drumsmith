@@ -115,6 +115,10 @@ public:
     // when none is (every note judged or skipped, or the song failed). Further behind the judge
     // time than the miss window and kChordMs together means a note was never judged.
     double WaitingAtMs() const;
+    // The debug tools' fail on demand: the meter empties now, at chart time inTimeMs, as if the
+    // moment there had drained it. False (nothing changes) for an empty chart or a song already
+    // failed.
+    bool Empty( double inTimeMs );
 
     // 0 to 1; 0 once failed.
     double Value() const { return m_value; }

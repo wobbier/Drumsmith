@@ -16,7 +16,7 @@ class HideoutStation
 {
     ME_REFLECTABLE( HideoutStation )
 public:
-    enum class Kind : int { Kit = 0, PracticePad, Radio, Laptop, TrophyWall, Mixer, GigBoard, Door, Wishlist };
+    enum class Kind : int { Kit = 0, PracticePad, Radio, Laptop, TrophyWall, Mixer, GigBoard, Door, Wishlist, Records };
 
     HideoutStation();
 
@@ -27,6 +27,9 @@ public:
     std::string Label;
     Vector3 ViewOffset{ 0.f, 0.6f, -1.6f };
     float FieldOfView = 45.f;
+    // Where the label (and the hover light) sits, from the entity's position: for a station whose
+    // camera looks at something the overview can't see. All zero: on the station itself.
+    Vector3 LabelOffset{ 0.f, 0.f, 0.f };
 };
 ME_REGISTER_COMPONENT_FOLDER( HideoutStation, "Hideout" )
 
@@ -277,20 +280,34 @@ public:
 ME_REGISTER_COMPONENT_FOLDER( HideoutReadout, "Hideout" )
 
 
-// Where the room keeps records (Docs/Hideout-and-Progression.md → The library's shelf). With
-// Library set, the song library (which loads the player's room behind it) fills it with the
-// library's list in its order: a window of Slots records around the hovered song, which slides out
-// to show its cover. The entity's position is the middle of the run, at the bottom of the records.
-// Directions are room space (an entity's Euler angles come back from its quaternion as any
-// equivalent set, so they aren't used). Of the markers the room keeps (a locked shelf's stand-in
-// crate has one too), the library takes the first with Library set.
+// Where the room keeps records (Docs/Hideout-and-Progression.md → The library's shelf, and → The
+// room's record displays). With Library set, the song library (which loads the player's room
+// behind it) fills it with the library's list in its order: a window of Slots records around the
+// hovered song, which slides out to show its cover. The entity's position is the middle of the
+// run, at the bottom of the records. Directions are room space (an entity's Euler angles come back
+// from its quaternion as any equivalent set, so they aren't used). Of the markers the room keeps
+// (a locked shelf's stand-in crate has one too), the library takes the first with Library set.
+//
+// Without Library it is one of the room's own displays of the player's collection, built when the
+// room loads (Hideout::BuildRecords), each record wearing its album art:
+//   Shelf, Crate  records standing in a row from the front (-Along) back, covers to the front,
+//                 leaning back by Lean; the entity is the middle of a full run (Capacity of them),
+//                 at the bottom of the records. Tapes stand in the row as cassettes.
+//   Tapes         the same, for a unit of tapes (a shoebox, a rack).
+//   Wall          the most played records, from Rank: covers facing Out, in rows of Columns along
+//                 Along, the entity the middle of the whole grid.
+//   Turntable     a record on the platter at the entity, spinning while the radio plays, its label
+//                 the radio song's art. Sleeve.x is the record's width.
+// A display naming a Unit is that storage unit (RecordStorageUnit::Id): a row shows the unit's
+// records (two rows of one unit share them, in scene order), and until the unit is in the room
+// the entity and everything under it (the crate, the shoebox) are taken out of it.
 class HideoutRecords
     : public Component<HideoutRecords>
 {
     ME_REFLECTABLE( HideoutRecords )
 public:
     // How the records are kept. The library builds Shelf and Crate (records standing in a row);
-    // Wall, Tapes and Turntable are for the room's own displays of the collection.
+    // without Library, all five are the room's own displays of the collection.
     enum class Kind : int { Shelf = 0, Crate, Wall, Tapes, Turntable };
 
     HideoutRecords();
@@ -299,10 +316,27 @@ public:
 
     Kind Mode = Kind::Shelf;
     bool Library = true;
-    // The collection's storage unit it shows (RecordStorageUnit::Id) and how many it holds, for
-    // the room's own displays; the library's shelf doesn't use them.
+    // The collection's storage unit it shows (RecordStorageUnit::Id) and how many records it
+    // holds (0: the rest of its unit, or of the list), for the room's own displays; the library's
+    // shelf doesn't use them.
     std::string Unit;
     int Capacity = 0;
+    // A wall's first rank (0: the most played); a row without a Unit's first record of the
+    // collection (in shelf order).
+    int Rank = 0;
+    // A wall's records a row (0: one row).
+    int Columns = 0;
+    // A row's records whose covers are printed, from the front (0: all); the rest show only their
+    // tops and spines, as behind the front few in a crate. Fewer textures to load.
+    int Covers = 0;
+    // A row lies in a pile instead, covers up, Spacing apart going up (a stack of tapes).
+    bool Stack = false;
+    // A wall's frames' colour; all zero: no frame (sleeves on the bare wall).
+    Vector3 Frame{ 0.f, 0.f, 0.f };
+    // A wall's records hang up to this many degrees off straight, each its own way (taped up).
+    float Crooked = 0.f;
+    // A wall: the gold pressings first, in their most-played order.
+    bool GoldFirst = false;
     // The run, first record to last, and the way a record comes out (into the room; up for a crate).
     Vector3 Along{ 0.f, 0.f, 1.f };
     Vector3 Out{ -1.f, 0.f, 0.f };

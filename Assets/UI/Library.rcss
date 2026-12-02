@@ -146,6 +146,19 @@ body.library-page { background-color: #121212; font-family: Inter; }
 .song-library .detail-verify .verify-issue.error { color: #ff6060; }
 .song-library .detail-verify .verify-lock { color: #b8a0e8; }
 .song-library .detail-verify .verify-lock.locked { color: #c090ff; }
+/* A campaign song not beaten yet (lock 1): radio only. The row says so under the artist and
+   offers LISTEN; the details swap PLAY for PRACTISE (the campaign's next song) or RADIO ONLY. */
+.song-library .song-lock-line { display: block; position: absolute; left: 92dp; right: 64dp; bottom: 5dp; font-size: 12dp; color: #c090ff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-library .song-row.locked .row-text { padding-bottom: 12dp; }
+.song-library .song-row.locked .song-art { opacity: 0.6; }
+.song-library .song-row.locked .song-title { color: #ffffffb0; }
+.song-library .row-go.listen { color: #fff; background-color: #8a4fd0; }
+.song-library .detail-play.practise { color: #fff; background-color: #8a4fd0; }
+.song-library .detail-play.practise:hover, .song-library .detail-play.practise:focus { color: #fff; background-color: #a46ce8; }
+/* PRACTISE under PLAY for a song the library plays: the lesser of the two. */
+.song-library .detail-play.practise.secondary { margin-top: 0; padding: 8dp 0; font-size: 18dp; color: #e8d8ff; background-color: #8a4fd070; }
+.song-library .detail-play.practise.secondary:hover, .song-library .detail-play.practise.secondary:focus { color: #fff; background-color: #a46ce8; }
+.song-library .detail-play.locked { color: #ffffff90; background-color: #ffffff14; }
 
 /* The song library with the player's room behind it (TrackListMenuController; the hovered record
    held up in the gap between the list and the details, 43vw to 74vw: HideoutRecords' ScreenX is

@@ -21,7 +21,9 @@ import random
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import later, menu_only, record_crate, records  # noqa: E402
+from hideoutgen import later, menu_only, record_crate, records, records_station  # noqa: E402
+from records_dress import (CARDBOARD, framed_wall, record_face_out, record_milk_crate, record_row, shoebox, steel_bay, tape_pile,  # noqa: E402
+                           tape_run)
 
 H = 3.9        # half the width
 D = 7.4        # the back wall's face
@@ -56,7 +58,7 @@ def road_case(s, parent, name, centre, size, yaw=0.0):
 
 
 def shell(s, geo):
-    textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D, (1, 1, 1), rough=0.8), "ConcreteFloor", (3.9, 4.5), tint=(0.62, 0.62, 0.66))
+    textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D, (1, 1, 1), rough=0.8), "ConcreteFloor", (1.95, 2.25), tint=(0.62, 0.62, 0.66))
     textured(s.slab("Back Wall", geo, -H, H, 0.0, TOP, D, D + 0.12, (1, 1, 1), rough=0.95), "BlackWall", (4.9, 3.5))
     for name, x0, x1 in (("Left Wall", -H - 0.12, -H), ("Right Wall", H, H + 0.12)):
         textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.95), "BlackWall", (5.6, 3.5))
@@ -545,6 +547,76 @@ def band(s, items):
     member(s, items, "keys", (1.3, 0.0, 5.3), 200.0, "Perch", seat_height=0.29, look_at=drummer_head)
 
 
+BAY_FRONT = -H + 0.5        # the steel bays' front edge, clear of the foam behind them
+BAY_MID = BAY_FRONT - 0.2   # the middle of their shelves' depth
+BAY_WIDE = 0.7
+BAY_SHELVES = (0.1, 0.6, 0.95, 1.3)
+FRAME_SILVER = (0.74, 0.75, 0.78)   # cheap silver-effect plastic: reads on the black block
+
+
+def bay_lamp(s, parent, name, z):
+    """A clamp light gripping a bay's top shelf, its neck out over the room, aimed back down the
+    shelves so the spines read in this dark corner."""
+    grip = (BAY_FRONT + 0.01, BAY_SHELVES[-1] - 0.02, z)
+    head = (BAY_FRONT + 0.32, BAY_SHELVES[-1] + 0.38, z)
+    s.box(f"{name} Clamp", parent, grip, (0.04, 0.06, 0.05), (0.15, 0.15, 0.16), metallic=0.5, rough=0.5)
+    rod(s, parent, f"{name} Neck", grip, head, 0.01, BLACK, metallic=0.5, shadows=False)
+    aim = (BAY_MID, 0.55, z)
+    pitch, yaw, _ = look_rotation(head, aim)
+    s.box(f"{name} Shade", parent, head, (0.13, 0.12, 0.13), (0.62, 0.63, 0.66), rot=(pitch + 90.0, yaw, 0.0), shape="Cylinder", metallic=0.7,
+          rough=0.35)
+    light(s, parent, f"{name} Light", head, kind="Spot", color=(1.0, 0.88, 0.7), intensity=7.0, range_=3.0,
+          rot=look_rotation(head, aim), inner=40.0, outer=75.0)
+
+
+def cable_box(s, parent, name, centre, label):
+    """A cardboard box of leads on a bay's bottom shelf, its contents in marker on the end."""
+    s.box(name, parent, (centre[0], centre[1] + 0.13, centre[2]), (0.3, 0.26, 0.34), CARDBOARD, rough=0.95)
+    scrawl(s, parent, f"{name} Label", (centre[0] + 0.152, centre[1] + 0.15, centre[2]), label, 0.05, (0.08, 0.08, 0.1), facing="+x",
+           font=MARKER, tilt=-4.0)
+
+
+def room_space(s, marker, base):
+    """An entity under a display marker at base that puts its children back in room space, so a
+    unit's furniture can be placed in room coordinates and still come and go with the unit."""
+    return s.entity("Room Space", marker, (-base[0], -base[1], -base[2]))
+
+
+def collection(s, items):
+    """The player's own records (Tools/Hideout/records_dress.py): a run of three boltless steel
+    bays against the foam on the left wall, one bought at each stage, each under the marker of the
+    first unit it holds so it appears with that unit (the old shoebox and milk crate moved onto the
+    first); the seven most played in cheap silver frames in a row over the couch."""
+    shows = s.group("Collection", items)
+    z_a, z_b, z_c = 4.51, 5.23, 5.95
+    # The first bay: the tapes and records carried over from the basement.
+    at = (BAY_MID + 0.03, BAY_SHELVES[3], z_a + 0.2)
+    first = room_space(s, tape_pile(s, shows, "Tape Pile", at), at)
+    steel_bay(s, first, "First Bay", (BAY_FRONT, 0.0, z_a), BAY_WIDE, facing="+x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    bay_lamp(s, first, "First Bay Lamp", z_a)
+    shoebox(s, shows, "Shoebox Of Tapes", (BAY_MID, BAY_SHELVES[2], z_a - 0.08), yaw=-90.0)
+    record_face_out(s, shows, "Records Leant", (BAY_MID, BAY_SHELVES[1], z_a - 0.12), "+x", "vinyl-lean", 5)
+    record_milk_crate(s, shows, "Crate On The Shelf", (BAY_MID, z_a - 0.15), "vinyl-crate", capacity=15, model="CrateRed", yaw=-90.0,
+                      floor=BAY_SHELVES[0])
+    # The second: the tape crate's and the record cabinet's worth.
+    at = (BAY_MID, BAY_SHELVES[2], z_b)
+    second = room_space(s, tape_run(s, shows, "Tapes Second Bay", at, "+x", "tape-crate", 20), at)
+    steel_bay(s, second, "Second Bay", (BAY_FRONT, 0.0, z_b), BAY_WIDE, facing="+x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    bay_lamp(s, second, "Second Bay Lamp", z_b)
+    cable_box(s, second, "Cable Box", (BAY_MID, BAY_SHELVES[0], z_b), "XLR\n+ 1/4")
+    record_row(s, shows, "Records Second Bay", (BAY_MID, BAY_SHELVES[1], z_b), (0.0, 0.0, 1.0), "vinyl-cabinet", 20, spacing=0.015)
+    # The third: the rack and the shelves, full height.
+    at = (BAY_MID, BAY_SHELVES[3], z_c)
+    third = room_space(s, tape_run(s, shows, "Tapes Third Bay Top", at, "+x", "tape-rack", 20), at)
+    steel_bay(s, third, "Third Bay", (BAY_FRONT, 0.0, z_c), BAY_WIDE, facing="+x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    bay_lamp(s, third, "Third Bay Lamp", z_c)
+    tape_run(s, shows, "Tapes Third Bay", (BAY_MID, BAY_SHELVES[2], z_c), "+x", "tape-rack", 20)
+    record_row(s, shows, "Records Third Bay", (BAY_MID, BAY_SHELVES[1], z_c), (0.0, 0.0, 1.0), "vinyl-shelves", 20, spacing=0.015)
+    record_row(s, shows, "Records Third Bay Low", (BAY_MID, BAY_SHELVES[0], z_c), (0.0, 0.0, 1.0), "vinyl-shelves", 20, spacing=0.015)
+    # Most played: over the couch, under the fairy lights.
+    framed_wall(s, shows, "Most Played", (H, 1.55, 1.3), "-x", count=7, columns=0, frame=FRAME_SILVER, spacing=0.37)
+
+
 def build_rehearsal():
     s = Scene(seed=2103)
     root = s.group("Hideout Rehearsal")
@@ -577,4 +649,7 @@ def build_rehearsal():
     view(s, marks, (0.0, 1.65, -1.25), (0.0, 1.05, 5.6), 60.0, intro_eye=(-0.2, 1.7, -3.9), intro_target=(0.1, 1.2, 2.0))
     band(s, items)
     later(s, lambda: s.prop("Pedalboard", items, "Assets/Hideout/Models/Pedalboard.obj", (0.27, 0, 3.92), yaw=-12))
+    later(s, lambda: collection(s, items))
+    # The records station on the bays, from the gig board's side (clear of the singer's spot by the PA).
+    later(s, lambda: records_station(s, stations, (BAY_MID, 0.75, 4.45), (1.9, 0.95, -2.5), 50.0))
     return s

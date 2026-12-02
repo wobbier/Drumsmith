@@ -145,10 +145,12 @@ class Scene:
              build_fx=False, entity_name="VenueInfo", ambient=(0.0, 0.0, 0.0),
              fog_color=(0.01, 0.01, 0.015), haze=1.0, sky_time=22.0, moon=1.0, clouds=0.25,
              haze_froxels=False, footage="Broadcast", ride=0.0, ride_until="",
-             keep_red=0.0, keep_blue=0.0, keep_warmth=0.0, lights_from="", lights_until="", quiet_look=True):
+             keep_red=0.0, keep_blue=0.0, keep_warmth=0.0, lights_from="", lights_until="", quiet_look=True,
+             exposure=0.0):
         """The room and its look. ambient: indoors, the colour behind everything (it also lights
-        the room a little). fog_color: the light the haze scatters. haze: its thickness (1 the
-        usual). sky_time / moon / clouds: out of doors, the night sky's hour, the moon's brightness
+        the room a little). fog_color: the light the haze scatters. haze: its thickness, the
+        venue's fog density (a multiplier on the show haze's; 1 the usual). exposure: stops added to
+        every shot here (0 as the built-in rooms; -1 half as bright). sky_time / moon / clouds: out of doors, the night sky's hour, the moon's brightness
         and the cloud coverage (0 runs no cloud pass). haze_froxels: light the haze from the froxel
         grid (cheaper, softer beams).
         footage: who films the live show, Broadcast (the crew) | Camcorder | Phone | Mixed (the
@@ -181,6 +183,8 @@ class Scene:
                 e.components[-1][key] = value
         if not quiet_look:
             e.components[-1]["QuietLook"] = False
+        if exposure:
+            e.components[-1]["Exposure"] = _r(exposure)
         return e
 
     def spot(self, parent, member, pos, yaw=0.0, seat_height=0.0, power=False, gear=True, wheel=None):
@@ -205,25 +209,88 @@ class Scene:
         e.add(spot)
         return e
 
-    def crowd(self, name, parent, center, width, depth, heads, jitter=0.5, yaw=0.0, figures="Mob"):
+    def crowd(self, name, parent, center, width, depth, heads, jitter=0.5, yaw=0.0, figures="Mob",
+              posed_rows=0, rows_from="PlusZ", outline="Bounds"):
         """A crowd rectangle: centre, full width (x) and depth (z) in metres. figures: Mob (cheap
-        instanced figures) | Posed (the full front-row figures; fill from the +Z edge back)."""
+        instanced figures) | Posed (the full front-row figures; fill from the +Z edge back).
+        posed_rows: on a Mob, its first rows from the front are posed figures (the rest stay
+        mob). rows_from: PlusZ (the rectangle's +Z edge in venue space) | Facing (the edge the
+        area faces, for a crowd beside or behind the stage): where posed rows fill from and the
+        crowd surfer is carried to. outline: Bounds (the x/z-aligned bounds of the turned
+        rectangle) | Rectangle (the turned rectangle itself) | Oval (the ellipse inside it).
+        Cut holes in it with keep_out()."""
         e = self.entity(name, parent, center, yaw_rotation(yaw), (width, 1.0, depth))
         c = {"Type": "VenueCrowdArea"}
         if figures != "Mob":
             c["Figures"] = figures
         c.update({"HeadCount": int(heads), "Jitter": _r(jitter)})
+        if posed_rows:
+            c["PosedRows"] = int(posed_rows)
+        if rows_from != "PlusZ":
+            c["RowsFrom"] = rows_from
+        if outline != "Bounds":
+            c["Outline"] = outline
         e.add(c)
         return e
 
-    def camera_spot(self, name, parent, eye, target, shot="Wide", fov=55.0, tag=""):
-        """shot: Wide | Desk | Crane | Close | Custom. Aimed at target."""
+    def keep_out(self, name, parent, center, width, depth, height=2.0, shape="Box", yaw=0.0,
+                 margin=0.3, rot=None):
+        """A VenueCrowdKeepOut: floor no crowd area stands on (a desk, a pillar, a pool). center
+        is the middle of the shape (put it half its height up to stand it on the floor); width
+        (x) and depth (z) its full size in metres (a Round's diameters), height its height: it
+        cuts every crowd area whose floor lies within it (from 0.25 m under its bottom to its
+        top). shape: Box | Round (an upright cylinder). margin: metres kept clear around it as
+        well. Parent it to the prop it guards and it turns with it; rot overrides yaw."""
+        e = self.entity(name, parent, center, rot if rot is not None else yaw_rotation(yaw),
+                        (width, height, depth))
+        c = {"Type": "VenueCrowdKeepOut"}
+        if shape != "Box":
+            c["Form"] = shape
+        if margin != 0.3:
+            c["Margin"] = _r(margin)
+        e.add(c)
+        return e
+
+    def fx(self, name, parent, pos, kind="Flame", cue="Show", rot=(0, 0, 0), size=1.0, housing=True,
+           glow=True, colors=None, spread=6.0):
+        """A VenueFx: one of the show's effects where it stands. kind: Flame | CO2 | Sparks (shoot
+        along local +Y from pos; identity is straight up) | Confetti (blows along +Y: tip it at the
+        crowd with rot) | Fireworks (shells burst within spread metres of pos, half that up and
+        down). cue: Show (as the stock effect of its kind) | Peak | Lift (lifts and peaks) | Pyro
+        (the chart's bonus effects). size scales the effect; housing False leaves out the stock
+        base (pot, box, can); glow False: a flame without its point light. colors: an (a, b) pair
+        for confetti and fireworks (None: a stock pair). Parent it to what it moves with."""
+        e = self.entity(name, parent, pos, rot)
+        c = {"Type": "VenueFx", "Kind": kind}
+        if cue != "Show":
+            c["Cue"] = cue
+        if size != 1.0:
+            c["Size"] = _r(size)
+        if not housing:
+            c["Housing"] = False
+        if not glow:
+            c["Glow"] = False
+        if colors:
+            c["ColorA"] = vec(colors[0])
+            c["ColorB"] = vec(colors[1])
+        if spread != 6.0:
+            c["Spread"] = _r(spread)
+        e.add(c)
+        return e
+
+    def camera_spot(self, name, parent, eye, target, shot="Wide", fov=55.0, tag="", roll=0.0):
+        """shot: Wide | Desk | Crane | Close | Custom. Aimed at target. roll: degrees about the
+        way it looks (a Dutch angle); positive tips the camera to its right, so the horizon
+        climbs to the right of the picture."""
         e = self.entity(name, parent, eye, look_rotation(eye, target))
         e.add({"Type": "VenueCameraSpot", "Shot": shot, "FieldOfView": _r(fov), "Tag": tag})
+        if roll:
+            e.components[-1]["Roll"] = _r(roll)
         return e
 
     def screen(self, name, parent, center, width, height, feed="Stage", emissive=2.0, yaw=0.0):
-        """A feed quad. The picture faces local -Z, so yaw 0 faces the crowd. Also gets a Plane-less
+        """A feed quad (feed Stage | Program | Lyrics). The picture faces local -Z, so yaw 0 faces the
+        crowd; a Lyrics band turns with yaw too (its height is its own). Also gets a Plane-less
         dark Cube backing is NOT added: put a box behind it if you want a frame."""
         e = self.entity(name, parent, center, yaw_rotation(yaw), (width, height, 1.0))
         e.add({"Type": "VenueScreen", "Source": feed, "Emissive": _r(emissive)})

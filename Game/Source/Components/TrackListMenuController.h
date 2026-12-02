@@ -36,22 +36,28 @@ private:
     void PopulateModel();
     void SelectTrack( int inTrackIndex );
     void PreviewTrack( int inTrackIndex );
-    void PlayTrack( int inTrackIndex );
+    // Starts the song; false when LaunchTrack refused it (it is previewed instead).
+    bool PlayTrack( int inTrackIndex );
+    // The details panel's PRACTISE: song practice of the campaign's next-up song (Lock::NextUp).
+    void PractiseTrack( int inTrackIndex );
     void ToggleFavorite( int inTrackIndex );
     void EditTrack( int inTrackIndex );
     // Dev builds: records a perfect run of the track (and beats it, a campaign song) without playing it.
     void MarkPerfect( int inTrackIndex );
     // Fills the details panel's recommendations (ChartAdvice) for the selected track.
     void ShowAdvice( int inTrackIndex );
-    // Checks every song (TrackVerify) and finds the campaign's songs and whether their sets are open.
+    // Checks every song (TrackVerify) and looks every song up in the campaign once
+    // (Progression::CampaignSongs): which are locked, and which is next up.
     void VerifyTracks();
     // Fills the details panel's issues and lock line for a track.
     void ShowVerification( int inTrackIndex );
     // What VerifyTracks found, by track index; made again when the library's size changes.
     struct Lock
     {
-        int State = 0;          // 0 not a campaign song, 1 locked, 2 unlocked
-        std::string Text;
+        int State = 0;          // 0 not a campaign song, 1 locked (radio only), 2 a campaign song that plays
+        std::string Text;       // the details panel's line
+        std::string Line;       // the row's line (a locked song's TrackRadioUtils::LockedLine)
+        bool NextUp = false;    // the campaign's next song to beat: it can be practised
     };
     std::vector<TrackVerification> m_verification;
     std::vector<Lock> m_locks;

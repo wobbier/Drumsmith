@@ -33,6 +33,25 @@ struct NoteData
     }
 };
 
+// A drum chart's difficulty (Rock Band's PART DRUMS: Easy notes 60-64, Medium 72-76, Hard 84-88,
+// Expert 95-100). Expert is TrackData::m_noteData; the others are imported beside it.
+enum class ChartDifficulty : int
+{
+    Easy = 0,
+    Medium,
+    Hard,
+    Expert,
+    Count
+};
+
+namespace ChartDifficulties
+{
+    // "Easy", "Medium", "Hard", "Expert"; empty for Count.
+    const char* Name( ChartDifficulty inDifficulty );
+    // A name back to its difficulty, any case ("easy", "EXPERT"); false for anything else.
+    bool Parse( const std::string& inName, ChartDifficulty& outDifficulty );
+}
+
 // A beat of the chart's tempo map, for the highway's beat and measure lines.
 struct BeatData
 {
@@ -103,6 +122,16 @@ struct VenueData
     std::vector<SpanData> m_bassFrets;
     // PART GUITAR note 103: the guitar solos, for the director's neck camera.
     std::vector<SpanData> m_guitarSolos;
+    // Expert gems played on the open strings (Phase Shift SysEx open-note phrases over the green
+    // gem): [start, end] of each held gem, the member (Guitar / Bass) in m_member.
+    std::vector<SpanData> m_guitarOpenNotes;
+    std::vector<SpanData> m_bassOpenNotes;
+    // PART KEYS_ANIM_LH / _RH: each key a hand of the keyboardist holds, [start, end], the key in
+    // m_member as MIDI note - kKeysLowKey (0 is C3, 24 is C5). A chord is several at one start.
+    static constexpr int kKeysLowKey = 48;
+    static constexpr int kKeysRange = 25;
+    std::vector<SpanData> m_keysLeftHand;
+    std::vector<SpanData> m_keysRightHand;
     // PART VOCALS (Docs/Venue-and-Band.md → Lyrics): each syllable's lyric event as charted, Rock
     // Band's markers and all ("Hel-", "+", "lo#"; CoreGame/Lyrics turns them into lines), the
     // phrases (notes 105/106, a lyric line each), percussion hits (notes 96/97) and the
@@ -131,6 +160,7 @@ struct VenueData
             && m_cameras.empty() && m_mvCameras.empty() && m_postFx.empty() && m_mvPostFx.empty() && m_singalong.empty() && bandEmpty && m_drumHits.empty()
             && m_guitarStrums.empty() && m_bassStrums.empty() && m_keysStrums.empty() && m_vocalNotes.empty()
             && m_guitarFrets.empty() && m_bassFrets.empty() && m_guitarSolos.empty() && m_songEvents.empty()
+            && m_guitarOpenNotes.empty() && m_bassOpenNotes.empty() && m_keysLeftHand.empty() && m_keysRightHand.empty()
             && m_lyrics.empty() && m_vocalPhrases.empty() && m_vocalPercussion.empty() && m_vocalCues.empty() && m_harmonyNotes[0].empty() && m_harmonyNotes[1].empty()
             && m_harmonyNotes[2].empty() && m_guitarMaps.empty() && m_bassMaps.empty() && m_story.empty();
     }
@@ -197,6 +227,27 @@ public:
     std::vector<VenueData::SpanData> m_starPower;
     std::vector<VenueData::SpanData> m_drumFills;
     std::vector<VenueData::SpanData> m_drumSolos;
+    // The big rock ending: the freestyle outro's 120-124 span (the fill at EVENTS' [coda]), kept
+    // apart from m_drumFills. Roll lanes: note 126 marks a single-lane roll, 127 a roll between
+    // two lanes; the gems under a lane say which pads. Imported only; gameplay doesn't use them yet.
+    std::vector<VenueData::SpanData> m_bigRockEndings;
+    std::vector<VenueData::SpanData> m_drumRolls;
+    std::vector<VenueData::SpanData> m_drumDoubleRolls;
+    // The Easy, Medium and Hard drum charts (index by ChartDifficulty), each in the form of
+    // m_noteData; empty when the chart has none (and in files saved before they were imported).
+    // The phrases above are Expert's. "EasyNotes" / "MediumNotes" / "HardNotes" in NoteData.txt.
+    static constexpr int kReducedDifficulties = static_cast<int>( ChartDifficulty::Expert );
+    std::array<std::vector<NoteData>, kReducedDifficulties> m_reducedNotes;
+    // Whether the chart has notes for a difficulty (Expert: m_noteData).
+    bool HasDifficulty( ChartDifficulty inDifficulty ) const;
+    // The notes to play at a difficulty: its own list, or Expert's (m_noteData) when the chart has
+    // none for it.
+    const std::vector<NoteData>& NotesFor( ChartDifficulty inDifficulty ) const;
+    // Practice mode's assist samples (Rock Band's EVENTS notes 24 kick, 25 snare, 26 hi-hat): the
+    // times a practice run may play each drum sample to guide the player. Imported only; nothing
+    // plays them yet. "PracticeAssist" in NoteData.txt.
+    enum class AssistSample : int { Kick = 0, Snare, HiHat, Count };
+    std::array<std::vector<float>, static_cast<int>( AssistSample::Count )> m_practiceAssist;
     // Saved from the Track Editor: converting from notes.mid again leaves the chart alone.
     bool m_authored = false;
     // What the chart asks of the player's kit (ChartAdvice::For fills it on first use; not saved).

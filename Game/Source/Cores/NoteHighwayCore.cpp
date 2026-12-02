@@ -147,6 +147,9 @@ namespace
     // this many times a second while the meter is in danger.
     constexpr float kCrowdEaseSeconds = 0.18f;
     constexpr float kCrowdPulseHz = 2.2f;
+    // The crowd strip's lights: the streak strip's spacing and height over the deck.
+    constexpr float kCrowdLightPitch = 0.48f;
+    constexpr float kCrowdStripY = 0.035f;
     // The crowd meter trails the judge by the miss window and a chord's width at most; this much
     // further behind and it is waiting on a note it was never told about (CheckCrowdMeter).
     constexpr double kCrowdStallSlackMs = 5.0;
@@ -382,6 +385,8 @@ void NoteHighwayCore::OnStart()
                 }
                 request.KeepPitch = !CommandLine::Has( "--practice-raw-pitch" );
                 request.Passes = CommandLine::GetInt( "--practice-passes", 0 );
+                // --practice-setup opens the practice panel before the first pass, as the menus do.
+                request.Setup = CommandLine::Has( "--practice-setup" );
                 PracticeSession::Request( request );
             }
             SetupTrack( tracks[index], index );
@@ -447,6 +452,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     if( !m_calibrating )
     {
         BuildStreakMeter();
+        BuildCrowdMeter();
     }
     // The calibration's Listen part has nothing to watch: no beat lines crossing the bar.
     if( !m_calibrating )
@@ -1300,6 +1306,12 @@ void NoteHighwayCore::ShutdownTrack()
     m_streakIdleSeconds = 0.f;
     m_streakLights = {};
     m_litStreakLights = m_streakTier = -1;
+    m_crowdHousing = {};
+    m_crowdMark = {};
+    m_crowdLights = {};
+    m_crowdLightLooks.fill( -1 );
+    m_crowdStripShown = -1;
+    m_crowdMarkAt = -1.f;
     m_targetPads.clear();
     m_beatLines.clear();
     m_beatLive = LiveRange();
@@ -1757,6 +1769,36 @@ void NoteHighwayCore::UpdateStreakMeter( bool inBroken, float inDeltaTime )
     }
     m_litStreakLights = lit;
     m_streakTier = tier;
+}
+
+
+void NoteHighwayCore::BuildCrowdMeter()
+{
+    if( !TrackMover )
+    {
+        return;
+    }
+    Transform* mover = &TrackMover->GetComponent<Transform>();
+    // The streak strip's twin on the right rail: the same housing and ten lights, lamp zero
+    // nearest the strike line. UpdateCrowdMeter shows it only in a run that has a meter.
+    const float x = m_highwayWidth * 0.5f + kStreakRailOffset;
+    const float length = kCrowdLightPitch * m_crowdLights.size();
+    const Vector3 housing( 0.04f, 0.05f, 0.07f );
+    m_crowdHousing = SpawnBox( Vector3( x, kCrowdStripY, length * 0.5f ), Vector3( 0.24f, 0.09f, length + 0.05f ), housing, housing, mover );
+    m_highwayParts.push_back( m_crowdHousing );
+    for( size_t i = 0; i < m_crowdLights.size(); ++i )
+    {
+        const float z = ( i + 0.5f ) * kCrowdLightPitch;
+        m_crowdLights[i] = SpawnBox( Vector3( x, kCrowdStripY + 0.055f, z ), Vector3( 0.18f, 0.035f, kCrowdLightPitch * 0.78f ), housing, housing, mover );
+        m_highwayParts.push_back( m_crowdLights[i] );
+    }
+    // The danger line: a bright bar across the strip, placed once the tuning is known.
+    const Vector3 mark( 0.9f, 0.9f, 0.9f );
+    m_crowdMark = SpawnBox( Vector3( x, kCrowdStripY + 0.06f, 0.f ), Vector3( 0.3f, 0.05f, 0.035f ), mark, mark, mover );
+    m_highwayParts.push_back( m_crowdMark );
+    m_crowdLightLooks.fill( -1 );
+    m_crowdStripShown = -1;
+    m_crowdMarkAt = -1.f;
 }
 
 
@@ -2864,6 +2906,111 @@ void NoteHighwayCore::SetPracticeKeepPitch( bool inKeepPitch )
 }
 
 
+void NoteHighwayCore::ApplyPracticeSettings( int inSpeedPercent, int inFirstSection, int inLastSection, bool inKeepPitch, bool inRestartPass )
+{
+    if( !m_songPractice.IsActive() )
+    {
+        return;
+    }
+    const bool speed = m_songPractice.SetSpeed( inSpeedPercent );
+    const bool pitch = m_songPractice.SetKeepPitch( inKeepPitch );
+    const bool loop = m_songPractice.SetLoop( inFirstSection, inLastSection );
+    if( speed || pitch )
+    {
+        ApplyPracticeSpeed();
+    }
+    if( speed || pitch || loop )
+    {
+        SyncPracticeRequest();
+    }
+    const bool running = m_songState == SongState::LeadIn || m_songState == SongState::Playing;
+    if( !running || m_practiceDone )
+    {
+        // Still loading: the first jump goes to wherever the loop now is, at the new speed.
+        if( m_songState == SongState::Loading )
+        {
+            m_practiceStartPending = m_songPractice.IsLooping();
+        }
+        return;
+    }
+    if( m_songPractice.IsLooping() )
+    {
+        // A pass is played at one speed over one loop: a change (or RESTART LOOP) starts a new
+        // one from the count-in.
+        if( speed || loop || inRestartPass )
+        {
+            m_practiceStartPending = false;
+            StartPracticePass();
+        }
+    }
+    else if( loop )
+    {
+        // The loop is off: the song plays on from here, every note ahead armed, as one pass.
+        ResetPassScore();
+        m_songPractice.BeginPass();
+        RearmNotes();
+    }
+}
+
+
+std::vector<PracticeSection> NoteHighwayCore::SongSections() const
+{
+    // As BeginPractice builds them, so an index means the same section in the practice run.
+    std::vector<double> noteTimes;
+    for( const LaneNotes& lane : m_laneNotes )
+    {
+        for( const NoteState& note : lane.Notes )
+        {
+            noteTimes.push_back( note.TimeMs );
+        }
+    }
+    std::sort( noteTimes.begin(), noteTimes.end() );
+    std::vector<PracticeBeat> beats;
+    beats.reserve( m_beatLines.size() );
+    for( const BeatLine& line : m_beatLines )
+    {
+        beats.push_back( { line.TimeMs, line.Measure } );
+    }
+    std::vector<std::pair<double, std::string>> marks;
+    if( m_trackData )
+    {
+        for( const TimedCueData& section : m_trackData->m_venue.m_sections )
+        {
+            marks.emplace_back( static_cast<double>( section.m_time ) * 1000.0, section.m_name );
+        }
+    }
+    return PracticeSession::BuildSections( marks, beats, noteTimes, m_lastNoteMs + 1000.0 );
+}
+
+
+void NoteHighwayCore::FindPracticeFocus()
+{
+    m_practiceFocusFound = true;
+    const std::vector<PracticeSection> sections = SongSections();
+    m_practiceFocus = PracticeSession::FocusSection( sections, m_runGrades, m_meterFailed ? m_crowd.FailedAtMs() : -1.0 );
+    m_practiceFocusLine.clear();
+    if( m_practiceFocus.Section >= 0 && m_practiceFocus.Section < static_cast<int>( sections.size() ) )
+    {
+        const std::string& name = sections[static_cast<size_t>( m_practiceFocus.Section )].Name;
+        char text[160];
+        if( m_practiceFocus.WhereFailed )
+        {
+            std::snprintf( text, sizeof( text ), "%s is where the crowd walked out.", name.c_str() );
+        }
+        else
+        {
+            std::snprintf( text, sizeof( text ), "%s was your weakest part (%.1f%%).", name.c_str(), std::max( 0.0, m_practiceFocus.Accuracy ) );
+        }
+        m_practiceFocusLine = text;
+    }
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: practice focus: section %d of %d (%s), %.1f%%, from %d judged notes", m_practiceFocus.Section, static_cast<int>( sections.size() ),
+            m_practiceFocus.WhereFailed ? "where the meter emptied" : "worst accuracy", m_practiceFocus.Accuracy, static_cast<int>( m_runGrades.size() ) );
+    }
+}
+
+
 void NoteHighwayCore::UpdatePracticeHud( RmlUiCore& inUi )
 {
     // Song practice's HUD values. The practice UI reads these; the list of sections and each
@@ -2965,6 +3112,10 @@ void NoteHighwayCore::BeginCrowdMeter()
     m_failedAtPercent = 0.0;
     m_crowdDanger = false;
     m_crowdPulse = 0.f;
+    m_runGrades.clear();
+    m_practiceFocus = PracticeFocus();
+    m_practiceFocusFound = false;
+    m_practiceFocusLine.clear();
     const GigSession& gig = GigSession::GetInstance();
     const ProgressionStorySet* set = gig.StorySet();
     if( !set || !m_trackData || gig.CurrentTrack() != m_trackIndex || m_trackData->m_practice || m_trackData->m_calibration || HasNoStakes() )
@@ -3004,6 +3155,9 @@ void NoteHighwayCore::FeedCrowdMeter( double inNoteTimeMs, Judgement inJudgement
     }
     m_crowd.Judge( inNoteTimeMs, inJudgement == Judgement::Perfect ? CrowdMeter::Judgement::Perfect : inJudgement == Judgement::Great ? CrowdMeter::Judgement::Great
         : inJudgement == Judgement::Good ? CrowdMeter::Judgement::Good : CrowdMeter::Judgement::Miss );
+    // (Kept for the section to practise if the run isn't beaten: FindPracticeFocus.)
+    m_runGrades.emplace_back( inNoteTimeMs, inJudgement == Judgement::Perfect ? PracticeSession::Grade::Perfect : inJudgement == Judgement::Great ? PracticeSession::Grade::Great
+        : inJudgement == Judgement::Good ? PracticeSession::Grade::Good : PracticeSession::Grade::Miss );
 }
 
 
@@ -3110,53 +3264,78 @@ void NoteHighwayCore::UpdateFailed( float inDeltaTime )
 }
 
 
-void NoteHighwayCore::UpdateCrowdHud( RmlUiCore& inUi, float inDeltaTime )
+void NoteHighwayCore::UpdateCrowdMeter( RmlUiCore& inUi, float inDeltaTime )
 {
-    // The crowd meter's widget (InGameMenu.rml, #crowd-meter). There is none at all outside a
-    // run that has a meter (HasCrowdMeter); a failed song keeps it, empty, through its wind-down.
+    // The crowd meter's strip (BuildCrowdMeter). It shows only in a run that has a meter
+    // (HasCrowdMeter); a failed song keeps it, dark, through its wind-down. Being highway parts,
+    // its lights come and go with the highway through its rests.
     const bool running = m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing || m_songState == SongState::Failed;
     const bool shown = running && ( m_meterFailed || HasCrowdMeter() );
     inUi.ModelSetNumber( kModel, "song_failed", m_songState == SongState::Failed );
-    inUi.ModelSetNumber( kModel, "crowd", shown );
+    if( m_crowdHousing && m_crowdStripShown != static_cast<int>( shown ) )
+    {
+        m_crowdStripShown = shown;
+        m_crowdHousing->SetActive( shown );
+        if( m_crowdMark ) m_crowdMark->SetActive( shown );
+        for( const EntityHandle& light : m_crowdLights )
+        {
+            if( light ) light->SetActive( shown );
+        }
+    }
     if( !shown )
     {
         m_crowdDanger = false;
         m_crowdPulse = 0.f;
-        inUi.ModelSetNumber( kModel, "crowd_danger", 0 );
-        inUi.ModelSetNumber( kModel, "crowd_grace", 0 );
-        inUi.ModelSetString( kModel, "crowd_fill", "0%" );
-        inUi.ModelSetString( kModel, "crowd_mark", "0%" );
-        inUi.ModelSetString( kModel, "crowd_glow", "0" );
-        inUi.ModelSetString( kModel, "crowd_opacity", "0" );
         return;
     }
-    // The bar eases to the value, so a hit or a miss reads as movement and not as a flicker.
+    // The fill eases to the value, so a hit or a miss reads as movement and not as a flicker.
     const float value = static_cast<float>( m_crowd.Value() );
     m_crowdShown += ( value - m_crowdShown ) * std::clamp( inDeltaTime / kCrowdEaseSeconds, 0.f, 1.f );
     if( std::fabs( value - m_crowdShown ) < 0.001f )
     {
         m_crowdShown = value;
     }
-    // Danger holds until the meter is clear of the mark (CrowdMeter::ShowsDanger), and its glow
-    // beats while it lasts. The grace shows quietly: the meter is there and can't drain yet.
+    // Danger holds until the meter is clear of the mark (CrowdMeter::ShowsDanger), and the lit
+    // lights beat while it lasts. The grace shows quietly: the meter is there and can't drain yet.
     m_crowdDanger = m_crowd.ShowsDanger( m_crowdDanger );
     m_crowdPulse = m_crowdDanger ? m_crowdPulse + inDeltaTime : 0.f;
-    const float glow = m_crowdDanger ? 0.6f + 0.4f * std::sin( m_crowdPulse * kCrowdPulseHz * 6.2831853f ) : 0.f;
-    const bool grace = !m_meterFailed && m_crowd.InGrace( JudgeTimeMs() );
-    // Over a venue it comes and goes with the highway (UpdateHighwayRests): nothing can drain it
-    // while there are no notes. The debug panel's hidden highway keeps it, like the rest of the HUD.
-    const float opacity = m_venueShow.IsActive() && !m_highwayHidden && !m_meterFailed ? m_highwayShown * m_highwayShown * ( 3.f - 2.f * m_highwayShown ) : 1.f;
-    char text[24];
-    std::snprintf( text, sizeof( text ), "%.1f%%", std::clamp( m_crowdShown, 0.f, 1.f ) * 100.f );
-    inUi.ModelSetString( kModel, "crowd_fill", text );
-    std::snprintf( text, sizeof( text ), "%.1f%%", std::clamp( m_crowd.Tuning().Danger, 0.0, 1.0 ) * 100.0 );
-    inUi.ModelSetString( kModel, "crowd_mark", text );
-    std::snprintf( text, sizeof( text ), "%.2f", glow );
-    inUi.ModelSetString( kModel, "crowd_glow", text );
-    std::snprintf( text, sizeof( text ), "%.2f", opacity );
-    inUi.ModelSetString( kModel, "crowd_opacity", text );
-    inUi.ModelSetNumber( kModel, "crowd_danger", m_crowdDanger );
-    inUi.ModelSetNumber( kModel, "crowd_grace", grace );
+    if( !m_crowdHousing )
+    {
+        return;
+    }
+    const float length = kCrowdLightPitch * m_crowdLights.size();
+    const float markAt = static_cast<float>( std::clamp( m_crowd.Tuning().Danger, 0.0, 1.0 ) ) * length;
+    if( m_crowdMark && markAt != m_crowdMarkAt )
+    {
+        m_crowdMarkAt = markAt;
+        Transform& transform = m_crowdMark->GetComponent<Transform>();
+        Vector3 position = transform.GetPosition();
+        position.z = markAt;
+        transform.SetPosition( position );
+    }
+    // A light's look is its mode, how much of it is lit (in eighths, so the eased value still reads
+    // as one moving edge) and the beat's phase; only a light whose look changed is tinted again.
+    enum Mode { Play, Grace, Danger, Failed };
+    constexpr int kSteps = 8;
+    const Mode mode = m_meterFailed ? Failed : m_crowdDanger ? Danger : m_crowd.InGrace( JudgeTimeMs() ) ? Grace : Play;
+    const int beat = mode == Danger ? static_cast<int>( std::lround( ( 0.5f + 0.5f * std::sin( m_crowdPulse * kCrowdPulseHz * 6.2831853f ) ) * 15.f ) ) : 0;
+    const float glow = 0.6f + 0.4f * ( beat / 15.f );
+    const Vector3 idle = mode == Failed ? Vector3( 0.3f, 0.04f, 0.05f ) : Vector3( 0.14f, 0.17f, 0.21f );
+    const Vector3 lit = mode == Danger ? Vector3( 1.f, 0.2f, 0.2f ) : mode == Grace ? Vector3( 0.4f, 0.47f, 0.53f ) : Vector3( 0.37f, 0.88f, 0.54f );
+    const float fill = std::clamp( m_crowdShown, 0.f, 1.f ) * m_crowdLights.size();
+    for( int i = 0; i < static_cast<int>( m_crowdLights.size() ); ++i )
+    {
+        const int level = mode == Failed ? 0 : static_cast<int>( std::lround( std::clamp( fill - i, 0.f, 1.f ) * kSteps ) );
+        const int look = ( mode << 16 ) | ( level << 8 ) | ( level > 0 ? beat : 0 );
+        if( look == m_crowdLightLooks[i] )
+        {
+            continue;
+        }
+        m_crowdLightLooks[i] = look;
+        const float amount = static_cast<float>( level ) / kSteps;
+        const Vector3 color = idle + ( lit - idle ) * amount;
+        Tint( m_crowdLights[i], color, mode == Danger ? idle + ( lit * ( glow * 1.4f ) - idle ) * amount : color );
+    }
 }
 
 
@@ -3835,13 +4014,20 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
         ui->ModelSetString( kModel, "verdict_text", kVerdicts[std::clamp( m_verdict, 0, 3 )] );
         ui->ModelSetString( kModel, "verdict_detail", m_verdictDetail );
         ui->ModelSetString( kModel, "verdict_note", m_verdictNote );
-        ui->ModelSetNumber( kModel, "can_practise", inGig && m_trackIndex >= 0 && ( m_verdict == static_cast<int>( GigVerdict::NotEnough ) || m_verdict == static_cast<int>( GigVerdict::Failed ) ) );
+        const bool canPractise = inGig && m_trackIndex >= 0 && ( m_verdict == static_cast<int>( GigVerdict::NotEnough ) || m_verdict == static_cast<int>( GigVerdict::Failed ) );
+        ui->ModelSetNumber( kModel, "can_practise", canPractise );
+        // Where PRACTISE IT will start: worked out once, when the results first offer it.
+        if( canPractise && !m_practiceFocusFound )
+        {
+            FindPracticeFocus();
+        }
+        ui->ModelSetString( kModel, "practise_focus", canPractise ? m_practiceFocusLine : std::string() );
         // A OneSitting set is played from the top: its Restart and Retry start the run again.
         const bool startsOver = inGig && gig.RetryStartsOver();
         ui->ModelSetString( kModel, "retry_label", startsOver ? "START THE RUN AGAIN" : "RETRY" );
         ui->ModelSetString( kModel, "restart_label", startsOver ? "START THE RUN AGAIN" : "RESTART" );
     }
-    UpdateCrowdHud( *ui, inDeltaTime );
+    UpdateCrowdMeter( *ui, m_isPaused ? 0.f : inDeltaTime );
     // The delay calibration: what to do now, how far along, and what it found.
     ui->ModelSetNumber( kModel, "calibration", m_calibrating );
     if( m_calibrating )
@@ -3935,6 +4121,18 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         m_autoplayPlain = ui->ModelGetNumber( kModel, "debug_plain" ) != 0;
         m_guitarAutoplay = ui->ModelGetNumber( kModel, "debug_guitar_autoplay" ) != 0;
         m_highwayHidden = ui->ModelGetNumber( kModel, "debug_highway_hidden" ) != 0;
+        // The panel's "Empty the meter": a crowd meter run fails on the spot (nothing in a run
+        // without one).
+        if( ui->ModelGetNumber( kModel, "debug_empty_meter" ) != 0 )
+        {
+            ui->ModelSetNumber( kModel, "debug_empty_meter", 0 );
+            const bool emptied = HasCrowdMeter() && ( m_songState == SongState::LeadIn || m_songState == SongState::Playing ) && m_crowd.Empty( JudgeTimeMs() );
+            BRUH_FMT( "Highway: debug: %s", emptied ? "crowd meter emptied" : "no crowd meter to empty in this run" );
+            if( emptied )
+            {
+                FailSong();
+            }
+        }
     }
     else
     {

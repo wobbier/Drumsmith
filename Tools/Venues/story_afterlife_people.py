@@ -117,13 +117,18 @@ def looping(s, parent, label, clip_path, pos=(0, 0, 0), speed=1.0, rot=(0, 0, 0)
 # skeleton, where the figures above are its rigid crowd pieces baked into a mesh. Everything is in
 # the figure's own space: its feet (kneeling: the floor under its knees) at the origin, facing +z,
 # its right hand +x.
-def arm(lift=5.0, spread=8.0, elbow=12.0, hand=None, pole=None, fingers=None, palm=None, grip=0.15):
+def arm(lift=5.0, spread=8.0, elbow=12.0, hand=None, pole=None, fingers=None, palm=None, grip=0.15, on_chest=False):
     """An arm by angles (lift forward from hanging, spread to the side, elbow bend), or with hand
-    set the point its palm reaches (pole: the way the elbow bends; fingers / palm: the hand's turn)."""
+    set the point its palm reaches (pole: the way the elbow bends; fingers / palm: the hand's turn).
+    on_chest: hand is from the breastbone of the figure lying under the hands instead of from this
+    figure's feet (VenueFigure's On Chest): above zero is off the skin, below it pushes the chest
+    in and the patient gives. The angles are what the arm does with nobody there."""
     d = {'Raise': float(lift), 'Spread': float(spread), 'Elbow': float(elbow), 'Grip': float(grip)}
     if hand is not None:
         d['Reach'] = True
         d['Hand'] = [round(float(c), 4) for c in hand]
+        if on_chest:
+            d['OnChest'] = True
     for key, v in (('Pole', pole), ('Fingers', fingers), ('Palm', palm)):
         if v is not None:
             d[key] = [round(float(c), 4) for c in v]
@@ -191,23 +196,32 @@ def turn_to(pos, yaw, point, most=70.0):
     return max(-most, min(most, math.degrees(math.atan2(x, z))))
 
 
-def kneeling_over(reach=0.53, top=0.29, bow=35.0, nod=15.0):
+# Hands on a chest for compressions, from the patient's breastbone (arm's on_chest): the heel of
+# the left hand on it, the right hand laid over the left.
+CPR_HANDS = ((-0.015, 0.005, 0.0), (0.015, 0.035, 0.0))
+
+
+def kneeling_over(bow=35.0, nod=15.0):
     """VenueFigure fields for someone on their knees with both hands, one on the other, on the
-    chest of a patient lying across in front of them: reach ahead of the knees, top off the floor."""
+    chest of a patient lying across in front of them (kneel about 0.53 m from the breastbone:
+    make_story_afterlife.beside_chest). The hands find the chest themselves (On Chest)."""
+    left, right = CPR_HANDS
     return dict(stance='Kneeling', Bow=bow, Lean=15.0, Nod=nod, LeftLeg=leg(8), RightLeg=leg(8),
-                LeftArm=arm(hand=(-0.015, top, reach), pole=(-1, -0.1, -0.3), fingers=(0.35, 0, 1), palm=(0, -1, 0), grip=0.1),
-                RightArm=arm(hand=(0.015, top + 0.03, reach), pole=(1, -0.1, -0.3), fingers=(-0.35, 0, 1), palm=(0, -1, 0), grip=0.3))
+                LeftArm=arm(60, 0, 20, hand=left, pole=(-1, -0.1, -0.3), fingers=(0.35, 0, 1), palm=(0, -1, 0), grip=0.1, on_chest=True),
+                RightArm=arm(60, 0, 20, hand=right, pole=(1, -0.1, -0.3), fingers=(-0.35, 0, 1), palm=(0, -1, 0), grip=0.3, on_chest=True))
 
 
-def compressions(venue, reach=0.53, top=0.29, bow=35.0, frames=16):
+def compressions(venue, bow=35.0, frames=16, depth=0.05):
     """Chest compressions for kneeling_over (about 110 a minute at 16 frames): the shoulders come
-    down over the hands and the hands go 5 cm into the chest."""
-    def down(x, y):
-        return [(0, (x, y, reach)), (5, (x, y - 0.05, reach)), (frames, (x, y, reach))]
+    down over the hands and the hands go depth into the chest, which gives under them (the
+    patient's ribcage, head and arms: Performer's Press)."""
+    def down(hand):
+        x, y, z = hand
+        return [(0, hand), (5, (x, y - depth, z)), (frames, hand)]
     return clip(venue, 'Compressions', frames, [ftrack('Bow', [(0, bow), (5, bow + 6), (frames, bow)], 'SmoothStep'),
                                                 ftrack('Nod', [(0, 15), (6, 19), (frames, 15)], 'SmoothStep'),
-                                                ftrack('LeftArm.Hand', down(-0.015, top), 'SmoothStep'),
-                                                ftrack('RightArm.Hand', down(0.015, top + 0.03), 'SmoothStep')])
+                                                ftrack('LeftArm.Hand', down(CPR_HANDS[0]), 'SmoothStep'),
+                                                ftrack('RightArm.Hand', down(CPR_HANDS[1]), 'SmoothStep')])
 
 
 def gait(venue, name, frames, stride, lift, bob=0.03, swing=35.0, elbow=80.0, arms=('Left', 'Right'), hip=0.09, cycles=0):

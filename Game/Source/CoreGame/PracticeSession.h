@@ -35,6 +35,21 @@ struct PracticeRequest
     int LastSection = -1;       // whole song plays once
     bool KeepPitch = true;      // slowed audio is pitch-corrected; false: slow means lower
     int Passes = 0;             // stop after this many passes of the loop (0: until the player leaves)
+    // The practice UI (InGameMenuController): Setup opens the practice panel before the first
+    // pass (cleared once the player starts); ReturnToHideout sends the way out to the hideout,
+    // not the library (practice started from a gig); Reason says why the loop was preselected.
+    bool Setup = false;
+    bool ReturnToHideout = false;
+    std::string Reason;
+};
+
+// The section the practice UI preselects after an unbeaten campaign run
+// (PracticeSession::FocusSection), and why.
+struct PracticeFocus
+{
+    int Section = -1;           // -1: nothing to point at
+    bool WhereFailed = false;   // the crowd meter emptied in it; else it had the worst accuracy
+    double Accuracy = -1.0;     // the section's accuracy in the run (0 to 100); -1 with no notes judged
 };
 
 // One pass of the loop (or the whole song, with no loop), as it was judged.
@@ -114,6 +129,25 @@ public:
     // tied to inTrackKey (the track's own path); asked for again with another key (the library
     // was reloaded and the index is another song's) it is dropped.
     static const PracticeRequest* RequestFor( int inTrackIndex, const std::string& inTrackKey );
+    // The pending request whatever track it is for (null with none), for the practice UI.
+    static const PracticeRequest* CurrentRequest();
+    // Replaces the pending request's settings and keeps its tie to the track (RequestFor); false
+    // (and nothing changes) when no request is pending for inRequest.TrackIndex.
+    static bool AmendRequest( const PracticeRequest& inRequest );
+
+    // --- The practice UI ---------------------------------------------------------------------
+    // A section needs this many judged notes to be called the worst (FocusSection); with none
+    // that many, any section with a judged note will do.
+    static constexpr int kFocusMinNotes = 8;
+    // Where a campaign run that wasn't beaten went wrong: the section holding inFailedAtMs (where
+    // the crowd meter emptied; negative: it didn't), else the one with the worst accuracy over
+    // inJudged (each chart note's time and grade; ties go to the earlier section).
+    static PracticeFocus FocusSection( const std::vector<PracticeSection>& inSections, const std::vector<std::pair<double, Grade>>& inJudged, double inFailedAtMs );
+    // The loop after the player picks section inPicked in the practice panel's list, from the
+    // loop inFirst..inLast (-1: none). No loop: just that section. Outside the loop: the loop
+    // stretches to it. Its first or last section: the loop gives it up (the only one: no loop).
+    // Inside: a new loop of that section alone.
+    static std::pair<int, int> PickSection( int inFirst, int inLast, int inPicked );
 
     // --- A session ---------------------------------------------------------------------------
     // inNoteTimesMs: every chart note's time, sorted.

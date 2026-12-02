@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include <cmath>
 #include "Components/Camera.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
@@ -53,6 +54,12 @@ TEST_CASE( "Venue markers: defaults match the room the director assumes" )
     CHECK( info.CloudCoverage == doctest::Approx( rooms.CloudCoverage ) );
     CHECK( info.HazeFroxels == rooms.HazeFroxels );
     CHECK( info.Haze == doctest::Approx( 1.f ) );
+    // DRU-70: no exposure change and a level camera, as before.
+    CHECK( info.Exposure == 0.f );
+    CHECK( rooms.Exposure == 0.f );
+    CHECK( VenueCameraSpot().Roll == 0.f );
+    CHECK( VenuePlan::CameraSpot().Roll == 0.f );
+    CHECK( VenuePlan().Lyrics.Yaw == 0.f );
     CHECK( VenueCrowdArea().HeadCount == 60 );
     CHECK( VenueCrowdArea().Figures == VenueCrowdArea::Kind::Mob );
     CHECK( VenueCameraSpot().FieldOfView == doctest::Approx( 55.f ) );
@@ -84,6 +91,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     info.MoonBrightness = 3.f;
     info.CloudCoverage = 0.f;
     info.HazeFroxels = true;
+    info.Exposure = -0.75f;
 
     EntityHandle spot = source->CreateEntity( "Guitarist" );
     Transform& spotTransform = spot->AddComponent<Transform>();
@@ -105,6 +113,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     shot.Shot = VenueCameraSpot::Kind::Crane;
     shot.FieldOfView = 72.f;
     shot.Tag = "balcony";
+    shot.Roll = 12.5f;
 
     EntityHandle screen = source->CreateEntity( "Screen" );
     Transform& screenTransform = screen->AddComponent<Transform>();
@@ -148,6 +157,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     CHECK( loadedInfo.MoonBrightness == doctest::Approx( 3.f ) );
     CHECK( loadedInfo.CloudCoverage == doctest::Approx( 0.f ) );
     CHECK( loadedInfo.HazeFroxels );
+    CHECK( loadedInfo.Exposure == doctest::Approx( -0.75f ) );
 
     const auto& children = roots[0]->GetComponent<Transform>().GetChildren();
     REQUIRE( children.size() == 5 );
@@ -174,6 +184,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
             CHECK( c.Shot == VenueCameraSpot::Kind::Crane );
             CHECK( c.FieldOfView == doctest::Approx( 72.f ) );
             CHECK( c.Tag == "balcony" );
+            CHECK( c.Roll == doctest::Approx( 12.5f ) );
             ++found;
         }
         if( entity->HasComponent<VenueScreen>() )
@@ -343,6 +354,173 @@ TEST_CASE( "Venue scene: markers become a plan in venue space" )
     CHECK( markers.Lights[0].Group == 2 );
     CHECK( markers.StaticLights == 1 );
     CHECK_FALSE( markers.HasDirectional );
+}
+
+
+TEST_CASE( "Venue scene: a camera spot under a group scaled away isn't on show (DRU-92)" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& venueRoot = venue->GetComponent<Transform>();
+    // A scene authored at twice the size: the rest scale is whatever the marker had when read.
+    EntityHandle scene = AddMarker( *world, venueRoot, "Scene", Vector3( 0.f, 0.f, 0.f ), Vector3( 0.f, 0.f, 0.f ), Vector3( 2.f, 2.f, 2.f ) );
+    Transform& sceneRoot = scene->GetComponent<Transform>();
+    AddMarker( *world, sceneRoot, "Info", Vector3( 0.f, 0.f, 0.f ) )->AddComponent<VenueInfo>();
+    AddMarker( *world, sceneRoot, "Drummer", Vector3( 0.f, 0.5f, 5.f ) )->AddComponent<VenueSpot>();
+    AddMarker( *world, sceneRoot, "Always there", Vector3( 0.f, 2.f, -8.f ) )->AddComponent<VenueCameraSpot>().Shot = VenueCameraSpot::Kind::Custom;
+    // A place that comes and goes with the story (VenueShow shrinks a hidden group to 0.0001).
+    EntityHandle floor = AddMarker( *world, sceneRoot, "Floor of hell", Vector3( 0.f, 0.f, 0.f ) );
+    EntityHandle lake = AddMarker( *world, floor->GetComponent<Transform>(), "Lake", Vector3( -8.f, 0.6f, -4.f ) );
+    VenueCameraSpot& lakeSpot = lake->AddComponent<VenueCameraSpot>();
+    lakeSpot.Shot = VenueCameraSpot::Kind::Custom;
+    lakeSpot.Tag = "lake";
+
+    VenueScene::Markers markers;
+    std::string problem;
+    REQUIRE( VenueScene::Collect( { scene }, venueRoot, markers, problem ) );
+    const std::vector<VenuePlan::CameraSpot>& spots = markers.Plan.Cameras;
+    REQUIRE( spots.size() == 2 );
+    CHECK( spots[1].Tag == "lake" );
+    CHECK( spots[1].Marker == lake );
+    CHECK( spots[1].RestScale == doctest::Approx( 2.f ) );
+    CHECK( spots[0].Shown() );
+    CHECK( spots[1].Shown() );
+
+    Transform& floorTransform = floor->GetComponent<Transform>();
+    floorTransform.SetScale( Vector3( 0.0001f, 0.0001f, 0.0001f ) );
+    CHECK( spots[0].Shown() );
+    CHECK_FALSE( spots[1].Shown() );
+    // Fading back in: on show from half its size.
+    floorTransform.SetScale( Vector3( 0.4f, 0.4f, 0.4f ) );
+    CHECK_FALSE( spots[1].Shown() );
+    floorTransform.SetScale( Vector3( 0.6f, 0.6f, 0.6f ) );
+    CHECK( spots[1].Shown() );
+    floorTransform.SetScale( Vector3( 1.f, 1.f, 1.f ) );
+    CHECK( spots[1].Shown() );
+
+    // Gone with the scene, or never from one: there (nothing to ask), whatever its group says.
+    floorTransform.SetScale( Vector3( 0.0001f, 0.0001f, 0.0001f ) );
+    lake->MarkForDelete();
+    world->Simulate();
+    CHECK( spots[1].Shown() );
+    VenuePlan::CameraSpot coded;
+    CHECK( coded.Shown() );
+}
+
+
+TEST_CASE( "Venue plan: a camera's place from a member turns with their yaw (DRU-68)" )
+{
+    VenuePlan plan = VenuePlan::ForStyle( 0 );
+    // Facing the crowd: exactly as given (the director's framings were placed that way).
+    const Vector3 front( 0.7f, 0.05f, -1.4f );
+    plan.Members[VenueData::Guitar].Yaw = 180.f;
+    const Vector3 same = plan.TurnOffset( VenueData::Guitar, front );
+    CHECK( same.x == front.x );
+    CHECK( same.y == front.y );
+    CHECK( same.z == front.z );
+    // Turned a quarter to face +x (yaw 90): what was in front of them (-z) is now at +x, what was
+    // off to -x is now at -z, and height is kept.
+    plan.Members[VenueData::Guitar].Yaw = 90.f;
+    const Vector3 turned = plan.TurnOffset( VenueData::Guitar, Vector3( 0.f, 1.f, -2.f ) );
+    CHECK( turned.x == doctest::Approx( 2.f ) );
+    CHECK( turned.y == doctest::Approx( 1.f ) );
+    CHECK( turned.z == doctest::Approx( 0.f ).epsilon( 1e-5 ) );
+    const Vector3 aside = plan.TurnOffset( VenueData::Guitar, Vector3( -1.f, 0.f, 0.f ) );
+    CHECK( aside.x == doctest::Approx( 0.f ).epsilon( 1e-5 ) );
+    CHECK( aside.z == doctest::Approx( -1.f ) );
+    // TurnWith is the same turn about their feet.
+    const Vector3 feet = plan.Members[VenueData::Guitar].Feet;
+    const Vector3 point = plan.TurnWith( VenueData::Guitar, feet + Vector3( 0.f, 1.f, -2.f ) );
+    CHECK( point.x == doctest::Approx( feet.x + 2.f ) );
+    CHECK( point.z == doctest::Approx( feet.z ).epsilon( 1e-5 ) );
+    // Only that member's yaw: the others are as they were.
+    const Vector3 bass = plan.TurnOffset( VenueData::Bass, front );
+    CHECK( bass.x == front.x );
+    CHECK( bass.z == front.z );
+}
+
+
+TEST_CASE( "Venue scene: exposure, a rolled camera spot and a turned lyric screen are read (DRU-70, DRU-69)" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& venueRoot = venue->GetComponent<Transform>();
+    EntityHandle scene = AddMarker( *world, venueRoot, "Scene", Vector3( 0.f, 0.f, 0.f ) );
+    Transform& sceneRoot = scene->GetComponent<Transform>();
+    VenueInfo& info = AddMarker( *world, sceneRoot, "Info", Vector3( 0.f, 0.f, 0.f ) )->AddComponent<VenueInfo>();
+    info.Exposure = 1.5f;
+    info.Haze = 2.f;
+    AddMarker( *world, sceneRoot, "Drummer", Vector3( 0.f, 0.5f, 5.f ) )->AddComponent<VenueSpot>();
+    VenueCameraSpot& dutch = AddMarker( *world, sceneRoot, "Dutch", Vector3( 2.f, 1.5f, -6.f ) )->AddComponent<VenueCameraSpot>();
+    dutch.Shot = VenueCameraSpot::Kind::Custom;
+    dutch.Roll = -20.f;
+    // A lyric screen on a side wall, turned to face +x (its picture faces local -Z).
+    AddMarker( *world, sceneRoot, "Karaoke", Vector3( -6.f, 3.f, 2.f ), Vector3( 0.f, -90.f, 0.f ), Vector3( 4.f, 1.f, 1.f ) )->AddComponent<VenueScreen>().Source = VenueScreen::Feed::Lyrics;
+
+    VenueScene::Markers markers;
+    std::string problem;
+    REQUIRE( VenueScene::Collect( { scene }, venueRoot, markers, problem ) );
+    const VenuePlan& plan = markers.Plan;
+    CHECK( plan.Exposure == doctest::Approx( 1.5f ) );
+    // Haze is the fog density's multiplier (indoors as given).
+    CHECK( plan.HazeScale == doctest::Approx( 2.f ) );
+    REQUIRE( plan.Cameras.size() == 1 );
+    CHECK( plan.Cameras[0].Roll == doctest::Approx( -20.f ) );
+    REQUIRE( plan.Lyrics.Present );
+    CHECK( plan.Lyrics.Yaw == doctest::Approx( -90.f ) );
+    CHECK( plan.Lyrics.Centre.x == doctest::Approx( -6.f ) );
+    CHECK( plan.Lyrics.Width == doctest::Approx( 4.f ) );
+}
+
+
+TEST_CASE( "Venue plan: a camera spot's roll tips its up (DRU-70)" )
+{
+    const auto same = []( const Vector3& inA, const Vector3& inB ) { return ( inA - inB ).Length() < 1e-4f; };
+    // Level: world up, square to where it looks.
+    CHECK( same( VenuePlan::CameraSpot::RolledUp( Vector3( 0.f, 0.f, 1.f ), 0.f ), Vector3( 0.f, 1.f, 0.f ) ) );
+    const Vector3 down = Vector3( 0.f, -0.6f, 0.8f );
+    const Vector3 level = VenuePlan::CameraSpot::RolledUp( down, 0.f );
+    CHECK( std::fabs( level.Dot( down ) ) < 1e-4f );
+    CHECK( level.x == doctest::Approx( 0.f ).epsilon( 1e-5 ) );
+    CHECK( level.y > 0.7f );
+    // Looking along +z the camera's right is +x: rolled a quarter to its right, up is +x.
+    CHECK( same( VenuePlan::CameraSpot::RolledUp( Vector3( 0.f, 0.f, 1.f ), 90.f ), Vector3( 1.f, 0.f, 0.f ) ) );
+    CHECK( same( VenuePlan::CameraSpot::RolledUp( Vector3( 0.f, 0.f, 3.f ), -90.f ), Vector3( -1.f, 0.f, 0.f ) ) );
+    // Any roll stays square to the look and turns up by that much from level.
+    const Vector3 rolled = VenuePlan::CameraSpot::RolledUp( down, 30.f );
+    CHECK( std::fabs( rolled.Dot( down ) ) < 1e-4f );
+    CHECK( rolled.Length() == doctest::Approx( 1.f ) );
+    CHECK( rolled.Dot( level ) == doctest::Approx( std::cos( 30.f * 3.14159265f / 180.f ) ) );
+    // Straight up or down: no level to keep, so as the director's steep shots, the crowd's side
+    // (-z) is the top looking up and upstage (+z) looking down.
+    CHECK( same( VenuePlan::CameraSpot::RolledUp( Vector3( 0.f, 1.f, 0.f ), 0.f ), Vector3( 0.f, 0.f, -1.f ) ) );
+    CHECK( same( VenuePlan::CameraSpot::RolledUp( Vector3( 0.f, -2.f, 0.f ), 0.f ), Vector3( 0.f, 0.f, 1.f ) ) );
+}
+
+
+TEST_CASE( "Venue plan: stage dressing turns by a spot's turn from the rooms (DRU-69)" )
+{
+    VenuePlan plan = VenuePlan::ForStyle( 0 );
+    // The rooms themselves: nothing turns (the keyboard player's 155 is the rooms' own).
+    for( int member = 0; member < 5; ++member )
+    {
+        CHECK( plan.TurnFromRoom( member ) == 0.f );
+    }
+    CHECK( VenuePlan::RoomYaw( VenueData::Keys ) == 155.f );
+    CHECK( VenuePlan::RoomYaw( VenueData::Guitar ) == 180.f );
+    // The same sense as TurnOffset: a guitarist turned to face +x (90) turns by -90.
+    plan.Members[VenueData::Guitar].Yaw = 90.f;
+    CHECK( plan.TurnFromRoom( VenueData::Guitar ) == doctest::Approx( -90.f ) );
+    // A keyboard player squared up to the crowd turns 25 from the rooms' corner angle.
+    plan.Members[VenueData::Keys].Yaw = 180.f;
+    CHECK( plan.TurnFromRoom( VenueData::Keys ) == doctest::Approx( 25.f ) );
+    // The short way round.
+    plan.Members[VenueData::Bass].Yaw = 350.f;
+    CHECK( plan.TurnFromRoom( VenueData::Bass ) == doctest::Approx( 170.f ) );
+    plan.Members[VenueData::Bass].Yaw = 0.f;
+    CHECK( plan.TurnFromRoom( VenueData::Bass ) == doctest::Approx( 180.f ) );
+    plan.Members[VenueData::Bass].Yaw = 10.f;
+    CHECK( plan.TurnFromRoom( VenueData::Bass ) == doctest::Approx( -170.f ) );
 }
 
 

@@ -69,6 +69,21 @@ namespace
     }
 
 
+    // A marker's unit square (local x and z, -0.5 .. 0.5, scaled, turned and carried by its
+    // parents) as seen from above in venue space (DRU-71).
+    VenuePlan::Footprint FootprintOf( Transform& inVenueRoot, Transform& inMarker, VenuePlan::Footprint::Shape inForm )
+    {
+        VenuePlan::Footprint shape;
+        shape.Form = inForm;
+        shape.Centre = PointIn( inVenueRoot, inMarker, Vector3( 0.f, 0.f, 0.f ) );
+        const Vector3 u = PointIn( inVenueRoot, inMarker, Vector3( 0.5f, 0.f, 0.f ) ) - shape.Centre;
+        const Vector3 v = PointIn( inVenueRoot, inMarker, Vector3( 0.f, 0.f, 0.5f ) ) - shape.Centre;
+        shape.HalfU = Vector3( u.x, 0.f, u.z );
+        shape.HalfV = Vector3( v.x, 0.f, v.z );
+        return shape;
+    }
+
+
     const char* RoleName( VenueShowLight::Role inRole )
     {
         switch( inRole )
@@ -225,9 +240,34 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
         if( entity->HasComponent<VenueAim>() ) outMarkers.Aims.push_back( transform->Parent );
         if( entity->HasComponent<VenueSound>() ) outMarkers.Sounds.push_back( transform->Parent );
         if( entity->HasComponent<VenueFigure>() ) outMarkers.Figures.push_back( transform->Parent );
+        if( entity->HasComponent<VenueFx>() ) outMarkers.Fx.push_back( transform->Parent );
         if( VenueCrowdArea* area = entity->TryGetComponent<VenueCrowdArea>() )
         {
             areas.push_back( { area, transform } );
+        }
+        if( VenueCrowdKeepOut* keep = entity->TryGetComponent<VenueCrowdKeepOut>() )
+        {
+            // The shape seen from above, grown by its margin; the floors it cuts from a quarter
+            // metre under its lowest corner to its highest.
+            VenuePlan::Footprint shape = FootprintOf( inVenueRoot, *transform, keep->Form == VenueCrowdKeepOut::Shape::Round ? VenuePlan::Footprint::Shape::Round : VenuePlan::Footprint::Shape::Box );
+            float bottom = 1e9f;
+            float top = -1e9f;
+            for( float x : { -0.5f, 0.5f } )
+            {
+                for( float y : { -0.5f, 0.5f } )
+                {
+                    for( float z : { -0.5f, 0.5f } )
+                    {
+                        const float height = PointIn( inVenueRoot, *transform, Vector3( x, y, z ) ).y;
+                        bottom = std::min( bottom, height );
+                        top = std::max( top, height );
+                    }
+                }
+            }
+            shape = shape.Grown( std::isfinite( keep->Margin ) ? std::clamp( keep->Margin, 0.f, 5.f ) : 0.f );
+            shape.Bottom = bottom - 0.25f;
+            shape.Top = top;
+            plan.KeepOuts.push_back( shape );
         }
         if( VenueCameraSpot* camera = entity->TryGetComponent<VenueCameraSpot>() )
         {
@@ -237,6 +277,11 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
             shot.FieldOfView = std::clamp( camera->FieldOfView, 5.f, 140.f );
             shot.Shot = KindOf( camera->Shot );
             shot.Tag = camera->Tag.empty() ? entity->GetName() : camera->Tag;
+            shot.Roll = std::isfinite( camera->Roll ) ? std::clamp( camera->Roll, -180.f, 180.f ) : 0.f;
+            // Whatever carries it can scale it away later (a story group hidden): the director
+            // asks the marker (VenuePlan::CameraSpot::Shown).
+            shot.Marker = transform->Parent;
+            shot.RestScale = VenuePlan::CameraSpot::ScaleOf( *transform );
             plan.Cameras.push_back( shot );
             ++outMarkers.Cameras;
         }
@@ -257,6 +302,7 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
                     plan.Lyrics.Present = true;
                     plan.Lyrics.Centre = centre;
                     plan.Lyrics.Width = std::max( std::fabs( scale.x ), 0.5f );
+                    plan.Lyrics.Yaw = YawOf( AxisIn( inVenueRoot, *transform, Vector3( 0.f, 0.f, 1.f ) ) );
                 }
             }
             else
@@ -303,6 +349,7 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     plan.HazeScale = std::max( info->Haze, 0.f ) * ( info->Outdoor ? 0.45f : 1.f );
     plan.Background = info->AmbientColor;
     plan.FogColor = info->FogColor;
+    plan.Exposure = std::isfinite( info->Exposure ) ? std::clamp( info->Exposure, -4.f, 4.f ) : 0.f;
     plan.SkyTime = std::clamp( info->SkyTime, 0.f, 24.f );
     plan.MoonBrightness = std::max( info->MoonBrightness, 0.f );
     plan.CloudCoverage = std::clamp( info->CloudCoverage, 0.f, 1.f );
@@ -373,21 +420,60 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
         crowd.FloorY = PointIn( inVenueRoot, *area.Where, Vector3( 0.f, 0.f, 0.f ) ).y;
         crowd.Heads = area.Marker->HeadCount;
         crowd.Density = 0.85f;
-        // A grid with a quarter more spots taken than heads, so thinning to the count leaves it
-        // even rather than short at the back.
-        const float size = ( crowd.MaxX - crowd.MinX ) * ( crowd.MaxZ - crowd.MinZ );
-        crowd.Spacing = std::clamp( std::sqrt( size * crowd.Density / ( 1.1f * 1.25f * static_cast<float>( crowd.Heads ) ) ), 0.4f, 3.f );
         // Jitter 0.5 is the usual stray (Scatter 1).
         crowd.Scatter = std::clamp( area.Marker->Jitter, 0.f, 1.f ) * 2.f;
         crowd.Yaw = YawOf( AxisIn( inVenueRoot, *area.Where, Vector3( 0.f, 0.f, 1.f ) ) );
         crowd.Turn = 0.85f;
         crowd.Focus = focus;
-        // Posed rows fill the whole rectangle, front to back (Crowd::BuildRows), rather than
-        // the built-in rooms' wedge that widens away from the stage.
-        crowd.FrontHalfWidth = ( crowd.MaxX - crowd.MinX ) * 0.5f;
-        crowd.Widen = 0.f;
-        crowdFront = std::max( crowdFront, crowd.MaxZ );
-        plan.Crowd.push_back( crowd );
+        // The edge posed rows fill from: +z, or the one the area faces.
+        crowd.Front = area.Marker->RowsFrom == VenueCrowdArea::Edge::Facing ? VenuePlan::CrowdArea::EdgeFacing( crowd.Yaw ) : VenuePlan::CrowdArea::Edge::PlusZ;
+        // Its own outline when it isn't the bounds, and a hole for each keep-out over its floor
+        // (DRU-71).
+        if( area.Marker->Outline != VenueCrowdArea::Shape::Bounds )
+        {
+            crowd.Shaped = true;
+            crowd.Outline = FootprintOf( inVenueRoot, *area.Where, area.Marker->Outline == VenueCrowdArea::Shape::Oval ? VenuePlan::Footprint::Shape::Round : VenuePlan::Footprint::Shape::Box );
+        }
+        for( const VenuePlan::Footprint& keep : plan.KeepOuts )
+        {
+            float keepMinX = 0.f, keepMaxX = 0.f, keepMinZ = 0.f, keepMaxZ = 0.f;
+            keep.Bounds( keepMinX, keepMaxX, keepMinZ, keepMaxZ );
+            if( keep.CutsFloor( crowd.FloorY ) && keepMaxX > crowd.MinX && keepMinX < crowd.MaxX && keepMaxZ > crowd.MinZ && keepMinZ < crowd.MaxZ )
+            {
+                crowd.Holes.push_back( keep );
+            }
+        }
+        const bool plain = crowd.Plain();
+        // A mob's posed front rows (PosedRows) become a posed area of their own in front of it.
+        for( VenuePlan::CrowdArea& part : VenuePlan::CrowdArea::SplitFrontRows( crowd, std::clamp( area.Marker->PosedRows, 0, 200 ) ) )
+        {
+            if( part.Type == VenuePlan::CrowdArea::Kind::Posed )
+            {
+                // Posed rows fill the whole rectangle, front to back (Crowd::BuildRows), rather
+                // than the built-in rooms' wedge that widens away from the stage.
+                part.FrontHalfWidth = part.HalfAcross();
+                part.Widen = 0.f;
+                // With holes or an outline: no more heads than its rows hold.
+                if( !plain ) part.Heads = std::min( part.Heads, part.RowCapacity( 1 << 16 ) );
+            }
+            else
+            {
+                // A grid with a quarter more spots taken than heads, so thinning to the count
+                // leaves it even rather than short at the back. (Over the floor it holds.)
+                const float size = ( part.MaxX - part.MinX ) * ( part.MaxZ - part.MinZ ) * ( plain ? 1.f : part.OpenShare() );
+                if( size <= 0.f ) part.Heads = 0;
+                part.Spacing = std::clamp( std::sqrt( size * part.Density / ( 1.1f * 1.25f * static_cast<float>( std::max( part.Heads, 1 ) ) ) ), 0.4f, 3.f );
+            }
+            if( !plain && part.Heads <= 0 )
+            {
+                // Covered by its keep-outs: nobody stands there.
+                continue;
+            }
+            // (A crowd beside or behind the stage, filled from the edge it faces, isn't the
+            // front the barricade runs along.)
+            if( part.Front == VenuePlan::CrowdArea::Edge::PlusZ ) crowdFront = std::max( crowdFront, part.MaxZ );
+            plan.Crowd.push_back( part );
+        }
     }
     plan.BuildCrowd = !plan.Crowd.empty();
     plan.Stage.BarricadeZ = crowdFront > -1e8f ? std::min( crowdFront + 0.8f, front - 0.4f ) : front - 1.6f;
@@ -445,8 +531,8 @@ bool VenueScene::Load( World& inWorld, const std::string& inPath, Transform& inV
     {
         ++cued[std::clamp( static_cast<int>( light.Role ), 0, 5 )];
     }
-    INFO_FMT( "[Venues]", "%s (\"%s\"): %d entities, %d spots, %d crowd areas, %d camera spots, %d screens; lights cued: %d %s, %d %s, %d %s, %d %s, %d %s; %d static%s",
-        inPath.c_str(), plan.Name.c_str(), static_cast<int>( m_entityCount ), m_markers.Spots, m_markers.CrowdAreas, m_markers.Cameras, m_markers.Screens,
+    INFO_FMT( "[Venues]", "%s (\"%s\"): %d entities, %d spots, %d crowd areas, %d keep-outs, %d camera spots, %d screens; lights cued: %d %s, %d %s, %d %s, %d %s, %d %s; %d static%s",
+        inPath.c_str(), plan.Name.c_str(), static_cast<int>( m_entityCount ), m_markers.Spots, m_markers.CrowdAreas, static_cast<int>( plan.KeepOuts.size() ), m_markers.Cameras, m_markers.Screens,
         cued[0], RoleName( VenueShowLight::Role::Wash ), cued[1], RoleName( VenueShowLight::Role::Beam ), cued[2], RoleName( VenueShowLight::Role::Spot ),
         cued[3], RoleName( VenueShowLight::Role::Blinder ), cued[4], RoleName( VenueShowLight::Role::Strobe ), m_markers.StaticLights,
         m_markers.HasDirectional ? ", its own directional" : ", no directional" );

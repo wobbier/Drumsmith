@@ -1250,3 +1250,29 @@ TEST_CASE( "CrowdMeter: a skip must trail the judge time by the miss window, or 
         }
     }
 }
+
+
+TEST_CASE( "CrowdMeter: Empty fails the song on the spot, once, and needs a chart" )
+{
+    CrowdMeter meter;
+    CHECK_FALSE( meter.Empty( 1000.0 ) );
+    meter.Begin( FirstSet(), Steady( 250.0, 40 ) );
+    CHECK( meter.Judge( 0.0, Judgement::Perfect ) );
+    CHECK_FALSE( meter.Empty( kNotANumber ) );
+    CHECK_FALSE( meter.Failed() );
+    CHECK( meter.Empty( 1234.0 ) );
+    CHECK( meter.Failed() );
+    CHECK( meter.Value() == 0.0 );
+    CHECK( meter.Lowest() == 0.0 );
+    CHECK( meter.FailedAtMs() == 1234.0 );
+    CHECK( meter.WaitingAtMs() == -1.0 );
+    CHECK_FALSE( meter.InDanger() );
+    // Failed already: nothing changes, and nothing more is judged.
+    CHECK_FALSE( meter.Empty( 5000.0 ) );
+    CHECK( meter.FailedAtMs() == 1234.0 );
+    CHECK_FALSE( meter.Judge( 250.0, Judgement::Perfect ) );
+    // A new song starts afresh.
+    meter.Begin( FirstSet(), Steady( 250.0, 40 ) );
+    CHECK_FALSE( meter.Failed() );
+    CHECK( meter.Value() == 0.5 );
+}

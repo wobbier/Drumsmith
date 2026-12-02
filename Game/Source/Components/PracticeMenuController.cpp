@@ -10,6 +10,7 @@
 #include "Config/PlayerProfile.h"
 #include "CoreGame/LessonPatterns.h"
 #include "CoreGame/Progression.h"
+#include "CoreGame/TrackList.h"
 #include "CoreGame/Practice.h"
 #include "UI/TrackRadioUtils.h"
 #include "Events/GameEvents.h"
@@ -183,9 +184,11 @@ void PracticeMenuController::FillSongs()
         uses.resize( 6 );
     }
     const bool locked = !Progression::GetInstance().LessonOpen( lesson.Id, PlayerProfile::GetInstance() );
+    // (Campaign songs not beaten yet can't be played from here: RADIO ONLY.)
+    const bool anyPlayable = std::any_of( uses.begin(), uses.end(), []( const LessonPatternIndex::Use& inUse ) { return TrackRadioUtils::CanLaunch( inUse.Track ); } );
     const char* state = !index.Ready() ? "Looking through your songs..."
         : !uses.empty() ? ( rudiment ? "Found by rhythm: a chart says which drum, not which hand, so try the sticking over these."
-            : locked ? "Play one of these and the lesson opens." : "" )
+            : locked ? ( anyPlayable ? "Play one of these and the lesson opens." : "Beat these in the campaign, then play one to open the lesson." ) : "" )
         : lesson.Sticking.find( '^' ) != std::string::npos ? "Flams aren't in the charts, so no song shows them."
         : "None of your songs has it yet.";
     ui->ModelSetString( kModel, "songs_state", state );
@@ -196,9 +199,16 @@ void PracticeMenuController::FillSongs()
         const int seconds = static_cast<int>( use.Section.Start );
         char detail[96];
         std::snprintf( detail, sizeof( detail ), "%d bar%s, from %d:%02d", use.TotalBars, use.TotalBars == 1 ? "" : "s", seconds / 60, seconds % 60 );
+        // A campaign song not beaten yet is radio only (TrackRadioUtils::CanLaunch): no PLAY, and
+        // the line says where in the campaign it is.
+        const bool songLocked = !TrackRadioUtils::CanLaunch( use.Track );
+        const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+        const std::string lockLine = songLocked && use.Track >= 0 && use.Track < static_cast<int>( tracks.size() )
+            ? TrackRadioUtils::LockedLine( Progression::GetInstance().CampaignSong( tracks[static_cast<size_t>( use.Track )], PlayerProfile::GetInstance() ) ) : std::string();
         ui->ModelSetItemNumber( kModel, "songs", i, "track", use.Track );
+        ui->ModelSetItemNumber( kModel, "songs", i, "locked", songLocked ? 1 : 0 );
         ui->ModelSetItemString( kModel, "songs", i, "name", use.Name );
-        ui->ModelSetItemString( kModel, "songs", i, "detail", detail );
+        ui->ModelSetItemString( kModel, "songs", i, "detail", songLocked && !lockLine.empty() ? std::string( detail ) + ". " + lockLine : std::string( detail ) );
     }
 }
 
@@ -319,8 +329,11 @@ void PracticeMenuController::Update( float inDeltaTime )
         }
         else if( event == "play_song" && value >= 0 )
         {
-            TrackRadioUtils::LaunchTrack( value );
-            return;
+            // (A locked song has no PLAY; LaunchTrack refuses one anyway.)
+            if( TrackRadioUtils::LaunchTrack( value ) )
+            {
+                return;
+            }
         }
     }
 }

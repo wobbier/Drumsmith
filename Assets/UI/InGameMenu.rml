@@ -13,16 +13,6 @@
             <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
         </div>
     </div>
-    <div id="crowd-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="crowd && playing && !paused && !finished && !calibration && !countdown_intro">
-        <div id="crowd-meter" data-style-opacity="crowd_opacity" data-class-danger="crowd_danger" data-class-grace="crowd_grace" data-class-failed="song_failed">
-            <div id="crowd-glow" data-style-opacity="crowd_glow"></div>
-            <div id="crowd-track">
-                <div id="crowd-fill" data-style-height="crowd_fill"></div>
-                <div id="crowd-mark" data-style-bottom="crowd_mark"></div>
-            </div>
-            <div id="crowd-label">CROWD</div>
-        </div>
-    </div>
     <div id="guitar-anchor" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro">
         <div id="guitar-hud" data-class-m2="guitar_multiplier == 2" data-class-m3="guitar_multiplier == 3" data-class-m4="guitar_multiplier >= 4">
             <div id="guitar-streak"><span>{{guitar_streak}}</span><span id="guitar-multiplier"> x{{guitar_multiplier}}</span></div>
@@ -40,6 +30,14 @@
         <div class="lyric-next">{{lyric_next}}</div>
     </div>
     <div id="hud-caption" data-if="playing && !paused && !finished && story_caption != ''">{{story_caption}}</div>
+    <!-- Song practice (NoteHighwayCore::UpdatePracticeHud): speed, loop, the pass in hand and how the last ones went. -->
+    <div id="hud-practice" data-if="song_practice && !paused && !finished && !countdown_intro">
+        <div class="practice-hud-line"><span class="practice-hud-tag">PRACTICE</span><span class="practice-hud-speed">{{song_practice_speed}}%</span><span class="practice-hud-loop">{{song_practice_loop != '' ? song_practice_loop : 'Whole song'}}</span></div>
+        <div class="practice-hud-line"><span>Pass {{song_practice_pass}}</span><span class="practice-hud-scores" data-if="song_practice_last != ''">Last {{song_practice_last}} / Best {{song_practice_best}}</span><span class="practice-hud-change" data-if="song_practice_change != ''">{{song_practice_change}}</span></div>
+        <div class="practice-hud-note" data-if="song_practice_count_in">Count-in</div>
+        <div class="practice-hud-note" data-if="song_practice_pitch != ''">{{song_practice_pitch}}</div>
+        <div class="practice-hud-hint">Pause for speed and loop</div>
+    </div>
     <div id="hud-calibration" data-if="playing && !finished && calibration">
         <div id="calibration-prompt">{{cal_prompt}}</div>
         <div id="calibration-detail">{{cal_detail}}</div>
@@ -58,6 +56,7 @@
             <button class="debug-toggle" data-if="guitar" data-class-on="debug_guitar_autoplay" data-event-click="debug_guitar_autoplay">Guitar auto: {{debug_guitar_autoplay ? 'ON' : 'OFF'}}</button>
             <button class="debug-toggle" data-class-on="debug_plain" data-event-click="debug_plain">Strokes: {{debug_plain ? 'PLAIN' : 'CHART'}}</button>
             <button class="debug-toggle" data-class-on="debug_highway_hidden" data-event-click="debug_highway">Highway: {{debug_highway_hidden ? 'HIDDEN' : 'SHOWN'}}</button>
+            <button class="debug-toggle" data-event-click="debug_empty_meter">Empty the meter</button>
             <span class="debug-clock">{{song_clock}}</span>
         </div>
         <input id="debug-seek" type="range" min="0" max="1000" step="1" data-attr-value="song_progress" data-event-change="debug_seek(ev.value)"/>
@@ -112,20 +111,49 @@
         <div><button id="results-retry" class="menu-link orange" data-event-click="retry">{{retry_label}}<span class="underline"></span></button></div>
         <div data-if="gig > 0 && gig_next > 0"><button id="results-gig-next" class="menu-link green" data-event-click="gig_next">NEXT SONG<span class="underline"></span></button></div>
         <div data-if="gig > 0 && can_practise > 0"><button id="results-practise" class="menu-link pink" data-event-click="practise">PRACTISE IT<span class="underline"></span></button></div>
+        <p class="results-practise-focus" data-if="gig > 0 && can_practise > 0 && practise_focus != ''">{{practise_focus}}</p>
         <div data-if="gig > 0"><button id="results-gig-leave" class="menu-link blue" data-event-click="gig_leave">BACK TO THE HIDEOUT<span class="underline"></span></button></div>
+        <p class="results-practice-history" data-if="song_practice && song_practice_history != ''">Passes: {{song_practice_history}}</p>
+        <div data-if="song_practice"><button id="results-practice-setup" class="menu-link pink" data-event-click="practice_setup_again">SPEED AND LOOP<span class="underline"></span></button></div>
         <div data-if="!practice && gig == 0"><button id="results-continue" class="menu-link green" data-event-click="exit">CONTINUE<span class="underline"></span></button></div>
         <div data-if="practice"><button id="results-lessons" class="menu-link green" onclick="load-scene:Assets/Practice.lvl">LESSONS<span class="underline"></span></button></div>
     </div>
     <div id="pause-overlay" data-if="paused">
-        <div id="pause-menu" data-if="!options">
+        <div id="pause-menu" data-if="!options && !practice_panel">
             <img class="pause-logo" src="img/2x/Asset 2@2x.png"/>
             <img class="pause-underline" src="img/Underline.png"/>
             <p id="midi-notice" class="muted" data-if="midi_notice != ''">{{midi_notice}}</p>
             <p class="pause-stats" data-if="playing && !calibration">{{score}} points · {{accuracy}} accuracy · {{combo}} streak</p>
-            <div><button id="resume" class="menu-link green" data-event-click="resume">RESUME<span class="underline"></span></button></div>
+            <div><button id="resume" class="menu-link green" data-event-click="resume">{{practice_setup ? 'START' : 'RESUME'}}<span class="underline"></span></button></div>
+            <div data-if="song_practice"><button id="practice-open" class="menu-link blue" data-event-click="practice_open">SPEED AND LOOP<span class="underline"></span></button></div>
             <div><button id="restart" class="menu-link pink" data-event-click="retry">{{restart_label}}<span class="underline"></span></button></div>
             <div><button id="options" class="menu-link orange" data-event-click="options">OPTIONS<span class="underline"></span></button></div>
             <div><button class="menu-link red" data-event-click="exit">EXIT<span class="underline"></span></button></div>
+        </div>
+        <!-- Song practice's panel (InGameMenuController::OpenPracticePanel): before the first pass, and from the
+             pause menu. What is picked here applies when the song goes on. -->
+        <div id="practice-panel" data-if="practice_panel && !options">
+            <h2>PRACTICE</h2>
+            <p class="practice-song">{{track_title}} / {{track_artist}}</p>
+            <p class="practice-reason" data-if="practice_setup && practice_reason != ''">{{practice_reason}}</p>
+            <p class="practice-label">Speed</p>
+            <div class="practice-speed-row">
+                <button id="practice-slower" class="practice-step" data-event-click="practice_speed(-1)"><span>-</span></button>
+                <span class="practice-speed">{{practice_pick_speed}}%</span>
+                <button id="practice-faster" class="practice-step" data-event-click="practice_speed(1)"><span>+</span></button>
+                <button id="practice-pitch" class="debug-toggle practice-pitch" data-class-on="practice_pick_pitch" data-event-click="practice_pitch"><span>Pitch: {{practice_pick_pitch ? 'KEPT' : 'LOWER'}}</span></button>
+            </div>
+            <p class="practice-label">Loop: <span class="practice-loop">{{practice_pick_loop}}</span></p>
+            <p class="practice-help">Pick a section to loop it. Pick another to stretch the loop to it.</p>
+            <div class="practice-sections">
+                <button class="practice-section" data-for="section : practice_sections" data-class-selected="section.selected" data-class-focus="section.focus" data-event-click="practice_section(section.index)"><span class="section-name">{{section.name}}</span><span class="section-detail">{{section.detail}}</span></button>
+            </div>
+            <div class="practice-actions">
+                <button id="practice-whole" class="practice-action" data-class-on="practice_pick_first < 0" data-event-click="practice_whole"><span>WHOLE SONG</span></button>
+                <button id="practice-restart" class="practice-action" data-if="!practice_setup && practice_pick_first >= 0" data-event-click="practice_restart"><span>RESTART LOOP</span></button>
+            </div>
+            <div><button id="practice-go" class="menu-link green" data-event-click="practice_go">{{practice_setup ? 'START' : 'RESUME'}}<span class="underline"></span></button></div>
+            <div><button id="practice-back" class="menu-link orange" data-event-click="practice_back">BACK<span class="underline"></span></button></div>
         </div>
         <div id="pause-options" data-if="options">
             <button id="options-back" class="menu-link green" data-event-click="back">Back<span class="underline"></span></button>

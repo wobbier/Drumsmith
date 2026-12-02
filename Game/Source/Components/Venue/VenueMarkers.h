@@ -45,9 +45,12 @@ public:
     // (1 the usual; out of doors it is already under half that). SkyTime, MoonBrightness and
     // CloudCoverage: out of doors, the night sky's hour (0-24; 20 is dusk), its moon, and how much
     // of it is cloud (0 runs no cloud pass at all).
+    // Haze is the venue's fog density: a multiplier on the show haze's (PostProcess::FogDensity).
+    // Exposure: stops added to every shot's exposure here (0 as the rooms; -1 half as bright).
     Vector3 AmbientColor{ 0.f, 0.f, 0.f };
     Vector3 FogColor{ 0.01f, 0.01f, 0.015f };
     float Haze = 1.f;
+    float Exposure = 0.f;
     float SkyTime = 22.f;
     float MoonBrightness = 1.f;
     float CloudCoverage = 0.25f;
@@ -139,8 +142,45 @@ public:
     // Spread of each person from their grid position, as a fraction of the grid spacing (0 is a
     // neat grid, 1 is a loose mob). Mob only: posed rows have their own looseness.
     float Jitter = 0.5f;
+    // Mob: its first this many rows from the front are posed figures instead (as the built-in
+    // rooms' front rows before their back of the house), from one rectangle. 0: all mob.
+    int PosedRows = 0;
+    // The edge posed rows fill from (and the crowd surfer is carried toward). PlusZ: the
+    // rectangle's +Z edge in venue space, whichever way it faces. Facing: the edge it faces (of the
+    // four, the nearest the marker's local +Z), for a crowd beside or behind the stage.
+    enum class Edge : int { PlusZ = 0, Facing };
+    Edge RowsFrom = Edge::PlusZ;
+    // The floor the crowd stands on, seen from above. Bounds: the axis-aligned bounds of the
+    // marker's rectangle (a turned marker fills the square around it; every venue before DRU-71).
+    // Rectangle: the marker's own rectangle, turned as it is. Oval: the ellipse inside it.
+    enum class Shape : int { Bounds = 0, Rectangle, Oval };
+    Shape Outline = Shape::Bounds;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueCrowdArea, "Venue" )
+
+
+// Floor the crowd keeps off (DRU-71): a mixing desk, a pillar, a tree, a pool. A box or a round
+// (an upright cylinder, or an elliptical one when scaled unevenly) centred on the entity: scale x
+// and z are its full width and depth (a round's diameters) and scale y its height, turned and
+// carried by its parents like anything else (parent it to the prop it guards). It cuts a hole in
+// every VenueCrowdArea it overlaps whose floor lies within its height (from a quarter metre under
+// its bottom to its top): no mob figure, posed row or crowd surfer's lane there, and the area's
+// head count shrinks to what still fits. The director's cameras keep out of it below its top.
+class VenueCrowdKeepOut
+    : public Component<VenueCrowdKeepOut>
+{
+    ME_REFLECTABLE( VenueCrowdKeepOut )
+public:
+    enum class Shape : int { Box = 0, Round };
+
+    VenueCrowdKeepOut() : Component( "VenueCrowdKeepOut" ) {}
+    void Init() final {}
+
+    Shape Form = Shape::Box;
+    // Metres of floor kept clear around the shape as well (a figure's own width and stray).
+    float Margin = 0.3f;
+};
+ME_REGISTER_COMPONENT_FOLDER( VenueCrowdKeepOut, "Venue" )
 
 class VenueAccent : public Component<VenueAccent>
 {
@@ -153,6 +193,43 @@ public:
     bool FullLightingOnly = false;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueAccent, "Venue" )
+
+
+// One of the show's effects (StageFx) where the author wants it: a flame pot, a CO2 jet, a spark
+// fountain, a confetti cannon or a fireworks launcher. Flames, CO2 and sparks shoot from the
+// entity along its local +Y (identity: straight up), and a cannon blows its paper along +Y too
+// (tip it toward the crowd); fireworks burst around the entity, up to Spread metres off it. The
+// game builds the emitter under the entity, so it moves with whatever the entity is parented to
+// (and a VenueStory group hides it); leave the entity's scale at 1. Cue says which of the show's
+// moments set it off. Independent of VenueInfo's BuildFx (the stock effects at stock places).
+class VenueFx : public Component<VenueFx>
+{
+    ME_REFLECTABLE( VenueFx )
+public:
+    enum class Effect : int { Flame = 0, CO2, Sparks, Confetti, Fireworks };
+    // Show: as the stock effect of its kind (flames on the chart's pyro and on peaks; CO2 on
+    // lifts and peaks; sparks and confetti on peaks; fireworks on lifts and peaks). Peak: only
+    // the show's peaks. Lift: every lift and peak. Pyro: only the chart's [bonusfx].
+    enum class When : int { Show = 0, Peak, Lift, Pyro };
+
+    VenueFx() : Component( "VenueFx" ) {}
+    void Init() final {}
+    Effect Kind = Effect::Flame;
+    When Cue = When::Show;
+    // A scale on the effect: how high and wide it reaches.
+    float Size = 1.f;
+    // The stock base under it (the flame pot, the jet's box, the fountain's can). Off: the scene
+    // dresses its own.
+    bool Housing = true;
+    // Flames: the warm point light that flares with them.
+    bool Glow = true;
+    // Confetti and fireworks: the two colours it is loaded with (black: one of the stock pairs).
+    Vector3 ColorA = Vector3( 0.f, 0.f, 0.f );
+    Vector3 ColorB = Vector3( 0.f, 0.f, 0.f );
+    // Fireworks: how far from the entity a shell bursts (metres, half that up and down).
+    float Spread = 6.f;
+};
+ME_REGISTER_COMPONENT_FOLDER( VenueFx, "Venue" )
 
 
 // A camera position the director can cut to. Position is the eye and the camera looks along the
@@ -294,6 +371,8 @@ ME_REGISTER_COMPONENT_FOLDER( VenueSound, "Venue" )
 // The entity is the figure's feet (kneeling: the floor under its knees) and it faces local +Z;
 // every point and direction below is in that space, in metres. A Sequence can key any of the
 // numbers and vectors (LeftArm.Hand, Bow, RightLeg.Foot ...): chest compressions, a run.
+// An arm that reaches On Chest finds the chest of the figure lying under it, and that figure's
+// ribcage, head and arms give to the push.
 // Each is a skinned draw of its own, so this is for the few people a shot is about; a crowd stays
 // in baked or instanced pieces. One hidden by a VenueStory group costs nothing until it shows.
 class VenueFigure : public Component<VenueFigure>
@@ -317,6 +396,12 @@ public:
         // Reach: the palm goes to Hand instead, the elbow bending toward Pole (a direction).
         bool Reach = false;
         Vector3 Hand = Vector3( 0.f, 0.f, 0.f );
+        // Reach, with the hand on a patient's chest: Hand is measured from the breastbone of the
+        // figure lying under this one's hands (the nearest other figure's, within a metre and a
+        // half) instead of from this figure's feet, still in this figure's directions. Up off the
+        // skin is above zero; below zero pushes the chest in, and the patient's body gives under
+        // it. With nobody there the arm goes by its angles.
+        bool OnChest = false;
         Vector3 Pole = Vector3( 0.f, -1.f, 0.f );
         // Which way the fingers point and what the palm faces (zero: left to the arm).
         Vector3 Fingers = Vector3( 0.f, 0.f, 0.f );
@@ -381,6 +466,10 @@ public:
     float FieldOfView = 55.f;
     // Free text to tell Custom shots apart.
     std::string Tag;
+    // Degrees the camera is rolled about the way it looks (a Dutch angle): positive tips it to
+    // its right, so the horizon climbs to the right of the picture. The marker's own rotation
+    // only aims the camera; its roll is ignored (the picture is level at 0).
+    float Roll = 0.f;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueCameraSpot, "Venue" )
 

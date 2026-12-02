@@ -21,7 +21,7 @@
         <div id="roster-panel" data-if="roster_open > 0">
             <h2>You and the band</h2>
             <div class="roster-members">
-                <button class="roster-member" data-for="member : roster_members" data-class-on="member.on > 0" data-event-click="roster_edit(member.index)"><span class="roster-name">{{member.name}}</span><span class="roster-seat">{{member.seat}}{{member.changed > 0 ? ' (made over)' : ''}}</span></button>
+                <button class="roster-member" data-for="member : roster_members" data-class-on="member.on > 0" data-event-click="roster_edit(member.index)" data-event-mouseover="roster_hover(member.index)" data-event-mouseout="roster_hover(-1)" data-event-focus="roster_hover(member.index)" data-event-blur="roster_hover(-1)"><span class="roster-name">{{member.name}}</span><span class="roster-seat">{{member.seat}}{{member.changed > 0 ? ' (made over)' : ''}}</span></button>
             </div>
             <div id="roster-edit" data-if="roster_editing > 0">
                 <p class="roster-note" data-if="roster_player > 0">You, at the drums. Your name and the look you play in, here and on stage.</p>
@@ -52,7 +52,7 @@
         <div data-for="station : stations">
             <button class="station-label" data-attrif-autofocus="station.index == 0" data-if="station.shown > 0 && roster_open == 0" data-style-left="station.left" data-style-top="station.top" data-style-transform="station.tilt" data-event-click="station(station.index)" data-event-mouseover="station_hover(station.index)" data-event-mouseout="station_hover(-1)" data-event-focus="station_hover(station.index)" data-event-blur="station_hover(-1)"><span class="station-name">{{station.label}}</span><span class="station-hint">{{station.hint}}</span></button>
         </div>
-        <div id="hideout-focus" data-if="hideout_focus >= 0">
+        <div id="hideout-focus" data-if="hideout_focus >= 0" data-class-wide="hideout_panel == 'collection'">
             <h1>{{hideout_title}}</h1>
             <p>{{hideout_hint}}</p>
             <div id="hideout-records" class="hideout-panel" data-if="hideout_panel == 'records'">
@@ -90,9 +90,39 @@
                             <button data-if="gig.story_songs > 4" data-event-click="gig_song(gig.index, 4)">5</button></div>
                     </div>
                     <div class="gig-song" data-if="gig.song >= 0" data-class-beaten="gig.beaten > 0" data-class-locked="gig.locked > 0">
-                        <div class="song-title"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span><button class="song-play" data-if="gig.open > 0" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button></div>
+                        <div class="song-title"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span><button class="song-play" data-if="gig.open > 0" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button><button class="song-play song-practise" data-if="gig.practise > 0" data-event-click="gig_practise(gig.index, gig.song)">PRACTISE</button></div>
                         <p class="song-note" data-if="gig.detail != ''">{{gig.detail}}</p>
                     </div>
+                </div>
+            </div>
+            <!-- The records station (Hideout::FillCollection): what the player owns, the most played on top, the picked record and three ways to play it. -->
+            <div id="hideout-collection" class="hideout-panel" data-if="hideout_panel == 'collection'">
+                <p class="coll-counts">{{coll_counts}}</p>
+                <p class="coll-next" data-if="coll_next_tape != ''">{{coll_next_tape}}</p>
+                <p class="coll-next" data-if="coll_next_vinyl != ''">{{coll_next_vinyl}}</p>
+                <div class="coll-head" data-if="coll_strip.size > 0">MOST PLAYED</div>
+                <div class="coll-strip" data-if="coll_strip.size > 0">
+                    <button class="coll-tile top" data-for="top : coll_strip" data-class-on="top.on > 0" data-event-click="coll_pick(top.index)" data-event-focus="coll_pick(top.index)"><span class="coll-cover"><img data-attr-src="top.art"/><span class="coll-mark" data-class-tape="top.cls == 'tape'" data-class-vinyl="top.cls == 'vinyl'" data-class-gold="top.cls == 'gold'">{{top.mark}}</span><span class="coll-rank">{{top.rank}}</span></span><span class="coll-name">{{top.title}}</span><span class="coll-line">{{top.plays}}</span></button>
+                </div>
+                <div class="coll-detail" data-if="coll_pick >= 0">
+                    <img class="coll-art" data-attr-src="coll_art"/>
+                    <div class="coll-about">
+                        <span class="coll-mark big" data-class-tape="coll_class == 'tape'" data-class-vinyl="coll_class == 'vinyl'" data-class-gold="coll_class == 'gold'">{{coll_mark}}</span>
+                        <p class="coll-title">{{coll_title}}</p>
+                        <p class="coll-artist">{{coll_artist}}</p>
+                        <p class="coll-plays">{{coll_plays}}</p>
+                        <p class="coll-upgrade">{{coll_upgrade}}</p>
+                        <div class="coll-actions">
+                            <button id="coll-radio" class="coll-action" data-event-click="coll_radio">ON THE RADIO</button>
+                            <button id="coll-play" class="coll-action play" data-event-click="coll_play">PLAY IT</button>
+                            <button id="coll-practise" class="coll-action" data-event-click="coll_practise">PRACTISE IT</button>
+                        </div>
+                        <p class="coll-status" data-if="coll_status != ''">{{coll_status}}</p>
+                    </div>
+                </div>
+                <div class="coll-head" data-if="coll_count > 0">THE COLLECTION</div>
+                <div class="coll-grid" data-if="coll_count > 0">
+                    <button class="coll-tile" data-for="rec : coll_records" data-class-on="rec.on > 0" data-event-click="coll_pick(rec.index)" data-event-focus="coll_pick(rec.index)"><span class="coll-cover"><img data-attr-src="rec.art"/><span class="coll-mark" data-class-tape="rec.cls == 'tape'" data-class-vinyl="rec.cls == 'vinyl'" data-class-gold="rec.cls == 'gold'">{{rec.mark}}</span></span><span class="coll-name">{{rec.title}}</span><span class="coll-line">{{rec.line}}</span></button>
                 </div>
             </div>
             <p class="hideout-status" data-if="hideout_status != ''">{{hideout_status}}</p>
@@ -139,6 +169,47 @@
             <div id="debug-gigs" class="debug-grid"><button class="debug-toggle" data-for="gig : debug_gigs" data-class-on="gig.on > 0" data-event-click="debug_gig(gig.index)">{{gig.name}}</button></div>
             <h3>Story sets passed <span>on: every song banked at 100%; the gig board's 1-5 plays any song</span></h3>
             <div id="debug-story" class="debug-grid"><button class="debug-toggle" data-for="set : debug_story" data-class-on="set.on > 0" data-event-click="debug_story(set.index)">{{set.name}}</button></div>
+            <h3>Campaign songs <span>click a song to beat it (at the set's mark) or un-beat it; Pick: the song the record buttons change</span></h3>
+            <div class="debug-row debug-set-row">
+                <button id="debug-cset-prev" class="debug-chip" data-event-click="debug_cset(-1)">&lt;</button>
+                <span class="debug-set">{{debug_cset_name}}</span>
+                <button id="debug-cset-next" class="debug-chip" data-event-click="debug_cset(1)">&gt;</button>
+            </div>
+            <div id="debug-csongs"><div class="debug-song" data-for="song : debug_csongs">
+                <button class="debug-toggle" data-class-on="song.on > 0" data-event-click="debug_csong(song.index)">{{song.name}} <span>{{song.state}}</span></button>
+                <button class="debug-chip" data-if="song.has > 0" data-class-on="song.picked > 0" data-event-click="debug_cpick(song.index)">Pick</button>
+            </div></div>
+            <h3>Records <span>{{debug_owned}}</span></h3>
+            <p id="debug-song" class="debug-line">{{debug_song}}</p>
+            <div class="debug-row">
+                <button id="debug-radio-pick" class="debug-chip" data-event-click="debug_radio_pick">Pick the radio's song</button>
+                <button id="debug-format-tape" class="debug-chip" data-event-click="debug_format(1)">Tape</button>
+                <button id="debug-format-vinyl" class="debug-chip" data-event-click="debug_format(2)">Vinyl</button>
+                <button id="debug-format-gold" class="debug-chip" data-event-click="debug_format(3)">Gold</button>
+                <button id="debug-format-none" class="debug-chip" data-event-click="debug_format(0)">Forget</button>
+            </div>
+            <div class="debug-row">
+                <span class="debug-label">Plays</span>
+                <button class="debug-chip" data-event-click="debug_plays(-1)">-1</button>
+                <button class="debug-chip" data-event-click="debug_plays(1)">+1</button>
+                <button class="debug-chip" data-event-click="debug_plays(10)">+10</button>
+                <span class="debug-label">Best</span>
+                <button class="debug-chip" data-event-click="debug_best(0)">0</button>
+                <button class="debug-chip" data-event-click="debug_best(59.9)">59.9</button>
+                <button class="debug-chip" data-event-click="debug_best(60)">60</button>
+                <button class="debug-chip" data-event-click="debug_best(89.9)">89.9</button>
+                <button class="debug-chip" data-event-click="debug_best(90)">90</button>
+                <button class="debug-chip" data-event-click="debug_best(100)">100</button>
+            </div>
+            <div id="debug-fill" class="debug-row">
+                <span class="debug-label">Collection to</span>
+                <button class="debug-chip" data-event-click="debug_fill(0)">0</button>
+                <button class="debug-chip" data-event-click="debug_fill(3)">3</button>
+                <button class="debug-chip" data-event-click="debug_fill(20)">20</button>
+                <button class="debug-chip" data-event-click="debug_fill(60)">60</button>
+                <button class="debug-chip" data-event-click="debug_fill(120)">120</button>
+                <button class="debug-chip" data-event-click="debug_fill(-1)">All</button>
+            </div>
             <h3>Lessons passed</h3>
             <div id="debug-steps" class="debug-grid"><button class="debug-toggle" data-for="step : debug_steps" data-class-on="step.on > 0" data-event-click="debug_step(step.index)">{{step.name}} <span>{{step.count}}</span></button></div>
             <button id="debug-evaluate" class="debug-wide" data-event-click="debug_evaluate">Apply the rules: move up, give rewards</button>
@@ -362,7 +433,8 @@
     <div id="track-radio" data-if="radio_available" data-class-visible="radio_visible" data-event-mouseover="radio_show">
         <img class="radio-art" data-attr-src="radio_art"/>
         <div class="radio-details">
-            <div class="radio-caption">NOW PLAYING</div>
+            <div class="radio-caption" data-if="radio_locked == 0">NOW PLAYING</div>
+            <div id="radio-lock" data-if="radio_locked > 0">{{radio_lock_text}}</div>
             <div id="radio-title">{{radio_title}}</div>
             <div id="radio-artist">{{radio_artist}}</div>
             <div class="radio-controls">
@@ -370,7 +442,7 @@
                     <input id="radio-seek" type="range" min="0" max="1000" step="1" data-attr-value="radio_progress" data-event-change="seek(ev.value)"/>
                     <div class="radio-times"><span>{{radio_position}}</span><span>{{radio_duration}}</span></div>
                 </div>
-                <button id="radio-play" data-event-click="radio_play">Play</button>
+                <button id="radio-play" data-class-disabled="radio_locked > 0" data-event-click="radio_play">Play</button>
                 <button id="radio-skip" data-event-click="skip">Skip</button>
             </div>
         </div>

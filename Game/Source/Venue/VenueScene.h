@@ -60,6 +60,8 @@ public:
         std::vector<EntityHandle> Sounds;
         // Entities with a VenueFigure marker.
         std::vector<EntityHandle> Figures;
+        // Entities with a VenueFx marker (StageFx::Add builds each one's effect under it).
+        std::vector<EntityHandle> Fx;
         // Each member's VenueSpot (VenueData::Member order) and its turn in venue space as the
         // scene was read: a spot under something that moves (a trailer swaying on its hitch)
         // carries its member with it (VenueShow::CarrySpots).

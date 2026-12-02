@@ -13,8 +13,9 @@ class TrackData;
 
 // The zero-to-hero journey (Docs/Hideout-and-Progression.md), as data in
 // Assets/Progression/Progression.json: the hideout's rooms, the gigs that move the player from one
-// to the next, the lesson ladder, milestones, and the items and venues they unlock. Library songs
-// are never locked; free play only ever loses venues it hasn't earned yet.
+// to the next, the lesson ladder, milestones, and the items and venues they unlock. The library's
+// songs are open, except a campaign song not beaten yet: it plays on the radio, and starts only
+// in its gig (SongPlayable). Free play otherwise only loses venues it hasn't earned yet.
 //
 // Everything is decided from PlayerProfile: Evaluate turns what the player has done into unlocks
 // (kept in PlayerProfile::UnlockedItems with a kind prefix, so a new one is noticed once).
@@ -302,6 +303,18 @@ public:
     // The same by song key (TrackDatabase::FavoriteKey) in inTracks; not a campaign song when no
     // track has the key.
     ProgressionCampaignSong CampaignSong( const std::string& inSongKey, const std::vector<TrackData>& inTracks, const PlayerProfile& inProfile ) const;
+    // CampaignSong of every track in inTracks, by index, in one pass over the campaign: what a
+    // page listing the library looks up once as it loads.
+    std::vector<ProgressionCampaignSong> CampaignSongs( const std::vector<TrackData>& inTracks, const PlayerProfile& inProfile ) const;
+    // Whether the player may start the song from the library or the radio: anything but a
+    // campaign song not beaten yet, which only plays on the radio until the campaign beats it.
+    // A gig and practice start songs past this (TrackRadioUtils::LaunchTrack). --unlock-all
+    // opens everything.
+    bool SongPlayable( const ProgressionCampaignSong& inPlace ) const { return UnlockAll || !inPlace.Unbeaten(); }
+    bool SongPlayable( const TrackData& inTrack, const PlayerProfile& inProfile ) const;
+    // Whether the place is the campaign's next song to beat: not beaten, its set open, and the
+    // first of the set's songs not beaten (StoryNextSong). It can be practised from the library.
+    bool CampaignNextUp( const ProgressionCampaignSong& inPlace, const PlayerProfile& inProfile ) const;
     // Whether the story's credits have rolled: a Credits set has been passed.
     bool StoryFinished( const PlayerProfile& inProfile ) const;
     // An audition to hold now: its set passed and its seat still empty. Optional ones too; null

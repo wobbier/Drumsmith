@@ -36,6 +36,11 @@ public:
         std::string Skin;
     };
     std::array<Pick, VenueData::MemberCount> Picks;
+    // A keyboardist's hand over the chart's keys (VenueData::m_keysLeftHand / m_keysRightHand):
+    // the key it is over (0 = C3 to 24 = C5; a chord's middle, gliding to the next chord in the
+    // moment before it) and how far it presses (0 to 1: down while a key is held, up after). False
+    // when the hand has no keys charted.
+    static bool KeyHandAt( const std::vector<VenueData::SpanData>& inKeys, double inSeconds, float& outKey, float& outPress );
     // The characters (People::kPeople indices) no member on stage is: the crowd's.
     std::vector<int> SpareModels() const;
     void Update( double inSeconds, float inDeltaTime, float inCrowdEnergy );
@@ -81,6 +86,8 @@ public:
     // Every member's body has loaded and can be posed (Performer::IsReady).
     bool BodiesReady();
     bool HasMember( int inMember ) const { return inMember >= 0 && inMember < VenueData::MemberCount && m_members[inMember].Present; }
+    // A silhouette around a member's body (Performer::SetOutline), or none.
+    void SetOutline( int inMember, bool inOn, const Vector3& inColor, float inWidth );
     // How busy a member is around a time (0 resting, 1 flat out), for the director's choices.
     float Activity( int inMember, double inSeconds ) const;
     std::string StateOf( int inMember, double inSeconds ) const;
@@ -142,10 +149,12 @@ private:
         std::vector<float> Strums;
         std::vector<VenueData::SpanData> Frets;   // the fretting hand's position (m_member 0-19)
         std::vector<TimedCueData> Maps;           // "[map ...]": hand and strum maps
+        std::array<std::vector<VenueData::SpanData>, 2> KeyHands;   // the keyboardist's: left, right (KeyHandAt)
         EntityHandle Tambourine;   // the singer's percussion, shown only while playing it
         EntityHandle Cowbell;
         EntityHandle Instrument;   // guitar or bass (a group), the mic for the singer
         float StringScale = 0.f;   // nut to bridge saddle in metres, also used by the neck camera
+        float HangDepth = 0.f;     // how far ahead of the spine's base it hangs: against this player's belly
         // The guitar's pose relative to the figure's step (pose.Offset), damped: it hangs on a
         // strap and has weight, so it follows the torso's lean and bob without its jerks.
         // Two cascaded eases (a critically damped follow), the second stage drawn.

@@ -333,6 +333,129 @@ const PracticeRequest* PracticeSession::RequestFor( int inTrackIndex, const std:
 }
 
 
+const PracticeRequest* PracticeSession::CurrentRequest()
+{
+    return Pending().Set ? &Pending().Request : nullptr;
+}
+
+
+bool PracticeSession::AmendRequest( const PracticeRequest& inRequest )
+{
+    PendingRequest& pending = Pending();
+    if( !pending.Set || inRequest.TrackIndex < 0 || pending.Request.TrackIndex != inRequest.TrackIndex )
+    {
+        return false;
+    }
+    pending.Request = inRequest;
+    pending.Request.SpeedPercent = SnapSpeed( inRequest.SpeedPercent );
+    return true;
+}
+
+
+PracticeFocus PracticeSession::FocusSection( const std::vector<PracticeSection>& inSections, const std::vector<std::pair<double, Grade>>& inJudged, double inFailedAtMs )
+{
+    PracticeFocus focus;
+    if( inSections.empty() )
+    {
+        return focus;
+    }
+    const int count = static_cast<int>( inSections.size() );
+    const auto sectionAt = [&inSections, count]( double inMs ) {
+        for( int i = 0; i < count; ++i )
+        {
+            if( inMs < inSections[i].EndMs )
+            {
+                return i;
+            }
+        }
+        return count - 1;
+    };
+    std::vector<PracticePass> tally( inSections.size() );
+    for( const std::pair<double, Grade>& judged : inJudged )
+    {
+        PracticePass& pass = tally[static_cast<size_t>( sectionAt( judged.first ) )];
+        switch( judged.second )
+        {
+        case Grade::Perfect: ++pass.Perfect; break;
+        case Grade::Great: ++pass.Great; break;
+        case Grade::Good: ++pass.Good; break;
+        case Grade::Miss: ++pass.Missed; break;
+        }
+    }
+    const auto accuracyOf = [&tally]( int inSection ) {
+        const PracticePass& pass = tally[static_cast<size_t>( inSection )];
+        return pass.Judged() > 0 ? pass.Accuracy() : -1.0;
+    };
+    if( inFailedAtMs >= 0.0 )
+    {
+        focus.Section = sectionAt( inFailedAtMs );
+        focus.WhereFailed = true;
+        focus.Accuracy = accuracyOf( focus.Section );
+        return focus;
+    }
+    // The worst section with enough notes to say so; failing that, the worst with any.
+    for( const int minNotes : { kFocusMinNotes, 1 } )
+    {
+        for( int i = 0; i < count; ++i )
+        {
+            const double accuracy = accuracyOf( i );
+            if( tally[static_cast<size_t>( i )].Judged() >= minNotes && ( focus.Section < 0 || accuracy < focus.Accuracy ) )
+            {
+                focus.Section = i;
+                focus.Accuracy = accuracy;
+            }
+        }
+        if( focus.Section >= 0 )
+        {
+            break;
+        }
+    }
+    return focus;
+}
+
+
+std::pair<int, int> PracticeSession::PickSection( int inFirst, int inLast, int inPicked )
+{
+    if( inPicked < 0 )
+    {
+        return { inFirst, inLast };
+    }
+    if( inFirst < 0 )
+    {
+        return { inPicked, inPicked };
+    }
+    if( inLast < 0 )
+    {
+        inLast = inFirst;
+    }
+    if( inLast < inFirst )
+    {
+        std::swap( inFirst, inLast );
+    }
+    if( inPicked < inFirst )
+    {
+        return { inPicked, inLast };
+    }
+    if( inPicked > inLast )
+    {
+        return { inFirst, inPicked };
+    }
+    if( inFirst == inLast )
+    {
+        return { -1, -1 };
+    }
+    if( inPicked == inFirst )
+    {
+        return { inFirst + 1, inLast };
+    }
+    if( inPicked == inLast )
+    {
+        return { inFirst, inLast - 1 };
+    }
+    return { inPicked, inPicked };
+}
+
+
 void PracticeSession::Begin( std::vector<PracticeSection> inSections, std::vector<PracticeBeat> inBeats, std::vector<double> inNoteTimesMs, const PracticeRequest& inRequest )
 {
     *this = PracticeSession();

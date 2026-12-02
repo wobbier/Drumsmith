@@ -29,30 +29,6 @@
     #hud-anchor { left: 1.5vh; right: auto; top: 29vh; bottom: auto; }
     #hud { left: 0; right: auto; top: 0; bottom: auto; transform: none; }
 }
-/* The crowd meter (campaign songs only; NoteHighwayCore::UpdateCrowdHud). A bar standing at the strike line just
-   outside the highway's right rail, across from the streak strip on the left: its height is the meter, read out
-   of the corner of the eye. The tick is the danger mark. Grace (the opening seconds, when it can't drain) is
-   pale and thin; in danger it turns red, widens and its glow beats. The anchor spans the centre line to the rail. */
-#crowd-anchor { position: absolute; left: 50%; bottom: 23%; height: 0; pointer-events: none; }
-#crowd-meter { position: absolute; left: 100%; bottom: 0; width: 3vh; height: 30vh; }
-#crowd-track { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; background-color: #09080bc0; border: 0.3vh #ffffff70; border-radius: 0.5vh; }
-#crowd-fill { position: absolute; left: 0; bottom: 0; width: 100%; background-color: #5fe08a; }
-#crowd-mark { position: absolute; left: 0; width: 100%; height: 0.3vh; background-color: #ffffffb0; }
-#crowd-glow { position: absolute; left: -1.2vh; bottom: -1.2vh; width: 6.8vh; height: 32.4vh; background-color: #ff2a2a70; border-radius: 1.6vh; }
-#crowd-label { position: absolute; left: -2.6vh; top: 100%; width: 8.2vh; margin-top: 0.8vh; text-align: center; font-size: 1.5vh; letter-spacing: 0.25vh; color: #ffffffa0; font-effect: shadow(1dp 2dp #09080bf0); }
-#crowd-meter.grace #crowd-track { border-color: #ffffff38; }
-#crowd-meter.grace #crowd-fill { background-color: #9fb4c890; }
-#crowd-meter.grace #crowd-label { color: #ffffff60; }
-#crowd-meter.danger { width: 4.4vh; }
-#crowd-meter.danger #crowd-label { left: -1.9vh; }
-#crowd-meter.danger #crowd-track { border-color: #ff5a5a; }
-#crowd-meter.danger #crowd-fill { background-color: #ff3333; }
-#crowd-meter.danger #crowd-label { color: #ff6b6b; }
-#crowd-meter.failed #crowd-track { border-color: #ff3333; }
-@media (max-aspect-ratio: 7/5) {
-    #crowd-anchor { left: auto; right: 5vh; top: 59vh; bottom: auto; }
-    #crowd-meter { left: auto; right: 0; top: auto; bottom: 0; }
-}
 /* The guitarist's readout (a second highway beside the drums; NoteHighwayCore::UpdateGuitarHud): streak, multiplier
    and score just outside the guitar highway's right rail. The anchor spans the centre line to that rail. */
 #guitar-anchor { position: absolute; left: 50%; bottom: 23%; height: 0; pointer-events: none; }
@@ -147,3 +123,41 @@
 #pause-options .choice-row .device-choice, #pause-options .choice-row .choice { display: block; width: auto; margin: 4dp; padding: 8dp 14dp; font-size: 18dp; border: 1dp #ffffff30; background-color: #ffffff08; }
 #pause-options .choice-row .device-choice:hover, #pause-options .choice-row .choice:hover { border-color: #ffffff80; }
 #pause-options .choice-row .device-choice.selected, #pause-options .choice-row .choice.selected { border-color: #66ff66; background-color: #66ff6618; }
+/* Song practice: the HUD's readout (top left) and the panel before the first pass and in the pause menu
+   (InGameMenuController::OpenPracticePanel). */
+#hud-practice { position: absolute; top: 16dp; left: 18dp; padding: 8dp 12dp; font-size: 18dp; color: #ffffffd0; background-color: #00000080; border-radius: 6dp; pointer-events: none; }
+#hud-practice .practice-hud-line { display: flex; margin: 2dp 0; }
+#hud-practice .practice-hud-line span { margin-right: 12dp; }
+#hud-practice .practice-hud-tag { color: #c090ff; font-weight: bold; letter-spacing: 2dp; }
+#hud-practice .practice-hud-speed { color: #ff9933; font-weight: bold; }
+#hud-practice .practice-hud-change { color: #66ff99; }
+#hud-practice .practice-hud-note { font-size: 16dp; color: #ffd166; }
+#hud-practice .practice-hud-hint { font-size: 14dp; color: #ffffff80; margin-top: 4dp; }
+#practice-panel { position: absolute; top: 6%; left: 50%; width: 760dp; max-width: 92vw; transform: translateX(-50%); max-height: 88vh; overflow-y: auto; text-align: center; }
+#practice-panel h2 { font-size: 40dp; color: #c090ff; letter-spacing: 4dp; }
+#practice-panel .practice-song { font-size: 22dp; color: #ffffffc0; margin: 4dp 0 8dp; }
+#practice-panel .practice-reason { font-size: 20dp; color: #ffd166; margin: 0 0 8dp; }
+#practice-panel .practice-label { font-size: 22dp; margin: 14dp 0 6dp; }
+#practice-panel .practice-loop { color: #ff9933; }
+#practice-panel .practice-help { font-size: 15dp; color: #ffffff90; margin: 0 0 8dp; }
+.practice-speed-row { display: flex; justify-content: center; align-items: center; }
+.practice-speed-row .practice-step { width: 56dp; padding: 6dp 0; font-size: 30dp; font-weight: bold; text-align: center; border: 1dp #ffffff50; border-radius: 6dp; }
+.practice-speed-row .practice-step:hover, .practice-speed-row .practice-step:focus { background-color: #ffffff20; border-color: #ff9933; }
+.practice-speed-row .practice-speed { width: 110dp; font-size: 36dp; font-weight: bold; color: #ff9933; text-align: center; }
+.practice-speed-row .practice-pitch { margin-left: 20dp; font-size: 16dp; }
+.practice-speed-row .practice-pitch:focus { border-color: #ff9933; }
+.practice-sections { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 auto 6dp; }
+.practice-section { display: block; width: 220dp; margin: 4dp; padding: 7dp 10dp; text-align: left; border: 1dp #ffffff30; border-radius: 5dp; background-color: #ffffff08; }
+.practice-section:hover, .practice-section:focus { border-color: #ff9933; background-color: #ffffff18; }
+.practice-section.selected { border-color: #c090ff; background-color: #8a4fd060; }
+.practice-section.focus { border-color: #ffd166; }
+.practice-section .section-name { display: block; font-size: 18dp; color: #ffffff; }
+.practice-section .section-detail { display: block; font-size: 14dp; color: #ffffff90; }
+.practice-section.selected:focus, .practice-section.focus:focus { border-color: #ff9933; }
+.practice-actions { display: flex; justify-content: center; margin: 8dp 0 4dp; }
+.practice-action { display: block; margin: 4dp 8dp; padding: 8dp 16dp; font-size: 18dp; border: 1dp #ffffff50; border-radius: 5dp; }
+.practice-action:hover, .practice-action:focus { background-color: #ffffff20; border-color: #ff9933; }
+.practice-action.on { color: #000000; background-color: #c090ff; border-color: #c090ff; }
+#practice-panel .menu-link { font-size: 34dp; margin-top: 10dp; }
+#results .results-practise-focus { font-size: 18dp; color: #ffd166; margin: 0 0 4dp; }
+#results .results-practice-history { font-size: 18dp; color: #ffffffb0; margin: 4dp 0; }

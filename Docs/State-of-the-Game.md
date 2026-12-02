@@ -228,3 +228,21 @@ Traps found on the way:
 
 - `Transform::SetScale` ignores a zero scale. `StageLights::UpdateLasers` relied on it to hide the laser bars (fixed: they are deactivated). `NoteHighwayCore::HideNote`, its beat lines and `GuitarHighway` still call `SetScale( 0 )` for "gone this frame"; it does nothing, and they are only right because the world deletes the entity before the frame is drawn.
 - On Direct3D the engine's volumetric fog falls back to its slow path (`Engine/Docs/State-of-the-Engine.md`, theme F). Every venue forces 64 fog steps, so a Windows build should be measured before anything else is tuned there.
+
+## 9. Campaign unlocks and records: what nobody has verified by eye, ear or kit (DRU-93, 2026-12-02)
+
+Epic DRU-93 (2026-11-27 to 2026-12-02: per-song campaign unlocks, the crowd meter, song practice, the record collection, the rooms' record displays and the COLLECTION station) was checked with unit tests, autoplay and headless lavapipe stills and xdotool runs. None of the following has been seen, heard or played by a person:
+
+- **The crowd meter under real hands.** No campaign song has been played on a kit against it. The per-set tuning came from simulated players, so whether set 1 is forgiving and set 13 fair is a guess, and so is whether Relaxed is the right size of help.
+- **The fail.** The 1.8 s tape-stop wind-down has not been heard, and the venue has no reaction of its own to a fail. The meter's strip has been seen only in stills, without a venue behind it and never beside a guitarist's highway.
+- **The results after a campaign song.** BEATEN / NOT ENOUGH / FAILED, PRACTISE IT focused first and the screen's scroll when it is taller than the window have not been driven with a pad or the kit.
+- **Slowed practice audio.** Neither pitch-corrected nor lowered playback has been heard, at any speed; the practice panel was driven headless with keys and clicks only.
+- **The locks in the menus.** LOCKED rows, LISTEN, RADIO ONLY, the next-up PRACTISE and the radio widget's lock line have not been clicked through by a person; the gig board's song lines and their PRACTISE buttons have not been reached with a pad or the kit.
+- **The collection's announcements.** "New tape", "pressed to vinyl" and "Gold pressing" lines on the results screen and in the hideout's notice have not been looked at.
+- **The records in motion.** The library's record sliding out and being held up, and the studio's turntable spinning, have only been seen as stills.
+- **Covers on a real GPU.** Every room's displays (up to 240 covers a display, 512-texel covers on the walls) and the station's cover grid were seen on lavapipe only; their memory and frame cost on hardware is unmeasured.
+- **The COLLECTION station's navigation.** Walking the covers with a gamepad's dpad or the kit's toms, and its buttons with the snare, was tried only through xdotool on the test room.
+- **ON THE RADIO and the radio's record pool** (the room's records, then favourites) have not been heard over a session.
+- **An old profile.** The version 1 → 2 → 3 migration has met unit-test JSON and one hand-written version 1 file (DRU-105, headless), not a real player's file from before 2026-11-27.
+- **What DRU-105's pass did see (2026-12-02, Debug build, lavapipe, autoplay and xdotool):** set 1 beaten song by song from a fresh profile with the locks opening in order and set 2 booked; a forced fail offering PRACTISE IT with the walk-out section preselected, practice leaving the profile byte-identical and returning to the hideout; a hand-written version 1 profile migrating with nothing re-locked; a locked library song refused and LISTEN putting it on the radio; the new F2 campaign and records rows and the F8 *Empty the meter* button. All of it silent and in stills.
+- **A failed run's results read oddly.** After a fail the big score and the Accuracy row are the run so far (32700 and 100.0% in a debug-emptied run), while the line under them and the profile say score 0 and the chart accuracy (8.6%). Nobody has decided which a player should see.

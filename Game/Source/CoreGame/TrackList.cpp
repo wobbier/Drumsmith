@@ -714,6 +714,155 @@ void TrackData::OnSaveTrackData( json& outJson )
     outJson["NoteCount"] = m_noteCount;
 }
 
+
+namespace
+{
+    // Keys of the reduced charts in NoteData.txt, by ChartDifficulty.
+    const char* const kReducedNoteKeys[TrackData::kReducedDifficulties] = { "EasyNotes", "MediumNotes", "HardNotes" };
+    const char* const kAssistKeys[static_cast<int>( TrackData::AssistSample::Count )] = { "Kick", "Snare", "HiHat" };
+
+
+    // A pad's saved name ("snare1") back to its id; Invalid for a name no pad has.
+    PadId PadFromSavedName( const std::string& inName )
+    {
+        for( int pad = 0; pad < PadId::COUNT; ++pad )
+        {
+            if( inName == PadUtils::GetPadId( static_cast<PadId>( pad ) ) )
+            {
+                return static_cast<PadId>( pad );
+            }
+        }
+        return PadId::Invalid;
+    }
+
+
+    // A reduced chart as compact rows: [time, pad] plus the velocity when it isn't 100 or the
+    // stroke isn't normal, plus the stroke when it isn't normal. A third of the bytes of
+    // Expert's objects, and these lists hold about twice its notes.
+    void SaveReducedNotes( std::vector<NoteData>& ioNotes, json& outRows )
+    {
+        // Sorted and de-duplicated as Expert's notes are (one note per pad per millisecond).
+        for( NoteData& note : ioNotes )
+        {
+            note.m_triggerTimeMS = static_cast<uint32_t>( std::max( 0.f, note.m_triggerTime ) * 1000.f );
+        }
+        std::stable_sort( ioNotes.begin(), ioNotes.end(), []( const NoteData& a, const NoteData& b ) {
+            return a.m_triggerTimeMS != b.m_triggerTimeMS ? a.m_triggerTimeMS < b.m_triggerTimeMS : a.m_editorLane < b.m_editorLane;
+        } );
+        ioNotes.erase( std::unique( ioNotes.begin(), ioNotes.end(), []( const NoteData& a, const NoteData& b ) {
+            return a.m_triggerTimeMS == b.m_triggerTimeMS && a.m_editorLane == b.m_editorLane;
+        } ), ioNotes.end() );
+        outRows = json::array();
+        for( NoteData& note : ioNotes )
+        {
+            if( note.m_editorLane < 0 || note.m_editorLane >= PadId::COUNT )
+            {
+                continue;
+            }
+            json row = json::array( { note.m_triggerTime, PadUtils::GetPadId( note.m_editorLane ) } );
+            if( note.m_velocity != 100 || note.m_articulation != Articulation::Normal )
+            {
+                row.push_back( note.m_velocity );
+            }
+            if( note.m_articulation != Articulation::Normal )
+            {
+                row.push_back( PadUtils::GetArticulationName( note.m_articulation ) );
+            }
+            outRows.push_back( std::move( row ) );
+        }
+    }
+
+
+    void LoadReducedNotes( const json& inRows, std::vector<NoteData>& outNotes )
+    {
+        outNotes.clear();
+        if( !inRows.is_array() )
+        {
+            return;
+        }
+        outNotes.reserve( inRows.size() );
+        for( const json& row : inRows )
+        {
+            if( !row.is_array() || row.size() < 2 || !row[0].is_number() || !row[1].is_string() )
+            {
+                continue;
+            }
+            NoteData note;
+            note.m_editorLane = PadFromSavedName( row[1].get<std::string>() );
+            if( note.m_editorLane == PadId::Invalid )
+            {
+                continue;
+            }
+            note.m_noteName = PadUtils::GetPadId( note.m_editorLane );
+            note.m_triggerTime = row[0].get<float>();
+            note.m_triggerTimeMS = static_cast<uint32_t>( std::max( 0.f, note.m_triggerTime ) * 1000.f );
+            if( row.size() >= 3 && row[2].is_number() )
+            {
+                note.m_velocity = static_cast<uint8_t>( std::clamp( row[2].get<int>(), 0, 127 ) );
+            }
+            if( row.size() >= 4 && row[3].is_string() )
+            {
+                note.m_articulation = PadUtils::GetArticulation( row[3].get<std::string>() );
+            }
+            outNotes.push_back( note );
+        }
+    }
+}
+
+
+const char* ChartDifficulties::Name( ChartDifficulty inDifficulty )
+{
+    switch( inDifficulty )
+    {
+    case ChartDifficulty::Easy: return "Easy";
+    case ChartDifficulty::Medium: return "Medium";
+    case ChartDifficulty::Hard: return "Hard";
+    case ChartDifficulty::Expert: return "Expert";
+    default: return "";
+    }
+}
+
+
+bool ChartDifficulties::Parse( const std::string& inName, ChartDifficulty& outDifficulty )
+{
+    std::string lower = inName;
+    std::transform( lower.begin(), lower.end(), lower.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+    for( int difficulty = 0; difficulty < static_cast<int>( ChartDifficulty::Count ); ++difficulty )
+    {
+        std::string name = Name( static_cast<ChartDifficulty>( difficulty ) );
+        std::transform( name.begin(), name.end(), name.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+        if( lower == name )
+        {
+            outDifficulty = static_cast<ChartDifficulty>( difficulty );
+            return true;
+        }
+    }
+    return false;
+}
+
+
+bool TrackData::HasDifficulty( ChartDifficulty inDifficulty ) const
+{
+    const int index = static_cast<int>( inDifficulty );
+    if( inDifficulty == ChartDifficulty::Expert )
+    {
+        return !m_noteData.empty();
+    }
+    return index >= 0 && index < kReducedDifficulties && !m_reducedNotes[index].empty();
+}
+
+
+const std::vector<NoteData>& TrackData::NotesFor( ChartDifficulty inDifficulty ) const
+{
+    const int index = static_cast<int>( inDifficulty );
+    if( index >= 0 && index < kReducedDifficulties && !m_reducedNotes[index].empty() )
+    {
+        return m_reducedNotes[index];
+    }
+    return m_noteData;
+}
+
+
 void TrackData::OnSaveNoteData( json& outJson )
 {
     // The millisecond stamp follows the time (notes placed in the editor used to keep a stale 0,
@@ -788,6 +937,24 @@ void TrackData::OnSaveNoteData( json& outJson )
     savePhrases( "StarPower", m_starPower );
     savePhrases( "DrumFills", m_drumFills );
     savePhrases( "DrumSolos", m_drumSolos );
+    savePhrases( "BigRockEndings", m_bigRockEndings );
+    savePhrases( "DrumRolls", m_drumRolls );
+    savePhrases( "DrumDoubleRolls", m_drumDoubleRolls );
+    for( int difficulty = 0; difficulty < kReducedDifficulties; ++difficulty )
+    {
+        if( !m_reducedNotes[difficulty].empty() )
+        {
+            SaveReducedNotes( m_reducedNotes[difficulty], outJson[kReducedNoteKeys[difficulty]] );
+        }
+    }
+    for( int sample = 0; sample < static_cast<int>( AssistSample::Count ); ++sample )
+    {
+        if( !m_practiceAssist[sample].empty() )
+        {
+            std::sort( m_practiceAssist[sample].begin(), m_practiceAssist[sample].end() );
+            outJson["PracticeAssist"][kAssistKeys[sample]] = m_practiceAssist[sample];
+        }
+    }
     if( m_authored )
     {
         outJson["Authored"] = true;
@@ -948,6 +1115,30 @@ void TrackData::OnLoadNoteData( const json& inJson )
     loadPhrases( "StarPower", m_starPower );
     loadPhrases( "DrumFills", m_drumFills );
     loadPhrases( "DrumSolos", m_drumSolos );
+    loadPhrases( "BigRockEndings", m_bigRockEndings );
+    loadPhrases( "DrumRolls", m_drumRolls );
+    loadPhrases( "DrumDoubleRolls", m_drumDoubleRolls );
+    // Files from before the reduced charts were imported have none: those songs are Expert only.
+    for( int difficulty = 0; difficulty < kReducedDifficulties; ++difficulty )
+    {
+        m_reducedNotes[difficulty].clear();
+        if( inJson.contains( kReducedNoteKeys[difficulty] ) )
+        {
+            LoadReducedNotes( inJson[kReducedNoteKeys[difficulty]], m_reducedNotes[difficulty] );
+        }
+    }
+    for( int sample = 0; sample < static_cast<int>( AssistSample::Count ); ++sample )
+    {
+        m_practiceAssist[sample].clear();
+        if( inJson.contains( "PracticeAssist" ) && inJson["PracticeAssist"].is_object() && inJson["PracticeAssist"].contains( kAssistKeys[sample] )
+            && inJson["PracticeAssist"][kAssistKeys[sample]].is_array() )
+        {
+            for( const json& time : inJson["PracticeAssist"][kAssistKeys[sample]] )
+            {
+                if( time.is_number() ) m_practiceAssist[sample].push_back( time.get<float>() );
+            }
+        }
+    }
     m_authored = inJson.contains( "Authored" ) && inJson["Authored"].is_boolean() && inJson["Authored"].get<bool>();
 }
 
@@ -1052,6 +1243,11 @@ void VenueData::Save( json& outJson ) const
     if( !m_guitarFrets.empty() ) saveSpans( m_guitarFrets, outJson["GuitarFrets"], true );
     if( !m_bassFrets.empty() ) saveSpans( m_bassFrets, outJson["BassFrets"], true );
     if( !m_guitarSolos.empty() ) saveSpans( m_guitarSolos, outJson["GuitarSolos"], false );
+    if( !m_guitarOpenNotes.empty() ) saveSpans( m_guitarOpenNotes, outJson["GuitarOpenNotes"], false );
+    if( !m_bassOpenNotes.empty() ) saveSpans( m_bassOpenNotes, outJson["BassOpenNotes"], false );
+    // Keys rows are [start, end, key].
+    if( !m_keysLeftHand.empty() ) saveSpans( m_keysLeftHand, outJson["KeysLeftHand"], true );
+    if( !m_keysRightHand.empty() ) saveSpans( m_keysRightHand, outJson["KeysRightHand"], true );
     if( !m_lyrics.empty() ) SaveCues( m_lyrics, outJson["Lyrics"] );
     if( !m_vocalPhrases.empty() ) saveSpans( m_vocalPhrases, outJson["VocalPhrases"], false );
     if( !m_vocalPercussion.empty() ) outJson["VocalPercussion"] = m_vocalPercussion;
@@ -1200,6 +1396,24 @@ void VenueData::Load( const json& inJson )
     };
     loadFrets( "GuitarFrets", m_guitarFrets );
     loadFrets( "BassFrets", m_bassFrets );
+    loadSpans( "GuitarOpenNotes", m_guitarOpenNotes );
+    loadSpans( "BassOpenNotes", m_bassOpenNotes );
+    for( SpanData& open : m_guitarOpenNotes ) open.m_member = Guitar;
+    for( SpanData& open : m_bassOpenNotes ) open.m_member = Bass;
+    const auto loadKeys = [&rows]( const char* inKey, std::vector<SpanData>& outKeys ) {
+        if( const json* keys = rows( inKey ) )
+        {
+            for( const json& row : *keys )
+            {
+                if( row.is_array() && row.size() >= 3 && row[0].is_number() && row[1].is_number() && row[2].is_number() )
+                {
+                    outKeys.push_back( SpanData{ row[0].get<float>(), row[1].get<float>(), std::clamp( row[2].get<int>(), 0, kKeysRange - 1 ) } );
+                }
+            }
+        }
+    };
+    loadKeys( "KeysLeftHand", m_keysLeftHand );
+    loadKeys( "KeysRightHand", m_keysRightHand );
     LoadCues( inJson, "SongEvents", m_songEvents );
     LoadCues( inJson, "Lyrics", m_lyrics );
     loadSpans( "VocalPhrases", m_vocalPhrases );

@@ -50,6 +50,12 @@ def finish(name, *extra):
     magick(out(name), *extra, "-strip", "-define", "png:exclude-chunks=date,time", out(name))
 
 
+def finish8(name):
+    """finish() at 8 bits a channel, for the big surfaces: half the file, nothing lost that the
+    cooked texture keeps."""
+    finish(name, "-depth", 8)
+
+
 def grain(path, amount=0.25, seed=1):
     """A fine film of noise over an image, for paper and photocopy texture."""
     magick(path, "(", "+clone", "-seed", seed, "-attenuate", amount, "+noise", "Gaussian", "-colorspace", "gray", ")",
@@ -82,29 +88,61 @@ def concrete_block():
     finish("ConcreteBlock")
 
 
+def tile_noise(path, size, seed, cells, soft=False):
+    """Grey noise that repeats seamlessly, for anything put on a surface more than once (plasma:
+    does not wrap, and its edges show as a grid). cells: (across, down) cell counts per octave,
+    coarsest first, each octave at half the weight of the one before. Each octave is random
+    values on a small grid, laid 3 x 3, enlarged and cut back to the middle copy, so its edges
+    meet their own far side. soft: round blotches with no grid to them (a finer grid, blurred
+    round its own edges first), for mottling; without it the cells stay crisp, for wood grain."""
+    octaves, weights = [], []
+    for k, (nx, ny) in enumerate(cells):
+        if soft:
+            nx, ny = nx * 3, ny * 3
+        octaves += ["(", "-size", f"{nx}x{ny}", "xc:gray", "-seed", seed + k, "+noise", "Random", "-colorspace", "gray",
+                    *(["-virtual-pixel", "tile", "-blur", "0x1.4", "-auto-level"] if soft else []), "-write", "mpr:cell", "+delete", "-size", f"{nx * 3}x{ny * 3}", "tile:mpr:cell",
+                    "-filter", "Cubic", "-resize", f"{size * 3}x{size * 3}!", "-gravity", "center", "-crop", f"{size}x{size}+0+0", "+repage", ")"]
+        weights.append(f"{0.5 ** k},1")
+    magick(*octaves, "-poly", " ".join(weights), "-auto-level", path)
+
+
+def wrapped(size, draw):
+    """One shape's -draw arguments at all nine wrapped places, so what runs off an edge of a
+    repeating picture comes back in at the other. draw(dx, dy) gives the -draw string."""
+    args = []
+    for dx in (-size, 0, size):
+        for dy in (-size, 0, size):
+            args += ["-draw", draw(dx, dy)]
+    return args
+
+
 def concrete_floor():
-    """2 x 2 m of old slab: mottled, a hairline crack, a few stains."""
+    """4 x 4 m of old slab: mottled, a hairline crack, a few stains. It repeats seamlessly."""
     rnd = random.Random(5)
-    s = 1024
-    magick("-size", f"{s}x{s}", "xc:rgb(132,127,118)", "(", "-size", f"{s}x{s}", "-seed", 21, "plasma:fractal", "-colorspace", "gray",
-           "-blur", "0x3", "-auto-level", "+level", "62%,100%", ")", "-compose", "multiply", "-composite", out("ConcreteFloor"))
-    # The crack: a wandering line.
-    x, y = 120, 0
-    pts = []
-    while y < s:
-        pts.append(f"{x},{y}")
+    s = 2048
+    tile_noise(tmp("mottle"), s, 21, [(3, 3), (6, 6), (12, 12), (24, 24), (48, 48), (96, 96)], soft=True)
+    magick("-size", f"{s}x{s}", "xc:rgb(132,127,118)", "(", tmp("mottle"), "+level", "62%,100%", ")",
+           "-compose", "multiply", "-composite", out("ConcreteFloor"))
+    # The crack: a wandering line, sheared so it leaves the bottom where it came in at the top.
+    x, y = 0, 0
+    walk = []
+    while y < s - 40:
+        walk.append((x, y))
         x += rnd.randint(-28, 34)
         y += rnd.randint(30, 70)
+    walk.append((x, s))
+    crack = wrapped(s, lambda dx, dy: "polyline " + " ".join(
+        f"{round(520 + px - x * py / s) + dx},{py + dy}" for px, py in walk))
     stains = []
     for _ in range(6):
-        cx, cy, r = rnd.randint(0, s), rnd.randint(0, s), rnd.randint(40, 140)
-        stains += ["-draw", f"ellipse {cx},{cy} {r},{int(r * 0.7)} 0,360"]
-    magick(out("ConcreteFloor"), "-stroke", "rgba(40,36,30,0.8)", "-strokewidth", 2, "-fill", "none",
-           "-draw", "polyline " + " ".join(pts), out("ConcreteFloor"))
-    magick(out("ConcreteFloor"), "(", "-size", f"{s}x{s}", "xc:none", "-fill", "rgba(50,44,36,0.35)", *stains, "-blur", "0x18", ")",
-           "-compose", "over", "-composite", out("ConcreteFloor"))
+        cx, cy, r = rnd.randint(0, s), rnd.randint(0, s), rnd.randint(50, 230)
+        ry, turn = int(r * rnd.uniform(0.45, 0.85)), rnd.randint(0, 179)
+        stains += wrapped(s, lambda dx, dy: f"translate {cx + dx},{cy + dy} rotate {turn} ellipse 0,0 {r},{ry} 0,360")
+    magick(out("ConcreteFloor"), "-stroke", "rgba(40,36,30,0.8)", "-strokewidth", 2, "-fill", "none", *crack, out("ConcreteFloor"))
+    magick(out("ConcreteFloor"), "(", "-size", f"{s}x{s}", "xc:none", "-fill", "rgba(50,44,36,0.28)", *stains,
+           "-virtual-pixel", "tile", "-blur", "0x44", ")", "-compose", "over", "-composite", out("ConcreteFloor"))
     grain(out("ConcreteFloor"), 0.7, 6)
-    finish("ConcreteFloor")
+    finish8("ConcreteFloor")
 
 
 def wood(name, light, dark, seed, knots=2):
@@ -640,25 +678,36 @@ def rules_sign():
 # The studio
 
 def oak_floor():
-    """Oak boards, 12 cm wide, running away from the camera (the picture is 1.2 x 1.2 m)."""
+    """Oak boards, 12 cm wide, running away from the camera (the picture is 2.4 x 2.4 m). It
+    repeats seamlessly: the grain wraps, each board is slid along its length by its own amount,
+    and a butt joint that would sit on the picture's edge is on a board like any other."""
     n = "OakFloor"
     rnd = random.Random(301)
-    w = 1024
-    magick("-size", "128x1024", "-seed", 302, "plasma:fractal", "-colorspace", "gray", "-resize", f"{w}x{w}!", "-motion-blur", "0x30+90",
+    w, boards = 2048, 20
+    edges = [round(i * w / boards) for i in range(boards + 1)]
+    tile_noise(tmp("grain"), w, 302, [(40, 2), (80, 3), (160, 5), (320, 8), (640, 12)])
+    strips = []
+    for i in range(boards):
+        strips += ["(", "mpr:grain", "-roll", f"+{rnd.randint(0, w - 1)}+{rnd.randint(0, w - 1)}",
+                   "-crop", f"{edges[i + 1] - edges[i]}x{w}+{edges[i]}+0", "+repage", ")"]
+    magick(tmp("grain"), "-write", "mpr:grain", "+delete", *strips, "+append",
            "-auto-level", "+level-colors", "rgb(120,78,42),rgb(196,148,96)", out(n))
-    seams = []
-    for i in range(11):
-        x = int(i * w / 10)
-        seams += ["-draw", f"line {x},0 {x},{w}"]
-        y = rnd.randint(0, w)
-        seams += ["-draw", f"line {x},{y} {x + w // 10},{y}"]
-    tints = []
-    for i in range(10):
+    seams, tints = [], []
+    for i in range(boards):
+        x0, x1 = edges[i], edges[i + 1]
         v = rnd.randint(-18, 18)
-        tints += ["-fill", f"rgba({128 + v},{90 + v},{50 + v},0.25)", "-draw", f"rectangle {int(i * w / 10)},0 {int((i + 1) * w / 10)},{w}"]
-    magick(out(n), *tints, "-stroke", "rgb(60,38,20)", "-strokewidth", 3, *seams, out(n))
+        tints += ["-fill", f"rgba({128 + v},{90 + v},{50 + v},0.25)", "-draw", f"rectangle {x0},0 {x1 - 1},{w}"]
+        seams += ["-draw", f"line {x0},0 {x0},{w}"]
+        # Boards 1.2 to 2.4 m long: one joint, sometimes two, in the picture's length.
+        y = rnd.randint(0, w - 1)
+        seams += ["-draw", f"line {x0},{y} {x1},{y}"]
+        if rnd.random() < 0.4:
+            y2 = (y + rnd.randint(w * 2 // 5, w * 3 // 5)) % w
+            seams += ["-draw", f"line {x0},{y2} {x1},{y2}"]
+    seams += ["-draw", f"line {w},0 {w},{w}"]
+    magick(out(n), "-stroke", "none", *tints, "-stroke", "rgb(60,38,20)", "-strokewidth", 3, *seams, out(n))
     grain(out(n), 0.35, 303)
-    finish(n)
+    finish8(n)
 
 
 def wood_slats():

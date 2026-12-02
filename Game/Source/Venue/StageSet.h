@@ -48,6 +48,11 @@ private:
     void BuildArena( VenueKit& inKit, Transform& inRoot );
     void BuildClub( VenueKit& inKit, Transform& inRoot, uint32_t inSeed );
     void BuildFestival( VenueKit& inKit, Transform& inRoot, uint32_t inSeed );
+    // Where dressing laid out by hand around a member goes (the riser, a pedalboard and wedge):
+    // inRoot while their spot faces as in the rooms, else a pivot at their feet turned with
+    // VenuePlan::TurnFromRoom. outShift is what to take off a venue-space position to place it
+    // under the parent returned (zero for inRoot).
+    Transform& MemberFrame( VenueKit& inKit, Transform& inRoot, int inMember, Vector3& outShift ) const;
 
     // LED pieces, tinted each frame.
     std::vector<EntityHandle> m_edgeStrip;     // along the stage's front edge

@@ -7,6 +7,9 @@ namespace People
     // A character: its rigged model (the band's Performer), and the rigid pieces a crowd figure is
     // made of (Puppet; each [0] at full detail, [1] decimated) with where they join, in figure
     // space at a scale of 1.
+    constexpr int kFrontCount = 12;
+    constexpr float kFrontBase = -0.100f;
+    constexpr float kFrontStep = 0.050f;
     struct Person
     {
         const char* Model;
@@ -22,33 +25,42 @@ namespace People
         glm::vec3 Mouth;            // from the head bone
         const char* MouthModel;     // the mouth piece, shaped to the face around Mouth (its pivot)
         float MouthTilt;            // degrees about x that stand the piece's height along the face
+        float Front[kFrontCount];   // the body's front ahead of Hips, every kFrontStep up from kFrontBase above them
     };
 
     inline const Person kPeople[] = {
         { "Assets/Models/People/BodyType1_Daughter_01.fbx", { "Assets/Models/People/Crowd/Daughter_01/Legs.obj", "Assets/Models/People/Crowd/Daughter_01/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/Daughter_01/Torso.obj", "Assets/Models/People/Crowd/Daughter_01/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/Daughter_01/Head.obj", "Assets/Models/People/Crowd/Daughter_01/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/Daughter_01/ArmL.obj", "Assets/Models/People/Crowd/Daughter_01/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/Daughter_01/ArmR.obj", "Assets/Models/People/Crowd/Daughter_01/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/Daughter_01/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/Daughter_01/Mouth.obj", -1.11f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/Daughter_01/Mouth.obj", -1.11f,
+            { 0.0826f, 0.1049f, 0.1091f, 0.1105f, 0.1081f, 0.1132f, 0.1153f, 0.1173f, 0.1252f, 0.1456f, 0.1447f, 0.1293f } },
         { "Assets/Models/People/BodyType1_Mother_01.fbx", { "Assets/Models/People/Crowd/Mother_01/Legs.obj", "Assets/Models/People/Crowd/Mother_01/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/Mother_01/Torso.obj", "Assets/Models/People/Crowd/Mother_01/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/Mother_01/Head.obj", "Assets/Models/People/Crowd/Mother_01/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/Mother_01/ArmL.obj", "Assets/Models/People/Crowd/Mother_01/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/Mother_01/ArmR.obj", "Assets/Models/People/Crowd/Mother_01/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/Mother_01/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/Mother_01/Mouth.obj", -1.11f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/Mother_01/Mouth.obj", -1.11f,
+            { 0.0979f, 0.0967f, 0.0994f, 0.1108f, 0.1229f, 0.1221f, 0.1153f, 0.1202f, 0.1297f, 0.1535f, 0.1505f, 0.1283f } },
         { "Assets/Models/People/BodyType1_Mother_02.fbx", { "Assets/Models/People/Crowd/Mother_02/Legs.obj", "Assets/Models/People/Crowd/Mother_02/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/Mother_02/Torso.obj", "Assets/Models/People/Crowd/Mother_02/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/Mother_02/Head.obj", "Assets/Models/People/Crowd/Mother_02/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/Mother_02/ArmL.obj", "Assets/Models/People/Crowd/Mother_02/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/Mother_02/ArmR.obj", "Assets/Models/People/Crowd/Mother_02/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/Mother_02/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/Mother_02/Mouth.obj", -1.12f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/Mother_02/Mouth.obj", -1.12f,
+            { 0.0954f, 0.0965f, 0.1066f, 0.1115f, 0.1108f, 0.1132f, 0.1153f, 0.1173f, 0.1252f, 0.1456f, 0.1447f, 0.1274f } },
         { "Assets/Models/People/BodyType1_Rigged.fbx", { "Assets/Models/People/Crowd/Rigged/Legs.obj", "Assets/Models/People/Crowd/Rigged/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/Rigged/Torso.obj", "Assets/Models/People/Crowd/Rigged/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/Rigged/Head.obj", "Assets/Models/People/Crowd/Rigged/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/Rigged/ArmL.obj", "Assets/Models/People/Crowd/Rigged/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/Rigged/ArmR.obj", "Assets/Models/People/Crowd/Rigged/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/Rigged/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1316f ), "Assets/Models/People/Crowd/Rigged/Mouth.obj", -0.54f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1316f ), "Assets/Models/People/Crowd/Rigged/Mouth.obj", -0.54f,
+            { 0.1101f, 0.1562f, 0.1701f, 0.1786f, 0.1844f, 0.1872f, 0.1825f, 0.1778f, 0.1618f, 0.1547f, 0.1473f, 0.1294f } },
         { "Assets/Models/People/BodyType1_SchoolBoy_01.fbx", { "Assets/Models/People/Crowd/SchoolBoy_01/Legs.obj", "Assets/Models/People/Crowd/SchoolBoy_01/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/SchoolBoy_01/Torso.obj", "Assets/Models/People/Crowd/SchoolBoy_01/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/SchoolBoy_01/Head.obj", "Assets/Models/People/Crowd/SchoolBoy_01/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/SchoolBoy_01/ArmL.obj", "Assets/Models/People/Crowd/SchoolBoy_01/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/SchoolBoy_01/ArmR.obj", "Assets/Models/People/Crowd/SchoolBoy_01/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/SchoolBoy_01/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1308f ), "Assets/Models/People/Crowd/SchoolBoy_01/Mouth.obj", 0.00f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1308f ), "Assets/Models/People/Crowd/SchoolBoy_01/Mouth.obj", 0.00f,
+            { 0.1396f, 0.1391f, 0.1462f, 0.1537f, 0.1597f, 0.1620f, 0.1627f, 0.1635f, 0.1638f, 0.1577f, 0.1420f, 0.1274f } },
         { "Assets/Models/People/BodyType1_SchoolGirl_01.fbx", { "Assets/Models/People/Crowd/SchoolGirl_01/Legs.obj", "Assets/Models/People/Crowd/SchoolGirl_01/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/SchoolGirl_01/Torso.obj", "Assets/Models/People/Crowd/SchoolGirl_01/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/SchoolGirl_01/Head.obj", "Assets/Models/People/Crowd/SchoolGirl_01/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/SchoolGirl_01/ArmL.obj", "Assets/Models/People/Crowd/SchoolGirl_01/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/SchoolGirl_01/ArmR.obj", "Assets/Models/People/Crowd/SchoolGirl_01/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/SchoolGirl_01/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/SchoolGirl_01/Mouth.obj", -1.12f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1268f ), "Assets/Models/People/Crowd/SchoolGirl_01/Mouth.obj", -1.12f,
+            { 0.1409f, 0.1323f, 0.1176f, 0.1129f, 0.1097f, 0.1087f, 0.1149f, 0.1219f, 0.1313f, 0.1379f, 0.1467f, 0.1276f } },
         { "Assets/Models/People/BodyType1_ShopKeeper_01.fbx", { "Assets/Models/People/Crowd/ShopKeeper_01/Legs.obj", "Assets/Models/People/Crowd/ShopKeeper_01/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/ShopKeeper_01/Torso.obj", "Assets/Models/People/Crowd/ShopKeeper_01/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/ShopKeeper_01/Head.obj", "Assets/Models/People/Crowd/ShopKeeper_01/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/ShopKeeper_01/ArmL.obj", "Assets/Models/People/Crowd/ShopKeeper_01/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/ShopKeeper_01/ArmR.obj", "Assets/Models/People/Crowd/ShopKeeper_01/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/ShopKeeper_01/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1308f ), "Assets/Models/People/Crowd/ShopKeeper_01/Mouth.obj", 0.00f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1308f ), "Assets/Models/People/Crowd/ShopKeeper_01/Mouth.obj", 0.00f,
+            { 0.1077f, 0.1123f, 0.1220f, 0.1258f, 0.1290f, 0.1330f, 0.1366f, 0.1372f, 0.1376f, 0.1373f, 0.1391f, 0.1117f } },
         { "Assets/Models/People/BodyType1_Son_01.fbx", { "Assets/Models/People/Crowd/Son_01/Legs.obj", "Assets/Models/People/Crowd/Son_01/Legs_Lo.obj" }, { "Assets/Models/People/Crowd/Son_01/Torso.obj", "Assets/Models/People/Crowd/Son_01/Torso_Lo.obj" }, { "Assets/Models/People/Crowd/Son_01/Head.obj", "Assets/Models/People/Crowd/Son_01/Head_Lo.obj" },
             { { "Assets/Models/People/Crowd/Son_01/ArmL.obj", "Assets/Models/People/Crowd/Son_01/ArmL_Lo.obj" }, { "Assets/Models/People/Crowd/Son_01/ArmR.obj", "Assets/Models/People/Crowd/Son_01/ArmR_Lo.obj" } }, "Assets/Models/People/Crowd/Son_01/Body_Lo.obj",
-            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1308f ), "Assets/Models/People/Crowd/Son_01/Mouth.obj", 0.34f },
+            glm::vec3( -0.0000f, 0.8763f, -0.0000f ), glm::vec3( -0.0000f, 1.4490f, -0.0242f ), { glm::vec3( -0.1910f, 1.3904f, -0.0484f ), glm::vec3( 0.1910f, 1.3904f, -0.0484f ) }, 0.6795f, glm::vec3( 0.0000f, -0.0080f, 0.1308f ), "Assets/Models/People/Crowd/Son_01/Mouth.obj", 0.34f,
+            { 0.0913f, 0.1090f, 0.1277f, 0.1346f, 0.1370f, 0.1392f, 0.1566f, 0.1520f, 0.1384f, 0.1335f, 0.1269f, 0.1260f } },
     };
     constexpr int kCount = 8;
 

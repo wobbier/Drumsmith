@@ -30,7 +30,7 @@
                 <div class="song-actions">
                     <button class="song-action download" data-if="!track.installed && !track.busy" data-event-click="download(track.index)">DOWNLOAD TRACK</button>
                     <button class="song-action download" data-if="track.update" data-event-click="update(track.index)">UPDATE</button>
-                    <button class="song-action play" data-if="track.installed" data-event-click="play(track.index)">PLAY</button>
+                    <button class="song-action play" data-if="track.installed && !track.locked" data-event-click="play(track.index)">PLAY</button>
                     <button class="song-action tools" data-if="track.installed && tools" data-event-click="edit(track.index)">EDIT CHART</button>
                 </div>
                 <span class="song-notes">{{track.state}}</span>
@@ -53,7 +53,8 @@
             <p class="detail-state" data-if="detail_state != ''">{{detail_state}}</p>
             <button id="download-selected" class="detail-action pink" data-if="!detail_installed && !detail_busy" data-event-click="download(selected)">Download</button>
             <button id="update-selected" class="detail-action pink" data-if="detail_update" data-event-click="update(selected)">Update</button>
-            <button id="play-selected" class="detail-action green" data-if="detail_installed" data-event-click="play(selected)">PLAY</button>
+            <button id="play-selected" class="detail-action green" data-if="detail_installed && detail_lock_text == ''" data-event-click="play(selected)">PLAY</button>
+            <p class="detail-state detail-lock" data-if="detail_installed && detail_lock_text != ''">{{detail_lock_text}}</p>
             <button id="preview-selected" class="detail-action" data-if="!detail_busy" data-event-click="preview(selected)">Preview</button>
             <button class="detail-action" data-if="detail_installed && tools" data-event-click="edit(selected)">Edit chart</button>
             <p class="listen-caption">Hear the original on</p>
@@ -87,7 +88,8 @@
     <div id="track-radio" data-if="radio_available" data-class-visible="radio_visible" data-event-mouseover="radio_show">
         <img class="radio-art" data-attr-src="radio_art"/>
         <div class="radio-details">
-            <div class="radio-caption">NOW PLAYING</div>
+            <div class="radio-caption" data-if="radio_locked == 0">NOW PLAYING</div>
+            <div id="radio-lock" data-if="radio_locked > 0">{{radio_lock_text}}</div>
             <div id="radio-title">{{radio_title}}</div>
             <div id="radio-artist">{{radio_artist}}</div>
             <div class="radio-controls">
@@ -95,7 +97,7 @@
                     <input id="radio-seek" type="range" min="0" max="1000" step="1" data-attr-value="radio_progress" data-event-change="seek(ev.value)"/>
                     <div class="radio-times"><span>{{radio_position}}</span><span>{{radio_duration}}</span></div>
                 </div>
-                <button id="radio-play" data-event-click="radio_play">Play</button>
+                <button id="radio-play" data-class-disabled="radio_locked > 0" data-event-click="radio_play">Play</button>
                 <button id="radio-skip" data-event-click="skip">Skip</button>
             </div>
         </div>

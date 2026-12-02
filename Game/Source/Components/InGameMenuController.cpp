@@ -10,15 +10,19 @@
 #include "CoreGame/PracticeSession.h"
 #include "Config/PlayerProfile.h"
 #include "Core/CommandLine.h"
+#include "Cores/NoteHighwayCore.h"
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
 #include <Engine/PlayerSettings.h>
+#include <Engine/World.h>
 #include <Events/SceneEvents.h>
 #include <RmlUi/Core.h>
 #include <algorithm>
 #include <cstdlib>
+#include <cctype>
 #include <cmath>
+#include <cstdio>
 
 namespace
 {
@@ -49,6 +53,23 @@ namespace
 #else
     constexpr const char* kPauseHint = "Esc \xE2\x80\x94 Pause";
 #endif
+
+
+    // The gameplay scene's highway, for song practice's settings and sections.
+    NoteHighwayCore* HighwayCore()
+    {
+        const SharedPtr<World> world = GetEngine().GetWorld().lock();
+        return world ? world->GetCore<NoteHighwayCore>() : nullptr;
+    }
+
+
+    std::string ClockText( double inMs )
+    {
+        const int seconds = static_cast<int>( std::max( 0.0, inMs ) / 1000.0 );
+        char text[16];
+        std::snprintf( text, sizeof( text ), "%d:%02d", seconds / 60, seconds % 60 );
+        return text;
+    }
 }
 
 InGameMenuController::InGameMenuController()
@@ -62,6 +83,7 @@ void InGameMenuController::SetPaused( bool inPaused )
     if( m_paused == inPaused ) return;
     m_paused = inPaused;
     m_options = false;
+    m_practicePanel = false;
     if( m_paused )
     {
         InGamePauseCurrentTrack().Fire();
@@ -71,6 +93,12 @@ void InGameMenuController::SetPaused( bool inPaused )
     {
         InGameResumeCurrentTrack().Fire();
         m_focusTarget = nullptr;
+        // The practice panel's picks take effect as the song goes on (after the resume's run-up
+        // is set, so a new pass's jump to its count-in is the one that counts).
+        if( m_practiceSetup || m_pickDirty || m_pickRestart )
+        {
+            ApplyPracticePicks();
+        }
     }
 }
 
@@ -90,9 +118,12 @@ void InGameMenuController::LeaveSong( bool inCalibration, bool inLesson )
     // Out of the song for good (not a Retry or a Restart): a song practice run's request goes
     // with it, or the same song launched from the library next would be practice again, and
     // unrecorded (PracticeSession::Request).
+    // Song practice started from a gig (the results' PRACTISE IT, the gig board) goes home.
+    const PracticeRequest* request = PracticeSession::CurrentRequest();
+    const bool home = request && request->ReturnToHideout;
     PracticeSession::ClearRequest();
     LoadSceneEvent load;
-    load.Level = inCalibration ? "Assets/MainMenu.lvl" : inLesson ? "Assets/Practice.lvl" : "Assets/TrackList.lvl";
+    load.Level = inCalibration || home ? "Assets/MainMenu.lvl" : inLesson ? "Assets/Practice.lvl" : "Assets/TrackList.lvl";
     load.Queue();
 }
 
@@ -101,15 +132,30 @@ void InGameMenuController::PractiseSong( int inTrackIndex )
 {
     // The results' PRACTISE IT on a campaign song that wasn't beaten: out of the gig (a gig's
     // song is never practice, and leaving keeps what was beaten), and the same song again as
-    // song practice: the whole song at full speed, no loop. Choosing a speed and sections is
-    // the practice setup's job.
+    // song practice, with the practice panel open before it starts and the section the run went
+    // worst in (NoteHighwayCore::PracticeFocusOfRun) already picked as the loop. Leaving it
+    // goes back to the hideout, where the gig was.
     if( inTrackIndex < 0 )
     {
         return;
     }
-    GigSession::GetInstance().End();
     PracticeRequest request;
     request.TrackIndex = inTrackIndex;
+    request.Setup = true;
+    request.ReturnToHideout = true;
+    if( const NoteHighwayCore* core = HighwayCore() )
+    {
+        const PracticeFocus& focus = core->PracticeFocusOfRun();
+        if( focus.Section >= 0 )
+        {
+            request.FirstSection = request.LastSection = focus.Section;
+            if( const RmlUiCore* ui = GetEngine().RmlUi )
+            {
+                request.Reason = ui->ModelGetString( "in_game", "practise_focus" );
+            }
+        }
+    }
+    GigSession::GetInstance().End();
     PracticeSession::Request( request );
     LoadSceneEvent load;
     load.Level = "Assets/Example.lvl";
@@ -123,6 +169,93 @@ void InGameMenuController::PractiseSong( int inTrackIndex )
 }
 
 
+void InGameMenuController::OpenPracticePanel( bool inSetup )
+{
+    const NoteHighwayCore* core = HighwayCore();
+    if( !core || !core->HasNoStakes() )
+    {
+        return;
+    }
+    const PracticeSession& practice = core->SongPractice();
+    if( !m_pickDirty )
+    {
+        // What the run is playing now; picks not yet applied (the panel closed without resuming)
+        // are kept.
+        m_pickSpeed = practice.SpeedPercent();
+        m_pickFirst = practice.FirstSection();
+        m_pickLast = practice.LastSection();
+        m_pickPitch = practice.KeepPitch();
+    }
+    m_practiceSetup = m_practiceSetup || inSetup;
+    m_practicePanel = true;
+    m_options = false;
+    m_focusTarget = "practice-go";
+    FillPracticePanel();
+}
+
+
+void InGameMenuController::FillPracticePanel()
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    const NoteHighwayCore* core = HighwayCore();
+    if( !ui || !core )
+    {
+        return;
+    }
+    const std::vector<PracticeSection>& sections = core->SongPractice().Sections();
+    const int count = static_cast<int>( sections.size() );
+    ui->ModelSetListCount( "in_game", "practice_sections", count );
+    int notes = 0;
+    for( int i = 0; i < count; ++i )
+    {
+        const bool selected = m_pickFirst >= 0 && i >= m_pickFirst && i <= m_pickLast;
+        notes += selected ? sections[i].Notes : 0;
+        ui->ModelSetItemNumber( "in_game", "practice_sections", i, "index", i );
+        ui->ModelSetItemString( "in_game", "practice_sections", i, "name", sections[i].Name );
+        // Where it starts (unless its name is already its times: a chart without sections) and its notes.
+        const std::string notesText = std::to_string( sections[i].Notes ) + ( sections[i].Notes == 1 ? " note" : " notes" );
+        const std::string& name = sections[i].Name;
+        const size_t colon = name.find( ':' );
+        const bool timeName = !name.empty() && std::isdigit( static_cast<unsigned char>( name[0] ) ) != 0 && colon != std::string::npos && colon <= 2;
+        ui->ModelSetItemString( "in_game", "practice_sections", i, "detail", timeName ? notesText : ClockText( sections[i].StartMs ) + ", " + notesText );
+        ui->ModelSetItemNumber( "in_game", "practice_sections", i, "selected", selected ? 1 : 0 );
+        ui->ModelSetItemNumber( "in_game", "practice_sections", i, "focus", i == m_focusSection ? 1 : 0 );
+    }
+    std::string loop = "Whole song";
+    if( m_pickFirst >= 0 && m_pickFirst < count && m_pickLast >= m_pickFirst && m_pickLast < count )
+    {
+        loop = m_pickFirst == m_pickLast ? sections[m_pickFirst].Name : sections[m_pickFirst].Name + " to " + sections[m_pickLast].Name;
+        loop += ", " + std::to_string( notes ) + ( notes == 1 ? " note" : " notes" );
+    }
+    ui->ModelSetString( "in_game", "practice_pick_loop", loop );
+    ui->ModelSetNumber( "in_game", "practice_pick_first", m_pickFirst );
+    ui->ModelSetNumber( "in_game", "practice_pick_speed", m_pickSpeed );
+    ui->ModelSetNumber( "in_game", "practice_pick_pitch", m_pickPitch ? 1 : 0 );
+}
+
+
+void InGameMenuController::ApplyPracticePicks()
+{
+    if( NoteHighwayCore* core = HighwayCore() )
+    {
+        core->ApplyPracticeSettings( m_pickSpeed, m_pickFirst, m_pickLast, m_pickPitch, m_pickRestart );
+    }
+    if( m_practiceSetup )
+    {
+        // Started: a Retry or a Restart goes straight back in with these settings.
+        if( const PracticeRequest* pending = PracticeSession::CurrentRequest() )
+        {
+            PracticeRequest request = *pending;
+            request.Setup = false;
+            PracticeSession::AmendRequest( request );
+        }
+    }
+    m_practiceSetup = false;
+    m_pickDirty = false;
+    m_pickRestart = false;
+}
+
+
 void InGameMenuController::Update( float inDeltaTime )
 {
     RmlUiCore* ui = GetEngine().RmlUi;
@@ -131,7 +264,8 @@ void InGameMenuController::Update( float inDeltaTime )
     if( !m_modelReady )
     {
         ui->ModelEnsure( "in_game" );
-        for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise" } )
+        for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_empty_meter", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise",
+            "practice_open", "practice_back", "practice_go", "practice_speed", "practice_section", "practice_whole", "practice_restart", "practice_pitch", "practice_setup_again" } )
             ui->ModelRegisterEvent( "in_game", event );
         ui->ModelSetString( "in_game", "status", "" );
         ui->ModelSetString( "in_game", "pause_hint", kPauseHint );
@@ -149,6 +283,8 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetNumber( "in_game", "debug_guitar_autoplay", CommandLine::Has( "--guitar-autoplay" ) ? 1 : 0 );
         // Hides the highway to watch the venue; the song still plays and scores (--hide-highway).
         ui->ModelSetNumber( "in_game", "debug_highway_hidden", CommandLine::Has( "--hide-highway" ) ? 1 : 0 );
+        // "Empty the meter": a request NoteHighwayCore takes (and clears) on its next frame.
+        ui->ModelSetNumber( "in_game", "debug_empty_meter", 0 );
         // The karaoke line (NoteHighwayCore::UpdateLyrics), registered up front so setting it
         // later doesn't reload the document.
         ui->ModelSetNumber( "in_game", "lyrics_shown", 0 );
@@ -156,6 +292,15 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetString( "in_game", "lyric_rest", "" );
         ui->ModelSetString( "in_game", "lyric_next", "" );
         ui->ModelSetString( "in_game", "midi_notice", "" );
+        // Song practice's panel (OpenPracticePanel).
+        ui->ModelSetNumber( "in_game", "practice_panel", 0 );
+        ui->ModelSetNumber( "in_game", "practice_setup", 0 );
+        ui->ModelSetNumber( "in_game", "practice_pick_speed", 100 );
+        ui->ModelSetNumber( "in_game", "practice_pick_pitch", 1 );
+        ui->ModelSetNumber( "in_game", "practice_pick_first", -1 );
+        ui->ModelSetString( "in_game", "practice_pick_loop", "" );
+        ui->ModelSetString( "in_game", "practice_reason", "" );
+        ui->ModelSetListCount( "in_game", "practice_sections", 0 );
         m_modelReady = true;
     }
 
@@ -176,14 +321,15 @@ void InGameMenuController::Update( float inDeltaTime )
     // On the results screen Escape leaves for the library instead of pausing.
     const bool finished = ui->ModelGetNumber( "in_game", "finished" ) != 0;
     // The results open with the way onward focused, so one accept (Enter, a gamepad's South, the
-    // snare) carries on. Whichever of these the screen is showing, in this order.
+    // snare) carries on: after a campaign song that wasn't beaten, that is PRACTISE IT. Whichever
+    // of these the screen is showing, in this order.
     if( !finished )
     {
         m_resultsFocused = false;
     }
     else if( !m_resultsFocused )
     {
-        for( const char* id : { "results-gig-next", "results-continue", "results-lessons", "results-gig-leave", "calibration-apply", "calibration-retry" } )
+        for( const char* id : { "results-gig-next", "results-practise", "results-continue", "results-lessons", "results-gig-leave", "calibration-apply", "calibration-retry" } )
         {
             for( const auto& loaded : ui->GetLoadedDocuments() )
             {
@@ -217,6 +363,29 @@ void InGameMenuController::Update( float inDeltaTime )
     else if( !m_paused && !unplugged )
     {
         ui->ModelSetString( "in_game", "midi_notice", "" );
+    }
+    // A song practice run asked to open on the practice panel (PracticeRequest::Setup): the song
+    // holds, paused, until the player starts it.
+    if( !m_practiceChecked && !finished )
+    {
+        const NoteHighwayCore* core = HighwayCore();
+        if( core && !core->HasNoStakes() && ui->ModelGetNumber( "in_game", "playing" ) != 0 )
+        {
+            // A run that isn't song practice: nothing to look for.
+            m_practiceChecked = true;
+        }
+        else if( core && core->HasNoStakes() )
+        {
+            m_practiceChecked = true;
+            const PracticeRequest* request = PracticeSession::CurrentRequest();
+            if( request && request->Setup )
+            {
+                m_focusSection = request->Reason.empty() ? -1 : request->FirstSection;
+                ui->ModelSetString( "in_game", "practice_reason", request->Reason );
+                SetPaused( true );
+                OpenPracticePanel( true );
+            }
+        }
     }
     const bool menuKey = MenuKeyPressed( GetEngine().GetInput() );
     const bool calibration = ui->ModelGetNumber( "in_game", "calibration" ) != 0;
@@ -254,11 +423,74 @@ void InGameMenuController::Update( float inDeltaTime )
             m_options = false;
             m_focusTarget = "options";
         }
+        else if( m_practicePanel )
+        {
+            // Back to the pause menu, as BACK: the picks are dropped.
+            m_practicePanel = false;
+            m_pickDirty = m_pickRestart = false;
+            m_focusTarget = "practice-open";
+        }
         else SetPaused( !m_paused );
     }
     for( std::string event; !( event = ui->ModelPollEvent( "in_game" ) ).empty(); )
     {
+        if( event == "practice_setup_again" )
+        {
+            // The results of a practice run: the same song again, opening on the practice panel.
+            if( const PracticeRequest* pending = PracticeSession::CurrentRequest() )
+            {
+                PracticeRequest request = *pending;
+                request.Setup = true;
+                request.Reason.clear();
+                PracticeSession::AmendRequest( request );
+            }
+            event = "retry";
+        }
         if( event == "resume" ) SetPaused( false );
+        else if( event == "practice_open" && m_paused ) OpenPracticePanel( false );
+        else if( event == "practice_back" )
+        {
+            // A cancel: what was picked and not started is dropped (the panel reopens on what
+            // the run is playing).
+            m_practicePanel = false;
+            m_pickDirty = m_pickRestart = false;
+            m_focusTarget = "practice-open";
+        }
+        else if( event == "practice_go" ) SetPaused( false );
+        else if( event == "practice_restart" )
+        {
+            m_pickRestart = true;
+            SetPaused( false );
+        }
+        else if( event == "practice_speed" )
+        {
+            const int steps = static_cast<int>( UIModel::ArgNumber( UIModel::LastEventArgs( *ui, "in_game" ), 0 ) );
+            const int speed = PracticeSession::StepSpeed( m_pickSpeed, steps );
+            m_pickDirty = m_pickDirty || speed != m_pickSpeed;
+            m_pickSpeed = speed;
+            FillPracticePanel();
+        }
+        else if( event == "practice_section" )
+        {
+            const int picked = static_cast<int>( UIModel::ArgNumber( UIModel::LastEventArgs( *ui, "in_game" ), 0, -1.0 ) );
+            const std::pair<int, int> loop = PracticeSession::PickSection( m_pickFirst, m_pickLast, picked );
+            m_pickDirty = m_pickDirty || loop.first != m_pickFirst || loop.second != m_pickLast;
+            m_pickFirst = loop.first;
+            m_pickLast = loop.second;
+            FillPracticePanel();
+        }
+        else if( event == "practice_whole" )
+        {
+            m_pickDirty = m_pickDirty || m_pickFirst >= 0;
+            m_pickFirst = m_pickLast = -1;
+            FillPracticePanel();
+        }
+        else if( event == "practice_pitch" )
+        {
+            m_pickPitch = !m_pickPitch;
+            m_pickDirty = true;
+            FillPracticePanel();
+        }
         else if( event == "options" )
         {
             m_options = true;
@@ -370,6 +602,10 @@ void InGameMenuController::Update( float inDeltaTime )
         {
             ui->ModelSetNumber( "in_game", "debug_highway_hidden", ui->ModelGetNumber( "in_game", "debug_highway_hidden" ) == 0 );
         }
+        else if( event == "debug_empty_meter" )
+        {
+            ui->ModelSetNumber( "in_game", "debug_empty_meter", 1 );
+        }
         else if( event == "debug_seek" )
         {
             // The slider also reports the value the HUD moves it to; only a real drag seeks.
@@ -416,6 +652,8 @@ void InGameMenuController::Update( float inDeltaTime )
     }
     ui->ModelSetNumber( "in_game", "paused", m_paused );
     ui->ModelSetNumber( "in_game", "options", m_options );
+    ui->ModelSetNumber( "in_game", "practice_panel", m_practicePanel );
+    ui->ModelSetNumber( "in_game", "practice_setup", m_practiceSetup );
     ui->ModelSetNumber( "in_game", "audio_delay", settings.AudioLatency );
     ui->ModelSetNumber( "in_game", "video_delay", settings.VideoLatency );
     ui->ModelSetNumber( "in_game", "metronome", settings.Metronome );

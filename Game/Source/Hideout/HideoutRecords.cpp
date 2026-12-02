@@ -1,20 +1,33 @@
 #include "Hideout/Hideout.h"
 #include <optick.h>
 #include "Mathf.h"
+#include "CLog.h"
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "CoreGame/TrackList.h"
 #include "Engine/World.h"
+#include "Global/TrackRadio.h"
+#include "Config/PlayerProfile.h"
+#include "Core/CommandLine.h"
+#include "CoreGame/PracticeSession.h"
+#include "CoreGame/Progression.h"
+#include "Cores/UI/RmlUiCore.h"
 #include "Graphics/Texture.h"
+#include "Hideout/CollectionPanel.h"
 #include "Materials/StandardMaterial.h"
 #include "Path.h"
+#include "UI/TrackRadioUtils.h"
+#include "UI/UIModelUtils.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <map>
 
 // The song library's shelf (Docs/Hideout-and-Progression.md → The library's shelf): the room's
-// HideoutRecords run, holding a window of the library's list around the hovered song.
+// HideoutRecords run, holding a window of the library's list around the hovered song. And the
+// room's own displays of the collection (→ The room's record displays): the other HideoutRecords
+// markers, built once as the room loads.
 
 namespace
 {
@@ -58,6 +71,11 @@ namespace
     constexpr float kClearBy = 0.4f;
     constexpr float kDiscFrom = 0.75f;
     constexpr float kRadians = 0.01745329f;
+    // A display's cover textures: a row's or a stack's (seen from across the room), a wall's
+    // (seen nearer, and bigger), a turntable's label.
+    constexpr uint32_t kWallArtSize = 512;
+    // A record on a turntable turns at 33 1/3 rpm.
+    constexpr float kTurntableDegrees = 200.f;
 
 
     Vector3 Normalized( const Vector3& inVector, const Vector3& inFallback )
@@ -592,4 +610,584 @@ void Hideout::UpdateShelf( float inDeltaTime )
         }
         m_highlight->GetComponent<Light>().Intensity = 0.8f * m_highlightLevel;
     }
+}
+
+
+SharedPtr<Moonlight::Texture> Hideout::DisplayArt( const std::string& inPath, uint32_t inSize )
+{
+    if( inPath.empty() )
+    {
+        return nullptr;
+    }
+    const std::string key = inPath + "#" + std::to_string( inSize );
+    const auto found = m_displayArt.find( key );
+    if( found != m_displayArt.end() )
+    {
+        return found->second;
+    }
+    // Asked once a room: a missing file is no texture (and never a load retried every frame).
+    SharedPtr<Moonlight::Texture> art;
+    const Path path( inPath );
+    if( path.Exists && path.IsFile )
+    {
+        Moonlight::RuntimeImageOptions options;
+        options.MaxSize = inSize;
+        options.Wrap = Moonlight::WrapMode::Clamp;
+        art = Moonlight::Texture::LoadRuntimeImage( path, options );
+    }
+    m_displayArt[key] = art;
+    return art;
+}
+
+
+void Hideout::ClearRecords()
+{
+    m_displays.clear();
+    m_pendingArt.clear();
+    m_turntables.clear();
+    m_displayKit.Clear();
+    m_displayGroup = EntityHandle();
+    // m_displayArt stays until the next build has asked for its covers, so coming back to the room
+    // finds them still loaded.
+}
+
+
+void Hideout::BuildDisplayRecord( Transform* inParent, const RecordEntry& inEntry, const Vector3& inPosition, const Vector3& inFacing, float inRoll, const Vector3& inSleeve,
+    bool inPrinted, bool inWall, uint32_t inArtSize )
+{
+    const Vector3 none( 0.f, 0.f, 0.f );
+    EntityHandle root = m_displayKit.Group( "Record", inParent, inPosition );
+    if( !root )
+    {
+        return;
+    }
+    root->GetComponent<Transform>().SetRotation( Mathf::LookEulerDegrees( inFacing ) );
+    // Built in its own frame, as the library's records are: +z the cover's face, +y up. A roll is
+    // a group of its own, so it turns about the cover's face whatever the facing.
+    Transform* frame = &root->GetComponent<Transform>();
+    if( std::abs( inRoll ) > 0.01f )
+    {
+        if( EntityHandle tilt = m_displayKit.Group( "Tilt", frame ) )
+        {
+            tilt->GetComponent<Transform>().SetRotation( Vector3( 0.f, 0.f, inRoll ) );
+            frame = &tilt->GetComponent<Transform>();
+        }
+    }
+    const Vector3 tint = TintOf( inEntry.Title );
+    const SharedPtr<Moonlight::Texture> art = inPrinted ? DisplayArt( inEntry.ArtPath, inArtSize ) : nullptr;
+    const auto cover = [&]( const EntityHandle& inPiece, bool inLabel ) {
+        if( inLabel ) Label( inPiece, nullptr, tint );
+        else Cover( inPiece, nullptr, tint );
+        if( art && inPiece )
+        {
+            m_pendingArt.push_back( { inPiece, art, tint, inLabel } );
+        }
+    };
+    const auto flat = []( const EntityHandle& inPiece ) {
+        if( inPiece ) inPiece->GetComponent<Transform>().SetRotation( Vector3( 90.f, 0.f, 0.f ) );
+        return inPiece;
+    };
+
+    if( inEntry.Format == RecordFormat::Tape && !inWall )
+    {
+        EntityHandle body = m_displayKit.Piece( Moonlight::MeshType::Cube, none, kTape, kTapeCase, frame, none, true, "Tape Case" );
+        Finish( body, 0.f, 0.25f );
+        EntityHandle spine = m_displayKit.Piece( Moonlight::MeshType::Cube, Vector3( kTape.x * 0.5f + 0.0006f, 0.f, 0.f ), Vector3( 0.001f, kTape.y * 0.85f, kTape.z * 0.8f ), kTapeSpine,
+            frame, none, false, "Tape Spine" );
+        Finish( spine, 0.f, 0.7f );
+        if( inPrinted )
+        {
+            cover( m_displayKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, kTape.z * 0.5f + 0.0006f ), Vector3( kTape.x * 0.93f, kTape.y * 0.92f, 0.001f ), kWhite, frame, none,
+                false, "J-Card" ), false );
+        }
+        return;
+    }
+
+    const float w = inSleeve.x, h = inSleeve.y, t = inSleeve.z;
+    const bool gold = inEntry.Format == RecordFormat::Gold;
+    // The sleeve's card: its spine and edges in a colour of its own, as on the library's shelf.
+    EntityHandle body = m_displayKit.Piece( Moonlight::MeshType::Cube, none, Vector3( w, h, t ), tint * 0.75f, frame, none, true, "Sleeve" );
+    Finish( body, 0.f, 0.75f );
+    if( inPrinted )
+    {
+        EntityHandle front = m_displayKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, t * 0.5f + 0.0006f ), Vector3( w * 0.985f, h * 0.985f, 0.001f ), kWhite, frame, none, false,
+            "Cover" );
+        Finish( front, 0.f, 0.6f );
+        cover( front, false );
+        if( !art )
+        {
+            // No art file: a drawn sleeve, its colour from the title with a die-cut centre and
+            // the disc's label (in a paler one) showing through it.
+            flat( m_displayKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, 0.f, t * 0.5f + 0.0008f ), Vector3( h * kHoleAcross, 0.001f, h * kHoleAcross ), kVinyl, frame, none, false,
+                "Centre Hole" ) );
+            EntityHandle peek = flat( m_displayKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, 0.f, t * 0.5f + 0.0012f ), Vector3( h * 0.13f, 0.001f, h * 0.13f ), kWhite, frame, none,
+                false, "Label In The Hole" ) );
+            Finish( peek, 0.f, 0.7f );
+            Label( peek, nullptr, tint );
+        }
+        if( gold )
+        {
+            EntityHandle sticker = flat( m_displayKit.Piece( Moonlight::MeshType::Cylinder, Vector3( w * 0.33f, h * 0.33f, t * 0.5f + 0.0016f ), Vector3( h * 0.15f, 0.001f, h * 0.15f ), kGold,
+                frame, kGold * 0.25f, false, "Gold Sticker" ) );
+            // Not full metal either (see the disc below).
+            Finish( sticker, 0.3f, 0.3f );
+        }
+    }
+    if( gold && !inWall )
+    {
+        // A gold pressing's disc stands a little out of the top of its sleeve (on a wall the
+        // sticker is enough: a disc over the frame reads as a mistake). Barely metal, with a
+        // little glow: metal gold goes olive, then black, in a dim room.
+        EntityHandle disc = flat( m_displayKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, h * 0.12f, 0.f ), Vector3( h * 0.96f, std::min( 0.002f, t * 0.5f ), h * 0.96f ), kGold, frame,
+            kGold * 0.18f, false, "Gold Disc" ) );
+        Finish( disc, 0.3f, 0.3f );
+    }
+}
+
+
+void Hideout::BuildRecords( World& inWorld, const std::vector<Entity*>& inMarkers, const std::vector<RecordDisplayPlan>& inPlans )
+{
+    OPTICK_EVENT( "Hideout::BuildRecords" );
+    ClearRecords();
+    // The last build's covers, held until this one has asked for the ones it still needs.
+    std::map<std::string, SharedPtr<Moonlight::Texture>> previousArt;
+    previousArt.swap( m_displayArt );
+    if( inMarkers.empty() )
+    {
+        return;
+    }
+    m_displayKit.Begin( inWorld );
+    m_displayGroup = m_displayKit.Group( "Hideout Record Displays", nullptr );
+    Transform* group = m_displayGroup ? m_displayGroup->TryGetComponent<Transform>() : nullptr;
+    if( !group )
+    {
+        return;
+    }
+    const Vector3 none( 0.f, 0.f, 0.f );
+    int built = 0;
+    for( size_t i = 0; i < inMarkers.size() && i < inPlans.size(); ++i )
+    {
+        Entity* entity = inMarkers[i];
+        const HideoutRecords* marker = entity ? entity->TryGetComponent<HideoutRecords>() : nullptr;
+        const RecordDisplayPlan& plan = inPlans[i];
+        if( !marker || !plan.Shown )
+        {
+            continue;
+        }
+        if( plan.UnknownUnit )
+        {
+            YIKES_FMT( "Hideout: the record display \"%s\" names a storage unit there is none of: \"%s\"", entity->GetName().c_str(), marker->Unit.c_str() );
+        }
+        const Vector3 base = entity->GetComponent<Transform>().GetWorldPosition();
+        const Vector3 along = Normalized( marker->Along, Vector3( 0.f, 0.f, 1.f ) );
+        const Vector3 out = Normalized( marker->Out, Vector3( -1.f, 0.f, 0.f ) );
+        const Vector3 sleeve( std::max( marker->Sleeve.x, 0.03f ), std::max( marker->Sleeve.y, 0.03f ), std::max( marker->Sleeve.z, 0.002f ) );
+        const float spacing = std::max( marker->Spacing, 0.002f );
+        const int count = static_cast<int>( plan.Records.size() );
+        RecordDisplay display;
+        display.Name = entity->GetName();
+        display.Mode = static_cast<int>( marker->Mode );
+        display.Unit = marker->Unit;
+        display.UnknownUnit = plan.UnknownUnit;
+        display.Capacity = marker->Capacity;
+        display.Centre = base;
+        display.Along = along;
+        display.Out = out;
+        display.Records = plan.Records;
+        // A roll for each record of a crooked wall or a pile, the same every time the room loads.
+        const auto wobble = [&]( int inIndex, float inDegrees ) {
+            uint32_t hash = 2166136261u ^ static_cast<uint32_t>( i * 7919u );
+            hash = ( hash ^ static_cast<uint32_t>( inIndex ) ) * 16777619u;
+            hash ^= hash >> 13;
+            hash *= 0x5bd1e995u;
+            hash ^= hash >> 15;
+            return ( static_cast<float>( hash % 2001u ) / 1000.f - 1.f ) * inDegrees;
+        };
+
+        switch( marker->Mode )
+        {
+        case HideoutRecords::Kind::Turntable:
+        {
+            // The record on the platter, its label the radio's song (UpdateRecords).
+            Turntable table;
+            table.Spin = m_displayKit.Group( "Turntable Record", group, base );
+            Transform* spin = table.Spin ? &table.Spin->GetComponent<Transform>() : nullptr;
+            const float across = sleeve.x * 0.96f;
+            EntityHandle disc = m_displayKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, 0.001f, 0.f ), Vector3( across, 0.002f, across ), kVinyl, spin, none, true, "Disc" );
+            // Satin, not a mirror: under a ceiling light a shiny black disc reads grey.
+            Finish( disc, 0.05f, 0.55f );
+            table.Label = m_displayKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, 0.0016f, 0.f ), Vector3( across * kLabelAcross * 0.8f, 0.0024f, across * kLabelAcross * 0.8f ), kWhite,
+                spin, none, false, "Disc Label" );
+            Finish( table.Label, 0.f, 0.7f );
+            m_turntables.push_back( table );
+            break;
+        }
+        case HideoutRecords::Kind::Wall:
+        {
+            const int columns = marker->Columns > 0 ? marker->Columns : std::max( count, 1 );
+            const int full = std::max( marker->Capacity, count );
+            const int rows = std::max( 1, ( full + columns - 1 ) / columns );
+            const bool framed = marker->Frame.x > 0.f || marker->Frame.y > 0.f || marker->Frame.z > 0.f;
+            const float rowStep = sleeve.y + std::max( spacing - sleeve.x, 0.02f ) + ( framed ? sleeve.y * 0.14f : 0.f );
+            const float frameDepth = framed ? 0.02f : 0.f;
+            for( int k = 0; k < count; ++k )
+            {
+                const int column = k % columns, row = k / columns;
+                const float across = ( static_cast<float>( column ) - static_cast<float>( std::min( columns, full ) - 1 ) * 0.5f ) * spacing;
+                const float up = ( static_cast<float>( rows - 1 ) * 0.5f - static_cast<float>( row ) ) * rowStep;
+                const Vector3 at = base + along * across + kUp * up;
+                // Framed, they hang straight; bare, Crooked lets them hang as they were taped up.
+                const float roll = marker->Crooked > 0.f && !framed ? wobble( k, marker->Crooked ) : 0.f;
+                if( framed )
+                {
+                    if( EntityHandle back = m_displayKit.Group( "Frame", group, at + out * ( frameDepth * 0.5f ) ) )
+                    {
+                        back->GetComponent<Transform>().SetRotation( Mathf::LookEulerDegrees( out ) );
+                        Transform* backFrame = &back->GetComponent<Transform>();
+                        EntityHandle board = m_displayKit.Piece( Moonlight::MeshType::Cube, none, Vector3( sleeve.x * 1.14f, sleeve.y * 1.14f, frameDepth ), marker->Frame, backFrame, none,
+                            true, "Frame Board" );
+                        Finish( board, 0.1f, 0.45f );
+                    }
+                }
+                BuildDisplayRecord( group, plan.Records[static_cast<size_t>( k )], at + out * ( frameDepth + sleeve.z * 0.5f + 0.001f ), out, roll, sleeve, true, true, kWallArtSize );
+                ++built;
+            }
+            break;
+        }
+        case HideoutRecords::Kind::Shelf:
+        case HideoutRecords::Kind::Crate:
+        case HideoutRecords::Kind::Tapes:
+        {
+            const int full = std::max( marker->Capacity, count );
+            const Vector3 front = along * -1.f;
+            for( int k = 0; k < count; ++k )
+            {
+                const RecordEntry& entry = plan.Records[static_cast<size_t>( k )];
+                const bool tape = entry.Format == RecordFormat::Tape;
+                const Vector3 size = tape ? kTape : sleeve;
+                if( marker->Stack )
+                {
+                    // A pile: covers up, the top of each cover to the back, each a little askew;
+                    // the top few printed.
+                    const bool printed = marker->Covers <= 0 || k >= count - marker->Covers;
+                    const Vector3 at = base + kUp * ( static_cast<float>( k ) * spacing + size.z * 0.5f );
+                    BuildDisplayRecord( group, entry, at, kUp + front * 0.001f, wobble( k, 8.f ), sleeve, printed, false, kArtSize );
+                }
+                else
+                {
+                    // Standing in a row, the front one first, each leaning back against the next.
+                    const bool printed = marker->Covers <= 0 || k < marker->Covers;
+                    const float lean = marker->Lean * kRadians;
+                    const Vector3 facing = Normalized( front * std::cos( lean ) + kUp * std::sin( lean ), front );
+                    const float place = ( static_cast<float>( k ) - static_cast<float>( full - 1 ) * 0.5f ) * spacing;
+                    const Vector3 at = base + along * place + kUp * ( size.y * 0.5f * std::cos( lean ) );
+                    BuildDisplayRecord( group, entry, at, facing, 0.f, sleeve, printed, false, kArtSize );
+                }
+                ++built;
+            }
+            break;
+        }
+        }
+        m_displays.push_back( std::move( display ) );
+    }
+    INFO_FMT( "[Hideout]", "record displays: %d built, %d records, %d covers loading", static_cast<int>( m_displays.size() ), built, static_cast<int>( m_pendingArt.size() ) );
+    for( const RecordDisplay& display : m_displays )
+    {
+        static const char* kModes[] = { "Shelf", "Crate", "Wall", "Tapes", "Turntable" };
+        INFO_FMT( "[Hideout]", "  %s %s: %d records", kModes[std::clamp( display.Mode, 0, 4 )], display.Unit.empty() ? "(no unit)" : display.Unit.c_str(),
+            static_cast<int>( display.Records.size() ) );
+    }
+}
+
+
+void Hideout::UpdateRecords( float inDeltaTime )
+{
+    OPTICK_EVENT( "Hideout::UpdateRecords" );
+    // Covers that have arrived go on; one that failed keeps its colour.
+    for( size_t i = 0; i < m_pendingArt.size(); )
+    {
+        PendingArt& pending = m_pendingArt[i];
+        const bool failed = !pending.Art || pending.Art->HasLoadFailed();
+        if( !failed && pending.Art->IsPlaceholder() )
+        {
+            ++i;
+            continue;
+        }
+        if( !failed )
+        {
+            if( pending.Label ) Label( pending.Piece, pending.Art, pending.Tint );
+            else Cover( pending.Piece, pending.Art, pending.Tint );
+        }
+        m_pendingArt[i] = std::move( m_pendingArt.back() );
+        m_pendingArt.pop_back();
+    }
+    if( m_turntables.empty() )
+    {
+        return;
+    }
+    static const std::string kNoSong;
+    TrackRadio& radio = TrackRadio::GetInstance();
+    const TrackData* track = radio.GetCurrentTrack();
+    const bool playing = radio.IsPlaying() && track;
+    for( Turntable& table : m_turntables )
+    {
+        // The song by its file (a pointer can come back for another song after the library reloads).
+        const std::string& song = track ? track->m_trackSourcePath : kNoSong;
+        if( table.Song != song )
+        {
+            table.Song = song;
+            // The radio's song on the label: its art, or a colour from its title; plain with none.
+            // The label holds its own art (not m_displayArt), so a long radio session keeps one.
+            table.Art = nullptr;
+            if( track && !track->m_albumArtFilename.empty() )
+            {
+                const Path path( track->m_albumArtPath );
+                if( path.Exists && path.IsFile )
+                {
+                    Moonlight::RuntimeImageOptions options;
+                    options.MaxSize = kArtSize;
+                    options.Wrap = Moonlight::WrapMode::Clamp;
+                    table.Art = Moonlight::Texture::LoadRuntimeImage( path, options );
+                }
+            }
+            const Vector3 tint = track ? TintOf( track->m_trackName ) : kWhite * 0.6f;
+            Label( table.Label, nullptr, tint );
+            // Whatever label was waiting for the song before is forgotten.
+            m_pendingArt.erase( std::remove_if( m_pendingArt.begin(), m_pendingArt.end(), [&table]( const PendingArt& inPending ) { return inPending.Piece == table.Label; } ),
+                m_pendingArt.end() );
+            if( table.Art )
+            {
+                m_pendingArt.push_back( { table.Label, table.Art, tint, true } );
+            }
+        }
+        if( playing )
+        {
+            table.Angle = std::fmod( table.Angle + kTurntableDegrees * inDeltaTime, 360.f );
+            if( table.Spin )
+            {
+                table.Spin->GetComponent<Transform>().SetRotation( Vector3( 0.f, table.Angle, 0.f ) );
+            }
+        }
+    }
+}
+
+
+void Hideout::RegisterCollection( RmlUiCore& inUi, const char* inModel )
+{
+    for( const char* key : { "coll_counts", "coll_next_tape", "coll_next_vinyl", "coll_title", "coll_artist", "coll_art", "coll_mark", "coll_class", "coll_plays",
+             "coll_upgrade", "coll_status" } )
+    {
+        inUi.ModelSetString( inModel, key, "" );
+    }
+    inUi.ModelSetNumber( inModel, "coll_count", 0 );
+    inUi.ModelSetNumber( inModel, "coll_pick", -1 );
+    inUi.ModelSetListCount( inModel, "coll_records", 0 );
+    inUi.ModelSetListCount( inModel, "coll_strip", 0 );
+}
+
+
+void Hideout::FillCollection( RmlUiCore& inUi, const char* inModel )
+{
+    OPTICK_EVENT( "Hideout::FillCollection" );
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    const Progression& progression = Progression::GetInstance();
+    const std::vector<TrackData>& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    const RecordRules& rules = progression.CollectionRules();
+    // Only what the player owns: a campaign song not beaten yet isn't (RecordCollection::FormatOf).
+    m_collection = progression.Collection( profile, tracks );
+    // Each record's track: the first with its key, as the collection takes it.
+    std::map<std::string, int> trackOf;
+    for( int i = 0; i < static_cast<int>( tracks.size() ); ++i )
+    {
+        const TrackData& track = tracks[static_cast<size_t>( i )];
+        if( !track.m_practice && !track.m_calibration )
+        {
+            trackOf.emplace( TrackDatabase::FavoriteKey( track ), i );
+        }
+    }
+    m_collectionTracks.assign( m_collection.size(), -1 );
+    for( size_t i = 0; i < m_collection.size(); ++i )
+    {
+        const auto found = trackOf.find( m_collection[i].Key );
+        m_collectionTracks[i] = found == trackOf.end() ? -1 : found->second;
+    }
+    // The most played, all of them: unowned songs are among them, and the strip takes the owned.
+    const std::vector<RecordEntry> mostPlayed = progression.MostPlayed( profile, tracks, static_cast<int>( tracks.size() ) );
+    m_collectionStrip = CollectionPanel::Strip( m_collection, mostPlayed );
+
+    const RecordCounts counts = RecordCollection::Count( m_collection );
+    const RecordStorage storage = RecordCollection::Store( rules, counts, profile.HideoutTier );
+    std::vector<std::string> rooms;
+    for( const ProgressionTier& tier : progression.Tiers() )
+    {
+        rooms.push_back( tier.Name );
+    }
+    inUi.ModelSetString( inModel, "coll_counts", CollectionPanel::CountsLine( rules, counts ) );
+    inUi.ModelSetString( inModel, "coll_next_tape",
+        CollectionPanel::NextLine( rules, CollectionPanel::Next( rules, counts, storage, RecordFormat::Tape, profile.HideoutTier ), RecordFormat::Tape, rooms ) );
+    inUi.ModelSetString( inModel, "coll_next_vinyl",
+        CollectionPanel::NextLine( rules, CollectionPanel::Next( rules, counts, storage, RecordFormat::Vinyl, profile.HideoutTier ), RecordFormat::Vinyl, rooms ) );
+    inUi.ModelSetNumber( inModel, "coll_count", static_cast<double>( m_collection.size() ) );
+    inUi.ModelSetString( inModel, "coll_status", "" );
+
+    // A cover's src: the track's art file as a small runtime image (the library's size, so the
+    // two share the decode), or the stock picture. Never a folder (TrackRadioUtils::ArtSource).
+    const auto art = [this, &tracks]( size_t inRecord ) {
+        const int track = m_collectionTracks[inRecord];
+        return track >= 0 ? TrackRadioUtils::ArtSource( tracks[static_cast<size_t>( track )], 256 ) : std::string( "img/track-bg.png" );
+    };
+    const auto plays = []( int inPlays ) { return std::to_string( inPlays ) + ( inPlays == 1 ? " play" : " plays" ); };
+    inUi.ModelSetListCount( inModel, "coll_records", static_cast<int>( m_collection.size() ) );
+    for( int i = 0; i < static_cast<int>( m_collection.size() ); ++i )
+    {
+        const RecordEntry& entry = m_collection[static_cast<size_t>( i )];
+        inUi.ModelSetItemNumber( inModel, "coll_records", i, "index", i );
+        inUi.ModelSetItemString( inModel, "coll_records", i, "art", art( static_cast<size_t>( i ) ) );
+        inUi.ModelSetItemString( inModel, "coll_records", i, "title", entry.Title );
+        inUi.ModelSetItemString( inModel, "coll_records", i, "mark", CollectionPanel::Mark( entry.Format ) );
+        inUi.ModelSetItemString( inModel, "coll_records", i, "cls", CollectionPanel::MarkClass( entry.Format ) );
+        inUi.ModelSetItemString( inModel, "coll_records", i, "line", entry.Plays > 0 ? plays( entry.Plays ) + ", " + CollectionPanel::Percent( entry.BestAccuracy ) : std::string( "not played yet" ) );
+        inUi.ModelSetItemNumber( inModel, "coll_records", i, "on", 0 );
+    }
+    inUi.ModelSetListCount( inModel, "coll_strip", static_cast<int>( m_collectionStrip.size() ) );
+    for( int i = 0; i < static_cast<int>( m_collectionStrip.size() ); ++i )
+    {
+        const int record = m_collectionStrip[static_cast<size_t>( i )];
+        const RecordEntry& entry = m_collection[static_cast<size_t>( record )];
+        inUi.ModelSetItemNumber( inModel, "coll_strip", i, "index", record );
+        inUi.ModelSetItemNumber( inModel, "coll_strip", i, "rank", i + 1 );
+        inUi.ModelSetItemString( inModel, "coll_strip", i, "art", art( static_cast<size_t>( record ) ) );
+        inUi.ModelSetItemString( inModel, "coll_strip", i, "title", entry.Title );
+        inUi.ModelSetItemString( inModel, "coll_strip", i, "mark", CollectionPanel::Mark( entry.Format ) );
+        inUi.ModelSetItemString( inModel, "coll_strip", i, "cls", CollectionPanel::MarkClass( entry.Format ) );
+        inUi.ModelSetItemString( inModel, "coll_strip", i, "plays", plays( entry.Plays ) );
+        inUi.ModelSetItemNumber( inModel, "coll_strip", i, "on", 0 );
+    }
+    // The most played is picked first, or the first on the shelf. --hideout-pick N picks the Nth
+    // record of the shelf instead (captures).
+    if( m_collectionPick < 0 || m_collectionPick >= static_cast<int>( m_collection.size() ) )
+    {
+        m_collectionPick = m_collection.empty() ? -1 : ( m_collectionStrip.empty() ? 0 : m_collectionStrip.front() );
+        if( CommandLine::Has( "--hideout-pick" ) && !m_collection.empty() )
+        {
+            m_collectionPick = std::clamp( CommandLine::GetInt( "--hideout-pick" ), 0, static_cast<int>( m_collection.size() ) - 1 );
+        }
+    }
+    FillCollectionPick( inUi, inModel );
+    INFO_FMT( "[Hideout]", "Records panel: %d records (%d tapes, %d vinyl, %d gold), %d on the most-played strip", static_cast<int>( m_collection.size() ), counts.Tapes,
+        counts.Vinyls, counts.Golds, static_cast<int>( m_collectionStrip.size() ) );
+}
+
+
+void Hideout::FillCollectionPick( RmlUiCore& inUi, const char* inModel )
+{
+    const bool picked = m_collectionPick >= 0 && m_collectionPick < static_cast<int>( m_collection.size() );
+    inUi.ModelSetNumber( inModel, "coll_pick", picked ? m_collectionPick : -1 );
+    for( int i = 0; i < static_cast<int>( m_collection.size() ); ++i )
+    {
+        inUi.ModelSetItemNumber( inModel, "coll_records", i, "on", i == m_collectionPick ? 1 : 0 );
+    }
+    for( int i = 0; i < static_cast<int>( m_collectionStrip.size() ); ++i )
+    {
+        inUi.ModelSetItemNumber( inModel, "coll_strip", i, "on", m_collectionStrip[static_cast<size_t>( i )] == m_collectionPick ? 1 : 0 );
+    }
+    if( !picked )
+    {
+        for( const char* key : { "coll_title", "coll_artist", "coll_art", "coll_mark", "coll_class", "coll_plays", "coll_upgrade" } )
+        {
+            inUi.ModelSetString( inModel, key, "" );
+        }
+        return;
+    }
+    const RecordEntry& entry = m_collection[static_cast<size_t>( m_collectionPick )];
+    const int track = m_collectionTracks[static_cast<size_t>( m_collectionPick )];
+    const std::vector<TrackData>& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    const bool hasTrack = track >= 0 && track < static_cast<int>( tracks.size() );
+    inUi.ModelSetString( inModel, "coll_title", entry.Title );
+    inUi.ModelSetString( inModel, "coll_artist", entry.Artist );
+    inUi.ModelSetString( inModel, "coll_art", hasTrack ? TrackRadioUtils::ArtSource( tracks[static_cast<size_t>( track )], 256 ) : std::string( "img/track-bg.png" ) );
+    inUi.ModelSetString( inModel, "coll_mark", entry.Format == RecordFormat::Gold ? "GOLD PRESSING" : CollectionPanel::Mark( entry.Format ) );
+    inUi.ModelSetString( inModel, "coll_class", CollectionPanel::MarkClass( entry.Format ) );
+    // A beaten campaign song can be owned with no play on its record (RecordCollection::FormatOf).
+    std::string plays = "Not played yet.";
+    if( entry.Plays > 0 )
+    {
+        plays = "Played " + ( entry.Plays == 1 ? std::string( "once" ) : std::to_string( entry.Plays ) + " times" ) + ". Best " + CollectionPanel::Percent( entry.BestAccuracy );
+        plays += entry.FullCombo ? ", full combo." : ".";
+    }
+    inUi.ModelSetString( inModel, "coll_plays", plays );
+    inUi.ModelSetString( inModel, "coll_upgrade", entry.Plays > 0 ? CollectionPanel::UpgradeLine( Progression::GetInstance().CollectionRules(), entry ) : std::string() );
+}
+
+
+bool Hideout::CollectionEvent( const std::string& inEvent, const json& inArgs, RmlUiCore& inUi, const char* inModel )
+{
+    if( inEvent == "coll_pick" )
+    {
+        const int pick = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        if( pick >= 0 && pick < static_cast<int>( m_collection.size() ) && pick != m_collectionPick )
+        {
+            m_collectionPick = pick;
+            inUi.ModelSetString( inModel, "coll_status", "" );
+            FillCollectionPick( inUi, inModel );
+        }
+        return true;
+    }
+    const bool picked = m_collectionPick >= 0 && m_collectionPick < static_cast<int>( m_collection.size() );
+    const int track = picked ? m_collectionTracks[static_cast<size_t>( m_collectionPick )] : -1;
+    std::vector<TrackData>& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    // The library can change while the panel is open (a download, a removal): the index must
+    // still be the record's song.
+    if( track < 0 || track >= static_cast<int>( tracks.size() ) || TrackDatabase::FavoriteKey( tracks[static_cast<size_t>( track )] ) != m_collection[static_cast<size_t>( m_collectionPick )].Key )
+    {
+        inUi.ModelSetString( inModel, "coll_status", picked ? "That song isn't in the library any more." : "Pick a record first." );
+        return true;
+    }
+    const RecordEntry& entry = m_collection[static_cast<size_t>( m_collectionPick )];
+    if( inEvent == "coll_radio" )
+    {
+        // The song from its start, as the radio plays its own picks; the radio goes on to random
+        // records of the room after it.
+        TrackRadio& radio = TrackRadio::GetInstance();
+        m_collectionRadioShown = true;
+        // TrackRadio::Play ignores the song it is on already.
+        if( radio.GetCurrentTrackIndex() == track && !radio.IsGuest() )
+        {
+            inUi.ModelSetString( inModel, "coll_status", "It's on the radio already." );
+            return true;
+        }
+        // Play fades the song before out (TrackRadio::Start).
+        RadioArgs args;
+        args.CurrentTrack = &tracks[static_cast<size_t>( track )];
+        args.CurrentTrackIndex = track;
+        args.UsePreviewMarker = false;
+        radio.Play( args );
+        inUi.ModelSetString( inModel, "coll_status", "On the radio: " + entry.Title + "." );
+        INFO_FMT( "[Hideout]", "Records: on the radio, track %d (%s)", track, entry.Key.c_str() );
+        return true;
+    }
+    if( inEvent == "coll_play" )
+    {
+        INFO_FMT( "[Hideout]", "Records: play track %d (%s)", track, entry.Key.c_str() );
+        if( !TrackRadioUtils::LaunchTrack( track, TrackLaunch::Library ) )
+        {
+            inUi.ModelSetString( inModel, "coll_status", "Couldn't start that song." );
+        }
+        return true;
+    }
+    if( inEvent == "coll_practise" )
+    {
+        // The whole song, with the practice panel up before the first pass (speed and loop:
+        // LaunchPractice sets Setup), and the way out back to the hideout. Refused during a gig.
+        PracticeRequest request;
+        request.TrackIndex = track;
+        request.ReturnToHideout = true;
+        INFO_FMT( "[Hideout]", "Records: practise track %d (%s)", track, entry.Key.c_str() );
+        if( !TrackRadioUtils::LaunchPractice( request ) )
+        {
+            inUi.ModelSetString( inModel, "coll_status", "Can't practise that now." );
+        }
+        return true;
+    }
+    return false;
 }

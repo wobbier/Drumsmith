@@ -13,6 +13,7 @@
 #include "CoreGame/TrackList.h"
 #include "CoreGame/ChartAdvice.h"
 #include "CoreGame/Progression.h"
+#include "CoreGame/PracticeSession.h"
 #include "Events/GameEvents.h"
 #include "Global/TrackRadio.h"
 #include "Hideout/Hideout.h"
@@ -156,6 +157,15 @@ void TrackListMenuController::Prepare( Hideout& inHideout )
     m_hideout = &inHideout;
     const auto started = std::chrono::steady_clock::now();
     if( !m_modelReady ) PopulateModel();
+    // --library-search TEXT: the list searched for TEXT from the start (captures).
+    static bool searched = false;
+    if( !searched && CommandLine::Has( "--library-search" ) )
+    {
+        searched = true;
+        m_search = CommandLine::GetString( "--library-search" );
+        if( RmlUiCore* ui = GetEngine().RmlUi ) ui->ModelSetString( "song_library", "search", m_search );
+        PopulateModel();
+    }
     ShowRoom();
     // --library-row N: that row of the list hovered from the start (captures).
     const int row = CommandLine::GetInt( "--library-row", -1 );
@@ -278,7 +288,7 @@ void TrackListMenuController::PopulateModel()
         indices.push_back( index );
     }
     ui->ModelEnsure( "song_library" );
-    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty" } )
+    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise" } )
         ui->ModelRegisterEvent( "song_library", event );
     if( !m_modelReady )
     {
@@ -309,6 +319,7 @@ void TrackListMenuController::PopulateModel()
         ui->ModelSetNumber( "song_library", "detail_verify", -1 );
         ui->ModelSetNumber( "song_library", "detail_lock", 0 );
         ui->ModelSetString( "song_library", "detail_lock_text", "" );
+        ui->ModelSetNumber( "song_library", "detail_next_up", 0 );
         ui->ModelSetString( "song_library", "detail_record", "" );
         ui->ModelSetNumber( "song_library", "hideout", 0 );
         ui->ModelSetNumber( "song_library", "hideout_tier", 0 );
@@ -526,6 +537,7 @@ void TrackListMenuController::BindSlot( int inSlot, int inRow )
     ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "warnings", verification.Count( TrackIssue::Level::Warning ) );
     ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "notes_count", verification.Count( TrackIssue::Level::Note ) );
     ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "lock", m_locks[static_cast<size_t>( index )].State );
+    ui->ModelSetItemString( "song_library", "tracks", inSlot, "lock_line", m_locks[static_cast<size_t>( index )].Line );
 }
 
 
@@ -591,25 +603,40 @@ void TrackListMenuController::VerifyTracks()
     m_verification.clear();
     m_verification.reserve( tracks.size() );
     for( const TrackData& track : tracks ) m_verification.push_back( TrackVerify::Check( track ) );
-    // The campaign's songs: locked until their set opens. Nothing here stops a song playing.
-    m_locks.assign( tracks.size(), Lock() );
+    // The campaign's songs (every chart of one, its stand-in too): one not beaten yet is radio
+    // only until the campaign beats it (Progression::SongPlayable; LaunchTrack refuses it).
     const Progression& progression = Progression::GetInstance();
     const PlayerProfile& profile = PlayerProfile::GetInstance();
-    for( const ProgressionStorySet& set : progression.StorySets() )
+    const std::vector<ProgressionCampaignSong> places = progression.CampaignSongs( tracks, profile );
+    m_locks.assign( tracks.size(), Lock() );
+    for( size_t i = 0; i < tracks.size(); ++i )
     {
-        const std::vector<int> setlist = progression.StorySetlist( set, tracks );
-        const bool open = progression.StoryOpen( set, profile );
-        const std::string need = open ? std::string() : progression.Describe( set.Requires, profile );
-        for( int song = 0; song < static_cast<int>( setlist.size() ); ++song )
+        const ProgressionCampaignSong& place = places[i];
+        if( !place.InCampaign() ) continue;
+        Lock& lock = m_locks[i];
+        const std::string where = place.Set->Name + ", song " + std::to_string( place.Song + 1 );
+        if( progression.SongPlayable( place ) )
         {
-            if( setlist[song] < 0 || setlist[song] >= static_cast<int>( tracks.size() ) || m_locks[setlist[song]].State != 0 ) continue;
-            Lock& lock = m_locks[setlist[song]];
-            lock.State = open ? 2 : 1;
-            lock.Text = "Campaign: " + set.Name + ", song " + std::to_string( song + 1 ) + ( open ? " (unlocked" : " (locked" );
-            if( open && progression.UnlockAll ) lock.Text += " by --unlock-all";
-            if( !need.empty() ) lock.Text += ": " + need;
-            lock.Text += ")";
-            if( !open && IsDevBuild() ) lock.Text += ". Dev build: plays anyway.";
+            lock.State = 2;
+            lock.Text = "Campaign: " + where + ( place.Beaten ? " (beaten)" : " (open by --unlock-all)" );
+            continue;
+        }
+        lock.State = 1;
+        lock.Line = TrackRadioUtils::LockedLine( place );
+        lock.NextUp = progression.CampaignNextUp( place, profile );
+        lock.Text = lock.Line;
+        if( lock.NextUp )
+        {
+            lock.Text += " It is your next song in the campaign: practise it here, or play it at the gig.";
+        }
+        else if( !progression.StoryOpen( *place.Set, profile ) )
+        {
+            const std::string need = progression.Describe( place.Set->Requires, profile );
+            lock.Text += need.empty() ? std::string( " Its set isn't booked yet." ) : " Its set is booked after: " + need + ".";
+        }
+        else
+        {
+            lock.Text += " Beat the set's songs before it first.";
         }
     }
 }
@@ -629,6 +656,7 @@ void TrackListMenuController::ShowVerification( int inTrackIndex )
     }
     ui->ModelSetNumber( "song_library", "detail_lock", m_locks[inTrackIndex].State );
     ui->ModelSetString( "song_library", "detail_lock_text", m_locks[inTrackIndex].Text );
+    ui->ModelSetNumber( "song_library", "detail_next_up", m_locks[inTrackIndex].NextUp ? 1 : 0 );
 }
 
 
@@ -701,9 +729,28 @@ void TrackListMenuController::PreviewTrack( int inTrackIndex )
 }
 
 
-void TrackListMenuController::PlayTrack( int inTrackIndex )
+bool TrackListMenuController::PlayTrack( int inTrackIndex )
 {
-    TrackRadioUtils::LaunchTrack( inTrackIndex );
+    // A locked song (a campaign song not beaten yet) only plays on the radio: a click on its row
+    // plays it there instead.
+    if( TrackRadioUtils::LaunchTrack( inTrackIndex ) )
+    {
+        return true;
+    }
+    m_previewTrack = -1;
+    PreviewTrack( inTrackIndex );
+    return false;
+}
+
+
+void TrackListMenuController::PractiseTrack( int inTrackIndex )
+{
+    // Any song the library plays, and the campaign's next one before it is beaten
+    // (TrackRadioUtils::CanPractise). Never recorded (PracticeSession); the practice panel opens
+    // before the first pass, for the speed and the loop.
+    PracticeRequest request;
+    request.TrackIndex = inTrackIndex;
+    TrackRadioUtils::LaunchPractice( request );
 }
 
 
@@ -756,7 +803,12 @@ void TrackListMenuController::Update( float inDeltaTime )
     {
         const json arguments = json::parse( ui->ModelLastEventArgs( "song_library" ), nullptr, false );
         const int index = arguments.is_array() && !arguments.empty() && arguments[0].is_number() ? arguments[0].get<int>() : -1;
-        if( event == "play" ) { PlayTrack( index ); return; }
+        if( event == "play" )
+        {
+            // Refused (a locked song) the page stays.
+            if( PlayTrack( index ) ) return;
+        }
+        else if( event == "practise" ) { PractiseTrack( index ); return; }
         else if( event == "back" ) m_closeRequested = true;
         else if( event == "band_guitar" ) BandSession::GetInstance().ClickSeat();
         else if( event == "band_difficulty" ) BandSession::GetInstance().CycleDifficulty();

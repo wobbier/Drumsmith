@@ -1,13 +1,14 @@
 #include "PCH.h"
 #include "HideoutMarkers.h"
 
-ME_REFLECT_ENUM( HideoutStation::Kind, { { "Kit", HideoutStation::Kind::Kit }, { "PracticePad", HideoutStation::Kind::PracticePad }, { "Radio", HideoutStation::Kind::Radio }, { "Laptop", HideoutStation::Kind::Laptop }, { "TrophyWall", HideoutStation::Kind::TrophyWall }, { "Mixer", HideoutStation::Kind::Mixer }, { "GigBoard", HideoutStation::Kind::GigBoard }, { "Door", HideoutStation::Kind::Door }, { "Wishlist", HideoutStation::Kind::Wishlist } } )
+ME_REFLECT_ENUM( HideoutStation::Kind, { { "Kit", HideoutStation::Kind::Kit }, { "PracticePad", HideoutStation::Kind::PracticePad }, { "Radio", HideoutStation::Kind::Radio }, { "Laptop", HideoutStation::Kind::Laptop }, { "TrophyWall", HideoutStation::Kind::TrophyWall }, { "Mixer", HideoutStation::Kind::Mixer }, { "GigBoard", HideoutStation::Kind::GigBoard }, { "Door", HideoutStation::Kind::Door }, { "Wishlist", HideoutStation::Kind::Wishlist }, { "Records", HideoutStation::Kind::Records } } )
 
 ME_REFLECT_BEGIN( HideoutStation )
-    ME_FIELD( Station ).Tooltip( "What choosing it does: Kit the song library, PracticePad the lessons, Radio the radio, Laptop the DLC catalogue, TrophyWall your records, Mixer the settings, GigBoard the gigs, Door quits, Wishlist the gear still to come and how to get it" );
+    ME_FIELD( Station ).Tooltip( "What choosing it does: Kit the song library, PracticePad the lessons, Radio the radio, Laptop the DLC catalogue, TrophyWall your records, Mixer the settings, GigBoard the gigs, Door quits, Wishlist the gear still to come and how to get it, Records the player's record collection (play one, practise it or put it on the radio)" );
     ME_FIELD( Label ).Tooltip( "The label shown over it; empty uses the station's usual name" );
     ME_FIELD( ViewOffset ).Unit( Reflection::Unit::Meters ).Tooltip( "Where the camera stands when the station is chosen, from the entity's position (room space)" );
     ME_FIELD( FieldOfView ).Unit( Reflection::Unit::Degrees ).Range( 10.f, 120.f ).Tooltip( "Vertical field of view while chosen" );
+    ME_FIELD( LabelOffset ).Unit( Reflection::Unit::Meters ).Tooltip( "Where the label and the hover light sit, from the entity's position (room space), for a station the overview can't see; the camera still looks at the entity. All zero: on the station" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( HideoutItemSlot )
@@ -72,15 +73,22 @@ ME_REFLECT_END()
 ME_REFLECT_ENUM( HideoutRecords::Kind, { { "Shelf", HideoutRecords::Kind::Shelf }, { "Crate", HideoutRecords::Kind::Crate }, { "Wall", HideoutRecords::Kind::Wall }, { "Tapes", HideoutRecords::Kind::Tapes }, { "Turntable", HideoutRecords::Kind::Turntable } } )
 
 ME_REFLECT_BEGIN( HideoutRecords )
-    ME_FIELD( Mode ).Tooltip( "How the records are kept. Shelf and Crate: standing in a row (the song library fills these). Wall, Tapes, Turntable: the room's own displays of the collection" );
-    ME_FIELD( Library ).Tooltip( "The song library's shelf: filled with the library's list, in its order, behind the library page" );
-    ME_FIELD( Unit ).Tooltip( "The collection's storage unit it shows (Progression.json Collection.Storage Id); not used by the library's shelf" );
-    ME_FIELD( Capacity ).Range( 0, 1000 ).Tooltip( "Records it holds; not used by the library's shelf" );
+    ME_FIELD( Mode ).Tooltip( "How the records are kept. Shelf and Crate: standing in a row (the song library fills these). Without Library: Shelf, Crate and Tapes are rows of the player's records, Wall the most played, Turntable a record spinning with the radio's song" );
+    ME_FIELD( Library ).Tooltip( "The song library's shelf: filled with the library's list, in its order, behind the library page. Off: one of the room's own displays of the collection" );
+    ME_FIELD( Unit ).Tooltip( "The collection's storage unit it shows (Progression.json Collection.Storage Id): until the unit is in the room, this entity and its children are taken out. Not used by the library's shelf" );
+    ME_FIELD( Capacity ).Range( 0, 1000 ).Tooltip( "Records it holds (0: the rest of its unit or list); not used by the library's shelf" );
+    ME_FIELD( Rank ).Range( 0, 1000 ).Tooltip( "A wall's first rank (0: the most played); a row without a Unit's first record of the collection" );
+    ME_FIELD( Columns ).Range( 0, 100 ).Tooltip( "A wall's records a row (0: one row)" );
+    ME_FIELD( Covers ).Range( 0, 1000 ).Tooltip( "A row's records with their covers printed, from the front (0: all); the rest show their tops and spines" );
+    ME_FIELD( Stack ).Tooltip( "A row lies in a pile, covers up, Spacing apart going up" );
+    ME_FIELD( Frame ).Color().Tooltip( "A wall's frames; black (all zero): no frames" );
+    ME_FIELD( Crooked ).Unit( Reflection::Unit::Degrees ).Range( 0.f, 30.f ).Tooltip( "A wall's records hang up to this far off straight, each its own way" );
+    ME_FIELD( GoldFirst ).Tooltip( "A wall: the gold pressings first" );
     ME_FIELD( Along ).Tooltip( "The run's direction, first record to last (room space)" );
     ME_FIELD( Out ).Tooltip( "The way a hovered record comes out: into the room for a shelf, up for a crate (room space)" );
-    ME_FIELD( Spacing ).Unit( Reflection::Unit::Meters ).Range( 0.005f, 0.5f ).Tooltip( "Between one record and the next" );
+    ME_FIELD( Spacing ).Unit( Reflection::Unit::Meters ).Range( 0.005f, 1.f ).Tooltip( "Between one record and the next (a wall: middle to middle; a stack: going up)" );
     ME_FIELD( Slots ).Range( 3, 61 ).Tooltip( "Records on show at once (odd: the hovered one in the middle)" );
-    ME_FIELD( Sleeve ).Unit( Reflection::Unit::Meters ).Tooltip( "A record's full size: across the cover, height, thickness" );
+    ME_FIELD( Sleeve ).Unit( Reflection::Unit::Meters ).Tooltip( "A record's full size: across the cover, height, thickness (a turntable: across is the record's width)" );
     ME_FIELD( SlideOut ).Unit( Reflection::Unit::Meters ).Range( 0.f, 1.f ).Tooltip( "How far the hovered record comes out of the run before it is held up to the camera (never less than clears its neighbours)" );
     ME_FIELD( Lift ).Unit( Reflection::Unit::Meters ).Range( 0.f, 0.5f ).Tooltip( "How far the hovered record rises as it comes out of the run" );
     ME_FIELD( Lean ).Unit( Reflection::Unit::Degrees ).Range( -30.f, 30.f ).Tooltip( "How far the resting records lean back" );

@@ -200,12 +200,12 @@
        }
       },
       "Tiling": [
-       3.9,
-       -4.5
+       1.95,
+       -2.25
       ],
       "Offset": [
        0.0,
-       4.5
+       2.25
       ]
      }
     }
@@ -26689,6 +26689,3383 @@
     {
      "Type": "Model",
      "ModelPath": "Assets/Hideout/Models/Pedalboard.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "647ac2e81a355dff",
+   "Name": "Collection",
+   "DestroyOnLoad": true,
+   "Parent": "270369d940a331ad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "639b0bb361e47cc7",
+   "Name": "Tape Pile",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.57,
+      1.3,
+      4.71
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 3,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.018,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 0,
+     "Stack": true,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-stack"
+    }
+   ]
+  },
+  {
+   "GUID": "42292613cd57cda9",
+   "Name": "Room Space",
+   "DestroyOnLoad": true,
+   "Parent": "639b0bb361e47cc7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.57,
+      -1.3,
+      -4.71
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "116bf01dcd18130e",
+   "Name": "First Bay",
+   "DestroyOnLoad": true,
+   "Parent": "42292613cd57cda9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.4,
+      0.0,
+      4.51
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "165a2e69b9ec5c33",
+   "Name": "Upright -1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73e30ab71d1f050b",
+   "Name": "Upright -1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ec6a050253636f1",
+   "Name": "Upright 1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5548272c72e08a50",
+   "Name": "Upright 1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2fc0117cdb17b272",
+   "Name": "Shelf 0",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.091,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7047d4807943d25a",
+   "Name": "Shelf Lip 0",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.07,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "149a98a89aa88f41",
+   "Name": "Shelf 1",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.591,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "46027fde28acb789",
+   "Name": "Shelf Lip 1",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.57,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "658354ab3bb9c33e",
+   "Name": "Shelf 2",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.941,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "429636d68489a965",
+   "Name": "Shelf Lip 2",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.92,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4dd4fc5a12e191db",
+   "Name": "Shelf 3",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.291,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "436c8242f7a8f745",
+   "Name": "Shelf Lip 3",
+   "DestroyOnLoad": true,
+   "Parent": "116bf01dcd18130e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.27,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "106135920e06076f",
+   "Name": "First Bay Lamp Clamp",
+   "DestroyOnLoad": true,
+   "Parent": "42292613cd57cda9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.39,
+      1.28,
+      4.51
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.02,
+      0.03,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.15,
+       0.16
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2995cf3b7a64ab69",
+   "Name": "First Bay Lamp Neck",
+   "DestroyOnLoad": true,
+   "Parent": "42292613cd57cda9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.235,
+      1.48,
+      4.51
+     ],
+     "Rotation": [
+      37.7757,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.005,
+      0.253,
+      0.005
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6a5f39c7e3bd3e14",
+   "Name": "First Bay Lamp Shade",
+   "DestroyOnLoad": true,
+   "Parent": "42292613cd57cda9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.08,
+      1.68,
+      4.51
+     ],
+     "Rotation": [
+      155.2892,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.06,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.63,
+       0.66
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4f53e31d87e87c02",
+   "Name": "First Bay Lamp Light",
+   "DestroyOnLoad": true,
+   "Parent": "42292613cd57cda9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.08,
+      1.68,
+      4.51
+     ],
+     "Rotation": [
+      65.2892,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.88,
+      0.7
+     ],
+     "Intensity": 7.0,
+     "Range": 3.0,
+     "InnerConeAngle": 40.0,
+     "OuterConeAngle": 75.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "07f53f84f94c40d0",
+   "Name": "Shoebox Of Tapes",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.59,
+      0.955,
+      4.43
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 17,
+     "Along": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.022,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 38.0,
+     "Covers": 0,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-shoebox"
+    }
+   ]
+  },
+  {
+   "GUID": "61b4e6b3aaffaedc",
+   "Name": "Shoebox",
+   "DestroyOnLoad": true,
+   "Parent": "07f53f84f94c40d0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.01,
+      -0.005,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7c741f80092a8ffe",
+   "Name": "Box Bottom",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.0025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "506d0c601f3cb79b",
+   "Name": "Box Side -1",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0725,
+      0.025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6867129fc3af9d2a",
+   "Name": "Box End -1",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2245
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.025,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "516f40652369daee",
+   "Name": "Box Side 1",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0725,
+      0.025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "06c8ea0354ce8eb5",
+   "Name": "Box End 1",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      0.2245
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.025,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3696c34b9d8c804b",
+   "Name": "Box Label",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2282
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.0175,
+      0.0008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.93,
+       0.92,
+       0.88
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2217ae9a190cacc7",
+   "Name": "Box Label Text",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2295
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "SIZE 10",
+     "Size": 0.014,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.12
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "44a2a0cd8ac58fbb",
+   "Name": "Lid Top",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.18,
+      0.002,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.08,
+      0.002,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "708042afc415bab1",
+   "Name": "Lid Rim -1",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.105,
+      0.016,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.014,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0d3108443972d970",
+   "Name": "Lid Rim 1",
+   "DestroyOnLoad": true,
+   "Parent": "61b4e6b3aaffaedc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.255,
+      0.016,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.014,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "44f7a6acd973100c",
+   "Name": "Records Leant",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.6,
+      4.39
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": false,
+     "Capacity": 5,
+     "Along": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.016,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 12.0,
+     "Covers": 4,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-lean"
+    }
+   ]
+  },
+  {
+   "GUID": "0b661c14f6d62d13",
+   "Name": "Crate On The Shelf",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.25,
+      4.36
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Crate",
+     "Library": false,
+     "Capacity": 15,
+     "Along": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.3,
+      0.3,
+      0.006
+     ],
+     "Lean": 10.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-crate"
+    }
+   ]
+  },
+  {
+   "GUID": "5ffbffc94190cf46",
+   "Name": "Crate Turn",
+   "DestroyOnLoad": true,
+   "Parent": "0b661c14f6d62d13",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5291575bfe12dee0",
+   "Name": "Milk Crate",
+   "DestroyOnLoad": true,
+   "Parent": "5ffbffc94190cf46",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.165,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "73ae3aad60b006f0",
+   "Name": "Tapes Second Bay",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.95,
+      5.23
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 4.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-crate"
+    }
+   ]
+  },
+  {
+   "GUID": "5ade912b2cf3fa44",
+   "Name": "Room Space",
+   "DestroyOnLoad": true,
+   "Parent": "73ae3aad60b006f0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.6,
+      -0.95,
+      -5.23
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "08922419645e5b17",
+   "Name": "Second Bay",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.4,
+      0.0,
+      5.23
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3736e9db68fadc05",
+   "Name": "Upright -1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2cb8f851e10dde5f",
+   "Name": "Upright -1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5f5e5195f364abba",
+   "Name": "Upright 1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5dd2d46dab1ca37a",
+   "Name": "Upright 1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0f0a9701dabf8e21",
+   "Name": "Shelf 0",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.091,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1e7938f5d1b774c5",
+   "Name": "Shelf Lip 0",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.07,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2204116a69bf172c",
+   "Name": "Shelf 1",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.591,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "228208ad1555f868",
+   "Name": "Shelf Lip 1",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.57,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "072e9999d1f2ba59",
+   "Name": "Shelf 2",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.941,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7cbf0e142af98441",
+   "Name": "Shelf Lip 2",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.92,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2539a16db51caab0",
+   "Name": "Shelf 3",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.291,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "19042568893ed84e",
+   "Name": "Shelf Lip 3",
+   "DestroyOnLoad": true,
+   "Parent": "08922419645e5b17",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.27,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "63a7752c941b8152",
+   "Name": "Second Bay Lamp Clamp",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.39,
+      1.28,
+      5.23
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.02,
+      0.03,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.15,
+       0.16
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "60804c16ffd30d0f",
+   "Name": "Second Bay Lamp Neck",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.235,
+      1.48,
+      5.23
+     ],
+     "Rotation": [
+      37.7757,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.005,
+      0.253,
+      0.005
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "497dbd5f0e4c974d",
+   "Name": "Second Bay Lamp Shade",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.08,
+      1.68,
+      5.23
+     ],
+     "Rotation": [
+      155.2892,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.06,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.63,
+       0.66
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "33bb15229c401429",
+   "Name": "Second Bay Lamp Light",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.08,
+      1.68,
+      5.23
+     ],
+     "Rotation": [
+      65.2892,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.88,
+      0.7
+     ],
+     "Intensity": 7.0,
+     "Range": 3.0,
+     "InnerConeAngle": 40.0,
+     "OuterConeAngle": 75.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "4a3ca84ffc7b0011",
+   "Name": "Cable Box",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.23,
+      5.23
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.13,
+      0.17
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.45,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4f7d2ec0b34f0d43",
+   "Name": "Cable Box Label",
+   "DestroyOnLoad": true,
+   "Parent": "5ade912b2cf3fa44",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.448,
+      0.25,
+      5.23
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      -4.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "XLR\n+ 1/4",
+     "Size": 0.05,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "01adb5bee517a896",
+   "Name": "Records Second Bay",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.6,
+      5.23
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.015,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 3.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-cabinet"
+    }
+   ]
+  },
+  {
+   "GUID": "2e883703a4adf9c6",
+   "Name": "Tapes Third Bay Top",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      1.3,
+      5.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 4.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-rack"
+    }
+   ]
+  },
+  {
+   "GUID": "55969181d4f40301",
+   "Name": "Room Space",
+   "DestroyOnLoad": true,
+   "Parent": "2e883703a4adf9c6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.6,
+      -1.3,
+      -5.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4d36a5195e52c6ee",
+   "Name": "Third Bay",
+   "DestroyOnLoad": true,
+   "Parent": "55969181d4f40301",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.4,
+      0.0,
+      5.95
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3f88cafa57a95479",
+   "Name": "Upright -1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "618604c1d79f68be",
+   "Name": "Upright -1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "70453debab261c84",
+   "Name": "Upright 1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4709cfbf3aca948d",
+   "Name": "Upright 1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1147df258625bbef",
+   "Name": "Shelf 0",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.091,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "613ab49efefdb639",
+   "Name": "Shelf Lip 0",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.07,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "30f51525ed8dd60b",
+   "Name": "Shelf 1",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.591,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4554bea371323603",
+   "Name": "Shelf Lip 1",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.57,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5b8fe487d904e3b1",
+   "Name": "Shelf 2",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.941,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "76370bae41d668b0",
+   "Name": "Shelf Lip 2",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.92,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7302454bc742cfee",
+   "Name": "Shelf 3",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.291,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4492f72d641972e7",
+   "Name": "Shelf Lip 3",
+   "DestroyOnLoad": true,
+   "Parent": "4d36a5195e52c6ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.27,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7716e059e724bbf5",
+   "Name": "Third Bay Lamp Clamp",
+   "DestroyOnLoad": true,
+   "Parent": "55969181d4f40301",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.39,
+      1.28,
+      5.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.02,
+      0.03,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.15,
+       0.16
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5d8565b7a65770f2",
+   "Name": "Third Bay Lamp Neck",
+   "DestroyOnLoad": true,
+   "Parent": "55969181d4f40301",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.235,
+      1.48,
+      5.95
+     ],
+     "Rotation": [
+      37.7757,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.005,
+      0.253,
+      0.005
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "520c37258cfe5c7c",
+   "Name": "Third Bay Lamp Shade",
+   "DestroyOnLoad": true,
+   "Parent": "55969181d4f40301",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.08,
+      1.68,
+      5.95
+     ],
+     "Rotation": [
+      155.2892,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.06,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.63,
+       0.66
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2267c93c424cb642",
+   "Name": "Third Bay Lamp Light",
+   "DestroyOnLoad": true,
+   "Parent": "55969181d4f40301",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.08,
+      1.68,
+      5.95
+     ],
+     "Rotation": [
+      65.2892,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.88,
+      0.7
+     ],
+     "Intensity": 7.0,
+     "Range": 3.0,
+     "InnerConeAngle": 40.0,
+     "OuterConeAngle": 75.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "5809dbdb36073079",
+   "Name": "Tapes Third Bay",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.95,
+      5.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Tapes",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.02,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 4.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "tape-rack"
+    }
+   ]
+  },
+  {
+   "GUID": "6b8aac6a4e49771d",
+   "Name": "Records Third Bay",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.6,
+      5.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.015,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 3.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-shelves"
+    }
+   ]
+  },
+  {
+   "GUID": "1414b31eade3d632",
+   "Name": "Records Third Bay Low",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.1,
+      5.95
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Shelf",
+     "Library": false,
+     "Capacity": 20,
+     "Along": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.015,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 3.0,
+     "Covers": 6,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Unit": "vinyl-shelves"
+    }
+   ]
+  },
+  {
+   "GUID": "1c3abc0d14a75a47",
+   "Name": "Most Played",
+   "DestroyOnLoad": true,
+   "Parent": "647ac2e81a355dff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.897,
+      1.55,
+      1.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutRecords",
+     "Mode": "Wall",
+     "Library": false,
+     "Capacity": 7,
+     "Along": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "Out": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Spacing": 0.37,
+     "Sleeve": [
+      0.31,
+      0.31,
+      0.006
+     ],
+     "Lean": 8.0,
+     "Covers": 8,
+     "Stack": false,
+     "Rank": 0,
+     "Columns": 0,
+     "Crooked": 0.0,
+     "GoldFirst": false,
+     "Frame": [
+      0.74,
+      0.75,
+      0.78
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4da3f35caf4cd785",
+   "Name": "Records Station",
+   "DestroyOnLoad": true,
+   "Parent": "0f00005207dac4b0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.75,
+      4.45
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "Records",
+     "ViewOffset": [
+      1.9,
+      0.95,
+      -2.5
+     ],
+     "FieldOfView": 50.0
     }
    ]
   }

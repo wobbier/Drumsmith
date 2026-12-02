@@ -963,7 +963,7 @@ bool AudioPack::IsPlaying() const
 }
 
 
-void AudioPack::SetSpeaker( float, float, float )
+void AudioPack::SetSpeaker( const RoomSpeaker&, float, float, float )
 {
 }
 

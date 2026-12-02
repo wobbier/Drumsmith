@@ -34,6 +34,10 @@ namespace
 {
     using Shape = Moonlight::MeshType;
     // The highway fades into the venue between these distances from its camera.
+    // Hands On Chest (VenueFigure): how far from a figure the chest it works on can be, metres,
+    // and how far behind the push the rest of the patient's body follows it, seconds.
+    constexpr float kChestReach = 1.5f;
+    constexpr float kRockLag = 0.08f;
     constexpr float kHighwayFadeStart = 42.f;
     constexpr float kHighwayFadeEnd = 120.f;
     constexpr float kHighwayBoardOpacity = 0.6f;
@@ -488,7 +492,20 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
     m_lyrics.Build( m_venue.m_lyrics, m_venue.m_vocalPhrases, m_venue.m_vocalNotes );
     if( GameSettings::GetInstance().LyricsInVenue() && m_plan.Lyrics.Present )
     {
-        m_lyricBoard.Build( m_kit, root, m_plan.Lyrics.Centre, m_plan.Lyrics.Width, m_lyrics );
+        // A turned lyric screen (VenueScreen Lyrics, DRU-69): the board is built facing -z, so it
+        // goes up inside a pivot at its centre turned by the screen's yaw.
+        Transform* lyricRoot = &root;
+        Vector3 lyricCentre = m_plan.Lyrics.Centre;
+        if( m_plan.Lyrics.Yaw != 0.f )
+        {
+            if( EntityHandle pivot = m_kit.Group( "Lyrics pivot", &root, lyricCentre ) )
+            {
+                lyricRoot = &pivot->GetComponent<Transform>();
+                lyricRoot->SetRotation( Vector3( 0.f, m_plan.Lyrics.Yaw, 0.f ) );
+                lyricCentre = Vector3( 0.f, 0.f, 0.f );
+            }
+        }
+        m_lyricBoard.Build( m_kit, *lyricRoot, lyricCentre, m_plan.Lyrics.Width, m_lyrics );
     }
 
     float lastNote = 0.f;
@@ -521,18 +538,14 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
     m_carried = {};
     if( setting >= 2 && m_plan.BuildCrowd )
     {
-        // Each room holds a different crowd: the plan's posed areas' heads.
-        int count = 0;
-        for( const VenuePlan::CrowdArea& area : m_plan.Crowd )
-        {
-            if( area.Type == VenuePlan::CrowdArea::Kind::Posed ) count += std::max( area.Heads, 0 );
-        }
-        const int posed = CommandLine::GetInt( "--crowd-size", count );
+        // Each room holds a different crowd: the plan's posed areas' heads, and its mobs'.
+        // --crowd-size sets the posed count and trims or packs the back of the house in
+        // proportion (in a crowd of mobs alone, it counts them).
+        const VenuePlan::CrowdSize size = m_plan.SizeCrowd( CommandLine::GetInt( "--crowd-size", -1 ) );
         // The crowd is everyone the band isn't.
         m_crowd.SetModels( m_band.SpareModels() );
-        m_crowd.Build( m_kit, &root, m_plan, m_venue, m_beats, m_bpm, posed );
-        // --crowd-size trims the back of the house in proportion.
-        FillHouse( root, count > 0 ? std::clamp( static_cast<float>( posed ) / static_cast<float>( count ), 0.f, 4.f ) : 1.f );
+        m_crowd.Build( m_kit, &root, m_plan, m_venue, m_beats, m_bpm, size.Posed );
+        FillHouse( root, size.MobScale );
     }
     m_director.Build( inWorld, m_plan, m_venue, m_beats, m_bpm, std::max( lastNote + 4.f, inTrack.m_duration ), GameSettings::GetInstance().VenueCamera == 1, &m_band );
     float firstNote = lastNote;
@@ -659,7 +672,9 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
     }
     if( CommandLine::Has( "--highway-log" ) )
     {
-        BRUH_FMT( "Venue: %d camera cuts, %d looks, crowd of %d", static_cast<int>( m_director.CutCount() ), static_cast<int>( m_venue.m_postFx.size() ), static_cast<int>( m_crowd.Size() ) );
+        BRUH_FMT( "Venue: %d camera cuts, %d looks, crowd of %d posed and %d mob; effects: %d flame, %d CO2, %d sparks, %d confetti, %d fireworks", static_cast<int>( m_director.CutCount() ),
+            static_cast<int>( m_venue.m_postFx.size() ), static_cast<int>( m_crowd.Size() ), static_cast<int>( m_crowd.MobSize() ), m_fx.Count( VenueFx::Effect::Flame ),
+            m_fx.Count( VenueFx::Effect::CO2 ), m_fx.Count( VenueFx::Effect::Sparks ), m_fx.Count( VenueFx::Effect::Confetti ), m_fx.Count( VenueFx::Effect::Fireworks ) );
     }
 }
 
@@ -801,7 +816,10 @@ void VenueShow::BuildStage( Transform& inRoot )
     {
         m_kit.Box( Vector3( 0.f, stage.Height * 0.5f, stage.Depth * 0.5f + 0.3f ), Vector3( stage.HalfWidth * 2.f, stage.Height, stage.Depth + 0.6f ), deckColor, &inRoot );
         m_kit.Box( Vector3( 0.f, stage.Height * 0.5f, -0.02f ), Vector3( stage.HalfWidth * 2.f, stage.Height, 0.06f ), black, &inRoot );
-        m_kit.Box( Vector3( 0.f, stage.Height + stage.RiserHeight * 0.5f, stage.RiserZ + 0.5f ), Vector3( 3.4f, stage.RiserHeight, 2.8f ), Vector3( 0.06f, 0.06f, 0.07f ), &inRoot );
+        // The riser under the drummer, turned with them (the rooms' sits square at x 0).
+        const Vector3 riser = m_plan.TurnWith( VenueData::Drums, Vector3( m_plan.SpotOf( VenueData::Drums ).Feet.x, stage.Height + stage.RiserHeight * 0.5f, stage.RiserZ + 0.5f ) );
+        EntityHandle riserBox = m_kit.Box( riser, Vector3( 3.4f, stage.RiserHeight, 2.8f ), Vector3( 0.06f, 0.06f, 0.07f ), &inRoot );
+        if( riserBox && m_plan.SpotOf( VenueData::Drums ).Yaw != 180.f ) riserBox->GetComponent<Transform>().SetRotation( Vector3( 0.f, m_plan.SpotOf( VenueData::Drums ).Yaw - 180.f, 0.f ) );
         m_kit.Box( Vector3( 0.f, 6.f, stage.BackWallZ + 0.2f ), Vector3( 24.f, 12.f, 0.4f ), black, &inRoot );
         for( float side : { -1.f, 1.f } )
         {
@@ -832,6 +850,15 @@ void VenueShow::BuildStage( Transform& inRoot )
     if( m_plan.BuildFx )
     {
         m_fx.Build( m_kit, inRoot, m_plan, m_venue );
+    }
+    // A scene's own effects (VenueFx), where its markers stand, alongside or instead of those.
+    if( m_scene.IsLoaded() )
+    {
+        for( const EntityHandle& marker : m_scene.GetMarkers().Fx )
+        {
+            const VenueFx* fx = marker ? marker->TryGetComponent<VenueFx>() : nullptr;
+            if( fx ) m_fx.Add( m_kit, marker->GetComponent<Transform>(), *fx, m_venue );
+        }
     }
     if( m_plan.BuildRoom )
     {
@@ -1030,7 +1057,12 @@ void VenueShow::FillHouse( Transform& inRoot, float inScale )
     }
     for( const VenuePlan::CrowdArea& area : m_plan.Crowd )
     {
-        if( area.Type == VenuePlan::CrowdArea::Kind::Mob ) m_crowd.AddMob( m_kit, &inRoot, area, cap( area.Heads ) );
+        if( area.Type != VenuePlan::CrowdArea::Kind::Mob ) continue;
+        // A house packed past its plan stands closer: its grid's spots run out a quarter over
+        // the heads.
+        VenuePlan::CrowdArea packed = area;
+        if( inScale > 1.f ) packed.Spacing = std::max( area.Spacing / std::sqrt( inScale ), 0.3f );
+        m_crowd.AddMob( m_kit, &inRoot, packed, cap( area.Heads ) );
     }
 }
 
@@ -1203,7 +1235,7 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     UpdateBeats( seconds );
     UpdateAims( seconds );
     UpdateSounds( seconds );
-    UpdateFigures();
+    UpdateFigures( inDeltaTime );
     UpdateStoryBand( seconds, inDeltaTime );
     UpdateStorySky( seconds );
     m_lights.SetCrowdEnergy( CrowdUp() ? m_crowd.Energy() : 0.6f );
@@ -1996,6 +2028,9 @@ namespace
     // ground lies under the cloud: the sky's cloud is laid over it, so it shows through the gaps.
     constexpr float kClimbClearingRadius = 380.f;
     constexpr float kClimbGroundBelow = -30.f;
+    // And how far off it is all under the cloud whatever its height: the Earth's hills on the
+    // horizon are taller than that, and stood black over the cloud. Past anything on the stage.
+    constexpr float kClimbGroundBeyond = 900.f;
 }
 
 
@@ -2100,6 +2135,7 @@ void VenueShow::UpdateStorySky( double inSeconds )
     camera.ProceduralSky.CloudClearingRadius = kClimbClearingRadius;
     camera.ProceduralSky.SceneUnderClouds = !m_storyAltitude.empty();
     camera.ProceduralSky.SceneUnderCloudsBelow = kClimbGroundBelow;
+    camera.ProceduralSky.SceneUnderCloudsBeyond = kClimbGroundBeyond;
     const StorySkyKey& from = m_storySky[latest];
     float hour = from.Hour;
     if( latest + 1 < static_cast<int>( m_storySky.size() ) && !m_storySky[latest + 1].Off )
@@ -2425,7 +2461,7 @@ void VenueShow::BuildFigures()
 }
 
 
-void VenueShow::UpdateFigures()
+void VenueShow::UpdateFigures( float inDeltaTime )
 {
     const auto arm = []( const VenueFigure::Arm& inArm ) {
         Performer::Arm out;
@@ -2449,9 +2485,12 @@ void VenueShow::UpdateFigures()
         out.Pole = inLeg.Knee.InternalVector;
         return out;
     };
+    // Each figure's pose from its marker, and its body stood in it: where its chest is.
+    bool handsOn = false;
     for( Figure& figure : m_figures )
     {
         const VenueFigure* marker = figure.Entity ? figure.Entity->TryGetComponent<VenueFigure>() : nullptr;
+        figure.Posed = false;
         if( !marker )
         {
             continue;
@@ -2462,9 +2501,11 @@ void VenueShow::UpdateFigures()
         figure.Body.Show( shown );
         if( !shown )
         {
+            figure.Rock = 0.f;
             continue;
         }
-        Performer::Pose pose;
+        Performer::Pose& pose = figure.Pose;
+        pose = Performer::Pose();
         pose.Offset = marker->Offset.InternalVector;
         pose.Crouch = marker->Crouch;
         pose.Bow = marker->Bow;
@@ -2488,7 +2529,89 @@ void VenueShow::UpdateFigures()
         pose.SeatHeight = marker->SeatHeight;
         pose.Arms = { arm( marker->LeftArm ), arm( marker->RightArm ) };
         pose.Legs = { leg( marker->LeftLeg ), leg( marker->RightLeg ) };
-        figure.Body.Apply( pose );
+        figure.Posed = true;
+        handsOn = handsOn || ( marker->LeftArm.Reach && marker->LeftArm.OnChest ) || ( marker->RightArm.Reach && marker->RightArm.OnChest );
+    }
+
+    // Hands on a chest: each goes to the breastbone of the figure lying under it, and that
+    // figure's chest is pushed in as far as the deepest palm on it.
+    if( handsOn )
+    {
+        // The patients are stood first with nothing on them: the breastbone as it sits at rest.
+        for( Figure& figure : m_figures )
+        {
+            if( figure.Posed )
+            {
+                figure.Body.Stand( figure.Pose );
+            }
+        }
+        for( Figure& figure : m_figures )
+        {
+            const VenueFigure* marker = figure.Posed ? figure.Entity->TryGetComponent<VenueFigure>() : nullptr;
+            if( !marker )
+            {
+                continue;
+            }
+            const VenueFigure::Arm* arms[2] = { &marker->LeftArm, &marker->RightArm };
+            if( !( arms[0]->Reach && arms[0]->OnChest ) && !( arms[1]->Reach && arms[1]->OnChest ) )
+            {
+                continue;
+            }
+            Transform& own = figure.Entity->GetComponent<Transform>();
+            const Vector3 from = own.GetWorldPosition();
+            Figure* patient = nullptr;
+            Vector3 breastbone;
+            float nearest = kChestReach * kChestReach;
+            for( Figure& other : m_figures )
+            {
+                if( &other == &figure || !other.Posed )
+                {
+                    continue;
+                }
+                const Vector3 chest = other.Entity->GetComponent<Transform>().TransformPoint( Vector3( other.Body.Breastbone() ) );
+                const glm::vec3 to = chest.InternalVector - from.InternalVector;
+                if( glm::dot( to, to ) < nearest )
+                {
+                    nearest = glm::dot( to, to );
+                    patient = &other;
+                    breastbone = chest;
+                }
+            }
+            for( int side = 0; side < 2; ++side )
+            {
+                if( !( arms[side]->Reach && arms[side]->OnChest ) )
+                {
+                    continue;
+                }
+                if( !patient )
+                {
+                    figure.Pose.Arms[side].Reach = false;
+                    continue;
+                }
+                figure.Pose.Arms[side].Target = own.InverseTransformPoint( breastbone ).InternalVector + arms[side]->Hand.InternalVector;
+                // How far under the skin the palm is sent, along the way the chest faces.
+                const glm::vec3 push = own.TransformPoint( arms[side]->Hand ).InternalVector - from.InternalVector;
+                const glm::vec3 facing = patient->Entity->GetComponent<Transform>().TransformDirection( Vector3( patient->Body.ChestFacing() ) ).InternalVector;
+                if( glm::dot( facing, facing ) > 1e-8f )
+                {
+                    patient->Pose.Press = std::max( patient->Pose.Press, -glm::dot( push, glm::normalize( facing ) ) );
+                }
+            }
+        }
+    }
+
+    for( Figure& figure : m_figures )
+    {
+        if( !figure.Posed )
+        {
+            continue;
+        }
+        // The rest of a pressed body feels the push a moment late (the song's own time: a pause
+        // holds it).
+        const float follow = inDeltaTime > 0.f ? 1.f - std::exp( -inDeltaTime / kRockLag ) : 0.f;
+        figure.Rock += ( figure.Pose.Press - figure.Rock ) * follow;
+        figure.Pose.Rock = figure.Rock;
+        figure.Body.Apply( figure.Pose );
     }
 }
 
@@ -2775,11 +2898,7 @@ void VenueShow::BigMoment( double inSeconds, int inLevel )
     if( inLevel >= 2 )
     {
         // A peak: everything goes off, and the cameras take a hero shot for two measures.
-        m_fx.Jets( 1.3f );
-        m_fx.Sparks( 3.5f );
-        m_fx.Confetti( 1.f );
-        m_fx.Flames();
-        m_fx.Fireworks( 4 );
+        m_fx.Fire( StageFx::Moment::Peak );
         m_lights.Accent( 1.f );
         if( !m_director.HasPeakShots() || m_scene.GetMarkers().Accents.empty() ) m_director.OnBigMoment( inSeconds, 8.f * 60.f / m_bpm );
         m_director.Kick( 1.f );
@@ -2788,8 +2907,7 @@ void VenueShow::BigMoment( double inSeconds, int inLevel )
     else
     {
         // A lift: the jets and a hit on the blinders.
-        m_fx.Jets( 0.8f );
-        m_fx.Fireworks( 2 );
+        m_fx.Fire( StageFx::Moment::Lift );
         m_lights.Accent( 0.7f );
         m_director.Kick( 0.5f );
         m_crowd.OnCheer( 0.5f );

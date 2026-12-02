@@ -124,6 +124,18 @@ public:
 	// off (the song plays on from where it is, once).
 	void SetPracticeLoop( int inFirstSection, int inLastSection );
 	void SetPracticeKeepPitch( bool inKeepPitch );
+	// The practice panel's changes all at once (InGameMenuController, on resume): one new pass at
+	// most, from the count-in, where setting them one by one would start one per setter.
+	// inRestartPass starts the loop over even when nothing changed (RESTART LOOP).
+	void ApplyPracticeSettings( int inSpeedPercent, int inFirstSection, int inLastSection, bool inKeepPitch, bool inRestartPass );
+	// After a campaign song's run that wasn't beaten (the results offer PRACTISE IT): the section
+	// to preselect, where the crowd meter emptied, else the worst (PracticeSession::FocusSection),
+	// as an index into the song's practice sections; -1 for none. The results' practise_focus
+	// line says it.
+	const PracticeFocus& PracticeFocusOfRun() const { return m_practiceFocus; }
+	// The practice sections the song would have (as BeginPractice builds them), for a run that
+	// isn't practice.
+	std::vector<PracticeSection> SongSections() const;
 
 	// The crowd meter (Docs/Gameplay-Note-Highway.md, Crowd meter): whether this run has one.
 	// THE question for everything the meter does (feeding it, the HUD's widget, failing the
@@ -273,6 +285,7 @@ private:
 	void BuildHighway();
 	void BuildStreakMeter();
 	void UpdateStreakMeter( bool inBroken, float inDeltaTime );
+	void BuildCrowdMeter();
 	void BuildBeatLines();
 	// The chart's notes as lane states and gems, and their removal.
 	void BuildNotes();
@@ -334,7 +347,7 @@ private:
 	// (FailSong); UpdateFailed runs it and opens the results when it is over.
 	void FailSong();
 	void UpdateFailed( float inDeltaTime );
-	void UpdateCrowdHud( RmlUiCore& inUi, float inDeltaTime );
+	void UpdateCrowdMeter( RmlUiCore& inUi, float inDeltaTime );
 	void UpdateHud( float inDeltaTime );
 	// The guitarist (CoreGame/BandSession.h, Docs/Guitar.md): a second highway beside the drums
 	// for a song that has a guitar part, when a guitarist has joined. SetupGuitar builds it and
@@ -480,11 +493,18 @@ private:
 	bool m_failFading = false;
 	// How far through the song (its audio, else its last note) it was when it failed, 0 to 100 (the results say so).
 	double m_failedAtPercent = 0.0;
-	// The HUD's meter: the value as drawn (it eases to the meter's), the danger state with its
-	// hysteresis (CrowdMeter::ShowsDanger), and the clock its pulse runs on.
+	// The meter's strip on the right rail (BuildCrowdMeter): the value as drawn (it eases to the
+	// meter's), the danger state with its hysteresis (CrowdMeter::ShowsDanger), and the clock its
+	// pulse runs on. Then the parts, and what each last showed so only a change is drawn again.
 	float m_crowdShown = 0.5f;
 	bool m_crowdDanger = false;
 	float m_crowdPulse = 0.f;
+	EntityHandle m_crowdHousing;
+	EntityHandle m_crowdMark;
+	std::array<EntityHandle, 10> m_crowdLights{};
+	std::array<int, 10> m_crowdLightLooks{};
+	int m_crowdStripShown = -1;
+	float m_crowdMarkAt = -1.f;
 	// The results' verdict on a campaign song's recorded run (GigVerdict as an int; 0 for none),
 	// its lines under it, and whether the screen offers practice.
 	int m_verdict = 0;
@@ -501,6 +521,14 @@ private:
 	bool m_stemsHeld = false;
 	// --highway-log: the frames after a pass's jump back still to be timed, and the pass's frame times.
 	int m_practiceJumpFrames = 0;
+	// A campaign run with a crowd meter: every chart note's time and grade as the meter got it
+	// (FeedCrowdMeter), for the section to practise after it (FindPracticeFocus, once, on results
+	// that offer PRACTISE IT).
+	std::vector<std::pair<double, PracticeSession::Grade>> m_runGrades;
+	PracticeFocus m_practiceFocus;
+	bool m_practiceFocusFound = false;
+	std::string m_practiceFocusLine;
+	void FindPracticeFocus();
 	int m_passFrames = 0;
 	double m_passFrameSumMs = 0.0;
 	double m_passFrameMaxMs = 0.0;

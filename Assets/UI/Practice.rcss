@@ -28,3 +28,5 @@
 .lesson-song .song-detail { display: block; font-size: 13dp; color: #ffb347; }
 .library-page .lesson-song .song-play { display: block; width: auto; padding: 5dp 12dp; font-size: 14dp; font-weight: bold; color: #101010; background-color: #66ff99; }
 .library-page .lesson-song .song-play:hover, .library-page .lesson-song .song-play:focus { background-color: #a6ffc6; }
+/* A campaign song not beaten yet: radio only, so no PLAY (PracticeMenuController::FillSongs). */
+.lesson-song .song-locked { display: block; padding: 5dp 12dp; font-size: 13dp; font-weight: bold; color: #ffffff90; background-color: #ffffff14; }

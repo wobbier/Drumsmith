@@ -26,14 +26,30 @@ CORK = (0.62, 0.45, 0.28)
 
 # ---- markers ---------------------------------------------------------------------------------
 
-def station(s, parent, name, kind, pos, view_offset, fov=45.0, label=""):
+def station(s, parent, name, kind, pos, view_offset, fov=45.0, label="", label_at=None):
+    """label_at: where the label (and hover light) sits, in room space, for a station whose camera
+    looks at something the overview can't see (HideoutStation LabelOffset); None: on pos."""
     e = s.entity(name, parent, pos)
     comp = {"Type": "HideoutStation", "Station": kind, "ViewOffset": [round(v, 4) for v in view_offset],
             "FieldOfView": fov}
     if label:
         comp["Label"] = label
+    if label_at is not None:
+        comp["LabelOffset"] = [round(label_at[i] - pos[i], 4) for i in range(3)]
     e.add(comp)
     return e
+
+
+def records_station(s, parent, pos, view_offset=(0.9, 0.55, -1.9), fov=48.0, label="", name="Records Station", label_at=None):
+    """The records station (HideoutStation Records): its label opens the collection panel, the
+    player's records as covers with three ways to play each (Docs/Hideout-and-Progression.md →
+    The records station). pos is what the camera looks at: the middle of the room's record
+    storage (the tape and vinyl displays from record_display()), so the records show beside the
+    panel; view_offset is where the camera stands from it. Not under a unit's display: a station
+    under a marker whose unit isn't in the room yet would go with it. Storage the overview can't
+    see (behind its camera) needs label_at: a spot in the overview for the label, by something to
+    do with records; the camera still frames pos."""
+    return station(s, parent, name, "Records", pos, view_offset, fov, label, label_at)
 
 
 def speaker(e, low_cut=20.0, high_cut=20000.0, honk=0.0, honk_at=1500.0, width=1.0, drive=0.0):
@@ -71,6 +87,40 @@ def records(s, parent, name, base, mode="Shelf", along=(0, 0, 1), out=(-1, 0, 0)
     if unit:
         comp["Unit"] = unit
         comp["Capacity"] = int(capacity)
+    e.add(comp)
+    return e
+
+
+def record_display(s, parent, name, base, mode="Crate", unit="", capacity=0, along=(0, 0, 1), out=(-1, 0, 0),
+                   spacing=0.022, sleeve=(0.31, 0.31, 0.006), lean=8.0, covers=8, stack=False, rank=0, columns=0,
+                   frame=None, crooked=0.0, gold_first=False):
+    """A HideoutRecords display of the player's own collection (not the library's shelf), built as
+    the room loads with each record's album art (Docs/Hideout-and-Progression.md → The room's
+    record displays). Put the unit's furniture (the crate, the shoebox, the shelf) under the
+    returned entity: with a unit, the entity and its children are taken out of the room until the
+    unit is in it (Progression.json Collection.Storage: tape-stack, tape-shoebox, vinyl-crate...).
+
+    mode Crate | Shelf | Tapes: records standing in a row from the front (-along) back, covers to
+    the front, leaning back by lean degrees; base is the middle of a full run (capacity records,
+    spacing apart), at the bottom of the records. covers: how many from the front are printed (0:
+    all; the default 8 keeps a big unit from loading a cover for every record behind the front). stack: a pile instead, covers up, spacing apart going up from base (a tape's case is
+    0.017 m thick), the top covers printed.
+    mode Wall: the most played records from rank (0 the most played), capacity of them, facing
+    out, in rows of columns along along (0: one row), spacing middle to middle; base is the middle
+    of the grid. frame: the frames' colour (None: bare sleeves, hung up to crooked degrees off
+    straight). gold_first: the gold pressings first. A wall with a unit waits for the unit.
+    mode Turntable: a record on the platter at base (its top), spinning with the radio, the
+    label the radio song's art; sleeve[0] is the record's width.
+    Directions are room space. Tapes are always cassette sized; sleeve is a record's size."""
+    e = s.entity(name, parent, base)
+    comp = {"Type": "HideoutRecords", "Mode": mode, "Library": False, "Capacity": int(capacity), "Along": vec(along),
+            "Out": vec(out), "Spacing": _r(spacing), "Sleeve": vec(sleeve), "Lean": _r(lean), "Covers": int(covers),
+            "Stack": bool(stack), "Rank": int(rank), "Columns": int(columns), "Crooked": _r(crooked),
+            "GoldFirst": bool(gold_first)}
+    if unit:
+        comp["Unit"] = unit
+    if frame:
+        comp["Frame"] = vec(frame)
     e.add(comp)
     return e
 

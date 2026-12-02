@@ -1,8 +1,14 @@
 #pragma once
+#include "ECS/EntityHandle.h"
 #include "Math/Vector3.h"
 #include <array>
+#include <cstdint>
+#include <functional>
 #include <string>
+#include <utility>
 #include <vector>
+
+class Transform;
 
 // The venue's floor plan at run time (Docs/Venue-and-Band.md): where the band stands and faces,
 // the stage's size, where the crowd fills the floor, the room the cameras work in, the screens,
@@ -49,6 +55,35 @@ struct VenuePlan
         float BarricadeZ = -1.6f;
     };
 
+    // A shape on the floor seen from above (DRU-71): the floor a crowd keeps off (a scene's
+    // VenueCrowdKeepOut), or a crowd area's own outline when it isn't its rectangle. The points
+    // Centre + u HalfU + v HalfV (venue xz; y unused) with u and v in [-1, 1] (Box) or
+    // u^2 + v^2 <= 1 (Round, an ellipse). The half-axes need not be square to each other: a marker
+    // under a sheared parent stays the shape it is drawn as from above. Bottom and Top: the floor
+    // heights it cuts (a crowd area whose FloorY lies between them).
+    struct Footprint
+    {
+        enum class Shape : int { Box = 0, Round };
+        Shape Form = Shape::Box;
+        Vector3 Centre{ 0.f, 0.f, 0.f };
+        Vector3 HalfU{ 0.5f, 0.f, 0.f };
+        Vector3 HalfV{ 0.f, 0.f, 0.5f };
+        float Bottom = -1e9f;
+        float Top = 1e9f;
+
+        bool Covers( float inX, float inZ ) const;
+        bool CutsFloor( float inY ) const { return inY >= Bottom && inY <= Top; }
+        // Its bounds in venue x and z.
+        void Bounds( float& outMinX, float& outMaxX, float& outMinZ, float& outMaxZ ) const;
+        // The nearest point (venue xz, y 0) inClearance metres outside it; inX, inZ unchanged
+        // when they are outside already.
+        Vector3 PushOut( float inX, float inZ, float inClearance ) const;
+        // The same shape inMargin metres bigger on every side.
+        Footprint Grown( float inMargin ) const;
+        // Where inX, inZ is in its frame (u, v); false when it is flat (no area).
+        bool Frame( float inX, float inZ, float& outU, float& outV ) const;
+    };
+
     // A rectangle of floor (axis aligned in venue xz, MinZ the back, MaxZ the edge nearest the
     // stage) the crowd fills, or keeps clear.
     struct CrowdArea
@@ -77,6 +112,72 @@ struct VenuePlan
         Vector3 Focus{ 0.f, 0.f, 4.f };
         // Mob: how far each figure strays from its grid spot, as a share of the usual stray.
         float Scatter = 1.f;
+        // The edge the posed rows fill from and the crowd surfer is carried toward: +z (MaxZ) in
+        // the rooms and by default; a scene's area can take the edge it faces (VenueCrowdArea).
+        enum class Edge : int { PlusZ = 0, PlusX, MinusZ, MinusX };
+        Edge Front = Edge::PlusZ;
+        // How far back from the front the crowd surfer goes up (metres; 0: the rooms' rule, the
+        // back of the posed rows but no further than z -12). The posed front rows of a mob set
+        // it, so the surfer is carried in over the mob behind them.
+        float SurfFrom = 0.f;
+
+        // The area's own frame, from its Front edge: Depth back from the edge, Across along it
+        // (positive to the right of someone facing the edge; +x for PlusZ). At is the point (at
+        // FloorY) depth metres back from the middle of the edge and across along it; DepthOf and
+        // AcrossOf take a venue x, z back to them.
+        float Depth() const;
+        float HalfAcross() const;
+        Vector3 Toward() const;
+        Vector3 At( float inDepth, float inAcross ) const;
+        float DepthOf( float inX, float inZ ) const;
+        float AcrossOf( float inX, float inZ ) const;
+        // The edge a crowd facing inYaw (degrees, 0 +z, 90 +x) looks over: the nearest of the four.
+        static Edge EdgeFacing( float inYaw );
+        // How deep one posed row is (Crowd::BuildRows), and how far apart its people stand.
+        static constexpr float kRowDepth = 0.64f;
+        static constexpr float kRowSpacing = 0.58f;
+        // About how many posed figures inRows rows of this area hold: its first rows thick, the
+        // way Crowd::BuildRows lays them out.
+        int RowCapacity( int inRows ) const;
+        // A Mob area whose first inRows rows from its Front edge are posed (VenueCrowdArea's
+        // PosedRows): those rows as a Posed area holding what they take of the heads (at most
+        // RowCapacity), then the rest of the rectangle as the Mob it was, with the heads left.
+        // inRows <= 0 or a Posed area: the area unchanged. Rows that take the whole area leave no
+        // mob.
+        static std::vector<CrowdArea> SplitFrontRows( const CrowdArea& inArea, int inRows );
+
+        // DRU-71: the floor inside the rectangle nobody stands on. Shaped: the area is its
+        // Outline (a scene marker's own turned rectangle, or the oval in it) rather than the whole
+        // rectangle around it. Holes: the keep-outs over its floor (VenueCrowdKeepOut). A plain
+        // area (neither) lays out exactly as before them.
+        bool Shaped = false;
+        Footprint Outline;
+        std::vector<Footprint> Holes;
+        bool Plain() const { return !Shaped && Holes.empty(); }
+        // Someone may stand at inX, inZ: inside the outline (when Shaped) and in no hole. It does
+        // not test the rectangle (the crowd surfer is carried on past a posed area's back).
+        bool Holds( float inX, float inZ ) const;
+        // The share of the rectangle (0..1) Holds, sampled on a fixed grid (1 when Plain).
+        float OpenShare() const;
+
+        // The posed rows' spots, as Crowd::BuildRows stands its figures: inCount at most, from
+        // the Front edge back, each with its depth and the seed its looks come from (ioSeed runs
+        // on across areas). A spot whose place in the rows the area doesn't hold stays empty.
+        struct RowSpot
+        {
+            Vector3 Feet;
+            float Depth = 0.f;
+            uint32_t Seed = 0;
+        };
+        std::vector<RowSpot> LayRows( int inCount, uint32_t& ioSeed ) const;
+        // A Mob's spots before it is thinned to its count (Crowd::AddMob): its grid from the +z
+        // edge back, a spot taken by Density, the area holding it and inTaken (the floor already
+        // stood on) false. Each with the seed its looks come from.
+        std::vector<std::pair<Vector3, uint32_t>> MobSpots( uint32_t inFirstSeed, const std::function<bool( float, float )>& inTaken ) const;
+        // Where across the crowd surfer is carried from inFromDepth to inToDepth on their
+        // inCount-th trip: at random, but along a lane the area holds the whole way when it has
+        // one (the same lane for the same trip).
+        float SurfLane( float inFromDepth, float inToDepth, uint32_t inCount ) const;
     };
 
     // The room the cameras work in (Director::Room): every shot stays inside it. Back is the back
@@ -108,12 +209,14 @@ struct VenuePlan
         float Emissive = 2.2f;
     };
 
-    // The karaoke band (LyricBoard): Width wide, centred at Centre, facing the crowd.
+    // The karaoke band (LyricBoard): Width wide, centred at Centre, facing the crowd (-z) turned
+    // by Yaw, as a Screen faces.
     struct LyricBand
     {
         bool Present = true;
         Vector3 Centre;
         float Width = 11.f;
+        float Yaw = 0.f;
     };
 
     // A camera position of the venue's own (a scene's VenueCameraSpot) the director cuts to: the
@@ -128,6 +231,24 @@ struct VenuePlan
         float FieldOfView = 55.f;
         Kind Shot = Kind::Wide;
         std::string Tag;
+        // Degrees rolled about Forward (VenueCameraSpot::Roll): positive tips the camera to its
+        // right. 0 keeps the picture level.
+        float Roll = 0.f;
+        // The marker it was read from, and the size that marker was carried at then (its world
+        // scale's largest axis; VenueScene::Collect). A place that isn't on show is scaled away
+        // (a story group hidden by VenueShow::UpdateStory, a VenueMood prop), and its spots with it.
+        // A spot with no marker (a plan built in code) is always there.
+        EntityHandle Marker;
+        float RestScale = 0.f;
+        // False while the spot's marker is scaled to under half that size: the director treats
+        // the spot as absent (it films a place that isn't there).
+        bool Shown() const;
+        // The size a marker is carried at: its world scale's largest axis.
+        static float ScaleOf( Transform& inMarker );
+        // The camera's up when it looks along inForward rolled inRoll degrees (positive: tipped to
+        // its right). World up, kept square to inForward; looking straight up, -z (the crowd's
+        // side) at 0, and +z looking straight down.
+        static Vector3 RolledUp( const Vector3& inForward, float inRoll );
     };
 
     // The procedural room this plan dresses as (VenueShow::Style as an int): BuildRoom's
@@ -137,6 +258,9 @@ struct VenuePlan
     StageDims Stage;
     // In build order: every Posed area, then every Clear area, then every Mob area in turn.
     std::vector<CrowdArea> Crowd;
+    // The floor a scene's crowd keeps off (VenueCrowdKeepOut, grown by its margin): each is also a
+    // hole in every crowd area it overlaps, and the director keeps its cameras out of them.
+    std::vector<Footprint> KeepOuts;
     Room Bounds;
     std::vector<Screen> Screens;
     LyricBand Lyrics;
@@ -152,6 +276,8 @@ struct VenuePlan
     // sky's hour, how bright its moon is and how much of it is cloud (0: no cloud pass).
     Vector3 Background{ 0.f, 0.f, 0.f };
     Vector3 FogColor{ 0.01f, 0.01f, 0.015f };
+    // Stops on every shot's exposure (VenueInfo::Exposure; Director::ApplyGrade). 0 in the rooms.
+    float Exposure = 0.f;
     float SkyTime = 22.f;
     float MoonBrightness = 1.f;
     float CloudCoverage = 0.25f;
@@ -193,6 +319,16 @@ struct VenuePlan
     bool HasMember( int inMember ) const { return inMember >= 0 && inMember < static_cast<int>( Members.size() ) && Members[inMember].Present; }
     // A member's spot (clamped to the five), present or not.
     const Spot& SpotOf( int inMember ) const;
+    // What --crowd-size N (< 0: not given) makes of this crowd: the posed figures Crowd::Build
+    // lays out, and the scale on every Mob area's heads (VenueShow::FillHouse). N counts the posed
+    // figures when the plan has any (the rooms' front rows, a scene's Posed areas), the mobs
+    // scaling with them; in a crowd of mobs alone N counts everyone. At most four times the plan.
+    struct CrowdSize
+    {
+        int Posed = 0;
+        float MobScale = 1.f;
+    };
+    CrowdSize SizeCrowd( int inCrowdSize ) const;
     // The front of the crowd (venue z): the nearest Posed area's front edge, else just behind
     // the barricade.
     float CrowdFront() const;
@@ -201,4 +337,13 @@ struct VenuePlan
     // A point given in the frame a member facing the crowd (Yaw 180) would have, turned with
     // that member's own yaw about their feet: inPoint unchanged at Yaw 180.
     Vector3 TurnWith( int inMember, const Vector3& inPoint ) const;
+    // An offset (a direction, or a camera's place from its subject) given in that frame, turned
+    // with the member's yaw: inOffset unchanged at Yaw 180.
+    Vector3 TurnOffset( int inMember, const Vector3& inOffset ) const;
+    // The yaw the procedural rooms give a member (ForStyle): 180, the keyboard player 155.
+    static float RoomYaw( int inMember );
+    // How far a member's spot is turned from their yaw in the rooms (degrees about +y, + toward
+    // +x as Transform's yaw): what the dressing laid out by hand for the rooms (StageSet) turns
+    // by to stay with them. 0 in the rooms.
+    float TurnFromRoom( int inMember ) const;
 };

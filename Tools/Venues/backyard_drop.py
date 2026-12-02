@@ -1,5 +1,5 @@
 """The party extras: a beach ball left floating in the pool, a friend on the trampoline, the paper
-crates and two hand lamps. Stage coordinates are metres and the performance is keyed in song beats."""
+crates. Stage coordinates are metres and the performance is keyed in song beats."""
 import json
 import math
 
@@ -108,8 +108,6 @@ def stage_drop(s,root,marks):
                'Gravity':.30,'Drag':.64,'NoiseStrength':1.15,'NoiseFrequency':.8,'StartAlpha':1,'EndAlpha':0,
                'FadeIn':.015,'EndSize':.78,'Intensity':1.4,'Texture':'Assets/Textures/Venue/Confetti.png','Blend':'Alpha',
                'EmissionRate':0,'BurstCount':0,'MaxParticles':256,'SoftParticleDistance':0})
-        lamp=s.light('Poolside hand lamp' if i else 'Speaker-side hand lamp',show,(x,3.65,-4.05),
-                     color=col,intensity=2,range_=8.6)
     show.add({'Type':'VenueAccent','Beats':BEATS,'FullLightingOnly':False})
     show.add({'Type':'Sequence','Clip':'Assets/Venues/Backyard/Motion/Trampoline.sequence','PlayOnStart':False,
               'Loop':False,'Bindings':[{'Slot':name,'Target':bindings[name]} for name in dict.fromkeys(t['Binding'] for t in tracks)]})

@@ -339,7 +339,13 @@ void PreviewSession::DrawControls( ChartDocument& inDocument )
     {
         ImGui::SetTooltip( "What the preview shows: the highway and the venue, the notes alone, or the show alone." );
     }
-    ImGui::SameLine( 0.f, 4.f );
+    // The venue combo (150 px) and the Reload Venue button need about 290 px: on a narrow toolbar they
+    // wrap to a second row instead of running off its end.
+    const float venueControlsWidth = 150.f + 4.f + ImGui::GetFrameHeight() * 1.2f + ImGui::CalcTextSize( "Reload Venue" ).x + ImGui::GetStyle().FramePadding.x * 4.f;
+    if( ImGui::GetContentRegionAvail().x > venueControlsWidth + 8.f )
+    {
+        ImGui::SameLine( 0.f, 4.f );
+    }
     DrawVenueControls( inDocument );
     if( IsStarting() )
     {

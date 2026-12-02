@@ -31,10 +31,16 @@ namespace
     constexpr float kComfort = 0.74f;
     // The drummer's hip joints, seated: on the throne (its top is at 0.58), sunk in a little.
     constexpr float kSeatHeight = 0.67f;
-    // Where a guitar or bass hangs, from just above the hips: clear of the belly, the bass
-    // further across so its longer neck stays in reach.
-    const glm::vec3 kGuitarHang( 0.04f, 0.115f, 0.30f );
-    const glm::vec3 kBassHang( 0.12f, 0.115f, 0.33f );
+    // Where a guitar or bass hangs, from just above the hips, the bass further across so its
+    // longer neck stays in reach. z is the furthest out it hangs: each player wears it against
+    // their own belly (HangDepth), which is nearer on all but the biggest.
+    const glm::vec3 kGuitarHang( 0.04f, 0.09f, 0.30f );
+    const glm::vec3 kBassHang( 0.12f, 0.09f, 0.33f );
+    // How the instrument sits on the strap: the neck up to the player's left, yawed forward, the
+    // face rolled up toward their eyes (degrees).
+    constexpr float kNeckRise = -24.f;
+    constexpr float kNeckYaw = 14.f;
+    constexpr float kFaceRoll = -8.f;
     // The singer's stand (the mic comes to their mouth), and where their hand holds it: under
     // the mic's clip.
     constexpr float kMicStandZ = 0.42f;
@@ -53,6 +59,39 @@ namespace
     const glm::vec3 kX( 1.f, 0.f, 0.f );
     const glm::vec3 kY( 0.f, 1.f, 0.f );
     const glm::vec3 kZ( 0.f, 0.f, 1.f );
+
+
+    // How far ahead of the spine's base a guitar or bass hangs (inHang's x and y) for its back to
+    // rest on this character's front: the torso's measured profile (People::Person::Front)
+    // against the body's back as it sits on the strap, a finger's width clear.
+    float HangDepth( const People::Person& inPerson, const glm::vec3& inHang, float inHeight )
+    {
+        // The instrument body's back, in its own space (neck along -x, face +z).
+        constexpr float kBack = -0.0645f;
+        constexpr float kBodyNear = -0.08f;
+        constexpr float kBodyFar = 0.30f;
+        constexpr float kBodyHalfHeight = 0.165f;
+        constexpr float kClear = 0.012f;
+        constexpr float kSpineBase = 0.07f;   // Performer's SpineBase above the hips
+        const glm::quat toBody = glm::conjugate( Axis( kNeckRise, kZ ) * Axis( kNeckYaw, kY ) * Axis( kFaceRoll, kX ) );
+        const float perMetre = ( toBody * kZ ).z;
+        float depth = 0.1f;
+        for( int pass = 0; pass < 6; ++pass )
+        {
+            for( int i = 0; i < People::kFrontCount; ++i )
+            {
+                for( float across = -0.08f; across < 0.09f; across += 0.08f )
+                {
+                    const glm::vec3 skin = glm::vec3( across, People::kFrontBase + People::kFrontStep * static_cast<float>( i ) - kSpineBase, inPerson.Front[i] ) * inHeight;
+                    const glm::vec3 local = toBody * ( skin - glm::vec3( inHang.x, inHang.y, depth ) );
+                    if( local.x < kBodyNear || local.x > kBodyFar || std::fabs( local.y ) > kBodyHalfHeight ) continue;
+                    const float into = local.z - ( kBack - kClear );
+                    if( into > 0.f ) depth += into / perMetre;
+                }
+            }
+        }
+        return std::min( depth, inHang.z );
+    }
 
     // How far forward each member pitches in a fall's dive, degrees about their hips (90 is
     // flat out face down, past it head first). The kit and keys follow their players.
@@ -590,6 +629,7 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
     m_members[VenueData::Bass].Frets = inVenue.m_bassFrets;
     m_members[VenueData::Guitar].Maps = inVenue.m_guitarMaps;
     m_members[VenueData::Bass].Maps = inVenue.m_bassMaps;
+    m_members[VenueData::Keys].KeyHands = { inVenue.m_keysLeftHand, inVenue.m_keysRightHand };
     for( const TimedCueData& event : inVenue.m_songEvents )
     {
         if( event.m_name == "music_end" || event.m_name == "end" )
@@ -1032,6 +1072,13 @@ void Band::BuildStringed( VenueKit& inKit, Member& ioMember, bool inBass )
     Transform& guitar = ioMember.Instrument->GetComponent<Transform>();
     // Authored to the same body origin, -X neck and +Z face as the hand/neck camera targets.
     ioMember.StringScale = inBass ? 0.81f : 0.648f;
+    ioMember.HangDepth = ioMember.Model >= 0 && ioMember.Model < People::kCount
+        ? HangDepth( People::kPeople[ioMember.Model], inBass ? kBassHang : kGuitarHang, ioMember.Body.Height() )
+        : ( inBass ? kBassHang : kGuitarHang ).z;
+    if( CommandLine::Has( "--band-debug" ) )
+    {
+        BRUH_FMT( "Band: the %s hangs %.3f m ahead of the spine", inBass ? "bass" : "guitar", ioMember.HangDepth );
+    }
     inKit.Prop( inBass ? "Assets/Models/Instruments/Runtime/Bass.obj" : "Assets/Models/Instruments/Runtime/Guitar.obj",
         Vector3( 0.f, 0.f, 0.f ), 1.f, 0.f, &guitar );
     if( ioMember.SeatHeight > 0.f || !ioMember.Gear ) return;
@@ -1696,11 +1743,13 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
 
     // The guitar hangs off the torso, its neck up and to the player's left.
     const glm::quat spine = ioMember.Body.SpineRotation();
-    const float neckAngle = -24.f - 10.f * energy * pulse * ( 1.f - soloing ) - 24.f * soloing;
+    const float neckAngle = kNeckRise - 10.f * energy * pulse * ( 1.f - soloing ) - 24.f * soloing;
     // Damped (SwingInstrument): the hands below reach for where the guitar is, not where the
     // torso would hold it, so they stay on the strings and the neck camera rides it steadily.
-    glm::quat guitarRotation = spine * Axis( neckAngle, kZ ) * Axis( 14.f, kY ) * Axis( -12.f, kX );
-    glm::vec3 guitarPosition = ioMember.Body.SpineBase() + spine * ( inIndex == VenueData::Bass ? kBassHang : kGuitarHang );
+    glm::quat guitarRotation = spine * Axis( neckAngle, kZ ) * Axis( kNeckYaw, kY ) * Axis( kFaceRoll, kX );
+    glm::vec3 hang = inIndex == VenueData::Bass ? kBassHang : kGuitarHang;
+    if( ioMember.HangDepth > 0.f ) hang.z = ioMember.HangDepth;
+    glm::vec3 guitarPosition = ioMember.Body.SpineBase() + spine * hang;
     if( ioMember.Instrument )
     {
         SwingInstrument( ioMember, pose.Offset, guitarPosition, guitarRotation, inDeltaTime );
@@ -2005,10 +2054,26 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
         micArm.Fingers = glm::vec3( 0.f, 0.2f, 1.f );
         micArm.Palm = glm::vec3( -1.f, 0.f, 0.f );
         micArm.Grip = 0.9f;
-        const float phrase = VenueTiming::Noise( static_cast<uint32_t>( t * 0.5f ), 3u );
-        freeArm.Raise = singing ? 30.f + 60.f * phrase + 15.f * open : 15.f + 5.f * pulse;
-        freeArm.Spread = singing ? 25.f + 20.f * phrase : 15.f;
-        freeArm.Elbow = singing ? 40.f : 25.f;
+        // It comes up as a line starts and stays up through the rests between its notes, and
+        // drifts from one height to the next over a couple of seconds: an arm that followed
+        // each note snapped up and down with every syllable.
+        float rest = 1e6f;   // seconds to the nearest sung note, 0 inside one
+        {
+            auto next = std::upper_bound( m_vocalNotes.begin(), m_vocalNotes.end(), t, []( float time, const VenueData::SpanData& s ) { return time < s.m_start; } );
+            if( next != m_vocalNotes.end() ) rest = next->m_start - t;
+            for( auto it = next; it != m_vocalNotes.begin() && next - it < 8; )
+            {
+                --it;
+                rest = std::min( rest, std::max( t - it->m_end, 0.f ) );
+            }
+        }
+        const float voiced = 1.f - VenueTiming::Smooth( ( rest - 0.15f ) / 0.9f );
+        const float step = t * 0.5f;
+        const uint32_t stepIndex = static_cast<uint32_t>( step );
+        const float phrase = glm::mix( VenueTiming::Noise( stepIndex, 3u ), VenueTiming::Noise( stepIndex + 1u, 3u ), VenueTiming::Smooth( step - static_cast<float>( stepIndex ) ) );
+        freeArm.Raise = glm::mix( 15.f + 5.f * pulse, 30.f + 60.f * phrase, voiced );
+        freeArm.Spread = glm::mix( 15.f, 25.f + 20.f * phrase, voiced );
+        freeArm.Elbow = glm::mix( 25.f, 40.f, voiced );
     }
     else if( out && intense )
     {
@@ -2314,6 +2379,64 @@ void Band::DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKee
 }
 
 
+bool Band::KeyHandAt( const std::vector<VenueData::SpanData>& inKeys, double inSeconds, float& outKey, float& outPress )
+{
+    outKey = 0.f;
+    outPress = 0.f;
+    if( inKeys.empty() )
+    {
+        return false;
+    }
+    // A chord: the keys struck together (each within 10 ms of the one before), their middle and
+    // last release.
+    constexpr float kChord = 0.01f;
+    const auto chordAt = [&inKeys]( size_t inFirst, float& outMiddle, float& outEnd ) {
+        float sum = 0.f;
+        int count = 0;
+        outEnd = inKeys[inFirst].m_end;
+        for( size_t i = inFirst; i < inKeys.size() && ( i == inFirst || inKeys[i].m_start - inKeys[i - 1].m_start < kChord ); ++i )
+        {
+            sum += static_cast<float>( inKeys[i].m_member );
+            outEnd = std::max( outEnd, inKeys[i].m_end );
+            ++count;
+        }
+        outMiddle = sum / static_cast<float>( std::max( 1, count ) );
+    };
+    const float t = static_cast<float>( inSeconds );
+    const size_t after = static_cast<size_t>( std::upper_bound( inKeys.begin(), inKeys.end(), t, []( float time, const VenueData::SpanData& s ) { return time < s.m_start; } ) - inKeys.begin() );
+    float end = 0.f;
+    if( after == 0 )
+    {
+        // Before the first chord the hand waits over it.
+        chordAt( 0, outKey, end );
+        return true;
+    }
+    size_t first = after - 1;
+    while( first > 0 && inKeys[first].m_start - inKeys[first - 1].m_start < kChord )
+    {
+        --first;
+    }
+    chordAt( first, outKey, end );
+    const float start = inKeys[first].m_start;
+    // Down fast on the strike, held while the chord is, up over a moment after.
+    outPress = t < end ? VenueTiming::Smooth( ( t - start ) / 0.03f ) : 1.f - VenueTiming::Smooth( ( t - end ) / 0.06f );
+    if( after < inKeys.size() )
+    {
+        // Glide to the next chord over the 0.15 s before it (less when it comes sooner).
+        float next = 0.f;
+        float nextEnd = 0.f;
+        chordAt( after, next, nextEnd );
+        const float arrive = inKeys[after].m_start;
+        const float leave = std::max( start + 0.03f, arrive - 0.15f );
+        if( t > leave && arrive > leave )
+        {
+            outKey += ( next - outKey ) * VenueTiming::Smooth( ( t - leave ) / ( arrive - leave ) );
+        }
+    }
+    return true;
+}
+
+
 void Band::UpdateKeys( Member& ioMember, double inSeconds, double inBeat, float inEnergy )
 {
     Performer::Pose& pose = ioMember.Pose;
@@ -2326,12 +2449,36 @@ void Band::UpdateKeys( Member& ioMember, double inSeconds, double inBeat, float 
     pose.Crouch = 0.03f * pulse;
     int count = 0;
     const float press = idle ? 0.f : std::fabs( StrumPhase( ioMember, inSeconds, count ) );
+    // The chart's keys when it has them (PART KEYS_ANIM_LH / _RH): C3 to C5 across the keybed,
+    // the hands kept a hand's width apart.
+    std::array<float, 2> handX{};
+    std::array<float, 2> handPress{};
+    bool charted = false;
+    for( int side = 0; side < 2; ++side )
+    {
+        float key = 0.f;
+        if( KeyHandAt( ioMember.KeyHands[side], inSeconds, key, handPress[side] ) )
+        {
+            handX[side] = -0.42f + 0.8f * key / static_cast<float>( VenueData::kKeysRange - 1 );
+            charted = true;
+        }
+        else
+        {
+            handX[side] = ( side == 0 ? -0.28f : 0.24f ) + 0.15f * std::sin( static_cast<float>( count ) * 0.7f + side * 2.f );
+            handPress[side] = press;
+        }
+    }
+    if( charted && handX[1] - handX[0] < 0.12f )
+    {
+        const float middle = ( handX[0] + handX[1] ) * 0.5f;
+        handX[0] = middle - 0.06f;
+        handX[1] = middle + 0.06f;
+    }
     for( int side = 0; side < 2; ++side )
     {
         Performer::Arm& arm = pose.Arms[side];
         arm.Reach = true;
-        const float slide = 0.15f * std::sin( static_cast<float>( count ) * 0.7f + side * 2.f );
-        arm.Target = glm::vec3( ( side == 0 ? -0.28f : 0.24f ) + slide, 1.0f - 0.025f * press, 0.36f );
+        arm.Target = glm::vec3( handX[side], 1.0f - 0.025f * handPress[side], 0.36f );
         arm.Pole = glm::vec3( side == 0 ? -1.f : 1.f, -1.f, -0.4f );
         // Palms over the keys, the fingers hanging onto them.
         arm.Fingers = kZ;
@@ -2548,6 +2695,15 @@ namespace
         }
         const glm::quat rotation = inGroup->GetRotation().InternalQuat;
         return Vector3( inGroup->GetPosition().InternalVector + rotation * inLocal );
+    }
+}
+
+
+void Band::SetOutline( int inMember, bool inOn, const Vector3& inColor, float inWidth )
+{
+    if( HasMember( inMember ) )
+    {
+        m_members[inMember].Body.SetOutline( inOn, inColor, inWidth );
     }
 }
 

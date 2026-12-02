@@ -7,6 +7,8 @@ ME_REFLECT_ENUM( VenueBeat::Cue, { { "Beat", VenueBeat::Cue::Beat }, { "Hit", Ve
 ME_REFLECT_ENUM( VenueStory::Motion, { { "Show", VenueStory::Motion::Show }, { "Play", VenueStory::Motion::Play }, { "SlowMotion", VenueStory::Motion::SlowMotion },
                                          { "Clock", VenueStory::Motion::Clock } } )
 ME_REFLECT_ENUM( VenueCrowdArea::Kind, { { "Mob", VenueCrowdArea::Kind::Mob }, { "Posed", VenueCrowdArea::Kind::Posed } } )
+ME_REFLECT_ENUM( VenueCrowdArea::Edge, { { "PlusZ", VenueCrowdArea::Edge::PlusZ }, { "Facing", VenueCrowdArea::Edge::Facing } } )
+ME_REFLECT_ENUM( VenueCrowdArea::Shape, { { "Bounds", VenueCrowdArea::Shape::Bounds }, { "Rectangle", VenueCrowdArea::Shape::Rectangle }, { "Oval", VenueCrowdArea::Shape::Oval } } )
 ME_REFLECT_ENUM( VenueScreen::Feed, { { "Stage", VenueScreen::Feed::Stage }, { "Program", VenueScreen::Feed::Program }, { "Lyrics", VenueScreen::Feed::Lyrics } } )
 ME_REFLECT_ENUM( VenueInfo::FootageKind, { { "Broadcast", VenueInfo::FootageKind::Broadcast }, { "Camcorder", VenueInfo::FootageKind::Camcorder }, { "Phone", VenueInfo::FootageKind::Phone }, { "Mixed", VenueInfo::FootageKind::Mixed } } )
 ME_REFLECT_ENUM( VenueShowLight::Role, { { "Wash", VenueShowLight::Role::Wash }, { "Beam", VenueShowLight::Role::Beam }, { "Spot", VenueShowLight::Role::Spot }, { "Blinder", VenueShowLight::Role::Blinder }, { "Strobe", VenueShowLight::Role::Strobe }, { "Static", VenueShowLight::Role::Static } } )
@@ -25,7 +27,8 @@ ME_REFLECT_BEGIN( VenueInfo )
     ME_FIELD( BuildFx ).Category( "Built-in pieces" ).Tooltip( "Also add the built-in effects" );
     ME_FIELD( AmbientColor ).Category( "Look" ).Color().Tooltip( "Indoors: the colour behind everything, which also lights the whole room a little" );
     ME_FIELD( FogColor ).Category( "Look" ).HDR().Tooltip( "The light the haze scatters: lifts whatever is far off" );
-    ME_FIELD( Haze ).Category( "Look" ).Unit( Reflection::Unit::Multiplier ).Range( 0.f, 4.f ).Tooltip( "How thick the haze hangs (1 the usual; out of doors it is already under half that)" );
+    ME_FIELD( Haze ).Category( "Look" ).Unit( Reflection::Unit::Multiplier ).Range( 0.f, 4.f ).Tooltip( "The venue's fog density: how thick the haze hangs, as a multiplier on the show's (1 the usual; out of doors it is already under half that)" );
+    ME_FIELD( Exposure ).Category( "Look" ).Unit( Reflection::Unit::EV ).Range( -4.f, 4.f ).Tooltip( "Stops added to every shot's exposure in this venue, on top of the looks and the close-up pull-down (0 as the built-in rooms; +1 twice as bright, -1 half)" );
     ME_FIELD( SkyTime ).Category( "Look" ).Unit( Reflection::Unit::Hours ).Range( 0.f, 24.f ).Tooltip( "Out of doors: the night sky's hour (20 is dusk, 22 night)" );
     ME_FIELD( MoonBrightness ).Category( "Look" ).Unit( Reflection::Unit::Multiplier ).Range( 0.f, 10.f ).Tooltip( "Out of doors: how bright the moon is" );
     ME_FIELD( CloudCoverage ).Category( "Look" ).Unit( Reflection::Unit::Percent ).Range( 0.f, 1.f ).Tooltip( "Out of doors: how much of the sky is cloud. 0 runs no cloud pass (a dark night sky shows its clouds only as missing stars)" );
@@ -53,15 +56,40 @@ ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueCrowdArea )
     ME_FIELD( DanceFloor ).Tooltip( "Posed figures trade jumps from side to side during loud passages" );
-    ME_FIELD( Figures ).Tooltip( "Mob: cheap instanced figures, for the back. Posed: the full figures of the built-in rooms' front rows (cheers, phones, the crowd surfer), filled in rows from the area's +Z edge back, so face the area at the stage" );
+    ME_FIELD( Figures ).Tooltip( "Mob: cheap instanced figures, for the back. Posed: the full figures of the built-in rooms' front rows (cheers, phones, the crowd surfer), filled in rows from the area's front edge back (Rows From), so face the area at the stage" );
     ME_FIELD( HeadCount ).Range( 0, 5000 ).Tooltip( "People in the rectangle at a full house. Position is the centre, scale x/z the full width/depth in metres, local +Z the way the crowd faces" );
     ME_FIELD( Jitter ).Range( 0.f, 1.f ).Tooltip( "How far each person strays from their grid slot (0 is a neat grid)" );
+    ME_FIELD( PosedRows ).Range( 0, 40 ).Tooltip( "Mob: its first this many rows from the front are posed figures (cheers, phones, the crowd surfer), the rest stay mob. 0: all mob" );
+    ME_FIELD( RowsFrom ).Display( "Rows From" ).Tooltip( "The edge posed rows fill from and the crowd surfer is carried toward. PlusZ: the rectangle's +Z edge, whichever way it faces. Facing: the edge it faces (for a crowd beside or behind the stage)" );
+    ME_FIELD( Outline ).Tooltip( "The floor they stand on, seen from above. Bounds: the square around the rectangle, as it lines up with x and z (a turned marker fills its corners too). Rectangle: the marker's own rectangle, turned as it is. Oval: the ellipse inside it. Cut holes with Venue Crowd Keep Out markers" );
+ME_REFLECT_END()
+
+ME_REFLECT_ENUM( VenueCrowdKeepOut::Shape, { { "Box", VenueCrowdKeepOut::Shape::Box }, { "Round", VenueCrowdKeepOut::Shape::Round } } )
+
+ME_REFLECT_BEGIN( VenueCrowdKeepOut )
+    ME_FIELD( Form ).Display( "Shape" ).Tooltip( "Box: scale x/z the full width and depth. Round: an upright cylinder, scale x/z its diameters. Scale y is its height: it cuts crowd areas whose floor is within it (from 0.25 m under its bottom to its top), turned with the entity and its parents" );
+    ME_FIELD( Margin ).Unit( Reflection::Unit::Meters ).Range( 0.f, 5.f ).Tooltip( "Floor kept clear around the shape as well: room for a figure's shoulders and stray (0.3 keeps bodies off its edge)" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueAccent )
     ME_FIELD( FullLightingOnly ).Tooltip( "Hold the first sequence key with gentle or disabled stage lighting." );
     ME_FIELD( Beats ).Range( 1.f, 32.f ).Tooltip( "Length of the attached Sequence on the song clock. Use the same resting pose at both ends." );
     ME_FIELD( Particles ).Range( 0, 512 ).Tooltip( "Burst on the attached ParticleSystem at a peak. Ordinary lifts get half." );
+ME_REFLECT_END()
+
+ME_REFLECT_ENUM( VenueFx::Effect, { { "Flame", VenueFx::Effect::Flame }, { "CO2", VenueFx::Effect::CO2 }, { "Sparks", VenueFx::Effect::Sparks }, { "Confetti", VenueFx::Effect::Confetti },
+    { "Fireworks", VenueFx::Effect::Fireworks } } )
+ME_REFLECT_ENUM( VenueFx::When, { { "Show", VenueFx::When::Show }, { "Peak", VenueFx::When::Peak }, { "Lift", VenueFx::When::Lift }, { "Pyro", VenueFx::When::Pyro } } )
+
+ME_REFLECT_BEGIN( VenueFx )
+    ME_FIELD( Kind ).Display( "Effect" ).Tooltip( "Flame pot, CO2 jet or spark fountain (shooting along local +Y), confetti cannon (blowing along +Y: tip it at the crowd), or fireworks (bursting around the entity)" );
+    ME_FIELD( Cue ).Tooltip( "What sets it off. Show: as the stock effect of its kind. Peak: only the show's peaks. Lift: every lift and peak. Pyro: only the chart's bonus effects" );
+    ME_FIELD( Size ).Unit( Reflection::Unit::Multiplier ).Range( 0.25f, 4.f ).Tooltip( "A scale on how high and wide the effect reaches (1: the stock size)" );
+    ME_FIELD( Housing ).Tooltip( "The stock base under it: the flame pot, the jet's box, the fountain's can. Off when the scene has its own" );
+    ME_FIELD( Glow ).Tooltip( "Flames: a warm point light that flares with the burst" );
+    ME_FIELD( ColorA ).Display( "Color A" ).Color().Tooltip( "Confetti and fireworks: the first of the two colours it is loaded with. Black: one of the stock pairs" );
+    ME_FIELD( ColorB ).Display( "Color B" ).Color().Tooltip( "Confetti and fireworks: the second colour" );
+    ME_FIELD( Spread ).Unit( Reflection::Unit::Meters ).Range( 0.f, 60.f ).Tooltip( "Fireworks: how far from the entity a shell bursts (half that up and down)" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueBeat )
@@ -109,6 +137,7 @@ ME_REFLECT_BEGIN( VenueFigure::Arm )
     ME_FIELD( Elbow ).Unit( Reflection::Unit::Degrees ).Tooltip( "The forearm bent forward" );
     ME_FIELD( Reach ).Tooltip( "The palm goes to Hand, by inverse kinematics, instead of the angles above" );
     ME_FIELD( Hand ).Unit( Reflection::Unit::Meters ).Tooltip( "Where the palm's centre lands, in the figure's space (its feet at the origin, facing +Z, its right +X)" );
+    ME_FIELD( OnChest ).Tooltip( "Reach: Hand is measured from the breastbone of the figure lying under this one's hands (the nearest within 1.5 m) instead of from this figure's feet. Below zero pushes the chest in, and the patient gives under it" );
     ME_FIELD( Pole ).Tooltip( "The direction the elbow bends toward" );
     ME_FIELD( Fingers ).Tooltip( "The direction the fingers point (zero: a straight wrist)" );
     ME_FIELD( Palm ).Tooltip( "What the palm faces (zero: as the arm turned it)" );
@@ -159,6 +188,7 @@ ME_REFLECT_BEGIN( VenueCameraSpot )
     ME_FIELD( Shot ).Tooltip( "What kind of shot this position is for. The camera looks along local +Z" );
     ME_FIELD( FieldOfView ).Unit( Reflection::Unit::Degrees ).Range( 5.f, 140.f ).Tooltip( "Vertical field of view" );
     ME_FIELD( Tag ).Tooltip( "Free text to tell Custom shots apart. guest/<name> is a party guest's camera (footage venues); add @dv or @phone to pick the device" );
+    ME_FIELD( Roll ).Unit( Reflection::Unit::Degrees ).Range( -180.f, 180.f ).Tooltip( "Rolls the camera about the way it looks (a Dutch angle). Positive tips it to its right, so the horizon climbs to the right of the picture. The marker's own roll is ignored" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueScreen )
