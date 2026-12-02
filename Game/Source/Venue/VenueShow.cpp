@@ -2568,8 +2568,14 @@ void VenueShow::UpdateStoryBand( double inSeconds, float inDeltaTime )
     // The poses landed by now, in order.
     std::vector<std::pair<double, Band::StoryPose>> landed;
     double ghostAt = 1e9;
-    for( const auto& [flag, at] : m_storyLanding )
+    // A pose cued at the song's start is how the song opens: held from before its first frame
+    // (the count-in too), not blended or faded in from the band standing there as themselves.
+    // (A minute before, not the -1e9 of a flag from before the song: the poses' sway runs on the
+    // seconds held, in floats.)
+    constexpr double kOpening = -60.0;
+    for( const auto& [flag, cued] : m_storyLanding )
     {
+        const double at = cued <= 0.0 ? std::min( cued, kOpening ) : cued;
         if( at > inSeconds )
         {
             continue;

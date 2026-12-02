@@ -975,37 +975,60 @@ def earth_ground(venue, reach=3072.0, gap=20.0):
     return prop(venue, 'EarthGround', build, 'Earth', smooth_=True)
 
 
-def earth_road(venue, near=70.0, far=2900.0, half=14.0, gap=20.0, rails_to=900.0):
-    """The highway beyond the crash site's own stretch, both ways: asphalt, its lines and dashes,
-    the gravel shoulders and the rails, every strip beside the next (never on top of it)."""
-    def build(m):
-        def strip(x0, x1, z0, z1, ink, y=0.0):
-            m.face([(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)], ink, outward=(0, 1, 0))
-        # Across the road: (from x, to x, what).
-        bands = [(-gap, -half, 'grille'), (-half, -half + 0.3, 'soot'), (-half + 0.3, -half + 0.45, 'paper'), (-half + 0.45, -5.47, 'soot'), (-5.47, -5.33, 'dash'),
-                 (-5.33, -0.2, 'soot'), (-0.2, -0.08, 'brass'), (-0.08, 0.08, 'soot'), (0.08, 0.2, 'brass'), (0.2, 5.33, 'soot'), (5.33, 5.47, 'dash'),
-                 (5.47, half - 0.45, 'soot'), (half - 0.45, half - 0.3, 'paper'), (half - 0.3, half, 'soot'), (half, gap, 'grille')]
+def earth_road(venue, near=70.0, far=2900.0, half=14.0, gap=20.0, rails_to=900.0, shoulder_y=-0.02):
+    """The highway beyond the crash site's own stretch (|z| < near), both ways, made of the same
+    things as that stretch (road() and roadside()) so the two meet without a seam, every strip
+    beside the next (never on top of it, for far off). Returns the parts' asset paths, each for
+    the material its stretch's piece has: {'asphalt': the Asphalt texture, at road()'s 4 m a tile
+    from its corner (-half, -near), 'white' / 'yellow': the lines, 'gravel': the shoulders (at
+    shoulder_y, as roadside() lays them), 'rails': the gravel's edge and the rails (Palette)}."""
+    # Across the road: (from x, to x, what), the lines where road() lays them.
+    bands = [(-gap, -half, 'gravel'), (-half, -half + 0.3, 'asphalt'), (-half + 0.3, -half + 0.45, 'white'), (-half + 0.45, -5.47, 'asphalt'), (-5.47, -5.33, 'dash'),
+             (-5.33, -0.2, 'asphalt'), (-0.2, -0.08, 'yellow'), (-0.08, 0.08, 'asphalt'), (0.08, 0.2, 'yellow'), (0.2, 5.33, 'asphalt'), (5.33, 5.47, 'dash'),
+             (5.47, half - 0.45, 'asphalt'), (half - 0.45, half - 0.3, 'white'), (half - 0.3, half, 'asphalt'), (half, gap, 'gravel')]
+
+    def strips(m, what):
+        def strip(x0, x1, z0, z1):
+            y = shoulder_y if what == 'gravel' else 0.0
+            q = [(x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0)]
+            m.face(q, 'paper', [((x + half) / 4.0, (z + near) / 4.0) for x, _, z in q] if what == 'asphalt' else None, outward=(0, 1, 0))
         for end in (-1, 1):
+            def span(x0, x1, z0, z1):
+                strip(x0, x1, end * z0, end * z1)
             for x0, x1, ink in bands:
+                if ink == what:
+                    span(x0, x1, near, far)
                 if ink != 'dash':
-                    strip(x0, x1, end * near, end * far, ink)
                     continue
-                # A dash every 12 m for as far as one can be told from the next, then plain.
-                z, told = near, 700.0
+                # A dash every 12 m in step with road()'s (3 m of dash from -near, then 9 m of
+                # road) for as far as one can be told from the next, then plain.
+                z = -near + 12.0 * math.ceil(2.0 * near / 12.0) if end > 0 else near + 9.0
+                if what == 'asphalt':
+                    span(x0, x1, near, z)
+                told = 700.0
                 while z < told:
-                    strip(x0, x1, end * z, end * (z + 3.0), 'paper')
-                    strip(x0, x1, end * (z + 3.0), end * (z + 12.0), 'soot')
+                    if what == 'white':
+                        span(x0, x1, z, z + 3.0)
+                    if what == 'asphalt':
+                        span(x0, x1, z + 3.0, z + 12.0)
                     z += 12.0
-                strip(x0, x1, end * z, end * far, 'soot')
+                if what == 'asphalt':
+                    span(x0, x1, z, far)
+
+    def rails(m):
+        for end in (-1, 1):
             # The gravel's edge, down to the ground, and the rails.
             for side in (-1, 1):
-                m.face([(side * gap, 0.0, end * near), (side * gap, 0.0, end * far), (side * gap, -0.6, end * far), (side * gap, -0.6, end * near)], 'grille', outward=(side, 0, 0))
+                m.face([(side * gap, shoulder_y, end * near), (side * gap, shoulder_y, end * far), (side * gap, -0.6, end * far), (side * gap, -0.6, end * near)], 'grille', outward=(side, 0, 0))
                 mid, long = end * (near + rails_to) / 2, rails_to - near
                 for y, d in ((0.62, 0.0), (0.52, 0.045), (0.72, 0.045)):
                     m.box((side * (half + 1.2) + d, y, mid), (0.04, 0.11 if d == 0 else 0.09, long), 'rail')
                 for k in range(int(long / 4)):
                     m.box((side * (half + 1.28), 0.38, end * (near + 2.0 + k * 4.0)), (0.1, 0.76, 0.14), 'post')
-    return prop(venue, 'EarthRoad', build)
+    parts = {what: prop(venue, 'EarthRoad' + what.capitalize(), lambda m, what=what: strips(m, what), 'Asphalt' if what == 'asphalt' else 'Palette')
+             for what in ('asphalt', 'white', 'yellow', 'gravel')}
+    parts['rails'] = prop(venue, 'EarthRoad', rails)
+    return parts
 
 
 def earth_crowns(venue, reach=760.0, clear=170.0, spacing=15.0, seed=31):

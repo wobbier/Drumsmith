@@ -264,6 +264,9 @@ private:
     // How far the band hangs aloft (StoryPose Aloft, Reach, Shield), 0 to 1: the legs float
     // (FloatPose) on the song's clock (m_poseSeconds, set each Update).
     float m_aloft = 0.f;
+    // How far the band lies on its back where it stands (StoryPose Down), 0 to 1: tipped over
+    // about their spots, so nobody is off walking the stage (DivePose).
+    float m_down = 0.f;
     float m_poseSeconds = 0.f;
     // The singer's plea (StoryPose Reach, Shield) as last set: how far the free hand is up toward
     // the light (0 to 1), how far it has come across the eyes, and how long the pose has held.

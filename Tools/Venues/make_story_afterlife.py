@@ -503,7 +503,14 @@ def earth(s, parent, venue):
     ways, woods and fields, and real trees (MitchTree) along the road where the cameras stand."""
     g = s.group('The Earth', parent)
     A.model(s, g, 'Ground', A.earth_ground(venue), material=A.mat(venue, 'Earth', rough=1.0), shadows=False)
-    A.model(s, g, 'Highway', A.earth_road(venue), material=A.mat(venue, 'Palette', rough=0.9), shadows=False)
+    # (In the materials road() and roadside() give the crash site's stretch: seen from the air the
+    # two are one road.)
+    road_parts = A.earth_road(venue)
+    hw = s.group('Highway', g)
+    for name, what, material in (('Asphalt', 'asphalt', A.mat(venue, 'Asphalt', rough=0.9)), ('Lines', 'white', A.mat(venue, None, LINE_WHITE, rough=0.9)),
+                                 ('Centre lines', 'yellow', A.mat(venue, None, LINE_YELLOW, rough=0.9)), ('Shoulders', 'gravel', A.mat(venue, None, GRAVEL, rough=0.9)),
+                                 ('Rails', 'rails', A.mat(venue, 'Palette', rough=0.9))):
+        A.model(s, hw, name, road_parts[what], material=material, shadows=False)
     A.model(s, g, 'Woods', A.earth_crowns(venue), material=A.mat(venue, 'Palette', color=(0.17, 0.3, 0.11), rough=1.0), shadows=False)
     A.plant_roadside(s, s.group('Roadside trees', g), venue, A.roadside_spots(-175, 175, A.BELT[0] + 3, A.BELT[1] + 4, 125, 5), shadows=True, tall=(9.0, 15.0))
     return g

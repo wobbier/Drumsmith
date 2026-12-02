@@ -222,6 +222,7 @@ void Band::Clear()
     m_dive = 0.f;
     m_air = 0.f;
     m_aloft = 0.f;
+    m_down = 0.f;
     m_reach = 0.f;
     m_shield = 0.f;
     m_reachSeconds = 0.f;
@@ -237,9 +238,12 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
     outPosition = member.Spot;
     outRotation = Vector3( 0.f, member.Yaw, 0.f );
     outScale = 1.f;
-    // The gear on the floor doesn't leave it with them: it stays where it stands as they rise,
-    // and where they float there is no floor and no gear (it's back when they play again).
-    if( inBackline && ( inPose == StoryPose::Rising || inPose == StoryPose::Floating ) )
+    // The gear on the floor doesn't leave it with them: it stays where it stands as they rise or
+    // lie down (only the drummer's kit goes over with them: tipped about the spot, an amp behind
+    // a player goes down through the floor and the wedges in front up into the air), and where
+    // they float there is no floor and no gear (it's back when they play again).
+    const bool stays = inPose == StoryPose::Rising || inPose == StoryPose::Floating || ( inPose == StoryPose::Down && inIndex != VenueData::Drums );
+    if( inBackline && stays )
     {
         outScale = inPose == StoryPose::Floating ? 0.001f : 1.f;
         return;
@@ -352,6 +356,7 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     // Hanging in the air without the fall's tumble: the legs float (FloatPose).
     const auto aloft = []( StoryPose inPose ) { return inPose == StoryPose::Aloft || inPose == StoryPose::Reach || inPose == StoryPose::Shield; };
     m_aloft = ( aloft( inTo ) ? u : 0.f ) + ( aloft( inFrom ) ? 1.f - u : 0.f );
+    m_down = ( inTo == StoryPose::Down ? u : 0.f ) + ( inFrom == StoryPose::Down ? 1.f - u : 0.f );
     // The singer's plea: the free hand goes up toward the light over about a second and a half
     // (Reach), then comes across in front of the eyes in about half a second (Shield); whatever
     // follows takes it down again as it blends in.
@@ -2268,6 +2273,9 @@ void Band::FloatPose( const Member& inMember, Performer::Pose& ioPose ) const
 
 void Band::DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const
 {
+    // Down tips them over about their spots: a step away from it (the singer off working the
+    // stage, a soloist out front) would swing them down through the floor or up off it.
+    ioPose.Offset *= 1.f - m_down;
     FloatPose( inMember, ioPose );
     if( m_fall <= 0.f )
     {
