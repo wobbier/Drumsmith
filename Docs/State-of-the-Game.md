@@ -188,12 +188,25 @@ quadrantChart
 
 Re-rate this doc when any of: item 1 or 2 lands (the scorecard's two worst rows flip); the engine ships fixed timestep or vsync options (re-derive the latency budget); scoring exists (new "game loop" sections become factual docs); or a real latency measurement (loopback test) contradicts the derived budget in [Latency-and-Responsiveness.md](Latency-and-Responsiveness.md).
 
-## 8. Frame Time (assessed 2026-11-30, game 44e0755, engine c6e71768; hitches against engine fae5746c plus the text warm-up)
+## 8. Frame Time (assessed 2026-11-30, game 44e0755, engine c6e71768; hitches against engine fae5746c plus the text warm-up; the forest on the GPU 2026-12-01, game 4c83443 plus the bush change)
 
 Measured on the development machine (Profile build, RTX 4090, 5120x1440). The engine side of this is in `Engine/Docs/State-of-the-Engine.md` (theme F); the numbers are in `Engine/Docs/Rendering-Pipeline.md` and [Latency-and-Responsiveness.md](Latency-and-Responsiveness.md).
 
 - **The game is GPU-bound at this resolution**, in every gameplay scene. After the engine pass: the highway forest 9.0 ms a frame (10.3 before), the arena 6.2 (6.6), the afterlife 6.3 (6.9), the hideout at the display's 240 Hz. What is left on the GPU is the opaque pass, volumetric fog, the forest's depth prepass and the shadow cascades, roughly in that order.
 - **What changed the feel is latency, not frame rate**: the picture now trails the frame that made it by about 16 ms in the forest instead of 31, and 9 instead of 20 in the arena. `VideoLatency` values calibrated before this are too large.
+
+**The forest on the GPU (2026-12-01, engine 8676cdcc plus the leaf card change).** The highway forest is about 45% of that venue's GPU frame at 5120x1440: off-screen, the same 27 s of Kickstart My Heart ran 19.4 ms a frame with it and 10.7 without (that rig reads about twice the desktop's milliseconds, so read the ratio). RenderDoc's counters on two frames say what it is made of, and it was not what I expected:
+
+- **Triangles.** The main view drew 6.6 to 6.8 million a pass, twice (depth prepass, then colour): 2.2 to 2.5 million leaf cards, 1.9 to 2.6 million bark and 1.7 to 2.6 million of everything else in the venue. The bark shows on about a quarter of a million pixels. The 57 trees and bushes drawn at full detail (within about 20 m of the camera) carry well over a third of the forest's.
+- **Leaf-card overdraw.** The depth prepass rasterized 119 to 141 million leaf fragments to keep 12 to 14 million. Two thirds of them were the undergrowth's bushes, which `tree()`'s fuller crown had made 80 cards deep. 96% came from the two nearest levels of detail, which is why coarser levels on the far rows gain nothing: with every tree beyond 60 m removed the frame did not move, and beyond 40 m it fell 9%.
+- **What was changed.** The engine cuts leaf cards to their pictures (`Engine/Docs/MitchTree.md` → Leaf cards), and the bush has 8 cards a stem instead of 18 (`_brush` in `Tools/Venues/story_afterlife_art.py`). Leaf fragments in the prepass went to 66 and 64 million (53% and 46% fewer), triangles down 7 to 8%. Over five paired off-screen runs the prepass's GPU time fell 27% (3.67 to 2.69 ms on that rig, in every pair) and the frame's about 3% (25.8 to 25.0), which those runs cannot tell from their own noise (the desktop was in use).
+- **What that says.** Overdraw was the visible waste and the cheap one: on this GPU a fragment of the depth-only pass costs a twentieth to a fortieth of a triangle. The forest's frame time is in its triangles and in lighting the pixels it covers, and both are decided close to the camera.
+
+What would move it, largest first:
+
+1. **Resolution.** Taking every tree out is 45% of the frame; everything measured about their geometry (the overdraw above, and item 2) comes to under 10%. The rest is pixels: lighting foliage where there was dark sky, and the full-screen passes. I have not split that further. A desktop run at render scale 0.5 was 6.1 ms a frame where full scale was 9 to 10 (taken part way through the 2026-11-30 engine pass, so before its last GPU fixes). The engine's dynamic resolution would hold whatever scale meets a target, but its target is fixed at 16.6 ms (`Camera::DynamicTargetMs`), so on this GPU it never engages: aiming it at the display's refresh is the engine change to make.
+2. **Levels of detail one step sooner.** `--lod-bias 0.5` (the same as `Transition` 2.4 in `_forest_lods`) halves the main view's triangles, 6.3 to 3.1 million a pass: the prepass and the colour pass each took about 20% less GPU time and the frame about 5% (three paired runs). A still of the closest shot in that stretch (bushes at the frame's edges) is hard to tell from the one before. Not looked at in motion, where the switch between levels 1 and 2 would come at twice the size on screen.
+3. **Bark.** About half the forest's triangles, on a quarter of a million pixels; the full-detail bark of the 57 nearest trees and bushes alone is 13 to 24% of all the triangles the main view draws. Item 2 removes most of that; the engine-side fixes are in `Engine/Docs/State-of-the-Engine.md` (theme F).
 
 What the game itself does that costs the most, in the order I would take it:
 

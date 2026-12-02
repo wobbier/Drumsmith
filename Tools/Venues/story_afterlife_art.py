@@ -771,8 +771,14 @@ def _snag(r):
 
 
 def _brush(r):
+    """A bush is a closed ball of leaves as the engine makes it, so tree()'s fuller crown mostly
+    stacks cards behind the ones that show: at 18 a stem a bush was 80 cards deep from the side,
+    and the bushes by the road were two thirds of the leaf pixels the forest's depth pass drew
+    (2026-12-01, RenderDoc counters). 8 a stem, the engine's own count at tree()'s leaf size, is
+    under half the cards and triangles; next to the 18 in a verge close-up it is hard to tell."""
     r['Trunk']['Lean'] = 12.0
     r['LeafTextures']['Color'] = [0.09, 0.2, 0.06]
+    r['Leaves']['PerStem'] = 8
 
 
 FOREST_TREES = (('RoadPineA', 'Pine', 11, 3, None), ('RoadPineB', 'Pine', 5, 2, None), ('RoadPineC', 'Pine', 29, 2, _low_pine),
