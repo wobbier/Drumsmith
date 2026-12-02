@@ -355,7 +355,7 @@ bool CustomTrackDefineTest::ParseMidi( Path& inFilePath, TrackData& outTrackData
                 if( midifile[track][event].isNoteOn() )
                     std::cout << midifile[track][event].getDurationInSeconds();
                 std::cout << '\t' << std::hex;
-                for( int i = 0; i < midifile[track][event].size(); i++ )
+                for( int i = 0; i < static_cast<int>( midifile[track][event].size() ); i++ )
                     std::cout << (int)midifile[track][event][i] << ' ';
                 std::cout << std::endl;
             }

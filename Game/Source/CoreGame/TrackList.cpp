@@ -338,7 +338,7 @@ std::vector<unsigned int>& TrackDatabase::SortTracks( TrackListSort inSortBy, Tr
     auto& sortedTracks = m_sortedIndices;
     sortedTracks.clear();
     sortedTracks.reserve( trackList.size() );
-    for( int i = 0; i < trackList.size(); ++i )
+    for( int i = 0; i < static_cast<int>( trackList.size() ); ++i )
     {
         const bool passesFilter = inFilterBy == TrackListFilter::None || FilterForSource( trackList[i].m_dlcSource ) == inFilterBy;
 

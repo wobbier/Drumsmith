@@ -148,12 +148,6 @@ namespace
     {
         return inText.rfind( inPrefix, 0 ) == 0;
     }
-
-
-    bool IsMovingHead( int inKind, int inBeam, int inMover )
-    {
-        return inKind == inBeam || inKind == inMover;
-    }
 }
 
 

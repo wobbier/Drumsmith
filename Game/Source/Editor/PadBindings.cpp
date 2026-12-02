@@ -124,7 +124,7 @@ void PadBindingWidget::Render()
         HavanaUtils::Label( "Midi Device New" );
         if( ImGui::BeginCombo( "##Device2", m_selectedMidiDeviceName.empty() ? "Select a device" : m_selectedMidiDeviceName.c_str() ) )
         {
-            for( int i = 0; i < m_midiDevice.m_devices.size(); ++i )
+            for( int i = 0; i < static_cast<int>( m_midiDevice.m_devices.size() ); ++i )
             {
                 if( ImGui::Selectable( m_midiDevice.m_devices[i].Name.c_str()) )
                 {

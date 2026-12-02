@@ -3048,6 +3048,8 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         return Action::None;
     case HideoutStation::Kind::Door:
         return Action::Quit;
+    case HideoutStation::Kind::Kit:
+        break; // Handled above.
     }
     return Action::None;
 }

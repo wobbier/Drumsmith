@@ -43,7 +43,7 @@ enum class Articulation : uint8_t
 
 namespace PadUtils
 {
-    static const char* GetPadName( int16_t inPadId )
+    inline static const char* GetPadName( int16_t inPadId )
     {
         switch( inPadId )
         {
@@ -89,7 +89,7 @@ namespace PadUtils
     }
 
 
-    static const char* GetPadId( int16_t inPadId )
+    inline static const char* GetPadId( int16_t inPadId )
     {
         switch( inPadId )
         {
@@ -136,7 +136,7 @@ namespace PadUtils
     }
 
 
-    static PadId GetNewPadId( std::string inPadId )
+    inline static PadId GetNewPadId( std::string inPadId )
     {
         if( inPadId == "bass1" )
             return PadId::Bass;
@@ -169,7 +169,7 @@ namespace PadUtils
     }
 
 
-    static int GetNoteColorABGR( PadId inId )
+    inline static int GetNoteColorABGR( PadId inId )
     {
         switch( inId )
         {
@@ -197,12 +197,15 @@ namespace PadUtils
             return 0xFFE07AD8;
         case PadId::China:
             return 0xFF3A8CF0;
+        case PadId::Invalid:
+        case PadId::COUNT:
+            break;
         }
         return 0xFFFFFFFF;
     }
 
 
-    static Vector3 HexToVector4( uint32_t hexColor )
+    inline static Vector3 HexToVector4( uint32_t hexColor )
     {
         Vector3 vec;
 
