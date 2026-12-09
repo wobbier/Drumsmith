@@ -348,8 +348,25 @@ class Scene:
         return e
 
     # ---- output ----------------------------------------------------------------------------
+    def ordered_entities(self):
+        """self.entities with every parent before its children (the loader needs it): stable, so an
+        entity moves only when its parent would come after it, and a valid creation order is unchanged."""
+        out, done = [], set()
+
+        def emit(e):
+            chain = []
+            while e is not None and id(e) not in done:
+                chain.append(e)
+                done.add(id(e))
+                e = e.parent
+            out.extend(reversed(chain))
+
+        for e in self.entities:
+            emit(e)
+        return out
+
     def to_json(self):
-        return {"Version": 2, "Cores": [], "Entities": [part for e in self.entities for part in (e.to_json(), *e.prefab_parts)]}
+        return {"Version": 2, "Cores": [], "Entities": [part for e in self.ordered_entities() for part in (e.to_json(), *e.prefab_parts)]}
 
     def write(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)

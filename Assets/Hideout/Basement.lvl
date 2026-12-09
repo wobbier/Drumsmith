@@ -4197,6 +4197,37 @@
    ]
   },
   {
+   "GUID": "397c2e06ef59ecf1",
+   "Name": "Homemade Sound Treatment",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutItemSlot",
+     "Slot": "Foam",
+     "WhenLocked": true
+    }
+   ]
+  },
+  {
    "GUID": "401f5fa85504721d",
    "Name": "Egg Carton -2.12 0.72",
    "DestroyOnLoad": true,
@@ -28595,37 +28626,6 @@
       0.6,
       -2.3
      ]
-    }
-   ]
-  },
-  {
-   "GUID": "397c2e06ef59ecf1",
-   "Name": "Homemade Sound Treatment",
-   "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "HideoutItemSlot",
-     "Slot": "Foam",
-     "WhenLocked": true
     }
    ]
   },
