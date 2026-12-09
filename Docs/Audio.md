@@ -31,7 +31,7 @@ All game audio goes through FMOD Core via the engine's `AudioCore` (`Engine/Sour
 Constructed from a `TrackData`, an `AudioPack`:
 
 1. Creates an `FMOD::ChannelGroup` named after the track and parents it to the master group.
-2. Calls `LoadStem` for the main track file plus a **hardcoded stem list**: `crowd.ogg`, `drums.ogg`, `drums_1.ogg`–`drums_4.ogg`, `guitar.ogg`, `vocals.ogg`, `rhythm.ogg`, `keys.ogg`. Missing files are skipped silently (`Path::Exists` check); drum stems are remembered by index in `m_drumTracks`.
+2. Calls `LoadStem` for the main track file plus a **hardcoded stem list**: `crowd.ogg`, `drums.ogg`, `drums_1.ogg`–`drums_4.ogg`, `guitar.ogg`, `vocals.ogg`, `rhythm.ogg`, `keys.ogg`, `bass.ogg`. A stem that is itself the main track (a song made of stems alone, whose main track is its `bass.ogg`; see `Docs/Songs-and-DLC.md`) is not loaded twice, and a `guitar.ogg` main track still counts as the guitar stem. Missing files are skipped silently (`Path::Exists` check); drum stems are remembered by index in `m_drumTracks`.
 3. Each stem loads through `ResourceCache::Get<Sound>` with `SoundFlags::NonBlocking | SoundFlags::CreateStream` — loading is asynchronous, and `IsReady()` polls until every `AudioSource::IsLoaded()` is true.
 
 **Playback start is sample-accurate**: `AudioPack::Play` reads the group's DSP clock (`getDSPClock`), starts every stem paused, assigns it to the group, schedules `setDelay(groupClock + 2048, 0)` on each channel (a channel's delay counts on its parent's clock: the group's), then unpauses — all stems begin together 2048 samples (~43 ms at 48 kHz) in the future.
@@ -86,15 +86,16 @@ A practice lesson and the calibration are click tracks already and get none. A c
 
 ### TrackRadio — menu music
 
-A singleton state machine (`None → Loading → Seeking → Playing`) that owns its own `AudioPack`. `Play(RadioArgs)` selects a library track (ignoring requests for the already-playing index); `PlayGuest(track, usePreviewMarker)` plays a song that isn't in the library from the radio's own copy of its `TrackData` (the DLC page's preview of a song not downloaded yet; `GetCurrentTrack` returns that copy and `GetCurrentTrackIndex` -1). Opening a song's stems takes about 0.2 ms (they are non-blocking streams; measured 2026-11-17), so nothing here needs a thread of its own. `Update` is called once a frame by `MenuCore::Update`, on every page, and walks the states:
+A singleton state machine (`None → Loading → Seeking → Playing ⇄ Paused`) that owns its own `AudioPack`. `Play(RadioArgs)` selects a library track (ignoring requests for the already-playing index); `PlayGuest(track, usePreviewMarker)` plays a song that isn't in the library from the radio's own copy of its `TrackData` (the DLC page's preview of a song not downloaded yet; `GetCurrentTrack` returns that copy and `GetCurrentTrackIndex` -1). Opening a song's stems takes about 0.2 ms (they are non-blocking streams; measured 2026-11-17), so nothing here needs a thread of its own. `Update` is called once a frame by `MenuCore::Update`, on every page, and walks the states:
 
 - `Loading`: waits for every stem to load (`AudioPack::IsReady`); then plays, applies `GameSettings::RadioVolume`, and either starts playing or seeks to the track's `PreviewPercent` marker first. A song that hasn't loaded after 10 s (a broken file) is given up on, so the next can play.
 - `Seeking`: waits for readiness, then `Resume()`.
 - `Playing`: when playback ends, returns to `None`, which lets `TrackRadioUtils` auto-play the next random track.
+- `Paused`: the widget's Pause button (`TrackRadio::Pause`; added 2026-12-02). Nothing advances; `Resume` (the button again, or a seek) goes back to `Playing`. Pause pressed while the song is still `Loading` or `Seeking` is held and applied as it starts playing. `IsPaused` counts both, `GetLevel` is 0 while paused, and `Stop` or a new song clears it.
 
 The next random track comes from the player's records (`Progression::RadioTracks`): the ones on show in their hideout room's storage, then their favourites, or the whole library while that is fewer than two songs (`Docs/Hideout-and-Progression.md` → The radio's records). The same track never plays twice running.
 
-`TrackRadioUtils` also fills the radio widget's model values (title, art, position/duration, visibility) and handles its `skip`/`seek` events — see `Docs/UI-and-Menus.md`.
+`TrackRadioUtils` also fills the radio widget's model values (title, art, position/duration, visibility) and handles its `skip`/`seek`/`radio_pause` events — see `Docs/UI-and-Menus.md`.
 
 `SetSpeaker( speaker, open, pan, level )` makes the radio sound like a speaker (a `RoomSpeaker`: its band, a honk in the mids, stereo width, drive) somewhere in a room: `AudioPack::SetSpeaker` adds a distortion and a multiband EQ to the tail of the pack's channel group, and sets the group's mix matrix (width and pan) and volume. `RoomSpeaker::Resolve` works out the settings. At `open` 1 the band is the speaker's own; at 0 it is narrower. A default `RoomSpeaker` with 1, 0, 1 bypasses everything. The radio keeps the values and applies them to every new pack. The hideout sets them every frame, with the room's speaker (better in each room) and where its camera is, and takes them off when the main menu closes (`Docs/Hideout-and-Progression.md` → The radio in the room).
 

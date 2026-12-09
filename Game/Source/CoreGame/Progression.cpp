@@ -363,6 +363,7 @@ void Progression::LoadStory( const json& inRoot )
                     }
                 }
                 song.Venue = value.value( "Venue", std::string() );
+                song.Version = value.value( "Version", std::string() );
                 song.OutroSeconds = std::clamp( value.value( "OutroSeconds", 0.0 ), 0.0, 60.0 );
                 set.Songs.push_back( std::move( song ) );
             }
@@ -795,6 +796,39 @@ std::vector<int> Progression::StorySetlist( const ProgressionStorySet& inSet, co
 }
 
 
+std::vector<bool> Progression::SupersededStandIns( const std::vector<TrackData>& inTracks )
+{
+    std::set<std::string> links;
+    std::set<std::pair<std::string, std::string>> names;
+    for( const TrackData& track : inTracks )
+    {
+        if( track.m_dlcSource == kStubSource || track.m_practice || track.m_calibration )
+        {
+            continue;
+        }
+        const auto link = track.m_links.find( "Spotify" );
+        if( link != track.m_links.end() && !SpotifyId( link->second ).empty() )
+        {
+            links.insert( SpotifyId( link->second ) );
+        }
+        names.emplace( MatchName( track.m_artistName, true ), MatchName( track.m_trackName, false ) );
+    }
+    std::vector<bool> superseded( inTracks.size(), false );
+    for( size_t i = 0; i < inTracks.size(); ++i )
+    {
+        const TrackData& track = inTracks[i];
+        if( track.m_dlcSource != kStubSource )
+        {
+            continue;
+        }
+        const auto link = track.m_links.find( "Spotify" );
+        const bool byLink = link != track.m_links.end() && links.count( SpotifyId( link->second ) ) > 0 && !SpotifyId( link->second ).empty();
+        superseded[i] = byLink || names.count( { MatchName( track.m_artistName, true ), MatchName( track.m_trackName, false ) } ) > 0;
+    }
+    return superseded;
+}
+
+
 int Progression::StoryNextSong( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const
 {
     if( inSet.OneSitting )
@@ -1084,7 +1118,7 @@ void Progression::CollectionInputs( const PlayerProfile& inProfile, const std::v
 {
     for( const TrackData& track : inTracks )
     {
-        if( track.m_practice || track.m_calibration )
+        if( track.m_practice || track.m_calibration || track.m_supersededStandIn )
         {
             continue;
         }
@@ -1138,7 +1172,7 @@ std::vector<int> Progression::RadioTracks( const PlayerProfile& inProfile, const
     for( size_t i = 0; i < inTracks.size(); ++i )
     {
         const TrackData& track = inTracks[i];
-        if( track.m_practice || track.m_calibration )
+        if( track.m_practice || track.m_calibration || track.m_supersededStandIn )
         {
             continue;
         }

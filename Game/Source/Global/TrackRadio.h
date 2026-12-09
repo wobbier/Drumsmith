@@ -51,7 +51,11 @@ public:
     // How loud the radio is playing right now (AudioPack::GetLevel); 0 when it isn't.
     float GetLevel();
     bool CanPlayNextTrack() const;
+    // The widget's pause button. A song still loading or seeking pauses as soon as it starts.
+    // Resume also clears that, and is what a seek calls to start the song again.
+    void Pause();
     void Resume();
+    bool IsPaused() const;
 
     // The playing track, looked up by index each call: a finished DLC download appends to the
     // database and a removal shifts it, so a stored TrackData* would dangle. A guest is the
@@ -73,6 +77,8 @@ private:
     std::unique_ptr<TrackData> m_guest;
     // How long the current song has been loading; one that never loads is given up on.
     float m_loadingFor = 0.f;
+    // Pause was pressed before the song was playing.
+    bool m_pauseQueued = false;
     float m_delayTimer = 0.f;
     float m_previewPercent = 0.f;
     // The previous track, fading out instead of being cut off (a click), and how long it has left.

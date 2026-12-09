@@ -71,11 +71,17 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
     TrackRadio::GetInstance().Update( deltaTime );
     // The song library is a second page in the main menu's scene, driven by its controller.
     TrackListMenuController* library = nullptr;
+    // So is the song store, on the room's laptop screen (not DLC.lvl's page of its own).
+    DLCMenuController* store = nullptr;
     for( Entity& entity : GetEntities() )
     {
         if( entity.HasComponent<TrackListMenuController>() )
         {
             library = &entity.GetComponent<TrackListMenuController>();
+        }
+        if( entity.HasComponent<DLCMenuController>() && !entity.GetComponent<DLCMenuController>().IsStandAlone() )
+        {
+            store = &entity.GetComponent<DLCMenuController>();
         }
     }
     for( Entity& entity : GetEntities() )
@@ -83,6 +89,7 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
         if( entity.HasComponent<MainMenuController>() )
         {
             entity.GetComponent<MainMenuController>().SetLibrary( library );
+            entity.GetComponent<MainMenuController>().SetStore( store );
         }
         Tick<MainMenuController>( entity, deltaTime );
         Tick<DLCMenuController>( entity, deltaTime );

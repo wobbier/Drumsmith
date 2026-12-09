@@ -47,6 +47,8 @@ class Entity:
         self.parent = parent
         self.guid = guid
         self.components = []
+        self.prefab_parts = []
+        self.prefab_link = None
 
     def add(self, comp):
         self.components.append(comp)
@@ -56,6 +58,8 @@ class Entity:
         d = {"GUID": self.guid, "Name": self.name, "DestroyOnLoad": True}
         if self.parent is not None:
             d["Parent"] = self.parent.guid
+        if self.prefab_link:
+            d["Prefab"] = self.prefab_link
         d["Components"] = self.components
         return d
 
@@ -87,6 +91,29 @@ class Scene:
     def group(self, name, parent=None, pos=(0, 0, 0)):
         """An empty named parent so the hierarchy is navigable in Havana."""
         return self.entity(name, parent, pos)
+
+    def prop_prefab(self, asset, parent, pos, rot=None):
+        """Place a single-root v2 prop with local transforms and no entity-reference fields.
+        rot: the instance's Euler degrees (None keeps the prefab root's)."""
+        with open(os.path.join(repo_root(), asset)) as f:
+            source = json.load(f)["Entities"]
+        root, *parts = source
+        instance = self.entity(root["Name"], parent)
+        instance.components = root["Components"]
+        transform = next(c for c in instance.components if c["Type"] == "Transform")
+        transform["Position"] = vec(pos)
+        if rot is not None:
+            transform["Rotation"] = vec(rot)
+        instance.prefab_link = {"Asset": asset, "Source": root["GUID"]}
+        ids = {root["GUID"]: instance.guid}
+        for part in parts:
+            guid = part["GUID"]
+            # Key by source identity so editing a prefab keeps the surrounding room's IDs stable.
+            local_id = hashlib.sha1(f"{instance.guid}:{guid}".encode()).hexdigest()[:16]
+            ids[guid] = local_id
+            instance.prefab_parts.append(dict(part, GUID=local_id, Parent=ids[part["Parent"]],
+                                              Prefab={"Asset": asset, "Source": guid}))
+        return instance
 
     # ---- geometry --------------------------------------------------------------------------
     def box(self, name, parent, pos, size, color, rot=(0, 0, 0), rough=0.9, metallic=0.0,
@@ -296,16 +323,20 @@ class Scene:
         e.add({"Type": "VenueScreen", "Source": feed, "Emissive": _r(emissive)})
         return e
 
-    def story(self, name, parent, flag, when_set=True, fade=0.75, pos=(0, 0, 0), unless=None):
+    def story(self, name, parent, flag, when_set=True, fade=0.75, pos=(0, 0, 0), unless=None, cull=False):
         """A story-mode group (VenueStory): its children show only while the story flag is set
         (when_set False: only until it is set). They grow from the group's pivot, so put pos where
         the thing stands. Plain Lights under it dim with it; a VenueShowLight under it is cued only
-        while it shows, and a ParticleSystem under it emits only while it shows."""
+        while it shows, and a ParticleSystem under it emits only while it shows. cull: switched
+        off as well while it is hidden (a hidden group is otherwise still drawn, shrunk to a
+        point, and updated): for a group as big as a landscape."""
         e = self.entity(name, parent, pos)
         data = {"Type": "VenueStory", "Flag": flag, "WhenSet": bool(when_set), "FadeSeconds": _r(fade)}
         if unless:
             # A later flag that takes this one back (with when_set False: gone from flag until unless).
             data["Unless"] = unless
+        if cull:
+            data["Cull"] = True
         e.add(data)
         return e
 
@@ -318,7 +349,7 @@ class Scene:
 
     # ---- output ----------------------------------------------------------------------------
     def to_json(self):
-        return {"Version": 2, "Cores": [], "Entities": [e.to_json() for e in self.entities]}
+        return {"Version": 2, "Cores": [], "Entities": [part for e in self.entities for part in (e.to_json(), *e.prefab_parts)]}
 
     def write(self, path):
         os.makedirs(os.path.dirname(path), exist_ok=True)

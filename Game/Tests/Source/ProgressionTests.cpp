@@ -527,6 +527,105 @@ TEST_CASE( "Hideout: every room has a spot for each seat the story auditions" )
 }
 
 
+TEST_CASE( "Hideout: every item has a place in the room it comes in and every room after" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
+    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    if( !progressionFile || !storyFile )
+    {
+        MESSAGE( "Progression.json or Story.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    std::stringstream progressionText;
+    progressionText << progressionFile.rdbuf();
+    std::stringstream storyText;
+    storyText << storyFile.rdbuf();
+    Progression progression( json::parse( progressionText.str() ) );
+    progression.LoadStory( json::parse( storyText.str() ) );
+    const std::vector<ProgressionTier>& tiers = progression.Tiers();
+    REQUIRE( !tiers.empty() );
+    const auto tierOf = [&tiers]( const std::string& inId ) {
+        const auto tier = std::find_if( tiers.begin(), tiers.end(), [&inId]( const ProgressionTier& inTier ) { return inTier.Id == inId; } );
+        return tier == tiers.end() ? -1 : static_cast<int>( tier - tiers.begin() );
+    };
+    // The room each item is first earned in: a story set's keepsake in the room the band is in by
+    // the end of that set (sets move the band on as they're played in order); everything else
+    // (the rooms', gigs', lessons' and milestones' rewards) can come in any room, so in all of them.
+    std::map<std::string, int> from;
+    int current = 0;
+    for( const ProgressionStorySet& set : progression.StorySets() )
+    {
+        current = std::max( current, tierOf( set.MovesInto ) );
+        for( const std::string& reward : set.Rewards )
+        {
+            from.emplace( reward, current );
+        }
+    }
+
+    for( size_t tier = 0; tier < tiers.size(); ++tier )
+    {
+        CAPTURE( tiers[tier].Scene );
+        std::ifstream scene( root / tiers[tier].Scene );
+        REQUIRE( scene );
+        std::stringstream sceneText;
+        sceneText << scene.rdbuf();
+        const json level = json::parse( sceneText.str() );
+        REQUIRE( level.contains( "Entities" ) );
+        // Each slot that shows its item (not a stand-in), and how many entities stand under it.
+        std::map<std::string, std::string> parents;
+        std::map<std::string, std::string> slotOf;
+        for( const json& entity : level["Entities"] )
+        {
+            const std::string guid = entity.value( "GUID", std::string() );
+            parents[guid] = entity.value( "Parent", std::string() );
+            for( const json& component : entity.value( "Components", json::array() ) )
+            {
+                if( component.value( "Type", std::string() ) == "HideoutItemSlot" && !component.value( "WhenLocked", false ) )
+                {
+                    slotOf[guid] = component.value( "Slot", std::string() );
+                }
+            }
+        }
+        std::map<std::string, int> pieces;
+        for( const auto& [guid, slot] : slotOf )
+        {
+            pieces.emplace( slot, 0 );
+        }
+        for( const auto& [guid, parent] : parents )
+        {
+            for( std::string up = parent; !up.empty(); up = parents.count( up ) ? parents[up] : std::string() )
+            {
+                if( slotOf.count( up ) )
+                {
+                    ++pieces[slotOf[up]];
+                    break;
+                }
+            }
+        }
+        for( const ProgressionItem& item : progression.Items() )
+        {
+            const auto earned = from.find( item.Id );
+            if( earned != from.end() && static_cast<int>( tier ) < earned->second )
+            {
+                continue;
+            }
+            CAPTURE( item.Id );
+            REQUIRE( pieces.count( item.Slot ) );
+            // The kit's slot marks the drummer's kit, which the room builds as it loads.
+            if( item.Slot != "Kit" )
+            {
+                CHECK( pieces[item.Slot] > 0 );
+            }
+        }
+    }
+}
+
+
 TEST_CASE( "Hideout: every room shows the collection on a wall, in crates or shelves and in tapes, for every unit it has" )
 {
     std::filesystem::path root = std::filesystem::current_path();
@@ -838,6 +937,38 @@ TEST_CASE( "Story: songs are found by their Spotify link, else by artist and tit
     // The story's items join the hideout's, without replacing one already there.
     REQUIRE( progression.FindItem( "crate" ) );
     CHECK( progression.FindItem( "rug" )->Name == "Rug" );
+}
+
+
+TEST_CASE( "Story: a set can pin which chart of a song it plays" )
+{
+    json story = Story();
+    story["Sets"][0]["Songs"][1]["Version"] = "sheetmusic";
+    Progression progression( Journey() );
+    progression.LoadStory( story );
+    const ProgressionStorySet& set = *progression.FindStorySet( "s1" );
+    CHECK( set.Songs[0].Version.empty() );
+    CHECK( set.Songs[1].Version == "sheetmusic" );
+
+    // The session answers for the song it is on and the one a continuous show opens next.
+    PlayerProfile profile( "" );
+    GigSession session;
+    CHECK( session.StoryVersion( 7 ).empty() );
+    REQUIRE( session.BeginStory( set, { 4, 7 }, profile ) );
+    CHECK( session.StoryVersion( 4 ).empty() );
+    CHECK( session.StoryVersion( 7 ) == "sheetmusic" );
+    CHECK( session.StoryVersion( 9 ).empty() );
+    REQUIRE( session.JumpTo( 1, true ) );
+    CHECK( session.StoryVersion( 7 ) == "sheetmusic" );
+    session.End();
+    CHECK( session.StoryVersion( 7 ).empty() );
+
+    // The pin asks by kind; the song answers with the chart it has of it, or its usual one.
+    TrackData song = Recording( "Queen", "We Will Rock You" );
+    song.m_chartKind = "original";
+    CHECK( TrackDatabase::EffectiveVersion( song, set.Songs[1].Version, "" ) == "root" );
+    song.m_chartKind = "sheetmusic";
+    CHECK( TrackDatabase::EffectiveVersion( song, set.Songs[1].Version, "chartgen" ) == "root" );
 }
 
 
@@ -1614,6 +1745,25 @@ TEST_CASE( "Story: a real chart wins over the stand-in of the same song" )
     // With only the stand-in, the stand-in plays.
     tracks.pop_back();
     CHECK( progression.StorySetlist( set, tracks ) == std::vector<int>{ 0, 1 } );
+}
+
+
+TEST_CASE( "Story: a stand-in with a real chart of its song is superseded" )
+{
+    // Royals' stand-in is matched by name, We Will Rock You's by the recording's link alone (the
+    // real chart's title is spelled otherwise); Bohemian Rhapsody's has no real chart.
+    std::vector<TrackData> tracks = { Recording( "Lorde", "Royals" ), Recording( "Queen", "We Will Rock You" ), Recording( "Queen", "Bohemian Rhapsody" ),
+        Recording( " Lorde", " Royals" ), Recording( "Queen", "WWRY" ) };
+    for( int i = 0; i < 3; ++i )
+    {
+        tracks[i].m_dlcSource = "story-stub";
+    }
+    tracks[1].m_links["Spotify"] = "https://open.spotify.com/track/BBB";
+    tracks[4].m_links["Spotify"] = "https://open.spotify.com/track/BBB?si=1";
+    CHECK( Progression::SupersededStandIns( tracks ) == std::vector<bool>{ true, true, false, false, false } );
+    // Without its real chart, a stand-in is listed again.
+    tracks.pop_back();
+    CHECK( Progression::SupersededStandIns( tracks ) == std::vector<bool>{ true, false, false, false } );
 }
 
 

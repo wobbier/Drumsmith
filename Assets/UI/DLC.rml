@@ -8,11 +8,11 @@
 <body class="library-page" data-model="dlc_store">
     <div class="library-backdrop"></div>
     <div class="library-header">
-        <button id="dlc-back" class="library-link" onclick="load-scene:Assets/MainMenu.lvl"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
+        <button id="dlc-back" class="library-link" data-event-click="back"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
         <button id="dlc-toggle-details" class="library-link" data-event-click="toggle_details"><span>{{details_open ? 'Hide details' : 'Show details'}}</span></button>
         <span class="library-heading">DOWNLOAD SONGS</span>
         <button id="dlc-refresh" class="library-link" data-event-click="refresh"><span>Refresh</span></button>
-        <button id="dlc-library" class="library-link" onclick="load-scene:Assets/TrackList.lvl"><span>Installed songs</span></button>
+        <button id="dlc-library" class="library-link" data-event-click="library"><span>Installed songs</span></button>
     </div>
     <div id="song-list" class="library-list" data-class-full="!details_open">
         <p class="library-status" data-if="status != ''">{{status}}</p>
@@ -98,6 +98,7 @@
                     <div class="radio-times"><span>{{radio_position}}</span><span>{{radio_duration}}</span></div>
                 </div>
                 <button id="radio-play" data-class-disabled="radio_locked > 0" data-event-click="radio_play">Play</button>
+                <button id="radio-pause" data-event-click="radio_pause"><span data-if="radio_paused == 0">Pause</span><span data-if="radio_paused > 0">Resume</span></button>
                 <button id="radio-skip" data-event-click="skip">Skip</button>
             </div>
         </div>

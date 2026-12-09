@@ -1,0 +1,223 @@
+{
+ "AssetGUID": "05b74ad82e85507a",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "667161e336ea7e10",
+   "Name": "Tally",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "62f68bac74124a90",
+   "Name": "Tally Paper",
+   "DestroyOnLoad": true,
+   "Parent": "667161e336ea7e10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.0
+     ],
+     "Scale": [
+      0.15,
+      0.11,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.98,
+       0.97,
+       0.92
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "515122ae842beee5",
+   "Name": "Tally SongsPlayed",
+   "DestroyOnLoad": true,
+   "Parent": "667161e336ea7e10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.13,
+      0.06,
+      -0.003
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.04,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.12,
+      0.16,
+      0.42
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "SongsPlayed",
+     "Line": 0,
+     "Prefix": "songs: ",
+     "MaxLetters": 0,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "66563b66492a76a8",
+   "Name": "Tally FullCombos",
+   "DestroyOnLoad": true,
+   "Parent": "667161e336ea7e10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.13,
+      0.002,
+      -0.003
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.04,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.12,
+      0.16,
+      0.42
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "FullCombos",
+     "Line": 0,
+     "Prefix": "full combos: ",
+     "MaxLetters": 0,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "0e3c33eae532f82c",
+   "Name": "Tally GigsPlayed",
+   "DestroyOnLoad": true,
+   "Parent": "667161e336ea7e10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.13,
+      -0.056,
+      -0.003
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.04,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.12,
+      0.16,
+      0.42
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "GigsPlayed",
+     "Line": 0,
+     "Prefix": "gigs: ",
+     "MaxLetters": 0,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  }
+ ]
+}

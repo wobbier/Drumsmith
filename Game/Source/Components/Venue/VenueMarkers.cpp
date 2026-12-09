@@ -182,6 +182,7 @@ ME_REFLECT_BEGIN( VenueStory )
     ME_FIELD( FadeSeconds ).Range( 0.f, 10.f ).Tooltip( "How long it takes to grow in or shrink away" );
     ME_FIELD( Mode ).Tooltip( "Show: shown or hidden by the flag. Play: its Sequences play once when the flag lands. SlowMotion: its Sequences run at Speed until the flag lands. Clock: its Sequences are held to the song's clock from the moment the flag lands (a loop wraps), so a story shot can be timed against them" );
     ME_FIELD( Speed ).Unit( Reflection::Unit::Multiplier ).Range( 0.01f, 1.f ).Tooltip( "SlowMotion: the Sequences' speed until the flag lands" );
+    ME_FIELD( Cull ).Tooltip( "Show: switch the entity off while it is hidden, so nothing under it is drawn or updated (a hidden group is otherwise only shrunk to a point). For big groups; it comes back on a few seconds before it shows" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueCameraSpot )

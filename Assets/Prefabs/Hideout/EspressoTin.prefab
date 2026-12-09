@@ -1,0 +1,494 @@
+{
+ "AssetGUID": "3883ae78b1266a1f",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "125be49a96dc53aa",
+   "Name": "Espresso Tin",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6715ed85ea44f3fc",
+   "Name": "Tin",
+   "DestroyOnLoad": true,
+   "Parent": "125be49a96dc53aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.055,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0425,
+      0.055,
+      0.0425
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.5,
+       0.1,
+       0.08
+      ],
+      "Metallic": 0.6,
+      "Roughness": 0.45
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "122f21bce884d4dd",
+   "Name": "Tin Band",
+   "DestroyOnLoad": true,
+   "Parent": "125be49a96dc53aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.07,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0435,
+      0.0175,
+      0.0435
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.88,
+       0.8,
+       0.6
+      ],
+      "Metallic": 0.3,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "314312430d836681",
+   "Name": "Tin Rim",
+   "DestroyOnLoad": true,
+   "Parent": "125be49a96dc53aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.109,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0435,
+      0.002,
+      0.0435
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "68b9570d585662bb",
+   "Name": "Coffee Stain",
+   "DestroyOnLoad": true,
+   "Parent": "125be49a96dc53aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.03,
+      0.035,
+      -0.032
+     ],
+     "Rotation": [
+      0.0,
+      40.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.025,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.22,
+       0.12,
+       0.06
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "52c88ab01cad050b",
+   "Name": "Brush 0",
+   "DestroyOnLoad": true,
+   "Parent": "125be49a96dc53aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.012,
+      0.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -9.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "65df33fd63e73b0d",
+   "Name": "Rod",
+   "DestroyOnLoad": true,
+   "Parent": "52c88ab01cad050b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.003,
+      0.15,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3a56478b056e7b58",
+   "Name": "Grip",
+   "DestroyOnLoad": true,
+   "Parent": "52c88ab01cad050b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.235,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.065,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1dac20b5a5340219",
+   "Name": "End Cap",
+   "DestroyOnLoad": true,
+   "Parent": "52c88ab01cad050b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.302,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.008,
+      0.004,
+      0.008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.1,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3b52e41cb5bc36a0",
+   "Name": "Brush 1",
+   "DestroyOnLoad": true,
+   "Parent": "125be49a96dc53aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.014,
+      0.02,
+      0.008
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      11.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "398aee3c65794c60",
+   "Name": "Rod",
+   "DestroyOnLoad": true,
+   "Parent": "3b52e41cb5bc36a0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.003,
+      0.15,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ccca3f2be21848b",
+   "Name": "Grip",
+   "DestroyOnLoad": true,
+   "Parent": "3b52e41cb5bc36a0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.235,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.065,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3e1b9096f6dab0c8",
+   "Name": "End Cap",
+   "DestroyOnLoad": true,
+   "Parent": "3b52e41cb5bc36a0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.302,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.008,
+      0.004,
+      0.008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.1,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -134,6 +134,10 @@ struct ProgressionStorySong
     std::string Cue;                    // where in the song its own flags land ("first_chorus"...)
     std::vector<Moment> Moments;        // flags landing at their own cues, after the song too
     std::string Venue;                  // this song's venue; empty: the set's
+    // Which chart of the song the set plays, for a song with several (a version id or a chart
+    // kind: "sheetmusic", "chartgen", "original"; TrackDatabase::EffectiveVersion). Empty: the
+    // one the player's chart preference and the song's default pick.
+    std::string Version;
     // A continuous show: the venue plays on at least this long after the song's last note before
     // the next song takes over, however short the recording's tail is (the wreck burning, the
     // bodies on the road). Its moments can land in it ("last_note+6"). 0: as the recording ends.
@@ -286,6 +290,10 @@ public:
     // Each song of the set as an index into inTracks, -1 for one the library doesn't have (yet).
     // A real chart wins over a stand-in (DLCSource "story-stub") of the same song.
     std::vector<int> StorySetlist( const ProgressionStorySet& inSet, const std::vector<TrackData>& inTracks ) const;
+    // By index into inTracks: whether the track is a stand-in (DLCSource "story-stub") that a real
+    // chart in inTracks plays the same song as, matched as StorySetlist matches them (the
+    // recording's Spotify link, else artist and title). TrackDatabase::MarkStandIns keeps these.
+    static std::vector<bool> SupersededStandIns( const std::vector<TrackData>& inTracks );
     // The song to play next: the first one not beaten, which is always open in an open set (0
     // for a OneSitting set, and once every song is beaten).
     int StoryNextSong( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const;

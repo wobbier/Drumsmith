@@ -1,0 +1,463 @@
+{
+ "AssetGUID": "2e080e09a38b7df2",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "3bd562e93ca3aa53",
+   "Name": "Busking Crate",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7d1a59b1a2551c09",
+   "Name": "Upturned Crate",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.2,
+      0.165,
+      0.0
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "1a61d2b5e915ed46",
+   "Name": "Bucket",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.2,
+      0.19,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.19,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.42,
+       0.08
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.55
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "56ef4b3a6cbfae70",
+   "Name": "Bucket Rim",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.2,
+      0.012,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.16,
+      0.012,
+      0.16
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.35,
+       0.06
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5e27f3894fbbeb9b",
+   "Name": "Bucket Gaffer",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.2,
+      0.381,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      30.0,
+      0.0
+     ],
+     "Scale": [
+      0.1,
+      0.0015,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.12,
+       0.12,
+       0.13
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ce6fe940bb8522d",
+   "Name": "Bucket Stick L",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.21,
+      0.392,
+      -0.01
+     ],
+     "Rotation": [
+      90.0,
+      61.6992,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.1476,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.86,
+       0.72,
+       0.46
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1ef9e9092cd36fc0",
+   "Name": "Bucket Stick R",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.215,
+      0.399,
+      0.03
+     ],
+     "Rotation": [
+      89.5744,
+      58.6713,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.1346,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.86,
+       0.72,
+       0.46
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "77d7ceba23f50b2c",
+   "Name": "Phone Speaker",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.22,
+      0.365,
+      0.03
+     ],
+     "Rotation": [
+      0.0,
+      20.0,
+      90.0
+     ],
+     "Scale": [
+      0.035,
+      0.085,
+      0.035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Capsule",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.08,
+       0.09
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7a986226330ae865",
+   "Name": "Speaker LED",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.22,
+      0.4,
+      -0.004
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.005,
+      0.005,
+      0.005
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       0.5,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       0.5,
+       1.0
+      ],
+      "EmissiveIntensity": 8.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3935b1ccb46ba976",
+   "Name": "Tips Sign",
+   "DestroyOnLoad": true,
+   "Parent": "3bd562e93ca3aa53",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.16,
+      -0.22
+     ],
+     "Rotation": [
+      -14.0,
+      -8.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5a17c05ca3f11308",
+   "Name": "Cardboard",
+   "DestroyOnLoad": true,
+   "Parent": "3935b1ccb46ba976",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.1,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.48,
+       0.32
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7fef7ac237570d44",
+   "Name": "Tips",
+   "DestroyOnLoad": true,
+   "Parent": "3935b1ccb46ba976",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -0.004
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "TIPS :)",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.12
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  }
+ ]
+}

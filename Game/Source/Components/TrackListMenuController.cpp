@@ -4,6 +4,7 @@
 
 #include "Midi/DrumMenuNav.h"
 #include <optick.h>
+#include "Config/GameSettings.h"
 #include "Config/PlayerProfile.h"
 #include <cstdio>
 #include <Cores/UI/RmlUiCore.h>
@@ -78,6 +79,8 @@ namespace
     // details panel's once the selection has settled.
     constexpr int kRowArtSize = 256;
     constexpr int kDetailArtSize = 512;
+    // The charts of one song the details panel has chips for (the model's "versions" list).
+    constexpr int kChartSlots = 4;
 
 
     const char* kIssueFilterNames[] = { "All", "Errors + warnings", "Errors", "Warnings", "Locked" };
@@ -113,7 +116,8 @@ namespace
         std::string folder;
         if( inTrackIndex >= 0 && inTrackIndex < static_cast<int>( tracks.size() ) )
         {
-            const TrackData& track = tracks[inTrackIndex];
+            // The chart that will play: a generated one has no guitar part where the original does.
+            const TrackData& track = TrackDatabase::GetInstance().PlayVersion( inTrackIndex );
             folder = track.GetDirectory().empty() ? track.m_trackSourcePath : track.GetDirectory();
         }
         if( folder == shownFolder && joined == shownJoined )
@@ -199,6 +203,14 @@ void TrackListMenuController::Close()
         ui->ModelSetNumber( "song_library", "filters_open", 0 );
         ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
     }
+}
+
+
+bool TrackListMenuController::TakeStoreRequest()
+{
+    const bool requested = m_storeRequested;
+    m_storeRequested = false;
+    return requested;
 }
 
 
@@ -288,7 +300,7 @@ void TrackListMenuController::PopulateModel()
         indices.push_back( index );
     }
     ui->ModelEnsure( "song_library" );
-    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise" } )
+    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise", "download_songs", "refresh_songs", "chart_pref", "play_version", "default_version" } )
         ui->ModelRegisterEvent( "song_library", event );
     if( !m_modelReady )
     {
@@ -315,12 +327,26 @@ void TrackListMenuController::PopulateModel()
         ui->ModelSetString( "song_library", "detail_best", "" );
         ui->ModelSetNumber( "song_library", "detail_ds_ready", 0 );
         ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
+        ui->ModelSetString( "song_library", "refresh_note", "" );
         ui->ModelSetListCount( "song_library", "issues", 0 );
         ui->ModelSetNumber( "song_library", "detail_verify", -1 );
         ui->ModelSetNumber( "song_library", "detail_lock", 0 );
         ui->ModelSetString( "song_library", "detail_lock_text", "" );
         ui->ModelSetNumber( "song_library", "detail_next_up", 0 );
         ui->ModelSetString( "song_library", "detail_record", "" );
+        ui->ModelSetString( "song_library", "detail_charts", "" );
+        ui->ModelSetString( "song_library", "detail_chart_playing", "" );
+        ui->ModelSetListCount( "song_library", "versions", kChartSlots );
+        for( int slot = 0; slot < kChartSlots; ++slot )
+        {
+            ui->ModelSetItemNumber( "song_library", "versions", slot, "slot", slot );
+            ui->ModelSetItemString( "song_library", "versions", slot, "label", "" );
+            ui->ModelSetItemNumber( "song_library", "versions", slot, "shown", 0 );
+            ui->ModelSetItemNumber( "song_library", "versions", slot, "is_default", 0 );
+        }
+        ui->ModelSetNumber( "song_library", "chart_pref", 0 );
+        ui->ModelSetString( "song_library", "chart_pref_name", "" );
+        ui->ModelSetNumber( "song_library", "any_versions", 0 );
         ui->ModelSetNumber( "song_library", "hideout", 0 );
         ui->ModelSetNumber( "song_library", "hideout_tier", 0 );
         ui->ModelSetNumber( "song_library", "open", 0 );
@@ -334,6 +360,11 @@ void TrackListMenuController::PopulateModel()
     }
     ui->ModelSetNumber( "song_library", "favorites_only", m_favoritesOnly );
     ui->ModelSetNumber( "song_library", "favorite_count", favoriteCount );
+    // The chart preference only means something once a song has more than one chart.
+    const bool anyVersions = std::any_of( tracks.begin(), tracks.end(), []( const TrackData& inTrack ) { return inTrack.ChartCount() > 1; } );
+    ui->ModelSetNumber( "song_library", "any_versions", anyVersions ? 1 : 0 );
+    ui->ModelSetNumber( "song_library", "chart_pref", GameSettings::GetInstance().ChartPreference );
+    ui->ModelSetString( "song_library", "chart_pref_name", GameSettings::ChartPreferenceName( GameSettings::GetInstance().ChartPreference ) );
     ui->ModelSetNumber( "song_library", "issue_filter", m_issueFilter );
     ui->ModelSetString( "song_library", "issue_filter_name", kIssueFilterNames[m_issueFilter] );
     ui->ModelSetNumber( "song_library", "error_count", errorCount );
@@ -400,20 +431,12 @@ void TrackListMenuController::SelectTrack( int inTrackIndex )
     ui->ModelSetString( "song_library", "detail_art", TrackRadioUtils::ArtSource( track, kRowArtSize ) );
     ui->ModelSetString( "song_library", "detail_art_hi", "" );
     ui->ModelSetNumber( "song_library", "detail_year", track.m_year );
-    ui->ModelSetNumber( "song_library", "detail_notes", track.m_noteCount );
     ui->ModelSetNumber( "song_library", "detail_favorite", TrackDatabase::GetInstance().IsFavorite( track ) );
     ui->ModelSetString( "song_library", "detail_badge", TrackDatabase::SourceBadge( TrackDatabase::FilterForSource( track.m_dlcSource ) ) );
     ui->ModelSetNumber( "song_library", "detail_ds_ready", track.m_adviceKnown && track.m_authored );
     ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
-    // The player's record of it (PlayerProfile).
-    std::string best;
-    if( const PlayerProfile::SongRecord* record = PlayerProfile::GetInstance().FindSong( TrackDatabase::FavoriteKey( track ) ) )
-    {
-        char text[112];
-        std::snprintf( text, sizeof( text ), "Your best: %d, %.1f%%%s (played %d time%s)", record->BestScore, record->BestAccuracy, record->FullCombo ? ", full combo" : "", record->Plays, record->Plays == 1 ? "" : "s" );
-        best = text;
-    }
-    ui->ModelSetString( "song_library", "detail_best", best );
+    // Its charts, the one that will play and the player's record of it (PlayerProfile).
+    ShowCharts( inTrackIndex );
     // What it is on the shelf (the record collection).
     const RecordFormat format = inTrackIndex < static_cast<int>( m_formats.size() ) ? m_formats[static_cast<size_t>( inTrackIndex )] : RecordFormat::None;
     const char* kRecordLines[] = { "Not in your collection yet", "On tape", "On vinyl", "Gold pressing" };
@@ -424,6 +447,97 @@ void TrackListMenuController::SelectTrack( int inTrackIndex )
     ui->ModelSetListCount( "song_library", "advice", 0 );
     m_adviceTrack = inTrackIndex;
     m_adviceDelay = 0.25f;
+}
+
+
+void TrackListMenuController::ShowCharts( int inTrackIndex )
+{
+    auto& database = TrackDatabase::GetInstance();
+    const auto& tracks = database.m_trackList.m_tracks;
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
+    {
+        return;
+    }
+    const TrackData& track = tracks[static_cast<size_t>( inTrackIndex )];
+    const TrackData& playing = database.PlayVersion( inTrackIndex );
+    const bool several = track.ChartCount() > 1;
+    // What the song plays when the player has no preference: the chart "Make default" would leave alone.
+    const std::string songDefault = TrackDatabase::EffectiveVersion( track, std::string(), std::string() );
+    std::string charts;
+    for( int slot = 0; slot < kChartSlots; ++slot )
+    {
+        const TrackData* chart = several && slot < track.ChartCount() ? &track.Chart( slot ) : nullptr;
+        ui->ModelSetItemNumber( "song_library", "versions", slot, "slot", slot );
+        ui->ModelSetItemString( "song_library", "versions", slot, "label", chart ? TrackDatabase::ChartKindLabel( chart->m_chartKind ) : std::string() );
+        ui->ModelSetItemNumber( "song_library", "versions", slot, "shown", chart ? 1 : 0 );
+        ui->ModelSetItemNumber( "song_library", "versions", slot, "is_default", chart && songDefault == chart->VersionId() ? 1 : 0 );
+        if( chart )
+        {
+            charts += ( charts.empty() ? "" : " / " ) + TrackDatabase::ChartLabel( *chart );
+        }
+    }
+    ui->ModelSetString( "song_library", "detail_charts", several ? "Charts: " + charts : std::string() );
+    ui->ModelSetString( "song_library", "detail_chart_playing", several ? "Plays: " + TrackDatabase::ChartLabel( playing ) : std::string() );
+    ui->ModelSetNumber( "song_library", "detail_notes", playing.m_noteCount );
+    // The player's best: the song's, or with several charts the one that will play's own.
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    const std::string key = TrackDatabase::FavoriteKey( track );
+    const PlayerProfile::ChartRecord* record = several ? profile.FindSongVersion( key, playing.VersionId() ) : profile.FindSong( key );
+    std::string best;
+    if( record )
+    {
+        char text[112];
+        std::snprintf( text, sizeof( text ), "Your best: %d, %.1f%%%s (played %d time%s)", record->BestScore, record->BestAccuracy, record->FullCombo ? ", full combo" : "", record->Plays, record->Plays == 1 ? "" : "s" );
+        best = text;
+    }
+    ui->ModelSetString( "song_library", "detail_best", best );
+    UpdateGuitarDetail( *ui, inTrackIndex );
+}
+
+
+void TrackListMenuController::CycleChartPreference()
+{
+    GameSettings& settings = GameSettings::GetInstance();
+    settings.ChartPreference = ( settings.ChartPreference + 1 ) % GameSettings::kChartPreferences;
+    settings.Save();
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( "song_library", "chart_pref", settings.ChartPreference );
+        ui->ModelSetString( "song_library", "chart_pref_name", GameSettings::ChartPreferenceName( settings.ChartPreference ) );
+    }
+    ShowCharts( m_selectedTrack );
+}
+
+
+bool TrackListMenuController::PlayChartSlot( int inSlot )
+{
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    if( m_selectedTrack < 0 || m_selectedTrack >= static_cast<int>( tracks.size() ) || inSlot < 0 || inSlot >= tracks[static_cast<size_t>( m_selectedTrack )].ChartCount() )
+    {
+        return false;
+    }
+    const TrackData& chart = tracks[static_cast<size_t>( m_selectedTrack )].Chart( inSlot );
+    INFO_FMT( "[Library]", "dev: playing %s, chart '%s'", chart.m_trackName.c_str(), chart.VersionId() );
+    // A test play of one chart: as a gig's launch, so a campaign song not beaten yet starts too.
+    return TrackRadioUtils::LaunchTrack( m_selectedTrack, TrackLaunch::Gig, chart.VersionId() );
+}
+
+
+void TrackListMenuController::MakeDefaultChart( int inSlot )
+{
+    auto& database = TrackDatabase::GetInstance();
+    const auto& tracks = database.m_trackList.m_tracks;
+    if( m_selectedTrack < 0 || m_selectedTrack >= static_cast<int>( tracks.size() ) || inSlot < 0 || inSlot >= tracks[static_cast<size_t>( m_selectedTrack )].ChartCount() )
+    {
+        return;
+    }
+    const std::string version = tracks[static_cast<size_t>( m_selectedTrack )].Chart( inSlot ).VersionId();
+    if( database.SetDefaultVersion( m_selectedTrack, version ) )
+    {
+        INFO_FMT( "[Library]", "dev: %s plays its '%s' chart by default", tracks[static_cast<size_t>( m_selectedTrack )].m_trackName.c_str(), version.c_str() );
+    }
+    ShowCharts( m_selectedTrack );
 }
 
 
@@ -466,6 +580,38 @@ void TrackListMenuController::MarkPerfect( int inTrackIndex )
     PopulateModel();
     m_selectedTrack = -1;
     SelectTrack( inTrackIndex );
+}
+
+
+void TrackListMenuController::RefreshSongs( RmlUiCore& inUi )
+{
+    // Songs copied into Assets/DLC (or deleted from it) while the game runs. A read in flight is
+    // of a track index that may move.
+    m_previewTrack = -1;
+    m_adviceTrack = -1;
+    CollectAdvice( true );
+    const TrackDatabase::RescanResult result = TrackDatabase::GetInstance().Rescan();
+    if( result.Removed > 0 )
+    {
+        // Indices after a dropped song moved: select whatever is first, as a removal does.
+        m_selectedTrack = -1;
+        m_confirmRemove = -1;
+        inUi.ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
+    }
+    m_verification.clear();
+    m_formats.clear();
+    PopulateModel();
+
+    std::string note;
+    if( result.Added > 0 ) note = std::to_string( result.Added ) + " new";
+    if( result.Removed > 0 ) note += ( note.empty() ? "" : ", " ) + std::to_string( result.Removed ) + " gone";
+    if( result.Updated > 0 )
+    {
+        // Songs whose chart versions came or went: the selected one's details may be among them.
+        note += ( note.empty() ? "" : ", " ) + std::to_string( result.Updated ) + " with new charts";
+        ShowCharts( m_selectedTrack );
+    }
+    inUi.ModelSetString( "song_library", "refresh_note", note.empty() ? "no new songs" : note );
 }
 
 
@@ -528,6 +674,7 @@ void TrackListMenuController::BindSlot( int inSlot, int inRow )
     ui->ModelSetItemString( "song_library", "tracks", inSlot, "art", TrackRadioUtils::ArtSource( track, kRowArtSize ) );
     ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "year", track.m_year );
     ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "notes", track.m_noteCount );
+    ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "charts", track.ChartCount() );
     ui->ModelSetItemNumber( "song_library", "tracks", inSlot, "favorite", database.IsFavorite( track ) );
     ui->ModelSetItemString( "song_library", "tracks", inSlot, "badge", TrackDatabase::SourceBadge( TrackDatabase::FilterForSource( track.m_dlcSource ) ) );
     // The verification marks: the row's colour is its worst issue, the badges count each level.
@@ -810,6 +957,8 @@ void TrackListMenuController::Update( float inDeltaTime )
         }
         else if( event == "practise" ) { PractiseTrack( index ); return; }
         else if( event == "back" ) m_closeRequested = true;
+        else if( event == "download_songs" ) { m_storeRequested = true; return; }
+        else if( event == "refresh_songs" ) RefreshSongs( *ui );
         else if( event == "band_guitar" ) BandSession::GetInstance().ClickSeat();
         else if( event == "band_difficulty" ) BandSession::GetInstance().CycleDifficulty();
         else if( event == "select" ) SelectTrack( index );
@@ -850,6 +999,12 @@ void TrackListMenuController::Update( float inDeltaTime )
         }
         else if( event == "edit" ) EditTrack( m_selectedTrack );
         else if( event == "perfect" && IsDevBuild() ) MarkPerfect( m_selectedTrack );
+        else if( event == "chart_pref" ) CycleChartPreference();
+        else if( event == "play_version" && IsDevBuild() )
+        {
+            if( PlayChartSlot( index ) ) return;
+        }
+        else if( event == "default_version" && IsDevBuild() ) MakeDefaultChart( index );
         else if( event == "listen" && index >= 0 && index < static_cast<int>( MusicLinks::Service::Count ) )
         {
             // Out to the real thing: the song on a streaming service, in the player's browser.

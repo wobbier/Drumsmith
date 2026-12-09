@@ -10,6 +10,7 @@
 #include "Venue/VenueKit.h"
 #include "Math/Vector2.h"
 #include "Math/Vector3.h"
+#include <glm/gtc/quaternion.hpp>
 #include <future>
 #include <map>
 #include <string>
@@ -32,7 +33,7 @@ class Hideout
 {
 public:
     // What choosing a station asks of the menu.
-    enum class Action { None, OpenLibrary, OpenSettings, ShowRadio, Quit };
+    enum class Action { None, OpenLibrary, OpenSettings, ShowRadio, OpenDLC, Quit };
 
     Hideout() = default;
     // Gives the radio back its full sound.
@@ -84,6 +85,12 @@ public:
     // Update: nothing is saved and no RmlUi model is written.
     void SetLibraryMode( bool inOn );
     void UpdateLibrary( float inDeltaTime );
+    // Flies to the room's first station of that kind, as picking its label does. False when the
+    // room has none.
+    bool ChooseKind( int inKind );
+    // The laptop's screen shows the song store (a UISurface page; MainMenuController opens it
+    // once Update returns Action::OpenDLC): the room has one.
+    bool HasLaptopScreen() const;
     // A song on the shelf: its track (an index into TrackDatabase's list) and what it's owned on.
     struct ShelfRecord
     {
@@ -125,6 +132,8 @@ private:
         Vector3 LabelAt;        // Position + HideoutStation::LabelOffset: the label and hover light
         Vector3 ViewOffset;
         float FieldOfView = 45.f;
+        // A screen at the station with a page on it (UISurface): the camera frames it instead.
+        EntityHandle Screen;
     };
     struct Pose
     {
@@ -142,6 +151,8 @@ private:
     static float WindowAspect();
     static float FitToWindow( float inVerticalDegrees );
     Pose PoseOf( int inStation ) const;
+    // Square on to a station's screen, filling most of the picture.
+    bool PoseOfScreen( const Station& inStation, Pose& outPose ) const;
     void ApplyCamera( float inDeltaTime );
     // The menu music as the radio in the room plays it: muffled and off to its side from across
     // the room, all the room's speaker can play once the camera is at it (TrackRadio::SetSpeaker).
@@ -211,9 +222,28 @@ private:
         std::string How;        // a second line: how to get it
         Vector3 Centre;
         float Size = 0.f;       // how far its pieces reach from the centre, metres
-        Vector3 View;           // HideoutItemSlot::ViewOffset (zero: worked out)
+        Vector3 View;           // where the camera stands, from the centre (HideoutItemSlot::ViewOffset, or RevealView's)
         float Seconds = 2.6f;
+        std::string Slot;       // the item's slot: its own pieces never stand in the way
+        bool Placed = false;    // View worked out (as the reveal comes up)
     };
+    // Where the tour's camera stands to see a slot's item, from its centre: the slot's own
+    // ViewOffset, or the first spot round it from the doorway's side whose line to it is clear
+    // of the room's furniture (m_obstacles), other than the item's own pieces.
+    Vector3 RevealView( const std::string& inSlot, const Vector3& inCentre, float inSize, const Vector3& inView ) const;
+    // What's drawn in the room big enough to stand in the camera's way, as boxes (a sphere,
+    // cylinder or capsule as the box round it, a model's piece as its bounds), and the item slot
+    // each belongs to, if any. Gathered as each reveal comes up.
+    struct Obstacle
+    {
+        glm::vec3 Centre;
+        glm::quat Rotation = glm::quat( 1.f, 0.f, 0.f, 0.f );
+        glm::vec3 Half;
+        std::string Slot;
+        bool Small = false;     // too small to hide anything: it only keeps the camera away
+    };
+    std::vector<Obstacle> m_obstacles;
+    void GatherObstacles();
     std::vector<Reveal> m_reveals;
     int m_reveal = -1;          // the one being shown; -1 before the tour, m_reveals.size() after it
     float m_revealAge = 0.f;
@@ -416,6 +446,9 @@ private:
     double m_bandSeconds = 0.0;
     bool m_bandShown = true;
     float m_focus = 3.f;
+    // In the library: how far off the hovered record is as it comes to the camera (-1: none), so
+    // the depth of field holds on it however near it is held.
+    float m_shelfFocus = -1.f;
 
     // The band members the player has hired, hanging out in the room (HideoutMember): each in the
     // look they were hired in, idling, nodding along when the radio has a beat.
@@ -488,14 +521,14 @@ private:
         EntityHandle Body;
         EntityHandle Front;     // the cover, both faces
         EntityHandle Back;
-        EntityHandle Hole;      // a plain sleeve's die-cut centre
         EntityHandle Disc;
         EntityHandle Label;     // the disc's paper label: the album art, on both faces
-        EntityHandle Peek;      // that label seen through a plain sleeve's die-cut centre
         EntityHandle Sticker;   // a gold pressing's mark
         EntityHandle Case;      // a tape
         EntityHandle Card;
         EntityHandle Spine;
+        EntityHandle Player;    // a song not owned: an MP3 player, the album art on its screen
+        EntityHandle Screen;
         int Bound = -1;         // the list position it shows
         RecordFormat Format = RecordFormat::None;
         SharedPtr<Moonlight::Texture> Art;

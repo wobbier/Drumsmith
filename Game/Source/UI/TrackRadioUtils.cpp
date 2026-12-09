@@ -42,7 +42,7 @@ TrackRadioUtils::TrackRadioUtils( std::string inModel )
 void TrackRadioUtils::RegisterEvents( RmlUiCore& inUI )
 {
     inUI.ModelEnsure( m_model );
-    for( const char* event : { "skip", "seek", "radio_show", "radio_play" } )
+    for( const char* event : { "skip", "seek", "radio_show", "radio_play", "radio_pause" } )
     {
         inUI.ModelRegisterEvent( m_model, event );
     }
@@ -62,7 +62,11 @@ void TrackRadioUtils::OnUpdate( float dt )
         m_displayedTrackIndex = radio.GetCurrentTrackIndex();
         Show();
     }
-    m_visibleTimer = std::max( 0.f, m_visibleTimer - dt );
+    // A paused radio stays out, so the button to start it again is there to press.
+    if( !radio.IsPaused() )
+    {
+        m_visibleTimer = std::max( 0.f, m_visibleTimer - dt );
+    }
     m_seekHold = std::max( 0.f, m_seekHold - dt );
     UpdateModel();
 }
@@ -93,6 +97,10 @@ bool TrackRadioUtils::HandleEvent( const std::string& inEvent, const json& inArg
     else if( inEvent == "radio_play" )
     {
         PlayRadioTrack();
+    }
+    else if( inEvent == "radio_pause" )
+    {
+        TogglePause();
     }
     else
     {
@@ -171,6 +179,21 @@ void TrackRadioUtils::SkipTrack()
 }
 
 
+void TrackRadioUtils::TogglePause()
+{
+    TrackRadio& radio = TrackRadio::GetInstance();
+    if( radio.IsPaused() )
+    {
+        radio.Resume();
+    }
+    else
+    {
+        radio.Pause();
+    }
+    Show();
+}
+
+
 void TrackRadioUtils::PlayLatestTrack()
 {
     auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
@@ -245,7 +268,7 @@ bool TrackRadioUtils::LaunchPractice( const PracticeRequest& inRequest )
     PracticeRequest request = inRequest;
     request.Setup = true;
     PracticeSession::Request( request );
-    if( !LaunchTrack( request.TrackIndex, TrackLaunch::Practice ) )
+    if( !LaunchTrack( request.TrackIndex, TrackLaunch::Practice, request.Version ) )
     {
         PracticeSession::ClearRequest();
         return false;
@@ -264,7 +287,7 @@ std::string TrackRadioUtils::LockedLine( const ProgressionCampaignSong& inPlace 
 }
 
 
-bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow )
+bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow, const std::string& inVersion )
 {
     const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
@@ -273,7 +296,7 @@ bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow )
     }
     // Practice with no request waiting for the song, or during a gig (whose songs the highway
     // never takes as practice), would be a recorded play: the library's rule then.
-    if( inHow == TrackLaunch::Practice && ( GigSession::GetInstance().IsActive() || !PracticeSession::RequestFor( inTrackIndex, tracks[inTrackIndex].m_trackSourcePath ) ) )
+    if( inHow == TrackLaunch::Practice && ( GigSession::GetInstance().IsActive() || !PracticeSession::RequestFor( inTrackIndex, TrackDatabase::FavoriteKey( tracks[inTrackIndex] ) ) ) )
     {
         inHow = TrackLaunch::Library;
     }
@@ -290,11 +313,12 @@ bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow )
     TrackRadio::GetInstance().Stop();
     LoadSceneEvent event;
     event.Level = "Assets/Example.lvl";
-    event.Callback = [trackId, inTrackIndex]()
+    event.Callback = [trackId, inTrackIndex, inVersion]()
     {
         LaunchPlayTrackEvent play;
         play.TrackID = trackId;
         play.TrackIndex = inTrackIndex;
+        play.Version = inVersion;
         play.Fire();
     };
     event.Queue();
@@ -353,6 +377,7 @@ void TrackRadioUtils::UpdateModel()
     ui->ModelSetString( m_model, "radio_art", track ? ArtSource( *track, 256 ) : "img/track-bg.png" );
     ui->ModelSetString( m_model, "radio_position", FormatTime( position ) );
     ui->ModelSetString( m_model, "radio_duration", FormatTime( duration ) );
+    ui->ModelSetNumber( m_model, "radio_paused", radio.IsPaused() ? 1 : 0 );
     // Whether the widget's Play starts it, worked out again only when the song changes.
     const int trackIndex = track ? radio.GetCurrentTrackIndex() : -1;
     if( trackIndex != m_lockTrackIndex || ( track && track->m_trackSourcePath != m_lockTrackPath ) )

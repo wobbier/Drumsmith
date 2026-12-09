@@ -41,6 +41,8 @@ struct PracticeRequest
     bool Setup = false;
     bool ReturnToHideout = false;
     std::string Reason;
+    // The chart version to practise (LaunchPlayTrackEvent::Version); empty for the song's usual one.
+    std::string Version;
 };
 
 // The section the practice UI preselects after an unbeaten campaign run
@@ -126,7 +128,8 @@ public:
     static void ClearRequest();
     static bool HasRequest();
     // The request, if there is one and it is for inTrackIndex. The first time it is taken it is
-    // tied to inTrackKey (the track's own path); asked for again with another key (the library
+    // tied to inTrackKey (the song's key, TrackDatabase::FavoriteKey: the same whichever of its
+    // charts plays); asked for again with another key (the library
     // was reloaded and the index is another song's) it is dropped.
     static const PracticeRequest* RequestFor( int inTrackIndex, const std::string& inTrackKey );
     // The pending request whatever track it is for (null with none), for the practice UI.

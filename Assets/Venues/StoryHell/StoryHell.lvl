@@ -627,7 +627,8 @@
      "Flag": "earth_lost",
      "WhenSet": false,
      "FadeSeconds": 0.0,
-     "Unless": "earth_back"
+     "Unless": "earth_back",
+     "Cull": true
     }
    ]
   },
@@ -21125,7 +21126,8 @@
      "Type": "VenueStory",
      "Flag": "fell",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -62939,7 +62941,8 @@
      "Type": "VenueStory",
      "Flag": "landed",
      "WhenSet": true,
-     "FadeSeconds": 0.4
+     "FadeSeconds": 0.4,
+     "Cull": true
     }
    ]
   },

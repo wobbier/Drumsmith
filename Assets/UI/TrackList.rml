@@ -11,7 +11,9 @@
         <span class="library-heading">SONG LIBRARY</span>
         <button id="band-guitar" class="library-link band-link" data-if="band_guitar > 0" data-class-listening="band_state == 1" data-class-joined="band_state == 2" data-event-click="band_guitar"><span>{{band_label}}</span></button>
         <button id="band-difficulty" class="library-link band-link joined" data-if="band_state == 2" data-event-click="band_difficulty"><span>Guitar: {{band_difficulty}}</span></button>
-        <button id="library-dlc" class="library-link" onclick="load-scene:Assets/DLC.lvl"><span>Download songs</span></button>
+        <button id="chart-pref" class="library-link chart-pref" data-if="any_versions > 0" data-class-active="chart_pref != 0" data-event-click="chart_pref"><span>Charts: {{chart_pref_name}}</span></button>
+        <button id="library-refresh" class="library-link" data-event-click="refresh_songs"><span>Refresh songs</span><span class="refresh-note" data-if="refresh_note != ''"> ({{refresh_note}})</span></button>
+        <button id="library-dlc" class="library-link" data-event-click="download_songs"><span>Download songs</span></button>
     </div>
     <div class="library-search">
         <input id="song-search" class="text" type="text" placeholder="Search title, artist, album..." data-value="search"/>
@@ -42,6 +44,7 @@
                         <span class="badge verify-warning" data-if="track.warnings > 0">{{track.warnings}} WARN</span>
                         <span class="badge verify-note" data-if="dev && track.notes_count > 0">{{track.notes_count}} NOTE</span>
                         <span class="badge verify-ok" data-if="dev && 0 > track.verify">OK</span>
+                        <span class="badge charts" data-if="track.charts > 1">{{track.charts}} CHARTS</span>
                         <span class="badge source" data-if="track.badge != ''">{{track.badge}}</span>
                         <span class="song-year">{{track.year}}</span>
                         <span class="song-notes">{{track.notes}} notes</span>
@@ -66,6 +69,8 @@
             <p class="detail-meta">{{detail_album}}</p>
             <p class="detail-meta"><span>{{detail_genre}}</span><span class="detail-sep" data-if="detail_genre != ''"> / </span><span>{{detail_year}}</span></p>
             <p class="detail-meta">{{detail_notes}} notes</p>
+            <p class="detail-meta detail-charts" data-if="detail_charts != ''">{{detail_charts}}</p>
+            <p class="detail-meta detail-chart-playing" data-if="detail_chart_playing != ''">{{detail_chart_playing}}</p>
             <p class="detail-meta detail-guitar" data-if="detail_guitar != ''">{{detail_guitar}}</p>
             <p class="detail-best" data-if="detail_best != ''">{{detail_best}}</p>
             <p class="detail-record" data-if="hideout > 0 && detail_record != ''">{{detail_record}}</p>
@@ -85,6 +90,15 @@
                 <button class="chip" data-event-click="stats">Stats</button>
                 <button id="perfect-selected" class="chip" data-if="dev" data-event-click="perfect">Mark perfect (dev)</button>
                 <button id="edit-selected" class="chip" data-if="tools" data-event-click="edit">Edit chart (F4)</button>
+            </div>
+            <!-- Dev builds, a song with several charts: play one of them whatever the Charts preference says, or make
+                 it the one the song plays by default (written to the song's TrackData.txt). -->
+            <div class="detail-chips detail-versions" data-if="dev && detail_charts != ''">
+                <div class="version-row" data-for="version : versions">
+                    <button class="chip version-play" data-if="version.shown" data-event-click="play_version(version.slot)">Play {{version.label}} (dev)</button>
+                    <button class="chip version-default" data-if="version.shown && !version.is_default" data-event-click="default_version(version.slot)">Make default</button>
+                    <span class="version-is-default" data-if="version.shown && version.is_default">song default</span>
+                </div>
             </div>
             <div class="detail-advice">
                 <p data-for="line : advice">{{line.text}}</p>

@@ -83,6 +83,13 @@ public:
 	// one whose tail just ended: no countdown or title card, only the silence the first note
 	// needs to be read (kShowReadMs), and the score, streak and hit counts carry on.
 	void SetupTrack( TrackData& inTrackData, int inTrackIndex, bool inContinue = false );
+	// The chart a library song plays (Docs/Songs-and-DLC.md → Chart versions): inRequested (a
+	// version id or a chart kind) when given, else the one a story set pins for it, else the
+	// player's chart preference and the song's default (TrackDatabase::PlayVersion).
+	TrackData& PlayChart( int inTrackIndex, const std::string& inRequested = {} ) const;
+	// The id of the chart being played (TrackData::VersionId); empty with no library song up.
+	// Retry asks for it again, so the same chart plays.
+	const std::string& TrackVersion() const { return m_trackVersion; }
 	void ShutdownTrack();
 
 	void Pause();
@@ -392,6 +399,7 @@ private:
 
 	AudioPack m_currentTrackPack;
 	int m_trackIndex = -1;
+	std::string m_trackVersion;
 	bool m_isPaused = false;
 
 	// The song clock: ms into the song, negative during the lead-in. It runs on frame time and is

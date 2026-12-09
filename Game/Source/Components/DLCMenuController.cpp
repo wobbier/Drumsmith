@@ -109,7 +109,8 @@ namespace
     }
 
 
-    // A song folder name that can only mean a folder directly under Assets/DLC.
+    // A song folder name that can only mean a folder directly under Assets/DLC (and, for a chart
+    // version's id or file, a name that can only mean something directly inside its folder).
     bool SafeFolder( const std::string& inFolder )
     {
         return !inFolder.empty() && inFolder != "." && inFolder != ".." && inFolder.front() != '.'
@@ -175,6 +176,61 @@ DLCMenuController::~DLCMenuController()
 }
 
 
+void DLCMenuController::OnSerialize( json& outJson )
+{
+    outJson["StandAlone"] = m_standAlone;
+}
+
+
+void DLCMenuController::OnDeserialize( const json& inJson )
+{
+    m_standAlone = inJson.value( "StandAlone", true );
+}
+
+
+void DLCMenuController::Open()
+{
+    m_open = true;
+    m_closeRequested = false;
+    m_libraryRequested = false;
+    if( !m_modelReady )
+    {
+        PopulateModel();
+    }
+    INFO( "DLC", "DLC: page open" );
+}
+
+
+void DLCMenuController::Close()
+{
+    m_open = false;
+    m_previewTrack = -1;
+    m_confirmRemove = -1;
+    if( RmlUiCore* ui = GetEngine().RmlUi; ui && m_modelReady )
+    {
+        ui->ModelSetNumber( kModel, "filters_open", 0 );
+        ui->ModelSetNumber( kModel, "detail_confirm_remove", 0 );
+    }
+    INFO( "DLC", "DLC: page closed" );
+}
+
+
+bool DLCMenuController::TakeCloseRequest()
+{
+    const bool requested = m_closeRequested;
+    m_closeRequested = false;
+    return requested;
+}
+
+
+bool DLCMenuController::TakeLibraryRequest()
+{
+    const bool requested = m_libraryRequested;
+    m_libraryRequested = false;
+    return requested;
+}
+
+
 void DLCMenuController::PopulateModel()
 {
     RmlUiCore* ui = GetEngine().RmlUi;
@@ -183,7 +239,7 @@ void DLCMenuController::PopulateModel()
         return;
     }
     ui->ModelEnsure( kModel );
-    for( const char* event : { "select", "download", "update", "play", "preview", "edit", "remove", "remove_confirm", "remove_cancel", "sort", "filter", "toggle_filters", "toggle_details", "refresh", "listen" } )
+    for( const char* event : { "select", "download", "update", "play", "preview", "edit", "remove", "remove_confirm", "remove_cancel", "sort", "filter", "toggle_filters", "toggle_details", "refresh", "listen", "back", "library" } )
     {
         ui->ModelRegisterEvent( kModel, event );
     }
@@ -355,6 +411,43 @@ void DLCMenuController::AppendIndex( int inServer, const std::string& inText )
                     if( hasSizes )
                     {
                         track.FileSizes.push_back( ( *sizes )[i].is_number() ? ( *sizes )[i].get<long long>() : -1 );
+                    }
+                }
+            }
+            // The song's other charts (Docs/Songs-and-DLC.md → Chart versions) come down with it,
+            // into Versions/<id>/ of its folder. These become paths on the player's disk: an id or
+            // a file name that is anything but one plain name is left out.
+            const auto versions = entry.find( "Versions" );
+            if( versions != entry.end() && versions->is_array() )
+            {
+                for( const json& version : *versions )
+                {
+                    if( !version.is_object() )
+                    {
+                        continue;
+                    }
+                    const std::string id = JsonString( version, "Id" );
+                    const auto versionFiles = version.find( "Files" );
+                    const auto versionSizes = version.find( "FileSizes" );
+                    if( !SafeFolder( id ) || id == TrackData::kRootVersion || versionFiles == version.end() || !versionFiles->is_array() )
+                    {
+                        continue;
+                    }
+                    const bool versionHasSizes = versionSizes != version.end() && versionSizes->is_array() && versionSizes->size() == versionFiles->size();
+                    for( size_t i = 0; i < versionFiles->size(); ++i )
+                    {
+                        const json& file = ( *versionFiles )[i];
+                        if( !file.is_string() || !SafeFolder( file.get<std::string>() ) )
+                        {
+                            continue;
+                        }
+                        // Sizes stay beside Files only while every file so far has one.
+                        const bool sized = track.FileSizes.size() == track.Files.size();
+                        track.Files.push_back( std::string( TrackData::kVersionsFolder ) + "/" + id + "/" + file.get<std::string>() );
+                        if( sized )
+                        {
+                            track.FileSizes.push_back( versionHasSizes && ( *versionSizes )[i].is_number() ? ( *versionSizes )[i].get<long long>() : -1 );
+                        }
                     }
                 }
             }
@@ -1086,18 +1179,37 @@ Path DLCMenuController::FilePath( const CatalogueTrack& inTrack, const std::stri
 
 void DLCMenuController::Update( float inDeltaTime )
 {
-    m_radioUtils->OnUpdate( inDeltaTime );
-    if( !m_modelReady )
+    // Its own scene's page is open from the start; the laptop's waits for the menu.
+    if( m_standAlone && !m_open )
     {
-        PopulateModel();
+        Open();
     }
     RmlUiCore* ui = GetEngine().RmlUi;
-    if( !ui )
+    if( !ui || !m_modelReady )
     {
         return;
     }
+    // Downloads (and the catalogue fetch) carry on while the laptop is closed.
     PumpTransfers();
+    if( !m_open )
+    {
+        return;
+    }
+    m_radioUtils->OnUpdate( inDeltaTime );
 
+    // Back closes the filter flyout first, then the page.
+    const auto leave = [&]() {
+        if( m_standAlone )
+        {
+            LoadSceneEvent event;
+            event.Level = "Assets/MainMenu.lvl";
+            event.Queue();
+        }
+        else
+        {
+            m_closeRequested = true;
+        }
+    };
     if( DrumMenuNav::BackPressed() )
     {
         if( ui->ModelGetNumber( kModel, "filters_open" ) != 0 )
@@ -1106,9 +1218,7 @@ void DLCMenuController::Update( float inDeltaTime )
         }
         else
         {
-            LoadSceneEvent event;
-            event.Level = "Assets/MainMenu.lvl";
-            event.Queue();
+            leave();
             return;
         }
     }
@@ -1129,7 +1239,27 @@ void DLCMenuController::Update( float inDeltaTime )
         {
             continue;
         }
-        if( event == "select" )
+        if( event == "back" )
+        {
+            leave();
+            return;
+        }
+        else if( event == "library" )
+        {
+            // The installed songs: their own scene, or the library page over the hideout.
+            if( m_standAlone )
+            {
+                LoadSceneEvent load;
+                load.Level = "Assets/TrackList.lvl";
+                load.Queue();
+            }
+            else
+            {
+                m_libraryRequested = true;
+            }
+            return;
+        }
+        else if( event == "select" )
         {
             SelectTrack( index );
         }

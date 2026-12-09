@@ -1,0 +1,32 @@
+{
+ "about": "The calls merge_versions.py can't make from the folders alone. join: folder -> a folder of the song it belongs to. retire: folder -> why its chart is dropped (it moves to the backup). separate: folders that only look like another song's. name: root folder -> the merged folder's name. metadata: root folder -> TrackData.txt values to set.",
+ "join": {
+  "Pink - So What": "P!nk - So What",
+  "The Smashing Pumpkins - Today": "Smashing Pumpkins - Today"
+ },
+ "retire": {
+  "Pink - So What": "the Neversoft chart; the Harmonix one is kept",
+  "The Smashing Pumpkins - Today": "the Neversoft chart; the Harmonix one is kept",
+  "Lynyrd Skynyrd - Free Bird (Harmonix)": "a second import of the chart the song already has, with Opus audio the game can't play"
+ },
+ "separate": [
+  "The Who - Won't Get Fooled Again (Vocal Version)",
+  "Bullet For My Valentine - A Place Where You Belong (spl)"
+ ],
+ "name": {},
+ "metadata": {
+  "Boston - More Than A Feeling": {
+   "Title": "More Than a Feeling",
+   "Year": 1976,
+   "Genre": "Classic Rock"
+  },
+  "Dead by April - Dreaming": {
+   "Album": "Incomparable",
+   "Year": 2011,
+   "Genre": "Metalcore"
+  },
+  "My Chemical Romance - The Foundations Of Decay": {
+   "Title": "The Foundations of Decay"
+  }
+ }
+}

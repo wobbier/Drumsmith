@@ -89,6 +89,10 @@ public:
     const ProgressionStorySet* StorySet() const { return IsStory() ? &m_storySet : nullptr; }
     // The story song being played (its cues, venue and highway rule); null outside a story set.
     const ProgressionStorySong* CurrentStorySong() const;
+    // The chart a story set pins for the song at library index inTrackIndex
+    // (ProgressionStorySong::Version): the current song's, else the next one's (a continuous
+    // show opens it during the tail). Empty outside a story set, and for a song with no pin.
+    std::string StoryVersion( int inTrackIndex ) const;
     const std::string& GigId() const { return m_gigId; }
     const std::string& GigName() const { return m_gigName; }
     int SongIndex() const { return m_song; }

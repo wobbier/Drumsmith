@@ -71,6 +71,20 @@ def slot(s, parent, name, slot_name, pos=(0, 0, 0), view=None):
     return e
 
 
+PREFABS = "Assets/Prefabs/Hideout/"
+
+
+def prefab(s, parent, name, pos=(0, 0, 0), rot=(0, 0, 0)):
+    """An instance of Assets/Prefabs/Hideout/<name>.prefab: the props every room has the same
+    (Tools/Hideout/make_prefabs.py writes them from their builders, before the rooms)."""
+    return s.prop_prefab(PREFABS + name + ".prefab", parent, pos, rot)
+
+
+def lava_lamp(s, parent, base):
+    lamp = slot(s, parent, "Lava Lamp", "Lamp")
+    return s.prop_prefab("Assets/Prefabs/Hideout/LavaLamp.prefab", lamp, base)
+
+
 def records(s, parent, name, base, mode="Shelf", along=(0, 0, 1), out=(-1, 0, 0), spacing=0.035, slots=13,
             sleeve=(0.31, 0.31, 0.006), slide_out=0.2, lift=0.03, lean=6.0, view=(-2.0, 0.75, -0.9), fov=40.0,
             screen_x=0.585, library=True, unit="", capacity=0):
@@ -240,6 +254,19 @@ def textured(e, name, tile=(1.0, 1.0), emissive=False, emissive_intensity=1.0, t
         m["EmissiveIntensity"] = _r(emissive_intensity)
     m["Tiling"] = [_r(tile[0]), _r(-tile[1])]
     m["Offset"] = [0.0, _r(tile[1])]
+    return e
+
+
+def laptop_page(e):
+    """The laptop's screen shows the song store (Assets/UI/DLC.rml) on itself once the laptop station
+    is open: a UISurface page on the box's -Z face, hidden (and costing nothing) until then. The
+    DLCMenuController waits for the menu to open it (StandAlone false), so the catalogue isn't
+    fetched before. 1600 x 1035 is the 0.34 x 0.22 screen's shape at about the pixels it covers once
+    the camera frames it; DpRatio 1.25 lays the page out as it would on a 1280 x 828 screen."""
+    e.add({"Type": "UIDocument", "FilePath": "Assets/UI/DLC.rml", "Visible": False, "SortOrder": 0})
+    e.add({"Type": "UISurface", "Resolution": [1600.0, 1035.0], "Face": "-Z", "DpRatio": 1.25, "ClearColor": [0.086, 0.094, 0.125],
+           "Interactive": True, "ShowOnDiffuse": True, "ShowOnEmissive": True})
+    e.add({"Type": "DLCMenuController", "StandAlone": False})
     return e
 
 
@@ -446,18 +473,41 @@ def clock_hands(s, parent, centre, facing, radius, colour=(0.05, 0.05, 0.05), se
         s.box(f"{kind} Hand Bar", pivot, (0.0, radius * length * 0.4, 0.0), size, hand_colour, shadows=False)
 
 
-def setlist(s, parent, centre, yaw, songs=5):
-    """A setlist taped down (SetlistBlank, title only) with the last songs played written on it."""
-    textured(s.box("Setlist", parent, centre, (0.24, 0.002, 0.34), (1, 1, 1), rot=(0, yaw, 0), shadows=False), "SetlistBlank")
-    c, si = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+def setlist_pieces(s, g, songs=5):
+    """The Setlist prefab: a setlist taped down (SetlistBlank, title only) with the last songs
+    played written on it. The origin is the sheet's middle on the floor."""
+    textured(s.box("Setlist Sheet", g, (0.0, 0.0, 0.0), (0.24, 0.002, 0.34), (1, 1, 1), shadows=False), "SetlistBlank")
     for i in range(songs):
-        dx, dz = -0.1, 0.075 - i * 0.05
-        p = (centre[0] + dx * c + dz * si, centre[1] + 0.002, centre[2] - dx * si + dz * c)
-        readout(scrawl(s, parent, f"Setlist Song {i}", p, "", 0.034, (0.1, 0.1, 0.14), facing="up", spin=yaw, align="Left", font=MARKER),
-                "RecentSong", line=i, prefix=f"{i + 1}. ", max_letters=13)
+        readout(scrawl(s, g, f"Setlist Song {i}", (-0.1, 0.002, 0.075 - i * 0.05), "", 0.034, (0.1, 0.1, 0.14), facing="up", align="Left",
+                       font=MARKER), "RecentSong", line=i, prefix=f"{i + 1}. ", max_letters=13)
     for k, (dx, dz) in enumerate(((-0.1, 0.16), (0.1, 0.16), (-0.1, -0.16), (0.1, -0.16))):
-        s.box(f"Setlist Tape {k}", parent, (centre[0] + dx * c + dz * si, centre[1] + 0.001, centre[2] - dx * si + dz * c), (0.07, 0.002, 0.025),
-              (0.86, 0.8, 0.62), rot=(0, yaw + 40 * (1 if k % 3 else -1), 0), shadows=False)
+        s.box(f"Setlist Tape {k}", g, (dx, 0.001, dz), (0.07, 0.002, 0.025), (0.86, 0.8, 0.62), rot=(0, 40 * (1 if k % 3 else -1), 0),
+              shadows=False)
+
+
+def setlist(s, parent, centre, yaw):
+    """The setlist (Setlist prefab) on the floor at centre, turned by yaw."""
+    return prefab(s, parent, "Setlist", centre, (0.0, yaw, 0.0))
+
+
+def kick_logo_pieces(s, g):
+    """The KickLogo prefab: what's on the kit's kick head, the logo while the band is Unnamed, a
+    blank head with the band's name on it once it's Named. The origin is the head's face; it faces
+    -z, at the drummer's audience."""
+    head = textured(s.box("Kick Logo", g, (0.0, 0.0, 0.0), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False), "KickHead",
+                    emissive=True, emissive_intensity=0.25)
+    head.components[-1]["Material"]["AlphaCutoff"] = 0.5
+    band_name(head, "Unnamed")
+    blank = textured(s.box("Kick Logo Blank", g, (0.0, 0.0, -0.001), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False),
+                     "KickHeadBlank", emissive=True, emissive_intensity=0.25)
+    blank.components[-1]["Material"]["AlphaCutoff"] = 0.5
+    band_name(blank, "Named")
+    band_name_text(s, g, "Band Name On The Kick", (0.0, 0.03, -0.008), 0.07, (0.08, 0.08, 0.1), fit=9)
+
+
+def kick_logo(s, parent, pos):
+    """The kick head's logo (KickLogo prefab), pos on the head's face."""
+    return prefab(s, parent, "KickLogo", pos)
 
 
 def boombox_display(s, parent, centre, facing="-x", width=0.24):
@@ -470,17 +520,18 @@ def boombox_display(s, parent, centre, facing="-x", width=0.24):
                    lit=False), "NowPlaying", max_letters=int(width / 0.0172), upper=True, scroll=0.22)
 
 
-def tally(s, parent, centre, facing="-x", ink=(0.12, 0.16, 0.42)):
-    """The counts on a scrap of paper: songs played, full combos, gigs (HideoutReadout)."""
-    group = s.group("Tally", parent, centre)
-    size = (0.003, 0.22, 0.3) if facing in ("-x", "+x") else (0.3, 0.22, 0.003)
-    s.box("Tally Paper", group, (0.0, 0.0, 0.0), size, (0.98, 0.97, 0.92), rot=(-2, 0, 0) if facing in ("-x", "+x") else (0, 0, -2), rough=0.9,
-          shadows=False)
-    off = {"-x": (-0.003, 0, 0.13), "+x": (0.003, 0, -0.13), "-z": (-0.13, 0, -0.003)}[facing]
+def tally_pieces(s, g, ink=(0.12, 0.16, 0.42)):
+    """The Tally prefab: the counts on a scrap of paper, songs played, full combos, gigs
+    (HideoutReadout). The origin is the paper's middle on the wall; it faces -z."""
+    s.box("Tally Paper", g, (0.0, 0.0, 0.0), (0.3, 0.22, 0.003), (0.98, 0.97, 0.92), rot=(0, 0, -2), rough=0.9, shadows=False)
     for i, (source, prefix) in enumerate((("SongsPlayed", "songs: "), ("FullCombos", "full combos: "), ("GigsPlayed", "gigs: "))):
-        p = (off[0], 0.06 - i * 0.058, off[2])
-        readout(scrawl(s, group, f"Tally {source}", p, "", 0.04, ink, facing=facing, align="Left", tilt=-2.0, font=MARKER), source, prefix=prefix)
-    return group
+        readout(scrawl(s, g, f"Tally {source}", (-0.13, 0.06 - i * 0.058, -0.003), "", 0.04, ink, align="Left", tilt=-2.0, font=MARKER), source,
+                prefix=prefix)
+
+
+def tally(s, parent, centre, facing="-x"):
+    """The tally (Tally prefab) on a wall at centre, facing '-z', '+z', '-x' or '+x'."""
+    return prefab(s, parent, "Tally", centre, (0.0, FACING[facing][1], 0.0))
 
 
 def cat(s, parent, pos, yaw=0.0, fur=(0.85, 0.48, 0.2), stripes=(0.6, 0.3, 0.1)):

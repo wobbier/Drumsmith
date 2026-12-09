@@ -1,14 +1,18 @@
 ﻿#include "TrackList.h"
 #include <filesystem>
 #include <algorithm>
+#include <set>
 #include "Core/Assert.h"
 #include "CustomTrackDefineTest.h"
 #include "JSON.h"
 #include "Utils/StringUtils.h"
 #include "CLog.h"
 #include "Config/GameSettings.h"
+#include "Config/PlayerProfile.h"
 #include "Global/TrackRadio.h"
+#include "CoreGame/Progression.h"
 #include <cctype>
+#include <cstdlib>
 
 DISABLE_OPTIMIZATION;
 
@@ -63,16 +67,56 @@ PadId ConvertLegacyPad( int inPad )
 }
 
 
-LegacySongMetaData ConvertFromLegacy( const std::string& inTrackDirectory, TrackData& outNewTrack )
+namespace
+{
+    // Without the spaces at either end.
+    std::string TrimSpaces( const std::string& inText )
+    {
+        const auto isSpace = []( unsigned char ch ) { return std::isspace( ch ) != 0; };
+        const auto first = std::find_if_not( inText.begin(), inText.end(), isSpace );
+        const auto last = std::find_if_not( inText.rbegin(), std::string::const_reverse_iterator( first ), isSpace ).base();
+        return std::string( first, last );
+    }
+}
+
+
+// The main track of a song folder: song.ogg, or for a song made of stems alone the first of
+// these that is there (AudioPack then plays the rest beside it). Without one a song has no audio
+// at all, since the stems are found beside the main track. FMOD here cannot play Opus, so .opus
+// stems need converting to .ogg first. Empty when there is none.
+std::string FindMainTrack( const std::string& inTrackDirectory )
+{
+    for( const char* name : { "song.ogg", "bass.ogg", "rhythm.ogg", "keys.ogg", "vocals.ogg", "guitar.ogg" } )
+    {
+        if( Path( inTrackDirectory + "/" + name ).Exists )
+        {
+            return name;
+        }
+    }
+    return {};
+}
+
+
+// inIsVersion: a chart in a song's Versions/ folder, which may leave the art and the audio to its song.
+LegacySongMetaData ConvertFromLegacy( const std::string& inTrackDirectory, TrackData& outNewTrack, bool inIsVersion = false )
 {
     // bro 💀 https://xkcd.com/927/
     LegacySongMetaData metadata = CustomTrackDefineTest::GetInstance().readSongMetaData( inTrackDirectory + "/song.ini" );
 
     outNewTrack.m_trackName = metadata.m_name;
     outNewTrack.m_artistName = metadata.m_artist;
+    outNewTrack.m_albumName = metadata.m_album;
     outNewTrack.m_genre = metadata.m_genre;
-    outNewTrack.m_year = std::stoi( metadata.m_year );
+    // A song.ini without a year keeps the track's default instead of throwing.
+    char* yearEnd = nullptr;
+    const long year = std::strtol( metadata.m_year.c_str(), &yearEnd, 10 );
+    if( yearEnd != metadata.m_year.c_str() )
+    {
+        outNewTrack.m_year = static_cast<int>( year );
+    }
     outNewTrack.m_icon = metadata.m_icon;
+    // The source tag is song.ini's icon (FilterForSource); without it the song saved an empty DLCSource.
+    outNewTrack.m_dlcSource = StringUtils::TrimLeadingSpaces( metadata.m_icon );
     if( metadata.m_previewStartTime > 0 )
     {
         outNewTrack.m_previewPercent = ( metadata.m_previewStartTime / (float)metadata.m_songLength );
@@ -85,22 +129,21 @@ LegacySongMetaData ConvertFromLegacy( const std::string& inTrackDirectory, Track
     {
         albumArtPath = Path( inTrackDirectory + "/album.png" );
     }
-    ME_ASSERT( albumArtPath.Exists );
-    outNewTrack.m_albumArtPath = albumArtPath.GetLocalPathString();
+    ME_ASSERT( albumArtPath.Exists || inIsVersion );
+    if( albumArtPath.Exists )
+    {
+        outNewTrack.m_albumArtPath = albumArtPath.GetLocalPathString();
+    }
+    outNewTrack.m_charter = TrimSpaces( metadata.m_charter );
+    outNewTrack.m_chartKind = TrackData::InferChartKind( inTrackDirectory );
 
     // I don't know how much this differs from chart to chart
 
-    Path songFile( inTrackDirectory + "/song.ogg" );
-    if( !songFile.Exists )
+    const std::string mainTrack = FindMainTrack( inTrackDirectory );
+    if( !mainTrack.empty() )
     {
-        // opus will require some manual converting... as fmod doesn't support this type atm
-        //outNewTrack.m_trackFileName = "song.opus";
-        //outNewTrack.m_trackSourcePath = inTrackDirectory + "song.opus";
-    }
-    else
-    {
-        outNewTrack.m_trackFileName = "song.ogg";
-        outNewTrack.m_trackSourcePath = inTrackDirectory + "/song.ogg";
+        outNewTrack.m_trackFileName = mainTrack;
+        outNewTrack.m_trackSourcePath = inTrackDirectory + "/" + mainTrack;
     }
 
     outNewTrack.m_bpm = 110;//(float)inLegacyData.syncTracks[0].value >> 3;
@@ -122,74 +165,59 @@ void TrackDatabase::Reload()
 {
     m_trackList.Clear();
     m_trackList.m_tracks.clear();
-    fs::path rootPath = Path( "Assets/DLC" ).FullPath;  // Replace with your directory path
-    std::vector<Path> m_drumlessSongs;
+    for( const std::string& folder : SongFolders() )
+    {
+        LoadSongFolder( folder );
+    }
+    MarkStandIns();
+    m_needsSort = true;
+}
+
+
+void TrackDatabase::MarkStandIns()
+{
+    const std::vector<bool> superseded = Progression::SupersededStandIns( m_trackList.m_tracks );
+    for( size_t i = 0; i < m_trackList.m_tracks.size(); ++i )
+    {
+        m_trackList.m_tracks[i].m_supersededStandIn = superseded[i];
+    }
+    m_needsSort = true;
+}
+
+
+std::vector<std::string> TrackDatabase::SongFolders()
+{
+    // #TODO: Support CHART DLC files (song.ini + notes.chart folders without a TrackData.txt);
+    // readSongFile can read them but nothing converts them yet.
+    std::vector<std::string> folders;
+    const fs::path rootPath = Path( "Assets/DLC" ).FullPath;
     try
     {
         for( const auto& entry : fs::directory_iterator( rootPath ) )
         {
-            if( entry.is_directory() )
+            if( !entry.is_directory() )
             {
-                // #TODO: Support CHART DLC files
-                //bool chartFormat = fileExistsInDirectory( entry.path(), "notes.chart" );
-                //if( chartFormat )
-                //{
-                //    //Path midiPath = Path( std::string( entry.path().u8string() ) );
-                //    //    
-                //    //if( !CustomTrackDefineTest::GetInstance().ParseMidi( midiPath ) )
-                //    //{
-                //    //    m_drumlessSongs.push_back( midiPath );
-                //    //}
-                //    continue;
-                //}
-
-                // #TODO: Do we even support OPUS? I would need to convert it for fmod...
-                //bool opusFormat = fileExistsInDirectory( entry.path(), "song.opus" );
-                //if( opusFormat )
-                //{
-                //    YIKES( entry.path().u8string().c_str() );
-                //    continue;
-                //}
-
-                // Check for any Custom DLC from other formats
-                //bool exists = fileExistsInDirectory( entry.path(), "song.ini" );
-                //if( exists )
-                //{
-                //    Path chartFilePath = Path( entry.path().u8string() + "/notes.chart" );
-                //    Song rbCustomTrack;
-                //    if( chartFilePath.Exists )
-                //    {
-                //        rbCustomTrack = CustomTrackDefineTest::GetInstance().readSongFile( chartFilePath.FullPath );
-                //    }
-                //    TrackData newTrack = TrackData( Path( chartFilePath.GetDirectoryString() + "/NoteData.txt" ) );
-                //
-                //    m_trackList.m_tracks.push_back( ConvertFromLegacy( chartFilePath.GetDirectoryString(), rbCustomTrack, newTrack ) );
-                //    //newTrack.Save();
-                //}
-                //else
+                continue;
+            }
+            if( fileExistsInDirectory( entry.path(), "TrackData.txt" ) )
+            {
+                folders.push_back( entry.path().generic_string() );
+            }
+            else if( entry.path().filename().generic_string() == kStoryFolder )
+            {
+                // Story mode's stand-ins (Tools/Story/make_stub_songs.py): a song folder each.
+                for( const auto& song : fs::directory_iterator( entry.path() ) )
                 {
-                    bool exists = fileExistsInDirectory( entry.path(), "TrackData.txt" );
-                    if( exists )
+                    if( song.is_directory() && fileExistsInDirectory( song.path(), "TrackData.txt" ) )
                     {
-                        LoadSongFolder( entry.path().generic_string() );
-                    }
-                    else if( entry.path().filename().generic_string() == kStoryFolder )
-                    {
-                        // Story mode's stand-ins (Tools/Story/make_stub_songs.py): a song folder each.
-                        for( const auto& song : fs::directory_iterator( entry.path() ) )
-                        {
-                            if( song.is_directory() && fileExistsInDirectory( song.path(), "TrackData.txt" ) )
-                            {
-                                LoadSongFolder( song.path().generic_string() );
-                            }
-                        }
-                    }
-                    else if( entry.path().filename().generic_string().rfind( '.', 0 ) != 0 )
-                    {
-                        // Dot-folders (the DLC page's .catalogue art cache) aren't songs.
-                        YIKES_FMT( "TrackData.txt doesn't exist for: %s", entry.path().u8string().c_str() );
+                        folders.push_back( song.path().generic_string() );
                     }
                 }
+            }
+            else if( entry.path().filename().generic_string().rfind( '.', 0 ) != 0 )
+            {
+                // Dot-folders (the DLC page's .catalogue art cache) aren't songs.
+                YIKES_FMT( "TrackData.txt doesn't exist for: %s", entry.path().u8string().c_str() );
             }
         }
     }
@@ -197,17 +225,93 @@ void TrackDatabase::Reload()
     {
         std::cout << e.what() << std::endl;
     }
+    return folders;
+}
 
-    for( auto& path : m_drumlessSongs )
+
+namespace
+{
+    // A folder's identity, however its path was spelled (relative, doubled separators).
+    std::string FolderIdentity( const std::string& inFolder )
     {
-        YIKES( path.FullPath.c_str() );
+        std::error_code error;
+        fs::path path = fs::weakly_canonical( fs::path( inFolder ), error );
+        if( error )
+        {
+            path = fs::absolute( fs::path( inFolder ), error ).lexically_normal();
+        }
+        std::string text = path.generic_string();
+        while( text.size() > 1 && text.back() == '/' )
+        {
+            text.pop_back();
+        }
+        return text;
     }
 
-    //for (auto& path : m_trackList.m_tracks)
-    //{
-    //    path.LoadNoteData();
-    //    path.Save();
-    //}
+
+    // The ids of a loaded song's versions, in the order VersionFolders gives them.
+    std::vector<std::string> LoadedVersionIds( const TrackData& inSong )
+    {
+        std::vector<std::string> ids;
+        for( const auto& version : inSong.m_versions )
+        {
+            ids.push_back( version->VersionId() );
+        }
+        return ids;
+    }
+}
+
+
+TrackDatabase::RescanResult TrackDatabase::Rescan()
+{
+    const auto key = []( const std::string& inFolder ) { return FolderIdentity( inFolder ); };
+
+    RescanResult result;
+    auto& tracks = m_trackList.m_tracks;
+
+    // Songs whose folder (or its TrackData.txt) is gone. Back to front, so the radio is told of
+    // each index before anything after it moves.
+    for( int i = static_cast<int>( tracks.size() ) - 1; i >= 0; --i )
+    {
+        if( !fileExistsInDirectory( fs::path( tracks[i].GetDirectory() ), "TrackData.txt" ) )
+        {
+            TrackRadio::GetInstance().OnTrackRemoved( i );
+            tracks.erase( tracks.begin() + i );
+            ++result.Removed;
+        }
+    }
+
+    // A song whose chart versions came or went (ChartGen placing one while the game runs) is
+    // read again in place.
+    result.Updated = RefreshVersions();
+
+    // New folders are appended, so every index still held stays good.
+    std::set<std::string> known;
+    for( const TrackData& track : tracks )
+    {
+        known.insert( key( track.GetDirectory() ) );
+    }
+    for( const std::string& folder : SongFolders() )
+    {
+        if( known.insert( key( folder ) ).second )
+        {
+            LoadSongFolder( folder );
+            ++result.Added;
+        }
+    }
+
+    if( result.Added > 0 || result.Removed > 0 )
+    {
+        m_needsSort = true;
+    }
+    if( result.Added > 0 || result.Removed > 0 || result.Updated > 0 )
+    {
+        MarkStandIns();
+        // A merged folder brings what its old folders had on record.
+        ApplyFormerKeys();
+    }
+    INFO_FMT( "[Library]", "Rescan: %d new, %d gone, %d re-read, %d songs", result.Added, result.Removed, result.Updated, static_cast<int>( tracks.size() ) );
+    return result;
 }
 
 
@@ -226,10 +330,12 @@ void TrackDatabase::LoadSongFolder( const std::string& inFolder )
 
 bool TrackDatabase::RegisterNewTrack( const std::string& inDirectory )
 {
+    // By folder, not by a piece of the audio path: "X" is not registered because "X (Live)" is.
+    const std::string folder = FolderIdentity( Path( "Assets/DLC/" + inDirectory ).FullPath );
     auto it = std::find_if( m_trackList.m_tracks.begin(), m_trackList.m_tracks.end(),
         [&]( const TrackData& track )
         {
-            return track.m_trackSourcePath.rfind( inDirectory ) != std::string::npos;
+            return FolderIdentity( track.GetDirectory() ) == folder;
         } );
 
     if( it != m_trackList.m_tracks.end() )
@@ -246,12 +352,73 @@ bool TrackDatabase::RegisterNewTrack( const std::string& inDirectory )
     {
         YIKES_FMT( "Song does not exist in directory: %s", m_trackList.m_tracks.back().m_trackFileName.c_str() );
     }
-    m_needsSort = true;
+    MarkStandIns();
+    ApplyFormerKeys();
     return true;
 }
 
+
 void TrackDatabase::ExportMidiTrackMetaData( bool inForce )
 {
+    // One chart folder: a song folder, or (inIsVersion) one of its Versions/.
+    const auto convert = [this, inForce]( const fs::path& inFolder, bool inIsVersion )
+    {
+        // #TODO: Support MIDI DLC files
+        if( !fileExistsInDirectory( inFolder, "notes.mid" ) )
+        {
+            return;
+        }
+        Path midiPath = Path( std::string( inFolder.generic_string() ) );
+        const std::string name = inIsVersion
+            ? inFolder.parent_path().parent_path().filename().string() + " [" + inFolder.filename().string() + "]"
+            : inFolder.filename().string();
+
+        // Already converted: re-chart the notes (and beats) only, keeping the metadata a
+        // player may have edited (preview marker, art, ...).
+        if( fileExistsInDirectory( inFolder, "TrackData.txt" ) )
+        {
+            TrackData existing( Path( midiPath.FullPath + "/TrackData.txt" ) );
+            existing.Load();
+            // A chart edited by hand is the song's source of truth from then on.
+            existing.LoadNoteData();
+            if( existing.m_authored && !inForce )
+            {
+                BRUH_FMT( "Kept %s: edited in the Track Editor", name.c_str() );
+                return;
+            }
+            existing.m_authored = false;
+            LegacySongMetaData legacy;
+            const Path ini( midiPath.FullPath + "/song.ini" );
+            if( ini.Exists )
+            {
+                legacy = CustomTrackDefineTest::GetInstance().readSongMetaData( ini.FullPath );
+            }
+            if( CustomTrackDefineTest::GetInstance().ParseMidi( midiPath, existing, legacy ) )
+            {
+                existing.SaveNoteData();
+                // A loaded copy picks the new chart up on its next LoadNoteData.
+                BRUH_FMT( "Re-charted %s: %d notes, %d beats", name.c_str(), static_cast<int>( existing.m_noteData.size() ), static_cast<int>( existing.m_beats.size() ) );
+            }
+            return;
+        }
+
+        TrackData newTrack = TrackData( Path( midiPath.FullPath + "/NoteData.txt" ) );
+        LegacySongMetaData legacyTrack = ConvertFromLegacy( midiPath.FullPath, newTrack, inIsVersion );
+        if( CustomTrackDefineTest::GetInstance().ParseMidi( midiPath, newTrack, legacyTrack ) )
+        {
+            if( inIsVersion )
+            {
+                // Its song lists it (RefreshVersions below), not the library.
+                newTrack.Save();
+            }
+            else
+            {
+                m_trackList.m_tracks.push_back( newTrack );
+                m_trackList.m_tracks.back().Save();
+            }
+        }
+    };
+
     fs::path rootPath = Path( "Assets/DLC" ).FullPath;
     try
     {
@@ -261,58 +428,20 @@ void TrackDatabase::ExportMidiTrackMetaData( bool inForce )
             {
                 continue;
             }
+            convert( entry.path(), false );
 
-            // #TODO: Support MIDI DLC files
-            bool midiFormat = fileExistsInDirectory( entry.path(), "notes.mid" );
-            if( midiFormat )
+            // The song's other charts (Versions/<id>/), each converted as a chart of its own.
+            std::error_code error;
+            const fs::path versions = entry.path() / TrackData::kVersionsFolder;
+            if( fs::is_directory( versions, error ) )
             {
-                Path midiPath = Path( std::string( entry.path().generic_string() ) );
-
-                // Already converted: re-chart the notes (and beats) only, keeping the metadata a
-                // player may have edited (preview marker, art, ...).
-                if( fileExistsInDirectory( entry.path(), "TrackData.txt" ) )
+                for( const auto& version : fs::directory_iterator( versions ) )
                 {
-                    TrackData existing( Path( midiPath.FullPath + "/TrackData.txt" ) );
-                    existing.Load();
-                    // A chart edited by hand is the song's source of truth from then on.
-                    existing.LoadNoteData();
-                    if( existing.m_authored && !inForce )
+                    if( version.is_directory() && version.path().filename().generic_string().rfind( '.', 0 ) != 0 )
                     {
-                        BRUH_FMT( "Kept %s: edited in the Track Editor", entry.path().filename().string().c_str() );
-                        continue;
+                        convert( version.path(), true );
                     }
-                    existing.m_authored = false;
-                    LegacySongMetaData legacy;
-                    const Path ini( midiPath.FullPath + "/song.ini" );
-                    if( ini.Exists )
-                    {
-                        legacy = CustomTrackDefineTest::GetInstance().readSongMetaData( ini.FullPath );
-                    }
-                    if( CustomTrackDefineTest::GetInstance().ParseMidi( midiPath, existing, legacy ) )
-                    {
-                        existing.SaveNoteData();
-                        // A loaded copy picks the new chart up on its next LoadNoteData.
-                        BRUH_FMT( "Re-charted %s: %d notes, %d beats", entry.path().filename().string().c_str(), static_cast<int>( existing.m_noteData.size() ), static_cast<int>( existing.m_beats.size() ) );
-                    }
-                    continue;
                 }
-
-                TrackData newTrack = TrackData( Path( midiPath.FullPath + "/NoteData.txt" ) );
-                LegacySongMetaData legacyTrack = ConvertFromLegacy( midiPath.FullPath, newTrack );
-                if( CustomTrackDefineTest::GetInstance().ParseMidi( midiPath, newTrack, legacyTrack ) )
-                {
-                    m_trackList.m_tracks.push_back( newTrack );
-                    m_trackList.m_tracks.back().Save();
-                }
-                //LegacySongMetaData metadata = CustomTrackDefineTest::GetInstance().readSongMetaData( midiPath.FullPath + "/song.ini" );
-                //
-                //json iniMetaData;
-                //iniMetaData["TrackName"] = metadata.m_name;
-                //
-                //File iniOutput( Path( midiPath.FullPath + "/TrackData.txt" ) );
-                //iniOutput.Write( iniMetaData.dump( 1, ' ', false, json::error_handler_t::replace ) );
-
-                continue;
             }
         }
     }
@@ -320,7 +449,25 @@ void TrackDatabase::ExportMidiTrackMetaData( bool inForce )
     {
         std::cout << e.what() << std::endl;
     }
+    RefreshVersions();
 }
+
+
+int TrackDatabase::RefreshVersions()
+{
+    int updated = 0;
+    auto& tracks = m_trackList.m_tracks;
+    for( int i = 0; i < static_cast<int>( tracks.size() ); ++i )
+    {
+        if( LoadedVersionIds( tracks[i] ) != TrackData::VersionFolders( tracks[i].GetDirectory() ) )
+        {
+            ReloadTrack( i );
+            ++updated;
+        }
+    }
+    return updated;
+}
+
 
 std::vector<unsigned int>& TrackDatabase::SortTracks( TrackListSort inSortBy, TrackListFilter inFilterBy )
 {
@@ -340,6 +487,10 @@ std::vector<unsigned int>& TrackDatabase::SortTracks( TrackListSort inSortBy, Tr
     sortedTracks.reserve( trackList.size() );
     for( int i = 0; i < static_cast<int>( trackList.size() ); ++i )
     {
+        if( trackList[i].m_supersededStandIn )
+        {
+            continue;
+        }
         const bool passesFilter = inFilterBy == TrackListFilter::None || FilterForSource( trackList[i].m_dlcSource ) == inFilterBy;
 
         if( passesFilter )
@@ -392,6 +543,10 @@ void TrackDatabase::GatherFilterCounts()
     m_filterMatches.assign( static_cast<size_t>( TrackListFilter::Count ), 0u );
     for( const TrackData& track : m_trackList.m_tracks )
     {
+        if( track.m_supersededStandIn )
+        {
+            continue;
+        }
         ++m_filterMatches[static_cast<size_t>( FilterForSource( track.m_dlcSource ) )];
     }
 }
@@ -494,7 +649,7 @@ bool TrackDatabase::RemoveTrack( int inIndex )
     }
     SetFavorite( tracks[inIndex], false );
     tracks.erase( tracks.begin() + inIndex );
-    m_needsSort = true;
+    MarkStandIns();
     return true;
 }
 
@@ -510,11 +665,17 @@ void TrackDatabase::ReloadTrack( int inIndex )
     track.m_noteData.clear();
     track.m_adviceKnown = false;
     track.Load();
+    MarkStandIns();
 }
 
 
 std::string TrackDatabase::FavoriteKey( const TrackData& inTrack )
 {
+    // A version is kept under its song, wherever its own audio sits.
+    if( !inTrack.SongKey().empty() )
+    {
+        return inTrack.SongKey();
+    }
     // m_trackSourcePath is "<song folder>/<audio file>" (often with a doubled separator, as the
     // folder keeps its trailing slash); the song folder's name is the key.
     std::string folder = inTrack.m_trackSourcePath;
@@ -553,6 +714,213 @@ void TrackDatabase::SetFavorite( const TrackData& inTrack, bool inFavorite )
         settings.FavoriteTracks.erase( key );
     }
     settings.Save();
+}
+
+
+std::string TrackDatabase::EffectiveVersion( const TrackData& inSong, const std::string& inRequested, const std::string& inPreferredKind )
+{
+    const auto byKind = [&inSong]( const std::string& inKind ) -> const TrackData* {
+        for( int i = 0; i < inSong.ChartCount(); ++i )
+        {
+            if( inSong.Chart( i ).m_chartKind == inKind )
+            {
+                return &inSong.Chart( i );
+            }
+        }
+        return nullptr;
+    };
+    if( !inRequested.empty() )
+    {
+        if( const TrackData* chart = inSong.FindVersion( inRequested ) )
+        {
+            return chart->VersionId();
+        }
+        if( const TrackData* chart = byKind( inRequested ) )
+        {
+            return chart->VersionId();
+        }
+        if( inSong.ChartCount() > 1 )
+        {
+            YIKES_FMT( "%s has no '%s' chart: playing its usual one", FavoriteKey( inSong ).c_str(), inRequested.c_str() );
+        }
+    }
+    if( !inPreferredKind.empty() )
+    {
+        if( const TrackData* chart = byKind( inPreferredKind ) )
+        {
+            return chart->VersionId();
+        }
+    }
+    if( !inSong.m_defaultVersion.empty() )
+    {
+        if( const TrackData* chart = inSong.FindVersion( inSong.m_defaultVersion ) )
+        {
+            return chart->VersionId();
+        }
+    }
+    // A song that names no default plays its sheet-music chart where it has one: the drums as
+    // written, over a charter's game chart. DefaultVersion "root" keeps a song on its own chart.
+    if( const TrackData* chart = byKind( "sheetmusic" ) )
+    {
+        return chart->VersionId();
+    }
+    return TrackData::kRootVersion;
+}
+
+
+TrackData& TrackDatabase::PlayVersion( int inIndex, const std::string& inRequested )
+{
+    TrackData& song = m_trackList.m_tracks[inIndex];
+    if( song.m_versions.empty() )
+    {
+        return song;
+    }
+    TrackData* chart = song.FindVersion( EffectiveVersion( song, inRequested, GameSettings::GetInstance().PreferredChartKind() ) );
+    return chart ? *chart : song;
+}
+
+
+std::string TrackDatabase::ChartKindLabel( const std::string& inKind )
+{
+    if( inKind == "original" )
+    {
+        return "Original";
+    }
+    if( inKind == "chartgen" )
+    {
+        return "ChartGen";
+    }
+    if( inKind == "sheetmusic" )
+    {
+        return "Sheet music";
+    }
+    return inKind;
+}
+
+
+std::string TrackDatabase::ChartLabel( const TrackData& inChart )
+{
+    const std::string label = ChartKindLabel( inChart.m_chartKind );
+    if( inChart.m_chartKind == "original" && !inChart.m_charter.empty() )
+    {
+        return label + " (" + inChart.m_charter + ")";
+    }
+    // A charter's chart with generated drums merged in ("X, ChartGen (drums)"): the charter did
+    // the rest of it. A sheet-music chart's charter is only that of the chart it was laid on.
+    const std::string merged = ", ChartGen (drums)";
+    if( inChart.m_chartKind == "chartgen" && inChart.m_charter.size() > merged.size() && inChart.m_charter.compare( inChart.m_charter.size() - merged.size(), merged.size(), merged ) == 0 )
+    {
+        return label + " drums (" + inChart.m_charter.substr( 0, inChart.m_charter.size() - merged.size() ) + ")";
+    }
+    return label;
+}
+
+
+bool TrackDatabase::SetDefaultVersion( int inIndex, const std::string& inVersionId )
+{
+    auto& tracks = m_trackList.m_tracks;
+    if( inIndex < 0 || inIndex >= static_cast<int>( tracks.size() ) )
+    {
+        return false;
+    }
+    TrackData& song = tracks[inIndex];
+    const TrackData* chart = song.FindVersion( inVersionId );
+    if( !chart )
+    {
+        return false;
+    }
+    // The one key, in the file as it is: TrackData::Save would write the chart too and drop
+    // whatever keys this build doesn't know.
+    const Path file( song.GetDirectory() + "/TrackData.txt" );
+    if( !file.Exists )
+    {
+        return false;
+    }
+    json root = json::parse( File( file ).Read(), nullptr, false );
+    if( !root.is_object() )
+    {
+        YIKES_FMT( "SetDefaultVersion: %s isn't readable", file.FullPath.c_str() );
+        return false;
+    }
+    // The key says only what the song wouldn't do without it: the chart it plays with no key
+    // (its sheet-music chart, else the root) needs none, and the root is named where it isn't that.
+    song.m_defaultVersion.clear();
+    if( EffectiveVersion( song, std::string(), std::string() ) != chart->VersionId() )
+    {
+        root["DefaultVersion"] = chart->VersionId();
+        song.m_defaultVersion = chart->VersionId();
+    }
+    else
+    {
+        root.erase( "DefaultVersion" );
+    }
+    File out( file );
+    out.Write( root.dump( 1, ' ', false, json::error_handler_t::replace ) );
+    return true;
+}
+
+
+std::vector<TrackDatabase::KeyMove> TrackDatabase::FormerKeyMoves( const std::vector<TrackData>& inSongs )
+{
+    // A former folder that is still a song here (a player who has both the old download and the
+    // merged one) keeps what is its own.
+    std::set<std::string> live;
+    for( const TrackData& song : inSongs )
+    {
+        live.insert( FavoriteKey( song ) );
+    }
+    std::vector<KeyMove> moves;
+    for( const TrackData& song : inSongs )
+    {
+        const std::string to = FavoriteKey( song );
+        for( int i = 0; i < song.ChartCount(); ++i )
+        {
+            const TrackData& chart = song.Chart( i );
+            for( const std::string& from : chart.m_formerKeys )
+            {
+                if( live.count( from ) == 0 )
+                {
+                    moves.push_back( { from, to, chart.VersionId(), true } );
+                }
+            }
+            for( const std::string& from : chart.m_retiredKeys )
+            {
+                if( live.count( from ) == 0 )
+                {
+                    moves.push_back( { from, to, chart.VersionId(), false } );
+                }
+            }
+        }
+    }
+    return moves;
+}
+
+
+void TrackDatabase::ApplyFormerKeys()
+{
+    const std::vector<KeyMove> moves = FormerKeyMoves( m_trackList.m_tracks );
+    if( moves.empty() )
+    {
+        return;
+    }
+    std::vector<PlayerProfile::SongMove> songMoves;
+    std::vector<std::pair<std::string, std::string>> favorites;
+    for( const KeyMove& move : moves )
+    {
+        songMoves.push_back( { move.From, move.To, move.Version, move.Records } );
+        favorites.emplace_back( move.From, move.To );
+    }
+    PlayerProfile& profile = PlayerProfile::GetInstance();
+    if( profile.RekeySongs( songMoves ) )
+    {
+        INFO_FMT( "[Library]", "Records of merged song folders moved to their songs (%d folders known)", static_cast<int>( moves.size() ) );
+        profile.Save();
+    }
+    GameSettings& settings = GameSettings::GetInstance();
+    if( settings.RekeyFavorites( favorites ) )
+    {
+        settings.Save();
+    }
 }
 
 
@@ -680,6 +1048,123 @@ void TrackData::Load()
     //    json metaData = json::parse( metaFile.Read() );
     //    OnLoadConfig( metaData );
     //}
+    if( m_chartKind.empty() )
+    {
+        m_chartKind = InferChartKind( m_directory );
+    }
+    if( !IsVersion() )
+    {
+        LoadVersions();
+    }
+}
+
+
+std::string TrackData::InferChartKind( const std::string& inDirectory )
+{
+    // A sheet-music copy of a merged chart carries both markers: the tab's drums are what it plays.
+    if( Path( inDirectory + "/score.json" ).Exists )
+    {
+        return "sheetmusic";
+    }
+    if( Path( inDirectory + "/chartgen.json" ).Exists || Path( inDirectory + "/drums-merged.json" ).Exists )
+    {
+        return "chartgen";
+    }
+    return "original";
+}
+
+
+std::vector<std::string> TrackData::VersionFolders( const std::string& inSongDirectory )
+{
+    std::vector<std::string> ids;
+    std::error_code error;
+    const fs::path versions = fs::path( inSongDirectory ) / kVersionsFolder;
+    if( !fs::is_directory( versions, error ) )
+    {
+        return ids;
+    }
+    for( const auto& entry : fs::directory_iterator( versions, error ) )
+    {
+        const std::string id = entry.path().filename().generic_string();
+        // "root" is the song folder itself; a dot-folder is somebody's scratch space.
+        if( id.empty() || id[0] == '.' || id == kRootVersion || !entry.is_directory( error ) )
+        {
+            continue;
+        }
+        if( fs::is_regular_file( entry.path() / "TrackData.txt", error ) )
+        {
+            ids.push_back( id );
+        }
+    }
+    std::sort( ids.begin(), ids.end() );
+    return ids;
+}
+
+
+void TrackData::LoadVersions()
+{
+    m_versions.clear();
+    for( const std::string& id : VersionFolders( m_directory ) )
+    {
+        const fs::path folder = fs::path( m_directory ) / kVersionsFolder / id;
+        auto version = std::make_shared<TrackData>();
+        version->SetDirectory( folder.generic_string() + "/" );
+        version->m_versionId = id;
+        version->Load();
+        version->AdoptSong( *this, id );
+        m_versions.push_back( version );
+    }
+}
+
+
+void TrackData::AdoptSong( const TrackData& inSong, const std::string& inVersionId )
+{
+    m_versionId = inVersionId;
+    m_songKey = TrackDatabase::FavoriteKey( inSong );
+    m_songDirectory = inSong.GetDirectory();
+    // The song is one song whichever chart plays: its name, art, links and venue are the root's.
+    m_trackName = inSong.m_trackName;
+    m_artistName = inSong.m_artistName;
+    m_albumName = inSong.m_albumName;
+    m_genre = inSong.m_genre;
+    m_year = inSong.m_year;
+    m_albumArtPath = inSong.m_albumArtPath;
+    m_albumArtFilename = inSong.m_albumArtFilename;
+    m_links = inSong.m_links;
+    m_venueId = inSong.m_venueId;
+    // A chart with no audio of its own (a sheet-music chart of the same recording) plays the
+    // song's files; one that brought its own (ChartGen's stems) keeps them, and their length.
+    if( m_trackFileName.empty() || !Path( m_trackSourcePath ).Exists )
+    {
+        m_trackFileName = inSong.m_trackFileName;
+        m_trackSourcePath = inSong.m_trackSourcePath;
+        m_duration = inSong.m_duration;
+        m_durationMS = inSong.m_durationMS;
+        m_previewPercent = inSong.m_previewPercent;
+    }
+}
+
+
+TrackData* TrackData::FindVersion( const std::string& inId )
+{
+    return const_cast<TrackData*>( static_cast<const TrackData*>( this )->FindVersion( inId ) );
+}
+
+
+const TrackData* TrackData::FindVersion( const std::string& inId ) const
+{
+    if( inId.empty() || inId == VersionId() )
+    {
+        return this;
+    }
+    for( const auto& version : m_versions )
+    {
+        if( inId == version->VersionId() )
+        {
+            return version.get();
+        }
+    }
+    return nullptr;
 }
 
 void TrackData::OnSaveTrackData( json& outJson )
@@ -712,6 +1197,26 @@ void TrackData::OnSaveTrackData( json& outJson )
         outJson["Venue"] = m_venueId;
     }
     outJson["NoteCount"] = m_noteCount;
+    if( !m_chartKind.empty() )
+    {
+        outJson["ChartKind"] = m_chartKind;
+    }
+    if( !m_charter.empty() )
+    {
+        outJson["Charter"] = m_charter;
+    }
+    if( !m_defaultVersion.empty() )
+    {
+        outJson["DefaultVersion"] = m_defaultVersion;
+    }
+    if( !m_formerKeys.empty() )
+    {
+        outJson["FormerKeys"] = m_formerKeys;
+    }
+    if( !m_retiredKeys.empty() )
+    {
+        outJson["RetiredKeys"] = m_retiredKeys;
+    }
 }
 
 
@@ -1005,7 +1510,8 @@ void TrackData::OnLoadTrackData( const json& inJson )
     {
         m_noteCount = inJson["NoteCount"];
     }
-    if( inJson.contains( "DLCSource" ) )
+    // An empty DLCSource (older conversions saved one) keeps the Icon's tag.
+    if( inJson.contains( "DLCSource" ) && inJson["DLCSource"].is_string() && !inJson["DLCSource"].get<std::string>().empty() )
     {
         m_dlcSource = inJson["DLCSource"];
     }
@@ -1023,6 +1529,17 @@ void TrackData::OnLoadTrackData( const json& inJson )
     {
         m_trackFileName = "Track.mp3";
         m_trackSourcePath = m_directory + "/" + m_trackFileName;
+    }
+    // A folder converted before stems-only songs got a main track names none (or one that is not
+    // there): find it now, as a fresh conversion would, rather than play nothing.
+    if( m_trackFileName.empty() || !Path( m_trackSourcePath ).Exists )
+    {
+        const std::string mainTrack = FindMainTrack( m_directory );
+        if( !mainTrack.empty() )
+        {
+            m_trackFileName = mainTrack;
+            m_trackSourcePath = m_directory + "/" + mainTrack;
+        }
     }
 
     m_links.clear();
@@ -1055,6 +1572,32 @@ void TrackData::OnLoadTrackData( const json& inJson )
     {
         m_bpm = inJson["BPM"];
     }
+
+    const auto text = [&inJson]( const char* inKey ) {
+        return inJson.contains( inKey ) && inJson[inKey].is_string() ? TrimSpaces( inJson[inKey].get<std::string>() ) : std::string();
+    };
+    const auto list = [&inJson]( const char* inKey ) {
+        std::vector<std::string> values;
+        if( inJson.contains( inKey ) && inJson[inKey].is_array() )
+        {
+            for( const json& value : inJson[inKey] )
+            {
+                if( value.is_string() && !value.get<std::string>().empty() )
+                {
+                    values.push_back( value.get<std::string>() );
+                }
+            }
+        }
+        return values;
+    };
+    m_chartKind = text( "ChartKind" );
+    m_charter = text( "Charter" );
+    m_defaultVersion = text( "DefaultVersion" );
+    m_formerKeys = list( "FormerKeys" );
+    m_retiredKeys = list( "RetiredKeys" );
+    // A name with a space after it sorts and matches as another name.
+    m_trackName = TrimSpaces( m_trackName );
+    m_artistName = TrimSpaces( m_artistName );
 }
 
 void TrackData::OnLoadNoteData( const json& inJson )
@@ -1513,7 +2056,7 @@ bool TrackVerify::IsPlayedStem( const std::string& inFileName )
 {
     // AudioPack's list: these names, as .ogg only.
     const std::string name = VerifyLower( inFileName );
-    for( const char* stem : { "crowd.ogg", "drums.ogg", "drums_1.ogg", "drums_2.ogg", "drums_3.ogg", "drums_4.ogg", "guitar.ogg", "vocals.ogg", "rhythm.ogg", "keys.ogg" } )
+    for( const char* stem : { "crowd.ogg", "drums.ogg", "drums_1.ogg", "drums_2.ogg", "drums_3.ogg", "drums_4.ogg", "guitar.ogg", "vocals.ogg", "rhythm.ogg", "keys.ogg", "bass.ogg" } )
     {
         if( name == stem ) return true;
     }

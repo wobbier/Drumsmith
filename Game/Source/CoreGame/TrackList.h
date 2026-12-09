@@ -1,5 +1,6 @@
 #pragma once
 #include <map>
+#include <memory>
 #include "Config.h"
 #include "Editor/PadBindings.h"
 #include <array>
@@ -259,14 +260,70 @@ public:
     // The delay calibration's chart (CoreGame/Calibration.h): built in memory like a lesson's;
     // the highway measures the hits against it instead of judging them.
     bool m_calibration = false;
+    // A story stand-in (DLCSource "story-stub") whose song the library also has as a real chart
+    // (TrackDatabase::MarkStandIns): left out of the song list, the radio and the collection.
+    // Story mode finds the real chart on its own (Progression::StorySetlist).
+    bool m_supersededStandIn = false;
+
+    // Chart versions (Docs/Songs-and-DLC.md → Chart versions). A song folder is its primary chart
+    // (the root); more charts of the same song sit in its Versions/<id>/ folders, each a converted
+    // chart of its own (TrackData.txt, NoteData.txt, notes.mid) with audio only when it differs from
+    // the song's. A version is a TrackData too, so whatever plays a TrackData plays a version.
+    static constexpr const char* kRootVersion = "root";
+    static constexpr const char* kVersionsFolder = "Versions";
+    // What made the chart: "original" (a charter's), "chartgen" (generated drums) or "sheetmusic"
+    // (drums from a tab). "ChartKind" in TrackData.txt; read from the folder's marker files when
+    // the file doesn't say (InferChartKind).
+    std::string m_chartKind;
+    // song.ini's charter, "Charter" in TrackData.txt; empty when nobody recorded one.
+    std::string m_charter;
+    // Root only: the version the song plays by default ("DefaultVersion", kRootVersion for its own
+    // chart); empty for the sheet-music chart where there is one, else the root.
+    std::string m_defaultVersion;
+    // Folder names this chart had as a song of its own before it was merged in here. FormerKeys
+    // bring their records, favourites and recents along (PlayerProfile::RekeySongs); RetiredKeys
+    // are folders whose chart was dropped, so only the favourite and recent entries follow.
+    std::vector<std::string> m_formerKeys;
+    std::vector<std::string> m_retiredKeys;
+    // The song's other charts, in folder-name order (root only; never saved from here).
+    std::vector<std::shared_ptr<TrackData>> m_versions;
+    // A version's id (its folder under Versions/); kRootVersion for the song's own chart.
+    const char* VersionId() const { return m_versionId.empty() ? kRootVersion : m_versionId.c_str(); }
+    bool IsVersion() const { return !m_versionId.empty(); }
+    // The root and its versions, the root first.
+    int ChartCount() const { return 1 + static_cast<int>( m_versions.size() ); }
+    TrackData& Chart( int inIndex ) { return inIndex <= 0 ? *this : *m_versions[inIndex - 1]; }
+    const TrackData& Chart( int inIndex ) const { return inIndex <= 0 ? *this : *m_versions[inIndex - 1]; }
+    // The chart with this id: the root for kRootVersion or its own id; nullptr for one the song
+    // doesn't have.
+    TrackData* FindVersion( const std::string& inId );
+    const TrackData* FindVersion( const std::string& inId ) const;
+    // A version takes the song's own details (title, artist, art, links, venue, key) from its
+    // root, and the root's audio when its folder holds none.
+    void AdoptSong( const TrackData& inSong, const std::string& inVersionId );
+    // Reads the Versions/ folders again (Load does; a version has none of its own).
+    void LoadVersions();
+    // The ids under a song folder's Versions/, sorted: every folder holding a TrackData.txt.
+    static std::vector<std::string> VersionFolders( const std::string& inSongDirectory );
+    // A chart folder's kind from its marker files: score.json is a sheet-music chart,
+    // chartgen.json or drums-merged.json generated drums, anything else a charter's original.
+    static std::string InferChartKind( const std::string& inDirectory );
 
     // The song's folder as the loader recorded it: an absolute disk path (maybe with a trailing
     // slash), where its own Venue/ folder would sit.
     const std::string& GetDirectory() const { return m_directory; }
     void SetDirectory( const std::string& inDirectory ) { m_directory = inDirectory; }
+    // The song's own folder: a version's root folder (where Venue/ and the art are), else its own.
+    const std::string& SongDirectory() const { return m_songDirectory.empty() ? m_directory : m_songDirectory; }
+    // The key the song is kept under (TrackDatabase::FavoriteKey): set on versions, whose audio
+    // path may not name the song's folder.
+    const std::string& SongKey() const { return m_songKey; }
 
 private:
     std::string m_directory;
+    std::string m_songDirectory;
+    std::string m_songKey;
+    std::string m_versionId;
 };
 
 class TrackList
@@ -321,11 +378,29 @@ public:
 
     // Assets/DLC's song folders, and those in its Story folder.
     void Reload();
+    // Looks at Assets/DLC again without restarting: new song folders are appended (indices
+    // already held stay good) and songs whose folder is gone are dropped (the radio is told, as
+    // RemoveTrack does). Songs already listed aren't re-read, unless their chart versions changed.
+    struct RescanResult
+    {
+        int Added = 0;
+        int Removed = 0;
+        // Songs read again because their Versions/ folders changed.
+        int Updated = 0;
+    };
+    RescanResult Rescan();
     bool RegisterNewTrack( const std::string& inDirectory );
     // The folder under Assets/DLC holding story mode's stand-in songs (Tools/Story/make_stub_songs.py).
     static constexpr const char* kStoryFolder = "Story";
-    // Converts every notes.mid song folder. A song edited in the Track Editor (TrackData::m_authored)
-    // keeps its chart unless inForce.
+    // Every song folder Reload and Rescan load: Assets/DLC's own, then those in its Story folder.
+    static std::vector<std::string> SongFolders();
+    // Marks each story stand-in that a real chart of the same song makes redundant
+    // (TrackData::m_supersededStandIn), matched as story mode matches them: the recording's
+    // Spotify link, else artist and title. Reload, Rescan, RegisterNewTrack, RemoveTrack and
+    // ReloadTrack call it, so a chart arriving or going shows or hides its stand-in.
+    void MarkStandIns();
+    // Converts every notes.mid song folder, and the notes.mid charts in its Versions/ folders. A
+    // chart edited in the Track Editor (TrackData::m_authored) is kept unless inForce.
     void ExportMidiTrackMetaData( bool inForce = false );
 
     std::vector<unsigned int>& SortTracks( TrackListSort inSortBy, TrackListFilter inFilterBy );
@@ -347,7 +422,38 @@ public:
     void ReloadTrack( int inIndex );
 
     // Favorites live in GameSettings, keyed by the song's folder name; SetFavorite saves them.
+    // A version answers with its song's key.
     static std::string FavoriteKey( const TrackData& inTrack );
+
+    // Chart versions. The id of the chart a song plays: inRequested when the song has it (matched
+    // by id, then by kind: "sheetmusic" finds the sheet-music chart whichever folder holds it),
+    // else its chart of inPreferredKind, else its DefaultVersion, else its sheet-music chart, else
+    // the root.
+    static std::string EffectiveVersion( const TrackData& inSong, const std::string& inRequested, const std::string& inPreferredKind );
+    // The chart to play for a library index, by the player's chart preference (GameSettings).
+    TrackData& PlayVersion( int inIndex, const std::string& inRequested = {} );
+    // "Original", "ChartGen", "Sheet music"; the kind itself for one nobody knows.
+    static std::string ChartKindLabel( const std::string& inKind );
+    // A chart's name for the screen: its kind, with the charter of a charter's chart
+    // ("Original (Harmonix)", "ChartGen drums (Chezy)", "Sheet music").
+    static std::string ChartLabel( const TrackData& inChart );
+    // Makes a version the song's default by writing DefaultVersion into the root's TrackData.txt
+    // (the key alone: the rest of the file is left as it is). The chart the song plays without
+    // the key clears it; the root of a song with a sheet-music chart is written as kRootVersion.
+    bool SetDefaultVersion( int inIndex, const std::string& inVersionId );
+    // Where the records, favourites and recents of merged-away song folders go: one move per
+    // FormerKeys / RetiredKeys entry whose old folder is no longer a song here.
+    struct KeyMove
+    {
+        std::string From;
+        std::string To;
+        std::string Version;
+        // False for a retired chart: its favourite and recent entries follow, its record doesn't.
+        bool Records = true;
+    };
+    static std::vector<KeyMove> FormerKeyMoves( const std::vector<TrackData>& inSongs );
+    // Applies FormerKeyMoves to the profile and the settings, saving each only when it changed.
+    void ApplyFormerKeys();
     bool IsFavorite( const TrackData& inTrack ) const;
     void SetFavorite( const TrackData& inTrack, bool inFavorite );
 
@@ -364,6 +470,8 @@ public:
 private:
     // Adds the song in inFolder (a folder holding TrackData.txt) to the list.
     void LoadSongFolder( const std::string& inFolder );
+    // Reads again every song whose Versions/ folders differ from what is loaded; how many.
+    int RefreshVersions();
 };
 
 // What is wrong with a song as content (the library's verification marks). An Error means it

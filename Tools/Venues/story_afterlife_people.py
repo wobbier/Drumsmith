@@ -302,18 +302,20 @@ def frame(s, group, pivot):
     return s.entity('(venue frame)', group, tuple(-v for v in pivot))
 
 
-def gated(s, parent, name, flag, when_set=True, fade=0.75, pivot=(0, 0, 0)):
-    """A VenueStory group grown from pivot, with a child in venue space to put things under."""
-    return frame(s, s.story(name, parent, flag, when_set, fade, pivot), pivot)
+def gated(s, parent, name, flag, when_set=True, fade=0.75, pivot=(0, 0, 0), cull=False):
+    """A VenueStory group grown from pivot, with a child in venue space to put things under.
+    cull: switched off while it is hidden (venuegen Scene.story), for a place too big to draw
+    shrunk to a point."""
+    return frame(s, s.story(name, parent, flag, when_set, fade, pivot, cull=cull), pivot)
 
 
-def between(s, parent, name, after, before, fade=0.75, pivot=(0, 0, 0)):
+def between(s, parent, name, after, before, fade=0.75, pivot=(0, 0, 0), cull=False):
     """Shown once flag after is set and until flag before is (either may be None)."""
     node = parent
     if after:
-        node = gated(s, node, name, after, True, fade, pivot)
+        node = gated(s, node, name, after, True, fade, pivot, cull)
     if before:
-        node = gated(s, node, name + ' (until ' + before + ')', before, False, fade, pivot)
+        node = gated(s, node, name + ' (until ' + before + ')', before, False, fade, pivot, cull)
     return node
 
 

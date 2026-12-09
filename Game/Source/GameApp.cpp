@@ -39,6 +39,9 @@ void GameApp::OnInitialize()
 	{
 		TrackDatabase::GetInstance().ExportMidiTrackMetaData( CommandLine::Has( "--convert-dlc-force" ) );
 	}
+	// Song folders merged into one song (Docs/Songs-and-DLC.md → Chart versions) bring their
+	// records and favourites along.
+	TrackDatabase::GetInstance().ApplyFormerKeys();
 	GetEngine().LoadScene("Assets/MainMenu.lvl");
 }
 

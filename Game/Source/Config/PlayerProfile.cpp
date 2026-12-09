@@ -84,6 +84,15 @@ namespace
     }
 
 
+    // 3 -> 4: song records gain Versions, each chart's bests for a song with several. A record
+    // without it is a song played as one chart, which is what every version 3 record is, so
+    // there is nothing to write. The version still moves: an older build then keeps a copy of
+    // this file before it saves without the key.
+    void MigrateV3ToV4( json& )
+    {
+    }
+
+
     // The migrations, oldest first: kMigrations[n] takes a profile from version n + 1 to n + 2,
     // on the JSON, before anything is read from it. For the next format: raise
     // PlayerProfile::kVersion, write its step above and add it to the end of this list.
@@ -95,6 +104,7 @@ namespace
     const Migration kMigrations[] = {
         MigrateV1ToV2,
         MigrateV2ToV3,
+        MigrateV3ToV4,
     };
     static_assert( std::size( kMigrations ) == static_cast<size_t>( PlayerProfile::kVersion - 1 ), "one migration for each version before PlayerProfile::kVersion" );
 
@@ -120,6 +130,42 @@ namespace
             return 0;
         }
         return std::max<std::int64_t>( 0, inEntry[inKey].get<std::int64_t>() );
+    }
+
+
+    // A chart's record as the file keeps it, and back. A key that is missing reads as nothing.
+    json ChartJson( const PlayerProfile::ChartRecord& inRecord )
+    {
+        return {
+            { "Plays", inRecord.Plays },
+            { "BestScore", inRecord.BestScore },
+            { "BestAccuracy", inRecord.BestAccuracy },
+            { "BestCombo", inRecord.BestCombo },
+            { "FullCombo", inRecord.FullCombo },
+            { "LastPlayed", inRecord.LastPlayed },
+        };
+    }
+
+
+    void ReadChart( const json& inEntry, PlayerProfile::ChartRecord& outRecord )
+    {
+        outRecord.Plays = inEntry.value( "Plays", 0 );
+        outRecord.BestScore = inEntry.value( "BestScore", 0 );
+        outRecord.BestAccuracy = inEntry.value( "BestAccuracy", 0.0 );
+        outRecord.BestCombo = inEntry.value( "BestCombo", 0 );
+        outRecord.FullCombo = inEntry.value( "FullCombo", false );
+        outRecord.LastPlayed = ReadTime( inEntry, "LastPlayed" );
+    }
+
+
+    // The first version entry of a song already played: what it has so far was its primary
+    // chart's, so that chart keeps it rather than starting from nothing.
+    void SeedRootVersion( PlayerProfile::SongRecord& ioRecord )
+    {
+        if( ioRecord.Versions.empty() && ioRecord.Plays > 0 )
+        {
+            ioRecord.Versions[PlayerProfile::kRootVersion] = static_cast<const PlayerProfile::ChartRecord&>( ioRecord );
+        }
     }
 
 
@@ -235,26 +281,55 @@ PlayerProfile::Outcome PlayerProfile::RecordSong( const std::string& inSongKey, 
 
 PlayerProfile::Outcome PlayerProfile::RecordSong( const std::string& inSongKey, const SongResult& inResult, std::int64_t inPlayedAt )
 {
+    return RecordSongVersion( inSongKey, std::string(), inResult, inPlayedAt );
+}
+
+
+PlayerProfile::Outcome PlayerProfile::RecordSongVersion( const std::string& inSongKey, const std::string& inVersionId, const SongResult& inResult )
+{
+    return RecordSongVersion( inSongKey, inVersionId, inResult, NowUtc() );
+}
+
+
+PlayerProfile::Outcome PlayerProfile::RecordSongVersion( const std::string& inSongKey, const std::string& inVersionId, const SongResult& inResult, std::int64_t inPlayedAt )
+{
     Outcome outcome;
     if( inSongKey.empty() )
     {
         return outcome;
     }
     SongRecord& record = m_songs[inSongKey];
-    // A first play is a best in every way, but only a score above nothing is worth calling one.
-    outcome.NewBestScore = inResult.Score > record.BestScore;
-    outcome.NewBestAccuracy = inResult.Accuracy > record.BestAccuracy;
-    const bool fullCombo = inResult.TotalNotes > 0 && inResult.Missed == 0 && inResult.MaxCombo >= inResult.TotalNotes;
-    outcome.FirstFullCombo = fullCombo && !record.FullCombo;
-
-    ++record.Plays;
-    record.BestScore = std::max( record.BestScore, inResult.Score );
-    record.BestAccuracy = std::max( record.BestAccuracy, inResult.Accuracy );
-    record.BestCombo = std::max( record.BestCombo, inResult.MaxCombo );
-    record.FullCombo = record.FullCombo || fullCombo;
-    if( inPlayedAt > 0 )
+    // The chart played: the song's record itself for a song kept as one chart.
+    ChartRecord* chart = &record;
+    // (A song that has chart entries and is played as one chart again, its other charts gone or a
+    // merged folder's record folded in: that play is its primary chart's.)
+    const std::string version = inVersionId.empty() && !record.Versions.empty() ? std::string( kRootVersion ) : inVersionId;
+    if( !version.empty() )
     {
-        record.LastPlayed = inPlayedAt;
+        SeedRootVersion( record );
+        chart = &record.Versions[version];
+    }
+    // A first play is a best in every way, but only a score above nothing is worth calling one.
+    outcome.NewBestScore = inResult.Score > chart->BestScore;
+    outcome.NewBestAccuracy = inResult.Accuracy > chart->BestAccuracy;
+    const bool fullCombo = inResult.TotalNotes > 0 && inResult.Missed == 0 && inResult.MaxCombo >= inResult.TotalNotes;
+    outcome.FirstFullCombo = fullCombo && !chart->FullCombo;
+
+    const auto take = [&inResult, fullCombo, inPlayedAt]( ChartRecord& ioRecord ) {
+        ++ioRecord.Plays;
+        ioRecord.BestScore = std::max( ioRecord.BestScore, inResult.Score );
+        ioRecord.BestAccuracy = std::max( ioRecord.BestAccuracy, inResult.Accuracy );
+        ioRecord.BestCombo = std::max( ioRecord.BestCombo, inResult.MaxCombo );
+        ioRecord.FullCombo = ioRecord.FullCombo || fullCombo;
+        if( inPlayedAt > 0 )
+        {
+            ioRecord.LastPlayed = inPlayedAt;
+        }
+    };
+    take( *chart );
+    if( chart != &record )
+    {
+        take( record );
     }
     RecentSongs.erase( std::remove( RecentSongs.begin(), RecentSongs.end(), inSongKey ), RecentSongs.end() );
     RecentSongs.insert( RecentSongs.begin(), inSongKey );
@@ -296,6 +371,80 @@ const PlayerProfile::SongRecord* PlayerProfile::FindSong( const std::string& inS
 {
     const auto it = m_songs.find( inSongKey );
     return it == m_songs.end() ? nullptr : &it->second;
+}
+
+
+const PlayerProfile::ChartRecord* PlayerProfile::FindSongVersion( const std::string& inSongKey, const std::string& inVersionId ) const
+{
+    const SongRecord* record = FindSong( inSongKey );
+    if( !record )
+    {
+        return nullptr;
+    }
+    const auto it = record->Versions.find( inVersionId.empty() ? std::string( kRootVersion ) : inVersionId );
+    if( it != record->Versions.end() )
+    {
+        return &it->second;
+    }
+    // No entries yet: every play so far was the primary chart's.
+    const bool root = inVersionId.empty() || inVersionId == kRootVersion;
+    return root && record->Versions.empty() && record->Plays > 0 ? record : nullptr;
+}
+
+
+bool PlayerProfile::RekeySongs( const std::vector<SongMove>& inMoves )
+{
+    bool changed = false;
+    const auto fold = []( ChartRecord& ioInto, const ChartRecord& inFrom ) {
+        ioInto.Plays += inFrom.Plays;
+        ioInto.BestScore = std::max( ioInto.BestScore, inFrom.BestScore );
+        ioInto.BestAccuracy = std::max( ioInto.BestAccuracy, inFrom.BestAccuracy );
+        ioInto.BestCombo = std::max( ioInto.BestCombo, inFrom.BestCombo );
+        ioInto.FullCombo = ioInto.FullCombo || inFrom.FullCombo;
+        ioInto.LastPlayed = std::max( ioInto.LastPlayed, inFrom.LastPlayed );
+    };
+    for( const SongMove& move : inMoves )
+    {
+        if( move.From.empty() || move.To.empty() || move.From == move.To )
+        {
+            continue;
+        }
+        const auto from = m_songs.find( move.From );
+        if( move.Records && from != m_songs.end() )
+        {
+            const ChartRecord moved = from->second;
+            m_songs.erase( from );
+            SongRecord& into = m_songs[move.To];
+            SeedRootVersion( into );
+            fold( into.Versions[move.Version.empty() ? std::string( kRootVersion ) : move.Version], moved );
+            fold( into, moved );
+            changed = true;
+        }
+        // The song's place among the recents, the first of the two when both are there.
+        const auto recent = std::find( RecentSongs.begin(), RecentSongs.end(), move.From );
+        if( recent != RecentSongs.end() )
+        {
+            if( std::find( RecentSongs.begin(), RecentSongs.end(), move.To ) == RecentSongs.end() )
+            {
+                *recent = move.To;
+            }
+            else
+            {
+                const bool fromFirst = recent < std::find( RecentSongs.begin(), RecentSongs.end(), move.To );
+                if( fromFirst )
+                {
+                    RecentSongs.erase( std::find( RecentSongs.begin(), RecentSongs.end(), move.To ) );
+                    *std::find( RecentSongs.begin(), RecentSongs.end(), move.From ) = move.To;
+                }
+                else
+                {
+                    RecentSongs.erase( recent );
+                }
+            }
+            changed = true;
+        }
+    }
+    return changed;
 }
 
 
@@ -363,14 +512,16 @@ json PlayerProfile::ToJson() const
     json songs = json::object();
     for( const auto& [key, record] : m_songs )
     {
-        songs[key] = {
-            { "Plays", record.Plays },
-            { "BestScore", record.BestScore },
-            { "BestAccuracy", record.BestAccuracy },
-            { "BestCombo", record.BestCombo },
-            { "FullCombo", record.FullCombo },
-            { "LastPlayed", record.LastPlayed },
-        };
+        songs[key] = ChartJson( record );
+        if( !record.Versions.empty() )
+        {
+            json versions = json::object();
+            for( const auto& [id, chart] : record.Versions )
+            {
+                versions[id] = ChartJson( chart );
+            }
+            songs[key]["Versions"] = versions;
+        }
     }
     root["Songs"] = songs;
     json lessons = json::object();
@@ -473,12 +624,17 @@ void PlayerProfile::Read( const json& inRoot )
                 continue;
             }
             SongRecord& record = m_songs[key];
-            record.Plays = entry.value( "Plays", 0 );
-            record.BestScore = entry.value( "BestScore", 0 );
-            record.BestAccuracy = entry.value( "BestAccuracy", 0.0 );
-            record.BestCombo = entry.value( "BestCombo", 0 );
-            record.FullCombo = entry.value( "FullCombo", false );
-            record.LastPlayed = ReadTime( entry, "LastPlayed" );
+            ReadChart( entry, record );
+            if( entry.contains( "Versions" ) && entry["Versions"].is_object() )
+            {
+                for( const auto& [id, chart] : entry["Versions"].items() )
+                {
+                    if( chart.is_object() && !id.empty() )
+                    {
+                        ReadChart( chart, record.Versions[id] );
+                    }
+                }
+            }
         }
     }
     if( inRoot.contains( "Lessons" ) && inRoot["Lessons"].is_object() )

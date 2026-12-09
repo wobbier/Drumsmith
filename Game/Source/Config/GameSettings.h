@@ -71,6 +71,21 @@ public:
     std::set<std::string> FavoriteTracks;
     // The tempo each practice lesson was last played at, by lesson id (CoreGame/Practice.h).
     std::map<std::string, int> PracticeTempos;
+    // Which chart plays for a song that has more than one (Docs/Songs-and-DLC.md → Chart
+    // versions): 0 the song's default (its sheet-music chart where it has one), 1 its ChartGen
+    // chart, 2 its sheet-music chart, 3 its charter's chart. A song without the preferred kind
+    // plays its default.
+    static constexpr int kChartPreferences = 4;
+    int ChartPreference = 0;
+    // The chart kind ChartPreference asks for ("chartgen", "sheetmusic", "original"); empty for
+    // the default.
+    static const char* ChartKindFor( int inPreference );
+    const char* PreferredChartKind() const { return ChartKindFor( ChartPreference ); }
+    // "Song default", "ChartGen", "Sheet music", "Original".
+    static const char* ChartPreferenceName( int inPreference );
+    // Moves favourites to the keys their songs have now (TrackDatabase::FormerKeyMoves): each
+    // [from, to] pair. True when anything changed; the caller saves.
+    bool RekeyFavorites( const std::vector<std::pair<std::string, std::string>>& inMoves );
     bool LyricsOnHud() const { return ( Lyrics & 1 ) != 0; }
     bool LyricsInVenue() const { return ( Lyrics & 2 ) != 0; }
 private:

@@ -2,6 +2,7 @@
 #include <optick.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 
 #if USING( ME_FMOD )
@@ -60,20 +61,34 @@ AudioPack::AudioPack( TrackData& inTrackData )
     }
 
     // I should track all the needed files in the track data
-    LoadStem( sourceDir, inTrackData.m_trackFileName.c_str() );
-    LoadStem( sourceDir, "crowd.ogg" );
-    LoadStem( sourceDir, "drums.ogg", true );
-    LoadStem( sourceDir, "drums_1.ogg", true );
-    LoadStem( sourceDir, "drums_2.ogg", true );
-    LoadStem( sourceDir, "drums_3.ogg", true );
-    LoadStem( sourceDir, "drums_4.ogg", true );
-    if( LoadStem( sourceDir, "guitar.ogg" ) )
+    // The main track first: it is the clock the other stems follow. A song made of stems alone
+    // names one of them as its main track (TrackDatabase picks bass.ogg first), and that stem
+    // is not loaded a second time.
+    std::string mainTrack = inTrackData.m_trackFileName;
+    std::transform( mainTrack.begin(), mainTrack.end(), mainTrack.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+    const bool mainLoaded = LoadStem( sourceDir, inTrackData.m_trackFileName.c_str() );
+    const auto stem = [&]( const char* inName, bool isDrumTrack = false )
+    {
+        return mainTrack != inName && LoadStem( sourceDir, inName, isDrumTrack );
+    };
+    stem( "crowd.ogg" );
+    stem( "drums.ogg", true );
+    stem( "drums_1.ogg", true );
+    stem( "drums_2.ogg", true );
+    stem( "drums_3.ogg", true );
+    stem( "drums_4.ogg", true );
+    if( stem( "guitar.ogg" ) )
     {
         m_guitarTracks.push_back( static_cast<int>( m_sounds.size() ) - 1 );
     }
-    LoadStem( sourceDir, "vocals.ogg" );
-    LoadStem( sourceDir, "rhythm.ogg" );
-    LoadStem( sourceDir, "keys.ogg" );
+    else if( mainLoaded && mainTrack == "guitar.ogg" )
+    {
+        m_guitarTracks.push_back( 0 );
+    }
+    stem( "vocals.ogg" );
+    stem( "rhythm.ogg" );
+    stem( "keys.ogg" );
+    stem( "bass.ogg" );
     //GetEngine().AudioThread->GetSystem()->createChannelGroup( inTrackData.m_trackName.c_str(), &syncGroup );
     //
     //for (auto& song : m_sounds)

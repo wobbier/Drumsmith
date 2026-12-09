@@ -19,11 +19,13 @@ import sys
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Venues"))
 from venuegen import Scene, look_rotation, repo_root  # noqa: E402
+from hideoutgen import lava_lamp
 from hideoutgen import drummer, finish, later, records, slot, station  # noqa: E402
 from basement import build_basement  # noqa: E402
 from garage import build_garage  # noqa: E402
 from rehearsal import build_rehearsal  # noqa: E402
 from studio import build_studio  # noqa: E402
+import make_prefabs  # noqa: E402
 
 BLACK = (0.04, 0.04, 0.045)
 CHROME = (0.75, 0.75, 0.78)
@@ -183,10 +185,7 @@ def build_room(room, extras):
     s.box("Bag", bag, (kit_at[0] + 0.78, 0.45, kit_at[1] - 0.12), (0.06, 0.4, 0.14), (0.1, 0.1, 0.12), rough=0.9)
     spare = slot(s, items, "Spare Cymbal", "CymbalStand")
     cymbal(s, spare, "Spare Cymbal", (kit_at[0] - 1.1, 1.2, kit_at[1] + 0.3), 0.42, -15.0)
-    lamp = slot(s, items, "Lava Lamp", "Lamp")
-    s.box("Lamp", lamp, (-h + 0.3, 1.05, bench_z + 0.5), (0.1, 0.32, 0.1), (0.9, 0.3, 0.6), shape="Capsule",
-          emissive=(1.0, 0.3, 0.6), emissive_intensity=3.0)
-    s.light("Lamp Glow", lamp, (-h + 0.45, 1.1, bench_z + 0.5), "Point", (1.0, 0.35, 0.6), 4.0, 3)
+    lava_lamp(s, items, (-h + 0.3, 0.85, bench_z + 0.5))
     neon = slot(s, items, "Neon Sign", "Neon")
     s.box("Neon", neon, (kit_at[0], 2.05 if top > 2.4 else top - 0.35, d - 0.03), (1.4, 0.3, 0.02), (0.2, 0.05, 0.1),
           emissive=(1.0, 0.15, 0.55), emissive_intensity=4.0)
@@ -269,6 +268,8 @@ ROOMS = [
 
 
 def main():
+    # The shared props first: the rooms copy each prefab's pieces into their instances.
+    make_prefabs.main()
     folder = os.path.join(repo_root(), "Assets", "Hideout")
     for room, extras in ROOMS:
         dressed = {"Basement": build_basement, "Garage": build_garage, "Rehearsal": build_rehearsal, "Studio": build_studio}

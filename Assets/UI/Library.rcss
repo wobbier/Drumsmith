@@ -138,6 +138,16 @@ body.library-page { background-color: #121212; font-family: Inter; }
 .badge.verify-ok { background-color: #66cc66; }
 .badge.lock.locked { color: #fff; background-color: #8a4fd0; }
 .badge.lock.unlocked { background-color: #b8a0e8; }
+/* Chart versions: a song with several charts says so on its row; the details name the one that plays. */
+.badge.charts { background-color: #7fd6c2; }
+.library-page .library-header .chart-pref.active { color: #7fd6c2; }
+/* A narrow window has no room for it beside the title; the details still say. */
+@media (max-width: 1400dp) {
+    .song-library.hideout .row-meta .badge.charts { display: none; }
+}
+.song-library .library-details .detail-chart-playing { color: #7fd6c2; }
+.song-library .detail-versions .version-row { display: block; }
+.song-library .detail-versions .version-is-default { display: inline-block; margin: 0 6dp 6dp 0; padding: 7dp 0; font-size: 13dp; color: #ffffff70; }
 .verify-error-text { color: #ff6060; }
 .verify-warning-text { color: #ffb020; }
 .song-library .detail-verify { margin: 10dp 0 0; padding: 8dp 10dp; background-color: #00000050; border-left: 3dp #ffffff30; border-radius: 4dp; }

@@ -170,6 +170,61 @@ TEST_CASE( "MIDI import: each difficulty reads its own PART DRUMS gems" )
 }
 
 
+TEST_CASE( "song.ini: Windows line endings and blank numbers read the same on every platform" )
+{
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / "drumsmith_song_ini_test";
+    std::filesystem::create_directories( folder );
+    const std::filesystem::path ini = folder / "song.ini";
+    {
+        // Binary, so the carriage returns reach the file on Windows too.
+        std::ofstream file( ini, std::ios::binary );
+        file << "[song]\r\nname = Everlong\r\nartist = Foo Fighters\r\nyear = \r\npro_drums = True\r\nsong_length = 261930\r\npreview_start_time = \r\n";
+    }
+    const LegacySongMetaData read = CustomTrackDefineTest::GetInstance().readSongMetaData( ini.string() );
+    CHECK( read.m_name == " Everlong" );
+    CHECK( read.m_artist == " Foo Fighters" );
+    CHECK( read.m_proDrums );
+    CHECK( read.m_songLength == 261930 );
+    CHECK( read.m_previewStartTime == -1 );
+    std::filesystem::remove_all( folder );
+}
+
+
+TEST_CASE( "Track data: a song made of stems alone plays its bass as the main track" )
+{
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / "drumsmith_main_track_test";
+    std::filesystem::remove_all( folder );
+    std::filesystem::create_directories( folder );
+    for( const char* name : { "bass.ogg", "drums.ogg", "guitar.ogg", "vocals.ogg" } )
+    {
+        std::ofstream( folder / name ) << "x";
+    }
+    TrackData track;
+    track.SetDirectory( folder.string() + "/" );
+
+    SUBCASE( "a folder converted before stems-only songs got a main track names none" )
+    {
+        track.OnLoadTrackData( json{ { "TrackFileName", "" } } );
+        CHECK( track.m_trackFileName == "bass.ogg" );
+        CHECK( track.m_trackSourcePath == folder.string() + "//bass.ogg" );
+    }
+    SUBCASE( "a named track that is not there is replaced too" )
+    {
+        track.OnLoadTrackData( json{ { "TrackFileName", "bass.opus" } } );
+        CHECK( track.m_trackFileName == "bass.ogg" );
+    }
+    SUBCASE( "song.ogg wins when there is one, and a track that is there is kept" )
+    {
+        std::ofstream( folder / "song.ogg" ) << "x";
+        track.OnLoadTrackData( json{ { "TrackFileName", "" } } );
+        CHECK( track.m_trackFileName == "song.ogg" );
+        track.OnLoadTrackData( json{ { "TrackFileName", "guitar.ogg" } } );
+        CHECK( track.m_trackFileName == "guitar.ogg" );
+    }
+    std::filesystem::remove_all( folder );
+}
+
+
 TEST_CASE( "Track data: NotesFor falls back to Expert when a difficulty has no chart" )
 {
     TrackData track;

@@ -1,0 +1,500 @@
+{
+ "AssetGUID": "1ac9eaab3ddd875c",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "5eb35ccfa1f30979",
+   "Name": "Setlist",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7428f111517d62d1",
+   "Name": "Setlist Sheet",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.12,
+      0.001,
+      0.17
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/SetlistBlank.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5b39745ce7a1437c",
+   "Name": "Setlist Song 0",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.002,
+      0.075
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.034,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.14
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "RecentSong",
+     "Line": 0,
+     "Prefix": "1. ",
+     "MaxLetters": 13,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "54c72d022ea59f3c",
+   "Name": "Setlist Song 1",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.002,
+      0.025
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.034,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.14
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "RecentSong",
+     "Line": 1,
+     "Prefix": "2. ",
+     "MaxLetters": 13,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "55d6eeb3cc7f1295",
+   "Name": "Setlist Song 2",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.002,
+      -0.025
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.034,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.14
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "RecentSong",
+     "Line": 2,
+     "Prefix": "3. ",
+     "MaxLetters": 13,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "6632d756c476cfab",
+   "Name": "Setlist Song 3",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.002,
+      -0.075
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.034,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.14
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "RecentSong",
+     "Line": 3,
+     "Prefix": "4. ",
+     "MaxLetters": 13,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "31185fc65a077a3a",
+   "Name": "Setlist Song 4",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.002,
+      -0.125
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.034,
+     "Alignment": "Left",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.14
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "RecentSong",
+     "Line": 4,
+     "Prefix": "5. ",
+     "MaxLetters": 13,
+     "Upper": false,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "309fabd849ba04cb",
+   "Name": "Setlist Tape 0",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.001,
+      0.16
+     ],
+     "Rotation": [
+      0.0,
+      -40.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.001,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.86,
+       0.8,
+       0.62
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "101782cd36315f60",
+   "Name": "Setlist Tape 1",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      0.001,
+      0.16
+     ],
+     "Rotation": [
+      0.0,
+      40.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.001,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.86,
+       0.8,
+       0.62
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0c09fc5fc63b2f65",
+   "Name": "Setlist Tape 2",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.001,
+      -0.16
+     ],
+     "Rotation": [
+      0.0,
+      40.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.001,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.86,
+       0.8,
+       0.62
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7e26e71a0f32dd8f",
+   "Name": "Setlist Tape 3",
+   "DestroyOnLoad": true,
+   "Parent": "5eb35ccfa1f30979",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      0.001,
+      -0.16
+     ],
+     "Rotation": [
+      0.0,
+      -40.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.001,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.86,
+       0.8,
+       0.62
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  }
+ ]
+}

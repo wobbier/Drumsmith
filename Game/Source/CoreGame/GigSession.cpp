@@ -116,6 +116,23 @@ const ProgressionStorySong* GigSession::CurrentStorySong() const
 }
 
 
+std::string GigSession::StoryVersion( int inTrackIndex ) const
+{
+    if( !IsStory() )
+    {
+        return std::string();
+    }
+    for( const int song : { m_song, m_song + 1 } )
+    {
+        if( song >= 0 && song < SongCount() && song < static_cast<int>( m_storySet.Songs.size() ) && m_setlist[song] == inTrackIndex )
+        {
+            return m_storySet.Songs[song].Version;
+        }
+    }
+    return std::string();
+}
+
+
 void GigSession::ApplyVenue() const
 {
     const ProgressionStorySong* song = CurrentStorySong();
@@ -143,7 +160,7 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
     // keys (VenueShow::UpdateStorySky): a song's sky_31 is a key in its own sky even when an
     // earlier song's sky passed through the same hour.
     const auto own = []( const std::string& inFlag ) {
-        for( const char* prefix : { "band_", "sky_", "alt_", "cover_", "towers_", "clear_" } )
+        for( const char* prefix : { "band_", "sky_", "alt_", "cover_", "towers_", "clear_", "heaps_", "high_", "north_", "detail_" } )
         {
             if( inFlag.rfind( prefix, 0 ) == 0 )
             {

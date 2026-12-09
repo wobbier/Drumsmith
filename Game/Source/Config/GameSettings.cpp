@@ -43,6 +43,7 @@ void GameSettings::Save()
     RootJson["Lyrics"] = Lyrics;
     RootJson["Favorites"] = FavoriteTracks;
     RootJson["PracticeTempos"] = PracticeTempos;
+    RootJson["ChartPreference"] = ChartPreference;
 
     Path settingsFilePath( "Settings.json" );
     File settingsFile( settingsFilePath );
@@ -225,5 +226,49 @@ void GameSettings::Load()
     {
         GuitarDifficulty = std::clamp( RootJson["GuitarDifficulty"].get<int>(), 0, 3 );
     }
+    if( RootJson.contains( "ChartPreference" ) && RootJson["ChartPreference"].is_number_integer() )
+    {
+        ChartPreference = std::clamp( RootJson["ChartPreference"].get<int>(), 0, kChartPreferences - 1 );
+    }
+}
+
+
+const char* GameSettings::ChartKindFor( int inPreference )
+{
+    switch( inPreference )
+    {
+    case 1: return "chartgen";
+    case 2: return "sheetmusic";
+    case 3: return "original";
+    default: return "";
+    }
+}
+
+
+const char* GameSettings::ChartPreferenceName( int inPreference )
+{
+    switch( inPreference )
+    {
+    case 1: return "ChartGen";
+    case 2: return "Sheet music";
+    case 3: return "Original";
+    default: return "Song default";
+    }
+}
+
+
+bool GameSettings::RekeyFavorites( const std::vector<std::pair<std::string, std::string>>& inMoves )
+{
+    bool changed = false;
+    for( const auto& [from, to] : inMoves )
+    {
+        if( from == to || FavoriteTracks.erase( from ) == 0 )
+        {
+            continue;
+        }
+        FavoriteTracks.insert( to );
+        changed = true;
+    }
+    return changed;
 }
 

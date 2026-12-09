@@ -62,6 +62,7 @@ void TrackRadio::Start( TrackData& inTrack, int inTrackIndex, bool inUsePreviewM
     // The stems are non-blocking streams: this opens them and returns; Update waits for them.
     m_audioPack = AudioPack( inTrack );
     m_loadingFor = 0.f;
+    m_pauseQueued = false;
     m_radioState = RadioState::Loading;
 }
 
@@ -97,6 +98,7 @@ bool TrackRadio::IsPlaying() const
 void TrackRadio::Stop()
 {
     m_audioPack.Stop();
+    m_pauseQueued = false;
     m_radioState = RadioState::None;
 }
 
@@ -206,7 +208,11 @@ void TrackRadio::Update( float dt )
 
     if( m_radioState == RadioState::Playing )
     {
-        if( !m_audioPack.IsPlaying() )
+        if( m_pauseQueued )
+        {
+            Pause();
+        }
+        else if( !m_audioPack.IsPlaying() )
         {
             m_radioState = RadioState::None;
         }
@@ -220,7 +226,33 @@ bool TrackRadio::CanPlayNextTrack() const
 }
 
 
+void TrackRadio::Pause()
+{
+    if( m_radioState == RadioState::Playing )
+    {
+        m_audioPack.Pause();
+        m_radioState = RadioState::Paused;
+        m_pauseQueued = false;
+    }
+    else if( m_radioState == RadioState::Loading || m_radioState == RadioState::Seeking )
+    {
+        m_pauseQueued = true;
+    }
+}
+
+
 void TrackRadio::Resume()
 {
+    m_pauseQueued = false;
+    if( m_radioState == RadioState::Paused )
+    {
+        m_radioState = RadioState::Playing;
+    }
     m_audioPack.Resume();
+}
+
+
+bool TrackRadio::IsPaused() const
+{
+    return m_radioState == RadioState::Paused || m_pauseQueued;
 }

@@ -220,6 +220,8 @@ Assets/UI/**/*.meta
 # The DLC page: downloaded catalogue index and its album-art cache
 Assets/DLC/.catalogue/
 Assets/DLC/dlc_index.download
+# Drum tabs kept beside their songs for ChartGen's `score` command: their transcribers' work, never committed
+Assets/DLC/*.songsterr.json
 
 # The player's record (Config/PlayerProfile.h): song bests, lesson results, hideout progress
 /Profile.json

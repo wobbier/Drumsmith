@@ -1,0 +1,242 @@
+{
+ "AssetGUID": "6f8761582cf82ecf",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "224e4f2bc1f8724f",
+   "Name": "Kick Head Logo",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4f5d7eb4d71c294c",
+   "Name": "Kick Logo",
+   "DestroyOnLoad": true,
+   "Parent": "224e4f2bc1f8724f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.28,
+      0.28,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.7,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/KickHead.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/KickHead.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.25,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ],
+      "AlphaCutoff": 0.5
+     }
+    },
+    {
+     "Type": "HideoutBandName",
+     "Show": "Unnamed",
+     "FitLetters": 9
+    }
+   ]
+  },
+  {
+   "GUID": "43c79f9c23c50ee8",
+   "Name": "Kick Logo Blank",
+   "DestroyOnLoad": true,
+   "Parent": "224e4f2bc1f8724f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -0.001
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.28,
+      0.28,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.7,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/KickHeadBlank.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/KickHeadBlank.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.25,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ],
+      "AlphaCutoff": 0.5
+     }
+    },
+    {
+     "Type": "HideoutBandName",
+     "Show": "Named",
+     "FitLetters": 9
+    }
+   ]
+  },
+  {
+   "GUID": "140531ac59042bdd",
+   "Name": "Band Name On The Kick",
+   "DestroyOnLoad": true,
+   "Parent": "224e4f2bc1f8724f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.03,
+      -0.008
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "688d9b41ae233e1c",
+   "Name": "Band Name On The Kick 0",
+   "DestroyOnLoad": true,
+   "Parent": "140531ac59042bdd",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.07,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutBandName",
+     "Show": "Named",
+     "FitLetters": 9
+    }
+   ]
+  }
+ ]
+}

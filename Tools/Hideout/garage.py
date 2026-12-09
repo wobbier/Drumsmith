@@ -3,8 +3,8 @@ basement into the parents' garage after the first gig.
 
 Painted drywall and a bigger slab, the roll-up door propped open a foot at the back with the
 streetlight coming in under it behind the drummer, the opener's light on the ceiling, party
-lights strung across. The workbench grew a vise and a proper pegboard; bikes hang from the
-ceiling, the lawnmower that paid for the cymbals sits in the corner, paint and junk on the
+lights strung across. The workbench grew a vise and a proper pegboard; a ten-speed leans against the back
+wall, the lawnmower that paid for the cymbals sits in the corner, paint and junk on the
 shelves. The couch and the cat came too, with the boombox (its display scrolling the song), the
 CRT and mom's camcorder; there's a dartboard now, and a soda fridge. The house door at the front,
 the kitchen light on. By day the driveway's in the sun under the door; by night the streetlight.
@@ -15,12 +15,15 @@ Room space as the basement: x across (+x the couch side), y up, z from the camer
 import math
 import random
 
-from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display,
+from hideoutgen import lava_lamp
+from hideoutgen import kick_logo  # noqa: E402
+from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
+from hideoutgen import laptop_page, later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
 from records_dress import (CARDBOARD, PLANK, cinder_block, ledge_wall, record_face_out, record_milk_crate, record_row, shoebox,  # noqa: E402
                            tape_pile)
+from story_items import place_all  # noqa: E402
 
 H = 3.8        # half the width
 D = 7.2        # the back wall's face (the door)
@@ -33,14 +36,14 @@ PLASTIC_RED = (0.62, 0.08, 0.07)
 PLASTIC_BLUE = (0.08, 0.2, 0.55)
 GREEN = (0.15, 0.45, 0.2)
 PAINT = [(0.8, 0.2, 0.15), (0.9, 0.85, 0.75), (0.2, 0.35, 0.7), (0.9, 0.7, 0.15), (0.3, 0.6, 0.3), (0.55, 0.55, 0.58)]
-PARTY = [(1.0, 0.85, 0.55), (1.0, 0.3, 0.2), (0.3, 0.8, 1.0), (1.0, 0.85, 0.55), (0.6, 1.0, 0.4)]
+PARTY = [(1.0, 0.52, 0.19), (1.0, 0.68, 0.32), (1.0, 0.41, 0.15)]
 
 
 def shell(s, geo):
     textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D + 0.2, (1, 1, 1), rough=0.75), "ConcreteFloor", (1.9, 2.2),
-             tint=(1.18, 1.18, 1.16))
+             tint=(0.79, 0.79, 0.76))
     for name, x0, x1 in (("Left Wall", -H - 0.12, -H), ("Right Wall", H, H + 0.12)):
-        textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.9), "Drywall", (7.4, 2.4))
+        textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.9), "Drywall", (7.4, 2.4), tint=(0.81, 0.82, 0.76))
     textured(s.slab("Front Wall", geo, -H, H, 0.0, TOP, -1.72, -1.6, (1, 1, 1), rough=0.9), "Drywall", (6.3, 2.4))
     # The back wall round the door's opening.
     for name, x0, x1 in (("Back Wall Left", -H, -DOOR - 0.12), ("Back Wall Right", DOOR + 0.12, H)):
@@ -48,7 +51,10 @@ def shell(s, geo):
     textured(s.slab("Back Wall Header", geo, -DOOR - 0.12, DOOR + 0.12, 2.4, TOP, D, D + 0.12, (1, 1, 1), rough=0.9), "Drywall", (3, 0.4))
     for x in (-DOOR - 0.06, DOOR + 0.06):
         s.slab(f"Door Jamb {x}", geo, x - 0.06, x + 0.06, 0.0, 2.4, D - 0.02, D + 0.12, (0.85, 0.84, 0.8), rough=0.6)
-    textured(s.slab("Ceiling", geo, -H, H, TOP, TOP + 0.08, -1.6, D + 0.12, (1, 1, 1), rough=0.95), "Drywall", (6, 7))
+    textured(s.slab("Ceiling", geo, -H, H, TOP, TOP + 0.08, -1.6, D + 0.12, (1, 1, 1), rough=0.95), "Plywood", (5, 7), tint=(0.65, 0.56, 0.47))
+    for i in range(10):
+        z = -1.2 + i * 0.87
+        textured(s.box(f"Roof Joist {i}", geo, (0, TOP - 0.085, z), (2 * H, 0.17, 0.065), WHITE), "WoodDark", (7, 0.4))
     # The oil stain where a car used to be, and the drain.
     s.box("Oil Stain", geo, (-1.25, 0.002, 3.0), (0.9, 0.003, 0.6), (0.2, 0.19, 0.18), shape="Cylinder", rough=0.25, shadows=False)
     s.box("Drain", geo, (1.1, 0.002, 3.4), (0.18, 0.004, 0.18), (0.05, 0.05, 0.05), shape="Cylinder", metallic=0.6, rough=0.4,
@@ -75,7 +81,7 @@ def door(s, geo, lights, items):
     s.box("Opener", geo, (0.0, 2.7, 3.3), (0.42, 0.18, 0.55), (0.82, 0.82, 0.8), rough=0.5)
     opener_bulb = s.box("Opener Light", lights, (0.0, 2.59, 3.3), (0.3, 0.02, 0.2), (1.0, 0.9, 0.7), emissive=(1.0, 0.85, 0.6),
                         emissive_intensity=4.0, shadows=False)
-    glow_light(opener_bulb, color=(1.0, 0.82, 0.58), intensity=6.0, range_=6.0, shadows=True, volumetric=0.8)
+    glow_light(opener_bulb, color=(1.0, 0.82, 0.58), intensity=4.2, range_=6.2, shadows=True, volumetric=0.8)
     led = s.box("Opener LED", lights, (0.18, 2.62, 3.04), (0.014, 0.014, 0.014), (0.1, 1.0, 0.2), shape="Sphere",
                 emissive=(0.1, 1.0, 0.2), emissive_intensity=10.0, shadows=False)
     motion(led, "Blink", amount=0.08, speed=0.6)
@@ -85,9 +91,10 @@ def door(s, geo, lights, items):
     night = when(s.group("Night", lights), "Night")
     s.slab("Night Sky", night, -H - 4.0, H + 4.0, -0.2, 6.0, D + 9.0, D + 9.2, (0.02, 0.03, 0.06), emissive=(0.03, 0.05, 0.1),
            emissive_intensity=1.0)
-    lamp = (1.4, 3.6, D + 5.5)
-    light(s, night, "Streetlight Under The Door", lamp, kind="Spot", color=(0.95, 0.75, 0.45), intensity=90.0, range_=14.0,
-          rot=look_rotation(lamp, (0.2, 0.0, D - 1.2)), inner=16.0, outer=30.0, shadows=True, volumetric=6.0)
+    lamp = (1.1, 0.86, D + 4.4)
+    light(s, night, "Streetlight Under The Door", lamp, kind="Spot", color=(0.28, 0.53, 1.0), intensity=75.0, range_=14.0,
+          rot=look_rotation(lamp, (-0.2, 0.05, D - 2.3)), inner=16.0, outer=30.0, shadows=True, volumetric=6.0)
+    light(s, night, "Driveway Bounce", (1.25, 1.16, 5.83), color=(0.50, 0.69, 0.94), intensity=6.0, range_=5.0)
     # Now and then a car goes past out there.
     car = (-4.5, 0.6, D + 3.0)
     sweep = light(s, night, "Passing Car", car, kind="Spot", color=(1.0, 0.95, 0.85), intensity=60.0, range_=14.0,
@@ -105,9 +112,8 @@ def door(s, geo, lights, items):
     for i in range(14):
         x = -H - 1.5 + i * 0.75
         s.box(f"Fence Board {i}", day, (x, 0.75, D + 4.2), (0.7, 1.5, 0.04), (0.78, 0.68, 0.52), rough=0.9)
-    s.box("Tree Trunk", day, (2.6, 1.4, D + 6.5), (0.35, 2.8, 0.35), (0.35, 0.25, 0.16), shape="Cylinder", rough=0.9)
-    s.box("Tree Crown", day, (2.6, 3.4, D + 6.5), (2.6, 2.2, 2.4), (0.25, 0.45, 0.18), shape="Sphere", rough=0.9)
-    s.box("Bin", day, (-1.2, 0.5, D + 2.2), (0.6, 1.0, 0.7), (0.1, 0.3, 0.15), rough=0.6)
+    s.prop("Driveway Maple", day, "Assets/Venues/Backyard/Models/GardenTree.obj", (2.6, 0, D + 6.5), scale=0.83)
+    s.prop("Recycling Bin", day, "Assets/Models/Venue/WheelieBin.obj", (-1.2, 0, D + 2.2), yaw=26)
     dust(s, lights, "Dust", (0.0, 0.7, D - 1.5), (3.4, 1.4, 2.6), count=220, rate=30.0)
     # The bedsheet came too, hung off the door tracks.
     band_name(poster(s, items, "Banner", "Banner", (0.0, 2.05, D - 0.25), 2.6, 1.1, "-z", tilt=1.0, thick=0.006), "Unnamed")
@@ -119,48 +125,32 @@ def door(s, geo, lights, items):
 def kit_area(s, geo, items, stations, lights):
     # A used kit off the classifieds: blue sparkle.
     drummer(s, items, (0.0, 0.0, 5.25), yaw=180.0, finish=(0.05, 0.16, 0.55), metallic=0.25, roughness=0.25)
-    head = textured(s.box("Kick Logo", items, (0.0, 0.31, 4.098), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False),
-                    "KickHead", emissive=True, emissive_intensity=0.25)
-    head.components[-1]["Material"]["AlphaCutoff"] = 0.5
-    band_name(head, "Unnamed")
-    blank = textured(s.box("Kick Logo Blank", items, (0.0, 0.31, 4.097), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False),
-                     "KickHeadBlank", emissive=True, emissive_intensity=0.25)
-    blank.components[-1]["Material"]["AlphaCutoff"] = 0.5
-    band_name(blank, "Named")
-    band_name_text(s, items, "Band Name On The Kick", (0.0, 0.34, 4.09), 0.07, (0.08, 0.08, 0.1), fit=9)
+    kick_logo(s, items, (0.0, 0.31, 4.098))
     station(s, stations, "Kit", "Kit", (0.0, 0.95, 4.5), (0.3, 0.7, -2.1), 42)
     # The amp, a real PA wedge now, the mic stand the singer never uses.
     amp = (1.6, 0.0, 4.75)
-    s.box("Amp", stations, (amp[0], 0.38, amp[2]), (0.72, 0.76, 0.36), (0.07, 0.07, 0.07), rough=0.6)
-    s.box("Amp Grille", stations, (amp[0], 0.33, amp[2] - 0.185), (0.64, 0.52, 0.01), (0.16, 0.14, 0.12), rough=0.95)
-    s.box("Amp Panel", stations, (amp[0], 0.68, amp[2] - 0.185), (0.64, 0.07, 0.01), (0.7, 0.6, 0.4), metallic=0.6, rough=0.3)
-    s.box("Amp Light", stations, (amp[0] + 0.26, 0.68, amp[2] - 0.192), (0.016, 0.016, 0.006), (1, 0.1, 0.05), shape="Sphere",
-          emissive=(1.0, 0.1, 0.05), emissive_intensity=8.0, shadows=False)
+    s.prop("Amp", stations, "Assets/Models/Venue/BandGuitarAmp.obj", amp, yaw=172, scale=0.92)
+    s.prop("Mic Lead", items, "Assets/Models/Venue/CableA.obj", (-1.36, 0.008, 4.02), yaw=54, scale=0.72)
+    s.prop("Pedals", items, "Assets/Hideout/Models/Pedalboard.obj", (1.38, 0.0, 4.08), yaw=-9)
+    s.prop("Guitar Lead", items, "Assets/Models/Venue/CableCoil.obj", (1.95, 0, 4.09), scale=0.68)
+    s.prop("Vocal Mic", items, "Assets/Models/Instruments/Runtime/MicStand.obj", (-0.91, 0, 4.20), yaw=155)
     station(s, stations, "Mixer", "Mixer", (amp[0], 0.5, amp[2]), (-0.5, 0.65, -1.45), 45, label="SETTINGS")
     s.prop("Wedge", items, "Assets/Models/Venue/Wedge.obj", (-1.1, 0.0, 3.7), yaw=150.0)
-    guitar = s.entity("Guitar", items, (2.05, 0.31, 4.55), (0.0, -25.0, -78.0))
+    guitar = s.entity("Guitar", items, (2.05, 0.31, 4.55), (180.0, 9.0, -78.0))
     guitar.add({"Type": "Model", "ModelPath": "Assets/Models/Instruments/Runtime/Guitar.obj"})
-    bass = s.entity("Bass", items, (2.3, 0.33, 4.75), (0.0, -35.0, -80.0))
+    bass = s.entity("Bass", items, (2.3, 0.33, 4.75), (180.0, -9.0, -80.0))
     bass.add({"Type": "Model", "ModelPath": "Assets/Models/Instruments/Runtime/Bass.obj"})
     setlist(s, items, (0.62, 0.003, 3.5), -12.0)
-    # The box fan, on a bucket now.
-    fan = s.group("Box Fan", items, (-1.6, 0.0, 4.9))
-    s.box("Fan Bucket", fan, (0.0, 0.19, 0.0), (0.3, 0.38, 0.3), (0.95, 0.42, 0.08), shape="Cylinder", rough=0.55)
-    s.box("Fan Frame", fan, (0.0, 0.64, 0.0), (0.12, 0.52, 0.52), (0.82, 0.8, 0.76), rough=0.5)
-    hub = s.entity("Fan Blades", fan, (0.07, 0.64, 0.0))
-    motion(hub, "Spin", speed=720.0, axis=(1, 0, 0))
-    for k in range(3):
-        s.box(f"Blade {k}", hub, (0.0, 0.0, 0.0), (0.01, 0.42, 0.09), (0.72, 0.75, 0.8), rot=(k * 60.0, 0, 0), shadows=False)
-    # Mom's camcorder, still on duty.
+    s.prop("Pedestal Fan", items, "Assets/Models/Venue/StageFan.obj", (-1.66, 0, 4.9), yaw=105, scale=0.84)
+    # The modeled camcorder lens looks along local -Z. Keep its live CRT feed at the glass.
     base = (-0.95, 0.0, 2.95)
-    s.prop("Tripod", items, "Assets/Models/Venue/CameraTripod.obj", base, yaw=30.0, scale=0.82)
-    lens = (base[0] + 0.02, 1.32, base[2] + 0.05)
     target = (0.0, 0.95, 5.1)
-    rig = s.entity("Camcorder", items, lens, look_rotation(lens, target))
-    s.box("Camcorder Body", rig, (0.0, 0.0, -0.08), (0.09, 0.11, 0.2), (0.12, 0.12, 0.13), rough=0.4)
-    rec = s.box("Rec Light", rig, (0.03, 0.06, 0.0), (0.012, 0.012, 0.012), (1, 0.05, 0.05), shape="Sphere",
-                emissive=(1.0, 0.05, 0.05), emissive_intensity=10.0, shadows=False)
+    yaw = look_rotation(base, target)[1]
+    rig = s.prop("Tripod", items, "Assets/Models/Venue/CameraTripod.obj", base, yaw=yaw + 180, scale=0.82)
+    rec = s.box("Rec Light", rig, (0.055, 1.32, -0.13), (0.012, 0.012, 0.012), (1, 0.05, 0.05), shape="Sphere",
+                emissive=(1.0, 0.05, 0.05), emissive_intensity=8.0, shadows=False)
     motion(rec, "Blink", amount=0.5, speed=1.0)
+    lens = (base[0] + 0.29 * math.sin(math.radians(yaw)), 1.02, base[2] + 0.29 * math.cos(math.radians(yaw)))
     eye = s.entity("Camcorder View", lights, lens, look_rotation(lens, target))
     eye.add({"Type": "Camera", "IsCurrent": False, "TargetTexture": "Assets/Hideout/Camcorder.rendertexture", "UpdateInterval": 4,
              "FieldOfView": 40.0, "Near": 0.05, "Far": 14.0, "ClearType": "Color", "ClearColor": [0.02, 0.02, 0.02],
@@ -178,10 +168,10 @@ def party_lights(s, lights):
             p = tuple(a[k] + (b[k] - a[k]) * t for k in range(3))
             p = (p[0], p[1] - 0.32 * (1.0 - (2.0 * t - 1.0) ** 2), p[2])
             colour = PARTY[(i + row) % len(PARTY)]
-            bulb = s.box(f"Bulb {i}", string, p, (0.07, 0.09, 0.07), colour, shape="Sphere", emissive=colour, emissive_intensity=8.0,
+            bulb = s.box(f"Bulb {i}", string, p, (0.07, 0.09, 0.07), colour, shape="Sphere", emissive=colour, emissive_intensity=3.5,
                          shadows=False)
             if i % 4 == 1:
-                glow_light(bulb, color=colour, intensity=2.2, range_=3.0)
+                glow_light(bulb, color=colour, intensity=0.95, range_=3.2)
             motion(bulb, "Pulse", amount=0.75, speed=0.2, phase=((i % 4) + 0.5) / 4.0, music=True)
             if prev:
                 rod(s, string, f"Wire {i}", prev, (p[0], p[1] + 0.04, p[2]), 0.008, (0.08, 0.08, 0.08), shadows=False)
@@ -198,9 +188,9 @@ def workbench(s, geo, items, stations, lights):
     textured(s.slab("Pegboard", geo, -H, -H + 0.02, 1.05, 2.2, bz - 0.95, bz + 0.95, (1, 1, 1), rough=0.9), "Pegboard", (3.8, 2.3))
     s.prop("Toolbox", items, "Assets/Models/Venue/ToolBox.obj", (-H + 0.3, 0.25, bz - 0.5), yaw=90.0)
     s.prop("Tool Chest", items, "Assets/Models/Venue/ToolChest.obj", (-H + 0.35, 0.0, bz + 1.55), yaw=90.0)
-    s.box("Vise", items, (-H + 0.62, 1.0, bz + 0.7), (0.14, 0.14, 0.2), (0.25, 0.3, 0.45), metallic=0.6, rough=0.4)
-    for i, (z, colour) in enumerate(((bz - 0.7, (0.75, 0.15, 0.1)), (bz - 0.45, (0.15, 0.3, 0.7)), (bz + 0.2, (0.2, 0.2, 0.2)))):
-        s.box(f"Tool {i}", items, (-H + 0.035, 1.6 + 0.1 * (i % 2), z), (0.02, 0.3, 0.05), colour, rot=(8 * (i - 1), 0, 0), metallic=0.4)
+    s.prop("Vise", items, "Assets/Hideout/Models/BenchVise.obj", (-H + 0.62, 0.92, bz + 0.7))
+    for tool, z, yaw in (("Hammer", bz - 0.74, 0), ("Spanner", bz - 0.52, 90), ("Wrench", bz + 0.25, 0)):
+        s.prop(tool, items, f"Assets/Models/Venue/{tool}.obj", (-H + 0.055, 1.64, z), yaw=yaw)
     for i, z in enumerate((bz + 0.45, bz + 0.5, bz + 0.55, bz + 0.6)):
         rod(s, items, f"Spare Stick {i}", (-H + 0.05, 1.95, z), (-H + 0.05, 1.5, z + 0.03), 0.014, (0.86, 0.72, 0.46))
     poster(s, items, "Rudiment Chart", "PosterRudiments", (-H + 0.025, 1.65, bz - 0.15), 0.4, 0.62, "+x", tilt=1.0)
@@ -213,27 +203,23 @@ def workbench(s, geo, items, stations, lights):
     met = slot(s, items, "Metronome", "Metronome")
     s.box("Metronome", met, (-H + 0.32, 1.01, bz + 0.38), (0.1, 0.18, 0.08), (0.45, 0.12, 0.08), rough=0.6)
     arm = s.entity("Metronome Arm", met, (-H + 0.32, 0.95, bz + 0.34))
-    motion(arm, "Sway", amount=25.0, speed=1.0, axis=(1, 0, 0))
+    motion(arm, "Sway", amount=25.0, speed=0.0, axis=(1, 0, 0), music=True)
     s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
-    lamp = slot(s, items, "Lava Lamp", "Lamp")
-    blob = s.box("Lava", lamp, (-H + 0.3, 1.1, bz + 0.75), (0.1, 0.3, 0.1), (0.9, 0.3, 0.6), shape="Capsule",
-                 emissive=(1.0, 0.25, 0.55), emissive_intensity=4.0)
-    glow_light(blob, color=(1.0, 0.3, 0.6), intensity=1.5, range_=2.0)
-    motion(blob, "Pulse", amount=0.3, speed=0.08)
+    lava_lamp(s, items, (-H + 0.3, 0.92, bz + 0.75))
     # Two shop lights that work (mostly).
     for i, (x, z, flicker) in enumerate(((-H + 0.6, bz, False), (1.4, 2.2, True))):
         rod(s, items, f"Shop Light Chain {i}A", (x, TOP, z - 0.5), (x, 2.48, z - 0.5), 0.006, STEEL, metallic=0.8, shadows=False)
         rod(s, items, f"Shop Light Chain {i}B", (x, TOP, z + 0.5), (x, 2.48, z + 0.5), 0.006, STEEL, metallic=0.8, shadows=False)
         s.box(f"Shop Light {i}", items, (x, 2.47, z), (0.17, 0.05, 1.25), (0.85, 0.85, 0.82), rough=0.5)
         tube = s.box(f"Tube {i}", lights, (x, 2.437, z), (0.035, 1.18, 0.035), (0.9, 0.95, 1.0), rot=(90, 0, 0), shape="Cylinder",
-                     emissive=(0.85, 0.93, 1.0), emissive_intensity=5.0, shadows=False)
-        glow_light(tube, color=(0.84, 0.92, 1.0), intensity=5.0 if flicker else 4.0, range_=5.0, volumetric=0.3)
+                     emissive=(0.65, 0.79, 0.85), emissive_intensity=2.3, shadows=False)
+        glow_light(tube, color=(0.84, 0.92, 1.0), intensity=2.8 if flicker else 3.4, range_=4.8, volumetric=0.3)
         if flicker:
             motion(tube, "Flicker", amount=0.5, speed=0.5)
 
 
 def left_side(s, geo, items, stations):
-    """The gig board, the bikes overhead, the lawnmower, the laptop on its folding table."""
+    """The gig board, ten-speed, lawnmower and laptop on its folding table."""
     gz = 2.6
     textured(s.slab("Gig Board", geo, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95), "Cork", (1.4, 0.9))
     station(s, stations, "Gig Board", "GigBoard", (-H + 0.05, 1.56, gz), (1.75, 0.0, -0.85), 45)
@@ -244,28 +230,10 @@ def left_side(s, geo, items, stations):
         f = slot(s, items, f"Flyer {slot_name[-1]}", slot_name)
         poster(s, f, "Flyer", texture, (-H + 0.038, y, gz + dz), 0.27, 0.36, "+x", tilt=tilt)
         flyer_name(s, f, (-H + 0.038, y, gz + dz), "+x", tilt)
-    # A bike leaning on the back wall by the mower.
-    bike = s.group("Bike", items, (-2.75, 0.0, D - 0.18))
-    for w in (-0.52, 0.52):
-        s.box(f"Wheel {w}", bike, (w, 0.33, 0.0), (0.66, 0.03, 0.66), (0.08, 0.08, 0.08), rot=(90, 0, 0), shape="Cylinder", rough=0.7)
-        s.box(f"Rim {w}", bike, (w, 0.33, 0.0), (0.5, 0.032, 0.5), CHROME, rot=(90, 0, 0), shape="Cylinder", metallic=0.9)
-    rod(s, bike, "Frame Top", (-0.3, 0.75, 0.0), (0.35, 0.78, 0.0), 0.04, (0.75, 0.12, 0.1), metallic=0.5)
-    rod(s, bike, "Frame Down", (-0.3, 0.75, 0.0), (0.0, 0.35, 0.0), 0.04, (0.75, 0.12, 0.1), metallic=0.5)
-    rod(s, bike, "Frame Seat", (0.0, 0.35, 0.0), (0.35, 0.78, 0.0), 0.04, (0.75, 0.12, 0.1), metallic=0.5)
-    rod(s, bike, "Bars", (-0.42, 0.95, -0.2), (-0.42, 0.95, 0.2), 0.03, BLACK)
-    s.box("Seat", bike, (0.38, 0.84, 0.0), (0.24, 0.05, 0.1), BLACK, rough=0.8)
-    # The lawnmower that paid for the cymbals, the gas can, the hose.
-    mower = s.group("Lawnmower", items, (-3.0, 0.0, 6.3))
-    s.box("Mower Deck", mower, (0.0, 0.18, 0.0), (0.55, 0.22, 0.6), (0.15, 0.45, 0.2), rough=0.5, metallic=0.3)
-    s.box("Mower Engine", mower, (0.0, 0.38, 0.05), (0.26, 0.2, 0.26), (0.2, 0.2, 0.2), shape="Cylinder", metallic=0.5)
-    rod(s, mower, "Mower Handle L", (-0.2, 0.25, -0.3), (-0.2, 1.0, -0.7), 0.025, BLACK)
-    rod(s, mower, "Mower Handle R", (0.2, 0.25, -0.3), (0.2, 1.0, -0.7), 0.025, BLACK)
-    for wx, wz in ((-0.28, -0.25), (0.28, -0.25), (-0.28, 0.25), (0.28, 0.25)):
-        s.box(f"Mower Wheel {wx} {wz}", mower, (wx, 0.08, wz), (0.16, 0.05, 0.16), BLACK, rot=(0, 0, 90), shape="Cylinder")
-    s.box("Gas Can", items, (-2.4, 0.18, 6.6), (0.25, 0.32, 0.16), (0.8, 0.12, 0.08), rough=0.5)
-    s.prop("Hose", items, "Assets/Models/Venue/CableCoil.obj", (-3.3, 0.0, 5.7), yaw=20.0, scale=1.2)
-    rod(s, items, "Rake", (-2.1, 0.0, 7.15), (-2.25, 1.75, 7.1), 0.03, (0.55, 0.4, 0.25))
-    rod(s, items, "Shovel", (-2.35, 0.0, 7.15), (-2.45, 1.4, 7.1), 0.03, (0.55, 0.4, 0.25))
+    s.prop("Ten Speed", items, "Assets/Hideout/Models/TenSpeed.obj", (-2.75, 0, D - 0.24), yaw=-3)
+    s.prop("Lawnmower", items, "Assets/Hideout/Models/PushMower.obj", (-2.96, 0, 6.37), yaw=150)
+    s.prop("Hose", items, "Assets/Models/Venue/CableCoil.obj", (-2.64, 0, 5.85), yaw=20, scale=1.1)
+    s.prop("Step Ladder", items, "Assets/Models/Venue/Ladder.obj", (-2.02, 0, D - 0.17), yaw=87, scale=0.79)
     # The laptop on a folding table, a camping chair at it.
     cx, cz = -1.6, 1.3
     s.box("Table Top", items, (cx, 0.72, cz), (0.8, 0.03, 0.55), (0.85, 0.85, 0.82), rough=0.5)
@@ -273,8 +241,8 @@ def left_side(s, geo, items, stations):
         rod(s, items, f"Table Leg {dx}", (cx + dx, 0.0, cz - 0.2), (cx + dx, 0.71, cz + 0.2), 0.02, STEEL, metallic=0.7)
         rod(s, items, f"Table Leg B {dx}", (cx + dx, 0.0, cz + 0.2), (cx + dx, 0.71, cz - 0.2), 0.02, STEEL, metallic=0.7)
     s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (cx, 0.745, cz - 0.02))
-    textured(s.box("Laptop Screen", stations, (cx, 0.863, cz + 0.113), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
-                   shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1)
+    laptop_page(textured(s.box("Laptop Screen", stations, (cx, 0.863, cz + 0.113), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
+                   shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1))
     station(s, stations, "Laptop", "Laptop", (cx, 0.85, cz), (0.35, 0.5, -0.95), 40)
     s.prop("Chair", items, "Assets/Venues/Backyard/Models/PatioChair.obj", (cx + 0.1, 0.0, cz - 0.6), yaw=10.0)
     s.prop("Scratch Recording Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (cx + 0.282, 0.735, cz + 0.045))
@@ -284,15 +252,12 @@ def left_side(s, geo, items, stations):
 def right_side(s, geo, items, stations, lights):
     """The couch and the cat, the boombox, the CRT, the dartboard, the fridge, the shelves, the trophies."""
     s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.2, 0.0, 2.1), yaw=90.0)
-    cat = s.group("Cat", items, (3.05, 0.5, 2.8))
-    body = s.box("Cat Body", cat, (0.0, 0.08, 0.0), (0.3, 0.17, 0.44), (0.85, 0.48, 0.2), shape="Sphere", rough=0.95)
-    motion(body, "Breathe", amount=0.07, speed=0.22, axis=(0.3, 1.0, 0.0))
-    s.box("Cat Head", cat, (0.02, 0.1, 0.24), (0.17, 0.14, 0.15), (0.85, 0.48, 0.2), shape="Sphere", rough=0.95)
-    for side in (-1, 1):
-        s.box(f"Cat Ear {side}", cat, (0.02 + side * 0.05, 0.18, 0.25), (0.05, 0.05, 0.02), (0.8, 0.42, 0.18), rot=(0, 0, 45), rough=0.95)
-    tail = s.entity("Cat Tail Root", cat, (-0.05, 0.03, -0.2))
-    motion(tail, "Sway", amount=14.0, speed=0.13, axis=(0, 1, 0))
-    rod(s, tail, "Cat Tail", (0.0, 0.0, 0.0), (0.17, -0.01, -0.12), 0.04, (0.8, 0.44, 0.18))
+    cat = s.group("Cat", items, (3.02, 0.60, 2.8))
+    body = s.prop("Sleeping Tabby", cat, "Assets/Hideout/Models/SleepingTabby.obj", (0, 0, 0), yaw=148)
+    motion(body, "Breathe", amount=0.05, speed=0.22, axis=(0.3, 1.0, 0.0))
+    tail = s.entity("Cat Tail Root", body, (0.08, 0.05, -0.11))
+    motion(tail, "Sway", amount=8.0, speed=0.13, axis=(0, 1, 0))
+    rod(s, tail, "Curled Tail", (0, 0, 0), (0.07, -0.015, 0.10), 0.035, (0.64, 0.29, 0.08))
     # The boombox on its shelf over the couch.
     s.slab("Radio Shelf", geo, H - 0.36, H, 1.44, 1.48, 2.0, 3.0, WOOD, rough=0.8)
     radio = slot(s, items, "Radio", "Radio")
@@ -312,8 +277,8 @@ def right_side(s, geo, items, stations, lights):
     s.prop("Cooler", tv, "Assets/Models/Venue/Cooler.obj", (0.0, 0.0, 0.0), yaw=90.0, scale=0.85)
     body = s.group("TV Body", tv, (0.0, 0.0, 0.0))
     body.components[0]["Rotation"] = [0.0, -125.0, 0.0]
-    s.box("Tube", body, (0.0, 0.62, 0.0), (0.52, 0.44, 0.46), (0.22, 0.21, 0.19), rough=0.55)
-    screen = s.box("Screen", body, (0.0, 0.63, 0.232), (0.42, 0.32, 0.01), (1, 1, 1), rough=0.1, shadows=False)
+    s.prop("TV Housing", body, "Assets/Hideout/Models/PortableCRT.obj", (0.0, 0.62, 0.0))
+    screen = s.box("Screen", body, (0.0, 0.632, 0.244), (0.42, 0.32, 0.01), (1, 1, 1), rough=0.1, shadows=False)
     feed = "Assets/Hideout/Camcorder.rendertexture"
     m = screen.components[-1]["Material"]
     m["Textures"] = {"Diffuse": {"Path": feed}, "Emissive": {"Path": feed}}
@@ -321,17 +286,20 @@ def right_side(s, geo, items, stations, lights):
     m["EmissiveIntensity"] = 1.3
     m["Tiling"] = [1.0, -1.0]
     m["Offset"] = [0.0, 1.0]
+    light(s, body, "TV Spill", (0.0, 0.66, 0.38), color=(0.50, 0.72, 0.95), intensity=1.4, range_=2.5)
     motion(screen, "Flicker", amount=0.35, speed=3.0)
     for side in (-1, 1):
         rod(s, body, f"Rabbit Ear {side}", (0.0, 0.84, -0.05), (side * 0.22, 1.22, -0.08), 0.008, CHROME, metallic=0.9)
     # The dartboard (darts in it, and in the wall round it).
-    board = textured(s.box("Dartboard", items, (H - 0.03, 1.72, 3.85), (0.03, 0.46, 0.46), (1, 1, 1), rough=0.8), "Dartboard")
-    board.components[-1]["Material"]["AlphaCutoff"] = 0.5
+    s.prop("Dart Cabinet", items, "Assets/Venues/StoryLegion/Models/Dartboard.obj", (H - 0.04, 1.72, 3.85), yaw=90, scale=0.7)
     for i, (y, z) in enumerate(((1.75, 3.8), (1.62, 3.95), (2.05, 4.2))):
         rod(s, items, f"Dart {i}", (H - 0.05, y, z), (H - 0.2, y + 0.02, z - 0.03), 0.012, (0.2, 0.6, 0.9))
+    # A moving blanket behind the couch takes the edge off the reflections.
+    textured(s.box("Quilted Moving Blanket", items, (H - 0.018, 1.38, 1.25), (0.028, 1.50, 1.22),
+                   WHITE, rough=1.0), "MovingBlanketBlue")
     # The soda fridge by the house door.
-    s.box("Fridge", items, (H - 0.32, 0.6, 0.2), (0.6, 1.2, 0.6), (0.86, 0.86, 0.84), rough=0.35)
-    s.box("Fridge Handle", items, (H - 0.635, 0.8, 0.35), (0.02, 0.4, 0.025), CHROME, metallic=0.9)
+    s.prop("Soda Fridge", items, "Assets/Venues/StoryRollerRink/Models/Synty/SM_Prop_Fridge_02.fbx",
+           (H - 0.39, 0, 0.2), yaw=-90, scale=0.76)
     # Metal shelving by the door: paint cans, boxes, the Christmas decorations.
     sx = 2.75
     for level, y in enumerate((0.05, 0.6, 1.15, 1.7)):
@@ -340,9 +308,9 @@ def right_side(s, geo, items, stations, lights):
         for corner_z in (D - 0.44, D - 0.06):
             s.box(f"Shelf Post {corner_x} {corner_z}", geo, (corner_x, 0.9, corner_z), (0.03, 1.8, 0.03), STEEL, metallic=0.6)
     rnd = random.Random(31)
-    for i in range(7):
-        y = 0.6 + 0.55 * (i % 2) + 0.03
-        x = sx - 0.32 + 0.12 * (i % 6)
+    for i in range(4):
+        y = 0.63
+        x = sx - 0.31 + 0.205 * i
         s.box(f"Paint Can {i}", items, (x, y + 0.09, D - 0.25), (0.16, 0.18, 0.16), PAINT[i % len(PAINT)], shape="Cylinder", metallic=0.6, rough=0.4)
     textured(s.box("Box Xmas", items, (sx - 0.15, 1.15 + 0.25, D - 0.25), (0.5, 0.44, 0.36), (1, 1, 1), rot=(0, rnd.uniform(-6, 6), 0)), "BoxXmas")
     textured(s.box("Box Cables", items, (sx + 0.1, 1.7 + 0.2, D - 0.25), (0.4, 0.36, 0.34), (1, 1, 1), rot=(0, rnd.uniform(-6, 6), 0)), "BoxCables")
@@ -457,22 +425,35 @@ def front(s, geo, items, lights):
     light(s, lights, "Kitchen", (-2.75, 1.8, -2.1), color=(1.0, 0.82, 0.58), intensity=6.0, range_=4.5)
     light(s, geo, "Fill", (0.3, 1.4, 0.4), color=(1.0, 0.85, 0.66), intensity=1.6, range_=4.5)
     rug = slot(s, items, "Rug", "Rug", view=(0.9, 2.1, -2.6))
-    s.box("Rug", rug, (0.0, 0.013, 4.7), (2.6, 0.01, 2.3), (0.35, 0.18, 0.12), rough=1.0, shadows=False)
+    textured(s.box("Rug", rug, (0.0, 0.008, 4.7), (2.6, 0.01, 2.3), WHITE, rough=1.0, shadows=False), "RugRed")
     bag = slot(s, items, "Stick Bag", "StickBag")
-    s.box("Bag", bag, (0.72, 0.45, 4.5), (0.06, 0.4, 0.14), (0.1, 0.1, 0.12), rough=0.9)
+    s.prop("Bag", bag, "Assets/Models/Venue/CanvasStickBag.obj", (0.98, 0.016, 4.62), yaw=8)
     spare = slot(s, items, "Spare Cymbal", "CymbalStand")
     rod(s, spare, "Stand", (-1.0, 0.0, 5.5), (-1.0, 1.18, 5.5), 0.025, CHROME, metallic=0.9)
-    s.box("Cymbal", spare, (-1.0, 1.2, 5.5), (0.42, 0.012, 0.42), BRASS, rot=(-14, 0, 0), shape="Cylinder", metallic=0.9, rough=0.25)
+    for i in range(3):
+        angle = math.tau * i / 3
+        rod(s, spare, f"Stand Foot {i}", (-1.0, 0.24, 5.5),
+            (-1.0 + 0.23 * math.cos(angle), 0.014, 5.5 + 0.23 * math.sin(angle)), 0.018, CHROME, metallic=0.9)
+    s.prop("Cymbal", spare, "Assets/Models/Instruments/Runtime/Crash1.obj", (-1.0, 1.18, 5.5))
     neon = slot(s, items, "Neon Sign", "Neon")
-    sign = s.box("Neon", neon, (-2.6, 2.3, D - 0.04), (0.8, 0.18, 0.02), (0.2, 0.05, 0.1), emissive=(1.0, 0.15, 0.55),
-                 emissive_intensity=5.0, shadows=False)
-    glow_light(sign, color=(1.0, 0.2, 0.6), intensity=2.0, range_=3.0)
+    # Bent garage-sign tubing: a heartbeat between two straight runs.
+    points = [(-0.39, 0), (-0.15, 0), (-0.08, 0.06), (-0.02, -0.10), (0.055, 0.12), (0.12, 0), (0.39, 0)]
+    for i, ((ax, ay), (bx, by)) in enumerate(zip(points, points[1:])):
+        rod(s, neon, f"Pulse Tube {i}", (-2.6 + ax, 2.3 + ay, D - 0.05), (-2.6 + bx, 2.3 + by, D - 0.05),
+            0.018, WHITE, emissive=(0.96, 0.19, 0.09), emissive_intensity=5, shadows=False)
+    light(s, neon, "Sign Glow", (-2.6, 2.3, D - 0.24), color=(1, 0.35, 0.16), intensity=0.45, range_=1.65)
     foam = slot(s, items, "Acoustic Foam", "Foam")
     for i in range(4):
         for j in range(3):
-            s.box(f"Foam {i}.{j}", foam, (-H + 0.04, 1.0 + j * 0.5, 0.6 + i * 0.5), (0.06, 0.46, 0.46), (0.1, 0.1, 0.12), rough=1.0, shadows=False)
+            textured(s.box(f"Foam {i}.{j}", foam, (-H + 0.04, 1.0 + j * 0.5, -0.25 + i * 0.5),
+                           (0.06, 0.46, 0.46), WHITE, rough=1.0, shadows=False), "FoamWedge")
     desk = slot(s, items, "Mixing Desk", "Desk")
-    s.box("Desk", desk, (1.1, 0.8, 1.2), (1.0, 0.1, 0.55), (0.15, 0.15, 0.16), rot=(-10, 0, 0), rough=0.4)
+    s.prop("Recording Case", desk, "Assets/Models/Venue/FlightCaseWide.obj", (1.1, 0, 1.41), yaw=-8)
+    case_top = s.group("Recording Gear", desk, (1.1, 0.60, 1.41))
+    case_top.components[0]["Rotation"] = [0, -8, 0]
+    s.prop("Four Track", case_top, "Assets/Hideout/Models/Portastudio.obj", (-0.13, 0, 0))
+    s.prop("Demo Cassettes", case_top, "Assets/Hideout/Models/DemoTapes.obj", (0.39, 0, 0.075), yaw=12)
+    s.prop("Headphone Interface", case_top, "Assets/Hideout/Models/AudioInterface.obj", (0.36, 0, -0.11))
 
 
 def band(s, items):
@@ -566,6 +547,13 @@ def build_garage():
     door(s, geo, lights, items)
     kit_area(s, geo, items, stations, lights)
     party_lights(s, lights)
+    # Shop clamp on the door track: warm cross-light on faces, cool spill through the door behind.
+    eye = (-1.78, 2.43, 4.46)
+    aim = look_rotation(eye, (0.35, 0.85, 4.97))
+    clamp = s.prop("Borrowed Work Lamp", items, "Assets/Models/Venue/ClampLamp.obj", eye)
+    clamp.components[0]["Rotation"] = aim
+    light(s, lights, "Rehearsal Work Light", eye, kind="Spot", color=(1.0, 0.61, 0.33),
+          intensity=38, range_=6.8, inner=20, outer=40, rot=aim, shadows=True, volumetric=0.55)
     workbench(s, geo, items, stations, lights)
     left_side(s, geo, items, stations)
     right_side(s, geo, items, stations, lights)
@@ -582,4 +570,18 @@ def build_garage():
     later(s, lambda: collection(s, items))
     # The records station: the camera on the crates and the plank from the room, the panel to its left.
     later(s, lambda: records_station(s, stations, (-3.4, 0.5, 2.02), (2.3, 1.05, -0.2), 55.0))
+    # The story's keepsakes (Tools/Hideout/story_items.py): the basement's (the crate by the house
+    # door, the transfer and the tip on the gig board, the brushes on the bench), the bar's rug under
+    # the kit with the garage key on the door track, the cousins' photo on the sheet, the mirror ball.
+    later(s, lambda: place_all(s, items, {
+        "milk-crate": ((-3.3, 0.0, -0.2), -90.0),
+        "drilled-loonie": ((-H + 0.031, 1.875, 2.04), -90.0),
+        "espresso-tin": ((-H + 0.4, 0.92, 3.6), 30.0),
+        "bar-rug": ((0.0, 0.02, 4.75), 0.0, {"key": (1.79, 1.33, D - 0.06)}),
+        "family-photo": ((0.95, 1.68, D - 0.253), 0.0),
+        "mirror-ball": ((-1.2, TOP, 3.2), 0.0),
+    }))
+    # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
+    # nothing under it, for the new items' tour and the wishlist's SHOW ME).
+    later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.0, 0.75, 4.65), view=(0.3, 0.6, -2.3)))
     return s

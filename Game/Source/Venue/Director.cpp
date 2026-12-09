@@ -262,6 +262,10 @@ void Director::Build( World& inWorld, const VenuePlan& inPlan, const VenueData& 
         camera.Far = 400.f;
         camera.ClearColor = Vector3( 0.f, 0.f, 0.f );
         camera.ClearType = Moonlight::ClearColorType::Color;
+        // Not the note highway: it lies in the same world a few hundred metres off, level with
+        // the stage, and in a venue with no walls (a sky, a plain) it showed edge-on as dark
+        // dashes along the horizon.
+        camera.CullingMask = ~( 1u << VenueLayout::kHighwayLayer );
         camera.SetCurrent();
         PostProcess& post = m_main->AddComponent<PostProcess>();
         post.AmbientOcclusion = true;
@@ -290,6 +294,7 @@ void Director::Build( World& inWorld, const VenuePlan& inPlan, const VenueData& 
         entity->AddComponent<Transform>( inName );
         Camera& camera = entity->AddComponent<Camera>();
         camera.TargetTexture = Path( inTexture );
+        camera.CullingMask = ~( 1u << VenueLayout::kHighwayLayer );
         camera.UpdateInterval = 2;
         camera.Near = 0.1f;
         camera.Far = 120.f;
@@ -2541,7 +2546,7 @@ void Director::ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vecto
     // director's own shots of a ghost band keep everything sharp; a story shot's focus is its
     // author's, on something solid.
     const bool ghosts = m_band && m_band->Ghosted() && inPlan.Frame != Framing::Story;
-    post.DepthOfField = m_blur > 0.3f && !ghosts;
+    post.DepthOfField = m_blur > 0.3f && !ghosts && !CommandLine::Has( "--venue-no-dof" );
     if( !post.DepthOfField )
     {
         return;

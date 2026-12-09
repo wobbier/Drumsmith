@@ -266,6 +266,8 @@ private:
         bool Played = false;
         // Mode Clock: when its flag lands, in song seconds.
         double Landed = 0.0;
+        // Mode Show: switched off while hidden (VenueStory::Cull).
+        bool Cull = false;
     };
     // A ParticleSystem under Show props: it emits only while every one of them is shown (a hidden
     // prop is only scaled away, which would leave its fire burning at its pivot), and starts over
@@ -311,7 +313,13 @@ private:
     // how much of the sky is cloud; both turn from one flag to the next like the hour. Inside a
     // cloud the scene is fogged by how thick the cloud is there. towers_<percent> (the sky's
     // Convection: heaped tops, cumulonimbus far off) and clear_<percent> (CloudClearing: the gap
-    // in the layer round the camera they climb through) turn the same way.
+    // in the layer round the camera they climb through; the heaps keep off the set the whole
+    // time, CloudHeapClearing) turn the same way, and so do
+    // heaps_<percent> (CloudHeaps: cumulus congestus standing up from the cloud base, near the
+    // set as well as far off), high_<percent> (HighCloud: cirrus and altocumulus far above) and
+    // north_<degrees> (NorthOffset: where north lies, so which side the sun lights the set from).
+    // detail_<percent> is the sky's CloudQuality (detail_400: its clouds at four times the
+    // standard's cost); it doesn't turn, it holds from each flag to the next (m_storyDetail).
     void UpdateStorySky( double inSeconds );
     struct StorySkyKey
     {
@@ -324,6 +332,10 @@ private:
     std::vector<StorySkyKey> m_storyCover;
     std::vector<StorySkyKey> m_storyTowers;
     std::vector<StorySkyKey> m_storyClearing;
+    std::vector<StorySkyKey> m_storyHeaps;
+    std::vector<StorySkyKey> m_storyHigh;
+    std::vector<StorySkyKey> m_storyNorth;
+    std::vector<StorySkyKey> m_storyDetail;
     // The value of a track of keys at a time (held before the first and after the last); false
     // when it has none.
     static bool StoryTrackAt( const std::vector<StorySkyKey>& inKeys, double inSeconds, float& outValue );
@@ -360,6 +372,9 @@ private:
     bool m_storyJumped = false;
     bool m_storyStalled = false;
     bool m_storyRetime = false;
+    // A culled story group came back on this frame: the clips under it stood still while it
+    // was off, and are put back on the song's clock on the next update.
+    bool m_storyWoken = false;
     std::chrono::steady_clock::time_point m_storyUpdated;
     // The song's moments: when each lands, and its flags.
     std::vector<std::pair<double, std::set<std::string>>> m_storyMoments;

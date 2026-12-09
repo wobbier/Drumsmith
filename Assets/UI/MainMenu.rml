@@ -443,6 +443,7 @@
                     <div class="radio-times"><span>{{radio_position}}</span><span>{{radio_duration}}</span></div>
                 </div>
                 <button id="radio-play" data-class-disabled="radio_locked > 0" data-event-click="radio_play">Play</button>
+                <button id="radio-pause" data-event-click="radio_pause"><span data-if="radio_paused == 0">Pause</span><span data-if="radio_paused > 0">Resume</span></button>
                 <button id="radio-skip" data-event-click="skip">Skip</button>
             </div>
         </div>

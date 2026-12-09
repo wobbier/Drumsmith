@@ -238,7 +238,8 @@ ME_REGISTER_COMPONENT_FOLDER( VenueFx, "Venue" )
 // Story mode (Docs/Venue-Authoring.md -> Story props): shows this entity and its children only
 // while a story flag is set, or with WhenSet off only until it is. A set's songs set the flags:
 // the songs before the one playing from its start, the song's own at its cue. Hidden by scale (the
-// pivot is where it grows from) and by dimming the Lights under it.
+// pivot is where it grows from) and by dimming the Lights under it. Everything under a hidden
+// group is still drawn (shrunk to a point) and updated unless the group is marked Cull.
 //
 // Mode Play leaves it shown and plays the Sequences on it and under it once when the flag lands
 // (a flag set before the song starts them at their end): the trailer slewing, a figure walking
@@ -260,6 +261,11 @@ public:
     float FadeSeconds = 0.75f;
     Motion Mode = Motion::Show;
     float Speed = 0.3f;
+    // Mode Show: while it is hidden the entity is switched off as well, so nothing under it is
+    // drawn, simulated or updated: for a group big enough to cost something shrunk away (a
+    // whole landscape). It is switched back on a few seconds before its flags show it again
+    // (VenueShow::UpdateStory), so its fires and loops are already running when they do.
+    bool Cull = false;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueStory, "Venue" )
 

@@ -21,8 +21,9 @@ enum class TrackLaunch
 // widget of a page's view model (the markup MainMenu.rml and DLC.rml share, styled by Radio.rcss).
 // Model values: radio_available, radio_visible, radio_title, radio_artist, radio_art,
 // radio_position, radio_duration, radio_progress (0..1000), radio_locked (1: a campaign song not
-// beaten, which the widget's Play doesn't start) and radio_lock_text (LockedLine). Events: skip,
-// seek(value), radio_show, radio_play (loads the gameplay scene with the song on the radio).
+// beaten, which the widget's Play doesn't start), radio_lock_text (LockedLine) and radio_paused.
+// Events: skip, seek(value), radio_show, radio_pause (pauses or resumes the radio), radio_play
+// (loads the gameplay scene with the song on the radio).
 class TrackRadioUtils
 {
 public:
@@ -37,6 +38,8 @@ public:
 
     void PlayNextRandomTrack();
     void SkipTrack();
+    // Pauses the radio, or resumes it when paused.
+    void TogglePause();
     // inPosition is a fraction of the track (0..1).
     void SeekToPosition( float inPosition );
     void PlayLatestTrack();
@@ -56,7 +59,9 @@ public:
     // place a menu starts a song, so it is the last guard: a Library launch of a song CanLaunch
     // refuses does nothing and returns false. Anything but a Practice launch drops a waiting
     // practice request (PracticeSession), so it can't turn this play into practice.
-    static bool LaunchTrack( int inTrackIndex, TrackLaunch inHow = TrackLaunch::Library );
+    // inVersion names one chart of a song with several (a version id or a chart kind); empty
+    // plays the one the player's chart preference and the song's default pick.
+    static bool LaunchTrack( int inTrackIndex, TrackLaunch inHow = TrackLaunch::Library, const std::string& inVersion = {} );
     // Whether the library or the radio may start the track: Progression::SongPlayable, or it is
     // the song a gig in progress is on.
     static bool CanLaunch( int inTrackIndex );

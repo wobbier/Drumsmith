@@ -3,6 +3,7 @@
 //#include "MidiFile.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -25,6 +26,19 @@ std::vector<std::string> split( const std::string& s, char delimiter ) {
 }
 
 
+namespace
+{
+    // A song.ini number, or the fallback when the value is blank or not a number: a hand-edited
+    // file must not take the converter down.
+    int IniNumber( const std::string& inValue, int inFallback )
+    {
+        char* end = nullptr;
+        const long number = std::strtol( inValue.c_str(), &end, 10 );
+        return end == inValue.c_str() ? inFallback : static_cast<int>( number );
+    }
+}
+
+
 LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& filePath )
 {
     std::ifstream file( filePath );
@@ -41,6 +55,12 @@ LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& f
     }
 
     while( getline( file, line ) ) {
+        // Most song.ini files are written on Windows. Off Windows the stream keeps each line's
+        // carriage return, which would leave "[song]\r" matching no section and every value unread.
+        if( !line.empty() && line.back() == '\r' )
+        {
+            line.pop_back();
+        }
         if( line.empty() || line[0] == '/' ) continue; // Skip empty lines and comments
 
         if( line[0] == '[' ) {
@@ -81,20 +101,22 @@ LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& f
             {
                 metadata.m_icon = value;
             }
+            else if( key == "charter" || ( key == "frets" && metadata.m_charter.empty() ) )
+            {
+                // Who charted it ("frets" is the older name for the same thing).
+                metadata.m_charter = value;
+            }
             else if( key == "pro_drums" )
             {
                 metadata.m_proDrums = (value == " True");
             }
             else if( key == "song_length" )
             {
-                metadata.m_songLength = std::stoi( value );
+                metadata.m_songLength = IniNumber( value, 0 );
             }
             else if( key == "preview_start_time" )
             {
-                if( value != " " )
-                {
-                    metadata.m_previewStartTime = std::stoi( value );
-                }
+                metadata.m_previewStartTime = IniNumber( value, metadata.m_previewStartTime );
             }
         }
     }

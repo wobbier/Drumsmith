@@ -10,6 +10,7 @@
 
 class Entity;
 class Hideout;
+class RmlUiCore;
 
 class TrackListMenuController final : public Component<TrackListMenuController>
 {
@@ -28,11 +29,15 @@ public:
     void Update( float inDeltaTime );
     // The player asked to leave (Back, Escape) since the last call.
     bool TakeCloseRequest();
+    // "Download songs": the player asked for the song store since the last call.
+    bool TakeStoreRequest();
 
     // The scene entity the page's document is on.
     Entity* GetEntity() const;
 
 private:
+    // The Refresh button: TrackDatabase::Rescan, then the list again.
+    void RefreshSongs( RmlUiCore& inUi );
     void PopulateModel();
     void SelectTrack( int inTrackIndex );
     void PreviewTrack( int inTrackIndex );
@@ -44,6 +49,16 @@ private:
     void EditTrack( int inTrackIndex );
     // Dev builds: records a perfect run of the track (and beats it, a campaign song) without playing it.
     void MarkPerfect( int inTrackIndex );
+    // The details panel's chart lines for a song with several charts (Docs/Songs-and-DLC.md →
+    // Chart versions): which it has, which will play, that chart's notes and the player's best
+    // on it, and the dev chips' slots.
+    void ShowCharts( int inTrackIndex );
+    // The search row's Charts button: the next chart preference (GameSettings::ChartPreference).
+    void CycleChartPreference();
+    // Dev builds: plays chart inSlot of the selected song (0 is its root) whatever the
+    // preference says, and makes it the song's default.
+    bool PlayChartSlot( int inSlot );
+    void MakeDefaultChart( int inSlot );
     // Fills the details panel's recommendations (ChartAdvice) for the selected track.
     void ShowAdvice( int inTrackIndex );
     // Checks every song (TrackVerify) and looks every song up in the campaign once
@@ -91,6 +106,7 @@ private:
     // The room's tier and whether there is one, for the page's style.
     void ShowRoom();
     bool m_closeRequested = false;
+    bool m_storeRequested = false;
     // The list as shown, by track index, and what each track is owned on (Progression::Collection),
     // made again when the library's size changes.
     std::vector<int> m_listed;

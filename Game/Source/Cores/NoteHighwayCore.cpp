@@ -244,7 +244,7 @@ void NoteHighwayCore::OnAddedToWorld()
         }
         else if( event.TrackIndex >= 0 && event.TrackIndex < static_cast<int>( tracks.size() ) )
         {
-            SetupTrack( tracks[event.TrackIndex], event.TrackIndex );
+            SetupTrack( PlayChart( event.TrackIndex, event.Version ), event.TrackIndex );
         }
         return true;
     } );
@@ -362,6 +362,7 @@ void NoteHighwayCore::OnStart()
     }
 
     // --play-track <index> starts a track straight away (a gameplay scene opened on its own).
+    // --play-version <id or kind> picks one of its charts ("sheetmusic", "chartgen", "root").
     if( CommandLine::Has( "--play-track" ) && !m_trackData )
     {
         const int index = CommandLine::GetInt( "--play-track", 0 );
@@ -389,7 +390,7 @@ void NoteHighwayCore::OnStart()
                 request.Setup = CommandLine::Has( "--practice-setup" );
                 PracticeSession::Request( request );
             }
-            SetupTrack( tracks[index], index );
+            SetupTrack( PlayChart( index, CommandLine::GetString( "--play-version" ) ), index );
         }
     }
     // --practice <lesson index> [--practice-bpm <bpm>] starts a practice lesson the same way.
@@ -418,6 +419,13 @@ int NoteHighwayCore::LaneOf( PadId inPad )
 }
 
 
+TrackData& NoteHighwayCore::PlayChart( int inTrackIndex, const std::string& inRequested ) const
+{
+    const std::string requested = inRequested.empty() ? GigSession::GetInstance().StoryVersion( inTrackIndex ) : inRequested;
+    return TrackDatabase::GetInstance().PlayVersion( inTrackIndex, requested );
+}
+
+
 void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool inContinue )
 {
     // A hand-off brings the next song's audio, opened during the tail.
@@ -433,6 +441,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     ShutdownTrack();
     m_trackData = &inTrackData;
     m_trackIndex = inTrackIndex;
+    m_trackVersion = inTrackIndex >= 0 ? inTrackData.VersionId() : std::string();
 
     // A library song's notes are on disk; a practice lesson's chart (and the calibration's) was
     // built in memory.
@@ -445,7 +454,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     BuildNotes();
     if( CommandLine::Has( "--highway-log" ) )
     {
-        BRUH_FMT( "Highway: playing %s (track %d)", inTrackData.m_trackName.c_str(), inTrackIndex );
+        BRUH_FMT( "Highway: playing %s (track %d), chart '%s' (%s) in %s", inTrackData.m_trackName.c_str(), inTrackIndex, inTrackData.VersionId(), inTrackData.m_chartKind.c_str(), inTrackData.GetDirectory().c_str() );
     }
 
     BuildHighway();
@@ -464,7 +473,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     // track starting drops the request, so it can't turn a later play into practice.
     // A gig's song is never practice: a request left over from earlier must not swallow it.
     const bool practicable = !inContinue && !inTrackData.m_practice && !inTrackData.m_calibration && !GigSession::GetInstance().IsActive();
-    const PracticeRequest* practiceRequest = practicable ? PracticeSession::RequestFor( inTrackIndex, inTrackData.m_trackSourcePath ) : nullptr;
+    const PracticeRequest* practiceRequest = practicable ? PracticeSession::RequestFor( inTrackIndex, TrackDatabase::FavoriteKey( inTrackData ) ) : nullptr;
     if( practiceRequest )
     {
         BeginPractice( *practiceRequest );
@@ -1356,7 +1365,7 @@ void NoteHighwayCore::StartShowTail()
     }
     if( m_nextTrack < static_cast<int>( tracks.size() ) )
     {
-        m_nextPack = AudioPack( tracks[m_nextTrack] );
+        m_nextPack = AudioPack( PlayChart( m_nextTrack ) );
     }
     if( CommandLine::Has( "--highway-log" ) )
     {
@@ -1409,7 +1418,7 @@ void NoteHighwayCore::HandOff()
     {
         BRUH_FMT( "Highway: show: hand-off to song %d of %d, %s (track %d), venue '%s'", gig.SongIndex() + 1, gig.SongCount(), tracks[next].m_trackName.c_str(), next, VenueRegistry::GigVenue().c_str() );
     }
-    SetupTrack( tracks[next], next, true );
+    SetupTrack( PlayChart( next ), next, true );
 }
 
 
@@ -1811,10 +1820,17 @@ void NoteHighwayCore::BuildBeatLines()
     std::string source = "NoteData.txt";
     if( beats.empty() )
     {
-        const std::string& audio = m_trackData->m_trackSourcePath;
-        const size_t slash = audio.find_last_of( '/' );
-        const Path midiPath( slash == std::string::npos ? std::string() : audio.substr( 0, slash ) + "/notes.mid" );
-        if( slash != std::string::npos && midiPath.Exists )
+        // The chart's own folder: a version that plays its song's audio has its own tempo map.
+        // (A chart built in memory has no folder; the audio's then.)
+        std::string folder = m_trackData->GetDirectory();
+        if( folder.empty() )
+        {
+            const std::string& audio = m_trackData->m_trackSourcePath;
+            const size_t slash = audio.find_last_of( '/' );
+            folder = slash == std::string::npos ? std::string() : audio.substr( 0, slash );
+        }
+        const Path midiPath( folder.empty() ? std::string() : folder + "/notes.mid" );
+        if( !folder.empty() && midiPath.Exists )
         {
             beats = CustomTrackDefineTest::ReadMidiBeats( midiPath.FullPath, m_lastNoteMs / 1000.0 + 4.0 );
             source = midiPath.GetLocalPathString();
@@ -2833,7 +2849,7 @@ void NoteHighwayCore::EndPracticePass()
 
 void NoteHighwayCore::SyncPracticeRequest()
 {
-    const std::string key = m_trackData ? m_trackData->m_trackSourcePath : std::string();
+    const std::string key = m_trackData ? TrackDatabase::FavoriteKey( *m_trackData ) : std::string();
     if( const PracticeRequest* pending = PracticeSession::RequestFor( m_trackIndex, key ) )
     {
         PracticeRequest request = *pending;
@@ -3350,7 +3366,7 @@ void NoteHighwayCore::BeginPerformance()
     const GigSession& gig = GigSession::GetInstance();
     const char* mode = track.m_practice ? "lesson" : m_songPractice.IsActive() ? "practice" : gig.IsStory() ? "story" : gig.IsActive() ? "gig" : "freePlay";
     json& header = m_performanceHeader;
-    header = { { "version", 1 }, { "startedUtc", PlayerProfile::NowUtc() }, { "track", TrackDatabase::FavoriteKey( track ) },
+    header = { { "version", 1 }, { "startedUtc", PlayerProfile::NowUtc() }, { "track", TrackDatabase::FavoriteKey( track ) }, { "chart", track.VersionId() },
         { "title", track.m_trackName }, { "artist", track.m_artistName }, { "mode", mode }, { "bpm", track.m_bpm },
         { "audioLatencyMs", settings.AudioLatency }, { "videoLatencyMs", settings.VideoLatency }, { "techniqueStrictness", settings.TechniqueStrictness },
         { "noteColumns", { "songMs", "pad", "technique", "velocity", "secondPedal" } } };
@@ -3551,10 +3567,16 @@ void NoteHighwayCore::RecordResult()
         // (A failed run's unplayed notes are misses too: it can never be a full combo.)
         result.Missed = m_meterFailed ? std::max( 1, m_totalNotes - ( perfect + great + good ) ) : m_missed - m_songStart.Missed;
         result.TotalNotes = m_totalNotes;
-        const PlayerProfile::SongRecord* before = profile.FindSong( key );
+        // A song with several charts keeps each chart's bests (and news) apart; one chart alone
+        // is the song's record.
+        const int index = m_trackIndex;
+        const auto& library = TrackDatabase::GetInstance().m_trackList.m_tracks;
+        const bool severalCharts = m_trackData->IsVersion() || ( index >= 0 && index < static_cast<int>( library.size() ) && library[index].ChartCount() > 1 );
+        const std::string version = severalCharts ? std::string( m_trackData->VersionId() ) : std::string();
+        const PlayerProfile::ChartRecord* before = severalCharts ? profile.FindSongVersion( key, version ) : profile.FindSong( key );
         const bool firstPlay = !before || before->Plays == 0;
         // A failed run counts as a play and may raise the best accuracy, but it is never news.
-        const PlayerProfile::Outcome outcome = profile.RecordSong( key, result );
+        const PlayerProfile::Outcome outcome = profile.RecordSongVersion( key, version, result );
         if( !m_meterFailed && outcome.FirstFullCombo )
         {
             m_resultNews = "Full combo!";

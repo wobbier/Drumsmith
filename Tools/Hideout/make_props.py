@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Venues"))
+from garage_props import bench_vise, portable_tv, portastudio, push_mower, sleeping_tabby, ten_speed
 from story_afterlife_mesh import Mesh, palette_png, write_mtl
 
 FOLDER = Path(__file__).resolve().parents[2] / "Assets/Hideout/Models"
@@ -316,6 +317,22 @@ def audio_interface():
     return mesh
 
 
+def lava_lamp_housing():
+    mesh = Mesh("LavaLampHousing", smooth=True)
+    # Spun aluminium hourglass pedestal, inset foot, brass bands and matching bottle cap.
+    for ink, profile in (
+        ("amp", [(0.057, 0), (0.058, 0.005)]),
+        ("rail", [(0.059, 0.005), (0.062, 0.009), (0.061, 0.014), (0.036, 0.048),
+                  (0.034, 0.055), (0.036, 0.062), (0.053, 0.099), (0.054, 0.108)]),
+        ("brass", [(0.061, 0.011), (0.062, 0.013), (0.060, 0.016)]),
+        ("brass", [(0.054, 0.103), (0.055, 0.105), (0.054, 0.109)]),
+        ("rail", [(0.043, 0.328), (0.044, 0.332), (0.034, 0.366), (0.031, 0.369)]),
+        ("brass", [(0.044, 0.329), (0.045, 0.331), (0.044, 0.334)]),
+    ):
+        mesh.lathe((0, 0, 0), profile, ink, sides=32)
+    return mesh
+
+
 def sampler():
     mesh = Mesh("BeatSampler")
     mesh.box((0, 0.024, 0), (0.27, 0.048, 0.178), "bone", taper=0.96)
@@ -338,5 +355,5 @@ if __name__ == "__main__":
                  cassette_radio("CassetteRadio", "steel_dark"), cassette_radio("ChromeRadio", "chrome"),
                  laptop(), beanbag(), engineer_chair(), headphones(), demo_tapes(), extension_reel(), pedalboard(), tape_deck(),
                  tambourine(), mini_keys(), snare_case(), gaffer_roll(), drum_key(), audio_interface(), sampler(),
-                 egg_shaker(), booth_mic()):
+                 egg_shaker(), booth_mic(), lava_lamp_housing(), ten_speed(), push_mower(), portastudio(), portable_tv(), sleeping_tabby(), bench_vise()):
         prop.write(FOLDER, "HideoutProps")

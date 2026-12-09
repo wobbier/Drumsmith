@@ -155,14 +155,20 @@ void InGameMenuController::PractiseSong( int inTrackIndex )
             }
         }
     }
+    // The chart the run was on (a set's pinned one included), not whichever the library would pick.
+    if( const NoteHighwayCore* core = HighwayCore() )
+    {
+        request.Version = core->TrackVersion();
+    }
     GigSession::GetInstance().End();
     PracticeSession::Request( request );
     LoadSceneEvent load;
     load.Level = "Assets/Example.lvl";
-    load.Callback = [inTrackIndex]()
+    load.Callback = [inTrackIndex, version = request.Version]()
     {
         LaunchPlayTrackEvent play;
         play.TrackIndex = inTrackIndex;
+        play.Version = version;
         play.Fire();
     };
     load.Queue();
@@ -531,10 +537,14 @@ void InGameMenuController::Update( float inDeltaTime )
             {
                 continue;
             }
-            load.Callback = [trackIndex, practice, calibration]()
+            // The same chart again, whichever of the song's was up.
+            const NoteHighwayCore* highway = HighwayCore();
+            const std::string version = highway ? highway->TrackVersion() : std::string();
+            load.Callback = [trackIndex, practice, calibration, version]()
             {
                 LaunchPlayTrackEvent play;
                 play.TrackIndex = trackIndex;
+                play.Version = version;
                 if( calibration )
                 {
                     play.TrackID = Calibration::kTrackId;

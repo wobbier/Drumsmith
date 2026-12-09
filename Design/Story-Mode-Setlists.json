@@ -3298,7 +3298,10 @@
                 "sky_21.5",
                 "alt_0",
                 "cover_25",
-                "towers_0"
+                "towers_0",
+                "heaps_25",
+                "high_15",
+                "north_196"
               ],
               "Shot": "story/ascent",
               "Do": "The first 'Lord knows I can't change': their feet leave the road. Down past the drummer to the cop at the body, the crash site dropping away: they are going up."
@@ -3311,9 +3314,11 @@
                 "alt_330",
                 "cover_60",
                 "towers_100",
-                "clear_0"
+                "clear_0",
+                "heaps_70",
+                "high_35"
               ],
-              "Do": "The cloud base comes down to them out of the night and closes round them: the sky's own cloud, grey going by the lens, for a few seconds. The night starts to turn: by the time they are over it, it is dawn, and far off the thunderheads stand up out of the cloud sea."
+              "Do": "The cloud base comes down to them out of the night and closes round them: the sky's own cloud, grey going by the lens, for a few seconds. The night starts to turn: by the time they are over it, it is dawn, heaps of cumulus stand up out of the cloud sea all round them, taller than they have climbed, and far off the thunderheads. (north_196 on the ascent puts the sunrise on the house's left, so the heaps upstage are lit from the side.)"
             },
             {
               "On": "section:slide_solo_2+20.97|at:0.302+8",
@@ -3328,10 +3333,30 @@
                 "heavens_light",
                 "sky_31",
                 "alt_1050",
-                "cover_48"
+                "cover_48",
+                "clear_100",
+                "heaps_75",
+                "high_40"
               ],
               "Shot": "story/heavens_light",
               "Do": "They come up out of the cloud tops into a light opening above them, gold, growing, and the sun is up: a sea of cloud below, and from here they rise slowly. From low among them, up into it."
+            },
+            {
+              "On": "section:verse_3+24|at:0.339+24",
+              "StateAfter": [
+                "cover_100",
+                "clear_0"
+              ],
+              "Do": "Over the tops the cloud closes under them, a little more every bar: the breaks in it fill and the gap they came up shuts, until the cloud sea is whole and the last of the Earth is gone under it. (All the way to cover_100, and held there until they are back under it: at 96 or 98 a few breaks still showed fields, which went black as the Earth was switched off. A full overcast keeps its cumulus tops, standing out of the deck.)"
+            },
+            {
+              "On": "section:verse_3+26|at:0.339+26",
+              "StateAfter": [
+                "earth_lost",
+                "detail_400",
+                "cover_100"
+              ],
+              "Do": "Nothing of the Earth can be seen any more, so it is switched off (its group is culled, not only hidden, until 'earth_back'), and from here until they fall back into the tops the sky's clouds are drawn at four times their standard quality (detail_400: their picture at the screen's own resolution, every billow shaded by the ones beside it). They are the whole picture now."
             },
             {
               "On": "section:chorus_2|at:0.435",
@@ -3421,25 +3446,23 @@
             {
               "On": "section:fast_part+2.7|at:0.5+2.7",
               "StateAfter": [
-                "alt_1390",
-                "clear_100"
+                "alt_1390"
               ],
-              "Do": "Still hanging, just. Under them the gap they came up starts to close."
+              "Do": "Still hanging, just."
             },
             {
               "On": "section:gtr_solo-7.6|at:0.522-7.6",
               "StateAfter": [
                 "alt_1000",
                 "sky_31",
-                "clear_0"
+                "detail_100"
               ],
-              "Do": "Falling: down into the tops of the cloud, closed over now."
+              "Do": "Falling: down into the tops of the cloud, closed over since they rose above it. (The clouds go back to their standard quality here: at this speed there is nothing in them to see.)"
             },
             {
               "On": "section:gtr_solo-6.18|at:0.522-6.18",
               "StateAfter": [
-                "free_fall",
-                "earth_lost"
+                "free_fall"
               ],
               "Shot": "story/free_fall",
               "Do": "'Won't you fly-y': free fall, head first, out of the cloud: below them the night, and the crash they left, still burning, coming up."
@@ -3449,7 +3472,8 @@
               "StateAfter": [
                 "earth_back",
                 "alt_400",
-                "sky_29.85"
+                "sky_29.85",
+                "cover_100"
               ],
               "Do": "Out of the bottom of the cloud, and the Earth is there again: the crash site, still burning, coming up fast."
             },
@@ -3457,9 +3481,10 @@
               "On": "section:gtr_solo-3.2|at:0.522-3.2",
               "StateAfter": [
                 "alt_340",
-                "sky_29.75"
+                "sky_29.75",
+                "cover_48"
               ],
-              "Do": "Still falling: the crash growing under them."
+              "Do": "Still falling: the crash growing under them. (Over them the cloud they fell through breaks up again, back to the night sky they left.)"
             },
             {
               "On": "section:gtr_solo-2.42|at:0.522-2.42",
@@ -3949,6 +3974,7 @@
           "Spotify": "https://open.spotify.com/track/4dVbhS6OiYvFikshyaQaCN",
           "Artist": "Foo Fighters",
           "Title": "My Hero",
+          "Version": "sheetmusic",
           "DurationSeconds": 260,
           "Charted": false,
           "ChartStatus": "planned",

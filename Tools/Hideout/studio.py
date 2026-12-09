@@ -16,12 +16,15 @@ to the back wall.
 import math
 import random
 
+from hideoutgen import lava_lamp
+from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import later, menu_only, records, records_station  # noqa: E402
+from hideoutgen import laptop_page, later, menu_only, records, records_station  # noqa: E402
 from records_dress import (framed_wall, picture_light, record_face_out, record_row, tape_pile, tape_run, turntable_record,  # noqa: E402
                            walnut_cubes)
+from story_items import place_all  # noqa: E402
 
 H = 4.6        # half the width
 D = 8.2        # the back wall's face
@@ -115,15 +118,7 @@ def kit(s, geo, items, stations, lights):
     drummer(s, items, (kx, 0.0, throne), yaw=180.0, finish=(0.5, 0.29, 0.12), metallic=0.0, roughness=0.35)
     station(s, stations, "Kit", "Kit", (kx, 1.15, 5.35), (0.3, 0.8, -2.4), 42)
     kz = throne - 1.152
-    head = textured(s.box("Kick Logo", items, (kx, 0.31, kz), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False), "KickHead", emissive=True,
-                    emissive_intensity=0.25)
-    head.components[-1]["Material"]["AlphaCutoff"] = 0.5
-    band_name(head, "Unnamed")
-    blank = textured(s.box("Kick Logo Blank", items, (kx, 0.31, kz - 0.001), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False), "KickHeadBlank",
-                     emissive=True, emissive_intensity=0.25)
-    blank.components[-1]["Material"]["AlphaCutoff"] = 0.5
-    band_name(blank, "Named")
-    band_name_text(s, items, "Band Name On The Kick", (kx, 0.34, kz - 0.008), 0.07, (0.08, 0.08, 0.1), fit=9)
+    kick_logo(s, items, (kx, 0.31, kz))
     # Overheads on booms, a kick mic, a pair of room mics out front.
     for side in (-1, 1):
         base = (kx + side * 1.3, 0.0, throne + 0.2)
@@ -320,15 +315,12 @@ def lounge(s, geo, items, stations, lights):
     s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (tx, 0.435, tz - 0.15), yaw=90.0)
     scr = s.group("Laptop Lid", stations, (tx + 0.14, 0.553, tz - 0.15))
     scr.components[0]["Rotation"] = [0.0, 90.0, 0.0]
-    textured(s.box("Laptop Screen", scr, (0.0, 0.0, 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2, shadows=False), "LaptopScreen",
-             emissive=True, emissive_intensity=1.1)
+    laptop_page(textured(s.box("Laptop Screen", scr, (0.0, 0.0, 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2, shadows=False), "LaptopScreen",
+             emissive=True, emissive_intensity=1.1))
     station(s, stations, "Laptop", "Laptop", (tx, 0.5, tz - 0.15), (-0.95, 0.5, -0.2), 40)
     s.prop("Listening Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (tx + 0.10, 0.425, tz + 0.17), yaw=90)
     s.prop("Demo Tapes", items, "Assets/Hideout/Models/DemoTapes.obj", (tx - 0.14, 0.425, tz + 0.27), yaw=78)
-    lamp = slot(s, items, "Lava Lamp", "Lamp")
-    blob = s.box("Lava", lamp, (tx, 0.58, tz + 0.42), (0.1, 0.3, 0.1), (0.9, 0.3, 0.6), shape="Capsule", emissive=(1.0, 0.25, 0.55), emissive_intensity=4.0)
-    glow_light(blob, color=(1.0, 0.3, 0.6), intensity=1.5, range_=2.0)
-    motion(blob, "Pulse", amount=0.3, speed=0.08)
+    lava_lamp(s, items, (tx, 0.425, tz + 0.42))
     s.prop("Plant", items, "Assets/Venues/Backyard/Models/PottedPlant.obj", (H - 0.45, 0.0, 0.6), scale=1.3)
     s.box("Fig Trunk", items, (H - 0.45, 1.0, 0.6), (0.04, 1.2, 0.04), (0.35, 0.25, 0.15), shape="Cylinder")
     rnd = random.Random(717)
@@ -418,7 +410,7 @@ def right_wall(s, geo, items, stations, lights):
     s.box("Poster Frame", band, (H - 0.03, 1.85, 1.05), (0.03, 0.66, 0.46), BLACK)
     poster(s, band, "Poster", "PosterGhostNotes", (H - 0.05, 1.85, 1.05), 0.4, 0.6, "-x")
     poster(s, items, "Certificate", "Certificate", (H - 0.012, 1.65, 0.3), 0.4, 0.3, "-x", tilt=0.0)
-    tally(s, items, (H - 0.012, 1.15, tz + 0.95), "-x", ink=INK)
+    tally(s, items, (H - 0.012, 1.15, tz + 0.95), "-x")
     # The guitars, on stands along the wall.
     for i, (z, model) in enumerate(((5.0, "Guitar"), (5.45, "Guitar"), (5.9, "Bass"), (6.35, "Guitar"))):
         g = s.entity(f"Wall {model} {i}", items, (H - 0.32, 0.62 if model == "Guitar" else 0.66, z), (0.0, -100.0 + 8 * i, -80.0))
@@ -466,7 +458,7 @@ def practice_corner(s, items, stations):
     rod(s, met, "Metronome Table Leg", (px - 0.5, 0.0, pz + 0.1), (px - 0.5, 0.6, pz + 0.1), 0.03, BLACK)
     s.box("Metronome", met, (px - 0.5, 0.71, pz + 0.1), (0.1, 0.18, 0.08), (0.45, 0.12, 0.08), rough=0.6)
     arm = s.entity("Metronome Arm", met, (px - 0.5, 0.65, pz + 0.05))
-    motion(arm, "Sway", amount=25.0, speed=1.0, axis=(0, 0, 1))
+    motion(arm, "Sway", amount=25.0, speed=0.0, axis=(0, 0, 1), music=True)
     s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
     # The wishlist: on the chart stand by the kit, where the drummer would read it.
     ms = (-1.55, 0.0, 4.7)
@@ -758,4 +750,25 @@ def build_studio():
     # The records station: the record wall on the right of the picture, the panel's side clear.
     # The wall is behind the overview's camera, so the label sits on the record cube by the hi-fi.
     later(s, lambda: records_station(s, stations, (-1.15, 1.1, -1.4), (0.15, 0.65, 5.6), 52.0, label_at=RECORD_CUBE_LABEL))
+    # The story's keepsakes (Tools/Hideout/story_items.py): everything the band brought, the
+    # rafter banner over the console (seen through the glass), the headline ticket framed beside
+    # the first tip, the Hall of Fame stand by the kit.
+    later(s, lambda: place_all(s, items, {
+        "milk-crate": ((-3.9, 0.0, 0.6), -90.0),
+        "drilled-loonie": ((H - 0.001, 1.95, 5.32), 90.0),
+        "espresso-tin": ((3.2, 0.425, 2.8), 30.0),
+        "bar-rug": ((3.4, 0.0, 0.1), 0.0, {"rolled": True}),
+        "family-photo": ((1.6, 1.55, D - 0.002), 0.0),
+        "mirror-ball": ((3.3, TOP, 1.3), 0.0),
+        "on-air-lamp": ((-H, 2.62, 4.6), -90.0),
+        "signed-kick-head": ((2.6, 2.05, D - 0.001), 0.0),
+        "amber-lamp": ((2.3, 0.0, 4.9), -20.0),
+        "stencilled-case": ((2.2, 0.0, -0.9), 180.0, {"view": (-0.6, 1.0, 1.6)}),
+        "gardens-banner": ((-6.4, 2.3, 4.6), -90.0, {"view": (2.9, -0.1, -0.6)}),
+        "headline-ticket": ((H - 0.001, 1.95, 4.88), 90.0),
+        "hall-of-fame-stand": ((-1.6, 0.0, 4.4), 20.0),
+    }))
+    # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
+    # nothing under it, for the new items' tour and the wishlist's SHOW ME).
+    later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.4, 0.75, 5.95), view=(0.3, 0.6, -2.3)))
     return s

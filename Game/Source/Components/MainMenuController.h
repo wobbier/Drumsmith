@@ -9,6 +9,7 @@
 #include <thread>
 #include <vector>
 
+class DLCMenuController;
 class TrackListMenuController;
 class TrackRadioUtils;
 class Hideout;
@@ -27,6 +28,8 @@ public:
     void Update( float dt );
     // The song library's page in this scene (MenuCore finds it); null without one.
     void SetLibrary( TrackListMenuController* inLibrary ) { m_library = inLibrary; }
+    // The song store on the room's laptop screen (MenuCore finds it); null without one.
+    void SetStore( DLCMenuController* inStore ) { m_store = inStore; }
 
     virtual void OnSerialize( json& outJson ) final;
     virtual void OnDeserialize( const json& inJson ) final;
@@ -38,6 +41,16 @@ private:
     bool m_startInLibrary = false;
     bool m_libraryOpen = false;
     TrackListMenuController* m_library = nullptr;
+    // The song store on the laptop's screen and back: its page shows on the laptop (a UISurface)
+    // while the menu's own document hides; closing flies back to the overview.
+    void SetStoreOpen( bool inOpen );
+    // "Download songs" from the library: the camera to the laptop, which opens the store; the
+    // song store's own scene when the room has no laptop page.
+    void GoToStore();
+    bool m_storeOpen = false;
+    // Hideout::Action::OpenDLC arrived: updates left to wait for MenuCore's SetStore.
+    int m_storeWait = 0;
+    DLCMenuController* m_store = nullptr;
     void PopulateModel();
     void RefreshDevices();
     // The scene venues the Venue tab lists after the built-in rooms (VenueRegistry).

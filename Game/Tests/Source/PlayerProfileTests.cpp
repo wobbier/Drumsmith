@@ -723,3 +723,148 @@ TEST_CASE( "Profile: a story record's beaten songs" )
     CHECK( profile.FindStory( "set-a" )->BeatenCount() == 4 );
     CHECK( profile.FindStory( "" ) == nullptr );
 }
+
+
+TEST_CASE( "Profile: a song with several charts keeps each chart's bests, and the song's over all of them" )
+{
+    PlayerProfile profile( "" );
+    // Played as one chart, before the song had more.
+    profile.RecordSong( "Song A", Result( 1000, 80.0, 50, 3, 100 ), 1700000000 );
+    REQUIRE( profile.FindSong( "Song A" ) );
+    CHECK( profile.FindSong( "Song A" )->Versions.empty() );
+    // With no entries yet, what there is was the primary chart's.
+    REQUIRE( profile.FindSongVersion( "Song A", "root" ) );
+    CHECK( profile.FindSongVersion( "Song A", "root" )->BestScore == 1000 );
+    CHECK( profile.FindSongVersion( "Song A", "" ) == profile.FindSongVersion( "Song A", "root" ) );
+    CHECK( profile.FindSongVersion( "Song A", "sheetmusic" ) == nullptr );
+    CHECK( profile.FindSongVersion( "Nothing", "root" ) == nullptr );
+
+    // The first play of another chart is that chart's best, however the song has done.
+    PlayerProfile::Outcome outcome = profile.RecordSongVersion( "Song A", "sheetmusic", Result( 600, 70.0, 100, 0, 100 ), 1700000100 );
+    CHECK( outcome.NewBestScore );
+    CHECK( outcome.NewBestAccuracy );
+    CHECK( outcome.FirstFullCombo );
+    const PlayerProfile::SongRecord* record = profile.FindSong( "Song A" );
+    REQUIRE( record );
+    // What the song had became its primary chart's.
+    REQUIRE( record->Versions.count( "root" ) == 1 );
+    CHECK( record->Versions.at( "root" ).Plays == 1 );
+    CHECK( record->Versions.at( "root" ).BestScore == 1000 );
+    CHECK_FALSE( record->Versions.at( "root" ).FullCombo );
+    REQUIRE( record->Versions.count( "sheetmusic" ) == 1 );
+    CHECK( record->Versions.at( "sheetmusic" ).Plays == 1 );
+    CHECK( record->Versions.at( "sheetmusic" ).BestScore == 600 );
+    CHECK( record->Versions.at( "sheetmusic" ).LastPlayed == 1700000100 );
+    // The song's own record is over every chart.
+    CHECK( record->Plays == 2 );
+    CHECK( record->BestScore == 1000 );
+    CHECK( record->BestAccuracy == doctest::Approx( 80.0 ) );
+    CHECK( record->BestCombo == 100 );
+    CHECK( record->FullCombo );
+    CHECK( record->LastPlayed == 1700000100 );
+
+    // A worse run of the primary chart is no news; a better one is the chart's, not the song's alone.
+    outcome = profile.RecordSongVersion( "Song A", "root", Result( 900, 75.0, 40, 5, 100 ), 1700000200 );
+    CHECK_FALSE( outcome.NewBestScore );
+    CHECK_FALSE( outcome.NewBestAccuracy );
+    outcome = profile.RecordSongVersion( "Song A", "sheetmusic", Result( 700, 72.0, 100, 0, 100 ), 1700000300 );
+    CHECK( outcome.NewBestScore );
+    CHECK_FALSE( outcome.FirstFullCombo );
+    record = profile.FindSong( "Song A" );
+    CHECK( record->Plays == 4 );
+    CHECK( record->Versions.at( "root" ).Plays == 2 );
+    CHECK( record->Versions.at( "sheetmusic" ).BestScore == 700 );
+    CHECK( record->BestScore == 1000 );
+    CHECK( profile.RecentSongs == std::vector<std::string>{ "Song A" } );
+
+    SUBCASE( "the charts' records round-trip, and a song of one chart writes none" )
+    {
+        profile.RecordSong( "Song B", Result( 10, 10.0, 1, 9, 10 ), 1700000400 );
+        const json saved = profile.ToJson();
+        CHECK( saved["Version"] == PlayerProfile::kVersion );
+        CHECK( saved["Songs"]["Song A"]["Versions"]["sheetmusic"]["BestScore"] == 700 );
+        CHECK_FALSE( saved["Songs"]["Song B"].contains( "Versions" ) );
+        PlayerProfile copy( "" );
+        copy.FromJson( saved );
+        CHECK( copy.ToJson() == saved );
+        REQUIRE( copy.FindSongVersion( "Song A", "sheetmusic" ) );
+        CHECK( copy.FindSongVersion( "Song A", "sheetmusic" )->Plays == 2 );
+    }
+}
+
+
+TEST_CASE( "Profile: a version 3 profile loads as it is, with no chart entries" )
+{
+    PlayerProfile profile( "" );
+    profile.FromJson( json::parse( R"({ "Version": 3, "Songs": { "Song A": { "Plays": 2, "BestScore": 500, "BestAccuracy": 66.0, "BestCombo": 30, "FullCombo": false, "LastPlayed": 1700000000 } }, "RecentSongs": [ "Song A" ] })" ) );
+    CHECK( profile.LoadedVersion() == 3 );
+    REQUIRE( profile.FindSong( "Song A" ) );
+    CHECK( profile.FindSong( "Song A" )->Plays == 2 );
+    CHECK( profile.FindSong( "Song A" )->Versions.empty() );
+    CHECK( profile.ToJson()["Version"] == PlayerProfile::kVersion );
+}
+
+
+TEST_CASE( "Profile: merged song folders' records and recents move to their song" )
+{
+    PlayerProfile profile( "" );
+    profile.RecordSong( "Song", Result( 1000, 80.0, 50, 3, 100 ), 1700000000 );
+    profile.RecordSong( "Song (ChartGen)", Result( 400, 95.0, 100, 0, 100 ), 1700000500 );
+    profile.RecordSong( "Song (sheetmusic)", Result( 300, 60.0, 20, 9, 100 ), 1700000200 );
+    profile.RecordSong( "OldSong", Result( 5, 1.0, 1, 9, 10 ), 1700000600 );
+    profile.RecordSong( "Other", Result( 50, 50.0, 5, 5, 10 ), 1700000700 );
+    REQUIRE( profile.RecentSongs == std::vector<std::string>{ "Other", "OldSong", "Song (sheetmusic)", "Song (ChartGen)", "Song" } );
+
+    const std::vector<PlayerProfile::SongMove> moves = {
+        { "Song (ChartGen)", "Song", "chartgen", true },
+        { "Song (sheetmusic)", "Song", "sheetmusic", true },
+        // A dropped chart: its record stays where it was, its place among the recents moves.
+        { "OldSong", "Song", "root", false },
+        { "Never Played", "Song", "root", true },
+        { "Song", "Song", "root", true },
+    };
+    CHECK( profile.RekeySongs( moves ) );
+
+    CHECK( profile.FindSong( "Song (ChartGen)" ) == nullptr );
+    CHECK( profile.FindSong( "Song (sheetmusic)" ) == nullptr );
+    REQUIRE( profile.FindSong( "OldSong" ) );
+    CHECK( profile.FindSong( "OldSong" )->Plays == 1 );
+    const PlayerProfile::SongRecord* song = profile.FindSong( "Song" );
+    REQUIRE( song );
+    CHECK( song->Plays == 3 );
+    CHECK( song->BestScore == 1000 );
+    CHECK( song->BestAccuracy == doctest::Approx( 95.0 ) );
+    CHECK( song->BestCombo == 100 );
+    CHECK( song->FullCombo );
+    CHECK( song->LastPlayed == 1700000500 );
+    REQUIRE( song->Versions.size() == 3 );
+    CHECK( song->Versions.at( "root" ).BestScore == 1000 );
+    CHECK( song->Versions.at( "root" ).Plays == 1 );
+    CHECK( song->Versions.at( "chartgen" ).BestScore == 400 );
+    CHECK( song->Versions.at( "chartgen" ).FullCombo );
+    CHECK( song->Versions.at( "sheetmusic" ).BestAccuracy == doctest::Approx( 60.0 ) );
+    // One entry for the song, where the latest of its folders stood.
+    CHECK( profile.RecentSongs == std::vector<std::string>{ "Other", "Song" } );
+
+    // Again: nothing left to move.
+    const json before = profile.ToJson();
+    CHECK_FALSE( profile.RekeySongs( moves ) );
+    CHECK( profile.ToJson() == before );
+
+    SUBCASE( "a folder merged into a song never played makes the song's record" )
+    {
+        PlayerProfile fresh( "" );
+        fresh.RecordSong( "New (ChartGen)", Result( 400, 95.0, 100, 0, 100 ), 1700000500 );
+        CHECK( fresh.RekeySongs( { { "New (ChartGen)", "New", "root", true } } ) );
+        REQUIRE( fresh.FindSong( "New" ) );
+        CHECK( fresh.FindSong( "New" )->BestScore == 400 );
+        REQUIRE( fresh.FindSongVersion( "New", "root" ) );
+        CHECK( fresh.FindSongVersion( "New", "root" )->Plays == 1 );
+        CHECK( fresh.RecentSongs == std::vector<std::string>{ "New" } );
+        // Played as one chart from then on, its primary chart's entry keeps up.
+        fresh.RecordSong( "New", Result( 500, 96.0, 100, 0, 100 ), 1700000900 );
+        CHECK( fresh.FindSong( "New" )->Plays == 2 );
+        CHECK( fresh.FindSongVersion( "New", "root" )->Plays == 2 );
+        CHECK( fresh.FindSongVersion( "New", "root" )->BestScore == 500 );
+    }
+}

@@ -1367,7 +1367,10 @@
         "sky_21.5",
         "alt_0",
         "cover_25",
-        "towers_0"
+        "towers_0",
+        "heaps_25",
+        "high_15",
+        "north_196"
        ]
       },
       {
@@ -1378,7 +1381,9 @@
         "alt_330",
         "cover_60",
         "towers_100",
-        "clear_0"
+        "clear_0",
+        "heaps_70",
+        "high_35"
        ]
       },
       {
@@ -1393,7 +1398,25 @@
         "heavens_light",
         "sky_31",
         "alt_1050",
-        "cover_48"
+        "cover_48",
+        "clear_100",
+        "heaps_75",
+        "high_40"
+       ]
+      },
+      {
+       "Cue": "section:verse_3+24|at:0.339+24",
+       "Flags": [
+        "cover_100",
+        "clear_0"
+       ]
+      },
+      {
+       "Cue": "section:verse_3+26|at:0.339+26",
+       "Flags": [
+        "earth_lost",
+        "detail_400",
+        "cover_100"
        ]
       },
       {
@@ -1467,8 +1490,7 @@
       {
        "Cue": "section:fast_part+2.7|at:0.5+2.7",
        "Flags": [
-        "alt_1390",
-        "clear_100"
+        "alt_1390"
        ]
       },
       {
@@ -1476,14 +1498,13 @@
        "Flags": [
         "alt_1000",
         "sky_31",
-        "clear_0"
+        "detail_100"
        ]
       },
       {
        "Cue": "section:gtr_solo-6.18|at:0.522-6.18",
        "Flags": [
-        "free_fall",
-        "earth_lost"
+        "free_fall"
        ]
       },
       {
@@ -1491,14 +1512,16 @@
        "Flags": [
         "earth_back",
         "alt_400",
-        "sky_29.85"
+        "sky_29.85",
+        "cover_100"
        ]
       },
       {
        "Cue": "section:gtr_solo-3.2|at:0.522-3.2",
        "Flags": [
         "alt_340",
-        "sky_29.75"
+        "sky_29.75",
+        "cover_48"
        ]
       },
       {
@@ -1962,7 +1985,8 @@
        ]
       }
      ],
-     "Venue": "StoryHeaven"
+     "Venue": "StoryHeaven",
+     "Version": "sheetmusic"
     }
    ],
    "Rewards": [],

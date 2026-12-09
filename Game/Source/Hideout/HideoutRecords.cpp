@@ -34,7 +34,6 @@ namespace
     // The longest side of a shelf record's cover texture.
     constexpr uint32_t kArtSize = 256;
 
-    const Vector3 kKraft( 0.7f, 0.6f, 0.44f );          // a plain sleeve: a song not owned yet
     const Vector3 kVinyl( 0.03f, 0.03f, 0.035f );
     const Vector3 kGold( 1.f, 0.78f, 0.3f );
     const Vector3 kTapeCase( 0.16f, 0.16f, 0.18f );
@@ -53,6 +52,11 @@ namespace
     constexpr float kHoleAcross = 0.32f;
     // A cassette case, metres: across, high, thick.
     const Vector3 kTape( 0.109f, 0.069f, 0.017f );
+    // A song not owned is only a file on an MP3 player, metres: across, high, thick. Its screen
+    // (the album art) is square in the top half, the click wheel under it.
+    const Vector3 kPlayer( 0.062f, 0.104f, 0.012f );
+    constexpr float kPlayerScreen = 0.044f;
+    constexpr float kPlayerScreenY = 0.023f;
     // Where the run sits down the picture (0 top .. 1 bottom): under the record held up.
     constexpr float kRunScreenY = 0.86f;
     // The pointed-at record is held up to the camera: its sleeve this much of the picture's
@@ -61,8 +65,9 @@ namespace
     constexpr float kHoldWide = 0.2f;
     constexpr float kHoldHigh = 0.56f;
     constexpr float kHoldScreenY = 0.42f;
-    // A tape is held nearer, or it would be a third of a record's size.
+    // A tape or a player is held nearer, or it would be a third of a record's size.
     constexpr float kHoldTapeNear = 0.5f;
+    constexpr float kHoldPlayerNear = 0.45f;
     // Held, it is turned this far off square to the camera: square on, it would read as a
     // picture, not a record off the shelf.
     constexpr float kHoldYaw = 14.f;
@@ -173,6 +178,18 @@ namespace
     }
 
 
+    // A player's screen: the art as a cover, lit from inside; the tint, dimmer, while there is none.
+    void Screen( const EntityHandle& inPiece, const SharedPtr<Moonlight::Texture>& inArt, const Vector3& inTint )
+    {
+        Cover( inPiece, inArt, inTint );
+        if( StandardMaterial* material = VenueKit::MaterialOf( inPiece ) )
+        {
+            material->SetTexture( Moonlight::TextureType::Emissive, inArt );
+            material->SetEmissiveColor( inArt ? kWhite * 0.55f : inTint * 0.3f );
+        }
+    }
+
+
     void Finish( const EntityHandle& inPiece, float inMetallic, float inRoughness )
     {
         if( StandardMaterial* material = VenueKit::MaterialOf( inPiece ) )
@@ -235,6 +252,14 @@ void Hideout::LoadShelf( World& inWorld, const std::vector<Entity*>& inMarkers )
         if( inPiece ) inPiece->GetComponent<Transform>().SetRotation( Vector3( 90.f, 0.f, 0.f ) );
         return inPiece;
     };
+    // The authored meshes use millimetres. Keep each slot's finish and cover independent.
+    const auto prop = [this]( const char* path, const char* name, Transform* parent, const Vector3& scale ) {
+        EntityHandle piece = m_recordKit.Part( path, parent, name );
+        if( piece ) piece->GetComponent<Transform>().SetScale( scale );
+        return piece;
+    };
+    const float discAcross = h * 0.96f;
+    const Vector3 pressingScale( discAcross / 300.f, discAcross / 300.f, std::min( 0.002f, t * 0.5f ) / 2.f );
     // Each record is built in its own frame: +z its cover's face, +y up, +x the edge that faces
     // the room (where the disc shows and a tape's spine is).
     m_sleeves.resize( static_cast<size_t>( m_shelf.Slots + 2 ) );
@@ -246,21 +271,18 @@ void Hideout::LoadShelf( World& inWorld, const std::vector<Entity*>& inMarkers )
             continue;
         }
         Transform* root = &sleeve.Root->GetComponent<Transform>();
-        sleeve.Body = m_recordKit.Piece( Moonlight::MeshType::Cube, none, Vector3( w, h, t ), kKraft, root, none, true, "Sleeve" );
-        Finish( sleeve.Body, 0.f, 0.75f );
+        sleeve.Body = prop( "Assets/Hideout/Models/RecordJacket.obj", "Folded jacket", root, Vector3( w / 300.f, h / 300.f, t / 5.f ) );
+        // The exposed cut edge is unprinted paperboard on every jacket.
+        VenueKit::SetColor( sleeve.Body, Vector3( 0.40f, 0.37f, 0.32f ), none );
+        Finish( sleeve.Body, 0.f, 0.78f );
         const Vector3 face( w * 0.985f, h * 0.985f, 0.001f );
         sleeve.Front = m_recordKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, t * 0.5f + 0.0006f ), face, kWhite, root, none, false, "Cover" );
         sleeve.Back = m_recordKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, -( t * 0.5f + 0.0006f ) ), face, kWhite, root, none, false, "Cover Back" );
-        Finish( sleeve.Front, 0.f, 0.6f );
-        Finish( sleeve.Back, 0.f, 0.6f );
-        sleeve.Hole = flat( m_recordKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, 0.f, t * 0.5f + 0.0008f ), Vector3( h * kHoleAcross, 0.001f, h * kHoleAcross ), kVinyl, root, none, false, "Centre Hole" ) );
-        sleeve.Peek = flat( m_recordKit.Piece( Moonlight::MeshType::Cylinder, Vector3( 0.f, 0.f, t * 0.5f + 0.0012f ), Vector3( h * 0.3f, 0.001f, h * 0.3f ), kWhite, root, none, false, "Label In The Hole" ) );
-        Finish( sleeve.Peek, 0.f, 0.7f );
+        Finish( sleeve.Front, 0.f, 0.29f );
+        Finish( sleeve.Back, 0.f, 0.29f );
         // The disc sits in the sleeve, a quarter of it showing at the open edge.
-        sleeve.Disc = flat( m_recordKit.Piece( Moonlight::MeshType::Cylinder, Vector3( w * kDiscIn, 0.f, 0.f ), Vector3( h * 0.96f, std::min( 0.002f, t * 0.5f ), h * 0.96f ), kVinyl, root, none, true, "Disc" ) );
-        // Its label, a hair proud of both faces.
-        sleeve.Label = flat( m_recordKit.Piece( Moonlight::MeshType::Cylinder, Vector3( w * kDiscIn, 0.f, 0.f ), Vector3( h * 0.96f * kLabelAcross, std::min( 0.002f, t * 0.5f ) + 0.0006f, h * 0.96f * kLabelAcross ),
-            kWhite, root, none, false, "Disc Label" ) );
+        sleeve.Disc = prop( "Assets/Hideout/Models/VinylPressing.obj", "Grooved pressing", root, pressingScale );
+        sleeve.Label = prop( "Assets/Hideout/Models/VinylLabel.obj", "Paper label", root, pressingScale );
         Finish( sleeve.Label, 0.f, 0.7f );
         sleeve.Sticker = flat( m_recordKit.Piece( Moonlight::MeshType::Cylinder, Vector3( w * 0.33f, h * 0.33f, t * 0.5f + 0.0016f ), Vector3( h * 0.15f, 0.001f, h * 0.15f ), kGold, root,
             kGold * 0.25f, false, "Gold Sticker" ) );
@@ -269,6 +291,11 @@ void Hideout::LoadShelf( World& inWorld, const std::vector<Entity*>& inMarkers )
         Finish( sleeve.Case, 0.f, 0.25f );
         sleeve.Card = m_recordKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, kTape.z * 0.5f + 0.0006f ), Vector3( kTape.x * 0.93f, kTape.y * 0.92f, 0.001f ), kWhite, root, none, false, "J-Card" );
         sleeve.Spine = m_recordKit.Piece( Moonlight::MeshType::Cube, Vector3( kTape.x * 0.5f + 0.0006f, 0.f, 0.f ), Vector3( 0.001f, kTape.y * 0.85f, kTape.z * 0.8f ), kTapeSpine, root, none, false, "Tape Spine" );
+        Finish( sleeve.Card, 0.f, 0.32f );
+        sleeve.Player = prop( "Assets/Hideout/Models/PocketPlayer.obj", "MP3 player", root, Vector3( 0.001f, 0.001f, 0.001f ) );
+        Finish( sleeve.Player, 0.f, 0.31f );
+        sleeve.Screen = m_recordKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, kPlayerScreenY, 0.0072f ), Vector3( kPlayerScreen, kPlayerScreen, 0.0004f ), kWhite, root, none, false, "Player Screen" );
+        Finish( sleeve.Screen, 0.f, 0.14f );
         sleeve.Root->SetActive( false );
     }
     INFO_FMT( "[Hideout]", "library shelf: %s, %d records on show", m_shelf.Mode == static_cast<int>( HideoutRecords::Kind::Crate ) ? "a crate" : "a shelf", m_shelf.Slots );
@@ -343,21 +370,23 @@ void Hideout::BindSleeve( Sleeve& ioSleeve, int inPosition )
     ioSleeve.Out = 0.f;
     ioSleeve.Format = record.Format;
     const bool tape = record.Format == RecordFormat::Tape;
-    const bool owned = record.Format != RecordFormat::None;
+    const bool player = record.Format == RecordFormat::None;
+    const bool vinyl = !tape && !player;
     const bool gold = record.Format == RecordFormat::Gold;
-    Show( ioSleeve.Body, !tape );
-    Show( ioSleeve.Front, !tape && owned );
-    Show( ioSleeve.Back, !tape && owned );
-    Show( ioSleeve.Hole, !owned );
-    // Every record has its disc, in a plain sleeve too: its label is what shows in the hole.
-    Show( ioSleeve.Disc, !tape );
-    Show( ioSleeve.Label, !tape );
-    Show( ioSleeve.Peek, !owned );
+    for( const EntityHandle& piece : { ioSleeve.Body, ioSleeve.Front, ioSleeve.Back, ioSleeve.Disc, ioSleeve.Label } )
+    {
+        Show( piece, vinyl );
+    }
     ioSleeve.DiscOut = -1.f;
     Show( ioSleeve.Sticker, gold );
-    Show( ioSleeve.Case, tape );
-    Show( ioSleeve.Card, tape );
-    Show( ioSleeve.Spine, tape );
+    for( const EntityHandle& piece : { ioSleeve.Case, ioSleeve.Card, ioSleeve.Spine } )
+    {
+        Show( piece, tape );
+    }
+    for( const EntityHandle& piece : { ioSleeve.Player, ioSleeve.Screen } )
+    {
+        Show( piece, player );
+    }
 
     // Gold is a gold pressing's disc; a black one in a dark room stays a little shiny, not metal
     // (a full-metal record renders black there).
@@ -367,9 +396,7 @@ void Hideout::BindSleeve( Sleeve& ioSleeve, int inPosition )
     const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     const std::string title = record.Track >= 0 && record.Track < static_cast<int>( tracks.size() ) ? tracks[static_cast<size_t>( record.Track )].m_trackName : std::string();
     ioSleeve.Tint = TintOf( title );
-    // The spines along the shelf: each owned record's card in a colour of its own, a plain sleeve kraft.
-    VenueKit::SetColor( ioSleeve.Body, owned ? ioSleeve.Tint * 0.75f : kKraft, Vector3( 0.f, 0.f, 0.f ) );
-    // A song not owned has no cover, but its label is printed all the same.
+    VenueKit::SetColor( ioSleeve.Player, kWhite * 0.52f + ioSleeve.Tint * 0.48f, Vector3( 0.f, 0.f, 0.f ) );
     const std::string& art = ArtOf( record.Track );
     ioSleeve.Art = nullptr;
     if( !art.empty() )
@@ -385,7 +412,7 @@ void Hideout::BindSleeve( Sleeve& ioSleeve, int inPosition )
         Cover( face, nullptr, ioSleeve.Tint );
     }
     Label( ioSleeve.Label, nullptr, ioSleeve.Tint );
-    Label( ioSleeve.Peek, nullptr, ioSleeve.Tint );
+    Screen( ioSleeve.Screen, nullptr, ioSleeve.Tint );
 }
 
 
@@ -439,6 +466,7 @@ void Hideout::UpdateLibrary( float inDeltaTime )
 void Hideout::UpdateShelf( float inDeltaTime )
 {
     OPTICK_EVENT( "Hideout::UpdateShelf" );
+    m_shelfFocus = -1.f;
     const int count = static_cast<int>( m_shelfList.size() );
     if( !m_shelf.Has || m_sleeves.empty() )
     {
@@ -532,7 +560,7 @@ void Hideout::UpdateShelf( float inDeltaTime )
                 Cover( face, sleeve.Art, sleeve.Tint );
             }
             Label( sleeve.Label, sleeve.Art, sleeve.Tint );
-            Label( sleeve.Peek, sleeve.Art, sleeve.Tint );
+            Screen( sleeve.Screen, sleeve.Art, sleeve.Tint );
         }
         const bool isHovered = sleeve.Bound == hovered;
         // The hovered record's neighbours make room for it.
@@ -545,10 +573,9 @@ void Hideout::UpdateShelf( float inDeltaTime )
         if( std::abs( discOut - sleeve.DiscOut ) > 0.0005f )
         {
             sleeve.DiscOut = discOut;
-            // A plain sleeve holds all of its disc, the label behind the hole; a printed one
-            // leaves a quarter of it showing. Going out, that one is tucked in before it rises.
-            const bool plain = sleeve.Format == RecordFormat::None;
-            const float tuck = plain ? 0.f : m_shelf.Sleeve.x * kDiscIn * ( 1.f - std::min( discOut * 3.f, 1.f ) );
+            // A quarter of the disc shows at the sleeve's open edge; going out, it is tucked in
+            // before it rises.
+            const float tuck = m_shelf.Sleeve.x * kDiscIn * ( 1.f - std::min( discOut * 3.f, 1.f ) );
             const float rise = m_shelf.Sleeve.y * kDiscOut * discOut;
             for( const EntityHandle& piece : { sleeve.Disc, sleeve.Label } )
             {
@@ -557,21 +584,11 @@ void Hideout::UpdateShelf( float inDeltaTime )
                     piece->GetComponent<Transform>().SetPosition( Vector3( tuck, rise, 0.f ) );
                 }
             }
-            if( plain && sleeve.Peek )
-            {
-                // What is left of the label in the hole as the disc goes: the two circles'
-                // overlap, drawn as a circle that shrinks toward the hole's edge.
-                const float hole = m_shelf.Sleeve.y * kHoleAcross * 0.5f;
-                const float label = m_shelf.Sleeve.y * 0.96f * kLabelAcross * 0.5f;
-                const float across = std::clamp( hole + label - rise, 0.f, m_shelf.Sleeve.y * 0.3f );
-                Show( sleeve.Peek, across > 0.002f );
-                Transform& peek = sleeve.Peek->GetComponent<Transform>();
-                peek.SetPosition( Vector3( 0.f, std::max( ( rise - label + hole ) * 0.5f, 0.f ), m_shelf.Sleeve.z * 0.5f + 0.0012f ) );
-                peek.SetScale( Vector3( across * 0.5f, 0.0005f, across * 0.5f ) );
-            }
         }
         const bool tape = sleeve.Format == RecordFormat::Tape;
-        const Vector3 size = tape ? kTape : m_shelf.Sleeve;
+        const bool player = sleeve.Format == RecordFormat::None;
+        const bool small = tape || player;
+        const Vector3 size = tape ? kTape : player ? kPlayer : m_shelf.Sleeve;
         const float clearance = std::max( m_shelf.SlideOut, ( rises ? size.y : size.x ) + 0.02f );
         const Vector3 cleared = m_shelf.Base + m_shelf.Along * ( d * m_shelf.Spacing + part ) + kUp * ( size.y * 0.5f * edge + m_shelf.Lift * out )
             + m_shelf.Out * ( clearance * out );
@@ -580,8 +597,8 @@ void Hideout::UpdateShelf( float inDeltaTime )
         if( held > 0.f )
         {
             // The middle of what is held (a record's disc stands out of its top) at kHoldScreenY.
-            const float near = holdAt * ( tape ? kHoldTapeNear : 1.f );
-            const float drop = tape ? 0.f : size.y * ( kDiscOut + 0.48f - 0.5f ) * 0.5f;
+            const float near = holdAt * ( tape ? kHoldTapeNear : player ? kHoldPlayerNear : 1.f );
+            const float drop = small ? 0.f : size.y * ( kDiscOut + 0.48f - 0.5f ) * 0.5f;
             const Vector3 hold = eye + look * near + lookRight * ( near * viewHigh * WindowAspect() * ( 2.f * m_shelf.ScreenX - 1.f ) )
                 + lookUp * ( near * viewHigh * ( 1.f - 2.f * kHoldScreenY ) - drop );
             position = cleared + ( hold - cleared ) * held;
@@ -598,6 +615,10 @@ void Hideout::UpdateShelf( float inDeltaTime )
         if( isHovered )
         {
             lit = position + Normalized( eye - position, rest ) * 0.45f + kUp * 0.2f;
+            // The depth of field follows it from the camera's aim to however near it is held (a
+            // tape or a player is held nearer than the aim, which is a record's distance).
+            const float aim = Vector3::Distance( eye, m_current.Target );
+            m_shelfFocus = aim + ( ( position - eye ).Dot( look ) - aim ) * held;
         }
     }
     // The hover light over the record coming out (in the hideout it's the stations').
@@ -1000,7 +1021,7 @@ void Hideout::FillCollection( RmlUiCore& inUi, const char* inModel )
     for( int i = 0; i < static_cast<int>( tracks.size() ); ++i )
     {
         const TrackData& track = tracks[static_cast<size_t>( i )];
-        if( !track.m_practice && !track.m_calibration )
+        if( !track.m_practice && !track.m_calibration && !track.m_supersededStandIn )
         {
             trackOf.emplace( TrackDatabase::FavoriteKey( track ), i );
         }

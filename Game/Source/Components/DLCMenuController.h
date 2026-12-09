@@ -17,6 +17,11 @@ class TrackRadioUtils;
 // panel, downloads, updates and removals under Assets/DLC, previews of songs not downloaded yet,
 // and the radio widget. Network work runs on one worker thread, a transfer at a time;
 // the controller polls it every update and only ever touches the track database on the main thread.
+//
+// Two homes: Assets/DLC.lvl, a page of its own (StandAlone, open from its first update, Back
+// loads the main menu), and the hideout's laptop screen, a UISurface page the main menu opens
+// and closes (MainMenuController). There nothing is fetched until the first Open; downloads
+// carry on while the laptop is closed.
 class DLCMenuController final
     : public Component<DLCMenuController>
 {
@@ -25,6 +30,18 @@ public:
     ~DLCMenuController();
 
     void Update( float inDeltaTime );
+
+    // The page is up: the first Open fills the model and fetches the catalogue.
+    void Open();
+    void Close();
+    bool IsOpen() const { return m_open; }
+    bool IsStandAlone() const { return m_standAlone; }
+    // Back, or "Installed songs", asked the menu to close the page (not StandAlone); true once.
+    bool TakeCloseRequest();
+    bool TakeLibraryRequest();
+
+    virtual void OnSerialize( json& outJson ) final;
+    virtual void OnDeserialize( const json& inJson ) final;
 
 private:
     // One song of the server's catalogue.
@@ -129,6 +146,10 @@ private:
     int m_previewTrack = -1;
     float m_previewDelay = 0.f;
     bool m_modelReady = false;
+    bool m_standAlone = true;
+    bool m_open = false;
+    bool m_closeRequested = false;
+    bool m_libraryRequested = false;
 };
 
 ME_REGISTER_COMPONENT( DLCMenuController )

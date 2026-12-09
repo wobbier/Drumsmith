@@ -1305,8 +1305,9 @@ def hell():
     # The cloud is the sky's own (the song's alt_ flags: how high the sky is seen from, so its
     # cloud base comes down to them, they go through the layer and it lies below them as a sea;
     # cover_ flags fill the sky as they go up). The set's Earth is a couple of hundred metres down
-    # and would stand in front of that cloud: it is hidden from 'earth_lost' (they are inside the
-    # layer) until 'earth_back' (they have been thrown back down through it, under its base again).
+    # and would stand in front of that cloud: it is hidden from 'earth_lost' (over the tops, once
+    # the cloud has closed over it) until 'earth_back' (they have been thrown back down through
+    # it, under its base again). Culled, not only shrunk away: it is gone for over a minute.
     EARTH_DROP, PLUNGE = 400.0, 5.44
     # Where heaven is: not straight overhead (a camera looking straight up has no horizon: the
     # picture rolled as it tilted, and the gates came out upside down) but GATE_UP degrees up
@@ -1357,7 +1358,7 @@ def hell():
     # (Hidden is shrunk to nothing about its pivot: far below, or a toy Earth would hang at their
     # feet. At once both ways: it goes inside the cloud, and is back as they come out under it.)
     away = (0, -3000, 0)
-    crash = P.frame(s, s.story('The Earth (not from in or over the cloud)', crash, 'earth_lost', False, 0.0, away, unless='earth_back'), away)
+    crash = P.frame(s, s.story('The Earth (not from in or over the cloud)', crash, 'earth_lost', False, 0.0, away, unless='earth_back', cull=True), away)
     # (From here on 'crash' is the Earth: everything on it goes down with it and comes back.)
     # (The way back is held to the song's clock, not played: the shots that ride on it, and the
     # band's impact, are timed to the song.)
@@ -1510,7 +1511,10 @@ def hell():
     # the frozen heart of hell they land in. Between the road and Limbo there is only the throat of
     # the shaft, a few seconds of rock streaming up past them, embers racing up, the road a slit of
     # light above.
-    fall = P.between(s, P.between(s, root, 'The fall', 'fell', None, 0.0), 'Falling', None, 'landed', 0.3)
+    # (Culled until just before 'fell', as hell is until they land: hidden, the two were three
+    # million triangles and 750 draws in every shot that looked down, shrunk to a point under
+    # the road, for the five minutes before the band goes through it.)
+    fall = P.between(s, P.between(s, root, 'The fall', 'fell', None, 0.0, cull=True), 'Falling', None, 'landed', 0.3)
     rock_glow = A.mat(V, 'Rock', (1, 1, 1), glow=(0.5, 0.1, 0.03), power=0.5, tiling=None)
     shaft_glow = A.mat(V, 'Rock', (0.6, 0.5, 0.5), glow=(1.0, 0.22, 0.06), power=0.8, tiling=(2, 2))
     # The walls' shape repeats every SHAFT_PERIOD metres, so the loop never jumps. The throat goes
@@ -1578,7 +1582,7 @@ def hell():
     # heart kindles and the ice lets go of him and of the stands a tier at a time ('thaw_1' to
     # 'thaw_4'), and on 'thawed' the fire is back (story_afterlife_heart). What only the cold
     # has is under 'frost' (until 'thawed'); what only the fire has is under 'burning' (from it).
-    h = P.between(s, root, 'Hell', 'landed', None, 0.4)
+    h = P.between(s, root, 'Hell', 'landed', None, 0.4, cull=True)
     frost = P.between(s, h, 'Frozen', None, 'thawed', 0.0)
     burning = P.between(s, h, 'Fire', 'thawed', None, 0.0)
     C = (0.0, 0.0, 2.0)                       # the arena's centre

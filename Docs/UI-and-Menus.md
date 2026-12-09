@@ -6,9 +6,13 @@
 >
 > Updated 2026-11-30 (on game commit 7480573, engine fae5746c plus the text warm-up): HUD text and the first frame it shows.
 >
+> Updated 2026-12-03 against the working tree (on game commit 57a1da9): the song library's chart versions (the Charts button, the charts lines, the dev chips), checked with headless stills and scripted clicks.
+>
 > Updated 2026-11-27 against the working tree (DRU-98, on game commit 63e7ea2): the in-game crowd meter and results verdict, the pause menu's restart in a one-sitting set, the Crowd Meter setting.
 >
 > Updated 2026-11-29 against the working tree (on game commit 63e7ea2): Back from any device and navigation from the kit (The controller pattern).
+>
+> Updated 2026-12-02 against the working tree (on game commit 57a1da9, engine 56867181 plus the `UISurface` change): the DLC catalogue on the hideout laptop's screen (DLC catalogue → On the laptop). Checked with headless captures of all four rooms and an xdotool run (a row clicked, arrow keys, Escape, the library's Download songs); not tried with the kit or by a person.
 >
 > Updated 2026-11-28 against the working tree (DRU-109, on game commit 63e7ea2): the song library's room behind the page (Song library → The room behind it). Checked on headless stills only.
 >
@@ -26,7 +30,8 @@ Each menu scene has one entity carrying two components: a `UIDocument` naming th
 |-------|----------|-------|------------|
 | `Assets/MainMenu.lvl` | `Assets/UI/MainMenu.rml` | `main_menu` | `MainMenuController` |
 | `Assets/MainMenu.lvl`, `Assets/TrackList.lvl` (the same scene, started at the library) | `Assets/UI/TrackList.rml` | `song_library` | `TrackListMenuController`, driven by `MainMenuController` |
-| `Assets/DLC.lvl` | `Assets/UI/DLC.rml` | `dlc_store` | `DLCMenuController` |
+| The hideout's rooms (`Assets/Hideout/*.lvl`), on the laptop's screen entity | `Assets/UI/DLC.rml`, shown on the screen (`UISurface`) | `dlc_store` | `DLCMenuController` (`StandAlone` false), driven by `MainMenuController` |
+| `Assets/DLC.lvl` (the flat menu's way in, and a room without a laptop page) | `Assets/UI/DLC.rml` | `dlc_store` | `DLCMenuController` |
 | `Assets/Practice.lvl` | `Assets/UI/Practice.rml` | `practice_menu` | `PracticeMenuController` (`Docs/Practice.md`) |
 | `Assets/Example.lvl` (gameplay) | `Assets/UI/InGameMenu.rml` | `in_game` | `InGameMenuController` |
 | `Assets/TrackStats.lvl` | `Assets/UI/TrackStats.rml` | none | `TrackStatsMenuController` (Escape only) |
@@ -87,7 +92,7 @@ Six links and a settings panel over the same backdrop. The panel is six tabs (`s
 
 ### The radio widget (`TrackRadioUtils`)
 
-Both pages that play menu music carry the same markup (`#track-radio`, styled by `Assets/UI/Radio.rcss`) and give their model to a `TrackRadioUtils`. It ticks `TrackRadio::Update`, auto-plays the next random track, and fills `radio_title`, `radio_artist`, `radio_art`, `radio_position`, `radio_duration`, `radio_progress` (0..1000), `radio_visible`, and `radio_locked` / `radio_lock_text` (a campaign song not beaten: Play is dimmed and does nothing, and the line replaces the caption). The widget slides in for a new track or a hover (`radio_show`, also raised by a hover zone where it hides) and slides out 15 s later. Events: `skip`, `seek(ev.value)`, `radio_play` (the widget's Play button: `PlayRadioTrack` loads the gameplay scene with the song on the radio). `TrackRadioUtils::LaunchTrack( index, TrackLaunch )` is the one place a menu starts a song; the library, the DLC page, the radio and a gig all call it, and it refuses a library launch of a campaign song not beaten yet (`Docs/Hideout-and-Progression.md` → Story mode → Radio-only campaign songs). `MenuCore::Update` ticks `TrackRadio` itself on every page, so a page without the widget still loads, fades and finishes its songs; only a page with the widget starts the next random one (`Docs/Audio.md`).
+Both pages that play menu music carry the same markup (`#track-radio`, styled by `Assets/UI/Radio.rcss`) and give their model to a `TrackRadioUtils`. It ticks `TrackRadio::Update`, auto-plays the next random track, and fills `radio_title`, `radio_artist`, `radio_art`, `radio_position`, `radio_duration`, `radio_progress` (0..1000), `radio_visible`, `radio_paused`, and `radio_locked` / `radio_lock_text` (a campaign song not beaten: Play is dimmed and does nothing, and the line replaces the caption). The widget slides in for a new track or a hover (`radio_show`, also raised by a hover zone where it hides) and slides out 15 s later. While the radio is paused the widget stays out. Events: `skip`, `seek(ev.value)`, `radio_pause` (the Pause / Resume button between Play and Skip: `TrackRadioUtils::TogglePause`), `radio_play` (the widget's Play button: `PlayRadioTrack` loads the gameplay scene with the song on the radio). `TrackRadioUtils::LaunchTrack( index, TrackLaunch )` is the one place a menu starts a song; the library, the DLC page, the radio and a gig all call it, and it refuses a library launch of a campaign song not beaten yet (`Docs/Hideout-and-Progression.md` → Story mode → Radio-only campaign songs). `MenuCore::Update` ticks `TrackRadio` itself on every page, so a page without the widget still loads, fades and finishes its songs; only a page with the widget starts the next random one (`Docs/Audio.md`).
 
 `TrackRadioUtils::ArtSource` is the one place album-art paths are built: `/Assets/DLC/<song>/<art>`. The leading slash makes RmlUi resolve the path through the VFS instead of relative to the document. With a size (`ArtSource( track, 256 )`, which the radio widget and the song library use) the path ends `#image-256`: a copy that size, decoded in the background. Without one the whole file is decoded on the main thread when the page is laid out (the DLC catalogue still does this).
 
@@ -105,6 +110,8 @@ The header's ROCK BAND button (`band_guitar`, `band_state`, `band_label`, `band_
 
 **Search and favorites.** The search box (`search`, bound two-way) narrows the sorted, filtered list as you type: every word must appear in the title, artist, album or genre, any case. The controller compares the model's text with its own copy each frame and repopulates when it moves; Clear or Escape (with the flyout closed) empties it. Each row has a star (`favorite(track.index)`), the details panel a Favorite button, and the Favorites toggle beside the search box (also in the flyout's Filter section) lists only favorites (`favorites_only`, `favorite_count`). Favorites are saved at once in `Settings.json` (`GameSettings::FavoriteTracks`) under the song's folder name (`TrackDatabase::FavoriteKey`), so a rescan or reinstall keeps them; two DLC folders with the same name would share a star.
 
+**Chart versions** (`Docs/Songs-and-DLC.md` → Chart versions). The header's **Charts** button (`chart_pref`, `chart_pref_name`; on the page once any song has more than one chart, `any_versions`) steps the player's chart preference: Song default (a song's sheet-music chart where it has one), ChartGen, Sheet music, Original (`GameSettings::ChartPreference`, saved at once). A song with several charts has an "N CHARTS" badge on its row (`track.charts`; hidden over the room in a window under 1400dp wide), and its details name them and the one that will play (`detail_charts`, `detail_chart_playing`: "Charts: Original (Harmonix) / Sheet music", "Plays: Sheet music"); the note count and the best line are that chart's (`TrackListMenuController::ShowCharts`). PLAY and PRACTISE start it. In a dev build the details have a row per chart (the `versions` list, four slots made up front): **Play <kind> (dev)** (`play_version(slot)`) starts that chart whatever the preference says, as a gig's launch so a locked campaign song starts too, and **Make default** (`default_version(slot)`) writes it as the song's `DefaultVersion` into its `TrackData.txt` (`TrackDatabase::SetDefaultVersion`; the chart the song plays anyway clears the key).
+
 ### DLC catalogue (`dlc_store`)
 
 `DLCMenuController` shows every song of every server in `GameSettings::DLCServers` (the formats and rules are in `Docs/Songs-and-DLC.md`):
@@ -117,6 +124,16 @@ The header's ROCK BAND button (`band_guitar`, `band_state`, `band_label`, `band_
 6. **Remove:** asks once in the details panel, then deletes the song's folder (`RemoveInstalled`). The other songs' library indices are re-resolved.
 
 All network work runs on one worker thread, one `Transfer` at a time (`Web::DownloadFile` per file); `Update` polls it and does every model and database change on the main thread. Sorting and filtering are the library's (`TrackListSort`, `TrackListFilter` through `TrackDatabase::FilterForSource`). The details panel also has the *Hear the original on* links.
+
+**On the laptop** (2026-12-02). In the hideout the page is on the laptop's screen in the room, not a scene of its own:
+
+- **The entity.** Each room's "Laptop Screen" box carries `UIDocument` (`Assets/UI/DLC.rml`, hidden), `UISurface` (1600 x 1035, `DpRatio` 1.25, the box's -Z face; the engine side is `Engine/Docs/UI-RmlUi-and-ImGui.md` → In-world surfaces) and `DLCMenuController` with `StandAlone` false. `Tools/Hideout/hideoutgen.py`'s `laptop_page` adds them; the four room scripts call it, and `make_hideout.py` writes the rooms.
+- **Opening.** `Hideout::Load` gives each Laptop station the nearest `UISurface` within 1.5 m (`Station::Screen`). Picking the station frames that screen square on, filling 90% of the picture (`Hideout::PoseOfScreen`, the station's field of view) instead of the side-panel pose. On arrival `Hideout::Update` returns `Action::OpenDLC`, and `MainMenuController::SetStoreOpen` hides the menu's own document, shows the laptop's (the page appears on the screen) and calls `DLCMenuController::Open`. MenuCore hands the controller over each frame (`SetStore`); a room without a laptop page still loads `DLC.lvl`.
+- **Loading.** Nothing is fetched until the first `Open`: it fills the model and starts the index fetch. Closing keeps the catalogue, and downloads and art carry on while the laptop is closed (`Update` pumps the worker either way).
+- **Input.** The mouse works on the screen itself (the engine casts the cursor onto it). Keys, the gamepad and the kit go to the page while it is up.
+- **Back.** Back (Escape, crash, gamepad East) or the page's Main Menu link asks to close (`TakeCloseRequest`): the page hides, the wallpaper comes back and the camera returns to the overview. Installed songs closes it and opens the library (`TakeLibraryRequest`). The library's Download songs (`download_songs`, `TrackListMenuController::TakeStoreRequest`, `MainMenuController::GoToStore`) closes the library and flies to the laptop. The library's Refresh songs (`refresh_songs`, `TrackListMenuController::RefreshSongs`) runs `TrackDatabase::Rescan` and lists again, so songs copied into `Assets/DLC` while the game runs show up without a restart; the button then says how many were new or gone.
+- **`DLC.lvl`.** Its controller is `StandAlone` (the default): open from its first update, Back loads `MainMenu.lvl`, Installed songs loads `TrackList.lvl`.
+- **Known.** The radio widget overlaps the details panel's foot, as it does on the full-screen page. The laptop model's hinge blocks cover part of the footer line.
 
 ### Pause menu (`in_game`)
 

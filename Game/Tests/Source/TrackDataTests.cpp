@@ -7,7 +7,11 @@
 #include "JSON.h"
 #include "MidiFile.h"
 #include <algorithm>
+#include <filesystem>
+#include <fstream>
 #include <sstream>
+#include <string>
+#include <vector>
 
 namespace
 {
@@ -915,4 +919,237 @@ TEST_CASE( "Band: a keyboardist's hand sits over its chord, presses while held a
     REQUIRE( Band::KeyHandAt( keys, 3.2, key, press ) );
     CHECK( key == doctest::Approx( 16.f ) );
     CHECK( press == doctest::Approx( 1.f ) );
+}
+
+
+namespace
+{
+    // A song folder with two more charts in it: a sheet-music chart on the song's own audio and a
+    // ChartGen chart with stems of its own, plus two folders that aren't versions.
+    struct VersionedSong
+    {
+        std::filesystem::path Base = std::filesystem::temp_directory_path() / "drumsmith_chart_versions_test";
+        std::filesystem::path Folder = Base / "Band - Song (Harmonix)";
+
+        VersionedSong()
+        {
+            std::filesystem::remove_all( Base );
+            const auto write = []( const std::filesystem::path& inFile, const std::string& inText ) {
+                std::filesystem::create_directories( inFile.parent_path() );
+                std::ofstream( inFile, std::ios::binary ) << inText;
+            };
+            write( Folder / "TrackData.txt", R"json({ "Title": " Song ", "Artist": " Band", "Album": "Record", "Year": 2001, "TrackFileName": "song.ogg",
+                "Duration": 200.0, "PreviewPercent": 0.25, "NoteCount": 100, "Charter": "Harmonix", "Links": { "Spotify": "https://example.invalid/track/1" },
+                "FormerKeys": [ "Band - Song" ], "RetiredKeys": [ "BandSong" ] })json" );
+            write( Folder / "song.ogg", "x" );
+            write( Folder / "album.png", "x" );
+            write( Folder / "Versions/sheetmusic/TrackData.txt", R"json({ "Title": "Song (sheetmusic)", "Artist": "Band", "TrackFileName": "song.ogg",
+                "Duration": 200.0, "NoteCount": 80, "Charter": "Harmonix", "FormerKeys": [ "Band - Song (Harmonix) (sheetmusic)" ] })json" );
+            write( Folder / "Versions/sheetmusic/score.json", "{}" );
+            write( Folder / "Versions/chartgen/TrackData.txt", R"json({ "Title": "Song (ChartGen)", "Artist": "Band", "TrackFileName": "song.ogg",
+                "Duration": 190.0, "PreviewPercent": 0.3, "NoteCount": 60, "Charter": "ChartGen", "FormerKeys": [ "Band - Song (ChartGen)" ] })json" );
+            write( Folder / "Versions/chartgen/chartgen.json", "{}" );
+            write( Folder / "Versions/chartgen/song.ogg", "x" );
+            // Not versions: the root's own name, somebody's scratch folder, a folder with no chart.
+            write( Folder / "Versions/root/TrackData.txt", "{}" );
+            write( Folder / "Versions/.staging/TrackData.txt", "{}" );
+            write( Folder / "Versions/empty/notes.mid", "x" );
+        }
+
+        ~VersionedSong()
+        {
+            std::filesystem::remove_all( Base );
+        }
+
+        TrackData Load() const
+        {
+            TrackData song;
+            song.SetDirectory( Folder.generic_string() + "/" );
+            song.Load();
+            return song;
+        }
+    };
+}
+
+
+TEST_CASE( "Chart versions: a song folder's Versions are its other charts" )
+{
+    const VersionedSong files;
+    const TrackData song = files.Load();
+
+    CHECK( song.m_trackName == "Song" );
+    CHECK( song.m_artistName == "Band" );
+    CHECK( song.m_chartKind == "original" );
+    CHECK( song.m_charter == "Harmonix" );
+    CHECK_FALSE( song.IsVersion() );
+    CHECK( std::string( song.VersionId() ) == TrackData::kRootVersion );
+    CHECK( TrackData::VersionFolders( song.GetDirectory() ) == std::vector<std::string>{ "chartgen", "sheetmusic" } );
+    REQUIRE( song.ChartCount() == 3 );
+    CHECK( &song.Chart( 0 ) == &song );
+
+    const TrackData& generated = song.Chart( 1 );
+    const TrackData& sheet = song.Chart( 2 );
+    CHECK( std::string( generated.VersionId() ) == "chartgen" );
+    CHECK( std::string( sheet.VersionId() ) == "sheetmusic" );
+    CHECK( generated.m_chartKind == "chartgen" );
+    CHECK( sheet.m_chartKind == "sheetmusic" );
+
+    SUBCASE( "a version is its song: the name, the art and the links are the root's" )
+    {
+        for( const TrackData* chart : { &generated, &sheet } )
+        {
+            CHECK( chart->IsVersion() );
+            CHECK( chart->m_trackName == "Song" );
+            CHECK( chart->m_albumName == "Record" );
+            CHECK( chart->m_year == 2001 );
+            CHECK( chart->m_albumArtPath == song.m_albumArtPath );
+            CHECK( chart->m_links == song.m_links );
+            CHECK( chart->SongDirectory() == song.GetDirectory() );
+            CHECK( TrackDatabase::FavoriteKey( *chart ) == "Band - Song (Harmonix)" );
+            CHECK( chart->m_versions.empty() );
+        }
+        CHECK( TrackDatabase::FavoriteKey( song ) == "Band - Song (Harmonix)" );
+    }
+    SUBCASE( "a chart without audio plays the song's; one with its own keeps it, and its length" )
+    {
+        CHECK( sheet.m_trackSourcePath == song.m_trackSourcePath );
+        CHECK( sheet.m_duration == doctest::Approx( 200.f ) );
+        CHECK( sheet.m_previewPercent == doctest::Approx( 0.25f ) );
+        CHECK( sheet.m_noteCount == 80 );
+        CHECK( generated.m_trackSourcePath != song.m_trackSourcePath );
+        CHECK( generated.m_trackSourcePath.find( "Versions/chartgen" ) != std::string::npos );
+        CHECK( generated.m_duration == doctest::Approx( 190.f ) );
+        CHECK( generated.m_previewPercent == doctest::Approx( 0.3f ) );
+        CHECK( generated.m_noteCount == 60 );
+    }
+    SUBCASE( "FindVersion: the root by its name or none, a version by its id" )
+    {
+        CHECK( song.FindVersion( "" ) == &song );
+        CHECK( song.FindVersion( TrackData::kRootVersion ) == &song );
+        CHECK( song.FindVersion( "sheetmusic" ) == &sheet );
+        CHECK( song.FindVersion( "live" ) == nullptr );
+    }
+    SUBCASE( "a copy of the song still has its charts" )
+    {
+        const TrackData copy = song;
+        REQUIRE( copy.ChartCount() == 3 );
+        CHECK( std::string( copy.Chart( 2 ).VersionId() ) == "sheetmusic" );
+    }
+}
+
+
+TEST_CASE( "Chart versions: which chart plays" )
+{
+    const VersionedSong files;
+    TrackData song = files.Load();
+    const auto plays = [&song]( const std::string& inRequested, const std::string& inPreferred ) {
+        return TrackDatabase::EffectiveVersion( song, inRequested, inPreferred );
+    };
+
+    // Nothing asked for: the song's sheet-music chart, since it has one.
+    CHECK( plays( "", "" ) == "sheetmusic" );
+    // The player's preferred kind, where the song has it.
+    CHECK( plays( "", "sheetmusic" ) == "sheetmusic" );
+    CHECK( plays( "", "chartgen" ) == "chartgen" );
+    CHECK( plays( "", "original" ) == "root" );
+    CHECK( plays( "", "tab" ) == "sheetmusic" );
+    // A request wins over the preference, by id or by kind (the root is "original").
+    CHECK( plays( "chartgen", "sheetmusic" ) == "chartgen" );
+    CHECK( plays( "root", "sheetmusic" ) == "root" );
+    CHECK( plays( "original", "sheetmusic" ) == "root" );
+    // One the song doesn't have falls through to the preference.
+    CHECK( plays( "live", "sheetmusic" ) == "sheetmusic" );
+    CHECK( plays( "live", "" ) == "sheetmusic" );
+
+    // The song's default comes after the preference and before the sheet-music chart.
+    song.m_defaultVersion = "chartgen";
+    CHECK( plays( "", "" ) == "chartgen" );
+    CHECK( plays( "", "sheetmusic" ) == "sheetmusic" );
+    CHECK( plays( "root", "" ) == "root" );
+    // "root" keeps a song with a sheet-music chart on its own.
+    song.m_defaultVersion = "root";
+    CHECK( plays( "", "" ) == "root" );
+    CHECK( plays( "", "sheetmusic" ) == "sheetmusic" );
+    // A default naming a chart that is gone is no default.
+    song.m_defaultVersion = "live";
+    CHECK( plays( "", "" ) == "sheetmusic" );
+
+    // A song of one chart plays it whatever is asked.
+    TrackData single;
+    single.m_chartKind = "chartgen";
+    CHECK( TrackDatabase::EffectiveVersion( single, "sheetmusic", "sheetmusic" ) == "root" );
+    CHECK( TrackDatabase::EffectiveVersion( single, "", "chartgen" ) == "root" );
+}
+
+
+TEST_CASE( "Chart versions: the version keys survive save and load, and aren't written when unset" )
+{
+    TrackData track;
+    track.m_chartKind = "sheetmusic";
+    track.m_charter = "Harmonix";
+    track.m_defaultVersion = "chartgen";
+    track.m_formerKeys = { "Band - Song (sheetmusic)" };
+    track.m_retiredKeys = { "BandSong", "Band-Song" };
+    json saved;
+    track.OnSaveTrackData( saved );
+
+    TrackData loaded;
+    loaded.OnLoadTrackData( saved );
+    CHECK( loaded.m_chartKind == "sheetmusic" );
+    CHECK( loaded.m_charter == "Harmonix" );
+    CHECK( loaded.m_defaultVersion == "chartgen" );
+    CHECK( loaded.m_formerKeys == track.m_formerKeys );
+    CHECK( loaded.m_retiredKeys == track.m_retiredKeys );
+
+    json plain;
+    TrackData().OnSaveTrackData( plain );
+    for( const char* key : { "ChartKind", "Charter", "DefaultVersion", "FormerKeys", "RetiredKeys" } )
+    {
+        CHECK_FALSE( plain.contains( key ) );
+    }
+    CHECK( TrackDatabase::ChartLabel( loaded ) == "Sheet music" );
+    loaded.m_chartKind = "original";
+    CHECK( TrackDatabase::ChartLabel( loaded ) == "Original (Harmonix)" );
+    loaded.m_chartKind = "chartgen";
+    loaded.m_charter = "ChartGen";
+    CHECK( TrackDatabase::ChartLabel( loaded ) == "ChartGen" );
+    loaded.m_charter = "Chezy, ChartGen (drums)";
+    CHECK( TrackDatabase::ChartLabel( loaded ) == "ChartGen drums (Chezy)" );
+}
+
+
+TEST_CASE( "Chart versions: merged folders' keys move to the song, unless the old folder is still a song" )
+{
+    const VersionedSong files;
+    std::vector<TrackData> songs = { files.Load() };
+    std::vector<TrackDatabase::KeyMove> moves = TrackDatabase::FormerKeyMoves( songs );
+    REQUIRE( moves.size() == 4 );
+    const auto find = [&moves]( const std::string& inFrom ) -> const TrackDatabase::KeyMove* {
+        for( const TrackDatabase::KeyMove& move : moves )
+        {
+            if( move.From == inFrom )
+            {
+                return &move;
+            }
+        }
+        return nullptr;
+    };
+    REQUIRE( find( "Band - Song" ) );
+    CHECK( find( "Band - Song" )->To == "Band - Song (Harmonix)" );
+    CHECK( find( "Band - Song" )->Version == "root" );
+    CHECK( find( "Band - Song" )->Records );
+    REQUIRE( find( "BandSong" ) );
+    CHECK_FALSE( find( "BandSong" )->Records );
+    REQUIRE( find( "Band - Song (ChartGen)" ) );
+    CHECK( find( "Band - Song (ChartGen)" )->Version == "chartgen" );
+    REQUIRE( find( "Band - Song (Harmonix) (sheetmusic)" ) );
+    CHECK( find( "Band - Song (Harmonix) (sheetmusic)" )->Version == "sheetmusic" );
+
+    // A player who still has the old ChartGen folder keeps its record where it is.
+    TrackData old;
+    old.m_trackSourcePath = "Assets/DLC/Band - Song (ChartGen)/song.ogg";
+    songs.push_back( old );
+    moves = TrackDatabase::FormerKeyMoves( songs );
+    CHECK( moves.size() == 3 );
+    CHECK( find( "Band - Song (ChartGen)" ) == nullptr );
 }

@@ -11,6 +11,7 @@ system's DejaVu, Liberation, Free and Noto faces, and for anything written by ha
 Permanent Marker (Apache 2.0) and Gochi Hand (OFL) in Assets/Fonts; the band names are made up.
 """
 import json
+import math
 import os
 import random
 import subprocess
@@ -862,6 +863,145 @@ def window_night():
     finish(n)
 
 
+# ---------------------------------------------------------------------------------------------
+# The story's keepsakes (Assets/Progression/Story.json Items; Tools/Hideout/story_items.py)
+
+def rug_bar():
+    """The dive bar's rug: a cheap oriental gone threadbare, a bald path worn up the middle and a
+    beer ring or two, the kick spur's holes punched near one end."""
+    n = "RugBar"
+    persian_rug(n, "rgb(104,46,38)", "rgb(36,30,34)", "rgb(176,134,74)", 351)
+    w, h = 768, 1024
+    rnd = random.Random(352)
+    rings = []
+    for _ in range(3):
+        x, y, r = rnd.randint(140, w - 140), rnd.randint(160, h - 160), rnd.randint(28, 46)
+        rings += ["-draw", f"circle {x},{y} {x + r},{y}"]
+    holes = []
+    for x in (w // 2 - 120, w // 2 + 120):
+        holes += ["-draw", f"circle {x},{h - 250} {x + 7},{h - 250}"]
+    # The worn path up the middle: the pile gone to the pale weft.
+    magick(out(n), "(", "-size", f"{w}x{h}", "xc:none", "-fill", "rgba(206,182,142,0.55)", "-draw", f"ellipse {w // 2},{h // 2} 150,400 0,360",
+           "-blur", "0x55", ")", "-compose", "over", "-composite",
+           "-fill", "none", "-stroke", "rgba(40,24,12,0.5)", "-strokewidth", 7, *rings,
+           "-stroke", "none", "-fill", "rgb(30,22,18)", *holes, out(n))
+    grain(out(n), 0.6, 353)
+    finish(n)
+
+
+def kick_head_signed():
+    """The food court's kick head: a coated white head covered in names, hearts and doodles from
+    the crowd, one in lipstick, the skate shop's sticker; nothing outside the circle."""
+    n = "KickHeadSigned"
+    rnd = random.Random(361)
+    names = ["Marisol", "big dave", "THE PRETZEL GUY", "Kenji :)", "Ola + Tim", "skate or die", "Bea", "ROSIE!!", "food court 4ever",
+             "Jules", "mall cop Ray", "Priya", "you rock", "Hank & Lou", "table 12", "Noor", "encore!!", "Sam (age 7)"]
+    inks = ["rgb(24,24,28)", "rgb(28,52,150)", "rgb(170,26,30)", "rgb(20,110,60)", "rgb(120,40,140)"]
+    marks = []
+    for i, name in enumerate(names):
+        a = i / len(names) * 6.283 + rnd.uniform(-0.15, 0.15)
+        r = rnd.uniform(70, 200)
+        x, y = 256 + r * math.cos(a), 256 + r * math.sin(a)
+        marks += ["-fill", rnd.choice(inks), "-font", rnd.choice([MARKER, HAND]), "-pointsize", rnd.randint(20, 30),
+                  "-annotate", f"{rnd.randint(-35, 35)}x{rnd.randint(-35, 35)}+{x - 256:+.0f}{y - 256:+.0f}", name]
+    magick("-size", "512x512", "xc:none", "-fill", "rgb(238,234,224)", "-draw", "circle 256,256 256,6",
+           "-fill", "none", "-stroke", "rgb(30,30,30)", "-strokewidth", 4, "-draw", "circle 256,256 256,20", "-stroke", "none",
+           "-fill", "rgb(250,200,40)", "-draw", "circle 150,372 150,326", "-fill", "rgb(24,24,28)", "-gravity", "center",
+           "-font", HEAVY, "-pointsize", 22, "-annotate", "-106+108", "GRIND", "-pointsize", 12, "-annotate", "-106+130", "SKATE SUPPLY",
+           *marks, "-fill", "none", "-stroke", "rgb(200,30,60)", "-strokewidth", 5,
+           "-draw", "path 'M 380,150 C 370,130 340,135 350,160 L 380,190 L 410,160 C 420,135 390,130 380,150 Z'", out(n))
+    magick(out(n), "(", "-size", "512x512", "xc:none", "-fill", "white", "-draw", "circle 256,256 256,6", ")", "-compose", "dst_in", "-composite", out(n))
+    finish(n)
+
+
+def family_photo():
+    """A drugstore print of the cousins dancing at the legion hall: streamers, a disco light, kids
+    and an aunt mid-twirl, slightly blurred and warm, in a white border."""
+    n = "FamilyPhoto"
+    rnd = random.Random(371)
+    people = []
+    for i in range(7):
+        x = 50 + i * 62 + rnd.randint(-12, 12)
+        tall = rnd.randint(110, 190) if i % 3 else rnd.randint(80, 110)
+        top = 330 - tall
+        shirt = rnd.choice(["rgb(210,60,60)", "rgb(60,120,210)", "rgb(240,200,60)", "rgb(80,170,90)", "rgb(220,120,180)", "rgb(250,250,240)"])
+        lean = rnd.randint(-14, 14)
+        people += ["-fill", shirt, "-draw", f"polygon {x - 22},{330} {x + 22},{330} {x + 16 + lean},{top + 34} {x - 16 + lean},{top + 34}",
+                   "-fill", rnd.choice(["rgb(236,190,150)", "rgb(190,130,90)", "rgb(130,84,56)", "rgb(220,170,130)"]),
+                   "-draw", f"circle {x + lean},{top + 18} {x + lean + 17},{top + 18}",
+                   "-fill", "rgb(50,36,28)", "-draw", f"ellipse {x + lean},{top + 8} 17,10 180,360",
+                   "-stroke", shirt, "-strokewidth", 9, "-draw", f"line {x - 14 + lean},{top + 48} {x - 40 + lean},{top + 10 + rnd.randint(0, 40)}",
+                   "-draw", f"line {x + 14 + lean},{top + 48} {x + 40 + lean},{top + 10 + rnd.randint(0, 40)}", "-stroke", "none"]
+    streamers = []
+    for i in range(9):
+        x = i * 56
+        streamers += ["-stroke", rnd.choice(["rgb(250,90,120)", "rgb(90,200,250)", "rgb(250,220,80)"]), "-strokewidth", 5, "-fill", "none",
+                      "-draw", f"bezier {x},0 {x + 28},50 {x + 56},0"]
+    magick("-size", "448x320", "gradient:rgb(120,70,50)-rgb(60,36,30)", *streamers, "-stroke", "none",
+           "-fill", "rgba(255,240,200,0.5)", "-draw", "circle 360,40 380,40", "-fill", "rgb(90,56,40)", "-draw", "rectangle 0,300 448,320",
+           *people, "-blur", "0x1.6", "-modulate", "105,85,100", "-fill", "rgb(255,200,140)", "-colorize", "12%", out(n))
+    grain(out(n), 0.5, 372)
+    magick(out(n), "-bordercolor", "rgb(246,244,236)", "-border", "22x22", out(n))
+    finish(n)
+
+
+def request_slip():
+    n = "RequestSlip"
+    lines = []
+    for i in range(7):
+        lines += ["-draw", f"line 14,{70 + i * 34} 242,{70 + i * 34}"]
+    magick("-size", "256x320", "xc:rgb(250,248,236)", "-stroke", "rgb(150,180,220)", "-strokewidth", 2, *lines, "-stroke", "rgb(220,120,120)",
+           "-draw", "line 40,0 40,320", "-stroke", "none", "-fill", "rgb(30,40,120)", "-font", HAND, "-pointsize", 30,
+           "-annotate", "+52+60", "REQUEST:", "-pointsize", 27, "-annotate", "+52+128", "the slow one", "-annotate", "+52+162", "for Nana's 80th",
+           "-annotate", "+52+196", "she dances", "-annotate", "+52+230", "every time!!", "-fill", "rgb(200,40,70)", "-annotate", "+120+290", "- Ava, 9",
+           out(n))
+    grain(out(n), 0.3, 381)
+    finish(n)
+
+
+def cafe_transfer():
+    n = "CafeTransfer"
+    magick("-size", "256x352", "xc:rgb(246,236,210)", "-fill", "rgb(120,70,40)", "-draw", "rectangle 0,0 256,58",
+           "-fill", "rgb(250,244,230)", "-gravity", "north", "-font", HEAVY, "-pointsize", 28, "-annotate", "+0+12", "THE DAILY GRIND",
+           "-gravity", "northwest", "-fill", "rgb(40,30,30)", "-font", HAND, "-pointsize", 26, "-annotate", "+18+80", "Transfer to:",
+           "-font", MARKER, "-pointsize", 30, "-annotate", "+18+112", "Cafe Lune", "-font", HAND, "-pointsize", 24,
+           "-annotate", "+18+170", "Thurs, 8pm. Bring", "-annotate", "+18+200", "the bucket kid.", "-annotate", "+18+240", "brushes only!",
+           "-annotate", "+18+300", "- Dee", "-fill", "none", "-stroke", "rgb(150,100,60)", "-strokewidth", 6,
+           "-draw", "circle 190,290 222,290", out(n))
+    grain(out(n), 0.35, 391)
+    finish(n)
+
+
+def headline_ticket():
+    n = "HeadlineTicket"
+    holes = []
+    for y in range(8, 256, 16):
+        holes += ["-draw", f"circle 512,{y} 515,{y}"]
+    magick("-size", "640x256", "gradient:rgb(250,236,196)-rgb(236,206,150)", "-fill", "rgb(150,30,36)", "-draw", "rectangle 0,0 640,46",
+           "-fill", "rgb(250,240,220)", "-font", HEAVY, "-pointsize", 30, "-annotate", "+22+35", "THE GARDENS  *  HOMETOWN NIGHT",
+           "-fill", "rgb(40,26,20)", "-font", HEAVY, "-pointsize", 54, "-annotate", "+22+120", "HEADLINER", "-font", BOLD, "-pointsize", 22,
+           "-annotate", "+24+160", "plus support. doors 7pm. all ages.", "-annotate", "+24+192", "FLOOR  GA  -  ADMIT ONE",
+           "-font", MONO, "-pointsize", 20, "-annotate", "+24+236", "No 000001", "-fill", "rgb(150,30,36)", "-font", HEAVY, "-pointsize", 26,
+           "-annotate", "90x90+566+40", "ADMIT ONE", "-fill", "rgb(120,100,80)", *holes, out(n))
+    grain(out(n), 0.35, 401)
+    finish(n)
+
+
+def mirror_tiles():
+    """Mirror ball facets: little grey squares in dark grout, each a slightly different shade."""
+    n = "MirrorTiles"
+    rnd = random.Random(411)
+    tiles = []
+    for row in range(16):
+        for col in range(32):
+            v = rnd.randint(150, 250)
+            if rnd.random() < 0.04:
+                v = 70
+            tiles += ["-fill", f"rgb({v},{v},{min(255, v + 6)})", "-draw", f"rectangle {col * 16 + 1},{row * 16 + 1} {col * 16 + 14},{row * 16 + 14}"]
+    magick("-size", "512x256", "xc:rgb(40,40,44)", *tiles, out(n))
+    finish(n)
+
+
 ALL = {
     "ConcreteBlock": concrete_block,
     "ConcreteFloor": concrete_floor,
@@ -929,6 +1069,13 @@ ALL = {
     "DawScreen": daw_screen,
     "CityNight": lambda: city("CityNight", True, 341),
     "CityDay": lambda: city("CityDay", False, 343),
+    "RugBar": rug_bar,
+    "KickHeadSigned": kick_head_signed,
+    "FamilyPhoto": family_photo,
+    "RequestSlip": request_slip,
+    "CafeTransfer": cafe_transfer,
+    "HeadlineTicket": headline_ticket,
+    "MirrorTiles": mirror_tiles,
 }
 
 

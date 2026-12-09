@@ -1668,6 +1668,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
         prop.WhenSet = marker->WhenSet;
         prop.Fade = std::max( marker->FadeSeconds, 0.f );
         prop.Mode = marker->Mode;
+        prop.Cull = marker->Cull && marker->Mode == VenueStory::Motion::Show;
         prop.Speed = std::clamp( marker->Speed, 0.01f, 1.f );
         Transform& transform = entity->GetComponent<Transform>();
         prop.Scale = transform.GetScale();
@@ -1782,14 +1783,22 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     m_storyCover.clear();
     m_storyTowers.clear();
     m_storyClearing.clear();
+    m_storyHeaps.clear();
+    m_storyHigh.clear();
+    m_storyNorth.clear();
+    m_storyDetail.clear();
     for( const auto& [flag, at] : m_storyLanding )
     {
-        // How high the sky is seen from, how much of it is cloud, how convective, and the gap
-        // round the camera.
+        // How high the sky is seen from, how much of it is cloud, how convective, the gap round
+        // the camera, the heaps standing in it, the high cloud over it and where north lies.
         std::vector<StorySkyKey>* track = flag.rfind( "alt_", 0 ) == 0 ? &m_storyAltitude
             : flag.rfind( "cover_", 0 ) == 0 ? &m_storyCover
             : flag.rfind( "towers_", 0 ) == 0 ? &m_storyTowers
-            : flag.rfind( "clear_", 0 ) == 0 ? &m_storyClearing : nullptr;
+            : flag.rfind( "clear_", 0 ) == 0 ? &m_storyClearing
+            : flag.rfind( "heaps_", 0 ) == 0 ? &m_storyHeaps
+            : flag.rfind( "high_", 0 ) == 0 ? &m_storyHigh
+            : flag.rfind( "north_", 0 ) == 0 ? &m_storyNorth
+            : flag.rfind( "detail_", 0 ) == 0 ? &m_storyDetail : nullptr;
         if( track )
         {
             StorySkyKey key;
@@ -1808,7 +1817,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
         key.Hour = key.Off ? 0.f : static_cast<float>( std::atof( flag.c_str() + 4 ) );
         m_storySky.push_back( key );
     }
-    for( std::vector<StorySkyKey>* keys : { &m_storySky, &m_storyAltitude, &m_storyCover, &m_storyTowers, &m_storyClearing } )
+    for( std::vector<StorySkyKey>* keys : { &m_storySky, &m_storyAltitude, &m_storyCover, &m_storyTowers, &m_storyClearing, &m_storyHeaps, &m_storyHigh, &m_storyNorth, &m_storyDetail } )
     {
         std::stable_sort( keys->begin(), keys->end(), []( const StorySkyKey& a, const StorySkyKey& b ) { return a.At < b.At; } );
     }
@@ -1844,6 +1853,13 @@ bool VenueShow::StoryFlagSet( const std::string& inFlag, double inSeconds ) cons
 }
 
 
+namespace
+{
+    // A culled story group (VenueStory::Cull) is switched back on this long before it shows.
+    constexpr double kStoryCullLead = 3.0;
+}
+
+
 void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
 {
     if( m_storyProps.empty() )
@@ -1859,8 +1875,9 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
     m_storyUpdated = now;
     const bool stalled = std::fabs( inSeconds - m_storySeconds ) < 1e-6;
     m_storyJumped = inSeconds < m_storySeconds - 0.05 || inSeconds - m_storySeconds > 1.0;
-    m_storyRetime = m_storyJumped || stalled || m_storyStalled || gap;
+    m_storyRetime = m_storyJumped || stalled || m_storyStalled || gap || m_storyWoken;
     m_storyStalled = stalled;
+    m_storyWoken = false;
     for( StoryProp& prop : m_storyProps )
     {
         if( !prop.Entity )
@@ -1886,6 +1903,27 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
         }
         const float eased = prop.Shown * prop.Shown * ( 3.f - 2.f * prop.Shown );
         prop.Entity->GetComponent<Transform>().SetScale( prop.Scale * std::max( eased, 0.0001f ) );
+        if( prop.Cull )
+        {
+            // Shrunk to a point it is still every triangle and every update it ever was (hell's
+            // circles, waiting under the road, were three million triangles in every shot that
+            // looked down). Off, then, while it is hidden and stays hidden: back on kStoryCullLead seconds before its
+            // flags show it, still shrunk, so that its fires have smoke over them and its loops
+            // are under way when it does, and the work of switching it on is not in the frame
+            // it appears in.
+            const double soon = inSeconds + kStoryCullLead;
+            const bool shownSoon = ( StoryFlagSet( prop.Flag, soon ) && ( prop.Unless.empty() || !StoryFlagSet( prop.Unless, soon ) ) ) == prop.WhenSet;
+            const bool off = prop.Shown <= 0.f && target <= 0.f && !shownSoon;
+            if( prop.Entity->IsActiveSelf() == off )
+            {
+                prop.Entity->SetActive( !off );
+                m_storyWoken = m_storyWoken || !off;
+                if( CommandLine::Has( "--highway-log" ) )
+                {
+                    BRUH_FMT( "Venue: story group on '%s' switched %s at %.1f s", prop.Flag.c_str(), off ? "off" : "on", inSeconds );
+                }
+            }
+        }
     }
     m_storySeconds = inSeconds;
     // Its lights dim with it: by every prop above them, so a group inside a hidden group is dark.
@@ -1998,6 +2036,11 @@ void VenueShow::UpdateShotSky()
         camera.ProceduralSky.CloudThickness = ground.CloudThickness;
         camera.ProceduralSky.Convection = 0.f;
         camera.ProceduralSky.CloudClearing = 0.f;
+        camera.ProceduralSky.CloudHeaps = 0.f;
+        camera.ProceduralSky.CloudHeapClearing = 0.f;
+        camera.ProceduralSky.HighCloud = 0.f;
+        camera.ProceduralSky.NorthOffset = 0.f;
+        camera.ProceduralSky.GroundColor = ground.GroundColor;
         camera.ProceduralSky.SceneUnderClouds = false;
     }
     else
@@ -2023,6 +2066,12 @@ namespace
     // cloud the scene's own haze is the cloud: this thick (a haze scale) where the cloud is full.
     constexpr float kClimbCloudBase = 400.f;
     constexpr float kClimbCloudThickness = 600.f;
+    // The heaps standing in it (heaps_ flags) top out this far above its base: over the height the
+    // climb ends at, so the set comes up among them and they still stand over it at the top.
+    constexpr float kClimbHeapHeight = 3400.f;
+    // The ground the sky shows far off under it (Moonlight::ProceduralSkySettings::GroundColor):
+    // the Earth's own fields and woods, where the sky's grey stood pale as sand beside them.
+    const Vector3 kClimbGroundColor( 0.09f, 0.12f, 0.06f );
     constexpr float kCloudHazeScale = 3.5f;
     // The gap in it they climb through (clear_ flags), and how far under the stage the set's
     // ground lies under the cloud: the sky's cloud is laid over it, so it shows through the gaps.
@@ -2133,6 +2182,35 @@ void VenueShow::UpdateStorySky( double inSeconds )
     StoryTrackAt( m_storyClearing, inSeconds, clearing );
     camera.ProceduralSky.CloudClearing = std::clamp( clearing * 0.01f, 0.f, 1.f );
     camera.ProceduralSky.CloudClearingRadius = kClimbClearingRadius;
+    float heaps = 0.f;
+    StoryTrackAt( m_storyHeaps, inSeconds, heaps );
+    camera.ProceduralSky.CloudHeaps = std::clamp( heaps * 0.01f, 0.f, 1.f );
+    if( !m_storyAltitude.empty() )
+    {
+        camera.ProceduralSky.CloudHeapHeight = kClimbHeapHeight;
+        // The heaps keep off the set the whole way up and down: each is kilometres across, and
+        // one let back in round it (as the layer's clearing is, to fall through) swelled out of
+        // the air beside it.
+        camera.ProceduralSky.CloudHeapClearing = 1.f;
+        camera.ProceduralSky.GroundColor = kClimbGroundColor;
+    }
+    float high = 0.f;
+    StoryTrackAt( m_storyHigh, inSeconds, high );
+    camera.ProceduralSky.HighCloud = std::clamp( high * 0.01f, 0.f, 1.f );
+    float north = 0.f;
+    StoryTrackAt( m_storyNorth, inSeconds, north );
+    camera.ProceduralSky.NorthOffset = north;
+    // How finely the clouds are drawn: the latest detail_ flag's, held (the picture's size goes
+    // by it, which is not a thing to turn a little every frame), and the standard before any.
+    float detail = 100.f;
+    for( const StorySkyKey& key : m_storyDetail )
+    {
+        if( key.At <= inSeconds )
+        {
+            detail = key.Hour;
+        }
+    }
+    camera.ProceduralSky.CloudQuality = detail * 0.01f;
     camera.ProceduralSky.SceneUnderClouds = !m_storyAltitude.empty();
     camera.ProceduralSky.SceneUnderCloudsBelow = kClimbGroundBelow;
     camera.ProceduralSky.SceneUnderCloudsBeyond = kClimbGroundBeyond;

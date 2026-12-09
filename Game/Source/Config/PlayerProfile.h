@@ -22,7 +22,8 @@ public:
     //   1: the first format.
     //   2: Story records gain Beaten, song records gain LastPlayed.
     //   3: MemberLooks and PlayerLook, the band's and the player's own looks and names as the player changed them.
-    static constexpr int kVersion = 3;
+    //   4: song records gain Versions, the bests of each chart of a song that has several.
+    static constexpr int kVersion = 4;
 
     // How one play of a song went, as the results screen shows it.
     struct SongResult
@@ -34,9 +35,9 @@ public:
         int TotalNotes = 0;
     };
 
-    // A song's bests across every play. Each best is kept on its own: the best score and the best
+    // A chart's bests across every play. Each best is kept on its own: the best score and the best
     // accuracy can come from different plays.
-    struct SongRecord
+    struct ChartRecord
     {
         int Plays = 0;
         int BestScore = 0;
@@ -46,6 +47,29 @@ public:
         // When it was last played: seconds since the Unix epoch, UTC. 0: not known (a record from
         // before version 2 that hasn't been played since).
         std::int64_t LastPlayed = 0;
+    };
+
+    // A song's record: its bests over every chart it has (what the collection, the radio and the
+    // stats read), and for a song with several charts (TrackData::m_versions) each chart's own
+    // in Versions, by version id (kRootVersion for the song's primary chart). Versions is empty
+    // for a song only ever played as one chart; the record itself is then that chart's.
+    struct SongRecord : ChartRecord
+    {
+        std::map<std::string, ChartRecord> Versions;
+    };
+    // The song's primary chart in SongRecord::Versions (TrackData::kRootVersion).
+    static constexpr const char* kRootVersion = "root";
+
+    // A song folder that was merged into another (TrackDatabase::FormerKeyMoves): what was kept
+    // under From belongs to To's chart Version now.
+    struct SongMove
+    {
+        std::string From;
+        std::string To;
+        std::string Version;
+        // False when From's chart was dropped: its place in RecentSongs moves, its record stays
+        // where it is (nothing reads it, nothing is thrown away).
+        bool Records = true;
     };
 
     // A practice lesson's results: the best accuracy, and the fastest tempo it passed at.
@@ -121,9 +145,23 @@ public:
     // can name the time. It is the latest play whatever the time says: LastPlayed becomes
     // inPlayedAt even when that is earlier. 0 or less leaves LastPlayed as it was.
     Outcome RecordSong( const std::string& inSongKey, const SongResult& inResult, std::int64_t inPlayedAt );
+    // A play of one chart of a song with several: the song's record takes it as RecordSong does,
+    // and so does the chart's own in Versions. The outcome is the chart's (a first play of the
+    // sheet-music chart is its best, whatever the other charts scored). The first time a song
+    // gets a version entry, what it had so far becomes its primary chart's. An empty version id
+    // is RecordSong.
+    Outcome RecordSongVersion( const std::string& inSongKey, const std::string& inVersionId, const SongResult& inResult );
+    Outcome RecordSongVersion( const std::string& inSongKey, const std::string& inVersionId, const SongResult& inResult, std::int64_t inPlayedAt );
     Outcome RecordLesson( const PracticeLesson& inLesson, int inBpm, double inAccuracy );
 
     const SongRecord* FindSong( const std::string& inSongKey ) const;
+    // One chart's record: its entry in Versions, or for the primary chart of a song with no
+    // entries yet the song's own. Null when that chart has no plays on record.
+    const ChartRecord* FindSongVersion( const std::string& inSongKey, const std::string& inVersionId ) const;
+    // Brings merged song folders' records and recents to the songs they are part of now. A moved
+    // record folds into To (plays added, bests kept, the later LastPlayed) and into To's Versions
+    // entry. True when anything changed; the caller saves. Running it again changes nothing.
+    bool RekeySongs( const std::vector<SongMove>& inMoves );
     const LessonRecord* FindLesson( const std::string& inLessonId ) const;
     // A story set's record by set id, or null for a set with none. (Story[id] makes an empty
     // one, so read through this.)

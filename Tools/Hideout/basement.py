@@ -16,12 +16,15 @@ Room space: x across (+x the couch side), y up, z from the stairs (the camera) t
 import math
 import random
 
+from hideoutgen import lava_lamp
+from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
                         boombox_display, clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import later, menu_only, milk_crate, records  # noqa: E402
+from hideoutgen import laptop_page, later, menu_only, milk_crate, records  # noqa: E402
 from hideoutgen import records_station  # noqa: E402
 from records_dress import record_milk_crate, shoebox, tape_pile, taped_wall  # noqa: E402
+from story_items import place_all  # noqa: E402
 
 H = 3.2        # half the width
 D = 6.0        # the back wall's face
@@ -127,6 +130,7 @@ def back_wall(s, geo, items, lights):
     sheet.components[0]["Rotation"] = [0.0, 0.0, -1.5]
     for x in (-1.12, 1.1):
         s.box(f"Thumbtack {x}", items, (x, 2.17, D - 0.016), (0.02, 0.02, 0.01), (0.8, 0.1, 0.1), shape="Sphere", shadows=False)
+    cartons = []
     rnd = random.Random(23)
     y = 0.72
     while y < 2.08:
@@ -135,8 +139,8 @@ def back_wall(s, geo, items, lights):
             behind_banner = abs(x) < 1.22 and y > 0.98
             if not behind_banner and rnd.random() > 0.08:
                 crooked = rnd.uniform(-2.5, 2.5) if rnd.random() > 0.05 else 14.0
-                textured(s.box(f"Egg Carton {x:.2f} {y:.2f}", items, (x, y, D - 0.02), (0.3, 0.3, 0.035), (1, 1, 1),
-                               rot=(0, 0, crooked), rough=1.0, shadows=False), "EggCarton")
+                cartons.append(textured(s.box(f"Egg Carton {x:.2f} {y:.2f}", items, (x, y, D - 0.02), (0.3, 0.3, 0.035), (1, 1, 1),
+                               rot=(0, 0, crooked), rough=1.0, shadows=False), "EggCarton"))
             x += 0.31
         y += 0.31
     # Christmas lights along the top, chasing the beat: one beat in four each.
@@ -192,21 +196,14 @@ def back_wall(s, geo, items, lights):
     # Posters either side.
     poster(s, items, "Poster Kick Drum Kids", "PosterKickDrumKids", (2.78, 1.72, D - 0.012), 0.42, 0.63, "-z", tilt=2.5)
     poster(s, items, "Calendar", "Calendar", (-2.62, 1.5, D - 0.012), 0.36, 0.48, "-z", tilt=-1.0)
+    return cartons
 
 
 def kit_corner(s, geo, items, stations, lights):
     drummer(s, items, (0.0, 0.0, 5.3), yaw=180.0)
     # The kick's front head with the band's name on it: Band builds the kick 0.9 m ahead of the
     # throne, its front head 0.24 m further (Kick.obj), so 4.16 here; a cut-out disc just proud of it.
-    head = textured(s.box("Kick Logo", items, (0.0, 0.31, 4.148), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False),
-                    "KickHead", emissive=True, emissive_intensity=0.25)
-    head.components[-1]["Material"]["AlphaCutoff"] = 0.5
-    band_name(head, "Unnamed")
-    blank = textured(s.box("Kick Logo Blank", items, (0.0, 0.31, 4.147), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False),
-                     "KickHeadBlank", emissive=True, emissive_intensity=0.25)
-    blank.components[-1]["Material"]["AlphaCutoff"] = 0.5
-    band_name(blank, "Named")
-    band_name_text(s, items, "Band Name On The Kick", (0.0, 0.34, 4.14), 0.07, (0.08, 0.08, 0.1), fit=9)
+    kick_logo(s, items, (0.0, 0.31, 4.148))
     # The imported guitar's neck points along -X and its strings face +Z.
     # Rest the body on the slab and the back of the neck against the amp's top front edge.
     guitar = s.entity("Guitar", items, (1.61, 0.291, 4.418), (180.0, 12.0, -80.0))
@@ -223,11 +220,14 @@ def kit_corner(s, geo, items, stations, lights):
     for i in range(-3, 4):
         s.box(f"Fan Grille Bar {i}", fan, (0.08, 0.6, i * 0.065), (0.007, 0.46, 0.008), STEEL, shadows=False)
     # Bucket drums: where it started.
-    for i, (x, z) in enumerate(((-1.0, 3.75), (-0.62, 3.52), (-1.28, 3.38))):
+    # The scuffed pail and sticks are the same ones that turn up on the stadium stage.
+    s.prop("First Bucket", items, "Assets/Venues/StoryStadium/Models/Bucket.obj", (-1.0, 0.0, 3.75), yaw=23)
+    s.prop("First Sticks", items, "Assets/Venues/StoryStadium/Models/Sticks.obj", (-1.0, 0.367, 3.75), yaw=-18)
+    for i, (x, z) in enumerate(((-0.62, 3.52), (-1.28, 3.38)), start=1):
         s.box(f"Bucket {i}", items, (x, 0.19, z), (0.3, 0.38, 0.3), ORANGE, shape="Cylinder", rough=0.55)
         s.box(f"Bucket Rim {i}", items, (x, 0.012, z), (0.32, 0.024, 0.32), (0.85, 0.35, 0.06), shape="Cylinder")
-    rod(s, items, "Bucket Stick L", (-1.1, 0.385, 3.65), (-0.78, 0.385, 3.85), 0.014, (0.86, 0.72, 0.46))
-    rod(s, items, "Bucket Stick R", (-1.05, 0.39, 3.62), (-0.74, 0.4, 3.8), 0.014, (0.86, 0.72, 0.46))
+        rod(s, items, f"Pail Grip {i}", (x - 0.08, 0.21, z - 0.13), (x + 0.08, 0.21, z - 0.13),
+            0.018, OFFWHITE)
     # The setlist, taped to the floor: the last songs played (the radio's, before there are any).
     setlist(s, items, (0.66, 0.003, 3.55), -12.0)
     # The amp the settings live in, its power light on.
@@ -390,13 +390,9 @@ def workbench(s, geo, items, stations, lights):
     met = slot(s, items, "Metronome", "Metronome")
     s.box("Metronome", met, (-H + 0.3, 0.96, bz + 0.27), (0.1, 0.18, 0.08), (0.45, 0.12, 0.08), rough=0.6)
     arm = s.entity("Metronome Arm", met, (-H + 0.3, 0.9, bz + 0.23))
-    motion(arm, "Sway", amount=25.0, speed=1.0, axis=(1, 0, 0))
+    motion(arm, "Sway", amount=25.0, speed=0.0, axis=(1, 0, 0), music=True)
     s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
-    lamp = slot(s, items, "Lava Lamp", "Lamp")
-    blob = s.box("Lava", lamp, (-H + 0.22, 1.02, bz + 0.6), (0.1, 0.3, 0.1), (0.9, 0.3, 0.6), shape="Capsule",
-                 emissive=(1.0, 0.25, 0.55), emissive_intensity=4.0)
-    glow_light(blob, color=(1.0, 0.3, 0.6), intensity=1.5, range_=2.0)
-    motion(blob, "Pulse", amount=0.3, speed=0.08)
+    lava_lamp(s, items, (-H + 0.22, 0.87, bz + 0.6))
     # The desk lamp clamped to the bench, pooled on the pad.
     base = (-H + 0.12, 0.87, bz + 0.55)
     elbow = (-H + 0.2, 1.38, bz + 0.4)
@@ -485,8 +481,8 @@ def front(s, geo, items, stations):
     cx, cz = -1.3, 1.9
     milk_crate(s, items, "Laptop Crate", (cx, 0.165, cz), (0.36, 0.33, 0.36), "CrateRed", inverted=True)
     s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (cx, 0.34, cz - 0.02))
-    textured(s.box("Laptop Screen", stations, (cx, 0.456, cz + 0.123), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
-                   shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1)
+    laptop_page(textured(s.box("Laptop Screen", stations, (cx, 0.456, cz + 0.123), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
+                   shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1))
     station(s, stations, "Laptop", "Laptop", (cx, 0.45, cz), (0.35, 0.5, -0.95), 40)
     # A board across two bricks brings the thrift-store keys up to beanbag height.
     for dx in (-0.21, 0.21):
@@ -611,9 +607,9 @@ def moving_in(s, items):
 def unlocked_extras(s, items):
     """The rest of the items' slots, so they appear here too once earned."""
     rug = slot(s, items, "Rug", "Rug", view=(0.8, 1.9, -2.4))
-    s.box("Rug", rug, (0.0, 0.005, 4.75), (2.5, 0.01, 2.2), (0.35, 0.18, 0.12), rough=1.0, shadows=False)
+    textured(s.box("Rug", rug, (0.0, 0.005, 4.75), (2.5, 0.01, 2.2), WHITE, rough=1.0, shadows=False), "RugRed")
     bag = slot(s, items, "Stick Bag", "StickBag")
-    s.box("Bag", bag, (1.11, 0.43, 4.65), (0.06, 0.4, 0.14), (0.1, 0.1, 0.12), rough=0.9)
+    s.prop("Bag", bag, "Assets/Models/Venue/CanvasStickBag.obj", (0.95, 0.011, 4.53), yaw=-12)
     spare = slot(s, items, "Spare Cymbal", "CymbalStand")
     rod(s, spare, "Stand", (-1.0, 0.0, 5.55), (-1.0, 1.18, 5.55), 0.025, CHROME, metallic=0.9)
     s.box("Cymbal", spare, (-1.0, 1.18, 5.55), (0.42, 0.012, 0.42), BRASS, rot=(-14, 0, 0), shape="Cylinder", metallic=0.9, rough=0.25)
@@ -622,20 +618,68 @@ def unlocked_extras(s, items):
         foot = (-1.0 + 0.21 * math.cos(angle), 0.01, 5.55 + 0.21 * math.sin(angle))
         rod(s, spare, f"Cymbal Leg {leg}", foot, (-1.0, 0.24, 5.55), 0.018, CHROME, metallic=0.9)
     neon = slot(s, items, "Neon Sign", "Neon")
-    sign = s.box("Neon", neon, (-1.55, 2.0, D - 0.04), (0.7, 0.16, 0.02), (0.2, 0.05, 0.1), emissive=(1.0, 0.15, 0.55),
-                 emissive_intensity=5.0, shadows=False)
+    sign = s.box("Neon", neon, (-1.55, 2.0, D - 0.04), (0.7, 0.16, 0.02), (0.11, 0.035, 0.05), rough=0.45)
     glow_light(sign, color=(1.0, 0.2, 0.6), intensity=2.0, range_=3.0)
     foam = slot(s, items, "Acoustic Foam", "Foam")
-    for i in range(4):
-        for j in range(3):
-            s.box(f"Foam {i}.{j}", foam, (H - 0.03, 0.9 + j * 0.5, -1.32 + i * 0.5), (0.06, 0.46, 0.46), (0.1, 0.1, 0.12), rough=1.0,
-                  shadows=False)
+    # Fitted wings flank the homemade band banner, below the window on the right.
+    for side in (-1, 1):
+        for column in range(3):
+            x = side * (1.33 + column * 0.32)
+            for row in range(2):
+                y = 0.86 + row * 0.58
+                textured(s.box(f"Absorber {side} {column} {row}", foam, (x, y, D - 0.018),
+                               (0.30, 0.55, 0.035), WHITE, rough=1.0), "FoamWedge")
     desk = slot(s, items, "Mixing Desk", "Desk")
     s.box("Desk", desk, (1.0, 0.8, 1.9), (1.0, 0.1, 0.55), (0.15, 0.15, 0.16), rot=(-10, 0, 0), rough=0.4)
     for x in (0.58, 1.42):
         for z in (1.7, 2.1):
             height = 0.75 + (z - 1.9) * math.tan(math.radians(10))
             s.box(f"Desk Leg {x} {z}", desk, (x, height / 2, z), (0.05, height, 0.05), STEEL)
+
+    return desk, neon
+
+
+def progression_dressing(s, items, cartons, desk, neon):
+    diy = stand_in(s, items, "Homemade Sound Treatment", "Foam")
+    for carton in cartons:
+        carton.parent = diy
+
+    offcut = stand_in(s, items, "Salvaged Drum Carpet", "Rug")
+    textured(s.box("Carpet Remnant", offcut, (0.0, 0.003, 4.85), (1.82, 0.006, 1.78),
+                   WHITE, rot=(0, -4, 0), shadows=False), "CarpetDark", tint=(0.55, 0.48, 0.40))
+    for x, z in ((-0.84, 4.05), (0.92, 4.15), (-0.93, 5.67)):
+        s.box("Gaffer Patch", offcut, (x, 0.008, z), (0.17, 0.003, 0.05), BLACK, rot=(0, 37, 0), shadows=False)
+
+    # Two generations of home recording occupy the same patch of slab.
+    demo = stand_in(s, items, "First Demo Setup", "Desk")
+    milk_crate(s, demo, "Borrowed Bottle Crate", (1.04, 0.165, 1.9), (0.4, 0.33, 0.34), "CrateBlue", inverted=True)
+    textured(s.box("Demo Board", demo, (1.04, 0.342, 1.9), (0.54, 0.024, 0.34), WHITE), "Plywood")
+    s.prop("Tape Deck", demo, "Assets/Hideout/Models/CassetteRadio.obj", (1.12, 0.445, 1.92), yaw=-82, scale=0.7)
+    s.prop("Practice Cassettes", demo, "Assets/Hideout/Models/DemoTapes.obj", (0.84, 0.354, 1.85), yaw=11)
+    s.prop("Spare Lead", demo, "Assets/Models/Venue/CableCoil.obj", (0.69, 0.0, 1.81), scale=0.65)
+
+    surface = s.entity("Console Surface", desk, (1.0, 0.8, 1.9), (-10, 0, 0))
+    for side in (-1, 1):
+        textured(s.box("Wood End Cheek", surface, (side * 0.484, 0.052, 0),
+                       (0.032, 0.03, 0.55), WHITE), "WoodDark")
+    for channel, level in enumerate((0.04, -0.02, 0.0, -0.055, 0.055, 0.02)):
+        x = -0.405 + channel * 0.074
+        s.box("Fader Track", surface, (x, 0.052, -0.06), (0.016, 0.004, 0.18), BLACK)
+        s.box("Fader Cap", surface, (x, 0.061, level - 0.06), (0.042, 0.015, 0.025), OFFWHITE)
+        s.box("Gain Knob", surface, (x, 0.068, 0.08), (0.031, 0.036, 0.031),
+              (0.24, 0.47, 0.46), shape="Cylinder")
+    s.prop("Sampler", surface, "Assets/Hideout/Models/BeatSampler.obj", (0.25, 0.05, -0.055))
+    s.prop("Interface", surface, "Assets/Hideout/Models/AudioInterface.obj", (0.26, 0.05, 0.15))
+    s.prop("Console Travel Case", desk, "Assets/Models/Venue/FlightCaseWide.obj", (1.0, 0, 1.9), scale=0.60)
+    # Slim wall washers frame the sheet without covering the player's name or record sleeves.
+    for x, colour in ((-1.17, (1.0, 0.22, 0.09)), (1.17, (0.10, 0.68, 0.86))):
+        s.box("Wall Washer Channel", neon, (x, 1.32, D - 0.065), (0.045, 0.98, 0.055), BLACK)
+        s.box("Wall Washer Lens", neon, (x, 1.32, D - 0.095), (0.022, 0.94, 0.009), colour,
+              emissive=colour, emissive_intensity=4.0, shadows=False)
+        light(s, neon, "Wall Washer Spill", (x, 1.32, D - 0.16), color=colour, intensity=4.0, range_=2.1)
+    scrawl(s, neon, "On Air Lettering", (-1.55, 2.0, D - 0.054), "ON AIR", 0.12,
+           (1.0, 0.38, 0.55), lit=False)
+
 
 
 def band(s, items):
@@ -674,7 +718,7 @@ def build_basement():
     marks = s.group("Markers", root)
     shell(s, geo)
     stairs(s, geo, items)
-    back_wall(s, geo, items, lights)
+    cartons = back_wall(s, geo, items, lights)
     kit_corner(s, geo, items, stations, lights)
     couch_corner(s, geo, items, stations, lights)
     camcorder(s, items, lights)
@@ -683,7 +727,7 @@ def build_basement():
     gig_board(s, geo, items, stations)
     trophies(s, items, stations)
     front(s, geo, items, stations)
-    unlocked_extras(s, items)
+    desk, neon = unlocked_extras(s, items)
     wishlist(s, items, stations)
     stand_ins(s, items)
     moving_in(s, items)
@@ -700,4 +744,15 @@ def build_basement():
     later(s, lambda: collection(s, items))
     # The records station: the crates, from over the box fan, the covers facing the camera.
     later(s, lambda: records_station(s, stations, (-2.9, 0.45, 5.0), (2.1, 1.05, -0.75), 50.0))
+    # The story's keepsakes (Tools/Hideout/story_items.py): the busking crate under the stairs, the
+    # café transfer and the first tip over the BASSIST WANTED ad, the brushes on the magazines.
+    later(s, lambda: place_all(s, items, {
+        "milk-crate": ((-2.72, 0.0, 0.95), -30.0),
+        "drilled-loonie": ((-H + 0.031, 1.875, 4.56), -90.0),
+        "espresso-tin": ((-H + 0.45, 0.915, 4.32), 20.0),
+    }))
+    # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
+    # nothing under it, for the new items' tour and the wishlist's SHOW ME).
+    later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.0, 0.75, 4.7), view=(0.3, 0.6, -2.3)))
+    later(s, lambda: progression_dressing(s, items, cartons, desk, neon))
     return s

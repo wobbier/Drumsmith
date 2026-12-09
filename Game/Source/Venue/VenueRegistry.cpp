@@ -387,7 +387,8 @@ bool VenueRegistry::ForSong( const TrackData& inTrack, VenueEntry& outEntry ) co
     {
         return false;
     }
-    std::string directory = inTrack.GetDirectory();
+    // (A chart version's venue is its song's.)
+    std::string directory = inTrack.SongDirectory();
     while( !directory.empty() && ( directory.back() == '/' || directory.back() == '\\' ) )
     {
         directory.pop_back();

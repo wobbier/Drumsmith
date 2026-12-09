@@ -92,7 +92,9 @@ void VocalsTestCore::OnStart()
 #if USING( ME_FMOD )
     audioCore = GetEngine().AudioThread;
     audioSystem = audioCore->GetSystem();
-    testVocals = MakeShared<Sound>( Path( "Assets/DLC/Saosin - Mookies Last Christmas/vocals.ogg" ), audioSystem );
+    // (A vocal stem of the local library: the legacy Saosin folder this used went when its song's
+    // folders were merged.)
+    testVocals = MakeShared<Sound>( Path( "Assets/DLC/Amy Winehouse - Rehab/vocals.ogg" ), audioSystem );
 
 
     audioSystem->playSound( testVocals->Handle, 0, false, &channel );

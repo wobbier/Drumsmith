@@ -220,7 +220,7 @@ TEST_CASE( "Profile: member looks are saved, read back, and a version 2 profile 
     profile.MemberLooks["ness"] = { "Nessie", "BodyType1_Son_01", "", { "hat-beanie", "chain-gold" } };
     profile.MemberLooks["blank"] = {};
     const json written = profile.ToJson();
-    CHECK( written["Version"] == 3 );
+    CHECK( written["Version"] == PlayerProfile::kVersion );
     REQUIRE( written["MemberLooks"].is_object() );
     CHECK( written["MemberLooks"].size() == 1 );     // nothing changed: not written
     CHECK( written["MemberLooks"]["ness"]["Name"] == "Nessie" );

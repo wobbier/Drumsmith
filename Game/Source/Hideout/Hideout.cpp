@@ -14,6 +14,7 @@
 #include "Venue/VenuePlan.h"
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Components/Transform.h"
+#include "Components/UI/UISurface.h"
 #include "Config/PlayerProfile.h"
 #include "Core/CommandLine.h"
 #include "CoreGame/BandSession.h"
@@ -698,7 +699,7 @@ void Hideout::UpdateFocus( float inDeltaTime )
     {
         return;
     }
-    const float distance = Vector3::Distance( m_current.Eye, m_current.Target );
+    const float distance = m_library && m_shelfFocus > 0.f ? m_shelfFocus : Vector3::Distance( m_current.Eye, m_current.Target );
     m_focus += ( distance - m_focus ) * ( 1.f - std::exp( -inDeltaTime * 5.f ) );
     post->DoFFocusDistance = m_focus;
 }
@@ -1565,6 +1566,28 @@ bool Hideout::Load( bool inEvaluate )
     {
         m_overlayHidden = true;
     }
+    // A laptop station's screen: the nearest page-showing surface within reach of it.
+    for( Station& station : m_stations )
+    {
+        if( station.Kind != static_cast<int>( HideoutStation::Kind::Laptop ) )
+        {
+            continue;
+        }
+        float nearest = 1.5f;
+        for( Entity* entity : entities )
+        {
+            Transform* transform = entity->TryGetComponent<Transform>();
+            if( transform && entity->HasComponent<UISurface>() )
+            {
+                const float distance = Vector3::Distance( transform->GetWorldPosition(), station.Position );
+                if( distance < nearest )
+                {
+                    nearest = distance;
+                    station.Screen = EntityHandle( entity->GetId(), m_world );
+                }
+            }
+        }
+    }
     m_ready = true;
     const double loadMs = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - started ).count();
     INFO_FMT( "[Hideout]", "%s: %d stations, %d locked items hidden, %s%s, %s, %d entities, loaded in %.0f ms", scenePath.c_str(),
@@ -1736,7 +1759,7 @@ void Hideout::Tour( const std::vector<std::string>& inItems )
         const auto slot = std::find_if( m_slots.begin(), m_slots.end(), [item]( const SlotView& inSlot ) { return inSlot.Slot == item->Slot; } );
         if( slot != m_slots.end() )
         {
-            m_reveals.push_back( { "NEW: " + item->Name, std::string(), slot->Centre, slot->Size, slot->View, 2.6f } );
+            m_reveals.push_back( { "NEW: " + item->Name, std::string(), slot->Centre, slot->Size, slot->View, 2.6f, slot->Slot } );
         }
     }
     m_reveal = -1;
@@ -1763,7 +1786,7 @@ void Hideout::ShowItem( int inItem )
     Choose( -1 );
     m_noticeShown = false;
     m_reveals = { { ( in ? "" : "SOON: " ) + item.Name, in ? item.Description : progression.HowToUnlock( item.Id, profile ), slot->Centre, slot->Size,
-        slot->View, 4.f } };
+        slot->View, 4.f, slot->Slot } };
     m_reveal = -1;
     m_revealAge = 0.f;
 }
@@ -1827,6 +1850,10 @@ Hideout::Pose Hideout::PoseOf( int inStation ) const
     }
     const Station& station = m_stations[inStation];
     Pose pose;
+    if( PoseOfScreen( station, pose ) )
+    {
+        return pose;
+    }
     pose.Target = station.Position;
     pose.Eye = station.Position + station.ViewOffset;
     pose.FieldOfView = station.FieldOfView;
@@ -1846,25 +1873,217 @@ Hideout::Pose Hideout::PoseOf( int inStation ) const
 }
 
 
-Hideout::Pose Hideout::PoseOfReveal( const Reveal& inReveal ) const
+bool Hideout::PoseOfScreen( const Station& inStation, Pose& outPose ) const
 {
+    Entity* entity = inStation.Screen.Get();
+    UISurface* surface = entity ? entity->TryGetComponent<UISurface>() : nullptr;
+    UISurface::WorldRect rect;
+    if( !surface || !surface->GetWorldRect( rect ) || rect.HalfHeight <= 0.f )
+    {
+        return false;
+    }
+    // Straight on, so the page reads, at the distance where it fills 90% of the picture's
+    // height or width, whichever runs out first.
+    constexpr float kFill = 0.9f;
+    const float fov = inStation.FieldOfView;
+    const float tanHalf = std::tan( fov * 0.5f * 0.01745329f );
+    const float aspect = std::max( WindowAspect(), 0.1f );
+    const float distance = std::max( rect.HalfHeight / ( tanHalf * kFill ), rect.HalfWidth / ( tanHalf * aspect * kFill ) );
+    outPose.Target = rect.Center;
+    outPose.Eye = rect.Center + rect.Normal * distance;
+    outPose.FieldOfView = fov;
+    return true;
+}
+
+
+bool Hideout::ChooseKind( int inKind )
+{
+    for( int i = 0; i < static_cast<int>( m_stations.size() ); ++i )
+    {
+        if( m_stations[i].Kind == inKind )
+        {
+            Choose( i );
+            return true;
+        }
+    }
+    return false;
+}
+
+
+bool Hideout::HasLaptopScreen() const
+{
+    return std::any_of( m_stations.begin(), m_stations.end(), []( const Station& inStation ) {
+        return inStation.Kind == static_cast<int>( HideoutStation::Kind::Laptop ) && inStation.Screen.Get() != nullptr;
+    } );
+}
+
+
+Vector3 Hideout::RevealView( const std::string& inSlot, const Vector3& inCentre, float inSize, const Vector3& inView ) const
+{
+    if( inView.x != 0.f || inView.y != 0.f || inView.z != 0.f )
+    {
+        return inView;
+    }
     // From the doorway's side of it (most things are on a wall, and the way to it is clear from
     // there), far enough back for the whole thing, never below head height.
+    const glm::vec3 centre = inCentre.InternalVector;
+    glm::vec3 away = m_overview.Eye.InternalVector - centre;
+    away.y = 0.f;
+    away = glm::length( away ) > 0.01f ? glm::normalize( away ) : glm::vec3( 0.f, 0.f, -1.f );
+    const float distance = std::clamp( 0.6f + inSize * 1.6f, 0.9f, 4.2f );
+    const float rise = 0.3f + inSize * 0.25f;
+    const auto eyeAt = [&]( float inTurn, float inDistance, float inRise ) {
+        const glm::vec3 way = glm::angleAxis( glm::radians( inTurn ), glm::vec3( 0.f, 1.f, 0.f ) ) * away;
+        glm::vec3 eye = centre + way * inDistance + glm::vec3( 0.f, inRise, 0.f );
+        eye.y = std::max( eye.y, 1.15f );
+        return eye;
+    };
+    // Whether the line from the eye to the item crosses a box, not counting the item's own
+    // pieces, a box the item sits in or on (the bench under the pad, the wall behind the
+    // flyer), or its last few centimetres.
+    const auto blocked = [&]( const glm::vec3& inEye, float inClearance ) {
+        for( const Obstacle& obstacle : m_obstacles )
+        {
+            if( !inSlot.empty() && obstacle.Slot == inSlot )
+            {
+                continue;
+            }
+            const glm::quat inverse = glm::conjugate( obstacle.Rotation );
+            const glm::vec3 to = ( inverse * ( centre - obstacle.Centre ) ) / obstacle.Half;
+            if( glm::all( glm::lessThanEqual( glm::abs( to ), glm::vec3( 1.02f ) ) ) )
+            {
+                continue;
+            }
+            // Not right up against anything either: a shop light filling half the picture.
+            const glm::vec3 outside = glm::max( glm::abs( inverse * ( inEye - obstacle.Centre ) ) - obstacle.Half, glm::vec3( 0.f ) );
+            if( glm::length( outside ) < inClearance )
+            {
+                return true;
+            }
+            if( obstacle.Small )
+            {
+                continue;
+            }
+            const glm::vec3 from = ( inverse * ( inEye - obstacle.Centre ) ) / obstacle.Half;
+            // The segment against the box [-1, 1] on each axis (slabs), up to just short of the item.
+            const float reach = std::max( 0.f, 1.f - 0.08f / std::max( glm::length( centre - inEye ), 0.01f ) );
+            float enter = 0.f;
+            float leave = reach;
+            const glm::vec3 delta = to - from;
+            bool apart = false;
+            for( int axis = 0; axis < 3 && !apart; ++axis )
+            {
+                if( std::abs( delta[axis] ) < 1e-6f )
+                {
+                    apart = std::abs( from[axis] ) > 1.f;
+                    continue;
+                }
+                float t0 = ( -1.f - from[axis] ) / delta[axis];
+                float t1 = ( 1.f - from[axis] ) / delta[axis];
+                if( t0 > t1 ) std::swap( t0, t1 );
+                enter = std::max( enter, t0 );
+                leave = std::min( leave, t1 );
+                apart = enter > leave;
+            }
+            if( !apart )
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+    // Swing round it, a little at a time either way, then come closer, then try level with it
+    // (a sign up by the ceiling), higher, and lower. Kept 40 cm clear of everything
+    // first; where that can't be done, only out of it.
+    for( const float clearance : { 0.4f, 0.f } )
+    {
+        for( const float lift : { rise, 0.f, rise + 0.55f, -0.35f } )
+        {
+            for( const float scale : { 1.f, 0.75f, 0.55f } )
+            {
+                const float closer = std::max( distance * scale, 0.6f + inSize );
+                for( const float turn : { 0.f, 20.f, -20.f, 40.f, -40.f, 60.f, -60.f, 80.f, -80.f } )
+                {
+                    const glm::vec3 eye = eyeAt( turn, closer, lift );
+                    if( !blocked( eye, clearance ) )
+                    {
+                        return Vector3( eye - centre );
+                    }
+                }
+            }
+        }
+    }
+    return Vector3( eyeAt( 0.f, distance, rise ) - centre );
+}
+
+
+Hideout::Pose Hideout::PoseOfReveal( const Reveal& inReveal ) const
+{
     Pose pose;
     pose.Target = inReveal.Centre;
-    Vector3 away = m_overview.Eye - inReveal.Centre;
-    away.y = 0.f;
-    const float length = std::sqrt( away.x * away.x + away.z * away.z );
-    away = length > 0.01f ? away * ( 1.f / length ) : Vector3( 0.f, 0.f, -1.f );
-    const float distance = std::clamp( 0.9f + inReveal.Size * 1.4f, 1.4f, 4.2f );
-    pose.Eye = inReveal.Centre + away * distance + Vector3( 0.f, 0.3f + inReveal.Size * 0.25f, 0.f );
-    pose.Eye.y = std::max( pose.Eye.y, 1.15f );
-    if( inReveal.View.x != 0.f || inReveal.View.y != 0.f || inReveal.View.z != 0.f )
-    {
-        pose.Eye = inReveal.Centre + inReveal.View;
-    }
+    const bool viewed = inReveal.Placed || inReveal.View.x != 0.f || inReveal.View.y != 0.f || inReveal.View.z != 0.f;
+    pose.Eye = inReveal.Centre + ( viewed ? inReveal.View : RevealView( std::string(), inReveal.Centre, inReveal.Size, inReveal.View ) );
     pose.FieldOfView = 44.f;
     return pose;
+}
+
+
+void Hideout::GatherObstacles()
+{
+    // What could stand between the tour's camera and an item: everything drawn in the room
+    // that's big enough to matter (the walls, the furniture, the couch), as boxes. A primitive is
+    // its own box, turned as it is; a model's piece is the box round it, square to the room.
+    // Sticks and pins never hide anything.
+    m_obstacles.clear();
+    const std::function<void( Transform& )> walk = [&]( Transform& inTransform ) {
+        Entity* entity = inTransform.Parent.Get();
+        const Mesh* mesh = entity ? entity->TryGetComponent<Mesh>() : nullptr;
+        if( mesh )
+        {
+            Obstacle obstacle;
+            if( mesh->GetType() == Moonlight::MeshType::Model )
+            {
+                const AABB bounds = mesh->GetWorldBounds( inTransform.GetLocalToWorldMatrix() );
+                if( bounds.IsValid() )
+                {
+                    obstacle.Centre = ( bounds.Min.InternalVector + bounds.Max.InternalVector ) * 0.5f;
+                    obstacle.Half = ( bounds.Max.InternalVector - bounds.Min.InternalVector ) * 0.5f;
+                }
+            }
+            else
+            {
+                obstacle.Centre = inTransform.GetWorldPosition().InternalVector;
+                obstacle.Rotation = inTransform.GetWorldRotation().InternalQuat;
+                obstacle.Half = glm::abs( inTransform.GetWorldScale().InternalVector );
+            }
+            const float reach = std::max( { obstacle.Half.x, obstacle.Half.y, obstacle.Half.z } );
+            // A stick or a pin can't hide anything, but a bulb that small still fills the picture
+            // right in front of the lens: those only keep the camera away.
+            obstacle.Small = reach < 0.06f;
+            if( reach >= 0.01f )
+            {
+                obstacle.Half = glm::max( obstacle.Half, glm::vec3( 0.005f ) );
+                for( Transform* up = &inTransform; up; up = up->GetParentTransform() )
+                {
+                    Entity* owner = up->Parent.Get();
+                    if( const HideoutItemSlot* slot = owner ? owner->TryGetComponent<HideoutItemSlot>() : nullptr )
+                    {
+                        obstacle.Slot = slot->Slot;
+                        break;
+                    }
+                }
+                m_obstacles.push_back( obstacle );
+            }
+        }
+        for( Transform* child : inTransform.GetChildren() )
+        {
+            if( child ) walk( *child );
+        }
+    };
+    for( const EntityHandle& root : m_roots )
+    {
+        if( root && root->TryGetComponent<Transform>() ) walk( root->GetComponent<Transform>() );
+    }
 }
 
 
@@ -3038,6 +3257,14 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         }
     }
     const bool showing = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() );
+    if( showing && !m_reveals[m_reveal].Placed )
+    {
+        // Where to see it from, worked out as it comes up: by then the room's models have loaded.
+        Reveal& reveal = m_reveals[m_reveal];
+        GatherObstacles();
+        reveal.View = RevealView( reveal.Slot, reveal.Centre, reveal.Size, reveal.View );
+        reveal.Placed = true;
+    }
     inUi.ModelSetString( inModel, "hideout_reveal", showing ? m_reveals[m_reveal].Label : std::string() );
     inUi.ModelSetString( inModel, "hideout_reveal_how", showing ? m_reveals[m_reveal].How : std::string() );
     // The hover light eases up over the pointed-at station (a little above it, toward the camera),
@@ -3133,6 +3360,11 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         load( "Assets/Practice.lvl" );
         return Action::None;
     case HideoutStation::Kind::Laptop:
+        // The store opens on the laptop's own screen; a room without one still has its scene.
+        if( m_stations[m_chosen].Screen.Get() != nullptr )
+        {
+            return Action::OpenDLC;
+        }
         load( "Assets/DLC.lvl" );
         return Action::None;
     case HideoutStation::Kind::Mixer:

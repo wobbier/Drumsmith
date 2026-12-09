@@ -1,0 +1,540 @@
+{
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "4a41712cc4cece23",
+   "Name": "Lava Lamp Assembly",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "504b19d9a32aaa93",
+   "Name": "Spun aluminium housing",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/LavaLampHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "7fdb3a6e890bc8eb",
+   "Name": "Smoke violet glass",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.21,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0695,
+      0.153,
+      0.0695
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.16,
+       0.62
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.12,
+      "EmissiveColor": [
+       0.39,
+       0.17,
+       0.65
+      ],
+      "EmissiveIntensity": 0.6,
+      "RenderMode": 1,
+      "Opacity": 0.24
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "49369341962d1c2e",
+   "Name": "Heated wax pool",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.112,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.048,
+      0.0175,
+      0.048
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.21,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.34,
+      "EmissiveColor": [
+       1.0,
+       0.14,
+       0.19
+      ],
+      "EmissiveIntensity": 1.65
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "700fa44d434de471",
+   "Name": "Cooling wax crown",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.323,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0395,
+      0.018,
+      0.0395
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.21,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.34,
+      "EmissiveColor": [
+       1.0,
+       0.14,
+       0.19
+      ],
+      "EmissiveIntensity": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "46e94e72ca26fd39",
+   "Name": "Plume current",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.014,
+      0.122,
+      0.005
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Bob",
+     "Amount": 0.188,
+     "Speed": 0.052,
+     "Axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "1c0afaf997d60289",
+   "Name": "Plume",
+   "DestroyOnLoad": true,
+   "Parent": "46e94e72ca26fd39",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.026,
+      0.0286,
+      0.026
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.21,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.34,
+      "EmissiveColor": [
+       1.0,
+       0.14,
+       0.19
+      ],
+      "EmissiveIntensity": 1.25
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Breathe",
+     "Amount": 0.42,
+     "Speed": 0.104,
+     "Axis": [
+      -0.35,
+      1.0,
+      -0.35
+     ],
+     "Phase": 0.25,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "7b4815a17777e462",
+   "Name": "Pearl current",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.021,
+      0.122,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Bob",
+     "Amount": 0.188,
+     "Speed": 0.063,
+     "Axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Phase": 0.46,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "654626c2654f4801",
+   "Name": "Pearl",
+   "DestroyOnLoad": true,
+   "Parent": "7b4815a17777e462",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.016,
+      0.0176,
+      0.016
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.21,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.34,
+      "EmissiveColor": [
+       1.0,
+       0.14,
+       0.19
+      ],
+      "EmissiveIntensity": 1.25
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Breathe",
+     "Amount": 0.42,
+     "Speed": 0.126,
+     "Axis": [
+      -0.35,
+      1.0,
+      -0.35
+     ],
+     "Phase": 0.17,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "7c3bde9d3968bc6f",
+   "Name": "Satellite current",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.006,
+      0.122,
+      0.016
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Bob",
+     "Amount": 0.188,
+     "Speed": 0.044,
+     "Axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Phase": 0.73,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "105ed1df2e2c62b2",
+   "Name": "Satellite",
+   "DestroyOnLoad": true,
+   "Parent": "7c3bde9d3968bc6f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.011,
+      0.0121,
+      0.011
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.21,
+       0.28
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.34,
+      "EmissiveColor": [
+       1.0,
+       0.14,
+       0.19
+      ],
+      "EmissiveIntensity": 1.25
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Breathe",
+     "Amount": 0.42,
+     "Speed": 0.088,
+     "Axis": [
+      -0.35,
+      1.0,
+      -0.35
+     ],
+     "Phase": 0.71,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "55730d7e4eb1f198",
+   "Name": "Heater glow",
+   "DestroyOnLoad": true,
+   "Parent": "4a41712cc4cece23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.13,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.19,
+      0.26
+     ],
+     "Intensity": 0.9,
+     "Range": 1.4,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  }
+ ],
+ "AssetGUID": "66c703305830e1eb"
+}

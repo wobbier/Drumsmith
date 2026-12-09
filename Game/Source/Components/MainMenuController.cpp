@@ -3,6 +3,8 @@
 #include "Midi/DrumMenuNav.h"
 #include <optick.h>
 #include "Core/CommandLine.h"
+#include "Components/DLCMenuController.h"
+#include "Components/Hideout/HideoutMarkers.h"
 #include "Components/TrackListMenuController.h"
 
 #include <Components/UI/UIDocument.h>
@@ -133,6 +135,50 @@ void MainMenuController::SetLibraryOpen( bool inOpen )
         m_library->Close();
     }
     INFO_FMT( "[Library]", "%s", inOpen ? "open" : "closed" );
+}
+
+
+void MainMenuController::SetStoreOpen( bool inOpen )
+{
+    if( !m_store || inOpen == m_storeOpen )
+    {
+        return;
+    }
+    m_storeOpen = inOpen;
+    // The menu's labels go while the laptop's screen has the store; showing its document puts
+    // the page on the screen (UISurface), hiding it puts the wallpaper back.
+    const auto show = []( Entity* inEntity, bool inVisible ) {
+        if( inEntity && inEntity->HasComponent<UIDocument>() )
+        {
+            inEntity->GetComponent<UIDocument>().Visible = inVisible;
+        }
+    };
+    show( Parent ? Parent.Get() : nullptr, !inOpen );
+    show( m_store->Parent.Get(), inOpen );
+    if( inOpen )
+    {
+        m_store->Open();
+    }
+    else
+    {
+        m_store->Close();
+        m_hideout->Back();
+    }
+    INFO_FMT( "[Store]", "%s", inOpen ? "open on the laptop" : "closed" );
+}
+
+
+void MainMenuController::GoToStore()
+{
+    if( m_store && m_hideout->IsReady() && m_hideout->HasLaptopScreen() )
+    {
+        SetLibraryOpen( false );
+        m_hideout->ChooseKind( static_cast<int>( HideoutStation::Kind::Laptop ) );
+        return;
+    }
+    LoadSceneEvent load;
+    load.Level = "Assets/DLC.lvl";
+    load.Queue();
 }
 
 
@@ -527,8 +573,9 @@ void MainMenuController::OpenSettings( bool inOpen )
 void MainMenuController::Update( float dt )
 {
     OPTICK_EVENT( "MainMenuController::Update" );
-    // Behind the library the radio is its previews: no song of the radio's own starts.
-    if( !m_libraryOpen )
+    // Behind the library and the store the radio is their previews: no song of the radio's own
+    // starts.
+    if( !m_libraryOpen && !m_storeOpen )
     {
         m_radioUtils->OnUpdate( dt );
     }
@@ -574,10 +621,32 @@ void MainMenuController::Update( float dt )
     if( m_libraryOpen && m_library )
     {
         m_library->Update( dt );
-        if( m_library->TakeCloseRequest() )
+        if( m_library->TakeStoreRequest() )
+        {
+            GoToStore();
+        }
+        else if( m_library->TakeCloseRequest() )
         {
             SetLibraryOpen( false );
         }
+        return;
+    }
+    // The store on the laptop has the input (DLCMenuController reads Back); the room carries
+    // on behind it.
+    if( m_storeOpen && m_store )
+    {
+        if( m_store->TakeLibraryRequest() )
+        {
+            SetStoreOpen( false );
+            SetLibraryOpen( true );
+            return;
+        }
+        if( m_store->TakeCloseRequest() )
+        {
+            SetStoreOpen( false );
+            return;
+        }
+        m_hideout->Update( dt, *ui, kModel );
         return;
     }
     const bool settingsOpen = ui->ModelGetNumber( kModel, "settings_open" ) != 0;
@@ -843,6 +912,11 @@ void MainMenuController::Update( float dt )
     case Hideout::Action::ShowRadio:
         m_radioUtils->HandleEvent( "radio_show", json::array() );
         break;
+    case Hideout::Action::OpenDLC:
+        // MenuCore hands over the room's store each frame: a room loaded this very frame (a
+        // capture's --hideout-station) has it from the next one.
+        m_storeWait = 3;
+        break;
     case Hideout::Action::Quit:
 #if !USING( ME_EDITOR )
         GetEngine().Quit();
@@ -850,6 +924,21 @@ void MainMenuController::Update( float dt )
         break;
     case Hideout::Action::None:
         break;
+    }
+    if( m_storeWait > 0 )
+    {
+        if( m_store )
+        {
+            m_storeWait = 0;
+            SetStoreOpen( true );
+        }
+        else if( --m_storeWait == 0 )
+        {
+            YIKES( "[Store] the laptop has a page but no DLCMenuController; loading the store's scene" );
+            LoadSceneEvent load;
+            load.Level = "Assets/DLC.lvl";
+            load.Queue();
+        }
     }
     PumpServerChecks();
     if( settingsOpen )
