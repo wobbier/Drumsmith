@@ -477,6 +477,20 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
     constexpr int kHiHatSizzle = 8;
     std::map<int, std::vector<Span>> techniques;
     std::map<int, int> openTechnique;
+    // Drumsmith's own strokes, which a Rock Band gem cannot say: SysEx phrases F0 7D 'D' 'S'
+    // <difficulty> <gem> <code> <1 on / 0 off> F7 (7D is MIDI's manufacturer ID for non-commercial
+    // use, so no other game reads them; they play the plain gem underneath). The gem is its offset
+    // from the difficulty's kick (1 red, 2 yellow, 3 blue, 4 green). Codes: 1 crash 2, 2 splash,
+    // 3 china (on a cymbal gem), 4 bell (on a cymbal gem), 5 cross-stick (on the snare). Difficulty
+    // 0 Easy to 3 Expert (no FF: SysEx data bytes stop at 7F). A phrase covers its start tick up
+    // to its end tick, like Phase Shift's.
+    static constexpr int kStrokeCrash2 = 1;
+    static constexpr int kStrokeSplash = 2;
+    static constexpr int kStrokeChina = 3;
+    static constexpr int kStrokeBell = 4;
+    static constexpr int kStrokeCrossStick = 5;
+    std::map<int, std::vector<Span>> strokes;   // keyed by gem * 256 + code
+    std::map<int, int> openStroke;
     bool dynamics = false;
     for( int event = 0; event < drumTrack.size(); ++event )
     {
@@ -498,6 +512,21 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
             {
                 techniques[code].push_back( { openTechnique[code], message.tick } );
                 openTechnique.erase( code );
+            }
+            continue;
+        }
+        if( message.size() == 9 && message[0] == 0xF0 && message[1] == 0x7D && message[2] == 'D' && message[3] == 'S'
+            && message[4] == difficultyIndex )
+        {
+            const int stroke = message[5] * 256 + message[6];
+            if( message[7] == 1 )
+            {
+                openStroke.try_emplace( stroke, message.tick );
+            }
+            else if( openStroke.count( stroke ) )
+            {
+                strokes[stroke].push_back( { openStroke[stroke], message.tick } );
+                openStroke.erase( stroke );
             }
             continue;
         }
@@ -539,10 +568,30 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
         return false;
     };
 
+    const auto underStroke = [&strokes]( int inGem, int inCode, int inTick ) {
+        for( const Span& span : strokes[inGem * 256 + inCode] )
+        {
+            if( inTick >= span.Start && ( inTick < span.End || inTick == span.Start ) )
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    // Which cymbal a cymbal gem is, when a stroke phrase names one other than the gem's own.
+    const auto otherCymbal = [&underStroke]( int inGem, int inTick ) {
+        return underStroke( inGem, kStrokeCrash2, inTick ) ? PadId::Crash2
+            : underStroke( inGem, kStrokeSplash, inTick ) ? PadId::Splash
+            : underStroke( inGem, kStrokeChina, inTick ) ? PadId::China
+            : PadId::Invalid;
+    };
+
     // Expert notes: 95 double-kick, 96 kick, 97 snare, 98 yellow, 99 blue, 100 green. 102 is
     // Drumsmith's own: the hi-hat pedal, which Rock Band has no note for (101 is a five-lane
     // chart's orange gem; nothing else uses 102, and other games skip it). The double kick and
-    // the pedal are Expert's only; the other difficulties have their five gems.
+    // the pedal are Expert's only; the other difficulties have their five gems. 109, Clone Hero's
+    // flam marker, is not read: a flam plays as a single stroke.
     for( int event = 0; event < drumTrack.size(); ++event )
     {
         const smf::MidiEvent& message = drumTrack[event];
@@ -553,13 +602,22 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
         const int key = message.getKeyNumber();
         const int gem = key == 95 && expert ? 0 : key == 102 && expert ? 6 : key >= baseKey && key <= baseKey + 4 ? key - baseKey : -1;
         PadId pad = PadId::Invalid;
+        // A cymbal gem a stroke phrase names as another cymbal (only where the gem is a cymbal:
+        // a pro chart, no tom marker).
+        const bool cymbal = gem >= 2 && gem <= 4 && pro && !underTomMarker( 108 + gem, message.tick );
+        const PadId named = cymbal ? otherCymbal( gem, message.tick ) : PadId::Invalid;
         switch( gem )
         {
         case 0: pad = PadId::Bass; break;
         case 1: pad = PadId::Snare; break;
         case 2:
-            // A hi-hat technique makes the yellow gem the hi-hat, pro chart or not.
-            if( underTechnique( kHiHatPedal, message.tick ) )
+            // A stroke phrase naming another cymbal comes first; a hi-hat technique makes the
+            // yellow gem the hi-hat, pro chart or not.
+            if( named != PadId::Invalid )
+            {
+                pad = named;
+            }
+            else if( underTechnique( kHiHatPedal, message.tick ) )
             {
                 pad = PadId::HiHatPedal;
             }
@@ -573,8 +631,8 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
                 pad = !pro || underTomMarker( 110, message.tick ) ? PadId::HighTom : PadId::ClosedHiHat;
             }
             break;
-        case 3: pad = !pro || underTomMarker( 111, message.tick ) ? PadId::MidTom : PadId::Ride; break;
-        case 4: pad = !pro || underTomMarker( 112, message.tick ) ? PadId::FloorTom : PadId::Crash1; break;
+        case 3: pad = !cymbal ? PadId::MidTom : named != PadId::Invalid ? named : PadId::Ride; break;
+        case 4: pad = !cymbal ? PadId::FloorTom : named != PadId::Invalid ? named : PadId::Crash1; break;
         case 6: pad = PadId::HiHatPedal; break;
         default: break;
         }
@@ -590,9 +648,17 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
         const int velocity = message.getVelocity();
         note.m_velocity = !dynamics ? 100 : velocity <= 1 ? 30 : velocity >= 127 ? 127 : 100;
         note.m_secondPedal = expert && key == 95;
-        if( pad == PadId::Snare && underTechnique( kSnareRimshot, message.tick ) )
+        if( pad == PadId::Snare && underStroke( 1, kStrokeCrossStick, message.tick ) )
+        {
+            note.m_articulation = Articulation::CrossStick;
+        }
+        else if( pad == PadId::Snare && underTechnique( kSnareRimshot, message.tick ) )
         {
             note.m_articulation = Articulation::Rim;
+        }
+        else if( cymbal && pad != PadId::ClosedHiHat && pad != PadId::OpenHiHat && pad != PadId::HiHatPedal && underStroke( gem, kStrokeBell, message.tick ) )
+        {
+            note.m_articulation = Articulation::Bell;
         }
         notes.push_back( note );
     }

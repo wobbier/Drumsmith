@@ -1,4 +1,5 @@
 #include "PadBindings.h"
+#include <algorithm>
 #include "Utils/HavanaUtils.h"
 #include "Engine/Engine.h"
 #include <memory>
@@ -326,6 +327,29 @@ void PadMappingStorage::Resolve( int inNote, std::vector<Resolved>& outResolved 
             }
         }
     }
+}
+
+
+bool PadMappingStorage::IsBound( PadId inPad ) const
+{
+    if( inPad < 0 || inPad >= static_cast<int>( mappedPads.size() ) )
+    {
+        return false;
+    }
+    const PadDefinition& pad = mappedPads[inPad];
+    return pad.keyboardBinding > 0 || pad.midiBinding > 0
+        || std::any_of( pad.extraMidi.begin(), pad.extraMidi.end(), []( const MidiNoteBinding& inExtra ) { return inExtra.note > 0; } );
+}
+
+
+std::array<bool, PadId::COUNT> PadMappingStorage::BoundPads() const
+{
+    std::array<bool, PadId::COUNT> bound{};
+    for( int pad = 0; pad < PadId::COUNT; ++pad )
+    {
+        bound[pad] = IsBound( static_cast<PadId>( pad ) );
+    }
+    return bound;
 }
 
 

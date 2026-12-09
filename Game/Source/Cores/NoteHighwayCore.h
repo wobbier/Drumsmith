@@ -295,7 +295,9 @@ private:
 	void BuildCrowdMeter();
 	void BuildBeatLines();
 	// The chart's notes as lane states and gems, and their removal.
-	void BuildNotes();
+	// inStandIns: unbound crash 2 / splash / china notes play on the crash (off for the Track
+	// Editor's preview, which shows the chart as written).
+	void BuildNotes( bool inStandIns = true );
 	void ClearNotes();
 	void ClearBeatLines();
 	void BuildVenue();

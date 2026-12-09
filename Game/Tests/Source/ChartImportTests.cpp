@@ -1,12 +1,14 @@
 #include <doctest/doctest.h>
 #include "CoreGame/CustomTrackDefineTest.h"
 #include "CoreGame/TrackList.h"
+#include "Editor/PadBindings.h"
 #include "JSON.h"
 #include "MidiFile.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <tuple>
 
 // The reduced drum charts (Easy / Medium / Hard), practice mode's assist samples (EVENTS 24-26)
 // and Beatles: Rock Band's member tracks (RINGO / PAUL / GEORGE).
@@ -48,6 +50,13 @@ namespace
         void Sysex( int inTrack, int inTick, int inDifficulty, int inCode, int inOn )
         {
             std::vector<smf::uchar> sysex = { 0xF0, 'P', 'S', 0x00, 0x00, static_cast<smf::uchar>( inDifficulty ), static_cast<smf::uchar>( inCode ), static_cast<smf::uchar>( inOn ), 0xF7 };
+            Midi.addEvent( inTrack, inTick, sysex );
+        }
+
+        // Drumsmith's own stroke phrase: F0 7D 'D' 'S' <difficulty> <gem> <code> <on> F7.
+        void Stroke( int inTrack, int inTick, int inDifficulty, int inGem, int inCode, int inOn )
+        {
+            std::vector<smf::uchar> sysex = { 0xF0, 0x7D, 'D', 'S', static_cast<smf::uchar>( inDifficulty ), static_cast<smf::uchar>( inGem ), static_cast<smf::uchar>( inCode ), static_cast<smf::uchar>( inOn ), 0xF7 };
             Midi.addEvent( inTrack, inTick, sysex );
         }
 
@@ -167,6 +176,167 @@ TEST_CASE( "MIDI import: each difficulty reads its own PART DRUMS gems" )
         CHECK( CustomTrackDefineTest::ReadMidiDrumChart( read, 99, true, ChartDifficulty::Easy ).empty() );
         CHECK( CustomTrackDefineTest::ReadMidiDrumChart( read, drums, true, ChartDifficulty::Count ).empty() );
     }
+}
+
+
+TEST_CASE( "MIDI import: Drumsmith's stroke phrases name crash 2, splash, china, bell and cross-stick" )
+{
+    ImportMidi midi;
+    const int drums = midi.AddPart( "PART DRUMS" );
+    const auto stroke = [&]( int inTick, int inGem, int inCode, int inDifficulty = 3 ) {
+        midi.Stroke( drums, inTick, inDifficulty, inGem, inCode, 1 );
+        midi.Stroke( drums, inTick + 1, inDifficulty, inGem, inCode, 0 );
+    };
+    // 0.5 s: green under crash 2, blue beside it plain (a phrase names one gem only).
+    stroke( 480, 4, 1 );
+    midi.Hit( drums, 100, 480 );
+    midi.Hit( drums, 99, 480 );
+    // 1.0 s: green under splash. 1.5 s: blue under china.
+    stroke( 960, 4, 2 );
+    midi.Hit( drums, 100, 960 );
+    stroke( 1440, 3, 3 );
+    midi.Hit( drums, 99, 1440 );
+    // 2.0 s: blue under bell (the ride's bell), green under crash 2 and bell.
+    stroke( 1920, 3, 4 );
+    stroke( 1920, 4, 4 );
+    stroke( 1920, 4, 1 );
+    midi.Hit( drums, 99, 1920 );
+    midi.Hit( drums, 100, 1920 );
+    // 2.5 s: a snare under cross-stick and a Phase Shift rimshot: the cross-stick wins.
+    stroke( 2400, 1, 5 );
+    midi.Sysex( drums, 2400, 3, 7, 1 );
+    midi.Sysex( drums, 2430, 3, 7, 0 );
+    midi.Hit( drums, 97, 2400 );
+    // 3.0 s: a yellow cymbal under splash.
+    stroke( 2880, 2, 2 );
+    midi.Hit( drums, 98, 2880 );
+    // 3.5 s: a green under a tom marker is the floor tom, whatever the phrase says.
+    stroke( 3360, 4, 1 );
+    midi.Hold( drums, 112, 3360, 3400 );
+    midi.Hit( drums, 100, 3360 );
+    // 4.0 s: a Hard-only crash 2: Expert's green there stays crash 1, Hard's is crash 2.
+    stroke( 3840, 4, 1, 2 );
+    midi.Hit( drums, 100, 3840 );
+    midi.Hit( drums, 88, 3840 );
+    // 4.5 s: a flam marker (109) over a snare: one plain snare.
+    midi.Hold( drums, 109, 4320, 4330 );
+    midi.Hit( drums, 97, 4320 );
+    smf::MidiFile read;
+    midi.Read( read );
+
+    std::vector<NoteData> expert = CustomTrackDefineTest::ReadMidiDrumChart( read, drums, true, ChartDifficulty::Expert );
+    std::sort( expert.begin(), expert.end(), []( const NoteData& a, const NoteData& b ) { return a.m_triggerTime != b.m_triggerTime ? a.m_triggerTime < b.m_triggerTime : a.m_editorLane < b.m_editorLane; } );
+    const std::vector<std::tuple<float, PadId, Articulation>> wanted = {
+        { 0.5f, PadId::Ride, Articulation::Normal }, { 0.5f, PadId::Crash2, Articulation::Normal },
+        { 1.0f, PadId::Splash, Articulation::Normal },
+        { 1.5f, PadId::China, Articulation::Normal },
+        { 2.0f, PadId::Ride, Articulation::Bell }, { 2.0f, PadId::Crash2, Articulation::Bell },
+        { 2.5f, PadId::Snare, Articulation::CrossStick },
+        { 3.0f, PadId::Splash, Articulation::Normal },
+        { 3.5f, PadId::FloorTom, Articulation::Normal },
+        { 4.0f, PadId::Crash1, Articulation::Normal },
+        { 4.5f, PadId::Snare, Articulation::Normal },
+    };
+    REQUIRE( expert.size() == wanted.size() );
+    for( size_t i = 0; i < wanted.size(); ++i )
+    {
+        CAPTURE( i );
+        CHECK( expert[i].m_triggerTime == std::get<0>( wanted[i] ) );
+        CHECK( expert[i].m_editorLane == std::get<1>( wanted[i] ) );
+        CHECK( expert[i].m_articulation == std::get<2>( wanted[i] ) );
+        CHECK( expert[i].m_noteName == PadUtils::GetPadId( std::get<1>( wanted[i] ) ) );
+    }
+
+    const auto hard = Pads( CustomTrackDefineTest::ReadMidiDrumChart( read, drums, true, ChartDifficulty::Hard ) );
+    REQUIRE( hard.size() == 1 );
+    CHECK( hard[0] == std::make_pair( 4.0f, PadId::Crash2 ) );
+
+    SUBCASE( "a chart that is not pro reads its cymbal gems as toms, phrase or not" )
+    {
+        ImportMidi plainMidi;
+        const int part = plainMidi.AddPart( "PART DRUMS" );
+        plainMidi.Stroke( part, 480, 3, 4, 1, 1 );
+        plainMidi.Stroke( part, 481, 3, 4, 1, 0 );
+        plainMidi.Hit( part, 100, 480 );
+        smf::MidiFile plainRead;
+        plainMidi.Read( plainRead );
+        const auto plain = Pads( CustomTrackDefineTest::ReadMidiDrumChart( plainRead, part, false, ChartDifficulty::Expert ) );
+        REQUIRE( plain.size() == 1 );
+        CHECK( plain[0].second == PadId::FloorTom );
+    }
+}
+
+
+TEST_CASE( "Pad stand-ins: an unbound crash 2, splash or china plays on the crash" )
+{
+    std::array<bool, PadId::COUNT> bound;
+    bound.fill( true );
+    const std::vector<std::pair<uint32_t, PadId>> notes = {
+        { 500, PadId::Crash2 }, { 1000, PadId::Splash }, { 1500, PadId::China },
+        { 2000, PadId::Crash1 }, { 2000, PadId::China },     // the crash already has a note here
+        { 2500, PadId::Splash }, { 2500, PadId::China },     // two stand-ins on one millisecond
+        { 3000, PadId::Snare }, { 3000, PadId::Ride },
+    };
+
+    SUBCASE( "a kit that binds the pads plays every note on its own pad" )
+    {
+        const std::vector<PadId> played = PadStandIn::PlayedPads( notes, bound );
+        REQUIRE( played.size() == notes.size() );
+        for( size_t i = 0; i < notes.size(); ++i )
+        {
+            CHECK( played[i] == notes[i].second );
+        }
+    }
+
+    SUBCASE( "unbound pads land in the crash lane, or are dropped where the crash has a note" )
+    {
+        bound[PadId::Crash2] = bound[PadId::Splash] = bound[PadId::China] = false;
+        const std::vector<PadId> played = PadStandIn::PlayedPads( notes, bound );
+        const std::vector<PadId> wanted = { PadId::Crash1, PadId::Crash1, PadId::Crash1, PadId::Crash1, PadId::Invalid, PadId::Crash1, PadId::Invalid, PadId::Snare, PadId::Ride };
+        CHECK( played == wanted );
+    }
+
+    SUBCASE( "only the unbound pad moves" )
+    {
+        bound[PadId::China] = false;
+        const std::vector<PadId> played = PadStandIn::PlayedPads( notes, bound );
+        CHECK( played[0] == PadId::Crash2 );
+        CHECK( played[1] == PadId::Splash );
+        CHECK( played[2] == PadId::Crash1 );
+        CHECK( played[4] == PadId::Invalid );
+        CHECK( played[5] == PadId::Splash );
+        CHECK( played[6] == PadId::Crash1 );
+    }
+
+    SUBCASE( "pads with no stand-in keep their notes unbound" )
+    {
+        bound.fill( false );
+        const std::vector<PadId> played = PadStandIn::PlayedPads( { { 0, PadId::Snare }, { 0, PadId::HiHatPedal } }, bound );
+        CHECK( played == std::vector<PadId>{ PadId::Snare, PadId::HiHatPedal } );
+    }
+}
+
+
+TEST_CASE( "Pad bindings: a pad is bound by a key, its main note or a further note" )
+{
+    PadMappingStorage& storage = PadMappingStorage::GetInstance();
+    const PadDefinition saved = storage.mappedPads[PadId::China];
+    PadDefinition& china = storage.mappedPads[PadId::China];
+    china.keyboardBinding = 0;
+    china.midiBinding = 0;
+    china.extraMidi.clear();
+    CHECK_FALSE( storage.IsBound( PadId::China ) );
+    CHECK_FALSE( storage.BoundPads()[PadId::China] );
+    china.extraMidi.push_back( { 52, Articulation::Normal } );
+    CHECK( storage.IsBound( PadId::China ) );
+    china.extraMidi.clear();
+    china.midiBinding = 51;
+    CHECK( storage.IsBound( PadId::China ) );
+    china.midiBinding = 0;
+    china.keyboardBinding = 12;
+    CHECK( storage.BoundPads()[PadId::China] );
+    CHECK_FALSE( storage.IsBound( PadId::Invalid ) );
+    storage.mappedPads[PadId::China] = saved;
 }
 
 

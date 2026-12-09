@@ -4,6 +4,9 @@
 #include "Singleton.h"
 #include <string>
 #include <vector>
+#include <array>
+#include <set>
+#include <utility>
 #include "Engine/Input.h"
 #include "JSON.h"
 #include "Math/Vector3.h"
@@ -264,6 +267,47 @@ namespace PadUtils
 
 }
 
+// Pads a kit may not have. A chart's crash 2, splash or china note is played on the crash when
+// nothing is bound to its own pad (Docs/Gameplay-Note-Highway.md, Input and judging).
+namespace PadStandIn
+{
+    // The pad a note stands in on when its own is unbound: the crash for crash 2, splash and china;
+    // every other pad has none (itself).
+    inline PadId For( PadId inPad )
+    {
+        return inPad == PadId::Crash2 || inPad == PadId::Splash || inPad == PadId::China ? PadId::Crash1 : inPad;
+    }
+
+    // Per note, in the order given as (millisecond, pad): the pad it is played on. A note whose pad
+    // is unbound takes its stand-in, unless that pad already has a note at the same millisecond
+    // (its own or another stand-in's), when it is dropped (Invalid). Bound pads keep their notes.
+    inline std::vector<PadId> PlayedPads( const std::vector<std::pair<uint32_t, PadId>>& inNotes, const std::array<bool, PadId::COUNT>& inBound )
+    {
+        std::set<std::pair<uint32_t, PadId>> taken;
+        for( const auto& [ms, pad] : inNotes )
+        {
+            const bool moves = pad >= 0 && pad < PadId::COUNT && !inBound[pad] && For( pad ) != pad;
+            if( !moves )
+            {
+                taken.insert( { ms, pad } );
+            }
+        }
+        std::vector<PadId> played;
+        played.reserve( inNotes.size() );
+        for( const auto& [ms, pad] : inNotes )
+        {
+            const bool moves = pad >= 0 && pad < PadId::COUNT && !inBound[pad] && For( pad ) != pad;
+            if( !moves )
+            {
+                played.push_back( pad );
+                continue;
+            }
+            played.push_back( taken.insert( { ms, For( pad ) } ).second ? For( pad ) : PadId::Invalid );
+        }
+        return played;
+    }
+}
+
 // A further MIDI note a pad sends, and the stroke it means (a snare's rim, a ride's bell).
 struct MidiNoteBinding
 {
@@ -296,6 +340,11 @@ public:
         Articulation articulation = Articulation::Normal;
     };
     void Resolve( int inNote, std::vector<Resolved>& outResolved ) const;
+
+    // Whether anything plays the pad: a keyboard key, its main MIDI note or a further one.
+    bool IsBound( PadId inPad ) const;
+    // IsBound for every pad, as PadStandIn::PlayedPads takes it.
+    std::array<bool, PadId::COUNT> BoundPads() const;
 
     // Roland-style e-kit notes (most modules use them): every pad's main note and its rim, edge,
     // bell and pedal notes. Splash and china are left unbound (their notes clash with crash edges).

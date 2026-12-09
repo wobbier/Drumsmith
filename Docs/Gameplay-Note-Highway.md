@@ -1,5 +1,7 @@
 # Gameplay: The Note Highway
 
+> Updated 2026-12-09 against the working tree: stand-ins for unbound crash 2 / splash / china pads (DRU-110 follow-up).
+>
 > Verified against the working tree on 2026-11-08 (the gameplay rewrite, not yet committed). Engine submodule at 8cee2340.
 >
 > Updated 2026-11-17 against the working tree (the Linear ticket pass, DRU-14 to DRU-54, on game commit 4f29840; engine submodule at c5bb6135): double bass kicks, the resume run-up, the countdown's start marker, average timing and the `--practice` / `--pause-at` flags. The rest is as last verified.
@@ -122,6 +124,8 @@ Each frame, `GatherHits` collects every hit as `(pad, song time)`:
 - **Autoplay:** `--highway-autoplay [offset ms]` adds a hit for every note at its time plus the offset.
 
 Each input is resolved to the pads and strokes it's bound to (`PadMappingStorage::Resolve`; `Docs/MIDI-and-Pads.md`) and becomes one hit per lane (`AddHits`). A hit knows its pad when the input means only one pad of the lane, and its stroke when the input says (MIDI does, a key doesn't).
+
+**Pads the kit lacks.** When the notes are built (`BuildNotes`), a `Crash2`, `Splash` or `China` note whose pad has nothing bound to it in `PadMappingStorage` (no keyboard key, no main or further MIDI note: `PadMappingStorage::IsBound`) is moved to the crash (`Crash1`): judged in its lane, drawn as a crash gem, counted in the note total. Where the crash already has a note at that millisecond, its own or another stand-in's, the moved note is dropped. The decision is the pure `PadStandIn::PlayedPads` (`Game/Source/Editor/PadBindings.h`). A pad that is bound keeps its notes, so a kit that binds all three (even to the ride's note, as one mapping in use does) plays as before. The bindings are read when a song is set up (`SetupTrack`): a rebind mid-song changes nothing until `SetupTrack` runs again (the next song started). The Track Editor's preview (`BeginPreview`, `RefreshPreview`) shows the chart as written, with no stand-ins. The take's recorded chart (`notes` in a performance record) keeps the chart's own pads. Other pads (the hi-hat pedal included) have no stand-in.
 
 Hits are judged in time order. `JudgeHit` takes the closest unjudged note in that pad's lane within the widest window; hits in different lanes never interfere, so chords (kick + cymbal) register in full. A hit with no note in reach scores nothing. Then the **technique** check: a known pad that differs (closed hi-hat for an open note) or a known stroke that differs (head for a rimshot) is a wrong technique, judged by **Technique** (`GameSettings::TechniqueStrictness`, on the settings page):
 

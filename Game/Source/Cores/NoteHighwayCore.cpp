@@ -646,19 +646,38 @@ void NoteHighwayCore::ApplyVenuePanelPick()
 #endif
 
 
-void NoteHighwayCore::BuildNotes()
+void NoteHighwayCore::BuildNotes( bool inStandIns )
 {
     TrackData& inTrackData = *m_trackData;
+    // A crash 2, splash or china note whose pad nothing is bound to (no key, no MIDI note) is
+    // played on the crash, or dropped where the crash already has a note that millisecond. Decided
+    // from the bindings in force now: a rebind takes effect when the notes are next built.
+    std::vector<std::pair<uint32_t, PadId>> chartPads;
+    chartPads.reserve( inTrackData.m_noteData.size() );
     for( const NoteData& note : inTrackData.m_noteData )
     {
-        if( note.m_editorLane >= 0 && note.m_editorLane < PadId::COUNT )
+        chartPads.push_back( { static_cast<uint32_t>( std::lround( static_cast<double>( note.m_triggerTime ) * 1000.0 ) ), note.m_editorLane } );
+    }
+    std::array<bool, PadId::COUNT> bound;
+    bound.fill( true );
+    if( inStandIns )
+    {
+        bound = PadMappingStorage::GetInstance().BoundPads();
+    }
+    const std::vector<PadId> played = PadStandIn::PlayedPads( chartPads, bound );
+    const auto playedPad = [&]( const NoteData& inNote ) { return played[&inNote - inTrackData.m_noteData.data()]; };
+
+    for( const NoteData& note : inTrackData.m_noteData )
+    {
+        const PadId pad = playedPad( note );
+        if( pad >= 0 && pad < PadId::COUNT )
         {
             NoteState state;
             state.ChartIndex = static_cast<int>( &note - inTrackData.m_noteData.data() );
             state.TimeMs = static_cast<double>( note.m_triggerTime ) * 1000.0;
-            state.Pad = note.m_editorLane;
+            state.Pad = pad;
             state.Technique = note.m_articulation;
-            m_laneNotes[LaneOf( note.m_editorLane )].Notes.push_back( state );
+            m_laneNotes[LaneOf( pad )].Notes.push_back( state );
         }
     }
     LayoutLanes();
@@ -678,7 +697,8 @@ void NoteHighwayCore::BuildNotes()
     std::vector<const NoteData*> ordered;
     for( const NoteData& note : inTrackData.m_noteData )
     {
-        if( note.m_editorLane >= 0 && note.m_editorLane < PadId::COUNT )
+        const PadId pad = playedPad( note );
+        if( pad >= 0 && pad < PadId::COUNT )
         {
             ordered.push_back( &note );
         }
@@ -686,11 +706,16 @@ void NoteHighwayCore::BuildNotes()
     std::stable_sort( ordered.begin(), ordered.end(), []( const NoteData* a, const NoteData* b ) { return a->m_triggerTime < b->m_triggerTime; } );
     for( const NoteData* it : ordered )
     {
-        LaneNotes& laneNotes = m_laneNotes[LaneOf( it->m_editorLane )];
-        size_t& next = nextInLane[LaneOf( it->m_editorLane )];
+        const PadId pad = playedPad( *it );
+        LaneNotes& laneNotes = m_laneNotes[LaneOf( pad )];
+        size_t& next = nextInLane[LaneOf( pad )];
         if( next < laneNotes.Notes.size() )
         {
-            laneNotes.Notes[next++].Source = *it;
+            // A stand-in is drawn as the pad it is played on.
+            NoteData source = *it;
+            source.m_editorLane = pad;
+            source.m_noteName = PadUtils::GetPadId( pad );
+            laneNotes.Notes[next++].Source = source;
         }
         m_lastNoteMs = std::max( m_lastNoteMs, static_cast<double>( it->m_triggerTime ) * 1000.0 );
         m_firstNoteMs = std::min( m_firstNoteMs, static_cast<double>( it->m_triggerTime ) * 1000.0 );
@@ -758,7 +783,7 @@ void NoteHighwayCore::BeginPreview( TrackData& inTrackData )
     ShutdownTrack();
     m_trackData = &inTrackData;
     m_trackIndex = -1;
-    BuildNotes();
+    BuildNotes( false );
     BuildHighway();
     BuildBeatLines();
     // The Track Editor has the clock: no crowd noise over the charter's playback.
@@ -810,7 +835,7 @@ void NoteHighwayCore::RefreshPreview( int inParts )
     if( inParts & PreviewNotes )
     {
         ClearNotes();
-        BuildNotes();
+        BuildNotes( false );
         m_previewRearm = true;
     }
     if( inParts & PreviewBeats )
