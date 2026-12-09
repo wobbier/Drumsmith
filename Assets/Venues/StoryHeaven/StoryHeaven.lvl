@@ -20561,7 +20561,8 @@
      "Type": "VenueStory",
      "Flag": "touchdown",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -56181,7 +56182,8 @@
      "Type": "VenueStory",
      "Flag": "choir",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -77599,7 +77601,8 @@
      "Type": "VenueStory",
      "Flag": "ambulance_run",
      "WhenSet": false,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -101003,7 +101006,8 @@
      "Type": "VenueStory",
      "Flag": "ambulance_run",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -101061,7 +101065,8 @@
      "Type": "VenueStory",
      "Flag": "gurney",
      "WhenSet": false,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -129867,7 +129872,8 @@
      "Type": "VenueStory",
      "Flag": "gurney",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -129925,7 +129931,8 @@
      "Type": "VenueStory",
      "Flag": "surgery",
      "WhenSet": false,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -136925,7 +136932,8 @@
      "Type": "VenueStory",
      "Flag": "surgery",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -136983,7 +136991,8 @@
      "Type": "VenueStory",
      "Flag": "resurrection",
      "WhenSet": false,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -140497,7 +140506,8 @@
      "Type": "VenueStory",
      "Flag": "resurrection",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },

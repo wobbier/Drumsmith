@@ -86,8 +86,9 @@ def at(o, p):
 
 
 def place_at(s, parent, name, after, before, pivot):
-    """A place: shown from flag after until flag before, cut in and out, its children in venue space."""
-    return P.between(s, parent, name, after, before, 0.0, pivot)
+    """A place: shown from flag after until flag before, cut in and out, its children in venue space.
+    Culled while hidden (DRU-113): each is a whole set, and Stairway to Heaven has them all hidden."""
+    return P.between(s, parent, name, after, before, 0.0, pivot, cull=True)
 
 
 def body_of(V, who):

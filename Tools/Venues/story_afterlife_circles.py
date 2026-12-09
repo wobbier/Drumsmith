@@ -1199,9 +1199,11 @@ def build(s, fall, V):
         n = copies(k, period)
         # There from its flag (far below, under the circle they are in) until the one after next
         # (far above by then); it comes up on its own flag and goes on up on the next.
-        g = P.gated(s, fall, f'Circle {k}: {name}', flag(k), True, 1.0, (AXIS[0], -3 * travel(k), AXIS[2]))
+        # Both culled while hidden (DRU-113): a circle waits, shrunk to a point far below, from 'fell'
+        # until its flag, and is gone again from the one after next to the landing.
+        g = P.gated(s, fall, f'Circle {k}: {name}', flag(k), True, 1.0, (AXIS[0], -3 * travel(k), AXIS[2]), cull=True)
         if k + 2 <= len(LOOKS):
-            g = P.gated(s, g, f'Circle {k} (until the one after next)', flag(k + 2), False, 1.0, (AXIS[0], 3 * travel(k + 1), AXIS[2]))
+            g = P.gated(s, g, f'Circle {k} (until the one after next)', flag(k + 2), False, 1.0, (AXIS[0], 3 * travel(k + 1), AXIS[2]), cull=True)
         if k < len(LOOKS):
             g = P.play(s, g, f'{name} goes on up', flag(k + 1), arrives(V, k + 1)[1])
         g = P.play(s, g, f'{name} comes up', flag(k), arrives(V, k)[0])

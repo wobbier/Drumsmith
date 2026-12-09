@@ -3658,7 +3658,8 @@
      "Type": "VenueStory",
      "Flag": "wreck",
      "WhenSet": false,
-     "FadeSeconds": 0.2
+     "FadeSeconds": 0.2,
+     "Cull": true
     }
    ]
   },
@@ -143977,7 +143978,8 @@
      "Type": "VenueStory",
      "Flag": "wreck",
      "WhenSet": true,
-     "FadeSeconds": 0.2
+     "FadeSeconds": 0.2,
+     "Cull": true
     }
    ]
   },
@@ -300688,7 +300690,8 @@
      "Type": "VenueStory",
      "Flag": "wreck",
      "WhenSet": true,
-     "FadeSeconds": 0.25
+     "FadeSeconds": 0.25,
+     "Cull": true
     }
    ]
   },
