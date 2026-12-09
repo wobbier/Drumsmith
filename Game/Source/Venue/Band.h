@@ -57,6 +57,16 @@ public:
     // (Reach), then brought across in front of the eyes against it (Shield).
     enum class StoryPose : int { Playing = 0, Hidden, Falling, Rising, Down, Floating, Aloft, Reach, Shield, Struck };
     void SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo, float inToSeconds, float inBlend, float inGhost );
+    // The bird (the story flag band_bird, or --band-bird; set before SetStoryState): a fall's band
+    // holds on to the kit as one shape instead of each diving on their own. The kit goes over
+    // nose first with the drummer still playing it, the guitarist and bassist hang off its cymbal
+    // stands stretched out to either side (the wings) and the singer off the throne behind the
+    // drummer (the tail). inShape picks the shape (BirdShapeNamed); inSeconds is how long ago the
+    // bird was asked for (they come together from then or from the fall's start, the later).
+    // Off, a fall is as it always was.
+    void SetBird( bool inBird, int inShape = 0, float inSeconds = 1e6f );
+    // A bird shape by name ("eagle", "stoop"), -1 for none.
+    static int BirdShapeNamed( const std::string& inName );
     // A member's spot on something that moves (a trailer on its hitch, a truck on the road):
     // where its marker is now (venue space) and how far it has turned since the scene was read.
     // The member and their gear go with it, and their body rides it on a spring: a jolt of the
@@ -226,6 +236,19 @@ private:
     // A planted carried member's throw (PlaceCarried) put into their pose: the body off the feet.
     void CarryPose( const Member& inMember, Performer::Pose& ioPose ) const;
     void DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const;
+    // The tumble and dive alone (DivePose, once it is a fall).
+    void DiveOnly( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const;
+    // The bird (m_birdForm), laid over the dive: where a member hangs on the kit (the kit's own
+    // space: the throne at the origin, the kit toward +z, the drummer's right +x), the body as it
+    // hangs there (DivePose calls it), their hands on what they hold (before the body's Apply),
+    // and each group and the kit moved into the shape (SetStoryState).
+    bool BirdSeat( int inIndex, glm::vec3& outPosition, glm::quat& outRotation ) const;
+    void BirdBody( int inIndex, const Performer::Pose& inPlaying, Performer::Pose& ioPose ) const;
+    void BirdHands( Member& ioMember, int inIndex, Performer::Pose& ioPose, double inSeconds ) const;
+    // --band-debug: the nearest that one member's head, trunk, arms (and the drummer's sticks)
+    // come to another's in the bird, logged once a second.
+    void BirdClearance( double inSeconds ) const;
+    void PlaceBird( int inIndex );
     // Hanging aloft (m_aloft), laid over a playing pose before DivePose: nothing under the feet,
     // so the legs dangle and tread the air slowly, each out of step with the other.
     void FloatPose( const Member& inMember, Performer::Pose& ioPose ) const;
@@ -269,6 +292,12 @@ private:
     float m_fall = 0.f;
     float m_fallSeconds = 0.f;
     float m_dive = 0.f;
+    // The bird (SetBird): asked for, which shape, and how far into it the fall is (0 to 1: they
+    // come together over the first seconds of the fall, as the others would go head first).
+    bool m_bird = false;
+    int m_birdShape = 0;
+    float m_birdSeconds = 0.f;
+    float m_birdForm = 0.f;
     float m_air = 0.f;          // how far the band is in the air with its gear (a fall, or aloft)
     // How far the band hangs aloft (StoryPose Aloft, Reach, Shield), 0 to 1: the legs float
     // (FloatPose) on the song's clock (m_poseSeconds, set each Update).

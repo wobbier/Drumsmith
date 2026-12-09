@@ -1770,6 +1770,27 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
                 m_storyCaptions.push_back( { at, at + std::max( moment.CaptionSeconds, 0.5 ), moment.Caption } );
             }
         }
+        // --band-bird: every fall is the bird (Band::SetBird), as if each moment that has
+        // band_falling had band_bird too, to set it beside the dive without touching the story.
+        // (Only the song's moments: a fall set before the song or at its cue stays a dive.)
+        static const bool kBird = CommandLine::Has( "--band-bird" );
+        if( kBird )
+        {
+            for( auto& [at, flags] : m_storyMoments )
+            {
+                if( flags.count( "band_falling" ) > 0 && flags.insert( "band_bird" ).second )
+                {
+                    landing.emplace_back( "band_bird", at );
+                }
+            }
+        }
+        // --cloud-scraps: scraps of cloud go by wherever a set has them (the story flag
+        // cloud_scraps, DRU-112: Free Bird's climb), as if the song set it at its first moment.
+        static const bool kScraps = CommandLine::Has( "--cloud-scraps" );
+        if( kScraps && !m_storyMoments.empty() && m_storyMoments.front().second.insert( "cloud_scraps" ).second )
+        {
+            landing.emplace_back( "cloud_scraps", m_storyMoments.front().first );
+        }
     }
     // Every flag that lands this song, and those set before it (long ago), for the band's pose.
     for( const std::string& flag : stage.Flags )
@@ -2897,6 +2918,9 @@ void VenueShow::UpdateStoryBand( double inSeconds, float inDeltaTime )
     const float blend = VenueTiming::Smooth( static_cast<float>( held / blendSeconds ) );
     const float ghost = ghostAt > inSeconds ? 0.f : std::clamp( static_cast<float>( inSeconds - ghostAt ) / 2.f, 0.f, 1.f );
     m_bandStoried = true;
+    // band_bird: a fall from then on is the bird; --band-bird-shape <name> picks another shape.
+    static const int kBirdShape = std::max( Band::BirdShapeNamed( CommandLine::GetString( "--band-bird-shape" ) ), 0 );
+    m_band.SetBird( StoryFlagSet( "band_bird", inSeconds ), kBirdShape, static_cast<float>( inSeconds - StoryFlagTime( "band_bird" ) ) );
     m_band.SetStoryState( from, static_cast<float>( toAt - fromAt ), to, static_cast<float>( held ), blend, ghost );
 }
 

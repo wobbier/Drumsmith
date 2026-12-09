@@ -665,7 +665,9 @@ def highway():
         s.box('Town light', world, (x, y, 138 + rng.uniform(0, 3)), (0.9, 0.9, 0.2), c, emissive=c, emissive_intensity=6.0, shadows=False)
     s.light('Moon', world, (0, 60, -40), 'Directional', (0.5, 0.58, 0.85), 1.6, 400, rot=(38, 25, 0), shadows=True, show='Static')
 
-    moving = P.between(s, world, 'Road moving', None, 'wreck', 0.2)
+    # The road as it scrolls, and (below) as it stands after the crash: each is thousands of
+    # models, culled while hidden (DRU-113).
+    moving = P.between(s, world, 'Road moving', None, 'wreck', 0.2, cull=True)
     swerve_clip = P.clip(V, 'Swerve', 210, [P.track('Position', [(0, (0, 0, 0)), (45, (2.1, 0, 0)), (110, (-1.9, 0, 0)), (160, (0.9, 0, 0)), (210, (0, 0, 0))], 'SmoothStep'),
                                              P.track('Rotation', [(0, (0, 0, 0)), (22, (0, -1.6, -0.4)), (44, (0, -0.3, -1.4)), (78, (0, 1.5, 0.4)), (106, (0, 0.4, 1.6)), (135, (0, -1.1, 0)), (158, (0, -0.4, -0.9)), (185, (0, 0.5, 0.4)), (210, (0, 0, 0))], 'SmoothStep')])
     swerving = P.looping(s, moving, 'Swerve', swerve_clip)
@@ -812,7 +814,7 @@ def highway():
     s.light('Freight dash', cabover, (-0.59, 2.85, 1.82), 'Point', (1, 0.73, 0.48), 4.0, 1.7)
 
     # Stopped: the markings, rails, poles and trees where they stood.
-    still = P.between(s, world, 'Road stopped', 'wreck', None, 0.2)
+    still = P.between(s, world, 'Road stopped', 'wreck', None, 0.2, cull=True)
     lane(still, TORN_Z)
     poles(still)
     trees(still, clearing=True)
@@ -1197,7 +1199,7 @@ def highway():
     billboard(signs, (30.0, 11.5, 640.0), 'BillboardHell', lamps=False, power=2.4)
     billboard(signs, (30.0, 11.5, 1600.0), 'Billboard', lamps=False, power=2.4)
     # The burning trailer shows from the crash, the bodies from the next beat.
-    burning_wreck(s, P.between(s, world, 'Wreck', 'wreck', None, 0.25, W), V, add3(W, WRECK_AT))
+    burning_wreck(s, P.between(s, world, 'Wreck', 'wreck', None, 0.25, W, cull=True), V, add3(W, WRECK_AT))
     hand = slewed(crash_site(s, P.between(s, world, 'Bodies', 'bodies', None, 0.01, W), V, W, {}, burning=False, lying=CRASH_LYING))
     # The explosion: a fireball up off the trailer and gone in two seconds, a ring of fire along
     # the road, and everything it throws.
@@ -1332,6 +1334,8 @@ def hell():
     PLEA_TOWARD = tuple(c / math.dist(GATE_AT, PLEA_EYES) for c in (g - e for g, e in zip(GATE_AT, PLEA_EYES)))
     PLEA_LIGHT = GATE_AT
     BREAK_GLOW = 4.5                 # the night through the break in the road, seen from 150 m down the shaft's haze
+    # (Not culled, DRU-113: its moon is the venue's only directional light, and with it switched
+    # off the renderer lit hell from 'fell' on with its own daylight sun, shadows and all.)
     crash = P.between(s, root, 'The crash site', None, 'fell', 0.0)
     # (No dome of stars here: this stretch is under the engine's own sky, which the song's sky_
     # flags turn from the night of the crash to day as they rise and back as they fall.)
@@ -1514,7 +1518,9 @@ def hell():
     # (Culled until just before 'fell', as hell is until they land: hidden, the two were three
     # million triangles and 750 draws in every shot that looked down, shrunk to a point under
     # the road, for the five minutes before the band goes through it.)
-    fall = P.between(s, P.between(s, root, 'The fall', 'fell', None, 0.0, cull=True), 'Falling', None, 'landed', 0.3)
+    # 'Falling' is culled from 'landed' as well: the shaft and all nine circles are hidden from then
+    # to the end of the song (DRU-113).
+    fall = P.between(s, P.between(s, root, 'The fall', 'fell', None, 0.0, cull=True), 'Falling', None, 'landed', 0.3, cull=True)
     rock_glow = A.mat(V, 'Rock', (1, 1, 1), glow=(0.5, 0.1, 0.03), power=0.5, tiling=None)
     shaft_glow = A.mat(V, 'Rock', (0.6, 0.5, 0.5), glow=(1.0, 0.22, 0.06), power=0.8, tiling=(2, 2))
     # The walls' shape repeats every SHAFT_PERIOD metres, so the loop never jumps. The throat goes
@@ -1583,7 +1589,7 @@ def hell():
     # 'thaw_4'), and on 'thawed' the fire is back (story_afterlife_heart). What only the cold
     # has is under 'frost' (until 'thawed'); what only the fire has is under 'burning' (from it).
     h = P.between(s, root, 'Hell', 'landed', None, 0.4, cull=True)
-    frost = P.between(s, h, 'Frozen', None, 'thawed', 0.0)
+    frost = P.between(s, h, 'Frozen', None, 'thawed', 0.0, cull=True)
     burning = P.between(s, h, 'Fire', 'thawed', None, 0.0)
     C = (0.0, 0.0, 2.0)                       # the arena's centre
     steps, rise, run, z0 = 12, 0.75, 1.5, -7.0
@@ -2010,6 +2016,46 @@ def hell():
         shot(s, marks, view['flag'], *views[0], view['hold'], end=views[-1], via=views[1:-1], lin=True, hand=view.get('hand', False), lead=view.get('lead'))
     # The floor's: Free Bird's from the landing on, and Bat Country's (story_afterlife_heart).
     HT.shots(shot, s, marks, satan, z0, top_y, zt, step3)
+    # The bird (DRU-106, opt-in: the story flag band_bird, or the game's --band-bird): the band
+    # holding on to the kit as one shape, the kick drum leading (Band::SetBird). The drummer is
+    # what breaks the road: from the moment the ground is coming (crash_returns) the air piles up
+    # white in front of the kit, and at 'fell' the flash, a ring of force and the sparks go out
+    # from the kick drum. BIRD_NOSE is where Band puts the kick drum's front head: a metre over the
+    # middle of the band's spots (kNoseHeight, kKickFront in Band.cpp); the road's own impact
+    # above is centred there too (Band also counts a keys player's spot: hell has none). Nothing
+    # here shows without band_bird.
+    BIRD_NOSE = (sum(x for x, _ in (DRUMMER, GUITAR, BASS, VOCALS)) / 4, 1.0, sum(z for _, z in (DRUMMER, GUITAR, BASS, VOCALS)) / 4)
+    force = P.gated(s, root, "The drummer's force (the bird)", 'band_bird', True, 0.0)
+    bow = P.between(s, force, 'The air piling up ahead of the kit', 'crash_returns', 'fell', 0.3, BIRD_NOSE)
+    A.glow_card(s, bow, V, 'Bow wave', (BIRD_NOSE[0], BIRD_NOSE[1] - 0.45, BIRD_NOSE[2]), 2.6, (0.75, 0.88, 1.0), 1.5, (90, 0, 0))
+    A.particles(s, bow, 'Air torn off the kit', (BIRD_NOSE[0], BIRD_NOSE[1] - 0.5, BIRD_NOSE[2]), (180, 0, 0), Shape='Cone', ConeAngle=70, ShapeRadius=0.6, Lifetime=[0.15, 0.3],
+                Speed=[6, 12], Size=[0.03, 0.06], StartColor=[0.85, 0.93, 1.0], StartColor2=[0.6, 0.78, 1.0], EndColor=[0.4, 0.55, 1.0], Intensity=3.0, Gravity=-30.0,
+                Drag=0.0, Blend='Additive', EmissionRate=220, MaxParticles=90, Alignment='Stretched', StretchFactor=0.06, FadeIn=0.03)
+    breaks = P.gated(s, force, 'The kit breaks the road', 'fell', True, 0.0, BIRD_NOSE)
+    burst = P.play(s, breaks, 'Its flash', 'fell', P.clip(V, 'KitImpactFlash', 15, [P.track('Scale', [(0, (1, 1, 1)), (3, (1.3, 1.3, 1.3)), (15, (0.001, 0.001, 0.001))])]), BIRD_NOSE)
+    A.glow_card(s, burst, V, 'Kit flash', (0, 0, 0), 2.6, (0.9, 0.95, 1.0), 2.2)
+    ring = P.play(s, breaks, 'The ring of force', 'fell', P.clip(V, 'ForceRing', 20, [P.track('Scale', [(0, (0.2, 0.2, 0.2)), (6, (6, 6, 6)), (20, (14, 14, 14))])]), (BIRD_NOSE[0], 0.15, BIRD_NOSE[2]))
+    def force_ring(m):
+        # A thin flat band, radius 0.86 to 1 about the origin in the x-y plane.
+        for i in range(48):
+            a, b = 2 * math.pi * i / 48, 2 * math.pi * (i + 1) / 48
+            m.face([(0.86 * math.cos(a), 0.86 * math.sin(a), 0), (math.cos(a), math.sin(a), 0), (math.cos(b), math.sin(b), 0), (0.86 * math.cos(b), 0.86 * math.sin(b), 0)],
+                   uvs=[(0, 0), (1, 0), (1, 1), (0, 1)], both=True)
+    A.model(s, ring, 'Ring', A.prop(V, 'ForceRing', force_ring), (0, 0, 0), (90, 0, 0), (1, 1, 1),
+            A.mat(V, 'Palette', (0, 0, 0), glow=(0.7, 0.85, 1.0), power=2.5, glow_tex=False, additive=True, both=True), shadows=False)
+    A.particles(s, breaks, 'Sparks off the kit', BIRD_NOSE, Shape='Sphere', ShapeRadius=0.4, Lifetime=[0.3, 0.8], Speed=[18, 40], Size=[0.03, 0.08],
+                StartColor=[0.9, 0.95, 1.0], StartColor2=[0.6, 0.75, 1.0], EndColor=[0.3, 0.45, 1.0], Intensity=4.0, Gravity=1.5, Drag=0.2, Blend='Additive',
+                EmissionRate=0, BurstCount=200, MaxParticles=210, Looping=False, Duration=30.0, Alignment='Stretched', StretchFactor=0.05)
+    # Scraps of cloud going by on the way up (DRU-112, opt-in: the story flag cloud_scraps, or the
+    # game's --cloud-scraps): over the cloud (heavens_light) until the light is denied, torn wisps
+    # pass down by the band, between it and the cameras and off to the sides, at the climb's
+    # speed: the sky's alt_ flags take it from 1050 m at heavens_light to 1250 at chorus_2 and
+    # 1400 at apex, about 3.5 then 3.9 m/s. (The sky's own cloud is drawn behind the scene and
+    # kept hundreds of metres off, so nothing else passes the lens.) Nothing here shows without
+    # cloud_scraps.
+    CLIMB = 3.7
+    scraps = P.gated(s, P.between(s, root, 'Cloud scraps (over the cloud)', 'heavens_light', 'denied', 0.0), 'Cloud scraps', 'cloud_scraps', True, 0.0)
+    A.cloud_scraps(s, scraps, V, 'Scraps going by', (0.0, 12.0, 6.0), (90.0, 56.0, 84.0), CLIMB)
     write(s, V, 'Hell', ambience=None)
 
 
@@ -2116,7 +2162,9 @@ def heaven():
                 Blend='Additive', EmissionRate=30, MaxParticles=160, FadeIn=0.2)
 
     # The floor of cloud, the stairs, the gates and God's platform.
-    floor = P.between(s, root, 'The floor', 'touchdown', None, 1.0)
+    # (The floor and the choir are culled until just before they come: hidden, the two were a
+    # quarter of a million triangles and nearly three hundred particle systems, DRU-113.)
+    floor = P.between(s, root, 'The floor', 'touchdown', None, 1.0, cull=True)
     steps, rise, run, z0 = 14, 0.75, 1.4, -6.0
     top_y = steps * rise
     zt = z0 - steps * run
@@ -2236,7 +2284,7 @@ def heaven():
     # The choir: angels in an arc round and above the platform, and rank on rank behind them out
     # of sight; two banks of wings in front part to show the crash site. It is there all at once:
     # the choir shot cuts to it (no fade).
-    choir = P.between(s, root, 'The choir', 'choir', None, 0.0, (0, top_y + 10, zt - 20))
+    choir = P.between(s, root, 'The choir', 'choir', None, 0.0, (0, top_y + 10, zt - 20), cull=True)
     for i, (x, y, z, sc) in enumerate(((-30, 22, -52, 2.2), (30, 22, -52, 2.2), (-50, 30, -40, 1.9), (50, 30, -40, 1.9), (-19, 38, -62, 1.7), (19, 38, -62, 1.7), (0, 47, -68, 2.0))):
         angel(s, choir, V, (x, y, z), sc, None, f'Angel {i}', 'angels_turn', drummer_head)
     far_m = A.angel_far(V)

@@ -108,6 +108,56 @@ namespace
         }
     }
 
+    // The bird (Band::SetBird): the fall's band as one shape on the kit, laid out in the kit's
+    // space (the drummer's: the throne at the origin, the kit toward +z, their right +x, up +y).
+    // The kit goes over nose first (the kick drum's front head leading), its top to the house,
+    // and the members lie in the plane of the kit's floor: seen from the house, the kit and the
+    // drummer are the body and head, the guitarist and bassist the wings, the singer the tail.
+    struct BirdShape
+    {
+        const char* Name;
+        float Pitch;       // degrees the kit is turned over about its own x, nose down
+        bool Prone;        // the members face the kit's floor (else its top)
+        float Sweep;       // degrees the wings lie back from straight out to the sides
+        float Dihedral;    // degrees the wings rise toward their tips, off the kit's floor
+        float WingLegs;    // degrees each of a wing's legs spreads from the line of its body
+        float TailLegs;    // the same for the singer's: the tail's fork
+        float Nod;         // the members' heads: up to see ahead (negative), or tucked
+    };
+    constexpr BirdShape kBirdShapes[] = {
+        // Gliding down nose first, belly to the ground: the kit tipped forward and the drummer
+        // still facing the house over it, the others face down over the ground coming up.
+        { "glide", 28.f, true, 32.f, 12.f, 26.f, 24.f, -24.f },
+        // Head first, the kit's top to the house, the wings swept back along the body.
+        { "stoop", 100.f, false, 42.f, 0.f, 14.f, 10.f, 14.f },
+        // Head first, the wings straight out: from the house a cross more than a bird.
+        { "eagle", 100.f, false, 12.f, 0.f, 30.f, 22.f, 14.f },
+    };
+    constexpr int kBirdShapeCount = static_cast<int>( sizeof( kBirdShapes ) / sizeof( kBirdShapes[0] ) );
+    // What each holds on to: an upright of the kit's hardware (DrumHardware.obj: its axis the
+    // kit's +y), the two hands one above the other on it. The guitarist holds the ride's stand,
+    // the bassist the hi-hat's, the singer the throne's post from behind.
+    struct BirdHold
+    {
+        glm::vec3 Post;    // where the upright stands (y unused)
+        float Low;         // the lower hand's height on it (the right), and the upper's (the left)
+        float High;
+    };
+    constexpr BirdHold kRideHold{ glm::vec3( 0.72f, 0.f, 0.76f ), 0.36f, 0.56f };
+    constexpr BirdHold kHiHatHold{ glm::vec3( -0.44f, 0.f, 0.56f ), 0.38f, 0.58f };
+    constexpr BirdHold kThroneHold{ glm::vec3( 0.f, 0.f, -0.04f ), 0.22f, 0.42f };
+    constexpr float kBirdPalm = 0.03f;        // the palm's centre off the upright's middle
+    constexpr float kHoldReach = 0.47f;       // the shoulders back from the hands, along the body
+    constexpr float kShoulderHeight = 1.39f;  // the shoulders over the feet, standing straight
+    // The front of the kick drum's head, which leads: it comes down a metre over the middle of the
+    // band's spots (in Free Bird's hell, where the road breaks open under them).
+    constexpr glm::vec3 kKickFront( 0.f, 0.31f, 1.14f );
+    constexpr float kNoseHeight = 1.f;
+    // They take hold over the fall's first seconds: from kBirdGather in, for kBirdForming.
+    constexpr float kBirdGather = 0.6f;
+    constexpr float kBirdForming = 4.4f;
+
+
     // A beat-locked pulse: 1 on the beat, easing to 0 over it.
     float Pulse( double inBeat, double inPower = 2.0 )
     {
@@ -259,6 +309,10 @@ void Band::Clear()
     m_fall = 0.f;
     m_fallSeconds = 0.f;
     m_dive = 0.f;
+    m_bird = false;
+    m_birdShape = 0;
+    m_birdSeconds = 0.f;
+    m_birdForm = 0.f;
     m_air = 0.f;
     m_aloft = 0.f;
     m_down = 0.f;
@@ -387,6 +441,7 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     const float plunge = ( inTo == StoryPose::Falling ? u : 0.f ) + ( inFrom == StoryPose::Falling ? 1.f - u : 0.f );
     m_fallSeconds = inTo == StoryPose::Falling ? inToSeconds : inFrom == StoryPose::Falling ? inFromSeconds : 0.f;
     m_dive = plunge * VenueTiming::Smooth( m_fallSeconds / 8.f );
+    m_birdForm = m_bird ? plunge * VenueTiming::Smooth( ( std::min( m_fallSeconds, m_birdSeconds ) - kBirdGather ) / kBirdForming ) : 0.f;
     // In the air with what they play (a fall, or carried aloft): no floor under them, so nothing
     // that only stands on one comes along. The rug and the mic stands are gone, the singer's mic
     // is in their hand.
@@ -454,6 +509,10 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             // Keep the kit and keys under the hands as their players turn over.
             place( member.Backline->GetComponent<Transform>(), true, ( index == VenueData::Keys || index == VenueData::Drums ) ? pitch : 0.f );
         }
+        if( m_birdForm > 0.f )
+        {
+            PlaceBird( index );
+        }
         // In a fall the amps and wedges come loose: each drifts out from the band and about,
         // turning over and over its own way. The mic stands are gone.
         for( const Member::LoosePiece& piece : member.Loose )
@@ -471,7 +530,9 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             const float rate = 28.f + 30.f * ( 0.5f + 0.5f * std::sin( seed * 17.f ) );
             const glm::quat spin = glm::angleAxis( rate * kDeg * t, axis );
             Transform& loose = piece.Entity->GetComponent<Transform>();
-            loose.SetPosition( Vector3( piece.Rest.InternalVector + drift * plunge ) );
+            // (Further out round the bird, which spreads its wings where they would tumble.)
+            const glm::vec3 clear = outward * ( 2.2f * m_birdForm ) + glm::vec3( 0.f, 1.2f * m_birdForm, 0.f );
+            loose.SetPosition( Vector3( piece.Rest.InternalVector + drift * plunge + clear ) );
             loose.SetRotation( Quaternion( piece.Turn * glm::slerp( glm::quat( 1.f, 0.f, 0.f, 0.f ), spin, plunge ) ) );
         }
         if( member.MicStand )
@@ -1847,6 +1908,7 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
     Puppet::PlacePiece( ioMember.Instrument, guitarPosition + shift, guitarRotation );
     fretArm.Target += shift;
     strumArm.Target += shift;
+    BirdHands( ioMember, inIndex, pose, inSeconds );
     ioMember.Body.Apply( pose );
     static const bool debugReach = CommandLine::Has( "--band-debug" );
     if( debugReach && ioMember.Body.IsReady() )
@@ -2255,11 +2317,14 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
         freeArm.Palm = glm::normalize( palmUp + ( palmAcross - palmUp ) * m_shield );
         freeArm.Grip = 0.05f + 0.1f * m_shield;
     }
+    BirdHands( ioMember, VenueData::Vocals, pose, inSeconds );
     ioMember.Body.Apply( pose );
     if( ioMember.HandMic )
     {
-        ioMember.HandMic->GetComponent<Transform>().SetScale( handheld ? Vector3( 1.f, 1.f, 1.f ) : Vector3( 0.001f, 0.001f, 0.001f ) );
-        if( handheld )
+        // (Holding on to the bird with both hands, the mic is let go.)
+        const bool micInHand = handheld && m_birdForm < 0.5f;
+        ioMember.HandMic->GetComponent<Transform>().SetScale( micInHand ? Vector3( 1.f, 1.f, 1.f ) : Vector3( 0.001f, 0.001f, 0.001f ) );
+        if( micInHand )
         {
             // From wherever the hand got to, the grille toward their mouth.
             const glm::vec3 hand = ioMember.Body.Hand( 1 );
@@ -2346,6 +2411,20 @@ void Band::DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKee
     {
         return;
     }
+    if( m_birdForm > 0.f )
+    {
+        // The bird's pose is laid over the dive's, from the pose as played.
+        const Performer::Pose playing = ioPose;
+        DiveOnly( inMember, ioPose, inKeepLean );
+        BirdBody( static_cast<int>( &inMember - m_members.data() ), playing, ioPose );
+        return;
+    }
+    DiveOnly( inMember, ioPose, inKeepLean );
+}
+
+
+void Band::DiveOnly( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const
+{
     const float dive = m_dive;
     const float tumble = m_fall - dive;
     const float phase = m_poseSeconds * 4.2f + inMember.Phase;
@@ -2375,6 +2454,306 @@ void Band::DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKee
         leg.Target = planted + ( flailing - planted ) * tumble + ( trailing - planted ) * dive;
         leg.Pole = glm::vec3( s * 0.35f, 0.f, 1.f );
         leg.Toe += ( 32.f + 15.f * flutter - leg.Toe ) * m_fall;
+    }
+}
+
+
+void Band::SetBird( bool inBird, int inShape, float inSeconds )
+{
+    m_bird = inBird;
+    m_birdSeconds = inSeconds;
+    m_birdShape = std::clamp( inShape, 0, kBirdShapeCount - 1 );
+}
+
+
+int Band::BirdShapeNamed( const std::string& inName )
+{
+    for( int shape = 0; shape < kBirdShapeCount; ++shape )
+    {
+        if( inName == kBirdShapes[shape].Name )
+        {
+            return shape;
+        }
+    }
+    return -1;
+}
+
+
+bool Band::BirdSeat( int inIndex, glm::vec3& outPosition, glm::quat& outRotation ) const
+{
+    outPosition = glm::vec3( 0.f );
+    outRotation = glm::quat( 1.f, 0.f, 0.f, 0.f );
+    const BirdShape& shape = kBirdShapes[m_birdShape];
+    const float sweep = shape.Sweep * kDeg;
+    // Along the body from the feet to the head: in toward what they hold, the wings lying back
+    // from it by the shape's sweep, the tail straight back from the throne.
+    const BirdHold* hold = nullptr;
+    glm::vec3 along = kZ;
+    switch( inIndex )
+    {
+    case VenueData::Drums:
+        return true;
+    case VenueData::Guitar:
+        hold = &kRideHold;
+        along = glm::vec3( -std::cos( sweep ), 0.f, std::sin( sweep ) );
+        break;
+    case VenueData::Bass:
+        hold = &kHiHatHold;
+        along = glm::vec3( std::cos( sweep ), 0.f, std::sin( sweep ) );
+        break;
+    case VenueData::Vocals:
+        hold = &kThroneHold;
+        break;
+    default:
+        return false;
+    }
+    // Lying along the kit's floor (the wings rising toward their tips), facing it or its top,
+    // the shoulders a little short of an arm's length from the upright they hold.
+    if( inIndex != VenueData::Vocals )
+    {
+        const float rise = shape.Dihedral * kDeg;
+        along = glm::vec3( along.x * std::cos( rise ), -std::sin( rise ), along.z * std::cos( rise ) );
+    }
+    const glm::vec3 facing = shape.Prone ? -kY : kY;
+    const glm::vec3 front = glm::normalize( facing - along * glm::dot( facing, along ) );
+    outRotation = glm::quat_cast( glm::mat3( glm::cross( along, front ), along, front ) );
+    const glm::vec3 grip( hold->Post.x, 0.5f * ( hold->Low + hold->High ), hold->Post.z );
+    outPosition = grip - along * ( kBirdPalm + kHoldReach + kShoulderHeight );
+    return true;
+}
+
+
+void Band::PlaceBird( int inIndex )
+{
+    Member& member = m_members[inIndex];
+    const Member& drummer = m_members[VenueData::Drums];
+    glm::vec3 seat;
+    glm::quat turn;
+    if( !member.Group || !drummer.Present || !BirdSeat( inIndex, seat, turn ) )
+    {
+        return;
+    }
+    // The nose comes down over the middle of the band's spots.
+    glm::vec3 nose( 0.f );
+    float floor = 1e9f;
+    int count = 0;
+    for( const Member& other : m_members )
+    {
+        if( other.Present )
+        {
+            nose += other.Spot.InternalVector;
+            floor = std::min( floor, other.Spot.y );
+            ++count;
+        }
+    }
+    nose /= static_cast<float>( std::max( count, 1 ) );
+    nose.y = floor + kNoseHeight;
+    // The whole shape rides the air as one, rocking a little.
+    const float t = m_fallSeconds;
+    const BirdShape& shape = kBirdShapes[m_birdShape];
+    const glm::quat frame = Axis( drummer.Yaw, kY ) * Axis( shape.Pitch + 3.5f * std::sin( t * 0.45f ), kX ) * Axis( 4.f * std::cos( t * 0.38f ), kZ );
+    const glm::vec3 origin = nose + glm::vec3( 0.12f * std::sin( t * 0.31f ), 0.2f * std::sin( t * 0.7f ), 0.f ) - frame * kKickFront;
+    const float form = m_birdForm;
+    const auto toward = [form]( Transform& ioTransform, const glm::vec3& inPosition, const glm::quat& inRotation ) {
+        const glm::vec3 from = ioTransform.GetPosition().InternalVector;
+        const glm::quat fromTurn = ioTransform.GetRotation().InternalQuat;
+        ioTransform.SetPosition( Vector3( glm::mix( from, inPosition, form ) ) );
+        ioTransform.SetRotation( Quaternion( glm::slerp( fromTurn, inRotation, form ) ) );
+    };
+    toward( member.Group->GetComponent<Transform>(), origin + frame * seat, frame * turn );
+    if( inIndex == VenueData::Drums && member.Backline )
+    {
+        toward( member.Backline->GetComponent<Transform>(), origin, frame );
+    }
+}
+
+
+void Band::BirdBody( int inIndex, const Performer::Pose& inPlaying, Performer::Pose& ioPose ) const
+{
+    const float form = m_birdForm;
+    const auto mixLeg = [form]( Performer::Leg& ioLeg, const Performer::Leg& inTo ) {
+        const glm::vec3 from = ioLeg.Reach ? ioLeg.Target : inTo.Target;
+        ioLeg.Reach = ioLeg.Reach || inTo.Reach;
+        ioLeg.Target = glm::mix( from, inTo.Target, form );
+        ioLeg.Pole = glm::mix( ioLeg.Pole, inTo.Pole, form );
+        ioLeg.Toe += ( inTo.Toe - ioLeg.Toe ) * form;
+    };
+    if( inIndex == VenueData::Drums )
+    {
+        // Still playing it: the feet stay on the pedals that the dive would have them leave.
+        for( int side = 0; side < 2; ++side )
+        {
+            mixLeg( ioPose.Legs[side], inPlaying.Legs[side] );
+        }
+        return;
+    }
+    if( inIndex != VenueData::Guitar && inIndex != VenueData::Bass && inIndex != VenueData::Vocals )
+    {
+        return;
+    }
+    // Stretched out straight from the hands, the back a little arched, braced, the head up to
+    // see what's coming (or the chin tucked, on their backs); the legs spread in the plane of
+    // the shape (the wing's tip, the tail's fork), the toes pointed and each foot shaking in the
+    // wind on its own.
+    const BirdShape& shape = kBirdShapes[m_birdShape];
+    const float spread = inIndex == VenueData::Vocals ? shape.TailLegs : shape.WingLegs;
+    const float t = m_poseSeconds;
+    const float phase = m_members[inIndex].Phase;
+    Performer::Pose bird = ioPose;
+    bird.Offset = glm::vec3( 0.f );
+    bird.Thrown = glm::vec3( 0.f );
+    bird.Crouch = 0.f;
+    bird.Bow = 0.f;
+    bird.Lean = -6.f;
+    bird.Side = 0.f;
+    bird.Turn = 0.f;
+    bird.Nod = shape.Nod;
+    bird.HeadTurn = 0.f;
+    bird.HeadTilt = 0.f;
+    for( int side = 0; side < 2; ++side )
+    {
+        const float s = side == 0 ? -1.f : 1.f;
+        const float flutter = std::sin( t * 7.3f + phase + static_cast<float>( side ) * 1.9f );
+        const float angle = ( spread + 2.5f * flutter ) * kDeg;
+        Performer::Leg& leg = bird.Legs[side];
+        leg.Reach = true;
+        leg.Target = glm::vec3( s * 0.1f, 0.95f, 0.f ) + glm::vec3( s * std::sin( angle ), -std::cos( angle ), 0.02f * flutter ) * 0.92f;
+        leg.Pole = glm::vec3( s * 0.15f, 0.f, 1.f );
+        leg.Toe = 48.f + 6.f * flutter;
+    }
+    const auto lerp = [form]( float& ioValue, float inTo ) { ioValue += ( inTo - ioValue ) * form; };
+    ioPose.Offset = glm::mix( ioPose.Offset, bird.Offset, form );
+    ioPose.Thrown = glm::mix( ioPose.Thrown, bird.Thrown, form );
+    lerp( ioPose.Crouch, bird.Crouch );
+    lerp( ioPose.Bow, bird.Bow );
+    lerp( ioPose.Lean, bird.Lean );
+    lerp( ioPose.Side, bird.Side );
+    lerp( ioPose.Turn, bird.Turn );
+    lerp( ioPose.Nod, bird.Nod );
+    lerp( ioPose.HeadTurn, bird.HeadTurn );
+    lerp( ioPose.HeadTilt, bird.HeadTilt );
+    for( int side = 0; side < 2; ++side )
+    {
+        mixLeg( ioPose.Legs[side], bird.Legs[side] );
+    }
+}
+
+
+void Band::BirdHands( Member& ioMember, int inIndex, Performer::Pose& ioPose, double inSeconds ) const
+{
+    const BirdHold* hold = inIndex == VenueData::Guitar ? &kRideHold : inIndex == VenueData::Bass ? &kHiHatHold : inIndex == VenueData::Vocals ? &kThroneHold : nullptr;
+    const Member& drummer = m_members[VenueData::Drums];
+    if( m_birdForm <= 0.f || !hold || !ioMember.Group || !drummer.Present || !drummer.Backline )
+    {
+        return;
+    }
+    // The hands go for it as they come in, and close on it.
+    const float reach = VenueTiming::Smooth( ( m_birdForm - 0.3f ) / 0.6f );
+    if( reach <= 0.f )
+    {
+        return;
+    }
+    // The upright, in the member's own space (as the kit and they were last placed).
+    const Transform& group = ioMember.Group->GetComponent<Transform>();
+    const Transform& kit = drummer.Backline->GetComponent<Transform>();
+    const glm::quat into = glm::conjugate( group.GetRotation().InternalQuat );
+    const glm::quat kitTurn = kit.GetRotation().InternalQuat;
+    const glm::vec3 kitAt = kit.GetPosition().InternalVector;
+    const glm::vec3 groupAt = group.GetPosition().InternalVector;
+    const glm::vec3 axis = glm::normalize( into * ( kitTurn * kY ) );
+    for( int side = 0; side < 2; ++side )
+    {
+        // The left hand higher up it, the right lower: round it from the side their shoulder is
+        // on, the palm against it and the fingers wrapped round.
+        const glm::vec3 post = into * ( kitAt + kitTurn * glm::vec3( hold->Post.x, side == 0 ? hold->High : hold->Low, hold->Post.z ) - groupAt );
+        glm::vec3 out = ioMember.Body.Shoulder( side ) - post;
+        out -= axis * glm::dot( out, axis );
+        out = glm::dot( out, out ) > 1e-6f ? glm::normalize( out ) : -kY;
+        Performer::Arm& arm = ioPose.Arms[side];
+        const glm::vec3 from = arm.Reach ? arm.Target : ioMember.Body.Hand( side );
+        const glm::vec3 fingers = ( side == 0 ? 1.f : -1.f ) * glm::cross( axis, out );
+        arm.Reach = true;
+        arm.ClearTorso = false;
+        arm.Target = glm::mix( from, post + out * kBirdPalm, reach );
+        arm.Pole = glm::mix( arm.Pole, glm::vec3( side == 0 ? -1.f : 1.f, 0.f, 0.35f ), reach );
+        arm.Fingers = glm::dot( arm.Fingers, arm.Fingers ) > 1e-6f ? glm::normalize( glm::mix( arm.Fingers, fingers, reach ) ) : fingers;
+        arm.Palm = glm::dot( arm.Palm, arm.Palm ) > 1e-6f ? glm::normalize( glm::mix( arm.Palm, -out, reach ) ) : -out;
+        arm.Grip += ( 0.72f - arm.Grip ) * reach;
+    }
+    static const bool kDebug = CommandLine::Has( "--band-debug" );
+    if( kDebug && int( inSeconds * 2.0 ) != int( m_lastSeconds * 2.0 ) )
+    {
+        // Where the hands got to last time, against where they were sent.
+        BRUH_FMT( "Bird %s t=%.2f form %.2f: left hand %.3f m off, right %.3f m off its hold", VenueData::MemberName( inIndex ), inSeconds, m_birdForm,
+            glm::distance( ioMember.Body.Hand( 0 ), ioPose.Arms[0].Target ), glm::distance( ioMember.Body.Hand( 1 ), ioPose.Arms[1].Target ) );
+    }
+}
+
+
+void Band::BirdClearance( double inSeconds ) const
+{
+    // Each member as capsules in stage space: the head, the trunk, the upper arms and forearms
+    // (and the drummer's sticks), each with a rough thickness.
+    struct Capsule
+    {
+        int Member;
+        const char* Part;
+        glm::vec3 A;
+        glm::vec3 B;
+        float Radius;
+    };
+    std::vector<Capsule> parts;
+    for( int index = 0; index < VenueData::MemberCount; ++index )
+    {
+        const Member& member = m_members[index];
+        if( !member.Present || !member.Group )
+        {
+            continue;
+        }
+        const Transform& group = member.Group->GetComponent<Transform>();
+        const glm::quat turn = group.GetRotation().InternalQuat;
+        const glm::vec3 at = group.GetPosition().InternalVector;
+        const auto stage = [&]( const glm::vec3& inPoint ) { return at + turn * inPoint; };
+        const Performer& body = member.Body;
+        parts.push_back( { index, "head", stage( body.HeadCentre() ), stage( body.HeadCentre() ), 0.12f } );
+        parts.push_back( { index, "trunk", stage( body.SpineBase() ), stage( body.Chest() ), 0.15f } );
+        for( int side = 0; side < 2; ++side )
+        {
+            parts.push_back( { index, side == 0 ? "left upper arm" : "right upper arm", stage( body.Shoulder( side ) ), stage( body.Elbow( side ) ), 0.05f } );
+            parts.push_back( { index, side == 0 ? "left forearm" : "right forearm", stage( body.Elbow( side ) ), stage( body.Hand( side ) ), 0.045f } );
+            if( index == VenueData::Drums && member.Sticks[side] )
+            {
+                const Transform& stick = member.Sticks[side]->GetComponent<Transform>();
+                const glm::vec3 middle = stage( stick.GetPosition().InternalVector );
+                const glm::vec3 along = turn * ( stick.GetRotation().InternalQuat * kY ) * ( 0.5f * kStickLength );
+                parts.push_back( { index, side == 0 ? "left stick" : "right stick", middle - along, middle + along, 0.015f } );
+            }
+        }
+    }
+    float worst = 1e9f;
+    const Capsule* worstA = nullptr;
+    const Capsule* worstB = nullptr;
+    for( size_t i = 0; i < parts.size(); ++i )
+    {
+        for( size_t j = i + 1; j < parts.size(); ++j )
+        {
+            if( parts[i].Member == parts[j].Member )
+            {
+                continue;
+            }
+            const float gap = Between( parts[i].A, parts[i].B, parts[j].A, parts[j].B ) - parts[i].Radius - parts[j].Radius;
+            if( gap < worst )
+            {
+                worst = gap;
+                worstA = &parts[i];
+                worstB = &parts[j];
+            }
+        }
+    }
+    if( worstA && worstB )
+    {
+        BRUH_FMT( "Bird clearance t=%.1f: nearest %.3f m, %s's %s to %s's %s", inSeconds, worst, VenueData::MemberName( worstA->Member ), worstA->Part,
+            VenueData::MemberName( worstB->Member ), worstB->Part );
     }
 }
 
@@ -2558,6 +2937,11 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
         {
             PlaceCarried( index );
         }
+    }
+    static const bool kBirdDebug = CommandLine::Has( "--band-debug" );
+    if( kBirdDebug && m_birdForm > 0.99f && int( inSeconds ) != int( m_lastSeconds ) )
+    {
+        BirdClearance( inSeconds );
     }
     m_lastSeconds = inSeconds;
 }

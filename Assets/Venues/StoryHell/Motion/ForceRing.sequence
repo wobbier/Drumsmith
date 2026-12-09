@@ -1,0 +1,45 @@
+{
+ "Version": 1,
+ "Name": "ForceRing",
+ "FrameRate": 30,
+ "DurationFrames": 20,
+ "Tracks": [
+  {
+   "Binding": "Body",
+   "Component": "Transform",
+   "Property": "Scale",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.2,
+      0.2,
+      0.2,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 6,
+     "Value": [
+      6,
+      6,
+      6,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 20,
+     "Value": [
+      14,
+      14,
+      14,
+      0
+     ],
+     "Interpolation": "Linear"
+    }
+   ]
+  }
+ ]
+}

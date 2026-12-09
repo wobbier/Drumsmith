@@ -122,6 +122,65 @@ def _draw(name, path):
             rim = 0.08 * smooth(0.45, 0.85, d) * (1 - smooth(-0.2, 0.3, dy))
             c = mix((1.0, 1.0, 1.0), (0.66, 0.72, 0.88), under)
             return (min(1.0, c[0] * v + rim), min(1.0, c[1] * v + rim), min(1.0, c[2] * v + rim), max(0.0, min(1.0, a)))
+    elif name.startswith('CloudWisp'):
+        # A scrap of cloud torn off and going by (DRU-112: Free Bird's climb, cloud_scraps): not one
+        # round puff but a ragged column of small billows, two to three times as tall as wide,
+        # fat in the upper middle and fraying out to wisps at both ends, the way a scrap streams
+        # past something climbing through it. Each billow is shaded as a lit sphere (the light
+        # from above, a little from the left: image row 0 is its top, the particle is a billboard
+        # never rolled), the nearest billow in front, so the edges are lumpy, the tops white and
+        # the undersides grey-blue like the sky's clouds; wisps of thin cloud trail off it.
+        S = 384
+        k = int(name[len('CloudWisp'):] or 0)
+        rnd = random.Random(910 + k)
+        edge, wisp, wisp2 = Tile(S, 93 + 7 * k, 8, 4), Tile(S, 94 + 7 * k, 4, 5), Tile(S, 95 + 7 * k, 12, 3)
+        blobs = []
+        n = 34 + 6 * k
+        for i in range(n):
+            t = rnd.random()                                              # 0 top .. 1 bottom
+            fat = math.sin(math.pi * min(1.0, max(0.0, (t + 0.08) / 1.0))) ** 0.8
+            r = (0.04 + 0.08 * fat) * rnd.uniform(0.6, 1.3)
+            cx = rnd.gauss(0, 0.13 * fat + 0.03) + 0.08 * math.sin(2.5 * t + 1.7 * k)
+            blobs.append((cx, -0.78 + 1.56 * t, r, rnd.uniform(-0.1, 0.1)))
+        # A height field over the image: the billows' domes, blended smoothly into one another
+        # (no seams), roughened by noise; its slope shades it and its height is its thickness.
+        bumps, fine = Tile(S, 96 + 7 * k, 6, 5), Tile(S, 97 + 7 * k, 24, 3)
+        H = []
+        for y in range(S):
+            row = []
+            dy = (y - S / 2 + 0.5) / (S / 2)
+            for x in range(S):
+                dx = (x - S / 2 + 0.5) / (S / 2)
+                acc = 0.0
+                for cx, cy, r, z0 in blobs:
+                    q2 = ((dx - cx) ** 2 + ((dy - cy) / 1.15) ** 2) / (r * r)
+                    if q2 < 2.2:
+                        acc += math.exp(-2.2 * q2) * (r + z0 * 0.3)
+                rough = 0.45 * (bumps.at(x, y) - 0.5) + 0.06 * (fine.at(x, y) - 0.5)
+                row.append(acc * (1 + rough) + 0.035 * rough)
+            H.append(row)
+        L = (-0.35, -0.8, 0.5)
+        ll = math.sqrt(sum(c * c for c in L))
+        L = tuple(c / ll for c in L)
+
+        def f(x, y):
+            dx, dy = (x - S / 2 + 0.5) / (S / 2), (y - S / 2 + 0.5) / (S / 2)
+            h = H[y][x]
+            gx = (H[y][min(S - 1, x + 1)] - H[y][max(0, x - 1)]) * S * 0.5
+            gy = (H[min(S - 1, y + 1)][x] - H[max(0, y - 1)][x]) * S * 0.5
+            nx, ny, nz = -gx * 0.35, -gy * 0.35, 1.0
+            nn = math.sqrt(nx * nx + ny * ny + nz * nz)
+            nl = (nx * L[0] + ny * L[1] + nz * L[2]) / nn
+            # Thin wisps streaming off it, up and down (fibres along the image's height).
+            w = smooth(0.5, 0.85, wisp.at(x, y) * 0.7 + 0.3 * wisp2.at(x, (y * 0.35) % S))
+            env = 1 - smooth(0.0, 1.0, math.hypot(dx / 0.42, dy / 0.95))
+            body = smooth(-0.01, 0.22, h + 0.07 * (edge.at(x, y) - 0.55))
+            a = max(0.88 * body * body * (3 - 2 * body), 0.35 * w * env)
+            a *= 1 - smooth(0.88, 1.0, max(abs(dx), abs(dy)))
+            thick = smooth(0.03, 0.2, h)
+            shade = (0.35 + 0.65 * smooth(0.25, 0.95, 0.5 + 0.5 * nl)) * (0.8 + 0.2 * thick) * (1 - 0.3 * smooth(0.0, 0.9, dy))
+            c = mix((0.58, 0.64, 0.79), (1.0, 0.99, 0.97), shade)
+            return (c[0], c[1], c[2], max(0.0, min(1.0, a)))
     elif name == 'Earth':
         S = EARTH_PIXELS
 
@@ -235,7 +294,7 @@ def _draw(name, path):
             return (0.95, 0.9, 0.72)
     else:
         raise KeyError(name)
-    texture(path, S, f, alpha=(name in ('Puff', 'CloudPuff')))
+    texture(path, S, f, alpha=(name in ('Puff', 'CloudPuff') or name.startswith('CloudWisp')))
 
 
 def tex(venue, name):
@@ -365,6 +424,34 @@ def soft_cloud(s, parent, venue, name, pos, radii, puff, count, tint=(1, 1, 1), 
            'FadeIn': 0.0004, 'Intensity': bright, 'Gravity': 0.0, 'Drag': 0.0, 'NoiseStrength': 0.0, 'Blend': 'Alpha', 'Lit': False,
            'SoftParticleDistance': round(soft if soft is not None else puff[1] / 3.0, 3), 'Texture': tex(venue, 'CloudPuff')})
     return e
+
+
+def cloud_scraps(s, parent, venue, name, centre, box, climb, rate=8.0, size=(8.0, 20.0), alpha=0.6, bright=1.15, drift=8.0, life=(9.0, 14.0), kinds=3, near=16.0):
+    """Scraps of cloud going by a climb (or a fall): torn wisps (the CloudWisp textures, each a
+    ragged column of billows two to three times as tall as wide, lit from above) born anywhere in
+    the box (full size, about centre) and moving through it at the climb's speed (m/s, positive:
+    the scraps go down past a group going up), drift degrees off the vertical (the wind). Each is
+    a billboard rolled no more than 6 degrees (the texture's lighting and its length stay upright,
+    along the way it goes), size metres square (the scrap itself is about a third as wide and three
+    quarters as tall). They fade in and out over their life (no edge to the box shows), fade out
+    within near metres of the camera (the engine's CameraFadeDistance: none fills the lens) and
+    into what they touch. Unlit (bright: their brightness, against the sky's clouds; lit, the
+    story's own lights blow them out). Sparse: rate a second in all, over kinds systems (one
+    texture each). Local space: hidden, they go at once instead of drifting on (VenueShow)."""
+    speed = abs(climb)
+    flip = 180.0 - drift if climb > 0 else -drift     # local +y (the Box's way) down past them, or up
+    out = []
+    for k in range(kinds):
+        e = s.entity(f'{name} {k}', parent, centre, (0, 0, flip))
+        e.add({'Type': 'ParticleSystem', 'Simulation': 'CPU', 'SimulationSpace': 'Local', 'Looping': True, 'Duration': 5.0,
+               'EmissionRate': round(rate / kinds, 3), 'MaxParticles': int(rate / kinds * life[1]) + 4, 'Shape': 'Box', 'BoxSize': [float(v) for v in box],
+               'Lifetime': [float(life[0]), float(life[1])], 'Speed': [round(speed * 0.94, 3), round(speed * 1.06, 3)], 'Size': [float(size[0]), float(size[1])],
+               'EndSize': 1.1, 'Rotation': [-6.0, 6.0], 'AngularVelocity': [0.0, 0.0], 'StartColor': [1.0, 1.0, 1.0], 'StartColor2': [0.92, 0.94, 0.97],
+               'EndColor': [0.96, 0.97, 1.0], 'StartAlpha': alpha, 'EndAlpha': 0.0, 'FadeIn': 0.45, 'Intensity': bright, 'Gravity': 0.0, 'Drag': 0.0,
+               'NoiseStrength': 0.0, 'Blend': 'Alpha', 'Lit': False, 'Alignment': 'Billboard',
+               'SoftParticleDistance': 3.0, 'CameraFadeDistance': float(near), 'Texture': tex(venue, f'CloudWisp{k}')})
+        out.append(e)
+    return out
 
 
 def fire_fx(s, parent, venue, name, pos, size=1.0, smoke=True):

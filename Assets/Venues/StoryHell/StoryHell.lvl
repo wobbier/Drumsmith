@@ -21185,7 +21185,8 @@
      "Type": "VenueStory",
      "Flag": "landed",
      "WhenSet": false,
-     "FadeSeconds": 0.3
+     "FadeSeconds": 0.3,
+     "Cull": true
     }
    ]
   },
@@ -24882,7 +24883,8 @@
      "Type": "VenueStory",
      "Flag": "circle_1",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -24940,7 +24942,8 @@
      "Type": "VenueStory",
      "Flag": "circle_3",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -26501,7 +26504,8 @@
      "Type": "VenueStory",
      "Flag": "circle_2",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -26559,7 +26563,8 @@
      "Type": "VenueStory",
      "Flag": "circle_4",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -29057,7 +29062,8 @@
      "Type": "VenueStory",
      "Flag": "circle_3",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -29115,7 +29121,8 @@
      "Type": "VenueStory",
      "Flag": "circle_5",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -31605,7 +31612,8 @@
      "Type": "VenueStory",
      "Flag": "circle_4",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -31663,7 +31671,8 @@
      "Type": "VenueStory",
      "Flag": "circle_6",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -33126,7 +33135,8 @@
      "Type": "VenueStory",
      "Flag": "circle_5",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -33184,7 +33194,8 @@
      "Type": "VenueStory",
      "Flag": "circle_7",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -35178,7 +35189,8 @@
      "Type": "VenueStory",
      "Flag": "circle_6",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -35236,7 +35248,8 @@
      "Type": "VenueStory",
      "Flag": "circle_8",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -47670,7 +47683,8 @@
      "Type": "VenueStory",
      "Flag": "circle_7",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -47728,7 +47742,8 @@
      "Type": "VenueStory",
      "Flag": "circle_9",
      "WhenSet": false,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -55570,7 +55585,8 @@
      "Type": "VenueStory",
      "Flag": "circle_8",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -61275,7 +61291,8 @@
      "Type": "VenueStory",
      "Flag": "circle_9",
      "WhenSet": true,
-     "FadeSeconds": 1.0
+     "FadeSeconds": 1.0,
+     "Cull": true
     }
    ]
   },
@@ -63000,7 +63017,8 @@
      "Type": "VenueStory",
      "Flag": "thawed",
      "WhenSet": false,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Cull": true
     }
    ]
   },
@@ -132553,6 +132571,1161 @@
      "Shot": "Custom",
      "FieldOfView": 70.0,
      "Tag": "story/smoke_rises/end"
+    }
+   ]
+  },
+  {
+   "GUID": "031802a7425d950c",
+   "Name": "The drummer's force (the bird)",
+   "DestroyOnLoad": true,
+   "Parent": "54fbd0200231ca9e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "band_bird",
+     "WhenSet": true,
+     "FadeSeconds": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "13163b19c96edb08",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "031802a7425d950c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "00ff735d961471d5",
+   "Name": "The air piling up ahead of the kit",
+   "DestroyOnLoad": true,
+   "Parent": "13163b19c96edb08",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.0,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "crash_returns",
+     "WhenSet": true,
+     "FadeSeconds": 0.3
+    }
+   ]
+  },
+  {
+   "GUID": "0977053ce373efb5",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "00ff735d961471d5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -1.0,
+      -2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3ce3cf1bfad34dd0",
+   "Name": "The air piling up ahead of the kit (until fell)",
+   "DestroyOnLoad": true,
+   "Parent": "0977053ce373efb5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.0,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "fell",
+     "WhenSet": false,
+     "FadeSeconds": 0.3
+    }
+   ]
+  },
+  {
+   "GUID": "260509422a53170e",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "3ce3cf1bfad34dd0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -1.0,
+      -2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2921ebe193de3769",
+   "Name": "Bow wave",
+   "DestroyOnLoad": true,
+   "Parent": "260509422a53170e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.55,
+      2.9
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.6,
+      2.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         0.75,
+         0.88,
+         1.0
+        ],
+        "EmissiveIntensity": 1.5,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "519c360170670628",
+   "Name": "Air torn off the kit",
+   "DestroyOnLoad": true,
+   "Parent": "260509422a53170e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.5,
+      2.9
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 70,
+     "ShapeRadius": 0.6,
+     "Lifetime": [
+      0.15,
+      0.3
+     ],
+     "Speed": [
+      6,
+      12
+     ],
+     "Size": [
+      0.03,
+      0.06
+     ],
+     "StartColor": [
+      0.85,
+      0.93,
+      1.0
+     ],
+     "StartColor2": [
+      0.6,
+      0.78,
+      1.0
+     ],
+     "EndColor": [
+      0.4,
+      0.55,
+      1.0
+     ],
+     "Intensity": 3.0,
+     "Gravity": -30.0,
+     "Drag": 0.0,
+     "Blend": "Additive",
+     "EmissionRate": 220,
+     "MaxParticles": 90,
+     "Alignment": "Stretched",
+     "StretchFactor": 0.06,
+     "FadeIn": 0.03
+    }
+   ]
+  },
+  {
+   "GUID": "40adedf9cfd88a23",
+   "Name": "The kit breaks the road",
+   "DestroyOnLoad": true,
+   "Parent": "13163b19c96edb08",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.0,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "fell",
+     "WhenSet": true,
+     "FadeSeconds": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "3824b4890df88854",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "40adedf9cfd88a23",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -1.0,
+      -2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1c971699ced8ce98",
+   "Name": "Its flash",
+   "DestroyOnLoad": true,
+   "Parent": "3824b4890df88854",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.0,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/KitImpactFlash.sequence",
+     "PlayOnStart": false,
+     "Loop": false,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "05417be3960c1067"
+      }
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "fell",
+     "WhenSet": true,
+     "FadeSeconds": 0.0,
+     "Mode": "Play",
+     "Speed": 1.0
+    }
+   ]
+  },
+  {
+   "GUID": "05417be3960c1067",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "1c971699ced8ce98",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3dc78141bdd2f4d9",
+   "Name": "Kit flash",
+   "DestroyOnLoad": true,
+   "Parent": "05417be3960c1067",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.6,
+      2.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         0.9,
+         0.95,
+         1.0
+        ],
+        "EmissiveIntensity": 2.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "025286feeae02e42",
+   "Name": "The ring of force",
+   "DestroyOnLoad": true,
+   "Parent": "3824b4890df88854",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.15,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/ForceRing.sequence",
+     "PlayOnStart": false,
+     "Loop": false,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "5e75d03b15a67be2"
+      }
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "fell",
+     "WhenSet": true,
+     "FadeSeconds": 0.0,
+     "Mode": "Play",
+     "Speed": 1.0
+    }
+   ]
+  },
+  {
+   "GUID": "5e75d03b15a67be2",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "025286feeae02e42",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "19ec907eec039559",
+   "Name": "Ring",
+   "DestroyOnLoad": true,
+   "Parent": "5e75d03b15a67be2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/ForceRing.obj",
+     "Compact": true,
+     "Parts": {
+      "ForceRing.obj#0/ForceRing#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 2.5,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3b86402072f58e99",
+   "Name": "Sparks off the kit",
+   "DestroyOnLoad": true,
+   "Parent": "3824b4890df88854",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.0,
+      2.9
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": false,
+     "SoftParticleDistance": 0,
+     "Shape": "Sphere",
+     "ShapeRadius": 0.4,
+     "Lifetime": [
+      0.3,
+      0.8
+     ],
+     "Speed": [
+      18,
+      40
+     ],
+     "Size": [
+      0.03,
+      0.08
+     ],
+     "StartColor": [
+      0.9,
+      0.95,
+      1.0
+     ],
+     "StartColor2": [
+      0.6,
+      0.75,
+      1.0
+     ],
+     "EndColor": [
+      0.3,
+      0.45,
+      1.0
+     ],
+     "Intensity": 4.0,
+     "Gravity": 1.5,
+     "Drag": 0.2,
+     "Blend": "Additive",
+     "EmissionRate": 0,
+     "BurstCount": 200,
+     "MaxParticles": 210,
+     "Duration": 30.0,
+     "Alignment": "Stretched",
+     "StretchFactor": 0.05
+    }
+   ]
+  },
+  {
+   "GUID": "429427c0adab4884",
+   "Name": "Cloud scraps (over the cloud)",
+   "DestroyOnLoad": true,
+   "Parent": "54fbd0200231ca9e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "heavens_light",
+     "WhenSet": true,
+     "FadeSeconds": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "5c50721de5fed385",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "429427c0adab4884",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6b970536222b3727",
+   "Name": "Cloud scraps (over the cloud) (until denied)",
+   "DestroyOnLoad": true,
+   "Parent": "5c50721de5fed385",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "denied",
+     "WhenSet": false,
+     "FadeSeconds": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "59f7e1fd0069b290",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "6b970536222b3727",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "21665b1757d54cfa",
+   "Name": "Cloud scraps",
+   "DestroyOnLoad": true,
+   "Parent": "59f7e1fd0069b290",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "cloud_scraps",
+     "WhenSet": true,
+     "FadeSeconds": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "5d330e427333dc76",
+   "Name": "(venue frame)",
+   "DestroyOnLoad": true,
+   "Parent": "21665b1757d54cfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6bf0b1cab0883b06",
+   "Name": "Scraps going by 0",
+   "DestroyOnLoad": true,
+   "Parent": "5d330e427333dc76",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      12.0,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      172.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "Local",
+     "Looping": true,
+     "Duration": 5.0,
+     "EmissionRate": 2.667,
+     "MaxParticles": 41,
+     "Shape": "Box",
+     "BoxSize": [
+      90.0,
+      56.0,
+      84.0
+     ],
+     "Lifetime": [
+      9.0,
+      14.0
+     ],
+     "Speed": [
+      3.478,
+      3.922
+     ],
+     "Size": [
+      8.0,
+      20.0
+     ],
+     "EndSize": 1.1,
+     "Rotation": [
+      -6.0,
+      6.0
+     ],
+     "AngularVelocity": [
+      0.0,
+      0.0
+     ],
+     "StartColor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "StartColor2": [
+      0.92,
+      0.94,
+      0.97
+     ],
+     "EndColor": [
+      0.96,
+      0.97,
+      1.0
+     ],
+     "StartAlpha": 0.6,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.45,
+     "Intensity": 1.15,
+     "Gravity": 0.0,
+     "Drag": 0.0,
+     "NoiseStrength": 0.0,
+     "Blend": "Alpha",
+     "Lit": false,
+     "Alignment": "Billboard",
+     "SoftParticleDistance": 3.0,
+     "CameraFadeDistance": 16.0,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_CloudWisp0.png"
+    }
+   ]
+  },
+  {
+   "GUID": "486d0f03c2124335",
+   "Name": "Scraps going by 1",
+   "DestroyOnLoad": true,
+   "Parent": "5d330e427333dc76",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      12.0,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      172.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "Local",
+     "Looping": true,
+     "Duration": 5.0,
+     "EmissionRate": 2.667,
+     "MaxParticles": 41,
+     "Shape": "Box",
+     "BoxSize": [
+      90.0,
+      56.0,
+      84.0
+     ],
+     "Lifetime": [
+      9.0,
+      14.0
+     ],
+     "Speed": [
+      3.478,
+      3.922
+     ],
+     "Size": [
+      8.0,
+      20.0
+     ],
+     "EndSize": 1.1,
+     "Rotation": [
+      -6.0,
+      6.0
+     ],
+     "AngularVelocity": [
+      0.0,
+      0.0
+     ],
+     "StartColor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "StartColor2": [
+      0.92,
+      0.94,
+      0.97
+     ],
+     "EndColor": [
+      0.96,
+      0.97,
+      1.0
+     ],
+     "StartAlpha": 0.6,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.45,
+     "Intensity": 1.15,
+     "Gravity": 0.0,
+     "Drag": 0.0,
+     "NoiseStrength": 0.0,
+     "Blend": "Alpha",
+     "Lit": false,
+     "Alignment": "Billboard",
+     "SoftParticleDistance": 3.0,
+     "CameraFadeDistance": 16.0,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_CloudWisp1.png"
+    }
+   ]
+  },
+  {
+   "GUID": "78f76087204361a9",
+   "Name": "Scraps going by 2",
+   "DestroyOnLoad": true,
+   "Parent": "5d330e427333dc76",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      12.0,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      172.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "Local",
+     "Looping": true,
+     "Duration": 5.0,
+     "EmissionRate": 2.667,
+     "MaxParticles": 41,
+     "Shape": "Box",
+     "BoxSize": [
+      90.0,
+      56.0,
+      84.0
+     ],
+     "Lifetime": [
+      9.0,
+      14.0
+     ],
+     "Speed": [
+      3.478,
+      3.922
+     ],
+     "Size": [
+      8.0,
+      20.0
+     ],
+     "EndSize": 1.1,
+     "Rotation": [
+      -6.0,
+      6.0
+     ],
+     "AngularVelocity": [
+      0.0,
+      0.0
+     ],
+     "StartColor": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "StartColor2": [
+      0.92,
+      0.94,
+      0.97
+     ],
+     "EndColor": [
+      0.96,
+      0.97,
+      1.0
+     ],
+     "StartAlpha": 0.6,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.45,
+     "Intensity": 1.15,
+     "Gravity": 0.0,
+     "Drag": 0.0,
+     "NoiseStrength": 0.0,
+     "Blend": "Alpha",
+     "Lit": false,
+     "Alignment": "Billboard",
+     "SoftParticleDistance": 3.0,
+     "CameraFadeDistance": 16.0,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_CloudWisp2.png"
     }
    ]
   }
