@@ -288,6 +288,9 @@ struct VenuePlan
     // Who films the live show (VenueInfo::FootageKind as an int): 0 the crew; 1 camcorders, 2 flip
     // phones, 3 both, held by guests at the venue's guest/ camera spots (Director, "Found footage").
     int Footage = 0;
+    // How the picture is drawn (VenueInfo::PictureKind as an int): 0 as shot, 1 as text (the
+    // Ascii post graph; Director::ApplyVideo).
+    int Picture = 0;
     // The venue is on the move (VenueInfo::Ride): how hard the cameras take the road, and the
     // story flag that ends it (empty: never).
     float Ride = 0.f;

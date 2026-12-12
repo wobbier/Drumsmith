@@ -173,7 +173,7 @@ class Scene:
              fog_color=(0.01, 0.01, 0.015), haze=1.0, sky_time=22.0, moon=1.0, clouds=0.25,
              haze_froxels=False, footage="Broadcast", ride=0.0, ride_until="",
              keep_red=0.0, keep_blue=0.0, keep_warmth=0.0, lights_from="", lights_until="", quiet_look=True,
-             exposure=0.0):
+             exposure=0.0, picture="Film"):
         """The room and its look. ambient: indoors, the colour behind everything (it also lights
         the room a little). fog_color: the light the haze scatters. haze: its thickness, the
         venue's fog density (a multiplier on the show haze's; 1 the usual). exposure: stops added to
@@ -186,7 +186,8 @@ class Scene:
         keep_red / keep_blue / keep_warmth: what a black and white look leaves in colour (reds,
         blues, how far the reds reach into fire); between the story flags lights_from and
         lights_until it keeps all of it (police lights and fire). quiet_look: off, a chart with
-        no looks of its own doesn't play its quiet sections in black and white here."""
+        no looks of its own doesn't play its quiet sections in black and white here.
+        picture: how it is drawn, Film (as shot) | Ascii (as text on a terminal)."""
         e = self.entity(entity_name, parent)
         e.add({"Type": "VenueInfo", "Name": name, "Author": author, "Outdoor": bool(outdoor),
                "RoomBack": _r(room_back), "RoomCeiling": _r(room_ceiling),
@@ -199,6 +200,8 @@ class Scene:
             e.components[-1]["HazeFroxels"] = True
         if footage != "Broadcast":
             e.components[-1]["Footage"] = footage
+        if picture != "Film":
+            e.components[-1]["Picture"] = picture
         if ride > 0:
             e.components[-1]["Ride"] = _r(ride)
             e.components[-1]["RideUntil"] = ride_until

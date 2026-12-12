@@ -195,6 +195,9 @@ void Director::Build( World& inWorld, const VenuePlan& inPlan, const VenueData& 
         footage = forcedFootage == "camcorder" ? 1 : forcedFootage == "phone" ? 2 : forcedFootage == "mixed" ? 3 : forcedFootage == "broadcast" ? 0 : std::atoi( forcedFootage.c_str() );
     }
     m_footage = inMusicVideo ? 0 : std::clamp( footage, 0, 3 );
+    // How the picture is drawn. --venue-picture <film | ascii> tries it in any venue.
+    static const std::string forcedPicture = CommandLine::GetString( "--venue-picture", "" );
+    m_picture = forcedPicture.empty() ? std::clamp( m_plan.Picture, 0, 1 ) : ( forcedPicture == "ascii" ? 1 : 0 );
     const bool mv = inMusicVideo && !inVenue.m_mvCameras.empty();
     const std::vector<TimedCueData>& cuts = mv ? inVenue.m_mvCameras : inVenue.m_cameras;
     for( size_t i = 0; i < cuts.size(); ++i )
@@ -1419,8 +1422,9 @@ void Director::ApplyVideo( double inSeconds, float inHeld, const Vector3& inEye,
     }
     PostProcess& post = m_main->GetComponent<PostProcess>();
     const bool video = m_grade.Video > 0;
-    // The passes over the picture, in order: gravity's lens, the home video's, then the set
-    // switching off.
+    // The passes over the picture, in order: gravity's lens, the home video's, the picture as
+    // text, then the set switching off.
+    const bool ascii = m_picture == 1;
     const bool off = m_pictureOff >= 0.f;
     const bool lens = ( m_lensDegrees > 0.01f || m_hole.Traced ) && m_main->HasComponent<Camera>();
     const bool fringe = lens && m_lensDegrees > 0.01f;
@@ -1428,13 +1432,14 @@ void Director::ApplyVideo( double inSeconds, float inHeld, const Vector3& inEye,
         const std::string wanted = Path( inGraph ).GetLocalPathString();
         return std::any_of( post.Graphs.begin(), post.Graphs.end(), [&wanted]( const Path& inPath ) { return inPath.GetLocalPathString() == wanted; } );
     };
-    if( lens != lists( kLensGraph ) || fringe != lists( kFringeGraph ) || video != lists( kCamcorderGraph ) || off != lists( kPictureOffGraph )
-        || post.Graphs.size() != static_cast<size_t>( ( lens ? 1 : 0 ) + ( fringe ? 1 : 0 ) + ( video ? 1 : 0 ) + ( off ? 1 : 0 ) ) )
+    if( lens != lists( kLensGraph ) || fringe != lists( kFringeGraph ) || video != lists( kCamcorderGraph ) || ascii != lists( kAsciiGraph ) || off != lists( kPictureOffGraph )
+        || post.Graphs.size() != static_cast<size_t>( ( lens ? 1 : 0 ) + ( fringe ? 1 : 0 ) + ( video ? 1 : 0 ) + ( ascii ? 1 : 0 ) + ( off ? 1 : 0 ) ) )
     {
         post.Graphs.clear();
         if( lens ) post.Graphs.push_back( Path( kLensGraph ) );
         if( fringe ) post.Graphs.push_back( Path( kFringeGraph ) );
         if( video ) post.Graphs.push_back( Path( kCamcorderGraph ) );
+        if( ascii ) post.Graphs.push_back( Path( kAsciiGraph ) );
         if( off ) post.Graphs.push_back( Path( kPictureOffGraph ) );
     }
     if( lens )
@@ -1489,6 +1494,17 @@ void Director::ApplyVideo( double inSeconds, float inHeld, const Vector3& inEye,
             parting.Set( "Ripple", Vector4( m_lensRipple ) );
             parting.Set( "Lens", Vector4( view.x, view.y, 1.f, 0.f ) );
             parting.Set( "Seconds", Vector4( seconds ) );
+        }
+    }
+    if( ascii )
+    {
+        // The text crawls: each cell picks between its brightness's two glyphs anew six times a second.
+        static const float kRows = CommandLine::GetFloat( "--venue-ascii-rows", 0.f );
+        Moonlight::ShaderGraphParams& params = post.GraphParams.ByGraph[Path( kAsciiGraph ).GetLocalPathString()];
+        params.Set( "Shuffle", Vector4( static_cast<float>( std::fmod( std::max( inSeconds, 0.0 ) * 6.0, 100000.0 ) ) ) );
+        if( kRows > 0.f )
+        {
+            params.Set( "Rows", Vector4( kRows ) );
         }
     }
     if( off )

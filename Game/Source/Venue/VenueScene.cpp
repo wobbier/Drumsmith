@@ -370,6 +370,7 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     plan.CloudCoverage = std::clamp( info->CloudCoverage, 0.f, 1.f );
     plan.HazeFroxels = info->HazeFroxels;
     plan.Footage = static_cast<int>( info->Footage );
+    plan.Picture = static_cast<int>( info->Picture );
     plan.Ride = std::max( info->Ride, 0.f );
     plan.RideUntil = info->RideUntil;
     plan.ColorKeep = Vector3( std::clamp( info->KeepRed, 0.f, 1.f ), std::clamp( info->KeepBlue, 0.f, 1.f ), std::clamp( info->KeepWarmth, 0.f, 1.f ) );

@@ -158,6 +158,8 @@ public:
     static constexpr const char* kCamcorderLook = "dv_2004";
     static constexpr const char* kPhoneLook = "phone_2006";
     static constexpr const char* kCamcorderGraph = "Assets/ShaderGraphs/Venue/Camcorder.shadergraph";
+    // The picture as text on a terminal (VenuePlan::Picture 1): after the home video's pass.
+    static constexpr const char* kAsciiGraph = "Assets/ShaderGraphs/Venue/Ascii.shadergraph";
     // A tube television switching off: the last pass over the picture (SetPictureOff).
     static constexpr const char* kPictureOffGraph = "Assets/ShaderGraphs/Venue/PictureOff.shadergraph";
     // Gravity's lens: the first pass over the picture, before the tone map (SetLens), and the
@@ -443,6 +445,8 @@ private:
     float m_surferSide = 1.f;
     // Found footage (Footage()): the venue's kind, and each camera spot's device (0 not a guest's).
     int m_footage = 0;
+    // The picture as text (VenuePlan::Picture, or --venue-picture): 0 as shot, 1 Ascii.
+    int m_picture = 0;
     std::vector<int> m_spotDevice;
     // The guest's camera: its light, the white balance it settled on for this clip (eased), the
     // exposure it's hunting (stops), and the venue's step for the picture's noise.

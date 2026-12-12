@@ -11,6 +11,7 @@ ME_REFLECT_ENUM( VenueCrowdArea::Edge, { { "PlusZ", VenueCrowdArea::Edge::PlusZ 
 ME_REFLECT_ENUM( VenueCrowdArea::Shape, { { "Bounds", VenueCrowdArea::Shape::Bounds }, { "Rectangle", VenueCrowdArea::Shape::Rectangle }, { "Oval", VenueCrowdArea::Shape::Oval } } )
 ME_REFLECT_ENUM( VenueScreen::Feed, { { "Stage", VenueScreen::Feed::Stage }, { "Program", VenueScreen::Feed::Program }, { "Lyrics", VenueScreen::Feed::Lyrics } } )
 ME_REFLECT_ENUM( VenueInfo::FootageKind, { { "Broadcast", VenueInfo::FootageKind::Broadcast }, { "Camcorder", VenueInfo::FootageKind::Camcorder }, { "Phone", VenueInfo::FootageKind::Phone }, { "Mixed", VenueInfo::FootageKind::Mixed } } )
+ME_REFLECT_ENUM( VenueInfo::PictureKind, { { "Film", VenueInfo::PictureKind::Film }, { "Ascii", VenueInfo::PictureKind::Ascii } } )
 ME_REFLECT_ENUM( VenueShowLight::Role, { { "Wash", VenueShowLight::Role::Wash }, { "Beam", VenueShowLight::Role::Beam }, { "Spot", VenueShowLight::Role::Spot }, { "Blinder", VenueShowLight::Role::Blinder }, { "Strobe", VenueShowLight::Role::Strobe }, { "Static", VenueShowLight::Role::Static } } )
 
 ME_REFLECT_BEGIN( VenueInfo )
@@ -42,6 +43,7 @@ ME_REFLECT_BEGIN( VenueInfo )
     ME_FIELD( LightsUntil ).Category( "Look" ).Tooltip( "Until this story flag (empty: to the end, if Lights From is set)" );
     ME_FIELD( QuietLook ).Category( "Look" ).Tooltip( "A chart with no looks of its own plays its intro, bridges and breakdowns in the black and white concert look. Off: this venue stays in colour through them" );
     ME_FIELD( Footage ).Category( "Cameras" ).Tooltip( "Who filmed the live show: the crew (Broadcast), or only the guests' camcorders, flip phones or both, from the guest/ camera spots. The music video keeps the real cameras" );
+    ME_FIELD( Picture ).Category( "Look" ).Tooltip( "How the venue's picture is drawn: as shot (Film), or as text on a terminal (Ascii): glyphs as dense as the scene is bright, outlines in line characters. The note highway and the HUD stay as they are" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueSpot )

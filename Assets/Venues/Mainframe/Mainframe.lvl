@@ -1,0 +1,8951 @@
+{
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "6e22a9bed7a94ef2",
+   "Name": "Mainframe",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5fbb5f4a058ef262",
+   "Name": "Geometry",
+   "DestroyOnLoad": true,
+   "Parent": "6e22a9bed7a94ef2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2fc282b99536cf22",
+   "Name": "Lights",
+   "DestroyOnLoad": true,
+   "Parent": "6e22a9bed7a94ef2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2adf935f3b806602",
+   "Name": "Markers",
+   "DestroyOnLoad": true,
+   "Parent": "6e22a9bed7a94ef2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "48140cfbfc28a200",
+   "Name": "Floor",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.1,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.1,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.02,
+       0.025,
+       0.03
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6cc1f198a8bb32bb",
+   "Name": "Grid",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "05f9ddc1051e5359",
+   "Name": "Grid X 0",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -16.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7758294c48071a50",
+   "Name": "Grid X 1",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -14.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "55b294574e79b9a7",
+   "Name": "Grid X 2",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "49ec2275ce17e22a",
+   "Name": "Grid X 3",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5a9b8aa4477c5a44",
+   "Name": "Grid X 4",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0a5b24b8556afb88",
+   "Name": "Grid X 5",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "40709d03b20409ea",
+   "Name": "Grid X 6",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "77089abe9f5113af",
+   "Name": "Grid X 7",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "077868c477126d96",
+   "Name": "Grid X 8",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "22579b7b87d42964",
+   "Name": "Grid X 9",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1262bfb4a7962a24",
+   "Name": "Grid X 10",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2a04333c66d92233",
+   "Name": "Grid X 11",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1c0e6779c233baf3",
+   "Name": "Grid X 12",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "47c9a58b37d3e611",
+   "Name": "Grid X 13",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "75b1aec1f60ca9dc",
+   "Name": "Grid X 14",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "094c676662607a5a",
+   "Name": "Grid X 15",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      14.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "721aebac20b5c8d8",
+   "Name": "Grid X 16",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      16.0,
+      0.01,
+      -3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.01,
+      17.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "190c3e29e8f8ce32",
+   "Name": "Grid Z 0",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -20.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1a27d8d29c0a54d7",
+   "Name": "Grid Z 1",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -18.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "525a601e75d28129",
+   "Name": "Grid Z 2",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -16.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "53bc843320f53249",
+   "Name": "Grid Z 3",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -14.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "46c05a4f2549bd89",
+   "Name": "Grid Z 4",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -12.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5bc0b2514930f1bc",
+   "Name": "Grid Z 5",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -10.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1e7cc0599d82b879",
+   "Name": "Grid Z 6",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -8.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1e35187fbb822850",
+   "Name": "Grid Z 7",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2942233796580a8e",
+   "Name": "Grid Z 8",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2f042d9e4290f1da",
+   "Name": "Grid Z 9",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      -2.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "185e8b44df2aa63e",
+   "Name": "Grid Z 10",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "36ce7e2b4461cad5",
+   "Name": "Grid Z 11",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      2.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5030095366e68d9b",
+   "Name": "Grid Z 12",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1a243116e9f56009",
+   "Name": "Grid Z 13",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "442fb807c06eb8d3",
+   "Name": "Grid Z 14",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      8.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "21b3ef2cf6cc76b8",
+   "Name": "Grid Z 15",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      10.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "35dbb73e412fa193",
+   "Name": "Grid Z 16",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      12.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4b6d7f6607b03122",
+   "Name": "Grid Z 17",
+   "DestroyOnLoad": true,
+   "Parent": "6cc1f198a8bb32bb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.01,
+      14.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      0.01,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0a8a7565065f5fde",
+   "Name": "Stage Board",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.25,
+      4.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      7.5,
+      0.25,
+      4.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.03,
+       0.16,
+       0.09
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0bc00eba4eb322d3",
+   "Name": "Stage Edge",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.5,
+      -0.02
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      7.5,
+      0.04,
+      0.04
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "25b95349bf40a0cf",
+   "Name": "Stage Side 0",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -7.5,
+      0.5,
+      4.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.04,
+      0.04,
+      4.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ae039014392c460",
+   "Name": "Stage Side 1",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.5,
+      0.5,
+      4.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.04,
+      0.04,
+      4.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "04384033f35d8946",
+   "Name": "Drummer Chip",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.675,
+      6.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.4,
+      0.175,
+      1.95
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.6,
+      "Roughness": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4a186f09bc485a69",
+   "Name": "Chip Pin 0",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.0,
+      0.6,
+      4.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.125,
+      0.06,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "184a036210924d18",
+   "Name": "Chip Pin 1",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.2,
+      0.6,
+      4.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.125,
+      0.06,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5f88b74d75071d9f",
+   "Name": "Chip Pin 2",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.4,
+      0.6,
+      4.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.125,
+      0.06,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0f791e154d2dd3c6",
+   "Name": "Chip Pin 3",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.4,
+      0.6,
+      4.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.125,
+      0.06,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6682377501d08e93",
+   "Name": "Chip Pin 4",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.2,
+      0.6,
+      4.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.125,
+      0.06,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5eeebddf6b083fb9",
+   "Name": "Chip Pin 5",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.0,
+      0.6,
+      4.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.125,
+      0.06,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 3.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "168ccc3579387698",
+   "Name": "Trace 0",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.6,
+      0.51,
+      6.4
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.2,
+      0.01,
+      0.035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7d2c9da743751f88",
+   "Name": "Trace 1",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.6,
+      0.51,
+      6.4
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.2,
+      0.01,
+      0.035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4404ea36357805b3",
+   "Name": "Trace 2",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      0.51,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.01,
+      2.4
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2ee906e07c0270c0",
+   "Name": "Trace 3",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8,
+      0.51,
+      4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.01,
+      2.4
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0ee0b9a51e532d54",
+   "Name": "Trace 4",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.2,
+      0.51,
+      2.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.01,
+      2.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3c02fb89f9082d9c",
+   "Name": "Trace 5",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.2,
+      0.51,
+      2.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.01,
+      2.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 2.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "220d61f5516ea918",
+   "Name": "Towers",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "77ece761f363de91",
+   "Name": "Tower 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      4.5,
+      11.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3,
+      4.5,
+      1.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "451f96c27d500ae7",
+   "Name": "Lamp 0 0 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "20e0d73a46778e7b",
+   "Name": "Lamp 0 0 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6a5cc5c2a0dded4b",
+   "Name": "Lamp 0 1 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.8,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "11fcdd107812846c",
+   "Name": "Lamp 0 1 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7e35790369d43f07",
+   "Name": "Lamp 0 1 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "59a2de0bfc013210",
+   "Name": "Lamp 0 2 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.8,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "001bd8aaa56127e5",
+   "Name": "Lamp 0 2 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0b9028cbea7bfa18",
+   "Name": "Lamp 0 3 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.8,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "725832e6686b0d1c",
+   "Name": "Lamp 0 3 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2a4ac4e831efa01a",
+   "Name": "Lamp 0 3 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4f588377b4c07638",
+   "Name": "Lamp 0 4 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.8,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3bddd06f95dca2c0",
+   "Name": "Lamp 0 4 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "69916b12af567d56",
+   "Name": "Lamp 0 5 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5a22132c4104a097",
+   "Name": "Lamp 0 5 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "249e6cadc9be1d08",
+   "Name": "Lamp 0 6 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.8,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "608529b00f99dca7",
+   "Name": "Lamp 0 6 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7183d5c3a0a07856",
+   "Name": "Lamp 0 6 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "24c7d8c8b2bf907f",
+   "Name": "Lamp 0 7 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.8,
+      7.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "18d9edbdb8155cf3",
+   "Name": "Lamp 0 7 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.2,
+      7.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f2db79c11c70236",
+   "Name": "Tower 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.5,
+      3.5,
+      11.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3,
+      3.5,
+      1.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "07baccfbfca8c39a",
+   "Name": "Lamp 1 0 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.3,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1b85c75d6c94c893",
+   "Name": "Lamp 1 0 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.5,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "682c5f016df27814",
+   "Name": "Lamp 1 0 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.7,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "56590340b7d244a3",
+   "Name": "Lamp 1 1 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.3,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "45af4e28fbb3c334",
+   "Name": "Lamp 1 1 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.5,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5d0501dd4c66f6a9",
+   "Name": "Lamp 1 2 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.5,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7f1288dbbf525810",
+   "Name": "Lamp 1 2 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.7,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7e8ad5837f6390fd",
+   "Name": "Lamp 1 3 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.3,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "77a3571e456c2538",
+   "Name": "Lamp 1 3 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.5,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "076fe2efc5c1fdcd",
+   "Name": "Lamp 1 3 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.7,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "449a1bf72fafcf03",
+   "Name": "Lamp 1 4 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.3,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "35e2b1d4f2b37833",
+   "Name": "Lamp 1 4 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.7,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "24c0c29e9b8d5097",
+   "Name": "Lamp 1 5 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.3,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4eeb3d3d12e99af7",
+   "Name": "Lamp 1 5 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.5,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2c116f1089ffed8b",
+   "Name": "Lamp 1 5 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.7,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7b35a32c2b995e95",
+   "Name": "Tower 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      4.0,
+      11.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3,
+      4.0,
+      1.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "38d74b0aae87d4e9",
+   "Name": "Lamp 2 0 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "10c658e0accbbf52",
+   "Name": "Lamp 2 0 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "04a80cf592cba0b1",
+   "Name": "Lamp 2 0 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.2,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "33001967f2039ce8",
+   "Name": "Lamp 2 1 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "212cafda03fe6005",
+   "Name": "Lamp 2 1 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.2,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0cc49530634830c1",
+   "Name": "Lamp 2 2 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2f16d1949e80135e",
+   "Name": "Lamp 2 2 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "06ab3faa241ce9e1",
+   "Name": "Lamp 2 2 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.2,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2d69213bd14ae0f8",
+   "Name": "Lamp 2 3 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "52429d3c2962053d",
+   "Name": "Lamp 2 3 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "739cebaa66380c7a",
+   "Name": "Lamp 2 4 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "07aab192fccd4a16",
+   "Name": "Lamp 2 4 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.2,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4a31426e71062aa5",
+   "Name": "Lamp 2 5 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0ce77cf6f34a0abc",
+   "Name": "Lamp 2 5 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2151e68af212b3b1",
+   "Name": "Lamp 2 5 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.2,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3608ddc83233e93b",
+   "Name": "Lamp 2 6 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.8,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "23a42e24f967aaf8",
+   "Name": "Lamp 2 6 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.2,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "744bc8b21a8558bd",
+   "Name": "Tower 3",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      4.0,
+      11.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3,
+      4.0,
+      1.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3b2ee809555146be",
+   "Name": "Lamp 3 0 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.2,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74a5d22374d17069",
+   "Name": "Lamp 3 0 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1e30d2d710c6e350",
+   "Name": "Lamp 3 1 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2661e8e6633a2d17",
+   "Name": "Lamp 3 1 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "28121c8f026c75fc",
+   "Name": "Lamp 3 2 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.2,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4506cb108a829cc4",
+   "Name": "Lamp 3 2 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5bd1d8ac0cbeb920",
+   "Name": "Lamp 3 2 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2e7e4b09adac09f5",
+   "Name": "Lamp 3 3 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.2,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "415997f84e7fec7a",
+   "Name": "Lamp 3 3 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74bc66b08c687492",
+   "Name": "Lamp 3 4 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.2,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0b39af7949fbabe5",
+   "Name": "Lamp 3 4 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4a83b2554184527d",
+   "Name": "Lamp 3 4 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5821695312c0cde9",
+   "Name": "Lamp 3 5 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.2,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "45e8d9cee654c5f8",
+   "Name": "Lamp 3 5 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "356bda34e16b295e",
+   "Name": "Lamp 3 6 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3838d8116c5ac91c",
+   "Name": "Lamp 3 6 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6127a0b9d898f86b",
+   "Name": "Tower 4",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.5,
+      3.5,
+      11.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3,
+      3.5,
+      1.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2bd9e9cbd68a4dc4",
+   "Name": "Lamp 4 0 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.7,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6c01c06aac19484f",
+   "Name": "Lamp 4 0 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.3,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7b1938de415a3108",
+   "Name": "Lamp 4 1 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.7,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4fa2a089a29af9f1",
+   "Name": "Lamp 4 1 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.5,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4edeb1b585dc7eaa",
+   "Name": "Lamp 4 1 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.3,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0df7369eea90eabb",
+   "Name": "Lamp 4 2 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.7,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1dc95f89c7e7b3ba",
+   "Name": "Lamp 4 2 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.5,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2aad7322d774cb96",
+   "Name": "Lamp 4 3 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.5,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2b545d583f79be38",
+   "Name": "Lamp 4 3 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.3,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "38826f468167dec7",
+   "Name": "Lamp 4 4 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.7,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "349f33143a7d008a",
+   "Name": "Lamp 4 4 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.5,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "25b919e4e710370c",
+   "Name": "Lamp 4 4 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.3,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0e97201f739d7b1e",
+   "Name": "Lamp 4 5 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.7,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "00ebd68ad1e581a3",
+   "Name": "Lamp 4 5 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.3,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "173d500a6c1abce0",
+   "Name": "Tower 5",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      4.5,
+      11.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3,
+      4.5,
+      1.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0c893f27fec280ca",
+   "Name": "Lamp 5 0 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73558cf24090b3c8",
+   "Name": "Lamp 5 0 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      0.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "75b28fb0aad6271d",
+   "Name": "Lamp 5 1 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.2,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "344871cafe540b19",
+   "Name": "Lamp 5 1 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "347b29cbd236a2f9",
+   "Name": "Lamp 5 1 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      1.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6856bfc5fecca101",
+   "Name": "Lamp 5 2 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.2,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1cdcd911502d8b41",
+   "Name": "Lamp 5 2 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      2.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "062dccae1208dfcb",
+   "Name": "Lamp 5 3 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.2,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "54667db99df7d903",
+   "Name": "Lamp 5 3 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74e3838bddc2e9d2",
+   "Name": "Lamp 5 3 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      3.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3fc03cd82681534c",
+   "Name": "Lamp 5 4 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.2,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "19cd69b640e605ea",
+   "Name": "Lamp 5 4 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      4.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4ff98758318656b0",
+   "Name": "Lamp 5 5 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3fcad80a5751ccce",
+   "Name": "Lamp 5 5 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      5.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2fe17f77a1bd1fda",
+   "Name": "Lamp 5 6 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.2,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1c3b6d91e623f649",
+   "Name": "Lamp 5 6 1",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "29e82a2640e6da11",
+   "Name": "Lamp 5 6 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      6.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0ce0c4daaf3475d9",
+   "Name": "Lamp 5 7 0",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.2,
+      7.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "66b457c0d384f3f6",
+   "Name": "Lamp 5 7 2",
+   "DestroyOnLoad": true,
+   "Parent": "220d61f5516ea918",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.8,
+      7.9,
+      10.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.25,
+      0.09,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 4.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "509a5557bf5d8abb",
+   "Name": "Back Plane",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      5.5,
+      13.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      16.0,
+      5.5,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.02,
+       0.025,
+       0.03
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3c64da1354831e36",
+   "Name": "Screen Frame",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      5.2,
+      12.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.4,
+      2.6,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.6,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74c68704b0a245d3",
+   "Name": "Screen",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      5.2,
+      12.15
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      8.2,
+      4.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueScreen",
+     "Source": "Program",
+     "Emissive": 2.5
+    }
+   ]
+  },
+  {
+   "GUID": "3bccc2f082796b33",
+   "Name": "Data",
+   "DestroyOnLoad": true,
+   "Parent": "5fbb5f4a058ef262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1ee2941b186e701b",
+   "Name": "Data Block 0",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.0,
+      6.5,
+      -6.0
+     ],
+     "Rotation": [
+      20.0,
+      0.0,
+      10.0
+     ],
+     "Scale": [
+      0.7,
+      0.7,
+      0.7
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2b832412bc63157b",
+   "Name": "Data Block 1",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.0,
+      8.0,
+      -11.0
+     ],
+     "Rotation": [
+      37.0,
+      37.0,
+      19.0
+     ],
+     "Scale": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5c31146e196368db",
+   "Name": "Data Block 2",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.0,
+      7.2,
+      -8.0
+     ],
+     "Rotation": [
+      54.0,
+      74.0,
+      28.0
+     ],
+     "Scale": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5d7386ad4fb1559e",
+   "Name": "Data Block 3",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.0,
+      6.0,
+      -4.0
+     ],
+     "Rotation": [
+      71.0,
+      111.0,
+      37.0
+     ],
+     "Scale": [
+      0.8,
+      0.8,
+      0.8
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.1
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0d6f1d4491074dd1",
+   "Name": "Data Block 4",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      12.0,
+      8.5,
+      -13.0
+     ],
+     "Rotation": [
+      88.0,
+      148.0,
+      46.0
+     ],
+     "Scale": [
+      0.55,
+      0.55,
+      0.55
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "31a633189f6a4912",
+   "Name": "Data Block 5",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -12.0,
+      9.0,
+      -15.0
+     ],
+     "Rotation": [
+      105.0,
+      185.0,
+      55.0
+     ],
+     "Scale": [
+      0.65,
+      0.65,
+      0.65
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.2,
+       1.0,
+       0.35
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "254ab38efd1671f9",
+   "Name": "Data Block 6",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -13.0,
+      4.5,
+      4.0
+     ],
+     "Rotation": [
+      122.0,
+      222.0,
+      64.0
+     ],
+     "Scale": [
+      0.6,
+      0.6,
+      0.6
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.15,
+       0.8
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7703e218e9c0619d",
+   "Name": "Data Block 7",
+   "DestroyOnLoad": true,
+   "Parent": "3bccc2f082796b33",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.0,
+      5.0,
+      5.0
+     ],
+     "Rotation": [
+      139.0,
+      259.0,
+      73.0
+     ],
+     "Scale": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 1.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7c39278bd5d1876d",
+   "Name": "Wash Left",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.0,
+      7.0,
+      0.5
+     ],
+     "Rotation": [
+      65.0,
+      20.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      0.1,
+      0.9,
+      1.0
+     ],
+     "Intensity": 2600.0,
+     "Range": 18.0,
+     "InnerConeAngle": 28.0,
+     "OuterConeAngle": 48.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Wash",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "05a2a846ac936172",
+   "Name": "Wash Right",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.0,
+      7.0,
+      0.5
+     ],
+     "Rotation": [
+      65.0,
+      -20.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.15,
+      0.8
+     ],
+     "Intensity": 2600.0,
+     "Range": 18.0,
+     "InnerConeAngle": 28.0,
+     "OuterConeAngle": 48.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Wash",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "6e9829942d994778",
+   "Name": "Wash Back",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      7.5,
+      9.5
+     ],
+     "Rotation": [
+      115.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      0.2,
+      1.0,
+      0.35
+     ],
+     "Intensity": 2200.0,
+     "Range": 18.0,
+     "InnerConeAngle": 30.0,
+     "OuterConeAngle": 55.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Wash",
+     "Group": 1
+    }
+   ]
+  },
+  {
+   "GUID": "17405eb4a2dfeab1",
+   "Name": "Beam 0",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      8.5,
+      9.0
+     ],
+     "Rotation": [
+      140.0,
+      -12.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      0.1,
+      0.9,
+      1.0
+     ],
+     "Intensity": 5000.0,
+     "Range": 30.0,
+     "InnerConeAngle": 4.0,
+     "OuterConeAngle": 8.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Beam",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "4e4e8b368bc38e04",
+   "Name": "Beam 1",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.0,
+      8.5,
+      9.0
+     ],
+     "Rotation": [
+      140.0,
+      -4.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      0.2,
+      1.0,
+      0.35
+     ],
+     "Intensity": 5000.0,
+     "Range": 30.0,
+     "InnerConeAngle": 4.0,
+     "OuterConeAngle": 8.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Beam",
+     "Group": 1
+    }
+   ]
+  },
+  {
+   "GUID": "072e7b2eca068a52",
+   "Name": "Beam 2",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.0,
+      8.5,
+      9.0
+     ],
+     "Rotation": [
+      140.0,
+      4.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      0.1,
+      0.9,
+      1.0
+     ],
+     "Intensity": 5000.0,
+     "Range": 30.0,
+     "InnerConeAngle": 4.0,
+     "OuterConeAngle": 8.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Beam",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "6e3ea22376631210",
+   "Name": "Beam 3",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      8.5,
+      9.0
+     ],
+     "Rotation": [
+      140.0,
+      12.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      0.2,
+      1.0,
+      0.35
+     ],
+     "Intensity": 5000.0,
+     "Range": 30.0,
+     "InnerConeAngle": 4.0,
+     "OuterConeAngle": 8.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Beam",
+     "Group": 1
+    }
+   ]
+  },
+  {
+   "GUID": "5dc04702e56b4450",
+   "Name": "Spot Drums",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      8.0,
+      1.5
+     ],
+     "Rotation": [
+      58.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "Intensity": 2400.0,
+     "Range": 16.0,
+     "InnerConeAngle": 10.0,
+     "OuterConeAngle": 18.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Spot",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "668c36d2ced73a4e",
+   "Name": "Strobe Left",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -7.0,
+      6.5,
+      9.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "Intensity": 900.0,
+     "Range": 22.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Strobe",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "7a7a4e135abd9ebc",
+   "Name": "Strobe Right",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.0,
+      6.5,
+      9.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "Intensity": 900.0,
+     "Range": 22.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Strobe",
+     "Group": 1
+    }
+   ]
+  },
+  {
+   "GUID": "04560d83608276b7",
+   "Name": "Key",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      4.5,
+      -4.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.85,
+      1.0,
+      0.95
+     ],
+     "Intensity": 420.0,
+     "Range": 24.0,
+     "VolumetricMultiplier": 0.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Static",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "50cc363913dd269a",
+   "Name": "House",
+   "DestroyOnLoad": true,
+   "Parent": "2fc282b99536cf22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      7.0,
+      -10.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.3,
+      0.9,
+      1.0
+     ],
+     "Intensity": 260.0,
+     "Range": 26.0,
+     "VolumetricMultiplier": 0.0
+    },
+    {
+     "Type": "VenueShowLight",
+     "Kind": "Static",
+     "Group": 0
+    }
+   ]
+  },
+  {
+   "GUID": "5e7cc78ec83f14c8",
+   "Name": "VenueInfo",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueInfo",
+     "Name": "The Mainframe",
+     "Author": "Drumsmith",
+     "Outdoor": false,
+     "RoomBack": -20.0,
+     "RoomCeiling": 11.0,
+     "RoomHalfWidth": 16.0,
+     "DeskZ": -17.0,
+     "BuildStage": false,
+     "BuildSet": false,
+     "BuildRig": false,
+     "BuildFx": false,
+     "AmbientColor": [
+      0.0,
+      0.01,
+      0.012
+     ],
+     "FogColor": [
+      0.0,
+      0.02,
+      0.015
+     ],
+     "Haze": 0.35,
+     "SkyTime": 22.0,
+     "MoonBrightness": 1.0,
+     "CloudCoverage": 0.25,
+     "Picture": "Ascii",
+     "QuietLook": false
+    }
+   ]
+  },
+  {
+   "GUID": "624c5004a2c23025",
+   "Name": "Spot_Drummer",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.85,
+      6.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueSpot",
+     "Member": "Drummer"
+    }
+   ]
+  },
+  {
+   "GUID": "4ffe2a181b86f3d5",
+   "Name": "Spot_Guitar",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.8,
+      0.5,
+      3.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueSpot",
+     "Member": "Guitar"
+    }
+   ]
+  },
+  {
+   "GUID": "41093aa9c412585b",
+   "Name": "Spot_Bass",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.8,
+      0.5,
+      3.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueSpot",
+     "Member": "Bass"
+    }
+   ]
+  },
+  {
+   "GUID": "484a885adf012af6",
+   "Name": "Spot_Vocals",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.5,
+      1.4
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueSpot",
+     "Member": "Vocals"
+    }
+   ]
+  },
+  {
+   "GUID": "069f9748c01092ca",
+   "Name": "Spot_Keys",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.6,
+      0.5,
+      5.8
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueSpot",
+     "Member": "Keys"
+    }
+   ]
+  },
+  {
+   "GUID": "3e557a5e132e3395",
+   "Name": "Crowd",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -9.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      22.0,
+      1.0,
+      14.0
+     ]
+    },
+    {
+     "Type": "VenueCrowdArea",
+     "HeadCount": 160,
+     "Jitter": 0.5,
+     "PosedRows": 3
+    }
+   ]
+  },
+  {
+   "GUID": "44cf761d65e7bb75",
+   "Name": "Camera Wide",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.0,
+      -13.0
+     ],
+     "Rotation": [
+      2.5448,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Wide",
+     "FieldOfView": 55.0,
+     "Tag": ""
+    }
+   ]
+  },
+  {
+   "GUID": "16d60ded4f8b8190",
+   "Name": "Camera Crane",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -9.0,
+      7.5,
+      -10.0
+     ],
+     "Rotation": [
+      18.9053,
+      32.7352,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Crane",
+     "FieldOfView": 50.0,
+     "Tag": ""
+    }
+   ]
+  },
+  {
+   "GUID": "71f4e0a83daca148",
+   "Name": "Camera Desk",
+   "DestroyOnLoad": true,
+   "Parent": "2adf935f3b806602",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.4,
+      -17.0
+     ],
+     "Rotation": [
+      1.0416,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Desk",
+     "FieldOfView": 30.0,
+     "Tag": ""
+    }
+   ]
+  }
+ ]
+}

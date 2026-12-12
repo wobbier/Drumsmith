@@ -63,6 +63,11 @@ public:
     // some of each, a device per spot.
     enum class FootageKind : int { Broadcast = 0, Camcorder, Phone, Mixed };
     FootageKind Footage = FootageKind::Broadcast;
+    // How the venue's picture is drawn. Film: as shot. Ascii: as text on a terminal, each
+    // character cell a glyph as dense as the scene is bright there, with outlines in line
+    // characters (the Ascii post graph; the note highway and the HUD are not part of it).
+    enum class PictureKind : int { Film = 0, Ascii };
+    PictureKind Picture = PictureKind::Film;
     // The whole venue is on the move (a stage on a truck at speed): every camera but an aerial
     // one rattles, heaves and takes the road's bumps, this hard (0 none, 1 a fast highway). It
     // stops once the story flag RideUntil is set (empty: it never stops). (A song's ride_<percent>
