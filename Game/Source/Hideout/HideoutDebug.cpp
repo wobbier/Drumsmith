@@ -335,8 +335,6 @@ void Hideout::DebugUpdate( RmlUiCore& inUi, const char* inModel )
 
 bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiCore& inUi, const char* inModel )
 {
-    (void)inUi;
-    (void)inModel;
     // The campaign and records rows are worked out again after anything the menu does.
     m_debugDirty = true;
     if( inEvent == "debug_toggle" )
@@ -450,29 +448,52 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
         return true;
     }
     const ProgressionStorySet* shownSet = m_debugSet >= 0 && m_debugSet < static_cast<int>( sets.size() ) ? &sets[m_debugSet] : nullptr;
-    if( inEvent == "debug_csong" && shownSet && index >= 0 && index < static_cast<int>( shownSet->Songs.size() ) )
+    const bool fromBoard = inEvent == "debug_gig_complete";
+    if( fromBoard || inEvent == "debug_csong" )
     {
         // Beaten as a run at the set's pass mark would beat it (banked, beaten, a record of at
         // least that accuracy, so it is a tape), or not beaten any more.
-        KeepBackup();
-        const std::string key = StorySongKey( progression, *shownSet, index, tracks );
-        const std::string name = shownSet->Songs[index].Title;
-        if( Progression::StorySongBeaten( *shownSet, index, profile ) )
+        const ProgressionStorySet* set = fromBoard ? progression.FindStorySet( UIModel::ArgString( inArgs, 0 ) ) : shownSet;
+        const int song = fromBoard ? static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) ) : index;
+        if( !set || song < 0 || song >= static_cast<int>( set->Songs.size() ) )
         {
-            UnbeatStorySong( profile, *shownSet, index );
+            return true;
+        }
+        const bool beaten = Progression::StorySongBeaten( *set, song, profile );
+        if( fromBoard && ( beaten || !progression.StoryOpen( *set, profile ) ) )
+        {
+            return true;
+        }
+        KeepBackup();
+        const std::string key = StorySongKey( progression, *set, song, tracks );
+        const std::string name = set->Songs[song].Title;
+        if( beaten )
+        {
+            UnbeatStorySong( profile, *set, song );
             return done( "Not beaten: " + name + " (its record stays; the set is not passed)", true );
         }
-        BeatStorySong( profile, *shownSet, index, shownSet->PassAccuracy );
+        BeatStorySong( profile, *set, song, set->PassAccuracy );
         if( !key.empty() )
         {
             json root = profile.ToJson();
             json& entry = SongEntry( root, key );
             entry["Plays"] = std::max( 1, entry.value( "Plays", 0 ) );
-            entry["BestAccuracy"] = std::max( shownSet->PassAccuracy, entry.value( "BestAccuracy", 0.0 ) );
+            entry["BestAccuracy"] = std::max( set->PassAccuracy, entry.value( "BestAccuracy", 0.0 ) );
             profile.FromJson( root );
             m_debugSong = key;
         }
-        const bool all = profile.Story[shownSet->Id].AllBeaten( static_cast<int>( shownSet->Songs.size() ) );
+        if( fromBoard )
+        {
+            const auto unlocks = progression.Evaluate( profile );
+            profile.Save();
+            if( std::any_of( unlocks.begin(), unlocks.end(), []( const ProgressionUnlock& unlock ) { return unlock.Kind == "tier" || unlock.Kind == "item"; } ) )
+            {
+                Reload( false );
+            }
+            FillGigs( inUi, inModel );
+            return true;
+        }
+        const bool all = profile.Story[set->Id].AllBeaten( static_cast<int>( set->Songs.size() ) );
         return done( "Beaten: " + name + ( all ? " (Apply the rules to pass the set)" : "" ), true );
     }
     if( inEvent == "debug_cpick" && shownSet && index >= 0 && index < static_cast<int>( shownSet->Songs.size() ) )

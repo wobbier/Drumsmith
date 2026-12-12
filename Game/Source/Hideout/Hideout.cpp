@@ -975,7 +975,7 @@ void Hideout::ApplyRadio( float inDeltaTime )
 
 const std::vector<const char*>& Hideout::Events()
 {
-    static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_practise", "gig_song", "audition_pick", "audition_skip", "debug_story", "band_name_edit",
+    static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_practise", "gig_song", "audition_pick", "audition_skip", "debug_story", "debug_gig_complete", "band_name_edit",
         "band_name_save", "band_name_cancel", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
         "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
@@ -3092,6 +3092,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         const bool card = line.Song < 0;
         // Every line sets every key, so the page binds a card and a song line alike.
         inUi.ModelSetItemNumber( inModel, "gigs", i, "index", line.Board );
+        inUi.ModelSetItemString( inModel, "gigs", i, "set_id", row.Story ? row.Story->Id : "" );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "song", line.Song );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "open", line.Open ? 1 : 0 );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "beaten", line.Beaten ? 1 : 0 );

@@ -92,6 +92,7 @@
                     </div>
                     <div class="gig-song" data-if="gig.song >= 0" data-class-beaten="gig.beaten > 0" data-class-locked="gig.locked > 0">
                         <div class="song-title"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span><button class="song-play" data-if="gig.open > 0" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button><button class="song-play song-practise" data-if="gig.practise > 0" data-event-click="gig_practise(gig.index, gig.song)">PRACTISE</button></div>
+                        <div class="gig-debug" data-if="debug_allowed > 0 && gig.beaten == 0"><button data-event-click="debug_gig_complete(gig.set_id, gig.song)">DEBUG: MARK COMPLETE</button></div>
                         <p class="song-note" data-if="gig.detail != ''">{{gig.detail}}</p>
                     </div>
                 </div>
