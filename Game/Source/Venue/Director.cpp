@@ -150,6 +150,9 @@ void Director::Clear()
     m_hunt = 0.f;
     m_grainFrame = -1;
     m_clipStart = 0.0;
+    m_pictureOff = -1.f;
+    m_lensDegrees = 0.f;
+    m_hole = LensHole();
 }
 
 
@@ -1374,6 +1377,40 @@ void Director::Operate( const Plan& inPlan, int inCutIndex, float inHeld, float 
 }
 
 
+float Director::LensOverscan() const
+{
+    // The bend reaches about four tenths of its radius, the ripples a little more: at 24 degrees
+    // the camera films 1.3 times wider. (Past that the lens pass folds the picture back on itself.)
+    return 1.f + 0.3f * std::clamp( m_lensDegrees / 24.f, 0.f, 1.f );
+}
+
+
+float Director::HoleShadowAngle( float inDistance )
+{
+    // What a camera hovering at a distance sees of a Schwarzschild hole: the sine of the black's
+    // angle is sqrt(27)/2 r sqrt(1 - 1/r), under a right angle outside the photon sphere and
+    // over it inside.
+    const float distance = std::max( inDistance, 1.f );
+    const float sine = std::min( 2.5980762f / distance * std::sqrt( 1.f - 1.f / distance ), 1.f );
+    return distance >= 1.5f ? std::asin( sine ) : 3.14159265f - std::asin( sine );
+}
+
+
+float Director::HoleDistanceFor( float inAngle )
+{
+    // The angle falls steadily as the distance grows: halve the bracket.
+    const float angle = std::clamp( inAngle, 0.002f, 3.14159265f );
+    float low = 1.f;
+    float high = 2000.f;
+    for( int i = 0; i < 48; ++i )
+    {
+        const float middle = 0.5f * ( low + high );
+        ( HoleShadowAngle( middle ) > angle ? low : high ) = middle;
+    }
+    return 0.5f * ( low + high );
+}
+
+
 void Director::ApplyVideo( double inSeconds, float inHeld, const Vector3& inEye, const Vector3& inTarget )
 {
     if( !m_main || !m_main->HasComponent<PostProcess>() )
@@ -1382,11 +1419,81 @@ void Director::ApplyVideo( double inSeconds, float inHeld, const Vector3& inEye,
     }
     PostProcess& post = m_main->GetComponent<PostProcess>();
     const bool video = m_grade.Video > 0;
-    const bool listed = !post.Graphs.empty() && post.Graphs.front().GetLocalPathString() == Path( kCamcorderGraph ).GetLocalPathString();
-    if( video != listed )
+    // The passes over the picture, in order: gravity's lens, the home video's, then the set
+    // switching off.
+    const bool off = m_pictureOff >= 0.f;
+    const bool lens = ( m_lensDegrees > 0.01f || m_hole.Traced ) && m_main->HasComponent<Camera>();
+    const bool fringe = lens && m_lensDegrees > 0.01f;
+    const auto lists = [&post]( const char* inGraph ) {
+        const std::string wanted = Path( inGraph ).GetLocalPathString();
+        return std::any_of( post.Graphs.begin(), post.Graphs.end(), [&wanted]( const Path& inPath ) { return inPath.GetLocalPathString() == wanted; } );
+    };
+    if( lens != lists( kLensGraph ) || fringe != lists( kFringeGraph ) || video != lists( kCamcorderGraph ) || off != lists( kPictureOffGraph )
+        || post.Graphs.size() != static_cast<size_t>( ( lens ? 1 : 0 ) + ( fringe ? 1 : 0 ) + ( video ? 1 : 0 ) + ( off ? 1 : 0 ) ) )
     {
         post.Graphs.clear();
+        if( lens ) post.Graphs.push_back( Path( kLensGraph ) );
+        if( fringe ) post.Graphs.push_back( Path( kFringeGraph ) );
         if( video ) post.Graphs.push_back( Path( kCamcorderGraph ) );
+        if( off ) post.Graphs.push_back( Path( kPictureOffGraph ) );
+    }
+    if( lens )
+    {
+        // Where the mass is from the lens: right, up and ahead of the camera as it now stands
+        // (its roll and sway included), so the pass can work in the camera's own directions.
+        Transform& transform = m_main->GetComponent<Transform>();
+        Camera& camera = m_main->GetComponent<Camera>();
+        const bool traced = m_hole.Traced && m_hole.Horizon > 0.f;
+        const Vector3 offset = m_lensAt - transform.GetWorldPosition();
+        const Vector3 toMass = traced ? m_hole.Toward.Normalized() : offset.Normalized();
+        const auto seenFrom = [&transform]( const Vector3& inWorld ) {
+            return Vector4( inWorld.Dot( transform.Right() ), inWorld.Dot( transform.Up() ), inWorld.Dot( transform.Front() ), 0.f );
+        };
+        // The camera films wider than the shot while the lens bends (LensOverscan): the view is
+        // the middle of its picture.
+        const float overscan = LensOverscan();
+        const Vector4 view( std::tan( camera.GetFOV() * 3.14159265f / 360.f ) / overscan, std::max( camera.GetAspectRatio(), 0.1f ), overscan, 0.f );
+        const float radians = m_lensDegrees * 3.14159265f / 180.f;
+        const float seconds = std::fmod( m_lensSeconds, 600.f );
+        Moonlight::ShaderGraphParams& params = post.GraphParams.ByGraph[Path( kLensGraph ).GetLocalPathString()];
+        params.Set( "Mass", seenFrom( toMass ) );
+        params.Set( "Radius", Vector4( radians ) );
+        params.Set( "Ripple", Vector4( m_lensRipple ) );
+        params.Set( "Lens", view );
+        params.Set( "Seconds", Vector4( seconds ) );
+        // The hole itself: how far from it the camera hangs, in its horizon's radii. From where
+        // the camera stands it takes so much of the sky; the story's crossing may take more.
+        float distance = 1000.f;
+        float angle = 0.f;
+        if( traced )
+        {
+            const float stands = std::max( m_hole.Stands / m_hole.Horizon, 1.5f );
+            angle = std::max( HoleShadowAngle( stands ), std::clamp( m_hole.Cross, 0.f, 1.f ) * 3.14159265f );
+            distance = HoleDistanceFor( angle );
+        }
+        params.Set( "Fall", Vector4( distance, traced ? 1.f : 0.f, std::clamp( m_hole.Red, 0.f, 1.f ), 0.f ) );
+        // What is near the camera falls with it: left unbent as the black comes to be a good part of the sky.
+        params.Set( "Near", Vector4( std::max( m_hole.Near, 0.f ), VenueTiming::Smooth( ( angle * 180.f / 3.14159265f - 38.f ) / 20.f ), 0.f, 0.f ) );
+        params.Set( "Axis", seenFrom( m_hole.Axis.Normalized() ) );
+        params.Set( "Disk", Vector4( m_hole.DiskInner, std::max( m_hole.DiskOuter, m_hole.DiskInner + 0.1f ), m_hole.DiskHeat, 0.f ) );
+        params.Set( "Light", Vector4( m_hole.Tint.x, m_hole.Tint.y, m_hole.Tint.z, 1.f ) );
+        params.Set( "Pole", seenFrom( m_hole.Pole.Normalized() ) );
+        params.Set( "Centre", seenFrom( m_hole.Centre.Normalized() ) );
+        params.Set( "Sky", Vector4( m_hole.Stars, m_hole.MilkyWay, 0.f, 0.f ) );
+        if( fringe )
+        {
+            // (After the lens pass the picture is the view itself.)
+            Moonlight::ShaderGraphParams& parting = post.GraphParams.ByGraph[Path( kFringeGraph ).GetLocalPathString()];
+            parting.Set( "Mass", seenFrom( toMass ) );
+            parting.Set( "Radius", Vector4( radians ) );
+            parting.Set( "Ripple", Vector4( m_lensRipple ) );
+            parting.Set( "Lens", Vector4( view.x, view.y, 1.f, 0.f ) );
+            parting.Set( "Seconds", Vector4( seconds ) );
+        }
+    }
+    if( off )
+    {
+        post.GraphParams.ByGraph[Path( kPictureOffGraph ).GetLocalPathString()].Set( "Seconds", Vector4( m_pictureOff ) );
     }
     if( video )
     {
@@ -3041,7 +3148,8 @@ void Director::Update( double inSeconds, float inDeltaTime )
     // Through someone's eyes, their own arm starts a few centimetres from the lens: the usual
     // near plane sliced it off in a straight edge across the picture.
     camera.Near = plan.Eyes ? 0.02f : 0.1f;
-    camera.SetFOV( fov );
+    // (Wider than the shot while gravity's lens bends the picture: it takes the shot out of the middle.)
+    camera.SetFOV( 2.f * std::atan( std::tan( fov * 0.5f * kPi / 180.f ) * LensOverscan() ) * 180.f / kPi );
 
     const TimedCueData* look = VenueTiming::CueAt( m_looks, inSeconds );
     std::string lookName = !forcedLook.empty() ? forcedLook : look ? look->m_name : std::string();

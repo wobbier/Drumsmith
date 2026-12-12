@@ -1,4 +1,4 @@
-# Armed: the charge nodes on ring 3.
+# Armed: the charge nodes on ring 3, one where each two pieces join.
 mtllib EH.mtl
 o RingNodes3
 s off

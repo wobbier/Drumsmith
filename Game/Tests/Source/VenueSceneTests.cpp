@@ -6,6 +6,8 @@
 #include "Components/Venue/VenueMarkers.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/VenueScene.h"
+#include "Venue/VenueRegistry.h"
+#include "Venue/Band.h"
 #include "ECS/ComponentDetail.h"
 #include "Engine/World.h"
 #include "World/SceneSerializer.h"
@@ -23,7 +25,7 @@ namespace
 
 TEST_CASE( "Venue markers: every component is in the registry under its name" )
 {
-    for( const char* name : { "VenueInfo", "VenueSpot", "VenueCrowdArea", "VenueCameraSpot", "VenueScreen", "VenueShowLight" } )
+    for( const char* name : { "VenueInfo", "VenueSpot", "VenueCrowdArea", "VenueCameraSpot", "VenueScreen", "VenueShowLight", "VenueHold" } )
     {
         auto it = FindComponentInfo( name );
         REQUIRE( it != GetComponentRegistry().end() );
@@ -611,4 +613,75 @@ TEST_CASE( "Venue scene: a scene loses its code, cameras and cores before it's i
     int cameras = 0;
     world->ForEachEntity( [&cameras]( Entity& inEntity ) { if( inEntity.HasComponent<Camera>() ) ++cameras; } );
     CHECK( cameras == 0 );
+}
+
+
+TEST_CASE( "Venue scene: a spot with a story flag is the member's only in a song that has the flag" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& venueRoot = venue->GetComponent<Transform>();
+    EntityHandle scene = AddMarker( *world, venueRoot, "Scene", Vector3( 0.f, 0.f, 0.f ) );
+    Transform& sceneRoot = scene->GetComponent<Transform>();
+    AddMarker( *world, sceneRoot, "Info", Vector3( 0.f, 0.f, 0.f ) )->AddComponent<VenueInfo>();
+    AddMarker( *world, sceneRoot, "Drummer", Vector3( 0.f, 0.5f, 5.f ) )->AddComponent<VenueSpot>();
+    // The desk's spot comes first in the scene, the plain one after it.
+    VenueSpot& desk = AddMarker( *world, sceneRoot, "Singer at the desk", Vector3( -6.f, 1.f, 3.f ), Vector3( 0.f, 40.f, 0.f ) )->AddComponent<VenueSpot>();
+    desk.Member = VenueSpot::Role::Vocals;
+    desk.Flag = "at_the_desk";
+    desk.Station = true;
+    desk.Gear = false;
+    AddMarker( *world, sceneRoot, "Singer", Vector3( 0.f, 1.f, 2.f ) )->AddComponent<VenueSpot>().Member = VenueSpot::Role::Vocals;
+    VenueHold& dial = AddMarker( *world, sceneRoot, "Dial", Vector3( -6.f, 2.f, 2.6f ) )->AddComponent<VenueHold>();
+    dial.Hand = VenueHold::Side::Left;
+
+    const VenueRegistry::StoryStage before = VenueRegistry::Story();
+    VenueScene::Markers markers;
+    std::string problem;
+
+    // No story, or a song without the flag: the plain spot.
+    VenueRegistry::Story() = VenueRegistry::StoryStage();
+    REQUIRE( VenueScene::Collect( { scene }, venueRoot, markers, problem ) );
+    CHECK( markers.Plan.SpotOf( VenueData::Vocals ).Feet.x == doctest::Approx( 0.f ) );
+    CHECK_FALSE( markers.Plan.SpotOf( VenueData::Vocals ).Station );
+    CHECK( markers.Plan.SpotOf( VenueData::Vocals ).Gear );
+    CHECK( markers.Spots == 2 );
+    CHECK( markers.Holds.size() == 1 );
+
+    // A song with the flag in one of its moments: the desk, whichever came first.
+    VenueRegistry::StoryStage stage;
+    stage.Set = "a-set";
+    stage.Moments.push_back( { "start", { "at_the_desk" }, "", 4.0 } );
+    CHECK( stage.Has( "at_the_desk" ) );
+    CHECK_FALSE( stage.Has( "somewhere_else" ) );
+    VenueRegistry::Story() = stage;
+    REQUIRE( VenueScene::Collect( { scene }, venueRoot, markers, problem ) );
+    CHECK( markers.Plan.SpotOf( VenueData::Vocals ).Feet.x == doctest::Approx( -6.f ) );
+    CHECK( markers.Plan.SpotOf( VenueData::Vocals ).Station );
+    CHECK_FALSE( markers.Plan.SpotOf( VenueData::Vocals ).Gear );
+    CHECK( markers.Spots == 2 );
+    // The marker that carries them is the desk's too.
+    REQUIRE( markers.SpotMarkers[VenueData::Vocals] );
+    CHECK( markers.SpotMarkers[VenueData::Vocals]->GetName() == "Singer at the desk" );
+
+    VenueRegistry::Story() = before;
+}
+
+
+TEST_CASE( "Band: spoken lines are mouthed a syllable at a time" )
+{
+    // "Hey, Bob" and a carried syllable, then a last one with nothing after it.
+    const std::vector<TimedCueData> lyrics = { { 19.76f, "Hey,#" }, { 20.0f, "Bob#" }, { 20.1f, "+" }, { 20.21f, "I'm#" }, { 24.f, "there#" } };
+    const std::vector<VenueData::SpanData> notes = Band::NotesFromLyrics( lyrics );
+    REQUIRE( notes.size() == 4 );
+    CHECK( notes[0].m_start == doctest::Approx( 19.76f ) );
+    // Shut before the next syllable starts.
+    CHECK( notes[0].m_end < 20.0f );
+    CHECK( notes[0].m_end > 19.76f );
+    // The carried "+" says nothing new, but still ends the one before it.
+    CHECK( notes[1].m_end < 20.11f );
+    CHECK( notes[2].m_start == doctest::Approx( 20.21f ) );
+    // The last is as long as a syllable is.
+    CHECK( notes[3].m_end - notes[3].m_start == doctest::Approx( 0.32f ) );
+    CHECK( Band::NotesFromLyrics( {} ).empty() );
 }

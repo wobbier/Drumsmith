@@ -1,0 +1,163 @@
+{
+	"Version": 1,
+	"Settings": {
+		"Target": "Unlit",
+		"Surface": "Opaque",
+		"RenderFace": "Both",
+		"CastShadows": false,
+		"Fog": false
+	},
+	"Properties": [
+		{
+			"Id": "p1",
+			"Name": "Stars",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Range": [
+				0.0,
+				4.0
+			]
+		},
+		{
+			"Id": "p2",
+			"Name": "Milky",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Range": [
+				0.0,
+				4.0
+			]
+		}
+	],
+	"Nodes": [
+		{
+			"Id": 1,
+			"Type": "Output",
+			"Position": [
+				0,
+				0
+			],
+			"Settings": {}
+		},
+		{
+			"Id": 2,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-300
+			],
+			"Settings": {
+				"Property": "p1"
+			}
+		},
+		{
+			"Id": 3,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-210
+			],
+			"Settings": {
+				"Property": "p2"
+			}
+		},
+		{
+			"Id": 4,
+			"Type": "UV",
+			"Position": [
+				-900,
+				-120
+			],
+			"Settings": {}
+		},
+		{
+			"Id": 5,
+			"Type": "Time",
+			"Position": [
+				-900,
+				-30
+			],
+			"Settings": {}
+		},
+		{
+			"Id": 100,
+			"Type": "CustomFunction",
+			"Position": [
+				-450,
+				0
+			],
+			"Settings": {
+				"Name": "NightSky",
+				"Inputs": [
+					{
+						"Name": "Stars",
+						"Type": "Float"
+					},
+					{
+						"Name": "Milky",
+						"Type": "Float"
+					},
+					{
+						"Name": "UV",
+						"Type": "Vec2"
+					},
+					{
+						"Name": "Seconds",
+						"Type": "Float"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Color",
+						"Type": "Vec3"
+					}
+				],
+				"Code": "// The night sky on a dome (Drumsmith's StoryEventHorizon: the Hall's own sky, before Contact's\n// tremor swaps it for the traced hole's). It is the sky GravityLens.glsl draws where its light\n// escapes, star for star, and has to be kept the same as it: the same stars in the same places and\n// the same Milky Way, as bright as that pass has them from far off. The dome's UV is the sky's own\n// frame (story_event_horizon_props.night_sky): UV.x the way round the Milky Way's pole from its\n// bright centre, UV.y from the pole's far side (0) to the pole (1).\nfloat lon = (UV.x - 0.5) * 6.2831853;\nfloat lat = (UV.y - 0.5) * 3.14159265;\nvec3 sky = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));\n// The angle a pixel covers (the stars are never smaller than one).\nfloat pixel = 0.0012;\n#if BGFX_SHADER_TYPE_FRAGMENT\npixel = length(dFdy(sky));\n#endif\nconst float cells = 110.0;\n// (A star is far smaller than a cell: only the cells on this side of each wall can hold one that shows here.)\nvec3 cell = floor(sky * cells - vec3_splat(0.5));\nfloat size = max(0.9 * pixel, 0.0008);\nvec3 stars = vec3_splat(0.0);\nfor (int cz = 0; cz <= 1; cz++)\n{\n    for (int cy = 0; cy <= 1; cy++)\n    {\n        for (int cx = 0; cx <= 1; cx++)\n        {\n            vec3 c = cell + vec3(float(cx), float(cy), float(cz));\n            vec3 h = fract((c + vec3_splat(11.0)) * vec3(0.1031, 0.1030, 0.0973));\n            h += vec3_splat(dot(h, h.yxz + vec3_splat(33.33)));\n            h = fract((h.xxy + h.yxx) * h.zyx);\n            if (h.z < 0.95) continue;\n            vec3 g = fract((c * 1.37 + vec3_splat(7.0)) * vec3(0.1031, 0.1030, 0.0973));\n            g += vec3_splat(dot(g, g.yxz + vec3_splat(33.33)));\n            g = fract((g.xxy + g.yxx) * g.zyx);\n            vec3 star = c + vec3_splat(0.1) + g * 0.8;\n            float reach = length(star);\n            if (abs(reach - cells) > 0.5) continue;\n            vec3 off = star / reach - sky;\n            float shape = exp(-0.5 * dot(off, off) / (size * size));\n            float power = min(0.012 * pow(max((1.0 - h.z) / 0.05, 0.00001), -0.65), 1.2);\n            float kind = fract(h.x * 13.7 + h.y * 7.3);\n            vec3 tint = mix(vec3(0.62, 0.74, 1.0), vec3(1.0, 0.97, 0.94), smoothstep(0.0, 0.25, kind));\n            tint = mix(tint, vec3(1.0, 0.86, 0.66), smoothstep(0.55, 0.8, kind));\n            tint = mix(tint, vec3(1.0, 0.66, 0.45), smoothstep(0.88, 1.0, kind));\n            stars += tint * (power * shape * (1.0 + 0.12 * sin(Seconds * (2.0 + 5.0 * h.x) + h.y * 40.0)));\n        }\n    }\n}\nfloat band = exp(-sky.y * sky.y * 16.0);\nfloat bulge = pow(clamp(sky.z * 0.5 + 0.5, 0.0, 1.0), 5.0);\nvec2 along = vec2(sky.x, sky.z);\nfloat clouds = sgGradientNoise(along * 3.1 + vec2(sky.y * 4.0, 0.7), 1.0);\nfloat knots = sgGradientNoise(along * 9.0 + vec2(1.3 + clouds * 1.5, sky.y * 14.0), 1.0);\nfloat lanes = sgGradientNoise(along * 6.0 + vec2(sky.y * 30.0 + clouds * 2.0, 4.1), 1.0);\nfloat dust = exp(-sky.y * sky.y * 150.0) * smoothstep(0.42, 0.68, lanes);\nvec3 milky = mix(vec3(0.78, 0.84, 1.0), vec3(1.0, 0.9, 0.75), bulge)\n    * (band * (0.3 + 2.2 * bulge) * (0.2 + 1.3 * clouds * (0.5 + knots)) * (1.0 - 0.85 * dust));\nColor = stars * (70.0 * Stars) + milky * (0.4 * Milky);"
+			}
+		}
+	],
+	"Links": [
+		[
+			2,
+			"Out",
+			100,
+			"Stars"
+		],
+		[
+			3,
+			"Out",
+			100,
+			"Milky"
+		],
+		[
+			4,
+			"Out",
+			100,
+			"UV"
+		],
+		[
+			5,
+			"Time",
+			100,
+			"Seconds"
+		],
+		[
+			100,
+			"Color",
+			1,
+			"Color"
+		]
+	]
+}

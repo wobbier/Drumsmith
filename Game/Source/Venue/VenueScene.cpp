@@ -1,5 +1,6 @@
 #include "Venue/VenueScene.h"
 #include "CoreGame/TrackList.h"
+#include "Venue/VenueRegistry.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "Engine/World.h"
@@ -170,6 +171,8 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     }
 
     VenueInfo* info = nullptr;
+    // Whose spot so far is one with a story flag (VenueSpot::Flag).
+    std::array<bool, 5> flaggedSpot{};
     struct Area { VenueCrowdArea* Marker; Transform* Where; };
     std::vector<Area> areas;
     for( Entity* entity : entities )
@@ -210,8 +213,14 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
         if( VenueSpot* spot = entity->TryGetComponent<VenueSpot>() )
         {
             const int member = MemberOf( spot->Member );
-            if( member >= 0 && !plan.Members[member].Present )
+            // A spot with a story flag is the member's only in a song that has the flag, and
+            // there it takes the place of their plain one, whichever the scene lists first.
+            const bool flagged = !spot->Flag.empty();
+            const bool taken = member >= 0 && plan.Members[member].Present;
+            const bool counts = !flagged || VenueRegistry::Story().Has( spot->Flag );
+            if( counts && member >= 0 && ( !taken || ( flagged && !flaggedSpot[member] ) ) )
             {
+                flaggedSpot[member] = flagged;
                 // The performer faces the marker's -Z; the plan's yaw turns their own +z.
                 VenuePlan::Spot& place = plan.Members[member];
                 place.Feet = PointIn( inVenueRoot, *transform, Vector3( 0.f, 0.f, 0.f ) );
@@ -224,11 +233,15 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
                 place.Wheel = spot->Wheel;
                 place.WheelAxis = spot->WheelAxis;
                 place.WheelRadius = spot->WheelRadius;
+                place.Station = spot->Station;
                 outMarkers.SpotMarkers[member] = transform->Parent;
                 outMarkers.SpotRest[member] = Quaternion( glm::inverse( inVenueRoot.GetWorldRotation().InternalQuat ) * transform->GetWorldRotation().InternalQuat );
-                ++outMarkers.Spots;
+                if( !taken )
+                {
+                    ++outMarkers.Spots;
+                }
             }
-            else if( member >= 0 )
+            else if( counts && member >= 0 && flagged == flaggedSpot[member] )
             {
                 YIKES_FMT( "[Venues] A second spot for the same member (%s) is ignored", entity->GetName().c_str() );
             }
@@ -238,8 +251,10 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
         if( entity->HasComponent<VenueBeat>() ) outMarkers.Beats.push_back( transform->Parent );
         if( entity->HasComponent<VenueMood>() ) outMarkers.Moods.push_back( transform->Parent );
         if( entity->HasComponent<VenueAim>() ) outMarkers.Aims.push_back( transform->Parent );
+        if( entity->HasComponent<VenueLens>() ) outMarkers.Lenses.push_back( transform->Parent );
         if( entity->HasComponent<VenueSound>() ) outMarkers.Sounds.push_back( transform->Parent );
         if( entity->HasComponent<VenueFigure>() ) outMarkers.Figures.push_back( transform->Parent );
+        if( entity->HasComponent<VenueHold>() ) outMarkers.Holds.push_back( transform->Parent );
         if( entity->HasComponent<VenueFx>() ) outMarkers.Fx.push_back( transform->Parent );
         if( VenueCrowdArea* area = entity->TryGetComponent<VenueCrowdArea>() )
         {

@@ -38,6 +38,41 @@ namespace
     }
 
 
+    // The crowd taken (Crowd::SetTaking). How long someone is dragged at before they let go of the
+    // floor, how far they are dragged and lifted by then, and where their middle is (a share of
+    // their height): they tumble about that.
+    constexpr float kTakenStrain = 0.9f;
+    constexpr float kTakenDrag = 0.4f;
+    constexpr float kTakenLift = 0.3f;
+    constexpr float kTakenHips = 0.95f;
+    // How long they are drawn out to along the line by the end, and how far into the flight that
+    // starts: until then they tumble.
+    constexpr float kTakenStretch = 3.2f;
+    constexpr float kTakenAlign = 0.42f;
+
+    // How far down the line to the pull someone is at inU of their flight (slowly, then away),
+    // and how much of their bow they have (out as they leave, held as they pass, back by the end).
+    float TakenWay( float inU )
+    {
+        return 0.05f * inU + 0.95f * std::pow( inU, 2.6f );
+    }
+
+
+    float TakenBulge( float inU )
+    {
+        return VenueTiming::Smooth( inU / 0.22f ) * ( 1.f - VenueTiming::Smooth( ( inU - 0.5f ) / 0.5f ) );
+    }
+
+
+    float SegmentDistance( const glm::vec3& inPoint, const glm::vec3& inFrom, const glm::vec3& inTo )
+    {
+        const glm::vec3 span = inTo - inFrom;
+        const float length2 = glm::dot( span, span );
+        const float along = length2 < 1e-9f ? 0.f : std::clamp( glm::dot( inPoint - inFrom, span ) / length2, 0.f, 1.f );
+        return glm::length( inPoint - ( inFrom + span * along ) );
+    }
+
+
     // Which way someone standing at x, z in an area faces (degrees): the area's yaw, turned part
     // of the way toward its focus.
     float FacingIn( const VenuePlan::CrowdArea& inArea, float inX, float inZ )
@@ -83,6 +118,9 @@ void Crowd::Clear()
     m_surfFromDepth = 10.f;
     m_surfToDepth = 0.f;
     m_surfAcross = 0.f;
+    m_leaving.clear();
+    m_takenShare.clear();
+    m_takingPlanned = false;
 }
 
 
@@ -655,6 +693,311 @@ void Crowd::UpdateMob( double inBeat, float inSeconds, float inEnergy, bool inLi
             const People::Person& person = People::kPeople[figure.Model];
             const glm::vec3 hand = person.Shoulders[1] + MobArm( 1, true ) * glm::vec3( 0.f, -person.ArmLength - 0.08f, 0.f );
             figure.Light->GetComponent<Transform>().SetPosition( lightUp ? Vector3( hand ) : Vector3( 0.f, -10.f, 0.f ) );
+        }
+    }
+}
+
+
+void Crowd::SetTaking( const std::vector<std::pair<double, float>>& inShare )
+{
+    m_takenShare = inShare;
+    m_takingPlanned = false;
+    m_leaving.clear();
+}
+
+
+Transform* Crowd::LeavingRoot( size_t inIndex )
+{
+    if( inIndex < m_people.size() )
+    {
+        return m_people[inIndex].Body.Root();
+    }
+    MobFigure& figure = m_mob[inIndex - m_people.size()];
+    return figure.Root ? &figure.Root->GetComponent<Transform>() : nullptr;
+}
+
+
+bool Crowd::NeedsTakingPlan( double inSeconds ) const
+{
+    if( m_takenShare.empty() || ( m_people.empty() && m_mob.empty() ) )
+    {
+        return false;
+    }
+    // (Planned with the song already past the first of them: the cameras it went round may not
+    // have been the ones that were there. Again, once the song is back before that.)
+    const double first = m_takenShare.front().first;
+    return !m_takingPlanned || ( m_takingPlannedAt > first && inSeconds < first - 1.0 );
+}
+
+
+void Crowd::PlanTaking( const Vector3& inToward, const std::vector<Avoid>& inAvoid, double inSeconds )
+{
+    m_takingPlanned = true;
+    m_takingPlannedAt = inSeconds;
+    const size_t count = m_people.size() + m_mob.size();
+    // (Whoever was off their spot under the last plan is put back on it first: Take has their place.)
+    for( size_t i = 0; i < m_leaving.size() && i < count; ++i )
+    {
+        m_leaving[i].At = 1e9f;
+    }
+    if( m_leaving.size() == count )
+    {
+        Take( inToward, -1e6 );
+    }
+    m_leaving.assign( count, Leaving() );
+    if( count == 0 )
+    {
+        return;
+    }
+    const glm::vec3 pull = inToward.InternalVector;
+    glm::vec3 middle( 0.f );
+    for( size_t i = 0; i < count; ++i )
+    {
+        Leaving& leaving = m_leaving[i];
+        if( i < m_people.size() )
+        {
+            Transform* root = m_people[i].Body.Root();
+            if( root )
+            {
+                leaving.Feet = root->GetPosition().InternalVector;
+                leaving.Facing = root->GetRotation().InternalQuat;
+                leaving.Size = root->GetScale().InternalVector;
+            }
+        }
+        else
+        {
+            const MobFigure& figure = m_mob[i - m_people.size()];
+            leaving.Feet = figure.Base.InternalVector;
+            if( figure.Root )
+            {
+                const Transform& root = figure.Root->GetComponent<Transform>();
+                leaving.Facing = root.GetRotation().InternalQuat;
+                leaving.Size = root.GetScale().InternalVector;
+            }
+        }
+        leaving.Seed = VenueTiming::Noise( static_cast<uint32_t>( i ), 40u );
+        leaving.Flight = 2.6f + 1.4f * VenueTiming::Noise( static_cast<uint32_t>( i ), 43u );
+        middle += leaving.Feet;
+    }
+    middle /= static_cast<float>( count );
+    // The order: whoever is nearest what pulls goes first, give or take a few metres.
+    const glm::vec3 facing = glm::normalize( pull - middle );
+    std::vector<std::pair<float, size_t>> order;
+    order.reserve( count );
+    for( size_t i = 0; i < count; ++i )
+    {
+        const float exposure = glm::dot( m_leaving[i].Feet - middle, facing ) + ( VenueTiming::Noise( static_cast<uint32_t>( i ), 41u ) - 0.5f ) * 12.f;
+        order.push_back( { -exposure, i } );
+    }
+    std::sort( order.begin(), order.end() );
+    // When the share of the house that has gone passes someone's place in that order: their moment.
+    const auto momentOf = [this]( float inShare ) {
+        for( size_t k = 1; k < m_takenShare.size(); ++k )
+        {
+            const auto& [t0, v0] = m_takenShare[k - 1];
+            const auto& [t1, v1] = m_takenShare[k];
+            if( inShare >= v0 && inShare < v1 )
+            {
+                return static_cast<float>( t0 + ( t1 - t0 ) * static_cast<double>( ( inShare - v0 ) / std::max( v1 - v0, 1e-6f ) ) );
+            }
+        }
+        return 1e9f;
+    };
+    // How far someone going this way comes inside what they must not fly through, summed along
+    // it (0: clear). Their first moments don't count: who starts inside one can only leave.
+    const auto shortOf = [&]( const Leaving& inLeaving, const glm::vec3& inBow ) {
+        const glm::vec3 from = inLeaving.Feet + glm::vec3( 0.f, kTakenHips * inLeaving.Size.y + kTakenLift, 0.f );
+        glm::vec3 to = pull - from;
+        const float distance = glm::length( to );
+        to /= std::max( distance, 1e-3f );
+        const float reach = 0.97f * distance;
+        float total = 0.f;
+        glm::vec3 last = from;
+        for( int step = 6; step <= 120; ++step )
+        {
+            const float u = static_cast<float>( step ) / 160.f;
+            const glm::vec3 centre = from + to * ( reach * TakenWay( u ) ) + inBow * TakenBulge( u );
+            if( glm::distance( centre, last ) < 1.1f )
+            {
+                continue;
+            }
+            last = centre;
+            const float weigh = std::clamp( ( u - 0.05f ) / 0.12f, 0.f, 1.f );
+            for( const Avoid& avoid : inAvoid )
+            {
+                const float d = SegmentDistance( centre, avoid.From.InternalVector, avoid.To.InternalVector );
+                const float need = avoid.Radius + 0.9f;
+                if( d < need )
+                {
+                    total += ( need - d ) * weigh;
+                }
+            }
+        }
+        return total;
+    };
+    for( size_t rank = 0; rank < count; ++rank )
+    {
+        const size_t i = order[rank].second;
+        Leaving& leaving = m_leaving[i];
+        leaving.At = momentOf( ( static_cast<float>( rank ) + 0.15f + 0.7f * VenueTiming::Noise( static_cast<uint32_t>( i ), 42u ) ) / static_cast<float>( count ) );
+        if( leaving.At > 1e8f || inAvoid.empty() || shortOf( leaving, glm::vec3( 0.f ) ) <= 0.f )
+        {
+            continue;
+        }
+        // The way round: the smallest bow, up or to a side (never down: there is a floor), that
+        // clears everything, or the best there is.
+        const glm::vec3 to = glm::normalize( pull - leaving.Feet );
+        glm::vec3 side = glm::cross( to, glm::vec3( 0.f, 1.f, 0.f ) );
+        side = glm::length( side ) < 1e-3f ? glm::vec3( 1.f, 0.f, 0.f ) : glm::normalize( side );
+        const glm::vec3 up = glm::cross( side, to );
+        float cost = 1e18f;
+        for( float wide : { 2.5f, 4.f, 6.f, 8.5f, 11.f, 14.f, 18.f, 23.f } )
+        {
+            for( int k = 0; k < 6; ++k )
+            {
+                const float turn = ( 15.f + 30.f * static_cast<float>( k ) ) * kPi / 180.f;
+                const glm::vec3 bow = ( side * std::cos( turn ) + up * std::sin( turn ) ) * wide;
+                const float c = shortOf( leaving, bow ) * 200.f + wide;
+                if( c < cost )
+                {
+                    cost = c;
+                    leaving.Bow = bow;
+                }
+            }
+            if( cost < wide + 1.f )
+            {
+                break;
+            }
+        }
+    }
+}
+
+
+int Crowd::TakenCount( double inSeconds ) const
+{
+    int taken = 0;
+    for( const Leaving& leaving : m_leaving )
+    {
+        if( static_cast<double>( leaving.At ) <= inSeconds ) ++taken;
+    }
+    return taken;
+}
+
+
+void Crowd::Take( const Vector3& inToward, double inSeconds )
+{
+    if( m_leaving.size() != m_people.size() + m_mob.size() )
+    {
+        return;
+    }
+    const float now = static_cast<float>( inSeconds );
+    const glm::vec3 pull = inToward.InternalVector;
+    const glm::vec3 kUp( 0.f, 1.f, 0.f );
+    for( size_t i = 0; i < m_leaving.size(); ++i )
+    {
+        Leaving& leaving = m_leaving[i];
+        const float since = now - leaving.At;
+        if( since < -kTakenStrain && !leaving.Moved )
+        {
+            continue;
+        }
+        Transform* root = LeavingRoot( i );
+        if( !root )
+        {
+            continue;
+        }
+        const bool posed = i < m_people.size();
+        MobFigure* figure = posed ? nullptr : &m_mob[i - m_people.size()];
+        if( since < -kTakenStrain )
+        {
+            // Back on their spot (the song was taken back): as they stood.
+            leaving.Moved = false;
+            root->SetPosition( Vector3( leaving.Feet ) );
+            root->SetRotation( Quaternion( leaving.Facing ) );
+            root->SetScale( Vector3( leaving.Size ) );
+            if( figure )
+            {
+                figure->ArmsUp = false;
+                for( int side = 0; side < 2; ++side )
+                {
+                    if( figure->Arms[side] ) figure->Arms[side]->GetComponent<Transform>().SetRotation( Quaternion( MobArm( side, false ) ) );
+                }
+            }
+            continue;
+        }
+        leaving.Moved = true;
+        const float hips = kTakenHips * leaving.Size.y;
+        const glm::vec3 stood = leaving.Feet + glm::vec3( 0.f, hips, 0.f );
+        glm::vec3 to = pull - stood;
+        const float distance = glm::length( to );
+        to /= std::max( distance, 1e-3f );
+        glm::vec3 flat( to.x, 0.f, to.z );
+        flat = glm::length( flat ) < 1e-3f ? glm::vec3( 0.f, 0.f, 1.f ) : glm::normalize( flat );
+        // Dragged at: leaning into it, heels sliding, shaking harder until the floor lets go.
+        const float strain = std::clamp( 1.f + since / kTakenStrain, 0.f, 1.f );
+        const float drag = strain * strain;
+        const glm::vec3 give = flat * ( kTakenDrag * drag ) + kUp * ( kTakenLift * drag );
+        const glm::quat lean = glm::angleAxis( 0.5f * drag, glm::normalize( glm::cross( kUp, flat ) ) );
+        glm::vec3 middle = stood + give;
+        glm::quat turned = lean * leaving.Facing;
+        glm::vec3 size = leaving.Size;
+        if( since < 0.f )
+        {
+            const float t = now * 43.f + leaving.Seed * 60.f;
+            middle += glm::vec3( std::sin( t ), std::sin( t * 1.13f + 2.f ), std::sin( t * 0.91f + 4.f ) ) * ( 0.035f * drag );
+        }
+        else
+        {
+            // Gone: down the line to what pulls, bowing round what is in the way, tumbling; then
+            // turned along the line and drawn out long and thin, to nothing as they get there.
+            const float u = std::min( since / leaving.Flight, 1.f );
+            middle += to * ( 0.97f * distance * TakenWay( u ) ) + leaving.Bow * TakenBulge( u );
+            const glm::vec3 axis = glm::normalize( glm::vec3( std::sin( leaving.Seed * 37.f ), 0.35f * std::cos( leaving.Seed * 53.f ), std::cos( leaving.Seed * 37.f ) ) );
+            const float spin = ( 2.2f + 2.6f * leaving.Seed ) * since * std::min( 1.f, 0.35f + since / 0.8f );
+            turned = glm::angleAxis( spin, axis ) * turned;
+            const float align = VenueTiming::Smooth( ( u - kTakenAlign ) / 0.3f );
+            if( align > 0.f )
+            {
+                // Head first or feet first, as the tumble has them.
+                const glm::vec3 spine = turned * kUp;
+                const glm::quat along = Puppet::FromTo( spine, glm::dot( spine, to ) >= 0.f ? to : -to ) * turned;
+                turned = glm::slerp( turned, along, align );
+            }
+            const float end = std::max( 0.f, ( u - 0.85f ) / 0.15f );
+            const float across = std::max( ( 1.f - 0.9f * std::pow( u, 1.5f ) ) * ( 1.f - 0.97f * end ), 0.002f );
+            const float length = std::max( ( 1.f + ( kTakenStretch - 1.f ) * u * u * align ) * ( 1.f - 0.95f * end ), 0.02f );
+            size = u >= 1.f ? glm::vec3( 0.0001f ) : leaving.Size * glm::vec3( across, length, across );
+        }
+        // (The root is at the feet: they turn about their middle.)
+        root->SetRotation( Quaternion( turned ) );
+        root->SetScale( Vector3( size ) );
+        root->SetPosition( Vector3( middle - turned * glm::vec3( 0.f, hips * size.y / std::max( leaving.Size.y, 1e-3f ), 0.f ) ) );
+        // Arms up, clutching at the air.
+        const float t = now + leaving.Seed * 20.f;
+        if( posed )
+        {
+            Puppet::Pose pose;
+            pose.Lean = -14.f;
+            pose.Nod = -22.f;
+            pose.Arms[0].Raise = 150.f + 28.f * std::sin( t * 9.1f );
+            pose.Arms[1].Raise = 142.f + 34.f * std::sin( t * 7.7f + 1.9f );
+            pose.Arms[0].Spread = 30.f + 22.f * std::sin( t * 6.3f + 0.7f );
+            pose.Arms[1].Spread = 34.f + 20.f * std::sin( t * 5.9f + 2.6f );
+            pose.Arms[0].Elbow = 28.f + 22.f * std::sin( t * 8.2f + 3.1f );
+            pose.Arms[1].Elbow = 30.f + 24.f * std::sin( t * 7.1f + 0.4f );
+            m_people[i].Body.Apply( pose );
+        }
+        else
+        {
+            figure->ArmsUp = true;
+            for( int side = 0; side < 2; ++side )
+            {
+                if( figure->Arms[side] )
+                {
+                    const glm::quat wave = glm::angleAxis( 0.35f * std::sin( t * ( 7.f + 1.7f * static_cast<float>( side ) ) + static_cast<float>( side ) * 2.f ), glm::vec3( 0.f, 0.f, 1.f ) );
+                    figure->Arms[side]->GetComponent<Transform>().SetRotation( Quaternion( wave * MobArm( side, true ) ) );
+                }
+            }
         }
     }
 }

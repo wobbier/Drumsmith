@@ -78,6 +78,9 @@ def song(entry):
     # A continuous show holds the venue this long after the last note before the next song.
     if entry.get("OutroSeconds"):
         out["OutroSeconds"] = entry["OutroSeconds"]
+    # The chart stops at this cue: no notes after it in this set (the player watches the rest).
+    if entry.get("NotesUntil"):
+        out["NotesUntil"] = entry["NotesUntil"]
     # Which chart of the song the set plays, for a song with several (a version id or a chart
     # kind: "sheetmusic", "chartgen", "original"). None: the player's preference, then the song's default.
     if entry.get("Version"):

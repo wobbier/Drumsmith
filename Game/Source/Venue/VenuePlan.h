@@ -37,6 +37,8 @@ struct VenuePlan
         Vector3 Wheel;
         Vector3 WheelAxis{ 0.f, 0.5f, -0.87f };
         float WheelRadius = 0.f;
+        // VenueSpot's: at a desk or console, hands on the scene's VenueHold markers.
+        bool Station = false;
         // False: nobody stands here. No body, instrument, follow spot or shot of the spot.
         bool Present = true;
     };

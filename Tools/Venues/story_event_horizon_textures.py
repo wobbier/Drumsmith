@@ -36,14 +36,14 @@ def engrave(text, x, y, size, ink='0x2a1a06', lit='0xffe9b0'):
             base + f':fontcolor={ink}']
 
 
-def render(path, w, h, filters, bg='0xa8803a'):
+def render(path, w, h, filters, bg='0xa8803a', sheen=True):
     with tempfile.TemporaryDirectory() as tmp:
         out = os.path.join(tmp, 'o.png')
         # Brushed brass: a vertical sheen and fine horizontal streaks, then the lettering.
-        sheen = ("geq=r='clip(r(X,Y)*(0.82+0.25*sin(Y/H*3.1)+0.05*sin(X*0.9+Y*0.05)),0,255)':"
+        brass = ("geq=r='clip(r(X,Y)*(0.82+0.25*sin(Y/H*3.1)+0.05*sin(X*0.9+Y*0.05)),0,255)':"
                  "g='clip(g(X,Y)*(0.82+0.25*sin(Y/H*3.1)+0.05*sin(X*0.9+Y*0.05)),0,255)':"
                  "b='clip(b(X,Y)*(0.80+0.22*sin(Y/H*3.1)),0,255)'")
-        chain = ','.join([sheen] + filters)
+        chain = ','.join(([brass] if sheen else []) + filters)
         cmd = ['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', f'color=c={bg}:s={w}x{h}',
                '-vf', chain, '-frames:v', '1', '-fflags', '+bitexact', '-flags', '+bitexact', out]
         r = subprocess.run(cmd, capture_output=True, text=True)

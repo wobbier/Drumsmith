@@ -121,11 +121,22 @@ public:
     const Director& GetDirector() const { return m_director; }
     // A story moment's caption showing at inSeconds (a line said on screen), else empty.
     std::string StoryCaption( double inSeconds ) const;
+    // Whether the story has switched the picture off by inSeconds (the flag tv_off): the HUD goes
+    // dark with the venue's picture.
+    bool PictureOff( double inSeconds ) const { return IsActive() && StoryFlagSet( "tv_off", inSeconds ); }
     // When a story cue falls in a chart (seconds): a song cue ("intro", "solo", "song_end"...),
     // "section:<name>", "at:<share of the song>", "time:<seconds>", "drums_in" (the first note),
     // "last_note" or "start", each optionally moved by "+<seconds>" or "-<seconds>". An unknown
     // one is halfway.
     static double StoryCueTime( const VenueData& inVenue, const std::string& inCue, double inLength, double inFirstNote, double inLastNote );
+    // --story <set id> [--story-song N]: stages that story song when no gig has staged one (a
+    // preview). Before the chart is read as well as when the venue is built, so the song is cut
+    // where its set cuts it (ProgressionStorySong::NotesUntil).
+    static void StagePreviewStory();
+    // A story track (rush_, ride_...: keys of seconds and value, in order, each turned to
+    // steadily from the one before) summed from one time to another, in its value times seconds:
+    // how far a Clock group marked Rush has run (VenueStory::Rush) is this over 100.
+    static double StoryTrackSumOf( const std::vector<std::pair<double, float>>& inKeys, double inFrom, double inTo );
     // When a story moment lands: where the chart's own Story cues put one of its flags
     // (VenueData::m_story, the Track Editor's Story track), else at the set's cue.
     static double StoryMomentTime( const VenueData& inVenue, const std::set<std::string>& inFlags, const std::string& inCue, double inLength, double inFirstNote, double inLastNote );
@@ -268,6 +279,8 @@ private:
         double Landed = 0.0;
         // Mode Show: switched off while hidden (VenueStory::Cull).
         bool Cull = false;
+        // Mode Clock: run at the song's rush_ flags (VenueStory::Rush).
+        bool Rush = false;
     };
     // A ParticleSystem under Show props: it emits only while every one of them is shown (a hidden
     // prop is only scaled away, which would leave its fire burning at its pivot), and starts over
@@ -326,6 +339,8 @@ private:
         double At = 0.0;
         float Hour = 0.f;       // the key's value: an hour, metres or a percentage
         bool Off = false;
+        // The flag ends in '!': taken at once as it lands (the key before it holds until then).
+        bool Step = false;
     };
     std::vector<StorySkyKey> m_storySky;
     std::vector<StorySkyKey> m_storyAltitude;
@@ -336,6 +351,46 @@ private:
     std::vector<StorySkyKey> m_storyHigh;
     std::vector<StorySkyKey> m_storyNorth;
     std::vector<StorySkyKey> m_storyDetail;
+    // ride_<percent>: how hard the cameras shake (100: VenueInfo::Ride 1); lens_<percent>: how
+    // much of the venue's VenueLens bends the picture; cross_<percent>: how far through its
+    // horizon the camera is (from the first, the hole is traced); red_<percent>: how far the
+    // outside's light is shifted to the red. All turn from flag to flag, as the sky's.
+    std::vector<StorySkyKey> m_storyRide;
+    std::vector<StorySkyKey> m_storyLens;
+    std::vector<StorySkyKey> m_storyCross;
+    std::vector<StorySkyKey> m_storyRed;
+    // rush_<percent>: the speed of the Clock groups marked Rush (100: their own); far_<metres>:
+    // how far the venue's camera sees (its far plane), for a place bigger than a room.
+    std::vector<StorySkyKey> m_storyRush;
+    std::vector<StorySkyKey> m_storyFar;
+    // The far plane the camera had before the song's far_ flags took it (0: they have not).
+    float m_storyFarSaved = 0.f;
+    void UpdateStoryFar( double inSeconds );
+    // haze_<percent>: how much of the venue's own haze there is (100: all of it; 0: none, for
+    // a place with no air in it, where the haze that thickens below a stage would paint out
+    // everything under the camera).
+    std::vector<StorySkyKey> m_storyHaze;
+    bool m_storyHazeOn = false;
+    void UpdateStoryHaze( double inSeconds );
+    // taken_<percent>: how much of the house has been taken, a guest at a time, by what pulls
+    // at the venue (Crowd::SetTaking, UpdateStoryTaken).
+    std::vector<StorySkyKey> m_storyTaken;
+    void UpdateStoryTaken( double inSeconds );
+    // stretch_<percent>: how far the band is drawn out toward what pulls at the venue, in
+    // hundredths of their own length added (Band::SetStretch).
+    // gather_<percent>: how far their threads close on one point ahead of them; split_<mm>: how
+    // far their colours part (both Band::SetStretch, and only while they are stretched).
+    std::vector<StorySkyKey> m_storyStretch;
+    std::vector<StorySkyKey> m_storyGather;
+    std::vector<StorySkyKey> m_storySplit;
+    void UpdateStoryStretch( double inSeconds );
+    // The scene's VenueHold markers: the band's hands on what is on show (Band::Hold).
+    void UpdateHolds();
+    // What pulls at the venue (band_pulled, band_stripped, taken_): its VenueLens marker, in the world.
+    Vector3 StoryPull();
+    // A track's sum from one time to another, in its value times seconds (before its first key
+    // and after its last it holds their values, as StoryTrackAt).
+    static double StoryTrackSum( const std::vector<StorySkyKey>& inKeys, double inFrom, double inTo );
     // The value of a track of keys at a time (held before the first and after the last); false
     // when it has none.
     static bool StoryTrackAt( const std::vector<StorySkyKey>& inKeys, double inSeconds, float& outValue );
@@ -351,6 +406,11 @@ private:
     double StoryFlagTime( const std::string& inFlag ) const;
     // The band_ story flags on the band (Band::SetStoryState).
     void UpdateStoryBand( double inSeconds, float inDeltaTime );
+    // The lens_ and cross_ story flags and the venue's VenueLens on the picture (Director::SetLens,
+    // SetCrossing).
+    void UpdateStoryLens( double inSeconds );
+    // The crowd_gone / crowd_back story flags on the crowd's floor.
+    void UpdateStoryCrowd( double inSeconds, float inDeltaTime );
     // Every flag landing this song (flags set before it at -1e9), for the band's pose.
     std::vector<std::pair<std::string, double>> m_storyLanding;
     // The band has been put in a story pose this song (so it's kept up to date from then on).
@@ -384,6 +444,11 @@ private:
     // Which members' spots have moved since the scene was read (CarrySpots carries those).
     std::array<bool, 5> m_carried{};
     Crowd m_crowd;
+    // The crowd's floor: everyone stands under it, so a story can take the house away
+    // (crowd_gone / crowd_back: UpdateStoryCrowd). How much of it shows; under 0: not set yet.
+    EntityHandle m_crowdFloor;
+    float m_crowdShown = -1.f;
+    double m_crowdSeconds = 0.0;
     Director m_director;
     StageLights m_lights;
     EntityHandle m_root;

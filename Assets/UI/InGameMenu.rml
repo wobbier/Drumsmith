@@ -6,14 +6,14 @@
 </head>
 <body data-model="in_game">
     <div id="pause-hint" data-if="!paused && !finished && countdown_intro">{{pause_hint}}</div>
-    <div id="hud-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && callout != '' && !countdown_intro && countdown == 0">
+    <div id="hud-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && callout != '' && !countdown_intro && countdown == 0 && !picture_off">
         <div id="hud" data-style-opacity="callout_opacity" data-class-m2="multiplier == 2" data-class-m3="multiplier == 3" data-class-m4="multiplier >= 4">
             <div id="callout-text" data-style-transform="callout_transform">{{callout}}</div>
             <div id="hud-score">{{score_text}}</div>
             <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
         </div>
     </div>
-    <div id="guitar-anchor" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro">
+    <div id="guitar-anchor" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro && !picture_off">
         <div id="guitar-hud" data-class-m2="guitar_multiplier == 2" data-class-m3="guitar_multiplier == 3" data-class-m4="guitar_multiplier >= 4">
             <div id="guitar-streak"><span>{{guitar_streak}}</span><span id="guitar-multiplier"> x{{guitar_multiplier}}</span></div>
             <div id="guitar-score">{{guitar_score}}</div>
@@ -25,7 +25,7 @@
         <div id="failed-text">FAILED</div>
         <div id="failed-detail">The crowd has had enough</div>
     </div>
-    <div id="hud-lyrics" data-if="playing && !paused && !finished && lyrics_shown && !countdown_intro && countdown == 0 && story_caption == ''">
+    <div id="hud-lyrics" data-if="playing && !paused && !finished && lyrics_shown && !countdown_intro && countdown == 0 && story_caption == '' && !picture_off">
         <div class="lyric-line"><span class="lyric-sung">{{lyric_sung}}</span><span class="lyric-rest">{{lyric_rest}}</span></div>
         <div class="lyric-next">{{lyric_next}}</div>
     </div>
@@ -43,7 +43,7 @@
         <div id="calibration-detail">{{cal_detail}}</div>
         <div id="calibration-progress">{{cal_progress}}</div>
     </div>
-    <div id="hud-judgement" data-style-transform="hud_shift" data-if="playing && !paused && !finished && (judgement != '' || hint != '')" data-style-opacity="judgement_opacity">
+    <div id="hud-judgement" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !picture_off && (judgement != '' || hint != '')" data-style-opacity="judgement_opacity">
         <div id="judgement-text" data-class-miss="judgement == 'MISS'" data-class-early="judgement == 'EARLY'" data-class-late="judgement == 'LATE'">{{judgement}}</div>
         <div id="judgement-timing">{{timing}}</div>
         <div id="judgement-hint" data-if="hint != ''">{{hint}}</div>

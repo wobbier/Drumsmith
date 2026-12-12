@@ -52,6 +52,17 @@ ME_REFLECT_BEGIN( VenueSpot )
     ME_FIELD( Wheel ).Unit( Reflection::Unit::Meters ).Tooltip( "Seated singer: the steering wheel's hub in the performer's space (feet at the origin, facing +Z, right +X). Their free hand holds its rim" );
     ME_FIELD( WheelAxis ).Tooltip( "The steering wheel's axis, out of its face toward the driver" );
     ME_FIELD( WheelRadius ).Unit( Reflection::Unit::Meters ).Tooltip( "The steering wheel rim's radius (to the middle of the grip). Zero: no wheel" );
+    ME_FIELD( Flag ).Tooltip( "A story flag: this is the member's spot only in a story song that has the flag, where it takes the place of their plain spot. Empty: their spot whatever the song" );
+    ME_FIELD( Station ).Tooltip( "At a desk or console: they never leave the mark and hold no mic, and their hands go to the scene's VenueHold markers" );
+ME_REFLECT_END()
+
+ME_REFLECT_ENUM( VenueHold::Side, { { "Left", VenueHold::Side::Left }, { "Right", VenueHold::Side::Right } } )
+
+ME_REFLECT_BEGIN( VenueHold )
+    ME_FIELD( Member ).Tooltip( "Whose hand. While this entity is shown their hand is on its origin, the palm toward its local -Y and the fingers along its local +Z, and goes with it as it moves" );
+    ME_FIELD( Hand ).Tooltip( "Which hand" );
+    ME_FIELD( Grip ).Range( 0.f, 1.f ).Tooltip( "How far the hand closes on it: 0 an open hand laid on it, 1 a fist round it" );
+    ME_FIELD( Watch ).Range( 0.f, 1.f ).Tooltip( "How far their head turns to look at it while they hold it" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueCrowdArea )
@@ -100,6 +111,7 @@ ME_REFLECT_BEGIN( VenueBeat )
     ME_FIELD( Sharp ).Tooltip( "Out at once on the beat and straight back, with no gathering before the next: a blip, like a heart monitor's trace" );
     ME_FIELD( Turn ).Unit( Reflection::Unit::Degrees ).Tooltip( "How far it is turned at the peak of each move (degrees about its own origin, on top of its rotation): a cage swinging from its chain" );
     ME_FIELD( Nod ).Unit( Reflection::Unit::Degrees ).Tooltip( "A VenueFigure on the same entity nods its head this far at the peak of each move, on top of its own Nod" );
+    ME_FIELD( Param ).Tooltip( "A shader graph parameter of this entity's own Mesh and Model set to how far out the move is (0 at rest, 1 at its peak): a wall that lights up on the beat. Empty: none" );
     ME_FIELD( Calm ).Range( 0.f, 1.f ).Tooltip( "How much of the move there is while the player plays at their worst (1: the same whatever the playing)" );
     ME_FIELD( Trigger ).Tooltip( "What sets the move off: the song's beats, or each of the player's hits, big notes (crash or kick) or misses" );
 ME_REFLECT_END()
@@ -125,6 +137,22 @@ ME_REFLECT_BEGIN( VenueAim )
     ME_FIELD( Target ).Tooltip( "The point the entity's local +Z is held on, in the venue's space (metres from the venue's origin)" );
     ME_FIELD( Wander ).Range( 0.f, 20.f ).Tooltip( "How far from the point the aim strays, in metres: a hand-held searchlight. 0 holds it dead on the point" );
     ME_FIELD( Seconds ).Range( 0.2f, 30.f ).Tooltip( "Roughly how long one drift across the point takes" );
+ME_REFLECT_END()
+
+ME_REFLECT_BEGIN( VenueLens )
+    ME_FIELD( Radius ).Range( 0.f, 80.f ).Unit( Reflection::Unit::Degrees ).Tooltip( "How far off the mass the light is turned the most at lens_100, in degrees of the camera's view. The song's lens_<percent> story flags say how much of it there is" );
+    ME_FIELD( Ripple ).Range( 0.f, 2.f ).Tooltip( "How strong the ripples going out from the mass and the twist round it are. 0: a still lens" );
+    ME_FIELD( Light ).Tooltip( "The tint of the traced accretion disk's light" );
+    ME_FIELD( Shadow ).Range( 0.f, 500.f ).Unit( Reflection::Unit::Meters ).Tooltip( "The radius of the hole's black disc seen from far off, in this entity's own metres (it grows with the entity's scale). From the song's first cross_<percent> story flag the hole is traced at this size, and the flags then take the camera down to its horizon" );
+    ME_FIELD( Near ).Range( 0.f, 500.f ).Unit( Reflection::Unit::Meters ).Tooltip( "Once the hole's black is a good part of the sky, what is nearer the camera than this is left unbent. 0: everything bends" );
+    ME_FIELD( DiskInner ).Range( 1.f, 20.f ).Tooltip( "The inner edge of the traced accretion disk, in horizon radii. The disk lies in this entity's XZ plane" );
+    ME_FIELD( DiskOuter ).Range( 1.f, 60.f ).Tooltip( "The outer edge of the traced accretion disk, in horizon radii" );
+    ME_FIELD( DiskHeat ).Range( 0.f, 8.f ).Tooltip( "How bright the traced disk burns. 0: no disk to see" );
+    ME_FIELD( SkyPole ).Tooltip( "The traced night sky: the Milky Way lies round this world direction" );
+    ME_FIELD( SkyCentre ).Tooltip( "The traced night sky: the Milky Way is brightest toward this world direction" );
+    ME_FIELD( Stars ).Range( 0.f, 8.f ).Tooltip( "How bright the traced sky's stars are" );
+    ME_FIELD( MilkyWay ).Range( 0.f, 8.f ).Tooltip( "How bright the traced sky's Milky Way is" );
+    ME_FIELD( SeenFrom ).Tooltip( "Where the traced hole is seen from, in the venue's space: every camera has it in the direction it has from here and at this distance, as the sky is" );
 ME_REFLECT_END()
 
 ME_REFLECT_ENUM( VenueFigure::Stance, { { "Standing", VenueFigure::Stance::Standing }, { "Seated", VenueFigure::Stance::Seated }, { "Kneeling", VenueFigure::Stance::Kneeling } } )
@@ -183,6 +211,7 @@ ME_REFLECT_BEGIN( VenueStory )
     ME_FIELD( Mode ).Tooltip( "Show: shown or hidden by the flag. Play: its Sequences play once when the flag lands. SlowMotion: its Sequences run at Speed until the flag lands. Clock: its Sequences are held to the song's clock from the moment the flag lands (a loop wraps), so a story shot can be timed against them" );
     ME_FIELD( Speed ).Unit( Reflection::Unit::Multiplier ).Range( 0.01f, 1.f ).Tooltip( "SlowMotion: the Sequences' speed until the flag lands" );
     ME_FIELD( Cull ).Tooltip( "Show: switch the entity off while it is hidden, so nothing under it is drawn or updated (a hidden group is otherwise only shrunk to a point). For big groups; it comes back on a few seconds before it shows" );
+    ME_FIELD( Rush ).Tooltip( "Clock: its Sequences run at the song's rush_<percent> story flags (rush_100 their own speed), turning from each flag to the next: a loop that streams by faster and faster" );
 ME_REFLECT_END()
 
 ME_REFLECT_BEGIN( VenueCameraSpot )

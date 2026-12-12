@@ -56,10 +56,14 @@ public:
         std::vector<EntityHandle> Moods;
         // Entities with a VenueAim marker.
         std::vector<EntityHandle> Aims;
+        // Entities with a VenueLens marker.
+        std::vector<EntityHandle> Lenses;
         // Entities with a VenueSound marker.
         std::vector<EntityHandle> Sounds;
         // Entities with a VenueFigure marker.
         std::vector<EntityHandle> Figures;
+        // Entities with a VenueHold marker (what a member's hand is on: VenueShow::UpdateHolds).
+        std::vector<EntityHandle> Holds;
         // Entities with a VenueFx marker (StageFx::Add builds each one's effect under it).
         std::vector<EntityHandle> Fx;
         // Each member's VenueSpot (VenueData::Member order) and its turn in venue space as the

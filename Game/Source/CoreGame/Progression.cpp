@@ -366,6 +366,7 @@ void Progression::LoadStory( const json& inRoot )
                 song.Version = value.value( "Version", std::string() );
                 song.OutroSeconds = std::clamp( value.value( "OutroSeconds", 0.0 ), 0.0, 60.0 );
                 set.Songs.push_back( std::move( song ) );
+                song.NotesUntil = value.value( "NotesUntil", std::string() );
             }
         }
         if( set.Songs.empty() )

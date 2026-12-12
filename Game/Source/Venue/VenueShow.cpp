@@ -6,6 +6,8 @@
 #include "Components/Animation/Sequence.h"
 #include "Components/Effects/ParticleSystem.h"
 #include "Components/Camera.h"
+#include "Components/Graphics/Mesh.h"
+#include "Components/Graphics/Model.h"
 #include "Components/Graphics/PostProcess.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
@@ -19,6 +21,7 @@
 #include "Graphics/DynamicSky.h"
 #include "Graphics/Texture.h"
 #include "Renderer.h"
+#include "Materials/ShaderGraphMaterial.h"
 #include "Materials/StandardMaterial.h"
 #include "Resource/ResourceCache.h"
 #include "Dementia.h"
@@ -142,6 +145,8 @@ void VenueShow::Clear()
     m_scene.Clear();
     m_kit.Clear();
     m_root = {};
+    m_crowdFloor = {};
+    m_crowdShown = -1.f;
     m_ambience = {};
     m_ambienceSettings = VenueAmbience();
     m_sceneId.clear();
@@ -166,6 +171,19 @@ void VenueShow::Clear()
     m_storySounds.clear();
     m_shotSkyOn = false;
     m_storySky.clear();
+    m_storyRide.clear();
+    m_storyLens.clear();
+    m_storyCross.clear();
+    m_storyRed.clear();
+    m_storyRush.clear();
+    m_storyFar.clear();
+    m_storyFarSaved = 0.f;
+    m_storyHaze.clear();
+    m_storyTaken.clear();
+    m_storyStretch.clear();
+    m_storyGather.clear();
+    m_storySplit.clear();
+    m_storyHazeOn = false;
     m_storySkyOn = false;
     m_bandStoried = false;
     m_storyCue = -1.0;
@@ -544,8 +562,12 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
         const VenuePlan::CrowdSize size = m_plan.SizeCrowd( CommandLine::GetInt( "--crowd-size", -1 ) );
         // The crowd is everyone the band isn't.
         m_crowd.SetModels( m_band.SpareModels() );
-        m_crowd.Build( m_kit, &root, m_plan, m_venue, m_beats, m_bpm, size.Posed );
-        FillHouse( root, size.MobScale );
+        // On a floor of its own under the venue's root, so that a story can take the whole
+        // house away at once (crowd_gone: UpdateStoryCrowd).
+        m_crowdFloor = m_kit.Group( "Crowd", &root );
+        Transform& floor = m_crowdFloor ? m_crowdFloor->GetComponent<Transform>() : root;
+        m_crowd.Build( m_kit, &floor, m_plan, m_venue, m_beats, m_bpm, size.Posed );
+        FillHouse( floor, size.MobScale );
     }
     m_director.Build( inWorld, m_plan, m_venue, m_beats, m_bpm, std::max( lastNote + 4.f, inTrack.m_duration ), GameSettings::GetInstance().VenueCamera == 1, &m_band );
     float firstNote = lastNote;
@@ -1212,6 +1234,7 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     const bool surferUp = m_crowd.SurferUp( surfer );
     m_director.FollowSurfer( surferUp, surfer );
     CarrySpots( inDeltaTime );
+    UpdateHolds();
     m_band.Update( seconds, inDeltaTime, CrowdUp() ? m_crowd.Energy() : 0.6f );
     m_lyricBoard.Update( seconds );
     m_director.SetHype( m_hype );
@@ -1221,8 +1244,16 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     static const bool kCaptureHighway = CommandLine::Has( "--venue-capture-highway" ) || CommandLine::Has( "--venue-lead" );
     const bool venueAlone = m_presentation != Presentation::Both || m_highwayAlone || ( CommandLine::Has( "--venue-only" ) && !kCaptureHighway );
     m_director.SetHighwayShown( kCaptureHighway ? 1.f : venueAlone ? 0.f : m_highwayShown );
-    // A venue on the move (VenueInfo::Ride): the cameras take the road until its flag lands.
-    m_director.SetRide( m_plan.Ride > 0.f && ( m_plan.RideUntil.empty() || !StoryFlagSet( m_plan.RideUntil, seconds ) ) ? m_plan.Ride : 0.f );
+    // A venue on the move (VenueInfo::Ride): the cameras take the road until its flag lands. A
+    // song with ride_<percent> story flags has its own: how hard, turning from each flag to the
+    // next (a room that starts to shake and shakes harder).
+    float ride = m_plan.Ride > 0.f && ( m_plan.RideUntil.empty() || !StoryFlagSet( m_plan.RideUntil, seconds ) ) ? m_plan.Ride : 0.f;
+    float storyRide = 0.f;
+    if( StoryTrackAt( m_storyRide, seconds, storyRide ) )
+    {
+        ride = seconds >= m_storyRide.front().At ? std::max( storyRide, 0.f ) / 100.f : 0.f;
+    }
+    m_director.SetRide( ride );
     // What a black and white look leaves in colour here (VenueInfo::KeepRed...), and all of it
     // between the venue's Lights flags (the crash: police lights and fire).
     const bool lights = ( !m_plan.LightsFrom.empty() || !m_plan.LightsUntil.empty() )
@@ -1237,7 +1268,14 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     UpdateSounds( seconds );
     UpdateFigures( inDeltaTime );
     UpdateStoryBand( seconds, inDeltaTime );
+    UpdateStoryStretch( seconds );
+    UpdateStoryCrowd( seconds, inDeltaTime );
     UpdateStorySky( seconds );
+    UpdateStoryFar( seconds );
+    UpdateStoryHaze( seconds );
+    UpdateStoryLens( seconds );
+    // tv_off: the picture goes out like a tube television's (Director::SetPictureOff).
+    m_director.SetPictureOff( StoryFlagSet( "tv_off", seconds ) ? static_cast<float>( seconds - StoryFlagTime( "tv_off" ) ) : -1.f );
     m_lights.SetCrowdEnergy( CrowdUp() ? m_crowd.Energy() : 0.6f );
     UpdateHype( seconds, inDeltaTime );
     // The follow spots keep a little front light on the band so they read in any look, and come
@@ -1595,14 +1633,8 @@ double VenueShow::StoryMomentTime( const VenueData& inVenue, const std::set<std:
 }
 
 
-void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNote )
+void VenueShow::StagePreviewStory()
 {
-    m_storyProps.clear();
-    m_storyMoments.clear();
-    m_storyLanding.clear();
-    m_storyCaptions.clear();
-    m_storyCue = -1.0;
-    m_bandStoried = false;
     // --story <set id> [--story-song N]: a story song's state with no gig, for previews.
     VenueRegistry::StoryStage& stage = VenueRegistry::Story();
     static const std::string kStorySet = CommandLine::GetString( "--story" );
@@ -1617,6 +1649,19 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
             YIKES_FMT( "[Venues] --story %s is no story set", kStorySet.c_str() );
         }
     }
+}
+
+
+void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNote )
+{
+    m_storyProps.clear();
+    m_storyMoments.clear();
+    m_storyLanding.clear();
+    m_storyCaptions.clear();
+    m_storyCue = -1.0;
+    m_bandStoried = false;
+    StagePreviewStory();
+    VenueRegistry::StoryStage& stage = VenueRegistry::Story();
     const std::vector<EntityHandle> noMarkers;
     m_beatProps.clear();
     for( const EntityHandle& entity : m_scene.IsLoaded() ? m_scene.GetMarkers().Beats : noMarkers )
@@ -1669,6 +1714,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
         prop.Fade = std::max( marker->FadeSeconds, 0.f );
         prop.Mode = marker->Mode;
         prop.Cull = marker->Cull && marker->Mode == VenueStory::Motion::Show;
+        prop.Rush = marker->Rush && marker->Mode == VenueStory::Motion::Clock;
         prop.Speed = std::clamp( marker->Speed, 0.01f, 1.f );
         Transform& transform = entity->GetComponent<Transform>();
         prop.Scale = transform.GetScale();
@@ -1808,6 +1854,17 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     m_storyHigh.clear();
     m_storyNorth.clear();
     m_storyDetail.clear();
+    m_storyRide.clear();
+    m_storyLens.clear();
+    m_storyCross.clear();
+    m_storyRed.clear();
+    m_storyRush.clear();
+    m_storyFar.clear();
+    m_storyHaze.clear();
+    m_storyTaken.clear();
+    m_storyStretch.clear();
+    m_storyGather.clear();
+    m_storySplit.clear();
     for( const auto& [flag, at] : m_storyLanding )
     {
         // How high the sky is seen from, how much of it is cloud, how convective, the gap round
@@ -1819,12 +1876,28 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
             : flag.rfind( "heaps_", 0 ) == 0 ? &m_storyHeaps
             : flag.rfind( "high_", 0 ) == 0 ? &m_storyHigh
             : flag.rfind( "north_", 0 ) == 0 ? &m_storyNorth
-            : flag.rfind( "detail_", 0 ) == 0 ? &m_storyDetail : nullptr;
+            : flag.rfind( "detail_", 0 ) == 0 ? &m_storyDetail
+            : flag.rfind( "ride_", 0 ) == 0 ? &m_storyRide
+            : flag.rfind( "lens_", 0 ) == 0 ? &m_storyLens
+            : flag.rfind( "cross_", 0 ) == 0 ? &m_storyCross
+            : flag.rfind( "red_", 0 ) == 0 ? &m_storyRed
+            : flag.rfind( "rush_", 0 ) == 0 ? &m_storyRush
+            : flag.rfind( "far_", 0 ) == 0 ? &m_storyFar
+            : flag.rfind( "haze_", 0 ) == 0 ? &m_storyHaze
+            : flag.rfind( "taken_", 0 ) == 0 ? &m_storyTaken
+            : flag.rfind( "stretch_", 0 ) == 0 ? &m_storyStretch
+            : flag.rfind( "gather_", 0 ) == 0 ? &m_storyGather
+            : flag.rfind( "split_", 0 ) == 0 ? &m_storySplit : nullptr;
         if( track )
         {
             StorySkyKey key;
             key.At = at;
             key.Hour = static_cast<float>( std::atof( flag.c_str() + flag.find( '_' ) + 1 ) );
+            // "lens_0!": taken at once when it lands, with no turning to it from the key before.
+            key.Step = flag.back() == '!';
+            // "cross_off": the traced hole is gone from here (until the next cross_ flag).
+            key.Off = flag.compare( flag.find( '_' ) + 1, std::string::npos, "off" ) == 0;
+            key.Step = key.Step || key.Off;
             track->push_back( key );
             continue;
         }
@@ -1838,10 +1911,22 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
         key.Hour = key.Off ? 0.f : static_cast<float>( std::atof( flag.c_str() + 4 ) );
         m_storySky.push_back( key );
     }
-    for( std::vector<StorySkyKey>* keys : { &m_storySky, &m_storyAltitude, &m_storyCover, &m_storyTowers, &m_storyClearing, &m_storyHeaps, &m_storyHigh, &m_storyNorth, &m_storyDetail } )
+    for( std::vector<StorySkyKey>* keys : { &m_storySky, &m_storyAltitude, &m_storyCover, &m_storyTowers, &m_storyClearing, &m_storyHeaps, &m_storyHigh, &m_storyNorth, &m_storyDetail, &m_storyRide, &m_storyLens, &m_storyCross, &m_storyRed, &m_storyRush, &m_storyFar, &m_storyHaze, &m_storyTaken, &m_storyStretch, &m_storyGather, &m_storySplit } )
     {
         std::stable_sort( keys->begin(), keys->end(), []( const StorySkyKey& a, const StorySkyKey& b ) { return a.At < b.At; } );
     }
+    // taken_<percent>: how much of the house has been taken by what pulls at the venue, a guest
+    // at a time (Crowd::SetTaking). A stepped key takes its share at once.
+    std::vector<std::pair<double, float>> taken;
+    for( const StorySkyKey& key : m_storyTaken )
+    {
+        if( key.Step && !taken.empty() )
+        {
+            taken.push_back( { key.At - 0.05, taken.back().second } );
+        }
+        taken.push_back( { key.At, std::clamp( key.Hour / 100.f, 0.f, 1.f ) } );
+    }
+    m_crowd.SetTaking( taken );
     m_director.SetStoryShots( landing );
     BuildSounds( landing );
     INFO_FMT( "[Venues]", "story: %d props, set '%s' song %d, %d flags set, %d at the cue (%s, %.1f s), %d moments, %d story shots", static_cast<int>( m_storyProps.size() ), stage.Set.c_str(), stage.Song + 1,
@@ -1865,7 +1950,8 @@ bool VenueShow::StoryFlagSet( const std::string& inFlag, double inSeconds ) cons
     }
     for( const auto& [at, flags] : m_storyMoments )
     {
-        if( inSeconds >= at && flags.count( inFlag ) > 0 )
+        // (A moment cued at the song's start is how the song opens: set through the count-in too.)
+        if( ( inSeconds >= at || at <= 0.0 ) && flags.count( inFlag ) > 0 )
         {
             return true;
         }
@@ -2122,8 +2208,113 @@ bool VenueShow::StoryTrackAt( const std::vector<StorySkyKey>& inKeys, double inS
     }
     const StorySkyKey& from = inKeys[next - 1];
     const StorySkyKey& to = inKeys[next];
-    outValue = from.Hour + ( to.Hour - from.Hour ) * std::clamp( static_cast<float>( ( inSeconds - from.At ) / std::max( to.At - from.At, 1e-3 ) ), 0.f, 1.f );
+    // A stepped key is not turned to: the one before it holds until it lands.
+    outValue = to.Step ? from.Hour : from.Hour + ( to.Hour - from.Hour ) * std::clamp( static_cast<float>( ( inSeconds - from.At ) / std::max( to.At - from.At, 1e-3 ) ), 0.f, 1.f );
     return true;
+}
+
+
+double VenueShow::StoryTrackSum( const std::vector<StorySkyKey>& inKeys, double inFrom, double inTo )
+{
+    if( inKeys.empty() || inTo <= inFrom )
+    {
+        return 0.0;
+    }
+    // The track is straight from key to key (or held, to a stepped one), so its sum over each
+    // stretch between two keys is the mean of its ends times the stretch.
+    double sum = 0.0;
+    double at = inFrom;
+    while( at < inTo )
+    {
+        double until = inTo;
+        for( const StorySkyKey& key : inKeys )
+        {
+            if( key.At > at + 1e-9 )
+            {
+                until = std::min( until, key.At );
+                break;
+            }
+        }
+        float first = 0.f;
+        float last = 0.f;
+        // (Just inside the stretch at either end: a stepped key is taken as it lands.)
+        const double inset = std::min( 1e-6, ( until - at ) * 0.25 );
+        StoryTrackAt( inKeys, at + inset, first );
+        StoryTrackAt( inKeys, until - inset, last );
+        sum += 0.5 * ( static_cast<double>( first ) + static_cast<double>( last ) ) * ( until - at );
+        at = until;
+    }
+    return sum;
+}
+
+
+double VenueShow::StoryTrackSumOf( const std::vector<std::pair<double, float>>& inKeys, double inFrom, double inTo )
+{
+    std::vector<StorySkyKey> keys;
+    keys.reserve( inKeys.size() );
+    for( const auto& [at, value] : inKeys )
+    {
+        StorySkyKey key;
+        key.At = at;
+        key.Hour = value;
+        keys.push_back( key );
+    }
+    return StoryTrackSum( keys, inFrom, inTo );
+}
+
+
+void VenueShow::UpdateStoryFar( double inSeconds )
+{
+    // The far_<metres> flags: how far the venue's camera sees, turning from each flag to the
+    // next, from the first to land (a void with no walls, a tunnel drawn out to kilometres). The
+    // camera has its own far plane back before then, and after a seek to before it.
+    const EntityHandle& main = m_director.MainCamera();
+    if( !main || m_storyFar.empty() )
+    {
+        return;
+    }
+    Camera& camera = main->GetComponent<Camera>();
+    float metres = 0.f;
+    if( inSeconds < m_storyFar.front().At || !StoryTrackAt( m_storyFar, inSeconds, metres ) || metres <= 0.f )
+    {
+        if( m_storyFarSaved > 0.f )
+        {
+            camera.Far = m_storyFarSaved;
+            m_storyFarSaved = 0.f;
+        }
+        return;
+    }
+    if( m_storyFarSaved <= 0.f )
+    {
+        m_storyFarSaved = camera.Far;
+    }
+    camera.Far = std::clamp( metres, 50.f, 100000.f );
+}
+
+
+void VenueShow::UpdateStoryHaze( double inSeconds )
+{
+    // The haze_<percent> flags: how much of the venue's own haze hangs in the air, turning from
+    // each flag to the next, from the first to land (a void has none: the venue's haze thickens
+    // quickly below its stage, and would paint out whatever is far under the camera). Before the
+    // first, and after a seek to before it, the venue's own. (After the story sky's, which sets
+    // the haze for its hour: these are the song's last word on it.)
+    if( m_storyHaze.empty() )
+    {
+        return;
+    }
+    float percent = 100.f;
+    if( inSeconds < m_storyHaze.front().At || !StoryTrackAt( m_storyHaze, inSeconds, percent ) )
+    {
+        if( m_storyHazeOn )
+        {
+            m_lights.SetHazeScale( m_plan.HazeScale );
+            m_storyHazeOn = false;
+        }
+        return;
+    }
+    m_storyHazeOn = true;
+    m_lights.SetHazeScale( m_plan.HazeScale * std::clamp( percent / 100.f, 0.f, 4.f ) );
 }
 
 
@@ -2349,6 +2540,25 @@ void VenueShow::UpdateBeats( double inSeconds )
         if( marker->Turn.x != 0.f || marker->Turn.y != 0.f || marker->Turn.z != 0.f )
         {
             transform.SetRotation( prop.RestRotation * Quaternion::FromEulerDegrees( marker->Turn * amount ) );
+        }
+        if( !marker->Param.empty() )
+        {
+            // The move as a shader graph parameter on what the entity draws (a model's parts are
+            // there once it has loaded: set every frame, so a late one catches up).
+            const auto set = [&]( Mesh* inMesh ) {
+                if( ShaderGraphMaterial* graph = inMesh && inMesh->MeshMaterial ? dynamic_cast<ShaderGraphMaterial*>( inMesh->MeshMaterial.get() ) : nullptr )
+                {
+                    graph->SetParameter( marker->Param, Vector4( amount ) );
+                }
+            };
+            set( prop.Entity->TryGetComponent<Mesh>() );
+            if( Model* model = prop.Entity->TryGetComponent<Model>() )
+            {
+                for( Model::RenderPart& part : model->GetRenderParts() )
+                {
+                    set( part.Renderer.get() );
+                }
+            }
         }
     }
 }
@@ -2794,7 +3004,13 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
             {
                 continue;
             }
-            const double since = inSet ? std::max( inSeconds - ioProp.Landed, 0.0 ) : 0.0;
+            double since = inSet ? std::max( inSeconds - ioProp.Landed, 0.0 ) : 0.0;
+            if( ioProp.Rush && !m_storyRush.empty() && since > 0.0 )
+            {
+                // At the song's rush_ flags: the clip's own seconds are the speed's sum since the
+                // flag landed (a loop then speeds up with no jump, and a seek lands where it should).
+                since = StoryTrackSum( m_storyRush, ioProp.Landed, inSeconds ) / 100.0;
+            }
             sequence->Seek( static_cast<float>( sequence->Loop ? std::fmod( since, duration ) : std::min( since, duration ) ) );
         }
         ioProp.Played = inSet;
@@ -2860,7 +3076,8 @@ void VenueShow::UpdateStoryBand( double inSeconds, float inDeltaTime )
     static const std::pair<const char*, Band::StoryPose> kPoses[] = { { "band_playing", Band::StoryPose::Playing }, { "band_hidden", Band::StoryPose::Hidden },
         { "band_falling", Band::StoryPose::Falling }, { "band_rising", Band::StoryPose::Rising }, { "band_down", Band::StoryPose::Down },
         { "band_floating", Band::StoryPose::Floating }, { "band_aloft", Band::StoryPose::Aloft },
-        { "band_reach", Band::StoryPose::Reach }, { "band_shield", Band::StoryPose::Shield }, { "band_struck", Band::StoryPose::Struck } };
+        { "band_reach", Band::StoryPose::Reach }, { "band_shield", Band::StoryPose::Shield }, { "band_struck", Band::StoryPose::Struck },
+        { "band_pulled", Band::StoryPose::Pulled }, { "band_adrift", Band::StoryPose::Adrift } };
     constexpr double kBlendSeconds = 2.5;
     (void)inDeltaTime;
     // The poses landed by now, in order.
@@ -2921,7 +3138,283 @@ void VenueShow::UpdateStoryBand( double inSeconds, float inDeltaTime )
     // band_bird: a fall from then on is the bird; --band-bird-shape <name> picks another shape.
     static const int kBirdShape = std::max( Band::BirdShapeNamed( CommandLine::GetString( "--band-bird-shape" ) ), 0 );
     m_band.SetBird( StoryFlagSet( "band_bird", inSeconds ), kBirdShape, static_cast<float>( inSeconds - StoryFlagTime( "band_bird" ) ) );
+    // band_pulled dives them at what pulls (StoryPull), band_stripped tears what they hold and stand beside away toward it,
+    // and band_kit_taken the drummer's kit, a piece at a time, the sticks last; band_kit_decays
+    // takes the kit as the song uses it up, each piece after its own last note.
+    const Vector3 pull = StoryPull();
+    const auto since = [this, inSeconds]( const char* inFlag ) { return StoryFlagSet( inFlag, inSeconds ) ? static_cast<float>( inSeconds - StoryFlagTime( inFlag ) ) : -1.f; };
+    m_band.SetPull( pull, since( "band_stripped" ), since( "band_kit_taken" ), since( "band_kit_decays" ) );
     m_band.SetStoryState( from, static_cast<float>( toAt - fromAt ), to, static_cast<float>( held ), blend, ghost );
+}
+
+
+void VenueShow::UpdateStoryLens( double inSeconds )
+{
+    // The lens_<percent> flags: how much of the venue's VenueLens the picture is under, turning
+    // from each flag to the next (Director::SetLens). None before the first, and none without a
+    // marker to say where the mass is. From the first cross_<percent> flag the hole is traced
+    // there (Director::SetHole): how much of the sky its black takes, and red_<percent> how far
+    // the outside's light is shifted to the red.
+    float percent = 0.f;
+    float cross = 0.f;
+    float red = 0.f;
+    const VenueLens* lens = nullptr;
+    Vector3 at;
+    Vector3 axis( 0.f, 1.f, 0.f );
+    float scale = 1.f;
+    if( m_scene.IsLoaded() )
+    {
+        for( const EntityHandle& entity : m_scene.GetMarkers().Lenses )
+        {
+            lens = entity ? entity->TryGetComponent<VenueLens>() : nullptr;
+            if( lens )
+            {
+                Transform& transform = entity->GetComponent<Transform>();
+                at = transform.GetWorldPosition();
+                axis = transform.Up();
+                // The marker's own metres grow with whatever it hangs under (the hole's picture).
+                const Vector3 worldScale = transform.GetWorldScale();
+                scale = std::max( { std::abs( worldScale.x ), std::abs( worldScale.y ), std::abs( worldScale.z ) } );
+                break;
+            }
+        }
+    }
+    if( !StoryTrackAt( m_storyLens, inSeconds, percent ) || inSeconds < m_storyLens.front().At )
+    {
+        percent = 0.f;
+    }
+    bool traced = StoryTrackAt( m_storyCross, inSeconds, cross ) && inSeconds >= m_storyCross.front().At;
+    for( const StorySkyKey& key : m_storyCross )
+    {
+        // (cross_off: no hole from there on, until the next flag brings it back.)
+        traced = key.At <= inSeconds ? !key.Off : traced;
+    }
+    if( !traced )
+    {
+        cross = 0.f;
+    }
+    if( !StoryTrackAt( m_storyRed, inSeconds, red ) || inSeconds < m_storyRed.front().At )
+    {
+        red = 0.f;
+    }
+    static const float kForced = CommandLine::GetFloat( "--venue-lens", -1.f );
+    if( kForced >= 0.f )
+    {
+        percent = kForced;
+    }
+    static const float kForcedCross = CommandLine::GetFloat( "--venue-cross", -1.f );
+    if( kForcedCross >= 0.f )
+    {
+        cross = kForcedCross;
+        traced = true;
+    }
+    static const float kForcedRed = CommandLine::GetFloat( "--venue-red", -1.f );
+    if( kForcedRed >= 0.f )
+    {
+        red = kForcedRed;
+    }
+    Director::LensHole hole;
+    if( !lens || ( percent <= 0.01f && !traced ) )
+    {
+        m_director.SetLens( Vector3(), 0.f, 0.f, Vector3(), 0.f );
+        m_director.SetHole( hole );
+        return;
+    }
+    m_director.SetLens( at, std::clamp( lens->Radius, 0.f, 80.f ) * std::clamp( percent, 0.f, 100.f ) / 100.f, std::clamp( lens->Ripple, 0.f, 2.f ), lens->Light, static_cast<float>( inSeconds ) );
+    // (A hole's black seen from far off is sqrt(27)/2 of its horizon across.)
+    hole.Traced = traced && lens->Shadow > 0.f;
+    hole.Cross = std::clamp( cross, 0.f, 100.f ) / 100.f;
+    hole.Horizon = std::max( lens->Shadow, 0.f ) * scale / 2.5980762f;
+    const Vector3 toward = at - ( VenueLayout::kVenueOrigin + lens->SeenFrom );
+    hole.Toward = toward.Normalized();
+    hole.Stands = toward.Length();
+    hole.Axis = axis;
+    hole.DiskInner = std::max( lens->DiskInner, 1.f );
+    hole.DiskOuter = lens->DiskOuter;
+    hole.DiskHeat = std::max( lens->DiskHeat, 0.f );
+    hole.Tint = lens->Light;
+    hole.Pole = lens->SkyPole;
+    hole.Centre = lens->SkyCentre;
+    hole.Stars = std::max( lens->Stars, 0.f );
+    hole.MilkyWay = std::max( lens->MilkyWay, 0.f );
+    hole.Red = std::clamp( red, 0.f, 100.f ) / 100.f;
+    hole.Near = lens->Near;
+    m_director.SetHole( hole );
+}
+
+
+void VenueShow::UpdateStoryStretch( double inSeconds )
+{
+    // The stretch_<percent> flags: the band drawn out toward what pulls at the venue and thinned,
+    // a track like the others (Band::SetStretch: stretch_500 is six times their length). None
+    // before the first. After UpdateStoryBand, which sets the pull and places the band.
+    float percent = 0.f;
+    if( !StoryTrackAt( m_storyStretch, inSeconds, percent ) || inSeconds < m_storyStretch.front().At )
+    {
+        percent = 0.f;
+    }
+    static const float kForced = CommandLine::GetFloat( "--venue-stretch", -1.f );
+    if( kForced >= 0.f )
+    {
+        percent = kForced;
+        // (Held with no story: still toward what pulls at the venue.)
+        if( !m_bandStoried )
+        {
+            m_band.SetPull( StoryPull(), -1.f, -1.f, -1.f );
+        }
+    }
+    // gather_<percent> and split_<millimetres>, tracks of their own: the threads closing on one
+    // point ahead of the band, and their colours parted into strands.
+    const auto track = [inSeconds]( const std::vector<StorySkyKey>& inKeys, const char* inFlag ) {
+        float value = 0.f;
+        if( inKeys.empty() || !StoryTrackAt( inKeys, inSeconds, value ) || inSeconds < inKeys.front().At )
+        {
+            value = 0.f;
+        }
+        const float forced = CommandLine::GetFloat( inFlag, -1.f );
+        return forced >= 0.f ? forced : value;
+    };
+    const float gather = track( m_storyGather, "--venue-gather" );
+    const float split = track( m_storySplit, "--venue-split" );
+    m_band.SetStretch( std::clamp( percent, 0.f, 5000.f ) / 100.f, std::clamp( gather, 0.f, 100.f ) / 100.f, std::clamp( split, 0.f, 1000.f ) / 1000.f );
+}
+
+
+void VenueShow::UpdateHolds()
+{
+    // The VenueHold markers on show: each has its member's hand (a later one in the scene takes
+    // it from an earlier one). One under a hidden VenueStory group is scaled away with it.
+    m_band.ReleaseHolds();
+    if( !m_scene.IsLoaded() )
+    {
+        return;
+    }
+    for( const EntityHandle& entity : m_scene.GetMarkers().Holds )
+    {
+        const VenueHold* hold = entity ? entity->TryGetComponent<VenueHold>() : nullptr;
+        if( !hold || !entity->IsActiveInHierarchy() )
+        {
+            continue;
+        }
+        Transform& transform = entity->GetComponent<Transform>();
+        if( std::abs( transform.GetWorldScale().y ) < 0.5f )
+        {
+            continue;
+        }
+        m_band.Hold( static_cast<int>( hold->Member ), static_cast<int>( hold->Hand ), transform.GetWorldPosition(), transform.GetWorldRotation().InternalQuat, hold->Grip, hold->Watch );
+    }
+}
+
+
+Vector3 VenueShow::StoryPull()
+{
+    // What pulls at the venue, in the world: its VenueLens marker (the black hole); with none,
+    // a point far overhead.
+    if( m_scene.IsLoaded() )
+    {
+        for( const EntityHandle& entity : m_scene.GetMarkers().Lenses )
+        {
+            if( entity && entity->HasComponent<VenueLens>() )
+            {
+                return entity->GetComponent<Transform>().GetWorldPosition();
+            }
+        }
+    }
+    return m_root ? m_root->GetComponent<Transform>().TransformPoint( Vector3( 0.f, 400.f, 0.f ) ) : Vector3( 0.f, 400.f, 0.f );
+}
+
+
+void VenueShow::UpdateStoryTaken( double inSeconds )
+{
+    // The taken_ flags: the house goes a guest at a time, toward what pulls (Crowd::SetTaking).
+    if( !m_crowd.Taking() || !m_crowdFloor || !m_crowdFloor->IsActiveSelf() )
+    {
+        return;
+    }
+    Transform& floor = m_crowdFloor->GetComponent<Transform>();
+    if( floor.GetScale().x < 0.5f )
+    {
+        // (crowd_gone has the floor itself on its way out.)
+        return;
+    }
+    const Vector3 pull = floor.InverseTransformPoint( StoryPull() );
+    if( m_crowd.NeedsTakingPlan( inSeconds ) )
+    {
+        // Nobody flies through the band where it stands, or through a camera: the venue's own
+        // spots that are on show, and each story shot's move from its first spot to its last.
+        std::vector<Crowd::Avoid> avoid;
+        for( int member = 0; member < VenueData::MemberCount; ++member )
+        {
+            if( m_band.HasMember( member ) )
+            {
+                const Vector3 feet = floor.InverseTransformPoint( m_root->GetComponent<Transform>().TransformPoint( m_band.FeetOf( member ) ) );
+                avoid.push_back( { feet + Vector3( 0.f, 0.6f, 0.f ), feet + Vector3( 0.f, 2.4f, 0.f ), 3.2f } );
+            }
+        }
+        const VenuePlan::CameraSpot* before = nullptr;
+        for( const VenuePlan::CameraSpot& spot : m_plan.Cameras )
+        {
+            if( !spot.Shown() )
+            {
+                continue;
+            }
+            // ("story/<flag>/..." spots in a row with one flag are one shot's waypoints.)
+            const auto shot = []( const std::string& inTag ) { return inTag.rfind( "story/", 0 ) == 0 ? inTag.substr( 0, inTag.find( '/', 6 ) ) : std::string(); };
+            const bool joined = before && !shot( spot.Tag ).empty() && shot( spot.Tag ) == shot( before->Tag );
+            avoid.push_back( { joined ? before->Eye : spot.Eye, spot.Eye, 2.6f } );
+            before = &spot;
+        }
+        m_crowd.PlanTaking( pull, avoid, inSeconds );
+        if( CommandLine::Has( "--highway-log" ) )
+        {
+            BRUH_FMT( "Venue: the house is taken a guest at a time, %d posed and %d mob round %d things, from %.1f s to %.1f s", static_cast<int>( m_crowd.Size() ), static_cast<int>( m_crowd.MobSize() ),
+                static_cast<int>( avoid.size() ), m_storyTaken.front().At, m_storyTaken.back().At );
+        }
+    }
+    m_crowd.Take( pull, inSeconds );
+}
+
+
+void VenueShow::UpdateStoryCrowd( double inSeconds, float inDeltaTime )
+{
+    UpdateStoryTaken( inSeconds );
+    // crowd_gone: the house is taken away (the room it stood in is gone), until crowd_back.
+    // Shrunk to nothing over a couple of seconds from the venue's origin, then switched off:
+    // nobody is drawn or posed while there is nobody there.
+    if( !m_crowdFloor )
+    {
+        return;
+    }
+    constexpr float kLeaveSeconds = 2.f;
+    const bool gone = StoryFlagSet( "crowd_gone", inSeconds ) && !( StoryFlagSet( "crowd_back", inSeconds ) && StoryFlagTime( "crowd_back" ) >= StoryFlagTime( "crowd_gone" ) );
+    const float target = gone ? 0.f : 1.f;
+    const bool jumped = inSeconds < m_crowdSeconds - 0.05 || inSeconds - m_crowdSeconds > 1.0;
+    m_crowdSeconds = inSeconds;
+    if( m_crowdShown < 0.f || jumped )
+    {
+        // The first frame, and after a seek: where it should be at once.
+        m_crowdShown = target;
+    }
+    else if( m_crowdShown == target )
+    {
+        return;
+    }
+    else
+    {
+        const float step = std::clamp( inDeltaTime, 0.f, 0.25f ) / kLeaveSeconds;
+        m_crowdShown = target > m_crowdShown ? std::min( target, m_crowdShown + step ) : std::max( target, m_crowdShown - step );
+    }
+    const float eased = m_crowdShown * m_crowdShown * ( 3.f - 2.f * m_crowdShown );
+    m_crowdFloor->GetComponent<Transform>().SetScale( Vector3( std::max( eased, 0.0001f ) ) );
+    const bool off = m_crowdShown <= 0.f;
+    if( m_crowdFloor->IsActiveSelf() == off )
+    {
+        m_crowdFloor->SetActive( !off );
+        if( CommandLine::Has( "--highway-log" ) )
+        {
+            BRUH_FMT( "Venue: crowd switched %s at %.1f s", off ? "off" : "on", inSeconds );
+        }
+    }
 }
 
 

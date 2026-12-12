@@ -1,0 +1,220 @@
+{
+	"AlphaClip": false,
+	"Blend": "Alpha",
+	"CastShadows": false,
+	"Graph": "Assets/ShaderGraphs/Venue/Wormhole.shadergraph",
+	"Parameters": [
+		{
+			"Color": true,
+			"Default": [
+				0.05000000074505806,
+				0.03999999910593033,
+				0.20000000298023224,
+				1.0
+			],
+			"Exposed": true,
+			"Id": "p1",
+			"Name": "Deep",
+			"Slot": 0,
+			"Type": "Vec3"
+		},
+		{
+			"Color": true,
+			"Default": [
+				0.5600000023841858,
+				0.5199999809265137,
+				0.9300000071525574,
+				1.0
+			],
+			"Exposed": true,
+			"Id": "p2",
+			"Name": "Lip",
+			"Slot": 1,
+			"Type": "Vec3"
+		},
+		{
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Exposed": true,
+			"Id": "p3",
+			"Name": "Glow",
+			"Range": [
+				0.0,
+				8.0
+			],
+			"Slot": 2,
+			"Type": "Float"
+		},
+		{
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Exposed": true,
+			"Id": "p4",
+			"Name": "Swirl",
+			"Range": [
+				0.0,
+				8.0
+			],
+			"Slot": 3,
+			"Type": "Float"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p5",
+			"Name": "Origin",
+			"Slot": 4,
+			"Type": "Vec3"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				1.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p6",
+			"Name": "Axis",
+			"Slot": 5,
+			"Type": "Vec3"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p7",
+			"Name": "Far",
+			"Range": [
+				0.0,
+				1000.0
+			],
+			"Slot": 6,
+			"Type": "Float"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p8",
+			"Name": "Pulse",
+			"Range": [
+				0.0,
+				4.0
+			],
+			"Slot": 7,
+			"Type": "Float"
+		},
+		{
+			"Color": true,
+			"Default": [
+				0.75,
+				0.800000011920929,
+				1.0,
+				1.0
+			],
+			"Exposed": true,
+			"Id": "p9",
+			"Name": "Flash",
+			"Slot": 8,
+			"Type": "Vec3"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p10",
+			"Name": "Arc",
+			"Slot": 9,
+			"Type": "Vec3"
+		},
+		{
+			"Color": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				1.0
+			],
+			"Exposed": true,
+			"Id": "p11",
+			"Name": "Mist",
+			"Slot": 10,
+			"Type": "Vec3"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p12",
+			"Name": "Veil",
+			"Range": [
+				0.0,
+				8.0
+			],
+			"Slot": 11,
+			"Type": "Float"
+		},
+		{
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Exposed": true,
+			"Id": "p13",
+			"Name": "Back",
+			"Range": [
+				0.0,
+				1000.0
+			],
+			"Slot": 12,
+			"Type": "Float"
+		}
+	],
+	"Programs": {
+		"Forward": [
+			"Forward",
+			"Forward"
+		],
+		"Skinned": [
+			"Skinned",
+			"Forward"
+		]
+	},
+	"RenderFace": "Both",
+	"Surface": "Opaque",
+	"Target": "Unlit",
+	"Textures": [],
+	"Version": 1
+}

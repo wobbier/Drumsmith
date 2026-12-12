@@ -1,0 +1,1398 @@
+"""Contact's ending for StoryEventHorizon: what is beyond the Hall (make_story_event_horizon.py).
+
+Contact is the set's last song. From 3:17 the Hall is sucked into the black hole; at 4:50 the band
+is through the horizon and falling down a wormhole; at 5:55 they float out into the multiverse; and
+as they pass through its floor the picture switches off (the story flag tv_off). This is a
+block-out: the shapes, the timing and the cameras, to be dressed later. Story flags
+(Design/Story-Mode-Setlists.json, Contact's Moments):
+
+  tremor         the first jolt, and the hole takes the outside of the Hall first (exterior()):
+                 from out past the end of a boom, looking back along it at the rotunda, its
+                 beacon mast, panels and last bay snap off and go by the lens. The hole is
+                 behind that camera: on the cut the hole in the window stops being the Hall's
+                 picture of one (KerrDisk, a plane) and becomes the real thing, traced
+                 (gravity(): the song's cross_ flags from here on). The booms go on losing a
+                 piece every few seconds until
+  falling_in     the black disc starts to grow in the window. The rest of the booms and the
+                 walkway under the window are stripped off, then the window itself is torn out,
+                 top first; and only then, with the window open, does anything inside go:
+                 the house a guest at a time (the song's taken_ flags: the game's own crowd),
+                 the plaques and plates off the walls, the ones by the window first, and dust
+  tearing        the dome rips away in pieces
+  breaking       the columns and the gallery walls go, the hole's side first
+  hall_torn      what is left of the shell goes at once and the floor breaks up under the last
+                 of the house; the band is left on the stage
+                 dais, and the accretion disk is there below, coming up at them
+  rings_taken    the last two rings whirl and throw themselves apart (gyro(): the array has been
+                 turning since the song's cue and coming apart from the outside in since the
+                 walls went); the dais is skimming the disk now, the gas streaming across it
+  horizon        through the event horizon (crossing()), in one take: from the house's side the
+                 hole's black is most of the picture; the camera goes round the band as the black
+                 comes to half the sky and past it, its edge sweeping across the picture, and ends
+                 on the hole's side of them looking back the way they came. What stands on the
+                 dais is torn off it, and then the dais from under them
+  last_light     (no cut: lights, and the band afloat) the outside is a circle now, the disk and
+                 the Milky Way drawn into it, closing to a point behind the band and going red
+
+All the way down the song's ride_ flags shake the cameras harder and its lens_ flags bend the
+scene further round the hole (the VenueLens marker: gravity()). There is one hole in the picture:
+the Hall's own (KerrDisk) until the tremor, the traced one after, each hidden while the other
+shows. The traced hole is worked out for every pixel (Tools/Venues/graphs/GravityLens.glsl), so
+it is right from any distance: the song's cross_ flags bring the camera down to its horizon and
+the sky closes behind it by the hole's own geometry. Everything that breaks off does it the same way
+(Wreck.tear): it rattles where it stands, snaps, and tumbles into the hole, drawn out longer and
+thinner as it goes. The Hall's show lights go with its dome (the generator's rig group): from
+there the band is lit by plain lights that show no glow in the haze, so no lamp hangs in the sky.
+  wormhole       the Hall's whole place is gone: a tunnel of indigo cloud in rolls streams past,
+                 stretches of its wall lighting up on the beat, a different turn of them each beat
+  wormhole_deep  (a camera only)
+  multiverse     the tunnel is gone: a void hung with the mouths of other wormholes, and far below
+                 a floor of cloud they fall to
+  floor_rises    (a camera only: down on the band from over them as the floor comes up)
+  tv_off         the picture switches off (the game's own flag: Director::SetPictureOff)
+
+Everything of cloud is one material, Assets/ShaderGraphs/Venue/Wormhole.shadergraph: UV.x runs
+round a roll and UV.y from its dark root to its lit lip, so the meshes here only have to be rolls.
+(Its Custom Function and the lens's are Tools/Venues/graphs/*.glsl: Tools/Venues/build_graphs.sh.)
+"""
+import math
+import random
+
+from venuegen import look_rotation
+import story_event_horizon_mesh as em
+from story_event_horizon_mesh import Mesh, add, cross, mul, sub, unit
+
+VID = 'StoryEventHorizon'
+LOCAL = f'Assets/Venues/{VID}/Models/'
+GRAPH = 'Assets/ShaderGraphs/Venue/Wormhole.shadergraph'
+# The venue's root in the world (VenueLayout::kVenueOrigin): the cloud's brightening toward the
+# tunnel's far end is worked out from world positions.
+VENUE_ORIGIN = (-500.0, 0.0, 0.0)
+FPS = 30
+
+# The song's seconds (Justin's chart; the set's cues name its sections).
+T_FALL, T_TORN, T_RINGS, T_HORIZON, T_WORMHOLE, T_MULTIVERSE, T_OFF = 197.1, 243.5, 259.0, 274.5, 290.0, 355.75, 373.4
+T_TREMOR, T_TEARING, T_BREAKING = 166.16, 212.6, 228.06
+T_LAST_LIGHT = 283.8                      # the cut to the look back (the flag last_light)
+
+BAND = (0.0, 2.6, 5.8)                    # the middle of the band, about chest height on the dais
+HOLE = (0.0, 48.0, 125.0)                 # the black hole, far outside the window (make_story_event_horizon's)
+T_STRIPPED = T_HORIZON + 5.4              # what the band holds is torn from them (the flag band_stripped)
+T_PULLED = T_HORIZON + 7.5                # ...and they go after it, head first (band_pulled)
+T_OPEN = T_FALL + 6.0                     # the window is open: from here the inside of the Hall starts to go (the set's taken_0)
+# When each of the song's moments lands, for whatever has to know where a thing is at a time.
+FLAG_AT = {'tremor': T_TREMOR, 'falling_in': T_FALL, 'tearing': T_TEARING, 'breaking': T_BREAKING, 'hall_torn': T_TORN,
+           'rings_taken': T_RINGS, 'horizon': T_HORIZON, 'last_light': T_LAST_LIGHT, 'wormhole': T_WORMHOLE, 'multiverse': T_MULTIVERSE}
+
+# ---- the rings, turning ----------------------------------------------------------------------
+T_ARMED = 88.8                            # the song's cue (fifth_ring_armed): the fifth ring swings in and the array starts to turn
+# How fast the array turns, as the song's rush_ flags have it (seconds, percent; straight from
+# one to the next): the gyro's clips are held to the sum of it (a VenueStory Clock with Rush),
+# and what breaks off a ring is put where that says the ring has got to. The set's flags
+# (Design/Story-Mode-Setlists.json, Contact) have to say the same.
+SPIN_RUSH = ((T_ARMED, 0.0), (T_ARMED + 12.0, 25.0), (T_TREMOR, 32.0), (T_TREMOR + 0.84, 75.0), (T_FALL, 95.0), (T_TEARING, 140.0),
+             (T_BREAKING, 200.0), (T_TORN, 290.0), (T_RINGS, 420.0), (T_RINGS + 13.5, 600.0))
+# Each ring's axis in the frame of the ring outside it, and the seconds a turn takes at rush 100.
+# The first turns flat in its own plane, held by the pylons' pins (tumbling, it would go through
+# the drummer); each of the others is pinned across the one outside it and tumbles end over end
+# inside it: a gyroscope's gimbals.
+RING_SPIN = (('z', 16.0), ('x', 11.0), ('y', 8.5), ('x', 6.5), ('y', 5.0))
+# When each ring comes apart (the song's seconds, its first piece to its last): from the outside in.
+RING_BREAKS = ((233.0, 246.0), (245.0, 253.0), (252.0, 259.5), (259.2, 266.0), (265.5, 271.5))
+
+# ---- the wormhole --------------------------------------------------------------------------
+TUNNEL_AT = (0.0, 3.4, 5.8)               # a point on the tunnel's axis: the band is in the middle of it
+# Degrees its far end is above the horizontal: it runs on the way they were falling, at the hole.
+TUNNEL_TILT = math.degrees(math.atan2(HOLE[1] - TUNNEL_AT[1], HOLE[2] - TUNNEL_AT[2]))
+TUNNEL_SPEED = 40.0                       # m/s the rolls stream past
+ROLL_PITCH = 14.0                         # metres from one roll to the next
+ROLLS = 4                                 # different rolls before the pattern repeats
+TUNNEL_PERIOD = ROLL_PITCH * ROLLS
+TUNNEL_FROM, TUNNEL_PERIODS = -252.0, 11  # the mesh's reach along the axis (to 364 m ahead)
+TUNNEL_LIP = 26.0                         # a roll's radius at its lip (its root is wider)
+TUNNEL_END = 340.0                        # the black disc in its bright ring, ahead: a dot in the light the tunnel goes into
+                                          # (the venue camera sees 400 m: no further than that from any spot in the tunnel)
+TUNNEL_BACK = 230.0                       # behind the band the wall is lost in the dark over this many metres
+MIST = (0.74, 0.76, 1.25)                 # the far end's light at its rim, and the wall's by the time it gets there
+
+# The fall down it gathers speed in phrases, four bars of the song each (and the last, cut short by
+# the crash). At the start of each the tunnel kicks on over a second, then creeps until the next.
+# Each list is a value a phrase, and the value at the crash: RUSH is the stream's speed in percent
+# (the set's rush_ flags: keep Design/Story-Mode-Setlists.json's the same), STRETCH how far the
+# tunnel is drawn out along its length and NARROW how far it has closed in (its frame's scale).
+PHRASE = 7.75
+RUSH = (100, 120, 144, 173, 207, 249, 299, 358, 430, 560)
+# (Drawn out no further than this: a roll is dark at its root and lit at its lip, and much longer
+# than it is wide the wall beside the lens is all root and the tunnel is a far-off lit ring in the dark.)
+STRETCH = (1.0, 1.12, 1.25, 1.4, 1.57, 1.76, 1.97, 2.2, 2.46, 2.8)
+NARROW = (1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.66, 0.62, 0.6)
+KICK = 1.0                                # seconds a phrase's kick takes
+CREEP = 1.06                              # how far past its own value a phrase has crept by the next
+# The end of it: for most of the fall a black dot in the light far ahead. Over the last seconds it
+# comes: a black wall with a bright rim, eating the tunnel a roll at a time, and they go into it.
+END_COMES = 11.0                          # seconds before the multiverse that it starts up the tunnel
+END_AT_CUT = -4.9                         # where along the tunnel it has got to at the cut: on the last shot's lens (TUNNEL_SHOTS)
+
+# ---- the multiverse ------------------------------------------------------------------------
+# The void has a floor, and it is there from the moment they come out: a sea of cloud in rings,
+# far below, that they fall to. Slowly at first (they hang, sinking), then faster and faster.
+FALL = 620.0                              # metres under the last shot's lens the floor is when they come out
+SINK = 10.0                               # m/s they sink at first (the void rises past them)
+FLOOR_EYE = BAND[1] + 9.0                 # the height of the last shot's lens: the floor reaches it at tv_off
+FLOOR_FROM = FLOOR_EYE - FALL
+FLOOR_OUT = 3400.0                        # how far out the floor goes: it is lost in the dark by then, and the void goes on past it
+# They come out of the tunnel at speed and it bleeds away: the void goes by at THROWN m/s, less
+# every second (to a third in COAST seconds), and where it leaves them is where the void is built.
+THROWN = 150.0
+COAST = 2.6
+FAR_SEEN = 30000.0                        # metres the camera sees there (the set's far_ flag)
+# The other universes: what each mouth is rolled out of (its dark, its lit lip).
+HUES = (((0.05, 0.04, 0.2), (0.56, 0.52, 0.93)), ((0.02, 0.1, 0.15), (0.42, 0.92, 0.88)), ((0.15, 0.03, 0.13), (1.0, 0.5, 0.9)),
+        ((0.17, 0.07, 0.02), (1.0, 0.72, 0.38)), ((0.18, 0.02, 0.04), (1.0, 0.4, 0.42)), ((0.03, 0.12, 0.05), (0.55, 1.0, 0.62)),
+        ((0.08, 0.1, 0.2), (0.86, 0.93, 1.0)))
+
+INDIGO = (0.05, 0.04, 0.2)
+LAVENDER = (0.56, 0.52, 0.93)
+
+
+def tunnel_axis():
+    t = math.radians(TUNNEL_TILT)
+    return (0.0, math.sin(t), math.cos(t))
+
+
+def in_tunnel(x, y, z):
+    """A venue point from the tunnel's own (x across, y up, z along its axis from TUNNEL_AT)."""
+    t = math.radians(TUNNEL_TILT)
+    up = (0.0, math.cos(t), -math.sin(t))
+    return add(TUNNEL_AT, add((x, 0.0, 0.0), add(mul(up, y), mul(tunnel_axis(), z))))
+
+
+# ---- materials -----------------------------------------------------------------------------
+def cloud(glow=1.0, swirl=1.0, deep=INDIGO, lip=LAVENDER, origin=None, axis=None, far=0.0, flash=None, arc=None, mist=None, veil=0.0, back=0.0):
+    """The wormhole's cloud. glow 0 is plain black. origin / axis / far (venue space): brighter
+    the further along the axis, over far metres, and by then lost in mist (a colour); back: and
+    lost in the dark that many metres behind origin. veil: the far end's glow (mist at UV.y 0).
+    flash: the colour it lights up when a VenueBeat drives its Pulse; arc: the stretch round the
+    roll that does (its middle and half its width, in turns of UV.x)."""
+    params = {'Glow': [glow] * 4, 'Swirl': [swirl] * 4, 'Deep': list(deep) + [1.0], 'Lip': list(lip) + [1.0]}
+    if mist:
+        params['Mist'] = list(mist) + [1.0]
+    if veil:
+        params['Veil'] = [veil] * 4
+    if back:
+        params['Back'] = [back] * 4
+    if flash:
+        params['Flash'] = list(flash) + [1.0]
+    if arc:
+        params['Arc'] = [round(arc[0] % 1.0, 5), round(arc[1], 5), 0.0, 0.0]
+    if far > 0:
+        params['Origin'] = [round(c, 4) for c in add(origin, VENUE_ORIGIN)] + [0.0]
+        params['Axis'] = [round(c, 5) for c in unit(axis)] + [0.0]
+        params['Far'] = [far] * 4
+    return {'Type': 'ShaderGraphMaterial', 'Graph': GRAPH, 'Params': params, 'Textures': {}}
+
+
+def lamp(color, power):
+    return {'Type': 'StandardMaterial', 'DiffuseColor': list(color), 'Roughness': 0.9, 'EmissiveColor': list(color),
+            'EmissiveIntensity': power, 'FaceMode': 2}
+
+
+def shaped(s, name, parent, obj, material, pos=(0, 0, 0), rot=(0, 0, 0), scale=1.0):
+    """A Model of one of this file's meshes with its single part's material overridden."""
+    e = s.entity(name, parent, pos, rot, (scale,) * 3 if isinstance(scale, (int, float)) else scale)
+    e.add({'Type': 'Model', 'ModelPath': LOCAL + obj, 'Compact': True,
+           'Parts': {em.part(obj, obj[:-4]): {'CastShadows': False, 'Material': material}}})
+    return e
+
+
+def dark_light(s, name, parent, pos, kind, color, power, reach, **kw):
+    """A light that lights what it falls on and shows nothing of itself in the haze: nothing here
+    is a lamp anybody could see (the hole's light, the cloud's), and a glow hanging in the sky
+    where one stands reads as a stage light left behind."""
+    return s.light(name, parent, pos, kind, color, power, reach, fog=0.0, **kw)
+
+
+# ---- motion --------------------------------------------------------------------------------
+def quat(euler):
+    """Euler degrees (applied Rz * Ry * Rx, as a Transform's) to the sequence's [x, y, z, w]."""
+    hx, hy, hz = (math.radians(a) / 2 for a in euler)
+    cx, sx, cy, sy, cz, sz = math.cos(hx), math.sin(hx), math.cos(hy), math.sin(hy), math.cos(hz), math.sin(hz)
+    return [round(v, 6) for v in (sx * cy * cz - cx * sy * sz, cx * sy * cz + sx * cy * sz,
+                                  cx * cy * sz - sx * sy * cz, cx * cy * cz + sx * sy * sz)]
+
+
+def track(entity, prop, keys):
+    """A Transform track on entity: keys are (seconds, value), straight from one to the next."""
+    out = []
+    for at, value in sorted(keys, key=lambda k: k[0]):
+        v = quat(value) if prop == 'Rotation' else [round(c, 5) for c in value] + [0]
+        frame = int(round(at * FPS))
+        if out and out[-1]['Frame'] >= frame:
+            frame = out[-1]['Frame'] + 1
+        out.append({'Frame': frame, 'Value': v, 'Interpolation': 'Linear'})
+    return {'Target': entity.guid, 'Component': 'Transform', 'Property': prop, 'Keys': out}
+
+
+def sequence(entity, name, seconds, tracks, loop=False):
+    entity.add({'Type': 'Sequence', 'Name': name, 'FrameRate': FPS, 'DurationFrames': int(round(seconds * FPS)),
+                'PlayOnStart': False, 'Loop': loop, 'Tracks': tracks})
+
+
+def moved(s, parent, name, flag, mode='Play'):
+    """An entity whose own clips (PlayOnStart off) run from the story flag: Play once on the
+    frame's time, Clock held to the song's clock (a loop wrapping)."""
+    e = s.entity(name, parent)
+    e.add({'Type': 'VenueStory', 'Flag': flag, 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': mode})
+    return e
+
+
+# ---- meshes --------------------------------------------------------------------------------
+def wave(rnd, harmonics=(1, 2, 3, 5)):
+    """A smooth wobble round a circle, -1 to 1."""
+    terms = [(h, rnd.uniform(0, math.tau), rnd.uniform(0.4, 1.0) / math.sqrt(h)) for h in harmonics]
+    norm = sum(a for _, _, a in terms)
+    return lambda th: sum(a * math.sin(h * th + p) for h, p, a in terms) / norm
+
+
+def lathe(m, profile, rnd, seg=48, u0=0.0, wobble=0.09, slip=0.14, twist=0.0, only=None):
+    """Turns a profile of (radius, z, v) round the z axis into a ragged roll: the radius wobbles
+    round the circle and each ring slips along the axis, more the further along the profile.
+    UV.x is the way round (u0 + 0..1), UV.y the profile's v. only: (first, past the last) of the
+    seg steps round, for a stretch of the roll (the same roll, given the same rnd)."""
+    radial, axial = wave(rnd), wave(rnd)
+    z0 = profile[0][1]
+    span = max(abs(p[1] - z0) for p in profile) or 1.0
+
+    def point(k, i):
+        r, z, _ = profile[i]
+        th = k * math.tau / seg
+        far = abs(z - z0) / span
+        r *= 1.0 + wobble * radial(th) * (0.35 + 0.65 * far)
+        z += slip * span * far * axial(th)
+        a = th + twist * far
+        return (r * math.cos(a), r * math.sin(a), z)
+
+    for k in range(*(only or (0, seg))):
+        ua, ub = u0 + k / seg, u0 + (k + 1) / seg
+        for i in range(len(profile) - 1):
+            va, vb = profile[i][2], profile[i + 1][2]
+            m.face([point(k, i), point(k + 1, i), point(k + 1, i + 1), point(k, i + 1)], 'white',
+                   uvs=[(ua, va), (ub, va), (ub, vb), (ua, vb)])
+
+
+def roll_profile(z0, length, root, lip, steps=6):
+    """A roll of the tunnel seen from inside: wide and dark at its root, curling in to its lit
+    lip, then its back, out to where the next roll's root is."""
+    profile = []
+    for i in range(steps + 1):
+        f = i / steps
+        profile.append((root + (lip - root) * math.sin(f * math.pi / 2), z0 + length * f, f))
+    # (Its back is not quite dark: looking back the way they came there are rolls to see, dim.)
+    profile.append((root * 1.03, z0 + length * 1.02, 0.42))
+    profile[-2] = (profile[-2][0], profile[-2][1], 1.0)
+    return profile
+
+
+ARCS = 3                                  # stretches round each roll that light up on their own
+TUNNEL_SEG = 48
+
+
+def tunnel_arc(roll, arc):
+    """The stretch's middle and half its width round the roll, in turns of UV.x."""
+    return (roll * 0.37 + (arc + 0.5) / ARCS, 0.5 / ARCS)
+
+
+def tunnel():
+    """The wormhole: rolls of cloud along +z, the same four over and over (it streams by one
+    period on a loop). In twelve meshes, a third of the way round each of the four rolls, so that
+    each stretch of wall can light up on its own beat (wormhole())."""
+    out = []
+    for i in range(ROLLS):
+        for a in range(ARCS):
+            m = Mesh(f'WormWall_{i}_{a}', f'The wormhole\'s wall: stretch {a + 1} of {ARCS} round roll {i + 1} of {ROLLS}, every time it comes round.')
+            for j in range(i, TUNNEL_PERIODS * ROLLS, ROLLS):
+                rnd = random.Random(4100 + i)
+                lip = TUNNEL_LIP * (1.0 + rnd.uniform(-0.1, 0.1))
+                root = lip + rnd.uniform(9.0, 13.0)
+                lathe(m, roll_profile(TUNNEL_FROM + j * ROLL_PITCH, ROLL_PITCH * 1.3, root, lip), rnd, seg=TUNNEL_SEG, u0=i * 0.37, twist=0.3,
+                      only=(a * TUNNEL_SEG // ARCS, (a + 1) * TUNNEL_SEG // ARCS))
+            out.append(m)
+    return out
+
+
+def tunnel_end():
+    """Far down the tunnel: a black disc, the thin bright ring round it, and the light round that,
+    which is what the tunnel goes into: at its rim it is the mist the wall has turned to by then
+    (cloud()'s mist and veil), wider than the tunnel's throat, so there is no edge to it."""
+    disc = Mesh('WormEndDisc', 'The far end of the wormhole: the black disc.')
+    disc.annulus((0, 0, 0), (0, 0, 1), 0.0, 7.6, 'black', 48)
+    ring = Mesh('WormEndRing', 'The far end of the wormhole: the bright ring round the disc.')
+    ring.annulus((0, 0, -0.2), (0, 0, 1), 7.4, 8.6, 'white', 64)
+    halo = Mesh('WormEndHalo', 'The far end of the wormhole: the light round the ring, mist at its rim.')
+    lathe(halo, [(8.6, -0.1, 1.0), (12.0, -0.6, 0.86), (18.0, -1.4, 0.62), (27.0, -2.0, 0.34), (38.0, -2.4, 0.12), (52.0, -2.6, 0.0)], random.Random(4207),
+          seg=48, wobble=0.0, slip=0.0)
+    wall = Mesh('WormEndWall', 'The end of the wormhole as it comes: the black out past its bright ring, wider than the tunnel.')
+    wall.annulus((0, 0, 0.05), (0, 0, 1), 8.4, 90.0, 'black', 48)
+    return [disc, ring, halo, wall]
+
+
+def tunnel_back():
+    m = Mesh('WormBack', 'The way they came: the dark that closes the tunnel behind.')
+    m.annulus((0, 0, 0), (0, 0, 1), 0.0, 70.0, 'black', 40)
+    return m
+
+
+def eye():
+    """A wormhole's mouth seen from outside (the multiverse is hung with them): a fat ring of
+    cloud a metre in radius, with three rolls going down its throat into the dark."""
+    m = Mesh('WormEye', 'The mouth of a wormhole, 1 m in radius: its throat along +z.')
+    rnd = random.Random(5150)
+    for z0, root, lip in ((0.0, 1.62, 1.0), (0.5, 1.22, 0.66), (1.0, 0.84, 0.4)):
+        profile = roll_profile(z0, 0.95, root, lip)[:-1]
+        lathe(m, profile, rnd, seg=36, u0=rnd.random(), wobble=0.07, slip=0.1, twist=0.5)
+    # Its outside, round to the back, and the dark at the bottom of the throat.
+    lathe(m, [(1.62, 0.0, 0.12), (1.86, 0.45, 0.75), (1.74, 1.15, 0.5), (1.3, 1.8, 0.3), (0.7, 2.15, 0.16), (0.0, 2.25, 0.1)],
+          rnd, seg=36, wobble=0.06, slip=0.05)
+    # The bottom of the throat: the light of wherever it goes (the cloud's own lit lip, UV.y 1).
+    lathe(m, [(0.46, 1.86, 0.55), (0.3, 1.9, 0.95), (0.0, 1.92, 1.0)], rnd, seg=36, wobble=0.0, slip=0.0)
+    return m
+
+
+# (mesh, out to, how bright)
+FLOOR_PARTS = (('VoidFloor', 140.0, 4.2), ('VoidFloorB', 390.0, 3.4), ('VoidFloorC', 900.0, 2.6), ('VoidFloorD', 1700.0, 1.7),
+               ('VoidFloorE', 2600.0, 0.9), ('VoidFloorF', FLOOR_OUT, 0.35))
+FLOOR_HUE = ((0.07, 0.05, 0.26), (0.74, 0.7, 1.0))   # its dark and its lit lips: the tunnel's own cloud, paler
+
+
+def void_floor():
+    """The floor of the multiverse: a sea of the same cloud in slow rings round where they will
+    come down, kilometres across. In six meshes by how far out (FLOOR_PARTS), each dimmer than
+    the one inside it, and its last ring dark at its rim: it has no edge to see, and the void
+    goes on past it."""
+    parts = [Mesh(name, f'The floor of the multiverse: cloud in rings round where the band comes down, out to {out:g} m.') for name, out, _ in FLOOR_PARTS]
+    radii = [0.0, 5.0, 11.0, 19.0, 29.0, 42.0, 58.0, 78.0, 104.0, 140.0, 180.0, 232.0, 300.0, 390.0, 510.0, 660.0, 900.0, 1150.0, 1400.0, 1700.0,
+             2100.0, 2600.0, 3000.0, FLOOR_OUT]
+    seg = 72
+    for i in range(len(radii) - 1):
+        m = parts[next(k for k, (_, out, _) in enumerate(FLOOR_PARTS) if radii[i + 1] <= out + 1e-6)]
+        # (Lit across most of each ring, its lip brightest: it has to be seen from half a kilometre up.)
+        va, vb = (1.0, 0.45) if i % 2 == 0 else (0.45, 1.0)
+        if i == len(radii) - 2:
+            vb = 0.0
+        for k in range(seg):
+            a0, a1 = k * math.tau / seg, (k + 1) * math.tau / seg
+            ua, ub = k / seg + 0.11 * i, (k + 1) / seg + 0.11 * i
+            pts = [(radii[i] * math.cos(a0), 0.0, radii[i] * math.sin(a0)), (radii[i] * math.cos(a1), 0.0, radii[i] * math.sin(a1)),
+                   (radii[i + 1] * math.cos(a1), 0.0, radii[i + 1] * math.sin(a1)), (radii[i + 1] * math.cos(a0), 0.0, radii[i + 1] * math.sin(a0))]
+            uvs = [(ua, va), (ub, va), (ub + 0.11, vb), (ua + 0.11, vb)]
+            if i == 0:
+                pts, uvs = pts[1:], uvs[1:]
+            m.face(pts, 'white', uvs=uvs)
+    return parts
+
+
+def meshes():
+    return [*tunnel(), *tunnel_end(), tunnel_back(), eye(), *void_floor()]
+
+
+def speck_png(path):
+    """A mouth too far off to be anything but its light: a ring with a lit middle, on black (it is
+    added to the picture, so black is clear). Written once; the bytes are the same every time."""
+    n = 96
+    rows = []
+    for y in range(n):
+        row = bytearray()
+        for x in range(n):
+            r = math.hypot(x - (n - 1) / 2, y - (n - 1) / 2) / (n / 2)
+            ring = math.exp(-((r - 0.62) / 0.09) ** 2)
+            core = 0.9 * math.exp(-(r / 0.2) ** 2)
+            glow = 0.16 * max(0.0, 1.0 - r) ** 2
+            v = int(round(255 * min(1.0, ring + core + glow)))
+            row += bytes((v, v, v))
+        rows.append(bytes(row))
+    em.write_png(path, n, n, rows)
+
+
+STALE = ('WormTunnel', 'Horizon', 'DiskSheet', 'VoidFloorMid', 'VoidFloorFar') + tuple(f'RingGlow{k}' for k in range(1, 6))   # meshes this venue used to write
+
+
+# ---- the wreck -----------------------------------------------------------------------------
+HALL_AT = (0.0, 0.0, -2.0)                # the rotunda's centre on the floor (story_event_horizon_props.HALL_C)
+WINDOW_HALF = 58.0                        # degrees either side of +z that are the great window (story_event_horizon_props.WINDOW_HALF)
+CHUNKS = []                               # (file, pivot, band, bearing, radius): filled by split_hall(), read by the generator
+FLOOR_TILES = (6, 10, 14, 18)             # tiles round each of the floor's rings (story_event_horizon_props.FLOOR_RINGS)
+
+
+def split_hall(floor, shell, rings):
+    """The rotunda's floor and shell cut into the pieces that break off: the shell in twelve
+    30-degree sectors of three bands (0 the gallery wall, 1 the columns and the plaque wall, 2 the
+    dome), the floor in tiles, rings of them (band -1; rings: the rings' radii from HALL_AT).
+    The great window is the first of the shell to go, and goes in smaller pieces: 15-degree
+    stretches of its sill and of its three storeys, each with the transom over it (bands 3 to
+    6, from the floor up). Returns the meshes and fills CHUNKS."""
+    del CHUNKS[:]
+    out = []
+
+    def cut(mesh, prefix, key):
+        parts = {}
+        for pts, ink, uvs in mesh.faces:
+            c = mul(tuple(map(sum, zip(*pts))), 1.0 / len(pts))
+            bearing = math.degrees(math.atan2(c[0] - HALL_AT[0], c[2] - HALL_AT[2]))
+            parts.setdefault(key(c, bearing), []).append((pts, ink, uvs, c))
+        for (band, sector), faces in sorted(parts.items()):
+            name = f'{prefix}_{band if band >= 0 else "f"}_{sector:02}' if band >= 0 else f'HallTile_{sector // 100}_{sector % 100:02}'
+            m = Mesh(name, f'A piece of the rotunda that breaks off whole ({mesh.name}).')
+            m.faces = [(pts, ink, uvs) for pts, ink, uvs, _ in faces]
+            pivot = mul(tuple(map(sum, zip(*(c for _, _, _, c in faces)))), 1.0 / len(faces))
+            radius = max(math.dist(q, pivot) for pts, _, _, _ in faces for q in pts)
+            CHUNKS.append((name + '.obj', tuple(round(v, 3) for v in pivot), band,
+                           math.degrees(math.atan2(pivot[0] - HALL_AT[0], pivot[2] - HALL_AT[2])), round(radius, 2)))
+            out.append(m)
+
+    def tile(c, b):
+        out_from = math.hypot(c[0] - HALL_AT[0], c[2] - HALL_AT[2])
+        ring = max(i for i in range(len(rings) - 1) if out_from >= rings[i] - 1e-6)
+        return (-1, 100 * ring + int((b + 180.0) // (360.0 / FLOOR_TILES[ring])) % FLOOR_TILES[ring])
+
+    def wall(c, b):
+        if c[1] < 34.2 and abs(b) < WINDOW_HALF:
+            return (3 if c[1] < 1.3 else 4 if c[1] < 12.4 else 5 if c[1] < 22.4 else 6, int((b + 180.0) // 15.0) % 24)
+        return (0 if c[1] < 7.9 else 1 if c[1] < 34.2 else 2, int((b + 180.0) // 30.0) % 12)
+
+    cut(shell, 'HallPiece', wall)
+    cut(floor, 'HallPiece', tile)
+    return out
+
+
+def way(u):
+    """How far along the line to the hole a torn thing is, 0 to 1, at u of its flight: slowly at
+    first, then away."""
+    return 0.05 * u + 0.95 * u ** 2.6
+
+
+def bulge(u):
+    """How much of its bow (Wreck.bow) a torn thing has at u of its flight: out to the side as
+    it leaves, held while it passes what it is going round, and back on the line as it arrives."""
+    smooth = lambda x: (lambda c: c * c * (3.0 - 2.0 * c))(min(1.0, max(0.0, x)))
+    return smooth(u / 0.22) * (1.0 - smooth((u - 0.5) / 0.5))
+
+
+def thrown_off(u):
+    """How far a thing has gone the way it was moving when it broke off, at u of its flight, as a
+    share of its speed times the flight: at that speed as it leaves, and none of it left by the end."""
+    return u * (1.0 - u) ** 2
+
+
+def seg_dist(p, a, b):
+    """From a point to the line between two."""
+    ab = sub(b, a)
+    span = sum(c * c for c in ab)
+    t = 0.0 if span < 1e-9 else min(1.0, max(0.0, sum(x * y for x, y in zip(sub(p, a), ab)) / span))
+    return math.dist(p, add(a, mul(ab, t)))
+
+
+class Wreck:
+    """What breaks off the Hall and when. tear() hangs a thing under a rig that rattles it where
+    it stands, snaps it off and tumbles it into the hole; the schedule helpers spread a list of
+    things over a stretch of the song, the hole's side first."""
+
+    def __init__(self, s, hole, seed=1729):
+        self.s, self.hole, self.rnd = s, hole, random.Random(seed)
+        self.count = 0
+        self.keep = []      # (a, b, radius, since, until, over): keep_out()
+        self.bowed = 0
+
+    def keep_out(self, a, b, radius, since=-1e9, until=1e9, over=0.0):
+        """Nothing torn off flies through here: within radius of the line a to b (venue space),
+        between since and until (the song's seconds). over: it only matters to things at least
+        that big (a guest may go through the rings; a wall may not)."""
+        self.keep.append((a, b, radius, since, until, over))
+
+    def _short(self, pivot, toward, reach, bow, size, stretch, at, flight, fling=None):
+        """How far a thing going this way comes inside the keep-outs, summed along it (0: clear).
+        Its first moments don't count: what starts inside one can only leave."""
+        short = 0.0
+        n = 36
+        for i in range(2, n + 1):
+            u = i / n
+            when = at + flight * u
+            across = max(1.0 - 0.9 * u ** 1.5, 0.1)
+            along = 1.0 + (stretch - 1.0) * u * u
+            centre = add(pivot, add(mul(toward, reach * way(u)), mul(bow, bulge(u))))
+            if fling:
+                centre = add(centre, mul(fling, flight * thrown_off(u)))
+            weigh = min(1.0, max(0.0, (u - 0.06) / 0.16))
+            for a, b, radius, since, until, over in self.keep:
+                if when < since or when > until or size < over:
+                    continue
+                need = radius + size * across
+                for off in (0.0, -0.5, 0.5):
+                    q = add(centre, mul(toward, off * size * along))
+                    d = seg_dist(q, a, b)
+                    if d < need:
+                        short += (need - d) * weigh
+        return short
+
+    def bow(self, pivot, size, stretch, at, flight, fling=None):
+        """The way round: how far off the straight line to the hole a thing bows, at its widest
+        (a venue-space vector square to that line), to keep clear of the band, the cameras and
+        whatever else keep_out() has. The smallest that does, or the best there is."""
+        toward = unit(sub(self.hole, pivot))
+        reach = 0.97 * math.dist(self.hole, pivot)
+        if not self.keep or self._short(pivot, toward, reach, (0, 0, 0), size, stretch, at, flight, fling) <= 0.0:
+            return (0.0, 0.0, 0.0)
+        e1 = unit(cross(toward, (0.0, 1.0, 0.0)))
+        e2 = cross(e1, toward)
+        best, cost = (0.0, 0.0, 0.0), 1e18
+        for far in (3.0, 5.0, 7.5, 10.0, 13.0, 17.0, 22.0, 28.0, 36.0):
+            for k in range(12):
+                t = k * math.tau / 12 + 0.26
+                b = add(mul(e1, far * math.cos(t)), mul(e2, far * math.sin(t)))
+                c = self._short(pivot, toward, reach, b, size, stretch, at, flight, fling) * 200.0 + far
+                if c < cost:
+                    best, cost = b, c
+            if cost < far + 1.0:
+                break
+        self.bowed += 1
+        return best
+
+    def exposure(self, at):
+        """How near the hole's side of the Hall a point is (the first to go)."""
+        return sum((a - c) * d for a, c, d in zip(at, HALL_AT, unit(sub(self.hole, HALL_AT))))
+
+    def spread(self, things, flag, first, last, ease=1.0, key=None):
+        """things: [(pivot, ...)] -> [(thing, (flag, delay))], the most exposed first, a little
+        out of order, from first to last seconds after the flag; ease under 1 bunches them late."""
+        order = sorted(things, key=lambda th: -(self.exposure((key or (lambda x: x[0]))(th)) + self.rnd.uniform(-6.0, 6.0)))
+        n = max(len(order), 1)
+        return [(th, (flag, first + (last - first) * ((i + self.rnd.uniform(0.15, 0.85)) / n) ** ease)) for i, th in enumerate(order)]
+
+    def tear(self, parent, name, pivot, when, seconds=(2.4, 3.4), rattle=1.1, shake=0.1, stretch=4.5, spin=420.0, appears=False, steps=10, size=1.0, fling=None):
+        """Returns the entity to put the thing under (its children keep their venue-space places).
+        when: (story flag, seconds after it that it snaps). seconds: how long the flight is (a
+        range). rattle / shake: how long it rattles first and how far (metres). stretch: how long
+        it is drawn out along the way. spin: degrees it may tumble about each axis. appears: there
+        is nothing of it until it goes (a guest out of the crowd). size: its radius, metres: the
+        way it goes bows round whatever keep_out() says it must not fly through. fling: it was
+        moving when it broke off (metres a second, venue space): it leaves the way it was going
+        and the hole takes that out of it (less of it, or none, if that way is through a keep-out)."""
+        s, rnd = self.s, self.rnd
+        flag, delay = when
+        self.count += 1
+        toward = unit(sub(self.hole, pivot))
+        reach = 0.97 * math.sqrt(sum(c * c for c in sub(self.hole, pivot)))
+        rot = look_rotation(pivot, self.hole)
+        rig = s.entity(name, parent, pivot, rot)
+        rig.add({'Type': 'VenueStory', 'Flag': flag, 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': 'Play'})
+        flight = rnd.uniform(*seconds)
+        snaps = FLAG_AT.get(flag, 0.0) + delay
+        bow = self.bow(pivot, size, stretch, snaps, flight, fling)
+        if fling:
+            for less in (1.0, 0.6, 0.3, 0.0):
+                thrown_at = mul(fling, less)
+                bow = self.bow(pivot, size, stretch, snaps, flight, thrown_at)
+                if self._short(pivot, toward, reach, bow, size, stretch, snaps, flight, thrown_at) <= 0.0:
+                    break
+            fling = thrown_at
+        if any(bow):
+            steps = max(steps, 18)
+        rest = (0.001,) * 3 if appears else (1.0, 1.0, 1.0)
+        places, sizes, turns = [(0.0, pivot)], [(0.0, rest)], [(0.0, (0, 0, 0))]
+        start = max(delay - rattle, 0.02)
+        if not appears and delay - start > 0.2:
+            places.append((start, pivot))
+            turns.append((start, (0, 0, 0)))
+            n = int((delay - start) / 0.07)
+            for i in range(1, n):
+                grow = i / n
+                places.append((start + (delay - start) * grow, add(pivot, tuple(rnd.uniform(-1, 1) * shake * grow for _ in range(3)))))
+                turns.append((start + (delay - start) * grow, tuple(rnd.uniform(-1, 1) * 30.0 * shake * grow for _ in range(3))))
+        if appears:
+            sizes.append((max(delay - 0.04, 0.01), rest))
+        sizes.append((delay, (1.0, 1.0, 1.0)))
+        tumble = tuple(rnd.uniform(-spin, spin) for _ in range(3))
+        for i in range(steps + 1):
+            u = i / steps
+            at = delay + flight * u
+            last = max(0.0, (u - 0.85) / 0.15)
+            across = max((1.0 - 0.9 * u ** 1.5) * (1.0 - 0.97 * last), 0.002)
+            along = max((1.0 + (stretch - 1.0) * u * u) * (1.0 - 0.95 * last), 0.02)
+            if i == steps:
+                # To nothing: the specks of everything the hole has taken, left lit at one place, are a star in its middle.
+                across = along = 0.0001
+            place = add(pivot, add(mul(toward, reach * way(u)), mul(bow, bulge(u))))
+            if fling:
+                place = add(place, mul(fling, flight * thrown_off(u)))
+            places.append((at, place))
+            if i:
+                sizes.append((at, (across, across, along)))
+            turns.append((at, tuple(a * u ** 1.2 for a in tumble)))
+        body = s.entity('(tumbling)', rig)
+        rig.add({'Type': 'Sequence', 'Name': name, 'FrameRate': FPS, 'DurationFrames': int(round((delay + flight) * FPS)) + 2,
+                 'PlayOnStart': False, 'Loop': False,
+                 'Tracks': [track(rig, 'Position', places), track(rig, 'Scale', sizes), track(body, 'Rotation', turns)]})
+        # Undo the rig's aim, so what is under it stands as it was authored.
+        level = s.entity('(level)', body, rot=(-rot[0], 0, 0))
+        square = s.entity('(square)', level, rot=(0, -rot[1], 0))
+        return s.entity(name + ', in venue space', square, mul(pivot, -1))
+
+
+# The Hall's cameras, here so that what is torn off can be kept from flying through them
+# (keep_clear) as well as placed (make_story_event_horizon).
+HALL_CAMERAS = (
+    ('down-the-rings', 'Wide', (0.0, 4.5, -20.0), (0, 10.0, 8.0), 60),
+    ('gallery-crane', 'Crane', (-15.5, 13.0, -12.0), (0, 7.0, 8.0), 58),
+    ('long-lens', 'Desk', (2.5, 3.6, -21.0), (0, 2.2, 6.0), 30),
+    ('under-the-rings', 'Custom', (-5.5, 2.3, -5.0), (0, 15.5, 12.0), 64),
+    ('stand-and-lamp', 'Custom', (3.4, 2.4, 3.2), (0.2, 1.7, 7.6), 52),
+    ('conductor', 'Custom', (2.5, 2.3, 1.6), (7.2, 1.9, 7.2), 50),
+    ('sticks', 'Close', (1.5, 2.7, 4.7), (0, 1.9, 7.7), 46),
+    ('bass-locks-eyes', 'Custom', (7.5, 2.4, 1.2), (1.0, 2.0, 7.2), 50),
+    ('ring-window', 'Crane', (12.0, 9.0, -6.0), (-2.0, 13.0, 14.0), 60))
+# The story shots of the Hall coming apart: flag -> (name, eye, aim, lens, seconds, then eye, aim, lens).
+STORY_SHOTS = {
+    # From out past the end of the house's left boom, just over it, looking back down its length
+    # at the lit rotunda: its tip comes apart in the foreground and goes by the lens toward the
+    # hole, which is behind it.
+    'tremor': ('The tremor', (-27.4, 21.9, 68.6), (-15.5, 5.0, 22.0), 68, 5, (-27.9, 22.8, 70.6), (-15.0, 5.5, 22.0), 64),
+    # From the floor beside the stage, past the band and up through the window: the disc growing.
+    'falling_in': ('The Hall is falling', (-7.5, 1.9, -4.5), (1.0, 17.0, 40.0), 60, 8, (-5.5, 2.2, -1.0), (1.0, 19.0, 40.0), 56),
+    # Up into the dome as it comes away rib by rib.
+    'tearing': ('The dome goes', (7.0, 1.9, -12.0), (-1.0, 38.0, 6.0), 72, 8, (5.0, 2.1, -9.0), (0.0, 34.0, 30.0), 68),
+    # From the back of the house: the walls going, the house going over the band a guest at a time.
+    'breaking': ('The walls go', (-11.0, 5.5, -24.5), (5.0, 13.0, 16.0), 70, 8, (-8.0, 4.5, -18.0), (4.0, 15.0, 20.0), 66),
+    # Looking up as the shell goes over their heads and into the hole.
+    # (From beside the stage, clear of the house: a camera among the crowd had the galleries go through it.)
+    'hall_torn': ('The Hall is torn', (11.2, 1.6, 0.6), (-4.0, 15.0, 20.0), 78, 9, (10.2, 1.9, 1.6), (-2.0, 20.0, 44.0), 70),
+    # Up at the last two rings from below, whirling and coming apart, the hole behind them.
+    'rings_taken': ('The last rings go', (-8.5, 2.6, -2.0), (0.4, 17.5, 24.0), 62, 8, (-7.0, 2.8, -0.6), (0.3, 16.5, 21.0), 58)}
+BAND_SPOTS = ((0.0, 7.9), (4.2, 5.0), (-4.2, 5.0), (0.0, 2.6))   # where they stand on the stage (x, z)
+
+
+SHOT_TAGS = {'tremor': '/hand'}          # what else a story shot's tag carries
+
+
+def story_shots(s, cams):
+    for flag, (name, eye, aim, lens, seconds, eye2, aim2, lens2) in STORY_SHOTS.items():
+        s.camera_spot(name, cams, eye, aim, 'Custom', lens, f'story/{flag}/{seconds}' + SHOT_TAGS.get(flag, ''))
+        if eye2:
+            s.camera_spot(name + ', after it', cams, eye2, aim2, 'Custom', lens2, f'story/{flag}/end')
+
+
+def keep_clear(wreck, ring_c, ring_r):
+    """What nothing torn off the Hall may fly through (Wreck.keep_out): the band where it stands
+    and, once it is pulled, on its way; the rings while they are there (big things only); every
+    camera the director has in the Hall, and each story shot's for as long as it holds."""
+    toward = unit(sub(wreck.hole, BAND))
+    wreck.keep_out((-4.6, 2.3, 5.2), (4.6, 2.3, 6.6), 4.4, until=T_WORMHOLE)
+    wreck.keep_out((0.0, 2.6, 7.6), (0.0, 2.6, 7.9), 3.2, until=T_WORMHOLE)
+    wreck.keep_out(BAND, add(BAND, mul(toward, 8.0)), 4.8, since=T_PULLED - 0.5, until=T_WORMHOLE)
+    wreck.keep_out(ring_c, ring_c, ring_r + 0.8, until=RING_BREAKS[-1][1], over=2.5)
+    for flag, (_, eye, _, _, seconds, eye2, _, _) in STORY_SHOTS.items():
+        wreck.keep_out(eye, eye2 or eye, 3.4, since=FLAG_AT[flag] - 0.5, until=FLAG_AT[flag] + seconds + 1.5)
+    for _, _, eye, _, _ in HALL_CAMERAS:
+        wreck.keep_out(eye, eye, 2.4, until=T_HORIZON)
+    eyes = [eye for eye, _ in crossing_way(wreck.hole)]
+    for a, b in zip(eyes[:-1], eyes[1:]):
+        wreck.keep_out(a, b, 2.8, since=T_HORIZON - 0.5, until=T_WORMHOLE)
+
+
+# When each layer of the stage goes, in seconds after the horizon flag (first, last): the rim,
+# then the deck from its edge in, the frame under each ring of it as that opens, what is stored
+# under it, the footings; the tiles the band stands on, the riser and the hub last, once the band
+# is off them (T_PULLED).
+STAGE_GOES = {'rim': (2.0, 4.6), 'deck2': (3.6, 6.2), 'joist1': (5.6, 7.4), 'beam1': (6.2, 7.6), 'store': (5.0, 9.0), 'deck1': (6.8, 8.6),
+              'footing0': (7.0, 8.6), 'footing1': (8.2, 9.4), 'footing2': (9.2, 10.0), 'beam0': (8.4, 9.4), 'joist0': (8.6, 9.6),
+              'deck0': (9.4, 10.2), 'riser_rim': (9.2, 9.9), 'riser_top': (9.7, 10.4), 'riser_frame': (10.5, 10.6), 'hub': (10.3, 10.4)}
+UNDER_FOOT = (9.0, 9.6)                   # ...and the tiles of the middle ring that somebody stands on
+
+
+def stage(s, wreck, parent, pieces):
+    """The stage torn from under the band, a layer at a time (story_event_horizon_props.stage:
+    140 pieces, each with a rig of its own): the hole's side of each layer first, every piece
+    bowing round the band and the camera on its way (Wreck.bow)."""
+    layers = {}
+    for piece in pieces:
+        layers.setdefault(piece[1], []).append(piece)
+    for layer, things in layers.items():
+        first, last = STAGE_GOES[layer]
+        if layer == 'store':
+            # From the edge in, as the deck over each opens.
+            order = sorted(things, key=lambda th: -th[5])
+            plan = [(th, ('horizon', first + (last - first) * (i + wreck.rnd.uniform(0.2, 0.8)) / len(order))) for i, th in enumerate(order)]
+        else:
+            stood_on = [th for th in things if layer == 'deck1' and any(math.hypot(th[2][0] - x, th[2][2] - z) < 2.3 for x, z in BAND_SPOTS)]
+            free = [th for th in things if th not in stood_on]
+            plan = wreck.spread(free, 'horizon', first, last, key=lambda th: th[2]) + wreck.spread(stood_on, 'horizon', *UNDER_FOOT, key=lambda th: th[2])
+        for (obj, _, pivot, radius, _, _), when in plan:
+            under = wreck.tear(parent, f'{obj[:-4]}, torn away', pivot, when, seconds=(1.5, 2.3), rattle=0.9, shake=0.07,
+                               spin=720.0 if layer == 'store' else 380.0, stretch=3.5, size=radius, steps=12)
+            s.entity(obj[:-4], under).add({'Type': 'Model', 'ModelPath': LOCAL + obj})
+
+
+def particles(s, parent, name, pos, euler=(0, 0, 0), **kw):
+    e = s.entity(name, parent, pos, euler)
+    comp = {'Type': 'ParticleSystem', 'Simulation': 'CPU', 'SimulationSpace': 'World', 'Looping': True, 'SoftParticleDistance': 0}
+    comp.update(kw)
+    e.add(comp)
+    return e
+
+
+def streaks(s, parent, name, pos, euler, box, speed, life, size, colours, rate, most, intensity=4.0, stretch=0.06, noise=1.5):
+    """Sparks drawn out along the way they go (they leave along the emitter's +Y)."""
+    return particles(s, parent, name, pos, euler, Shape='Box', BoxSize=list(box), Lifetime=list(life), Speed=list(speed), Size=list(size),
+                     StartColor=list(colours[0]), StartColor2=list(colours[1]), EndColor=list(colours[2]), Intensity=intensity, Gravity=0.0,
+                     Drag=0.0, NoiseStrength=noise, NoiseFrequency=0.4, Blend='Additive', EmissionRate=rate, MaxParticles=most,
+                     Alignment='Stretched', StretchFactor=stretch, FadeIn=0.05)
+
+
+def debris(s, place, hole):
+    """Dust, grit and sparks going out of the Hall toward the hole, more of it at every stage."""
+    aim = look_rotation(HALL_AT, hole)
+    out = (aim[0] + 90.0, aim[1], 0.0)        # the emitter's +Y on the hole
+    pale = ((0.9, 0.86, 0.8), (1.0, 0.75, 0.5), (0.5, 0.3, 0.2))
+    hot = ((1.0, 0.85, 0.55), (1.0, 0.55, 0.2), (0.9, 0.22, 0.05))
+    for flag, until, rate, most, speed, life, colours, power in (
+            ('falling_in', 'tearing', 45, 180, (10, 22), (2.4, 3.6), pale, 1.6),
+            ('tearing', 'breaking', 130, 420, (18, 36), (1.8, 2.8), pale, 2.2),
+            ('breaking', 'hall_torn', 260, 700, (28, 55), (1.3, 2.2), hot, 3.5),
+            ('hall_torn', None, 380, 800, (45, 90), (0.9, 1.6), hot, 5.0)):
+        g = s.story(f'Dust going into the hole, from {flag}', place, flag, True, 0.5, unless=until)
+        streaks(s, g, 'Grit', (0.0, 9.0, -8.0), out, (46, 6, 20), speed, life, (0.04, 0.12), colours, rate, most, power, 0.07, 2.2)
+    # Through the great window: whatever was on the sill.
+    g = s.story('Glass going out of the window', place, 'falling_in', True, 0.3, unless='breaking')
+    streaks(s, g, 'Glass', (0.0, 14.0, 22.0), out, (30, 3, 22), (30, 60), (1.0, 1.8), (0.05, 0.16),
+            ((0.8, 0.95, 1.0), (0.6, 0.85, 1.0), (1.0, 0.7, 0.4)), 70, 200, 3.0, 0.1, 1.0)
+
+
+# When what is outside the window goes (exterior()). On the tremor, under its shot: the tip of the
+# house's left boom, as (kind, bay, seconds after the flag). Then until the Hall starts to fall,
+# a piece every few seconds off one boom or the other: (side, kind, bay, seconds after the tremor).
+TREMOR_GOES = (('mast', None, 0.5), ('panel', 7, 1.35), ('panel', 6, 2.3), ('bay', 7, 3.1), ('panel', 5, 4.05))
+TREMBLE_GOES = ((1, 'mast', None, 7.6), (-1, 'bay', 6, 10.4), (1, 'panel', 7, 13.2), (-1, 'bay', 5, 16.3), (1, 'bay', 7, 19.1), (-1, 'panel', 4, 21.8),
+                (1, 'panel', 6, 24.9), (-1, 'tank', 4, 27.7))
+BOOMS_GONE = (0.3, 8.0)                   # seconds after falling_in the rest of the booms go over, from their tips in
+WALK_GOES = (2.6, 6.6)                    # ...the walkway, from under the middle of the window out
+WINDOW_GOES = (3.6, 12.6)                 # ...and the window itself, its head first
+
+
+def exterior(s, wreck, parent, pieces, beacon):
+    """The outside of the Hall is the first of it to go (story_event_horizon_props.exterior: two
+    booms and the walkway round the sill, 45 pieces, each with a rig of its own). The tremor
+    takes the tip of the house's left boom, under its shot; while the room trembles the booms
+    lose a piece every few seconds; and when the Hall starts to fall the rest is stripped off
+    from the tips in, the walkway after. beacon: makes the light at the end of a mast, under its rig."""
+    named = lambda piece: (piece[4], piece[1], int(piece[0][:-4].rsplit('Bay', 1)[-1].rsplit('Panel', 1)[-1].rsplit('Tank', 1)[-1]) if piece[1] in ('bay', 'panel', 'tank') else None)
+    when = {}
+    for kind, bay, after in TREMOR_GOES:
+        when[(-1, kind, bay)] = ('tremor', after)
+    for side, kind, bay, after in TREMBLE_GOES:
+        when[(side, kind, bay)] = ('tremor', after)
+    rest = sorted((p for p in pieces if p[4] and named(p) not in when), key=lambda p: (p[5], p[4]))
+    for i, p in enumerate(rest):
+        when[named(p)] = ('falling_in', BOOMS_GONE[0] + (BOOMS_GONE[1] - BOOMS_GONE[0]) * (i + wreck.rnd.uniform(0.2, 0.8)) / len(rest))
+    walk = sorted((p for p in pieces if not p[4]), key=lambda p: p[5])
+    for i, p in enumerate(walk):
+        when[(0, 'walk', p[0])] = ('falling_in', WALK_GOES[0] + (WALK_GOES[1] - WALK_GOES[0]) * (i + wreck.rnd.uniform(0.2, 0.8)) / len(walk))
+    for p in pieces:
+        obj, kind, pivot, radius, side, _ = p
+        at = when[named(p) if side else (0, 'walk', obj)]
+        # (They are close to the hole's side of everything and light: they go quickly.)
+        under = wreck.tear(parent, f'{obj[:-4]}, torn off', pivot, at, seconds=(1.9, 2.7), rattle=1.2 if at[0] == 'tremor' else 0.9, shake=0.12,
+                           spin=520.0 if kind in ('panel', 'mast') else 260.0, stretch=3.5, size=radius, steps=12)
+        s.entity(obj[:-4], under).add({'Type': 'Model', 'ModelPath': LOCAL + obj})
+        if kind == 'mast':
+            beacon(under, side)
+    # The hole's light on the outside of the Hall, for the tremor's shot (it is the only one from
+    # out here): from behind that camera, the way the hole is. Until the tremble (the set's
+    # ride_5, a second after the shot): inside, it would be one more lamp.
+    lit = s.story('The hole\'s light on the outside', parent, 'tremor', True, 0.0, unless='ride_5')
+    at = add(HALL_AT, mul(unit(sub(wreck.hole, HALL_AT)), 112.0))
+    dark_light(s, 'Hole light, outside', lit, at, 'Spot', (1.0, 0.74, 0.5), 150000.0, 170.0, rot=look_rotation(at, (-6.0, 10.0, 30.0)), inner=16, outer=26)
+    eye = STORY_SHOTS['tremor'][1]
+    dark_light(s, 'Hole light on the boom', lit, add(eye, (5.0, 6.0, 6.0)), 'Point', (1.0, 0.8, 0.6), 1800.0, 40.0)
+
+
+# ---- gravity and the disk ------------------------------------------------------------------
+HOLE_SHADOW = 19.0                        # the radius of the picture's black disc, in the picture's own metres, as it shows on screen
+                                          # (KerrDisk draws 3 to the gravitational radius)
+HOLE_SCALE = 2.2                          # the picture's size through Contact (fourth_ring_charged has grown it)
+CROSS_NEAR = 46.0                         # what is nearer the camera than this falls with it: never bent once the hole is close
+DISK_DIP = 6.0                            # degrees the band is over the disk's plane, seen from the hole (the picture's 5.6)
+DISK_ROLL = 5.4                           # degrees the disk is rolled about the line of sight (the picture's)
+DISK_SKIM = 3.5                           # ...by rings_taken: skimming the gas
+DISK_LEFT = 7.0                           # ...and by the horizon: looking back, the disk is seen from over it
+
+
+def sky_frame(hole, seen_from):
+    """The night sky's frame, as venue directions: the Milky Way's pole, and its bright middle
+    (across the way they came, a little off it: what the circle of sky closes on). The traced
+    hole's sky and the Hall's own dome (story_event_horizon_props.night_sky) are both hung on it."""
+    back = mul(unit(sub(hole, seen_from)), -1.0)
+    return unit((0.5, 0.82, -0.28)), unit(add(back, (0.3, 0.12, 0.0)))
+
+
+def gravity(s, place, hole, seen_from):
+    """The VenueLens marker: the black hole itself, from the tremor on. The song's lens_ flags
+    bend the scene round it, and from its first cross_ flag the hole is traced there, with its
+    disk and a night sky, in place of the Hall's picture of it (the same size at the swap:
+    HOLE_SHADOW at the picture's scale). The disk lies in the marker's XZ plane, a few degrees
+    under the line from the hole to the band, so its near side reaches out under the stage: when
+    the floor goes (hall_torn) it is a sea of fire below, and the marker tips until the band is
+    skimming the gas (rings_taken); through the horizon it tips back, to show the disk from over
+    it in the circle of sky that is left. The Milky Way lies across the way they came, its
+    bright centre a little off it, so that is what the circle closes on."""
+    sight = unit(sub(hole, seen_from))
+    rise = math.degrees(math.asin(sight[1]))
+    pole, centre = sky_frame(hole, seen_from)
+    # (place: the venue's root. The Hall's own group is gone at the wormhole, and the marker is
+    # still what the band is pulled at and what the picture bends round: from there it is the
+    # tunnel's far end, where the clip below puts it on the frame of the cut.)
+    e = s.entity('Gravity', place, hole, (-(rise + DISK_DIP), 0, DISK_ROLL), (HOLE_SCALE,) * 3)
+    e.add({'Type': 'VenueLens', 'Radius': 26.0, 'Ripple': 0.6, 'Light': [1.0, 1.0, 1.0], 'Shadow': HOLE_SHADOW, 'Near': CROSS_NEAR,
+           'DiskInner': 1.65, 'DiskOuter': 6.5, 'DiskHeat': 0.35, 'Stars': 1.0, 'MilkyWay': 1.0,
+           'SkyPole': [round(c, 4) for c in pole],
+           'SkyCentre': [round(c, 4) for c in centre],
+           'SeenFrom': list(seen_from)})
+    e.add({'Type': 'VenueStory', 'Flag': 'hall_torn', 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': 'Play'})
+    seconds = T_WORMHOLE - T_TORN
+    tip = lambda dip: (-(rise + dip), 0, DISK_ROLL)
+    far_end = in_tunnel(0.0, 0.0, TUNNEL_END)
+    jump = {'Target': e.guid, 'Component': 'Transform', 'Property': 'Position', 'Keys': [
+        {'Frame': 0, 'Value': [round(c, 4) for c in hole] + [0], 'Interpolation': 'Hold'},
+        {'Frame': int(round(seconds * FPS)), 'Value': [round(c, 4) for c in far_end] + [0], 'Interpolation': 'Hold'}]}
+    sequence(e, 'The disk comes up to the band', seconds, [track(e, 'Rotation', [
+        (0.0, tip(DISK_DIP)), (T_RINGS - T_TORN, tip(DISK_SKIM)), (T_HORIZON - T_TORN, tip(DISK_SKIM)), (seconds, tip(DISK_LEFT))]), jump])
+    return e
+
+
+def disk(s, place):
+    """In the accretion disk (rings_taken): the gas itself is the traced hole's (gravity()); here
+    is what goes by the band at arm's length, from the house's left to its right, and its light
+    on them. (The crossing's black takes the disk with the rest of the sky.)"""
+    inside = s.story('In the disk', place, 'rings_taken', True, 2.0, unless='last_light')
+    hot = ((1.0, 0.88, 0.6), (1.0, 0.55, 0.2), (0.9, 0.22, 0.05))
+    streaks(s, inside, 'Gas going by', (-48.0, 7.0, 6.0), (0, 0, -90), (60, 4, 24), (70, 125), (0.7, 1.1), (0.05, 0.16), hot, 280, 460, 6.0, 0.09, 3.0)
+    particles(s, inside, 'Gas, in gouts', (-44.0, 7.0, 6.0), (0, 0, -90), Shape='Box', BoxSize=[50, 4, 20], Lifetime=[0.9, 1.4], Speed=[55, 90],
+              Size=[2.5, 6.5], EndSize=1.5, StartColor=[1.0, 0.6, 0.25], StartColor2=[1.0, 0.4, 0.12], EndColor=[0.7, 0.12, 0.03], StartAlpha=0.22,
+              EndAlpha=0.0, Intensity=2.2, Gravity=0.0, Drag=0.0, NoiseStrength=2.0, Blend='Additive', EmissionRate=38, MaxParticles=80, FadeIn=0.2)
+    dark_light(s, 'Disk light', inside, add(BAND, (-7.0, 3.0, -3.0)), 'Point', (1.0, 0.62, 0.3), 1300.0, 34.0)
+    dark_light(s, 'Disk light, under', inside, add(BAND, (5.0, -5.0, 2.0)), 'Point', (1.0, 0.45, 0.16), 900.0, 30.0)
+    # From below, once the floor is gone: the sea of fire's light on the underside of everything.
+    below = s.story('The disk\'s light from below', place, 'hall_torn', True, 3.0, unless='last_light')
+    dark_light(s, 'Sea of fire', below, add(BAND, (0.0, -14.0, 6.0)), 'Point', (1.0, 0.5, 0.2), 1500.0, 40.0)
+    return inside
+
+
+def glare(s, place, hole):
+    """The hole's light on the Hall, fiercer at every stage."""
+    # (In the haze it glows where the window is, while there is a window; after, it is light only.)
+    for flag, until, power in (('falling_in', 'tearing', 700.0), ('tearing', 'breaking', 1900.0), ('breaking', 'hall_torn', 3000.0), ('hall_torn', 'rings_taken', 3600.0)):
+        g = s.story(f'Glare, from {flag}', place, flag, True, 3.0, unless=until)
+        lamp = s.light if flag == 'falling_in' else lambda *args: dark_light(s, *args)
+        lamp('Glare', g, (0.0, 19.0, 21.0), 'Point', (1.0, 0.58, 0.26), power, 56.0)
+
+
+# ---- the rings: a gyroscope that tears itself apart ----------------------------------------
+def spun(t):
+    """The gyro's own clock at t seconds into the song: SPIN_RUSH summed since the array was
+    armed, over 100 (VenueShow::StoryTrackSum does the same sum for the Clock that drives it)."""
+    total = 0.0
+    for (t0, r0), (t1, r1) in zip(SPIN_RUSH[:-1], SPIN_RUSH[1:]):
+        if t <= t0:
+            break
+        end = min(t, t1)
+        total += 0.5 * (r0 + r0 + (r1 - r0) * (end - t0) / (t1 - t0)) * (end - t0)
+    if t > SPIN_RUSH[-1][0]:
+        total += SPIN_RUSH[-1][1] * (t - SPIN_RUSH[-1][0])
+    return total / 100.0
+
+
+def turn_matrix(axis, degrees):
+    c, n = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return {'x': ((1, 0, 0), (0, c, -n), (0, n, c)), 'y': ((c, 0, n), (0, 1, 0), (-n, 0, c)), 'z': ((c, -n, 0), (n, c, 0), (0, 0, 1))}[axis]
+
+
+def mat_mul(a, b):
+    return tuple(tuple(sum(a[i][k] * b[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def mat_vec(a, v):
+    return tuple(sum(a[i][k] * v[k] for k in range(3)) for i in range(3))
+
+
+def euler_of(m):
+    """A rotation as the Euler degrees a Transform takes (applied Rz * Ry * Rx)."""
+    y = -math.asin(max(-1.0, min(1.0, m[2][0])))
+    return (math.degrees(math.atan2(m[2][1], m[2][2])), math.degrees(y), math.degrees(math.atan2(m[1][0], m[0][0])))
+
+
+def ring_turn(k, t):
+    """How ring k (0-based) stands at t seconds into the song: its own turn inside every ring outside it."""
+    m = turn_matrix('z', 0.0)
+    for axis, period in RING_SPIN[:k + 1]:
+        m = mat_mul(m, turn_matrix(axis, 360.0 * (spun(t) % period) / period))
+    return m
+
+
+def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
+    """The five rings in line, and from the moment the last of them is (fifth_ring_armed, Contact's
+    cue) a gyroscope: the outer ring turning flat in the pylons' pins and each ring inside it
+    tumbling across the one outside (RING_SPIN), slowly at first and faster at every stage of the
+    song (its rush_ flags: SPIN_RUSH), a core of light swelling in the middle of them. It runs
+    away with itself, and from the walls' going on it throws itself apart, from the outside in
+    (RING_BREAKS): each ring is its bolted pieces, each piece works loose where it sits, and at
+    its moment it is gone from the ring and a copy of it, standing just where the ring had it
+    then, is thrown off the way it was moving and taken by the hole (Wreck.tear's fling). The
+    last of the fifth ring goes three seconds before the horizon, the beam and the core with it.
+
+    Each ring is in line only from its own flag (flags), as before: until the array is armed
+    the clock stands at nothing and they hang as they always did. lit: each ring's (colour, power)."""
+    rnd = random.Random(2718)
+    array = s.entity('The array', parent, ring_c)
+    turning = moved(s, array, 'The array, turning', 'fifth_ring_armed', 'Clock')
+    turning.components[-1]['Rush'] = True
+    frame = turning
+    for k in range(5):
+        axis, period = RING_SPIN[k]
+        n = arcs[k]
+        spin = s.entity(f'Ring {k + 1}, turning', frame)
+        sequence(spin, f'Ring {k + 1} turns', period, [track(spin, 'Rotation', [(period * i / 3, tuple(120.0 * i if c == axis else 0.0 for c in 'xyz')) for i in range(4)])],
+                 loop=True)
+        frame = spin
+        inline = s.story(f'Ring {k + 1} in line', spin, flags[k], True, 1.6)
+        colour, power = lit[k]
+
+        def piece_of(under):
+            # (The fourth, charged: the whole band burns white.)
+            if k == 3:
+                shaped(s, 'Ring 4, white hot', under, 'RingArc4.obj', lamp((1.0, 0.95, 0.85), 0.35))
+            else:
+                s.entity(f'Ring {k + 1}', under).add({'Type': 'Model', 'ModelPath': LOCAL + f'RingArc{k + 1}.obj'})
+
+        first, last = RING_BREAKS[k]
+        order = list(range(n))
+        rnd.shuffle(order)
+        goes = {i: first + (last - first) * ((rank + rnd.uniform(0.2, 0.8)) / n) ** 0.85 for rank, i in enumerate(order)}
+
+        def since(at):
+            """The song's moment to count from: the last one a good second before."""
+            flag = max((f for f in ('breaking', 'hall_torn', 'rings_taken') if FLAG_AT[f] <= at - 1.2), key=FLAG_AT.get)
+            return flag, at - FLAG_AT[flag]
+
+        for i in range(n):
+            at = goes[i]
+            flag, delay = since(at)
+            name = f'Ring {k + 1}, piece {i + 1:02}'
+            own = turn_matrix('z', 360.0 * i / n)
+            # In the ring until it goes: it works loose over the last second, and then it is not here.
+            piece = s.entity(name, inline, rot=(0, 0, 360.0 * i / n))
+            piece.add({'Type': 'VenueStory', 'Flag': flag, 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': 'Play'})
+            loose = max(delay - 0.9, 0.05)
+            places = [(0.0, (0, 0, 0)), (loose, (0, 0, 0))]
+            shakes = int((delay - loose) / 0.07)
+            for j in range(1, shakes):
+                places.append((loose + (delay - loose) * j / shakes, tuple(rnd.uniform(-1, 1) * 0.08 * j / shakes for _ in range(3))))
+            sequence(piece, name + ' works loose', delay + 0.1, [
+                track(piece, 'Position', places), track(piece, 'Scale', [(0.0, (1, 1, 1)), (delay - 0.04, (1, 1, 1)), (delay, (0.0001,) * 3)])])
+            piece_of(piece)
+            shaped(s, f'Ring {k + 1} light', piece, f'RingArcGlow{k + 1}.obj', lamp(colour, power))
+            # ...and here instead: where the ring had it at that moment, going the way it was going. Its light is out.
+            where = lambda t: add(ring_c, mat_vec(mat_mul(ring_turn(k, t), own), (ring_r[k], 0.0, 0.0)))
+            fling = mul(sub(where(at + 0.02), where(at - 0.02)), 1.0 / 0.04)
+            under = wreck.tear(parent, name + ', thrown off', where(at), (flag, delay), seconds=(1.7, 2.6), stretch=3.5, spin=500.0, appears=True, steps=14,
+                               size=1.6, fling=fling)
+            piece_of(s.entity(name + ', as it broke', under, ring_c, euler_of(mat_mul(ring_turn(k, at), own))))
+        # Its charge, from the array's arming until its first piece goes: it flares and is lost.
+        flag, delay = since(first)
+        charged = s.story(f'Ring {k + 1} charged', spin, 'fifth_ring_armed', True, 1.4)
+        lost = moved(s, charged, f'Ring {k + 1}, its charge lost', flag)
+        sequence(lost, f'Ring {k + 1} loses its charge', delay + 0.1, [track(lost, 'Scale', [(0.0, (1, 1, 1)), (delay - 0.5, (1, 1, 1)), (delay - 0.15, (1.03,) * 3), (delay, (0.0001,) * 3)])])
+        shaped(s, f'Charge nodes {k + 1}', lost, f'RingNodes{k + 1}.obj', lamp((0.75, 0.95, 1.0), 2.0))
+        spill = s.story(f'Ring {k + 1} spill', spin, flags[k], True, 1.6, unless=flag)
+        s.light(f'Ring {k + 1} spill', spill, (0, -ring_r[k] + 1.0, -2.0), 'Point', colour, 120.0 if k == 3 else 45.0, 12.0 if k == 3 else 8.0)
+    # The beam from the rings' centre to the hole, and the core it comes out of: a ball of light
+    # that swells as the array runs away, flares as the last ring goes, and is gone.
+    armed = s.story('Array armed', array, 'fifth_ring_armed', True, 1.4)
+    d = sub(hole, ring_c)
+    length = math.sqrt(sum(x * x for x in d))
+    pitch = math.degrees(math.atan2(math.hypot(d[0], d[2]), d[1]))
+    done = RING_BREAKS[-1][1]
+    beam = moved(s, armed, 'The beam', 'rings_taken')
+    sequence(beam, 'The beam goes out', done - T_RINGS + 0.4, [track(beam, 'Scale', [(0.0, (1, 1, 1)), (done - T_RINGS, (1, 1, 1)), (done - T_RINGS + 0.3, (0.0001,) * 3)])])
+    s.box('Pulse beam', beam, mul(d, 0.5), (0.22, length, 0.22), (0.8, 0.95, 1.0), rot=(pitch, 0, 0),
+          emissive=(0.7, 0.92, 1.0), emissive_intensity=2.5, shadows=False, shape='Cylinder')
+    core = moved(s, armed, 'The core', 'tremor')
+    sequence(core, 'The core swells', done - T_TREMOR + 0.5, [track(core, 'Scale', [
+        (0.0, (1, 1, 1)), (T_FALL - T_TREMOR, (1.5,) * 3), (T_TORN - T_TREMOR, (2.2,) * 3), (done - T_TREMOR, (3.2,) * 3), (done - T_TREMOR + 0.15, (6.0,) * 3),
+        (done - T_TREMOR + 0.4, (0.0001,) * 3)])])
+    s.box('Pulse core', core, (0, 0, 0), (0.9, 0.9, 0.9), (1, 1, 1), emissive=(0.85, 0.97, 1.0),
+          emissive_intensity=3.0, shadows=False, shape='Sphere')
+    glow = s.story('Core light', array, 'fifth_ring_armed', True, 1.4, unless='rings_taken')
+    s.light('Armed core', glow, (0, -6.0, -3.0), 'Point', (0.35, 0.85, 1.0), 70.0, 12.0)
+    return array
+
+
+# ---- through the horizon -------------------------------------------------------------------
+ORBIT_R = 10.5                            # metres from the band the crossing's camera goes round them...
+ORBIT_IN = 7.0                            # ...and by the end of the turn: in on them for the look back
+ORBIT_TURNS = (0.0, 35.0, 80.0, 125.0, 160.0, 176.0, 180.0)   # degrees round, at even steps of the move: it is round by two thirds of the way and holds
+
+
+def crossing_way(hole):
+    """The crossing's camera: (eye, aim) at each of its waypoints."""
+    toward = unit(sub(hole, BAND))
+    out = []
+    for degrees in ORBIT_TURNS:
+        turn = math.radians(degrees)
+        closing = min(1.0, max(0.0, (degrees - 60.0) / 120.0))
+        away = ORBIT_R + (ORBIT_IN - ORBIT_R) * closing * closing * (3.0 - 2.0 * closing)
+        # (Its height at the end puts the band on the line back the way they came: the circle closes behind them.)
+        eye = add(BAND, (-away * math.sin(turn), 0.7 + (away * toward[1] / math.hypot(toward[0], toward[2]) - 0.3) * (1.0 - math.cos(turn)) / 2.0, -away * math.cos(turn)))
+        # (Over the band's heads at first, for the sky; on them by the end.)
+        out.append((eye, add(BAND, (0.0, 0.4 + 2.8 * (1.0 + math.cos(turn)) / 2.0, 0.0))))
+    return out
+
+
+def crossing(s, place, cams, hole):
+    """Through the event horizon in one take, as the song's cross_ flags bring the camera down to
+    it (gravity(): the black, its edge and the closing circle are the traced hole's own).
+
+    The shot starts on the house's side looking past the band into the hole, its black most of
+    the picture. It goes round the band by the house's left, half a turn over the whole of the
+    crossing, climbing: side on to the fall when the black is half the sky, its edge a wall
+    across the picture with everything outside bent along it (the dais is torn from under the
+    band about here); and it ends on the hole's side of them looking back the way they came, the
+    band in silhouette on a circle of sky that closes to a point behind them. The song's flags
+    keep the black's edge a little ahead of the camera's turn, so it is in the picture all the
+    way round. leadr: the band is right of the note highway throughout, the edge beside them.
+
+    last_light is no cut now: it lights the band from the circle, and floats them."""
+    toward = unit(sub(hole, BAND))
+    seconds = T_WORMHOLE - T_HORIZON
+    steps = len(ORBIT_TURNS) - 1
+    for i, (eye, aim) in enumerate(crossing_way(hole)):
+        tag = f'story/horizon/{seconds:g}/leadr' if i == 0 else 'story/horizon/end' if i == steps else f'story/horizon/w{i}'
+        s.camera_spot(f'Through the horizon, {i + 1} of {steps + 1}', cams, eye, aim, 'Custom', 70 - 6 * i / steps, tag)
+    # The light of the circle on them, from where it is: it dies as the circle closes (the song's
+    # cross_84 is where it starts to), and under it a little of the dark's own, so they are not lost.
+    last = s.story('The last of the light', place, 'last_light', True, 0.25)
+    closing = s.story('...until the circle closes', last, 'cross_84', False, 2.4)
+    at = add(BAND, mul(toward, -13.0))
+    dark_light(s, 'Light of the circle', closing, at, 'Spot', (1.0, 0.74, 0.5), 16000.0, 40.0, rot=look_rotation(at, BAND), inner=24, outer=40)
+    dark_light(s, 'Light of the circle, spill', closing, add(BAND, (-5.0, -3.0, -7.0)), 'Point', (1.0, 0.6, 0.4), 500.0, 26.0)
+    dark_light(s, 'The dark\'s own', last, add(BAND, (2.0, 6.0, 6.0)), 'Point', (0.3, 0.34, 0.7), 300.0, 24.0)
+
+
+# ---- the wormhole --------------------------------------------------------------------------
+# What a stretch of the wall lights up with, by the beat of the bar it takes (and how bright).
+WALL_FLASH = [(0.8, 0.84, 1.0), (0.52, 0.8, 1.0), (0.86, 0.62, 1.0), (0.6, 0.64, 1.0)]
+WALL_PULSE = 1.5
+TUNNEL_SECONDS = T_MULTIVERSE - T_WORMHOLE
+# The fall's story shots, a phrase each: flag -> (name, eye, aim, lens, then eye, aim, lens, tags),
+# in the tunnel's own space (in_tunnel: x across, y up, z along it from the band; None: the far end).
+TUNNEL_SHOTS = (
+    # Out of the dark, from behind them: down the tunnel to the far end (the end of Outer Wilds),
+    # the last of the kit (it has been decaying since the horizon: band_kit_decays) going ahead of them.
+    ('wormhole', 'Down the wormhole', (0.8, 1.2, -8.5), None, 72, (0.3, 0.6, -5.5), None, 64, ''),
+    # Beside them: four bodies laid out head first, the wall going by behind.
+    ('worm_side', 'Beside them', (9.5, 0.6, 4.0), (0.0, -0.8, 1.2), 40, (8.0, 1.2, -1.0), (0.0, -0.8, 1.4), 36, ''),
+    # From just ahead of them: their faces, coming on at the lens in the far end's light.
+    ('worm_face', 'They come on', (-3.2, -1.6, 9.0), (0.0, -0.9, 1.6), 44, (2.2, -0.8, 7.5), (0.0, -0.9, 1.6), 40, ''),
+    # The drummer, close: empty hands, the kit gone.
+    ('worm_drummer', 'The drummer', (1.9, 0.2, 7.4), (0.0, -0.4, 3.4), 36, (-1.3, 0.4, 7.0), (0.0, -0.4, 3.4), 32, ''),
+    # Half way down: over their shoulders and across the tunnel behind them, banking.
+    ('wormhole_deep', 'Half way down', (-6.0, 3.0, -9.0), None, 70, (5.0, 2.5, -7.0), None, 66, ''),
+    # From further behind: the tunnel is narrower now and going by very fast.
+    ('worm_wide', 'The length of it', (0.0, 2.2, -22.0), None, 80, (1.2, -1.2, -15.0), None, 74, ''),
+    # Under them and a little behind, looking up past their chests the way they are going.
+    # (It stays behind them all the way: a lens that goes under its own aim turns right over.)
+    ('worm_under', 'Under them', (2.2, -5.0, -5.0), (0.0, 1.9, 1.8), 62, (-1.6, -4.3, -3.6), (0.0, 1.9, 2.0), 58, ''),
+    # Behind again and tight: the end has started up the tunnel at them.
+    ('worm_end', 'The end is coming', (-1.6, 1.4, -8.5), None, 58, (-0.6, 0.9, -7.0), None, 62, ''),
+    # The last of it: the black eats the tunnel and they go in.
+    ('worm_crash', 'Into it', (0.4, 1.0, -9.0), None, 70, (0.0, 0.6, -5.5), None, 86, ''))
+# (Degrees each of those is rolled at its start and by its end.)
+TUNNEL_ROLLS = {'wormhole_deep': (-22.0, 18.0), 'worm_wide': (10.0, -8.0), 'worm_crash': (0.0, 6.0)}
+
+
+def phrase_keys(values, hold=None):
+    """A value per phrase (and the crash's) as keys in seconds after the wormhole: each phrase's
+    is come to over its kick, and has crept on a little by the next."""
+    keys = [(0.0, values[0])]
+    for k in range(1, len(values) - 1):
+        at = PHRASE * k
+        before = values[k - 1] + (values[k] - values[k - 1]) * (CREEP - 1.0) * 2.0
+        keys += [(at, before), (at + KICK, values[k])]
+    keys.append((TUNNEL_SECONDS, values[-1]))
+    return keys
+
+
+def wormhole(s, root):
+    place = s.story('The wormhole', root, 'wormhole', True, 0.0, unless='multiverse', cull=True)
+    frame = s.entity('Tunnel', place, TUNNEL_AT, (-TUNNEL_TILT, 0, 0))
+    # The fall gathers speed (PHRASE): the tunnel is drawn out along its length and closes in,
+    # and the rolls stream by at the song's rush_ flags, a kick at the start of every phrase.
+    warp = moved(s, frame, 'Tunnel, drawn out', 'wormhole')
+    stretch, narrow = phrase_keys(STRETCH), phrase_keys(NARROW)
+    sequence(warp, 'The tunnel is drawn out', TUNNEL_SECONDS, [track(warp, 'Scale', [(at, (n, n, z)) for (at, z), (_, n) in zip(stretch, narrow)])])
+    motion = moved(s, warp, 'Tunnel, streaming', 'wormhole', 'Clock')
+    motion.components[-1]['Rush'] = True
+    spin = s.entity('Turning', motion)
+    sequence(spin, 'The tunnel turns', 48.0, [track(spin, 'Rotation', [(0, (0, 0, 0)), (16, (0, 0, 120)), (32, (0, 0, 240)), (48, (0, 0, 359.9))])], loop=True)
+    stream = s.entity('Streaming', spin)
+    lap = TUNNEL_PERIOD / TUNNEL_SPEED
+    sequence(stream, 'The rolls go by', lap, [track(stream, 'Position', [(0, (0, 0, 0)), (lap, (0, 0, -TUNNEL_PERIOD))])], loop=True)
+    # The wall, in its twelve stretches (tunnel()). Each lights up from inside once every four
+    # beats (a VenueBeat on the cloud's Pulse), a beat after the stretch before it round its roll
+    # and after the same stretch of the roll before: so on every beat a different turn of the wall
+    # is lit, three stretches winding round the tunnel, and the turn goes on down it with the song.
+    for i in range(ROLLS):
+        for a in range(ARCS):
+            beat = (i + a) % 4
+            wall = cloud(glow=2.0, swirl=1.4, origin=TUNNEL_AT, axis=tunnel_axis(), far=TUNNEL_END, flash=mul(WALL_FLASH[beat], WALL_PULSE), arc=tunnel_arc(i, a),
+                         mist=MIST, back=TUNNEL_BACK)
+            piece = shaped(s, f'Wall: roll {i + 1}, stretch {a + 1}', stream, f'WormWall_{i}_{a}.obj', wall)
+            piece.add({'Type': 'VenueBeat', 'Offset': [0.0, 0.0, 0.0], 'Every': 4.0, 'Phase': float(beat), 'Sharp': True, 'Param': 'Pulse'})
+    end = s.entity('Far end', frame, (0, 0, TUNNEL_END))
+    # The far end's light answers the song: it flares on every accent. (At its rim it is the
+    # wall's mist, flare or no: the two never part.)
+    halo = shaped(s, 'Light round it', end, 'WormEndHalo.obj', cloud(glow=4.5, swirl=2.0, deep=(0.5, 0.5, 0.9), lip=(0.9, 0.9, 1.0), flash=(1.6, 1.7, 2.2),
+                                                                    mist=MIST, veil=1.6))
+    halo.add({'Type': 'VenueBeat', 'Offset': [0.0, 0.0, 0.0], 'Trigger': 'Accent', 'Param': 'Pulse'})
+    # The end itself: a black disc in a bright ring, a dot in that light until the last seconds.
+    # Then it comes up the tunnel at them (END_COMES): a black wall wider than the tunnel, its
+    # ring as wide as the wall has closed in to, eating the rolls one at a time, through the band
+    # and on to the lens as the multiverse lands. Nothing is seen past it.
+    coming = moved(s, frame, 'The end, coming', 'wormhole')
+    start = TUNNEL_SECONDS - END_COMES
+    ring_wide = 0.92 * TUNNEL_LIP * NARROW[-1] / 8.0
+    sequence(coming, 'The end comes up the tunnel', TUNNEL_SECONDS, [
+        track(coming, 'Position', [(0.0, (0, 0, TUNNEL_END)), (start, (0, 0, TUNNEL_END)), (TUNNEL_SECONDS, (0, 0, END_AT_CUT))]),
+        track(coming, 'Scale', [(0.0, (1, 1, 1)), (start, (1, 1, 1)), (start + 0.45 * END_COMES, (ring_wide,) * 3), (TUNNEL_SECONDS, (ring_wide,) * 3)])])
+    shaped(s, 'Black disc', coming, 'WormEndDisc.obj', cloud(glow=0.0))
+    shaped(s, 'Bright ring', coming, 'WormEndRing.obj', lamp((0.86, 0.88, 1.0), 12.0))
+    wall = s.entity('The black round it', coming, scale=(0.001,) * 3)
+    sequence(wall, 'The black spreads', TUNNEL_SECONDS, [track(wall, 'Scale', [(0.0, (0.001,) * 3), (start + 0.6, (0.001,) * 3), (start + 1.6, (1, 1, 1)), (TUNNEL_SECONDS, (1, 1, 1))])])
+    shaped(s, 'Black wall', wall, 'WormEndWall.obj', cloud(glow=0.0))
+    by_ring = s.entity('The ring\'s light', coming, (0, 0, -3.0))
+    dark_light(s, 'Ring light', by_ring, (0, 0, 0), 'Point', (0.8, 0.84, 1.0), 2600.0, 60.0)
+    # (Behind, the wall is black before it gets here: cloud()'s back.)
+    shaped(s, 'The way they came', frame, 'WormBack.obj', cloud(glow=0.0), (0, 0, TUNNEL_FROM + 4.0))
+    # What goes by them: streaks of the cloud's own light coming up the tunnel, more of them and
+    # faster a stage at a time (they leave along the emitter's +Y: back down the axis).
+    pale = ((0.75, 0.8, 1.0), (0.6, 0.7, 1.0), (0.45, 0.4, 0.9))
+    for flag, until, rate, most, speed, life, size, power in (
+            ('wormhole', 'worm_drummer', 26, 60, (90, 150), (0.8, 1.2), (0.04, 0.1), 2.4),
+            ('worm_drummer', 'worm_under', 80, 150, (170, 300), (0.5, 0.8), (0.05, 0.13), 3.2),
+            ('worm_under', None, 190, 300, (320, 560), (0.3, 0.5), (0.06, 0.16), 4.5)):
+        g = s.story(f'Streaks, from {flag}', frame, flag, True, 1.0, unless=until)
+        streaks(s, g, 'Streaks', (0.0, 0.0, 0.5 * speed[1] * life[1]), (-90, 0, 0), (26, 4, 26), speed, life, size, pale, rate, most, power, 0.05, 0.6)
+    # Light: the cloud's own, from all round, and the far end's on them. (No lamp to see.)
+    dark_light(s, 'Cloud light', place, add(BAND, (0, 4.5, -5.0)), 'Point', (0.5, 0.46, 1.0), 950.0, 34.0)
+    dark_light(s, 'Cloud light, before them', place, add(BAND, (-3.0, 2.0, -10.0)), 'Point', (0.62, 0.6, 1.0), 800.0, 30.0)
+    dark_light(s, 'Cloud light, under', place, in_tunnel(2.0, -6.0, 4.0), 'Point', (0.4, 0.5, 1.0), 700.0, 30.0)
+    back = in_tunnel(-3.0, 4.0, 46.0)
+    dark_light(s, 'Far end light', place, back, 'Spot', (0.78, 0.8, 1.0), 15000.0, 80.0, rot=look_rotation(back, add(BAND, (0, 1.4, 0))),
+               inner=10, outer=18)
+    cams = s.group('Camera positions, wormhole', place)
+    far_end = in_tunnel(0, 0, TUNNEL_END)
+    # (The director's own cuts, between the story's: all of them inside the tunnel at its narrowest.)
+    for tag, kind, eye_, aim, fov in (
+            ('tunnel-wide', 'Wide', in_tunnel(0, 1.2, -18), far_end, 66),
+            ('tunnel-crane', 'Crane', in_tunnel(-7.5, 4.0, -9), add(BAND, (0, 1.2, 1.0)), 58),
+            ('tunnel-long', 'Desk', in_tunnel(2.6, 0.6, -24), add(BAND, (0, 1.0, 1.0)), 30),
+            ('tunnel-back', 'Custom', in_tunnel(3.5, 0.5, 13), add(BAND, (-1.0, 1.2, 0)), 60)):
+        s.camera_spot(tag, cams, eye_, aim, kind, fov, tag)
+    for k, (flag, name, eye0, aim0, lens0, eye1, aim1, lens1, tags) in enumerate(TUNNEL_SHOTS):
+        hold = PHRASE if k < len(TUNNEL_SHOTS) - 1 else TUNNEL_SECONDS - PHRASE * k
+        at = lambda p: far_end if p is None else in_tunnel(*p)
+        roll0, roll1 = TUNNEL_ROLLS.get(flag, (0.0, 0.0))
+        s.camera_spot(name, cams, in_tunnel(*eye0), at(aim0), 'Custom', lens0, f'story/{flag}/{hold:g}' + tags, roll=roll0)
+        s.camera_spot(name + ', by its end', cams, in_tunnel(*eye1), at(aim1), 'Custom', lens1, f'story/{flag}/end', roll=roll1)
+    return place
+
+
+# ---- the multiverse ------------------------------------------------------------------------
+def thrown(t):
+    """Metres the void has gone by them, t seconds after they came out into it."""
+    return THROWN * COAST * (1.0 - math.exp(-t / COAST))
+
+
+def sunk(t):
+    """Metres they have fallen toward the void's floor, t seconds after they came out: sinking at
+    SINK at first, faster all the way, and FALL of it by tv_off."""
+    u = t / (T_OFF - T_MULTIVERSE)
+    slow = SINK * (T_OFF - T_MULTIVERSE) / FALL
+    return FALL * (slow * u + (1.0 - slow) * u ** 3)
+
+
+def multiverse(s, root, venue):
+    """Out of the tunnel's end into a void with no walls: the mouths of other wormholes in every
+    direction, each rolled out of its own colour of cloud with its own light down its throat, as
+    far as can be seen (FAR_SEEN) and past it as specks strung out in threads. They come out of
+    one at speed, straight on the way they were falling; it falls away behind them among the
+    rest while the speed bleeds off, and then they hang, sinking. Far below there is a floor to
+    it all, there from the first moment: a sea of cloud in rings, kilometres across, that they
+    fall to, faster and faster (sunk()), and go through.
+
+    Everything of the void is under one entity that goes by them (the band stays where it is):
+    built round where that leaves them, its origin."""
+    place = s.story('The multiverse', root, 'multiverse', True, 0.0, cull=True)
+    drift = moved(s, place, 'The void, going by', 'multiverse')
+    toward = tunnel_axis()
+    seconds = 40.0
+    coast = thrown(1e9)
+    went = lambda t: add(mul(toward, coast - thrown(t)), (0.0, sunk(t), 0.0))
+    sequence(drift, 'They are thrown out into the multiverse, and fall', seconds,
+             [track(drift, 'Position', [(t, went(t)) for t in [i * 0.1 for i in range(81)] + [8.0 + i * 0.25 for i in range(1, 49)] + [22.0, 26.0, 30.0, seconds]])])
+    rnd = random.Random(8128)
+    rise = FALL
+    # The way the band goes through the void, in the void's own space: in along the throw, then
+    # down as they sink. Nothing is hung within reach of it (or of the cameras that go with it).
+    path = [add(BAND, mul(toward, -coast)), BAND, add(BAND, (0.0, -rise - 20.0, 0.0))]
+    # (Nor under the floor, where it would never be seen.)
+    clear = lambda p, size: min(seg_dist(p, a, b) for a, b in zip(path[:-1], path[1:])) > 2.3 * size + 34.0 and not (
+        p[1] < FLOOR_FROM + 3.0 * size and math.hypot(p[0] - BAND[0], p[2] - BAND[2]) < FLOOR_OUT)
+    placed = []
+
+    def hue():
+        """Mostly the cool ones; a warm one is rare enough to be looked at."""
+        return rnd.choices(range(len(HUES)), weights=(30, 18, 14, 7, 5, 6, 20))[0]
+
+    def hang(name, p, size, kind, aim=None):
+        # The further off, the dimmer: there is depth in it, and no wall of them.
+        reach = math.dist(p, BAND)
+        deep, lip = HUES[kind]
+        glow = max(0.42, min(1.8, 1.8 * (90.0 / max(reach, 1.0)) ** 0.36))
+        if aim is None:
+            # Each looks somewhere of its own, a good many of them roughly at the band.
+            aim = (rnd.uniform(-60, 60), p[1] + 60.0 + rnd.uniform(-50, 50), rnd.uniform(-60, 60)) if rnd.random() < 0.6 else \
+                (p[0] + rnd.uniform(-1, 1), p[1] + rnd.uniform(-1, 1), p[2] + rnd.uniform(-1, 1))
+        turn = look_rotation(aim, p)
+        shaped(s, name, drift, 'WormEye.obj', cloud(glow=round(glow, 3), swirl=0.7, deep=deep, lip=lip), p, (turn[0], turn[1], rnd.uniform(0, 360)), size)
+        placed.append((p, size))
+
+    def somewhere(reach, low):
+        """A point that far from the band: anywhere round, more of them upstage where the cameras look."""
+        bearing = rnd.uniform(-1.9, 1.9) if rnd.random() < 0.65 else rnd.uniform(0, math.tau)
+        lift = math.asin(rnd.uniform(low, 1.0))
+        return (BAND[0] + reach * math.sin(bearing) * math.cos(lift), BAND[1] + reach * math.sin(lift), BAND[2] + reach * math.cos(bearing) * math.cos(lift))
+
+    # The one they came out of: behind them on the way they came, its throat still lit with the
+    # tunnel's own light, the brightest thing there is at first.
+    exit_at = add(BAND, mul(toward, -coast - 3.0))
+    exit_size = 13.0
+    back = look_rotation(exit_at, add(exit_at, mul(toward, -1.0)))
+    shaped(s, 'The mouth they came out of', drift, 'WormEye.obj', cloud(glow=2.6, swirl=1.6, deep=(0.1, 0.09, 0.3), lip=MIST), exit_at, (back[0], back[1], 0.0), exit_size)
+    placed.append((exit_at, exit_size))
+    dark_light(s, 'Light out of it', drift, add(exit_at, mul(toward, 4.0)), 'Point', (0.74, 0.76, 1.2), 9000.0, 140.0)
+    # A few near enough to have a throat to look down, each a good way from the next.
+    n = 0
+    while n < 26:
+        reach = rnd.uniform(45.0, 260.0)
+        size = reach * rnd.uniform(0.05, 0.12)
+        p = somewhere(reach, -0.75)
+        if not clear(p, size) or any(math.dist(p, q) < 3.2 * (size + r) for q, r in placed):
+            continue
+        hang(f'Mouth {n + 1:02}', p, size, hue())
+        n += 1
+    # Along the way they are thrown, on every side of it: what goes by them while the speed lasts.
+    n = 0
+    while n < 44:
+        along, out = rnd.uniform(-coast + 30.0, 60.0), rnd.uniform(46.0, 150.0)
+        size = out * rnd.uniform(0.06, 0.12)
+        e1 = unit(cross(toward, (0.0, 1.0, 0.0)))
+        e2 = cross(e1, toward)
+        turn = rnd.uniform(0, math.tau)
+        p = add(BAND, add(mul(toward, along), add(mul(e1, out * math.cos(turn)), mul(e2, out * math.sin(turn)))))
+        if not clear(p, size) or any(math.dist(p, q) < 2.6 * (size + r) for q, r in placed):
+            continue
+        hang(f'Passed mouth {n + 1:02}', p, size, hue())
+        n += 1
+    # Then more and more of them, smaller in the eye the further off they are, out to kilometres.
+    n = 0
+    while n < 330:
+        reach = 260.0 * (5200.0 / 260.0) ** (rnd.random() ** 0.8)
+        size = reach * rnd.uniform(0.012, 0.042)
+        p = somewhere(reach, -0.92)
+        if not clear(p, size) or any(math.dist(p, q) < 2.4 * (size + r) for q, r in placed):
+            continue
+        hang(f'Far mouth {n + 1:03}', p, size, hue())
+        n += 1
+    # Between them and the floor, all the way down: these come up past them as they fall, slowly
+    # and then not slowly, and from over the band they are what the floor is seen through.
+    n = 0
+    while n < 46:
+        out, turn = rnd.uniform(70.0, 900.0), rnd.uniform(0, math.tau)
+        size = rnd.uniform(9.0, 18.0) + out * rnd.uniform(0.01, 0.035)
+        p = (BAND[0] + out * math.sin(turn), rnd.uniform(FLOOR_FROM + 4.0 * size, BAND[1] - 50.0), BAND[2] + out * math.cos(turn))
+        if not clear(p, size) or any(math.dist(p, q) < 2.4 * (size + r) for q, r in placed):
+            continue
+        hang(f'Mouth over the floor {n + 1:02}', p, size, hue(), aim=(BAND[0] + rnd.uniform(-90, 90), p[1] + rnd.uniform(160.0, 420.0), BAND[2] + rnd.uniform(-90, 90)))
+        n += 1
+    # Two so near and so big they are walls: only a flank of each comes into the picture.
+    for i, (bearing, reach, y, size, kind) in enumerate(((250.0, 300.0, -30.0, 96.0, 0), (112.0, 560.0, 90.0, 170.0, 1))):
+        b = math.radians(bearing)
+        p = (BAND[0] + reach * math.sin(b), y, BAND[2] + reach * math.cos(b))
+        aim = look_rotation((BAND[0], y + 80.0, BAND[2]), p)
+        shaped(s, f'Wall {i + 1}', drift, 'WormEye.obj', cloud(glow=0.55, swirl=0.4, deep=HUES[kind][0], lip=HUES[kind][1]), p, (aim[0], aim[1], 40.0 * i), size)
+    # Past where a mouth can be made out: their lights, strung out in threads to the edge of
+    # sight. Each thread is one burst of specks along a line through the void, still for good.
+    speck = f'Assets/Venues/{venue}/Textures/MouthSpeck.png'
+    for i in range(64):
+        reach = 2200.0 * (0.85 * FAR_SEEN / 2200.0) ** rnd.random()
+        p = somewhere(reach, -0.95)
+        length = reach * rnd.uniform(0.6, 2.0)
+        deep, lip = HUES[hue()]
+        e = s.entity(f'Thread {i + 1:02}', drift, p, (rnd.uniform(0, 360), rnd.uniform(0, 360), rnd.uniform(0, 360)))
+        count = int(rnd.uniform(140, 320))
+        e.add({'Type': 'ParticleSystem', 'Simulation': 'CPU', 'SimulationSpace': 'Local', 'Looping': False, 'Duration': 0.1,
+               'EmissionRate': 0, 'BurstCount': count, 'MaxParticles': count, 'Shape': 'Box', 'BoxSize': [round(length * 0.025, 1), round(length, 1), round(length * 0.05, 1)],
+               'Lifetime': [3000.0, 3600.0], 'Speed': [0.0, 0.0], 'Size': [round(reach * 0.0012, 2), round(reach * 0.0055, 2)], 'EndSize': 1.0,
+               'Rotation': [0.0, 360.0], 'AngularVelocity': [0.0, 0.0], 'StartColor': list(lip), 'StartColor2': [round(0.5 * (a + b), 3) for a, b in zip(lip, (1, 1, 1))],
+               'EndColor': list(lip), 'StartAlpha': 1.0, 'EndAlpha': 1.0, 'FadeIn': 0.0004, 'Intensity': 3.0, 'Gravity': 0.0, 'Drag': 0.0, 'NoiseStrength': 0.0,
+               'Blend': 'Additive', 'Lit': False, 'Alignment': 'Billboard', 'SoftParticleDistance': 0, 'Texture': speck})
+    # The floor: under where they will come down, FALL below the last shot's lens, and coming
+    # up with everything else as they fall. Its own light is on them only as it arrives.
+    floor = s.entity('The floor of the multiverse', drift, (BAND[0], FLOOR_FROM, BAND[2]))
+    for name, _, glow in FLOOR_PARTS:
+        shaped(s, 'Floor, ' + name, floor, name + '.obj', cloud(glow=glow, swirl=0.5, deep=FLOOR_HUE[0], lip=FLOOR_HUE[1]))
+    dark_light(s, 'Floor light', floor, (0.0, 18.0, 0.0), 'Point', (0.62, 0.58, 1.0), 5200.0, 90.0)
+    # What came out with them: a burst of the tunnel's light, thrown on ahead and dying.
+    aim = look_rotation((0, 0, 0), toward)
+    particles(s, place, 'Thrown out with them', add(BAND, mul(toward, -8.0)), (aim[0] + 90.0, aim[1], 0.0), Looping=False, Duration=0.2, EmissionRate=0, BurstCount=260,
+              MaxParticles=260, Shape='Cone', ConeAngle=24, ShapeRadius=5.0, Lifetime=[1.4, 3.4], Speed=[25.0, 120.0], Size=[0.05, 0.2], EndSize=0.4,
+              StartColor=[0.9, 0.92, 1.0], StartColor2=[0.7, 0.74, 1.0], EndColor=[0.4, 0.36, 0.9], Intensity=6.0, Gravity=0.0, Drag=1.1, NoiseStrength=2.0,
+              NoiseFrequency=0.5, Blend='Additive', Alignment='Stretched', StretchFactor=0.06, FadeIn=0.01)
+    dark_light(s, 'Void light', place, add(BAND, (-3.0, 9.0, -6.0)), 'Point', (0.5, 0.48, 1.0), 1100.0, 40.0)
+    dark_light(s, 'Void light, under', place, add(BAND, (4.0, -5.0, -3.0)), 'Point', (0.36, 0.3, 0.9), 520.0, 30.0)
+    cams = s.group('Camera positions, multiverse', place)
+    for tag, kind, eye_, aim, fov in (
+            ('void-wide', 'Wide', (-1.5, 4.6, -19.0), add(BAND, (0, 1.2, 0)), 60),
+            ('void-crane', 'Crane', (13.0, 11.0, -13.0), add(BAND, (0, 0.8, 0)), 56),
+            ('void-long', 'Desk', (-3.0, 3.6, -27.0), add(BAND, (0, 1.0, 0)), 30),
+            ('void-under', 'Custom', (-7.0, -1.5, -6.0), add(BAND, (0, 1.6, 0)), 62)):
+        s.camera_spot(tag, cams, eye_, aim, kind, fov, tag)
+    # Out of the mouth: from ahead of them on the way they are thrown, looking back. They come
+    # at the lens with the mouth they came out of falling away behind them and the void going by.
+    ahead = add(BAND, add(mul(toward, 7.5), (-3.0, -0.4, 0.0)))
+    s.camera_spot('Out into the multiverse', cams, ahead, add(BAND, mul(toward, -20.0)), 'Custom', 62, 'story/multiverse/2.4/calm')
+    s.camera_spot('Out into the multiverse, as they go by', cams, add(BAND, add(mul(toward, 6.5), (-4.5, 0.6, 0.0))), add(BAND, mul(toward, -20.0)), 'Custom', 58, 'story/multiverse/end')
+    # Then from behind them, the way they are going: mouth after mouth comes up out of the dark
+    # ahead and goes by on every side, slower and slower, as the throw leaves them.
+    behind = add(BAND, add(mul(toward, -9.0), (3.0, 2.2, 0.0)))
+    s.camera_spot('Thrown through it', cams, behind, add(BAND, mul(toward, 40.0)), 'Custom', 74, 'story/void_ahead/3.1/calm')
+    s.camera_spot('Thrown through it, slowing', cams, add(BAND, add(mul(toward, -7.0), (1.5, 1.6, 0.0))), add(BAND, mul(toward, 40.0)), 'Custom', 66, 'story/void_ahead/end')
+    dark_light(s, 'Void light, behind them', place, add(BAND, add(mul(toward, -7.0), (2.0, 4.0, 0.0))), 'Point', (0.6, 0.62, 1.0), 700.0, 28.0)
+    # (Their faces are to that lens and the mouth's light is behind them: a little of the void's from the lens's side.)
+    dark_light(s, 'Void light, before them', place, add(BAND, add(mul(toward, 8.0), (-2.0, 3.0, 0.0))), 'Point', (0.66, 0.7, 1.0), 1000.0, 30.0)
+    # How far down it goes: from over them, looking down past the band at the floor far below,
+    # the mouths hanging in between and coming up past them.
+    s.camera_spot('How far down it goes', cams, add(BAND, (-4.0, 10.0, -9.5)), add(BAND, (1.0, -7.0, 3.0)), 'Custom', 60, 'story/void_vast/5.5/calm')
+    s.camera_spot('How far down it goes, further back', cams, add(BAND, (-6.5, 14.0, -13.5)), add(BAND, (1.0, -9.0, 4.0)), 'Custom', 64, 'story/void_vast/end')
+    # The last shot: from over the band, steeply down on them and on the floor coming up under
+    # them. It takes them, and a tenth of a second later the lens.
+    s.camera_spot('The floor comes up', cams, (BAND[0] + 3.6, FLOOR_EYE, BAND[2] - 5.8), add(BAND, (0.0, -1.0, 0.0)), 'Custom', 58, 'story/floor_rises/9/calm')
+    s.camera_spot('The floor comes up, closer', cams, (BAND[0] + 2.6, FLOOR_EYE, BAND[2] - 4.4), add(BAND, (0.0, -1.0, 0.0)), 'Custom', 56, 'story/floor_rises/end')
+    return place

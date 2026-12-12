@@ -1,0 +1,103 @@
+{
+	"Version": 1,
+	"Settings": {
+		"Target": "PostProcess",
+		"Surface": "Transparent",
+		"Injection": "AfterTonemap"
+	},
+	"Properties": [
+		{
+			"Id": "p1",
+			"Name": "Seconds",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				10.0
+			]
+		}
+	],
+	"Nodes": [
+		{
+			"Id": 1,
+			"Type": "Output",
+			"Position": [
+				0,
+				0
+			]
+		},
+		{
+			"Id": 2,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-300
+			],
+			"Settings": {
+				"Property": "p1"
+			}
+		},
+		{
+			"Id": 3,
+			"Type": "UV",
+			"Position": [
+				-900,
+				-210
+			]
+		},
+		{
+			"Id": 100,
+			"Type": "CustomFunction",
+			"Position": [
+				-450,
+				0
+			],
+			"Settings": {
+				"Name": "PictureOff",
+				"Inputs": [
+					{
+						"Name": "Seconds",
+						"Type": "Float"
+					},
+					{
+						"Name": "UV",
+						"Type": "Vec2"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Color",
+						"Type": "Vec3"
+					}
+				],
+				"Code": "// A tube television switched off (Drumsmith's story flag tv_off, Docs/Venue-Authoring.md): the\n// picture is squeezed to a bright line across the middle of the screen, the line draws in to a\n// dot, and the dot dies away. Seconds: since the switch.\nfloat t = max(Seconds, 0.0);\nfloat aspect = u_viewTexel.y / max(u_viewTexel.x, 0.000001);\nvec2 p = UV - vec2_splat(0.5);\nfloat squash = smoothstep(0.0, 0.2, t);\nfloat pinch = smoothstep(0.16, 0.5, t);\nfloat high = 0.003 + 0.997 * pow(1.0 - squash, 2.6);\nfloat wide = 0.006 + 0.994 * pow(1.0 - pinch, 2.2);\nvec2 source = vec2(p.x / wide, p.y / high) + vec2_splat(0.5);\nfloat inside = step(abs(p.x), 0.5 * wide) * step(abs(p.y), 0.5 * high);\nvec3 picture = sgSceneColor(clamp(source, vec2_splat(0.0), vec2_splat(1.0)));\n// Squeezed, all of its light is in the line: it burns out to white.\nfloat luma = dot(picture, vec3(0.299, 0.587, 0.114));\nvec3 burnt = vec3_splat(0.2 + 1.5 * luma);\npicture = picture + (burnt - picture) * vec3_splat(squash);\npicture = picture * vec3_splat(1.0 + 1.5 * squash);\n// The phosphor's afterglow: along the line while there is one, then round the dot.\nfloat gone = smoothstep(0.5, 1.7, t);\nfloat along = smoothstep(0.5 * wide + 0.06, 0.5 * wide, abs(p.x));\nfloat streak = squash * (1.0 - pinch) * along * exp(-abs(p.y) * 260.0);\nfloat d = length(vec2(p.x * aspect, p.y));\nfloat dot_ = pinch * (1.0 - gone) * (exp(-d * d / 0.00012) + 0.22 * exp(-d * 26.0));\nvec3 glow = vec3(0.82, 0.9, 1.0) * vec3_splat(0.7 * streak + 1.6 * dot_);\nColor = picture * vec3_splat(inside * (1.0 - smoothstep(0.42, 0.5, t))) + glow;"
+			}
+		}
+	],
+	"Links": [
+		[
+			2,
+			"Out",
+			100,
+			"Seconds"
+		],
+		[
+			3,
+			"Out",
+			100,
+			"UV"
+		],
+		[
+			100,
+			"Color",
+			1,
+			"Color"
+		]
+	]
+}

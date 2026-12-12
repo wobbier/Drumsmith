@@ -1,0 +1,245 @@
+{
+	"Version": 1,
+	"Settings": {
+		"Target": "PostProcess",
+		"Surface": "Transparent",
+		"Injection": "BeforeTonemap"
+	},
+	"Properties": [
+		{
+			"Id": "p1",
+			"Name": "Mass",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				1.0,
+				0.0
+			]
+		},
+		{
+			"Id": "p2",
+			"Name": "Radius",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.2,
+				0.2,
+				0.2,
+				0.2
+			],
+			"Range": [
+				0.0,
+				1.5
+			]
+		},
+		{
+			"Id": "p3",
+			"Name": "Ripple",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.5,
+				0.5,
+				0.5,
+				0.5
+			],
+			"Range": [
+				0.0,
+				2.0
+			]
+		},
+		{
+			"Id": "p4",
+			"Name": "Lens",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.52,
+				1.7778,
+				1.0,
+				0.0
+			]
+		},
+		{
+			"Id": "p5",
+			"Name": "Seconds",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				600.0
+			]
+		}
+	],
+	"Nodes": [
+		{
+			"Id": 1,
+			"Type": "Output",
+			"Position": [
+				0,
+				0
+			],
+			"Settings": {}
+		},
+		{
+			"Id": 2,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-300
+			],
+			"Settings": {
+				"Property": "p1"
+			}
+		},
+		{
+			"Id": 3,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-210
+			],
+			"Settings": {
+				"Property": "p2"
+			}
+		},
+		{
+			"Id": 4,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-120
+			],
+			"Settings": {
+				"Property": "p3"
+			}
+		},
+		{
+			"Id": 5,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-30
+			],
+			"Settings": {
+				"Property": "p4"
+			}
+		},
+		{
+			"Id": 6,
+			"Type": "Property",
+			"Position": [
+				-900,
+				60
+			],
+			"Settings": {
+				"Property": "p5"
+			}
+		},
+		{
+			"Id": 7,
+			"Type": "UV",
+			"Position": [
+				-900,
+				150
+			],
+			"Settings": {}
+		},
+		{
+			"Id": 100,
+			"Type": "CustomFunction",
+			"Position": [
+				-450,
+				0
+			],
+			"Settings": {
+				"Name": "GravityFringe",
+				"Inputs": [
+					{
+						"Name": "Mass",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Radius",
+						"Type": "Float"
+					},
+					{
+						"Name": "Ripple",
+						"Type": "Float"
+					},
+					{
+						"Name": "Lens",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Seconds",
+						"Type": "Float"
+					},
+					{
+						"Name": "UV",
+						"Type": "Vec2"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Color",
+						"Type": "Vec3"
+					}
+				],
+				"Code": "// The colours parting round a black hole: the pass after GravityLens (Drumsmith's VenueLens\n// marker, Docs/Venue-Authoring.md). Blue is bent a little more than red, so everything bright near\n// the hole has a fringe, and the fringe breathes: rings of it go out from the hole with the\n// lens's ripples. Mass, Radius, Ripple, Seconds: as the lens's. Lens: the tangent of half the\n// view's height and its aspect. It moves the picture by a degree at most, so it needs no more\n// picture than the view.\nvec3 mass = normalize(Mass + vec3(0.0, 0.0, 0.000001));\nvec2 ndc = vec2(UV.x * 2.0 - 1.0, 1.0 - UV.y * 2.0);\nvec3 ray = normalize(vec3(ndc.x * Lens.x * Lens.y, ndc.y * Lens.x, 1.0));\nfloat cosT = clamp(dot(ray, mass), -1.0, 1.0);\nfloat theta = acos(cosT);\nvec3 across = ray - mass * cosT;\nacross = across / max(length(across), 0.00001);\nfloat e = max(Radius, 0.0001);\nfloat core = 1.5625 * e * e;\n// As far as the lens bends here, and its ripples' rings going out.\nfloat bend = e * e * theta / (theta * theta + core);\nfloat pulse = 0.5 + 0.5 * sin(theta * 26.0 - Seconds * 9.0);\nfloat part = step(0.0002, Radius) * (0.07 * bend + Ripple * e * 0.05 * pulse * pulse * exp(-theta * 1.4) * theta * theta / (theta * theta + 2.0 * core));\nColor = vec3_splat(0.0);\nfor (int i = 0; i < 3; i++)\n{\n    float beta = theta - part * (float(i) - 1.0);\n    vec3 bent = mass * cos(beta) + across * sin(beta);\n    float ahead = max(bent.z, 0.0001);\n    vec2 at = clamp(vec2(0.5 + 0.5 * bent.x / (ahead * Lens.x * Lens.y), 0.5 - 0.5 * bent.y / (ahead * Lens.x)), vec2_splat(0.001), vec2_splat(0.999));\n    vec3 tap = sgSceneColor(at);\n    if (i == 0) Color.x = tap.x;\n    else if (i == 1) Color.y = tap.y;\n    else Color.z = tap.z;\n}"
+			}
+		}
+	],
+	"Links": [
+		[
+			2,
+			"Out",
+			100,
+			"Mass"
+		],
+		[
+			3,
+			"Out",
+			100,
+			"Radius"
+		],
+		[
+			4,
+			"Out",
+			100,
+			"Ripple"
+		],
+		[
+			5,
+			"Out",
+			100,
+			"Lens"
+		],
+		[
+			6,
+			"Out",
+			100,
+			"Seconds"
+		],
+		[
+			7,
+			"Out",
+			100,
+			"UV"
+		],
+		[
+			100,
+			"Color",
+			1,
+			"Color"
+		]
+	]
+}

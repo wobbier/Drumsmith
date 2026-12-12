@@ -2738,7 +2738,7 @@
       "Title": "The Drummer Hall of Fame at the Event Horizon",
       "VenueBase": "Arena",
       "BuildCost": "High",
-      "VenueWork": "Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit.",
+      "VenueWork": "Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. For Contact, the last song: the Hall falls into the hole (the disc grows, the rotunda and the rings are pulled in, the horizon closes over the band), then a wormhole of indigo cloud, then the multiverse, and the picture switches off as they pass through its floor.",
       "KitLook": "The touring kit with five brass contact pickups and the drilled loonie on the hat stand",
       "OnStage": [
         "drums",
@@ -2885,18 +2885,18 @@
           "GuestCast": {}
         },
         {
-          "Spotify": "https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc",
-          "Artist": "Daft Punk",
-          "Title": "Contact",
-          "DurationSeconds": 384,
+          "Spotify": "https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF",
+          "Artist": "Snarky Puppy",
+          "Title": "What About Me?",
+          "DurationSeconds": 403,
           "Charted": false,
           "ChartStatus": "planned",
           "Alternates": [
-            "https://open.spotify.com/track/0oks4FnzhNp5QPTZtoet7c",
-            "https://open.spotify.com/track/75Ik1zcZSvXSVCFHPwQr4E"
+            "https://open.spotify.com/track/3VcEEhf6NL8oq2e1IxFUVM",
+            "https://open.spotify.com/track/5SZw9E4I8wQfJaVJkVUlaY"
           ],
-          "DrumTest": "Crescendo under fatigue",
-          "PlayingNote": "Build the rolling snare and cymbals against the repeating synth. As the distortion swallows the attack, keep subdividing all the way through the noise tail into the next tune.",
+          "DrumTest": "Leading the ensemble",
+          "PlayingNote": "The funk figure gives everyone a common pulse. Keep it audible through the displaced accents, make a phrase out of the drum feature, and give the ensemble a clear way back in. After a quarter of an hour on the kit, the skill is listening.",
           "StateBefore": [
             "first_ring_turning",
             "second_ring_aligned",
@@ -2904,8 +2904,8 @@
           ],
           "Cue": {
             "On": "outro",
-            "Shot": "wide",
-            "Do": "The fourth ring glows white. The black disc fills the windows until the musicians can see only one another under the rehearsal lamp. The conductor turns to the drummer for the next entrance."
+            "Shot": "band",
+            "Do": "The horns come up over the Hall speakers. The fourth ring glows white and the black disc swells until it fills the windows. Hold the shot on the drummer through the exposed figures, then widen to catch the whole band taking the closing hits from the sticks. The conductor turns to the drummer for the last entrance."
           },
           "StateAfter": [
             "first_ring_turning",
@@ -2921,18 +2921,19 @@
           "GuestCast": {}
         },
         {
-          "Spotify": "https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF",
-          "Artist": "Snarky Puppy",
-          "Title": "What About Me?",
-          "DurationSeconds": 403,
+          "Spotify": "https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc",
+          "Artist": "Daft Punk",
+          "Title": "Contact",
+          "DurationSeconds": 384,
           "Charted": false,
           "ChartStatus": "planned",
           "Alternates": [
-            "https://open.spotify.com/track/3VcEEhf6NL8oq2e1IxFUVM",
-            "https://open.spotify.com/track/5SZw9E4I8wQfJaVJkVUlaY"
+            "https://open.spotify.com/track/0oks4FnzhNp5QPTZtoet7c",
+            "https://open.spotify.com/track/75Ik1zcZSvXSVCFHPwQr4E"
           ],
-          "DrumTest": "Leading the ensemble",
-          "PlayingNote": "The funk figure gives everyone a common pulse. Keep it audible through the displaced accents, make a phrase out of the drum feature, and give the ensemble a clear way back in. After twenty-two minutes on the kit, the last skill is listening.",
+          "DrumTest": "Crescendo under fatigue",
+          "PlayingNote": "Build the rolling snare and cymbals against the repeating synth. As the distortion swallows the attack, keep subdividing all the way to the last hit: the crash that takes you into the wormhole. Nothing after it is yours to play.",
+          "NotesUntil": "section:Long Screaming Outro+0.2|time:290.2",
           "StateBefore": [
             "first_ring_turning",
             "second_ring_aligned",
@@ -2940,9 +2941,9 @@
             "fourth_ring_charged"
           ],
           "Cue": {
-            "On": "outro",
-            "Shot": "band",
-            "Do": "The horns come up over the Hall speakers. The fifth ring turns above the kit. Hold the shot on the drummer through the exposed figures, then widen to catch the whole band taking the closing hits from the sticks."
+            "On": "section:Synth Quads 1a|time:88.8",
+            "Shot": "wide",
+            "Do": "The drums come in and the fifth ring swings into line above the kit. Charge nodes light on every ring and a beam joins the rings' centre to the hole. The clamps let go, and the array starts to turn like a gyroscope: the outer ring flat in the pylons' pins, each ring inside it tumbling across the one outside. Slowly at first."
           },
           "StateAfter": [
             "first_ring_turning",
@@ -2954,9 +2955,664 @@
           "OnStage": [
             "drums",
             "bass",
-            "guitar"
+            "guitar",
+            "vocals"
           ],
-          "GuestCast": {}
+          "GuestCast": {},
+          "Moments": [
+            {
+              "On": "start",
+              "StateAfter": [
+                "at_the_desk"
+              ],
+              "Do": "Contact has nothing to sing after its opening lines, so for this song the singer is not at the mic: they stand at the ring drive desk at the front of the stage, a walnut and brass console with a master dial that reads to 11, five ring levers and a row of meters, facing the house over it with both hands on its rail. (at_the_desk is the song's own: the desk and the singer's place at it are there only in Contact.)"
+            },
+            {
+              "On": "time:0.3",
+              "StateAfter": [
+                "establish_station"
+              ],
+              "Shot": "story/establish_station",
+              "Do": "The song opens on the venue. From outside, on the hole's side: the rotunda hanging in the dark with its two booms reaching out, lit by the hole's own light, the camera drifting in."
+            },
+            {
+              "On": "time:9.4",
+              "StateAfter": [
+                "establish_hall"
+              ],
+              "Shot": "story/establish_hall",
+              "Do": "Inside, from high at the back of the house, coming down: the gala floor, the stage, four rings in line over the band and the fifth adrift, the black disc in the great window."
+            },
+            {
+              "On": "section:NASA Recording 1a-0.05|time:19.1",
+              "StateAfter": [
+                "control_desk"
+              ],
+              "Shot": "story/control_desk",
+              "Do": "The recording starts and it is the singer's voice: at the desk, leaning to its microphone. \"Hey Bob, I'm looking at what Jack was talking about.\" (The chart's lyric syllables open the singer's mouth: the lines have no notes.)"
+            },
+            {
+              "On": "section:NASA Recording 1a+5.3|time:24.45",
+              "StateAfter": [
+                "bright_object"
+              ],
+              "Shot": "story/bright_object",
+              "Do": "\"It's definitely not a particle that's nearby. It is a bright object.\" From behind the rings, through the great window: the hole and its burning disk."
+            },
+            {
+              "On": "section:NASA Recording 1a+10.45|time:29.6",
+              "StateAfter": [
+                "rotating"
+              ],
+              "Shot": "story/rotating",
+              "Do": "\"And it's obviously rotating, because it's flashing.\" Up at the rings from the floor of the house."
+            },
+            {
+              "On": "section:NASA Recording 1a+14.2|time:33.35",
+              "StateAfter": [
+                "desk_voice"
+              ],
+              "Shot": "story/desk_voice",
+              "Do": "Close on the singer, speaking: \"It's way out in the distance. Certainly rotating in a very rhythmic fashion.\""
+            },
+            {
+              "On": "section:NASA Recording 1a+19.75|time:38.9",
+              "StateAfter": [
+                "rhythmic"
+              ],
+              "Shot": "story/rhythmic",
+              "Do": "\"Because the flashes come around almost on time.\" The drummer, waiting on the throne; the kit and its leads running back to the ring pylons."
+            },
+            {
+              "On": "section:NASA Recording 1b+1.36|time:43.7",
+              "StateAfter": [
+                "eleven_oclock"
+              ],
+              "Shot": "story/eleven_oclock",
+              "Do": "\"As we look back at the Earth, it's up at about eleven o'clock.\" Over the singer's shoulder, down on the dial: 0 to 10 in ivory and an 11 in red past the end of the scale. Their right hand goes to it and nudges it from 3 to 4."
+            },
+            {
+              "On": "section:NASA Recording 1b+5.46|time:47.8",
+              "StateAfter": [
+                "diameters"
+              ],
+              "Shot": "story/diameters",
+              "Do": "\"About, maybe, ten or twelve Earth diameters.\" Outside again, from behind the Hall: the rotunda small against the hole. The hand comes off the dial."
+            },
+            {
+              "On": "section:NASA Recording 1b+12.06|time:54.4",
+              "StateAfter": [
+                "something_out_there"
+              ],
+              "Shot": "story/something_out_there",
+              "Do": "\"I don't know whether that does you any good, but there's something out there.\" Down the rings' own axis at the hole, pushing in, as the synth comes in."
+            },
+            {
+              "On": "section:Synth Quads 1a-1.47|time:87.3",
+              "StateAfter": [
+                "arm_fifth"
+              ],
+              "Shot": "story/arm_fifth",
+              "Do": "Over the singer's left shoulder, down on the five ring levers: their left hand goes to the fifth, the only one not yet thrown, and throws it on the downbeat as the drums come in."
+            },
+            {
+              "On": "section:Synth Quads 1a|time:88.8",
+              "StateAfter": [
+                "rush_0"
+              ],
+              "Do": "The rings' turn starts from nothing (rush_ is how fast the array turns, and after the wormhole how fast the tunnel streams)."
+            },
+            {
+              "On": "section:Synth Quads 1a+12|time:100.8",
+              "StateAfter": [
+                "rush_25"
+              ],
+              "Do": "The array is turning: stately, ring inside ring, a core of light in the middle of it."
+            },
+            {
+              "On": "section:Synth Quads 1a+1.63|time:90.4",
+              "StateAfter": [
+                "fifth_thrown"
+              ],
+              "Do": "The lever is over (it is thrown on the cue, as the drums come in and the fifth ring swings into line); the hand goes back to the rail."
+            },
+            {
+              "On": "section:Powerful Synth 2a|time:135.2",
+              "StateAfter": [
+                "drive_up"
+              ],
+              "Shot": "story/drive_up",
+              "Do": "The break, with the drums out: the singer turns the drive up. The right hand on the dial, 4 to 7, eyes on it."
+            },
+            {
+              "On": "section:Powerful Synth 2a+4.2|time:139.4",
+              "StateAfter": [
+                "drive_set"
+              ],
+              "Do": "The hand comes off the dial."
+            },
+            {
+              "On": "section:Powerful Synth 2b|time:150.7",
+              "StateAfter": [
+                "drive_more"
+              ],
+              "Do": "And again: 7 to 9."
+            },
+            {
+              "On": "section:Powerful Synth 2b+3.6|time:154.3",
+              "StateAfter": [
+                "drive_held"
+              ],
+              "Do": "The hand comes off the dial."
+            },
+            {
+              "On": "section:Hey, The Drums Are Back!-3.26|time:162.9",
+              "StateAfter": [
+                "reach_dial"
+              ],
+              "Do": "The singer's right hand goes back to the dial, wound back to turn it a long way."
+            },
+            {
+              "On": "section:Hey, The Drums Are Back!-2.61|time:163.55",
+              "StateAfter": [
+                "to_eleven"
+              ],
+              "Shot": "story/to_eleven",
+              "Do": "Up to eleven. Over the shoulder, tight on the dial and the hand on it: 9 to 10, the end of the scale; a beat; and past it, to the red 11, a tenth of a second before the drums come back. (The next moment is the consequence: the lamp by the 11 and the overload row light red, the array runs away, and the hole starts on the Hall.)"
+            },
+            {
+              "On": "section:Hey, The Drums Are Back!|time:166.2",
+              "StateAfter": [
+                "tremor",
+                "rush_32",
+                "ride_30",
+                "lens_0",
+                "cross_0"
+              ],
+              "Shot": "story/tremor",
+              "Do": "The drums come back and the Hall jolts, and the array kicks on, twice as fast inside a second: it is running away. The hole takes the outside of the Hall first. From out past the end of one of the two booms that reach from under the great window toward the hole, looking back along it at the lit rotunda: the beacon mast at its tip shakes, snaps off and goes by the lens toward the hole, then a radiator panel, a tank, another panel, and the last bay of the truss itself. Nothing inside the Hall has moved yet. (The hole is behind this camera: on the cut the Hall's picture of it in the window becomes the real thing, traced, with the same size and tilt.) From here until 3:17 the booms go on losing a piece every few seconds, seen through the window."
+            },
+            {
+              "On": "section:Hey, The Drums Are Back!+0.84|time:167.0",
+              "StateAfter": [
+                "rush_75"
+              ],
+              "Do": "The rings have kicked on."
+            },
+            {
+              "On": "section:Hey, The Drums Are Back!+1.4|time:167.6",
+              "StateAfter": [
+                "braced"
+              ],
+              "Do": "The singer lets go of the dial and takes hold of the desk's rail with both hands: it is all they do from here, braced at the desk while the Hall goes, until the desk goes too."
+            },
+            {
+              "On": "section:Hey, The Drums Are Back!+6|time:172.2",
+              "StateAfter": [
+                "ride_5"
+              ],
+              "Do": "The jolt dies away to a tremble that doesn't stop."
+            },
+            {
+              "On": "section:Synth Quads 2a|time:197.1",
+              "StateAfter": [
+                "falling_in",
+                "rush_95",
+                "ride_45",
+                "lens_10",
+                "cross_10"
+              ],
+              "Shot": "story/falling_in",
+              "Do": "3:17, as the song starts to speed up: the Hall is being sucked into the black hole, from the outside in. The disc starts to grow in the great window. What is left of the two booms and the walkway under the window is stripped off in the first seconds, piece after piece; then the window itself goes, its transoms, mullions and columns torn out from the top down, and glass with them. Only once the window is open does anything inside move: from six seconds in the first guests are plucked off the floor, one at a time, and from eight the plaques, the great plates and the friezes start to tear off the walls, the ones beside the window first, each rattling before it snaps, faster as it goes."
+            },
+            {
+              "On": "section:Synth Quads 2a+6|time:203.1",
+              "StateAfter": [
+                "taken_0"
+              ],
+              "Do": "The window is open and the house starts to go, a guest at a time (taken_ is the share of the house the hole has taken): whoever stands nearest the hole is dragged off their feet, arms up, and goes over the band's heads and out, tumbling, drawn out long and thin as they reach it. About one a second at first."
+            },
+            {
+              "On": "section:Synth Quads 2b|time:212.6",
+              "StateAfter": [
+                "tearing",
+                "rush_140",
+                "ride_70",
+                "lens_20",
+                "cross_12",
+                "taken_3"
+              ],
+              "Shot": "story/tearing",
+              "Do": "The dome rips away in pieces. Guests are going every second now, and the plates off the walls in twos and threes. The hole's light on what is left is fiercer; straight lines near the hole are arcs."
+            },
+            {
+              "On": "section:Synth Quads 2c|time:228.1",
+              "StateAfter": [
+                "breaking",
+                "rush_200",
+                "ride_100",
+                "lens_32",
+                "cross_15",
+                "taken_22"
+              ],
+              "Shot": "story/breaking",
+              "Do": "The columns and the gallery walls break off, the hole's side first and round to the doors, and the house is going five a second and faster. The array is whirling now, and five seconds in the outer ring starts to throw itself apart: a piece works loose, snaps off the way it was going and is taken by the hole, then the next."
+            },
+            {
+              "On": "section:Synth Quads 3a-2|time:241.5",
+              "StateAfter": [
+                "taken_80"
+              ],
+              "Do": "Four in five of the house have gone, a stream of them over the stage; the last go in a rush as the floor breaks up."
+            },
+            {
+              "On": "section:Synth Quads 3a|time:243.5",
+              "StateAfter": [
+                "hall_torn",
+                "rush_290",
+                "ride_130",
+                "lens_46",
+                "cross_19"
+              ],
+              "Shot": "story/hall_torn",
+              "Do": "The last of the outer ring goes and the second starts to; the third follows it. What is left of the shell goes at once and the floor breaks up under the last of the house, who go with it. Under where the floor was is the accretion disk: a sea of fire reaching out from the hole, coming up at them (the disk tips until they skim it). The band is left playing on the stage dais, a raft of marble. The hole's black is a third of the way up the sky."
+            },
+            {
+              "On": "section:Synth Quads 3a+0.8|time:244.3",
+              "StateAfter": [
+                "taken_100"
+              ],
+              "Do": "The last guest has left the floor."
+            },
+            {
+              "On": "section:Synth Quads 3a+5.5|time:249.0",
+              "StateAfter": [
+                "crowd_gone"
+              ],
+              "Do": "(Nobody is left in the air: the crowd is switched off.)"
+            },
+            {
+              "On": "section:Synth Quads 3b|time:259.0",
+              "StateAfter": [
+                "rings_taken",
+                "rush_420",
+                "ride_150",
+                "lens_62",
+                "cross_24"
+              ],
+              "Shot": "story/rings_taken",
+              "Do": "From below: the last two rings, whirling too fast to follow round a core of light swollen to three times its size, throw themselves apart a piece at a time, the fourth and then the fifth. As the last piece goes (three seconds before the horizon) the core flares and is gone, and the beam with it. The raft is skimming the disk now: burning gas streams across the stage from the house's left to its right, and the far side of the disk stands over the hole's black in an arch."
+            },
+            {
+              "On": "section:Synth Quads 3b+13.5|time:272.5",
+              "StateAfter": [
+                "rush_600"
+              ],
+              "Do": "(The array's turn at its fastest, as the last of it goes.)"
+            },
+            {
+              "On": "section:Synth Quads 3c|time:274.5",
+              "StateAfter": [
+                "horizon",
+                "ride_165",
+                "lens_80",
+                "cross_29"
+              ],
+              "Shot": "story/horizon",
+              "Do": "They go through the event horizon, in one take. From the house's side, past the band on its raft: the hole's black is most of the picture, the burning disk squeezed round its edge. The camera starts round the band, by the house's left, climbing. Everything that stood on the raft is torn off it, a thing at a time."
+            },
+            {
+              "On": "section:Synth Quads 3c+2|time:276.5",
+              "StateAfter": [
+                "band_kit_decays"
+              ],
+              "Do": "The kit starts to decay: from here each piece of it is torn off toward the hole as soon as its own last note of the chart has been played, so the drummer plays the song out on less and less of a kit. The ride and whatever else has nothing left to play go first, straining and shaking and then gone; the hi-hat after its last stroke at 4:46, the snare at 4:48, the toms through the last fill, and the kick and the crash on the last note, the downbeat of the outro. The stands and the throne follow, the drummer comes up off it, and the sticks are pulled out of their hands last. There are no notes after the last one: the player watches."
+            },
+            {
+              "On": "section:Synth Quads 3c+3.1|time:277.6",
+              "StateAfter": [
+                "cross_34"
+              ],
+              "Do": "The black is a third of the sky and spreading faster. The camera's turn round the band quickens."
+            },
+            {
+              "On": "section:Synth Quads 3c+4.3|time:278.8",
+              "StateAfter": [
+                "desk_goes"
+              ],
+              "Do": "The desk has been rattling under the singer's hands for a second; they let go as it snaps off the dais and goes, a moment before everything else the band holds."
+            },
+            {
+              "On": "section:Synth Quads 3c+5.4|time:279.9",
+              "StateAfter": [
+                "band_stripped"
+              ],
+              "Do": "Everything the band stands beside and holds is torn from them, toward the hole: the amps, the wedges and the mic stands off the stage in the first second, then the singer's mic out of their hand, the guitar off its strap with the guitarist's arms drawn out after it, and the bass. Each strains and shakes before it goes. Their hands are empty from here."
+            },
+            {
+              "On": "section:Synth Quads 3c+6.2|time:280.7",
+              "StateAfter": [
+                "cross_51",
+                "red_0"
+              ],
+              "Do": "Half the sky: side on to the fall, the black's edge is a wall across the picture, the disk and the stars bent along it."
+            },
+            {
+              "On": "section:Synth Quads 3c+7.5|time:282.0",
+              "StateAfter": [
+                "band_pulled"
+              ],
+              "Do": "The band goes after it. They come up off the deck tumbling, turn to face the hole and go at it head first, arms swept back or stretched out ahead, legs trailing, strung out along the way; the drummer still on the throne and still playing, the kit going over nose first with them."
+            },
+            {
+              "On": "section:Synth Quads 3c+7.75|time:282.25",
+              "StateAfter": [
+                "cross_66"
+              ],
+              "Do": "Past it. The stage has been coming apart under them since the horizon, a layer at a time: its rim, the deck from the edge in, the joists and ring beams under it, the road cases and cable drums stored there, the footings. Now the tiles they stood on go, and the drum riser."
+            },
+            {
+              "On": "section:Synth Quads 3c+9.3|time:283.8",
+              "StateAfter": [
+                "last_light",
+                "lens_70",
+                "cross_76",
+                "red_30"
+              ],
+              "Do": "No cut: the camera has come round to the hole's side of the band, who are coming at it head first with the last of the stage streaming past them. What is left of the outside is a circle behind them, the whole sky drawn into it, the disk a band across it and a ring round its rim, the Milky Way through it. It is their only light."
+            },
+            {
+              "On": "section:Synth Quads 3c+11|time:285.5",
+              "StateAfter": [
+                "cross_80"
+              ],
+              "Do": "The camera has stopped. The circle is closing behind the band."
+            },
+            {
+              "On": "section:Synth Quads 3c+12.4|time:286.9",
+              "StateAfter": [
+                "cross_84",
+                "red_60",
+                "lens_45"
+              ],
+              "Do": "A quarter of the size, closing and going red; its light on the band starts to die."
+            },
+            {
+              "On": "section:Long Screaming Outro-1.8|time:288.2",
+              "StateAfter": [
+                "cross_89",
+                "red_82"
+              ],
+              "Do": "A coin of red light behind them."
+            },
+            {
+              "On": "section:Long Screaming Outro-0.7|time:289.3",
+              "StateAfter": [
+                "cross_100",
+                "red_95"
+              ],
+              "Do": "The circle closes to a point and goes out. It is dark."
+            },
+            {
+              "On": "section:Long Screaming Outro-0.2|time:289.8",
+              "StateAfter": [
+                "ride_180",
+                "lens_18"
+              ],
+              "Do": "The last instant before the wormhole: the shake at its worst, in the dark."
+            },
+            {
+              "On": "section:Long Screaming Outro|time:290",
+              "StateAfter": [
+                "wormhole",
+                "ride_0",
+                "lens_0!",
+                "cross_off",
+                "rush_100!",
+                "stretch_0",
+                "split_0"
+              ],
+              "Shot": "story/wormhole",
+              "Do": "4:50, the last note: out of the dark, falling down the wormhole head first, as at the end of Outer Wilds: a tunnel of dark indigo cloud in rolls, turning slowly and streaming past, with a small black disc in a bright ring far ahead. From behind them: the last of the kit, taken on that note (the kick, the crash, the stands, then the sticks), is still going away down the tunnel ahead of them, and the drummer comes off the throne. Stretches of the wall light up from inside on the beat, a different turn of them each beat, and the far end flares on the song's accents. From here the fall gathers speed in phrases of four bars: at the start of each the tunnel kicks on, is drawn out longer and closes in (rush_ is the stream's speed; the shake and the bend of the picture go up with it). And from here they are drawn out (stretch_ is how many hundredths of their own length the fall has added to each of them, toward the far end, the head end the most, and thinner as they go): a third longer by the second shot, twice their length by the fourth, four times by the sixth, ten times and thin as rope as the end comes at them."
+            },
+            {
+              "On": "section:Long Screaming Outro+7.75|time:297.75",
+              "StateAfter": [
+                "worm_side",
+                "rush_102.4",
+                "ride_12",
+                "lens_6",
+                "stretch_30",
+                "split_12"
+              ],
+              "Shot": "story/worm_side",
+              "Do": "Beside them: four bodies laid out head first, arms swept back or stretched out ahead, legs trailing, the wall going by behind."
+            },
+            {
+              "On": "section:Long Screaming Outro+8.75|time:298.75",
+              "StateAfter": [
+                "rush_120"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+15.5|time:305.5",
+              "StateAfter": [
+                "worm_face",
+                "rush_122.88",
+                "ride_22",
+                "lens_10",
+                "stretch_70",
+                "split_18"
+              ],
+              "Shot": "story/worm_face",
+              "Do": "From ahead of them, low: they come on at the lens, the tunnel closing away behind them."
+            },
+            {
+              "On": "section:Long Screaming Outro+16.5|time:306.5",
+              "StateAfter": [
+                "rush_144"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+23.25|time:313.25",
+              "StateAfter": [
+                "worm_drummer",
+                "rush_147.48",
+                "ride_34",
+                "lens_14",
+                "stretch_120",
+                "split_26"
+              ],
+              "Shot": "story/worm_drummer",
+              "Do": "The drummer, close: empty hands, the kit gone. Streaks of the cloud's light go by faster."
+            },
+            {
+              "On": "section:Long Screaming Outro+24.25|time:314.25",
+              "StateAfter": [
+                "rush_173"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+31|time:321",
+              "StateAfter": [
+                "wormhole_deep",
+                "rush_177.08",
+                "ride_48",
+                "lens_18",
+                "stretch_190",
+                "split_34"
+              ],
+              "Shot": "story/wormhole_deep",
+              "Do": "Half way down, from well ahead of them looking back: small in it, and it is long."
+            },
+            {
+              "On": "section:Long Screaming Outro+32|time:322",
+              "StateAfter": [
+                "rush_207"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+38.75|time:328.75",
+              "StateAfter": [
+                "worm_wide",
+                "rush_212.04",
+                "ride_64",
+                "lens_24",
+                "stretch_290",
+                "split_42",
+                "gather_0"
+              ],
+              "Shot": "story/worm_wide",
+              "Do": "From far behind them: the tunnel is narrow now, its rolls drawn out to four times their length and going by very fast."
+            },
+            {
+              "On": "section:Long Screaming Outro+39.75|time:329.75",
+              "StateAfter": [
+                "rush_249"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+46.5|time:336.5",
+              "StateAfter": [
+                "worm_under",
+                "rush_255",
+                "ride_84",
+                "lens_30",
+                "stretch_430",
+                "split_50",
+                "gather_35"
+              ],
+              "Shot": "story/worm_under",
+              "Do": "From under them and a little behind, looking up past their chests the way they are going: their heads are back, looking down the tunnel at what is coming."
+            },
+            {
+              "On": "section:Long Screaming Outro+47.5|time:337.5",
+              "StateAfter": [
+                "rush_299"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+54.25|time:344.25",
+              "StateAfter": [
+                "worm_end",
+                "rush_306.08",
+                "ride_108",
+                "lens_38",
+                "stretch_640",
+                "split_58",
+                "gather_70"
+              ],
+              "Shot": "story/worm_end",
+              "Do": "Behind them again and tight. Eleven seconds from the end, the far end starts up the tunnel at them: the black dot in the light becomes a black wall with a bright rim, eating the tunnel a roll at a time."
+            },
+            {
+              "On": "section:Long Screaming Outro+55.25|time:345.25",
+              "StateAfter": [
+                "rush_358"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Long Screaming Outro+62|time:352",
+              "StateAfter": [
+                "worm_crash",
+                "rush_366.64",
+                "ride_140",
+                "lens_48",
+                "stretch_950",
+                "split_66",
+                "gather_100"
+              ],
+              "Shot": "story/worm_crash",
+              "Do": "The last of it: the black takes the whole tunnel, they go into it one after another, and it reaches the lens on the last hit."
+            },
+            {
+              "On": "section:Long Screaming Outro+63|time:353",
+              "StateAfter": [
+                "rush_430"
+              ],
+              "Do": "The kick: the tunnel is going by faster again."
+            },
+            {
+              "On": "section:Static-0.1|time:355.65",
+              "StateAfter": [
+                "rush_560",
+                "ride_220",
+                "lens_70",
+                "stretch_1500",
+                "split_80"
+              ],
+              "Do": "The instant before they hit: the shake and the bend of the picture at their worst. The band is at its longest: threads."
+            },
+            {
+              "On": "section:Static|time:355.75",
+              "StateAfter": [
+                "multiverse",
+                "band_adrift",
+                "far_30000!",
+                "haze_0!",
+                "ride_70!",
+                "lens_0!",
+                "stretch_350!",
+                "split_40!",
+                "gather_0!"
+              ],
+              "Shot": "story/multiverse",
+              "Do": "5:55, the last hit, and the song is static: they crash through the tunnel's end and are thrown out of a mouth into the multiverse, tumbling, with a burst of the tunnel's light. From ahead of them looking back: the mouth they came out of falls away behind them while the void goes by, fast and then slower. A void with no walls, hung in every direction with the mouths of other wormholes, each rolled out of its own colour of cloud with its own light down its throat: near ones, far ones kilometres off, and past those their lights strung out in threads to the edge of sight. No kit, no guitars: the band hangs weightless, turning slowly over. What the fall did to them comes off as they are thrown out: they snap back to their own shapes inside a second (stretch_350!, then stretch_0)."
+            },
+            {
+              "On": "section:Static+0.8|time:356.55",
+              "StateAfter": [
+                "stretch_0",
+                "split_0"
+              ],
+              "Do": "They are themselves again."
+            },
+            {
+              "On": "section:Static+2.4|time:358.15",
+              "StateAfter": [
+                "void_ahead"
+              ],
+              "Shot": "story/void_ahead",
+              "Do": "From behind them, the way they are going: mouth after mouth comes up out of the dark ahead and goes by on every side, slower and slower, as the throw leaves them."
+            },
+            {
+              "On": "section:Static+2.5|time:358.25",
+              "StateAfter": [
+                "ride_0"
+              ],
+              "Do": "The jolt of the crash has died away. They hang, sinking: far below there is a floor to it all, a sea of cloud in rings, kilometres across, and it is coming up."
+            },
+            {
+              "On": "section:Static+5.5|time:361.25",
+              "StateAfter": [
+                "void_vast"
+              ],
+              "Shot": "story/void_vast",
+              "Do": "How far down it goes: from over them, looking down past the band at the floor far below, mouths hanging in between and coming up past them faster and faster."
+            },
+            {
+              "On": "section:Static+11|time:366.75",
+              "StateAfter": [
+                "floor_rises"
+              ],
+              "Shot": "story/floor_rises",
+              "Do": "From over the band, steeply down on them: they are falling now, and the floor comes up under them, its rings opening out until they fill the picture."
+            },
+            {
+              "On": "section:Static+17.65|time:373.4",
+              "StateAfter": [
+                "tv_off"
+              ],
+              "Do": "They pass through the floor and the picture switches off like a tube television: squeezed to a white line, the line to a dot, the dot dying away as the static cuts out. It stays dark."
+            }
+          ]
         }
       ],
       "Reward": {
@@ -2965,7 +3621,7 @@
         "Room": "studio",
         "Placement": "beside the practice pad, open to the first page",
         "MovesInto": null,
-        "Description": "The rings strike together on your cutoff. Their returning pulse pinches the black hole shut. Stars reappear through its centre. In the silence, the conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue."
+        "Description": "The fifth ring arms on Contact and the Hall goes in anyway: through the horizon, down the wormhole and out across the multiverse, until the picture switches off. When it comes back on the Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue."
       },
       "AuditionAfter": null,
       "StateFlags": [
@@ -2973,7 +3629,19 @@
         "second_ring_aligned",
         "third_ring_locked",
         "fourth_ring_charged",
-        "fifth_ring_armed"
+        "fifth_ring_armed",
+        "tremor",
+        "falling_in",
+        "tearing",
+        "breaking",
+        "hall_torn",
+        "rings_taken",
+        "horizon",
+        "last_light",
+        "wormhole",
+        "wormhole_deep",
+        "multiverse",
+        "floor_rises"
       ],
       "DurationSeconds": 1729,
       "OnPass": {

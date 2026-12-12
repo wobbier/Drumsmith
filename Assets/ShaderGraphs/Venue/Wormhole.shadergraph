@@ -1,0 +1,564 @@
+{
+	"Version": 1,
+	"Settings": {
+		"Target": "Unlit",
+		"Surface": "Opaque",
+		"RenderFace": "Both",
+		"CastShadows": false,
+		"Fog": false
+	},
+	"Properties": [
+		{
+			"Id": "p1",
+			"Name": "Deep",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.05,
+				0.04,
+				0.2,
+				1.0
+			],
+			"IsColor": true
+		},
+		{
+			"Id": "p2",
+			"Name": "Lip",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.56,
+				0.52,
+				0.93,
+				1.0
+			],
+			"IsColor": true
+		},
+		{
+			"Id": "p3",
+			"Name": "Glow",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Range": [
+				0.0,
+				8.0
+			]
+		},
+		{
+			"Id": "p4",
+			"Name": "Swirl",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Range": [
+				0.0,
+				8.0
+			]
+		},
+		{
+			"Id": "p5",
+			"Name": "Origin",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			]
+		},
+		{
+			"Id": "p6",
+			"Name": "Axis",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				1.0,
+				0.0
+			]
+		},
+		{
+			"Id": "p7",
+			"Name": "Far",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				1000.0
+			]
+		},
+		{
+			"Id": "p8",
+			"Name": "Pulse",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				4.0
+			]
+		},
+		{
+			"Id": "p9",
+			"Name": "Flash",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.75,
+				0.8,
+				1.0,
+				1.0
+			],
+			"IsColor": true
+		},
+		{
+			"Id": "p10",
+			"Name": "Arc",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			]
+		},
+		{
+			"Id": "p11",
+			"Name": "Mist",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				1.0
+			],
+			"IsColor": true
+		},
+		{
+			"Id": "p12",
+			"Name": "Veil",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				8.0
+			]
+		},
+		{
+			"Id": "p13",
+			"Name": "Back",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				1000.0
+			]
+		}
+	],
+	"Nodes": [
+		{
+			"Id": 1,
+			"Type": "Output",
+			"Position": [
+				0,
+				0
+			]
+		},
+		{
+			"Id": 2,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-300
+			],
+			"Settings": {
+				"Property": "p1"
+			}
+		},
+		{
+			"Id": 3,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-210
+			],
+			"Settings": {
+				"Property": "p2"
+			}
+		},
+		{
+			"Id": 4,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-120
+			],
+			"Settings": {
+				"Property": "p3"
+			}
+		},
+		{
+			"Id": 5,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-30
+			],
+			"Settings": {
+				"Property": "p4"
+			}
+		},
+		{
+			"Id": 6,
+			"Type": "Property",
+			"Position": [
+				-900,
+				60
+			],
+			"Settings": {
+				"Property": "p5"
+			}
+		},
+		{
+			"Id": 7,
+			"Type": "Property",
+			"Position": [
+				-900,
+				150
+			],
+			"Settings": {
+				"Property": "p6"
+			}
+		},
+		{
+			"Id": 8,
+			"Type": "Property",
+			"Position": [
+				-900,
+				240
+			],
+			"Settings": {
+				"Property": "p7"
+			}
+		},
+		{
+			"Id": 9,
+			"Type": "UV",
+			"Position": [
+				-900,
+				330
+			]
+		},
+		{
+			"Id": 10,
+			"Type": "Time",
+			"Position": [
+				-900,
+				420
+			]
+		},
+		{
+			"Id": 11,
+			"Type": "Position",
+			"Position": [
+				-900,
+				510
+			],
+			"Settings": {
+				"Space": "World"
+			}
+		},
+		{
+			"Id": 12,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				330
+			],
+			"Settings": {
+				"Property": "p8"
+			}
+		},
+		{
+			"Id": 13,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				420
+			],
+			"Settings": {
+				"Property": "p9"
+			}
+		},
+		{
+			"Id": 14,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				510
+			],
+			"Settings": {
+				"Property": "p10"
+			}
+		},
+		{
+			"Id": 15,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				600
+			],
+			"Settings": {
+				"Property": "p11"
+			}
+		},
+		{
+			"Id": 16,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				690
+			],
+			"Settings": {
+				"Property": "p12"
+			}
+		},
+		{
+			"Id": 17,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				780
+			],
+			"Settings": {
+				"Property": "p13"
+			}
+		},
+		{
+			"Id": 100,
+			"Type": "CustomFunction",
+			"Position": [
+				-450,
+				0
+			],
+			"Settings": {
+				"Name": "Vortex",
+				"Inputs": [
+					{
+						"Name": "Deep",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Lip",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Glow",
+						"Type": "Float"
+					},
+					{
+						"Name": "Swirl",
+						"Type": "Float"
+					},
+					{
+						"Name": "Origin",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Axis",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Far",
+						"Type": "Float"
+					},
+					{
+						"Name": "Pulse",
+						"Type": "Float"
+					},
+					{
+						"Name": "Flash",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Arc",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Mist",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Veil",
+						"Type": "Float"
+					},
+					{
+						"Name": "Back",
+						"Type": "Float"
+					},
+					{
+						"Name": "UV",
+						"Type": "Vec2"
+					},
+					{
+						"Name": "Seconds",
+						"Type": "Float"
+					},
+					{
+						"Name": "World",
+						"Type": "Vec3"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Color",
+						"Type": "Vec3"
+					}
+				],
+				"Code": "// The stuff a wormhole is rolled out of (Drumsmith's StoryEventHorizon, Tools/Venues/\n// story_event_horizon_beyond.py): dark indigo smoke that catches the light on each roll's lip.\n// UV.x runs round a roll (whole numbers meet), UV.y from where it tucks under the roll before\n// (0) to its lip (1). Far > 0: brighter the further along Axis from Origin, toward the far end,\n// and lost in the far end's light by the time it gets there: it turns to Mist, the colour the\n// far end's own glow has at its rim, so the tunnel has no end to see, only a light it goes into.\n// Veil > 0 (the far end's glow): Mist where UV.y is 0, the cloud's own colour where it is 1.\n// Back > 0: darker the further behind Origin, to black over Back metres (the way they came).\n// Pulse, Flash and Arc: below.\nfloat around = UV.x * 6.2831853;\nvec2 ring = vec2(cos(around), sin(around));\nfloat drift = Seconds * Swirl;\nvec2 q = vec2(ring.x * 2.6 + UV.y * 2.3 + drift * 0.07, ring.y * 2.6 - UV.y * 1.9 - drift * 0.11);\nfloat eddy = sgGradientNoise(q, 1.0);\nvec2 s = vec2(ring.x * 5.6 + UV.y * 5.2 + eddy * 2.6 + drift * 0.13, ring.y * 5.6 - UV.y * 4.4 + eddy * 1.7);\nfloat wisps = sgGradientNoise(s, 1.0);\nfloat fine = sgValueNoise(s * vec2(2.3, 3.1) + vec2(wisps, eddy), 1.0);\nfloat smoke = clamp(0.62 * wisps + 0.38 * fine + 0.5 * eddy - 0.28, 0.0, 1.0);\nfloat lip = smoothstep(0.15, 1.0, UV.y);\nfloat tone = clamp((0.05 + 0.95 * lip * lip) * (0.18 + 1.7 * smoke * smoke + 0.35 * smoke), 0.0, 1.0);\nfloat along = dot(World - Origin, Axis) / max(Far, 0.001);\nfloat ahead = step(0.0001, Far) * smoothstep(-0.25, 1.0, along);\nvec3 hue = Deep + (Lip - Deep) * vec3_splat(tone);\nColor = hue * vec3_splat(Glow * (0.25 + 0.75 * tone) * (1.0 + 2.4 * ahead * ahead));\n// A stretch of the wall lit from inside (a VenueBeat drives Pulse: 0 at rest, 1 on the beat). Arc: the\n// middle of the stretch round the roll and half its width, in turns of UV.x (no width: all the way round).\nfloat apart = abs(fract(UV.x - Arc.x + 0.5) - 0.5);\nfloat stretch = Arc.y > 0.0001 ? 1.0 - smoothstep(0.5 * Arc.y, Arc.y, apart) : 1.0;\n// (Squared: bright on its beat and gone by the next, whatever is left of the move.)\nColor = Color + Flash * vec3_splat(Pulse * abs(Pulse) * stretch * (0.04 + 1.5 * smoke * smoke + 0.9 * lip * lip * (0.3 + smoke)));\n// Into the far end's light, and out of the dark behind.\nfloat lost = step(0.0001, Far) * smoothstep(0.12, 0.95, along);\nfloat veiled = step(0.0001, Veil) * pow(clamp(1.0 - UV.y, 0.0, 1.0), max(Veil, 0.0001));\nColor = mix(Color, Mist * vec3_splat(1.0 + 0.25 * smoke), vec3_splat(max(lost * sqrt(lost), veiled)));\nfloat gone = step(0.0001, Back) * clamp(-dot(World - Origin, Axis) / max(Back, 0.001), 0.0, 1.0);\nColor = Color * vec3_splat((1.0 - gone) * (1.0 - gone));"
+			}
+		}
+	],
+	"Links": [
+		[
+			2,
+			"Out",
+			100,
+			"Deep"
+		],
+		[
+			3,
+			"Out",
+			100,
+			"Lip"
+		],
+		[
+			4,
+			"Out",
+			100,
+			"Glow"
+		],
+		[
+			5,
+			"Out",
+			100,
+			"Swirl"
+		],
+		[
+			6,
+			"Out",
+			100,
+			"Origin"
+		],
+		[
+			7,
+			"Out",
+			100,
+			"Axis"
+		],
+		[
+			8,
+			"Out",
+			100,
+			"Far"
+		],
+		[
+			9,
+			"Out",
+			100,
+			"UV"
+		],
+		[
+			10,
+			"Time",
+			100,
+			"Seconds"
+		],
+		[
+			11,
+			"Out",
+			100,
+			"World"
+		],
+		[
+			12,
+			"Out",
+			100,
+			"Pulse"
+		],
+		[
+			13,
+			"Out",
+			100,
+			"Flash"
+		],
+		[
+			14,
+			"Out",
+			100,
+			"Arc"
+		],
+		[
+			15,
+			"Out",
+			100,
+			"Mist"
+		],
+		[
+			16,
+			"Out",
+			100,
+			"Veil"
+		],
+		[
+			17,
+			"Out",
+			100,
+			"Back"
+		],
+		[
+			100,
+			"Color",
+			1,
+			"Color"
+		]
+	]
+}

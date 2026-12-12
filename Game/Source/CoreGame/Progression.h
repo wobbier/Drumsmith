@@ -143,6 +143,11 @@ struct ProgressionStorySong
     // bodies on the road). Its moments can land in it ("last_note+6"). 0: as the recording ends.
     double OutroSeconds = 0.0;
 };
+    // The chart stops here: a cue (VenueShow::StoryCueTime: "section:Outro+0.2", "time:290")
+    // after which the song has no notes in this set, whatever the chart has. The recording plays
+    // on to its end and the venue has the rest of it to itself (the player watches). Empty: the
+    // whole chart.
+    std::string NotesUntil;
 
 // A booking of story mode (Design/Story-Mode-Setlists.md): five songs at one venue, opened one
 // at a time. A song is beaten by a run that reaches PassAccuracy (GigSession::SongBeaten is the

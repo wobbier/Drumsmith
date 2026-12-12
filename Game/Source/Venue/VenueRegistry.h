@@ -132,7 +132,25 @@ public:
             double CaptionSeconds = 4.0;
         };
         std::vector<Moment> Moments;
+        // A cue after which the song has no notes in this set (ProgressionStorySong::NotesUntil).
+        std::string NotesUntil;
         bool Active() const { return !Set.empty(); }
+        // The song has the flag: set before it, at its cue or in one of its moments.
+        bool Has( const std::string& inFlag ) const
+        {
+            if( Flags.count( inFlag ) > 0 || AtCue.count( inFlag ) > 0 )
+            {
+                return true;
+            }
+            for( const Moment& moment : Moments )
+            {
+                if( moment.Flags.count( inFlag ) > 0 )
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
     };
     static StoryStage& Story()
     {

@@ -47,6 +47,59 @@ public:
     // The venue is on the move (VenueInfo::Ride; set every frame, 0 none): every camera rattles
     // with the road, heaves on its springs and takes the bumps. Aerial shots don't.
     void SetRide( float inRide ) { m_rideTarget = inRide < 0.f ? 0.f : inRide; }
+    // The picture switched off like a tube television's (the story flag tv_off): how many seconds
+    // ago, or under 0 while it is on. The venue's picture collapses to a line, the line to a dot,
+    // and the dot dies away (kPictureOffGraph); it stays dark for as long as this says so.
+    void SetPictureOff( float inSeconds ) { m_pictureOff = inSeconds; }
+    // Gravity bending the picture round a mass at inAt (world space): how far off it the bend
+    // reaches in degrees (0: no lens), how strong the ripples and the twist are, the light that
+    // fills what the camera has no picture of, and the song's seconds (the ripples' clock). Set
+    // every frame (VenueShow::UpdateStoryLens: the venue's VenueLens and the song's lens_ flags).
+    void SetLens( const Vector3& inAt, float inDegrees, float inRipple, const Vector3& inLight, float inSeconds )
+    {
+        m_lensAt = inAt;
+        m_lensDegrees = inDegrees;
+        m_lensRipple = inRipple;
+        m_lensLight = inLight;
+        m_lensSeconds = inSeconds;
+    }
+    // The hole the lens is round, traced behind the scene (the venue's VenueLens from the song's
+    // first cross_ flag; GravityLens.glsl). Set every frame with SetLens.
+    struct LensHole
+    {
+        bool Traced = false;
+        // The way to it and how far off it stands (world; metres): the same for every camera,
+        // as the sky is.
+        Vector3 Toward = Vector3( 0.f, 0.f, 1.f );
+        float Stands = 100.f;
+        // How much of the sky its black takes, 0 to 1 of the whole (never less than it takes
+        // from where the camera stands): the camera hangs at the distance that makes it so.
+        float Cross = 0.f;
+        // The radius of its horizon, metres.
+        float Horizon = 0.f;
+        // The disk: its axis (world), inner and outer edge (horizon radii), heat and tint.
+        Vector3 Axis = Vector3( 0.f, 1.f, 0.f );
+        float DiskInner = 1.65f;
+        float DiskOuter = 10.f;
+        float DiskHeat = 1.f;
+        Vector3 Tint = Vector3( 1.f, 1.f, 1.f );
+        // The night sky: the Milky Way round Pole, brightest toward Centre (world).
+        Vector3 Pole = Vector3( 0.f, 1.f, 0.f );
+        Vector3 Centre = Vector3( 0.f, 0.f, 1.f );
+        float Stars = 1.f;
+        float MilkyWay = 1.f;
+        // How far the outside's light is shifted to the red, 0 to 1.
+        float Red = 0.f;
+        // What is nearer the camera than this is left unbent once the black is a good part of
+        // the sky (metres; 0: nothing is).
+        float Near = 0.f;
+    };
+    void SetHole( const LensHole& inHole ) { m_hole = inHole; }
+    // The hole's black as an angle off its middle (radians) for a camera hanging inDistance
+    // horizon radii from its centre, and the distance that gives an angle: half the sky at 1.5
+    // (the photon sphere), all of it at 1.
+    static float HoleShadowAngle( float inDistance );
+    static float HoleDistanceFor( float inAngle );
     // The hour of the procedural sky the shot on screen asks for (a story shot tagged
     // "sky<hour>"), or -1: VenueShow puts the sky behind the venue while it holds.
     float ShotSky() const { return m_shotSky; }
@@ -105,6 +158,16 @@ public:
     static constexpr const char* kCamcorderLook = "dv_2004";
     static constexpr const char* kPhoneLook = "phone_2006";
     static constexpr const char* kCamcorderGraph = "Assets/ShaderGraphs/Venue/Camcorder.shadergraph";
+    // A tube television switching off: the last pass over the picture (SetPictureOff).
+    static constexpr const char* kPictureOffGraph = "Assets/ShaderGraphs/Venue/PictureOff.shadergraph";
+    // Gravity's lens: the first pass over the picture, before the tone map (SetLens), and the
+    // colours parting round it, the pass after.
+    static constexpr const char* kLensGraph = "Assets/ShaderGraphs/Venue/GravityLens.shadergraph";
+    static constexpr const char* kFringeGraph = "Assets/ShaderGraphs/Venue/GravityFringe.shadergraph";
+    // The lens bends the picture in from past the edges of the view: while it does, the scene
+    // is filmed this much wider than the shot (by the tangent of half its angle) and the lens
+    // pass takes the view out of the middle. 1: no wider.
+    float LensOverscan() const;
 
 private:
     // Neck: mounted on the subject's headstock, looking down the frets (guitar solos).
@@ -353,6 +416,13 @@ private:
     float m_moveTime = 0.f;
     float m_hype = 0.f;
     float m_kick = 0.f;        // a jolt, decaying
+    float m_pictureOff = -1.f; // SetPictureOff
+    Vector3 m_lensAt = Vector3( 0.f, 0.f, 0.f );   // SetLens
+    float m_lensDegrees = 0.f;
+    float m_lensRipple = 0.f;
+    Vector3 m_lensLight = Vector3( 0.f, 0.f, 0.f );
+    float m_lensSeconds = 0.f;
+    LensHole m_hole;            // SetHole
     float m_rideTarget = 0.f;  // SetRide
     float m_ride = 0.f;        // eased toward it
     Vector3 m_keepTarget = Vector3( 0.f, 0.f, 0.f );   // SetColorKeep

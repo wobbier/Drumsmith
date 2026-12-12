@@ -214,12 +214,19 @@ class Scene:
             e.components[-1]["Exposure"] = _r(exposure)
         return e
 
-    def spot(self, parent, member, pos, yaw=0.0, seat_height=0.0, power=False, gear=True, wheel=None):
+    def spot(self, parent, member, pos, yaw=0.0, seat_height=0.0, power=False, gear=True, wheel=None, flag=None,
+             station=False):
         """member: Drummer | Guitar | Bass | Vocals | Keys. pos is the feet; yaw 0 faces the crowd.
         power: planted wide with nowhere to walk; gear False: no amp, wedges or mic stand. A spot
-        under something that moves carries its member with it."""
-        e = self.entity(f"Spot_{member}", parent, pos, yaw_rotation(yaw))
+        under something that moves carries its member with it. flag: the member's spot only in a
+        story song that has this flag, in place of their plain one. station: at a desk, hands for
+        the scene's holds (hold())."""
+        e = self.entity(f"Spot_{member}_{flag}" if flag else f"Spot_{member}", parent, pos, yaw_rotation(yaw))
         spot = {"Type": "VenueSpot", "Member": member}
+        if flag:
+            spot["Flag"] = flag
+        if station:
+            spot["Station"] = True
         if seat_height:
             spot["SeatHeight"] = seat_height
         if power:
@@ -303,6 +310,13 @@ class Scene:
         if spread != 6.0:
             c["Spread"] = _r(spread)
         e.add(c)
+        return e
+
+    def hold(self, name, parent, pos, hand="Right", member="Vocals", rot=(0, 0, 0), grip=0.5, watch=0.0):
+        """Something a member's hand is on while this entity is shown (VenueHold): the palm goes
+        toward its local -Y and the fingers along its local +Z, and the hand goes with it."""
+        e = self.entity(name, parent, pos, rot)
+        e.add({"Type": "VenueHold", "Member": member, "Hand": hand, "Grip": _r(grip), "Watch": _r(watch)})
         return e
 
     def camera_spot(self, name, parent, eye, target, shot="Wide", fov=55.0, tag="", roll=0.0):

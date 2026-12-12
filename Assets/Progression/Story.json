@@ -1106,9 +1106,9 @@
      "Cue": "verse"
     },
     {
-     "Artist": "Daft Punk",
-     "Title": "Contact",
-     "Spotify": "https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc",
+     "Artist": "Snarky Puppy",
+     "Title": "What About Me?",
+     "Spotify": "https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF",
      "Flags": [
       "first_ring_turning",
       "second_ring_aligned",
@@ -1118,9 +1118,9 @@
      "Cue": "outro"
     },
     {
-     "Artist": "Snarky Puppy",
-     "Title": "What About Me?",
-     "Spotify": "https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF",
+     "Artist": "Daft Punk",
+     "Title": "Contact",
+     "Spotify": "https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc",
      "Flags": [
       "first_ring_turning",
       "second_ring_aligned",
@@ -1128,7 +1128,555 @@
       "fourth_ring_charged",
       "fifth_ring_armed"
      ],
-     "Cue": "outro"
+     "Cue": "section:Synth Quads 1a|time:88.8",
+     "Moments": [
+      {
+       "Cue": "start",
+       "Flags": [
+        "at_the_desk"
+       ]
+      },
+      {
+       "Cue": "time:0.3",
+       "Flags": [
+        "establish_station"
+       ]
+      },
+      {
+       "Cue": "time:9.4",
+       "Flags": [
+        "establish_hall"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1a-0.05|time:19.1",
+       "Flags": [
+        "control_desk"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1a+5.3|time:24.45",
+       "Flags": [
+        "bright_object"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1a+10.45|time:29.6",
+       "Flags": [
+        "rotating"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1a+14.2|time:33.35",
+       "Flags": [
+        "desk_voice"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1a+19.75|time:38.9",
+       "Flags": [
+        "rhythmic"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1b+1.36|time:43.7",
+       "Flags": [
+        "eleven_oclock"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1b+5.46|time:47.8",
+       "Flags": [
+        "diameters"
+       ]
+      },
+      {
+       "Cue": "section:NASA Recording 1b+12.06|time:54.4",
+       "Flags": [
+        "something_out_there"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 1a-1.47|time:87.3",
+       "Flags": [
+        "arm_fifth"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 1a|time:88.8",
+       "Flags": [
+        "rush_0"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 1a+12|time:100.8",
+       "Flags": [
+        "rush_25"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 1a+1.63|time:90.4",
+       "Flags": [
+        "fifth_thrown"
+       ]
+      },
+      {
+       "Cue": "section:Powerful Synth 2a|time:135.2",
+       "Flags": [
+        "drive_up"
+       ]
+      },
+      {
+       "Cue": "section:Powerful Synth 2a+4.2|time:139.4",
+       "Flags": [
+        "drive_set"
+       ]
+      },
+      {
+       "Cue": "section:Powerful Synth 2b|time:150.7",
+       "Flags": [
+        "drive_more"
+       ]
+      },
+      {
+       "Cue": "section:Powerful Synth 2b+3.6|time:154.3",
+       "Flags": [
+        "drive_held"
+       ]
+      },
+      {
+       "Cue": "section:Hey, The Drums Are Back!-3.26|time:162.9",
+       "Flags": [
+        "reach_dial"
+       ]
+      },
+      {
+       "Cue": "section:Hey, The Drums Are Back!-2.61|time:163.55",
+       "Flags": [
+        "to_eleven"
+       ]
+      },
+      {
+       "Cue": "section:Hey, The Drums Are Back!|time:166.2",
+       "Flags": [
+        "tremor",
+        "rush_32",
+        "ride_30",
+        "lens_0",
+        "cross_0"
+       ]
+      },
+      {
+       "Cue": "section:Hey, The Drums Are Back!+0.84|time:167.0",
+       "Flags": [
+        "rush_75"
+       ]
+      },
+      {
+       "Cue": "section:Hey, The Drums Are Back!+1.4|time:167.6",
+       "Flags": [
+        "braced"
+       ]
+      },
+      {
+       "Cue": "section:Hey, The Drums Are Back!+6|time:172.2",
+       "Flags": [
+        "ride_5"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 2a|time:197.1",
+       "Flags": [
+        "falling_in",
+        "rush_95",
+        "ride_45",
+        "lens_10",
+        "cross_10"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 2a+6|time:203.1",
+       "Flags": [
+        "taken_0"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 2b|time:212.6",
+       "Flags": [
+        "tearing",
+        "rush_140",
+        "ride_70",
+        "lens_20",
+        "cross_12",
+        "taken_3"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 2c|time:228.1",
+       "Flags": [
+        "breaking",
+        "rush_200",
+        "ride_100",
+        "lens_32",
+        "cross_15",
+        "taken_22"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3a-2|time:241.5",
+       "Flags": [
+        "taken_80"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3a|time:243.5",
+       "Flags": [
+        "hall_torn",
+        "rush_290",
+        "ride_130",
+        "lens_46",
+        "cross_19"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3a+0.8|time:244.3",
+       "Flags": [
+        "taken_100"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3a+5.5|time:249.0",
+       "Flags": [
+        "crowd_gone"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3b|time:259.0",
+       "Flags": [
+        "rings_taken",
+        "rush_420",
+        "ride_150",
+        "lens_62",
+        "cross_24"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3b+13.5|time:272.5",
+       "Flags": [
+        "rush_600"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c|time:274.5",
+       "Flags": [
+        "horizon",
+        "ride_165",
+        "lens_80",
+        "cross_29"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+2|time:276.5",
+       "Flags": [
+        "band_kit_decays"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+3.1|time:277.6",
+       "Flags": [
+        "cross_34"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+4.3|time:278.8",
+       "Flags": [
+        "desk_goes"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+5.4|time:279.9",
+       "Flags": [
+        "band_stripped"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+6.2|time:280.7",
+       "Flags": [
+        "cross_51",
+        "red_0"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+7.5|time:282.0",
+       "Flags": [
+        "band_pulled"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+7.75|time:282.25",
+       "Flags": [
+        "cross_66"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+9.3|time:283.8",
+       "Flags": [
+        "last_light",
+        "lens_70",
+        "cross_76",
+        "red_30"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+11|time:285.5",
+       "Flags": [
+        "cross_80"
+       ]
+      },
+      {
+       "Cue": "section:Synth Quads 3c+12.4|time:286.9",
+       "Flags": [
+        "cross_84",
+        "red_60",
+        "lens_45"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro-1.8|time:288.2",
+       "Flags": [
+        "cross_89",
+        "red_82"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro-0.7|time:289.3",
+       "Flags": [
+        "cross_100",
+        "red_95"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro-0.2|time:289.8",
+       "Flags": [
+        "ride_180",
+        "lens_18"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro|time:290",
+       "Flags": [
+        "wormhole",
+        "ride_0",
+        "lens_0!",
+        "cross_off",
+        "rush_100!",
+        "stretch_0",
+        "split_0"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+7.75|time:297.75",
+       "Flags": [
+        "worm_side",
+        "rush_102.4",
+        "ride_12",
+        "lens_6",
+        "stretch_30",
+        "split_12"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+8.75|time:298.75",
+       "Flags": [
+        "rush_120"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+15.5|time:305.5",
+       "Flags": [
+        "worm_face",
+        "rush_122.88",
+        "ride_22",
+        "lens_10",
+        "stretch_70",
+        "split_18"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+16.5|time:306.5",
+       "Flags": [
+        "rush_144"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+23.25|time:313.25",
+       "Flags": [
+        "worm_drummer",
+        "rush_147.48",
+        "ride_34",
+        "lens_14",
+        "stretch_120",
+        "split_26"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+24.25|time:314.25",
+       "Flags": [
+        "rush_173"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+31|time:321",
+       "Flags": [
+        "wormhole_deep",
+        "rush_177.08",
+        "ride_48",
+        "lens_18",
+        "stretch_190",
+        "split_34"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+32|time:322",
+       "Flags": [
+        "rush_207"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+38.75|time:328.75",
+       "Flags": [
+        "worm_wide",
+        "rush_212.04",
+        "ride_64",
+        "lens_24",
+        "stretch_290",
+        "split_42",
+        "gather_0"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+39.75|time:329.75",
+       "Flags": [
+        "rush_249"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+46.5|time:336.5",
+       "Flags": [
+        "worm_under",
+        "rush_255",
+        "ride_84",
+        "lens_30",
+        "stretch_430",
+        "split_50",
+        "gather_35"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+47.5|time:337.5",
+       "Flags": [
+        "rush_299"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+54.25|time:344.25",
+       "Flags": [
+        "worm_end",
+        "rush_306.08",
+        "ride_108",
+        "lens_38",
+        "stretch_640",
+        "split_58",
+        "gather_70"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+55.25|time:345.25",
+       "Flags": [
+        "rush_358"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+62|time:352",
+       "Flags": [
+        "worm_crash",
+        "rush_366.64",
+        "ride_140",
+        "lens_48",
+        "stretch_950",
+        "split_66",
+        "gather_100"
+       ]
+      },
+      {
+       "Cue": "section:Long Screaming Outro+63|time:353",
+       "Flags": [
+        "rush_430"
+       ]
+      },
+      {
+       "Cue": "section:Static-0.1|time:355.65",
+       "Flags": [
+        "rush_560",
+        "ride_220",
+        "lens_70",
+        "stretch_1500",
+        "split_80"
+       ]
+      },
+      {
+       "Cue": "section:Static|time:355.75",
+       "Flags": [
+        "multiverse",
+        "band_adrift",
+        "far_30000!",
+        "haze_0!",
+        "ride_70!",
+        "lens_0!",
+        "stretch_350!",
+        "split_40!",
+        "gather_0!"
+       ]
+      },
+      {
+       "Cue": "section:Static+0.8|time:356.55",
+       "Flags": [
+        "stretch_0",
+        "split_0"
+       ]
+      },
+      {
+       "Cue": "section:Static+2.4|time:358.15",
+       "Flags": [
+        "void_ahead"
+       ]
+      },
+      {
+       "Cue": "section:Static+2.5|time:358.25",
+       "Flags": [
+        "ride_0"
+       ]
+      },
+      {
+       "Cue": "section:Static+5.5|time:361.25",
+       "Flags": [
+        "void_vast"
+       ]
+      },
+      {
+       "Cue": "section:Static+11|time:366.75",
+       "Flags": [
+        "floor_rises"
+       ]
+      },
+      {
+       "Cue": "section:Static+17.65|time:373.4",
+       "Flags": [
+        "tv_off"
+       ]
+      }
+     ],
+     "NotesUntil": "section:Long Screaming Outro+0.2|time:290.2"
     }
    ],
    "Rewards": [
@@ -2180,7 +2728,7 @@
   {
    "Id": "hall-of-fame-stand",
    "Name": "Engraved induction stand",
-   "Description": "The rings strike together on your cutoff. Their returning pulse pinches the black hole shut. Stars reappear through its centre. In the silence, the conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue.",
+   "Description": "The fifth ring arms on Contact and the Hall goes in anyway: through the horizon, down the wormhole and out across the multiverse, until the picture switches off. When it comes back on the Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue.",
    "Slot": "hall-of-fame-stand"
   }
  ]

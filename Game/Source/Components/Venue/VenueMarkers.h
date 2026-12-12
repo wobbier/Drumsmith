@@ -65,7 +65,8 @@ public:
     FootageKind Footage = FootageKind::Broadcast;
     // The whole venue is on the move (a stage on a truck at speed): every camera but an aerial
     // one rattles, heaves and takes the road's bumps, this hard (0 none, 1 a fast highway). It
-    // stops once the story flag RideUntil is set (empty: it never stops).
+    // stops once the story flag RideUntil is set (empty: it never stops). (A song's ride_<percent>
+    // story flags take over from both while it has any: VenueShow::UpdateStoryRide.)
     float Ride = 0.f;
     std::string RideUntil;
     // Colours a look that takes the colour out (black and white, sepia) leaves in, in this venue:
@@ -114,8 +115,40 @@ public:
     Vector3 Wheel = Vector3( 0.f, 0.f, 0.f );
     Vector3 WheelAxis = Vector3( 0.f, 0.5f, -0.87f );
     float WheelRadius = 0.f;
+    // A story flag: this is the member's spot only in a story song that has the flag (set before
+    // it, at its cue or in one of its moments), and there it is theirs instead of their plain
+    // spot. Empty: their spot whatever the song. A singer with nothing to sing in one song of a
+    // set stands somewhere else for it.
+    std::string Flag;
+    // At a station (a desk, a console, a lectern): they never leave the mark, hold no mic and
+    // play no percussion, and their hands go to the scene's VenueHold markers.
+    bool Station = false;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueSpot, "Venue" )
+
+
+// Something a band member's hand is on: a lever, a dial, a fader, a rail. While this entity is
+// shown (not under a VenueStory group that is hidden) the member's hand goes to its origin and
+// stays on it as it moves, the palm toward its local -Y (down on to it) and the fingers along
+// its local +Z, so a hand on a dial turns with the dial and one on a fader rides it. When it is
+// hidden the hand lets go, back to whatever it was doing. With two shown for one hand, the later
+// in the scene has it. For a member at a Station spot, whose hands are otherwise free.
+class VenueHold : public Component<VenueHold>
+{
+    ME_REFLECTABLE( VenueHold )
+public:
+    enum class Side : int { Left = 0, Right };
+
+    VenueHold() : Component( "VenueHold" ) {}
+    void Init() final {}
+    VenueSpot::Role Member = VenueSpot::Role::Vocals;
+    Side Hand = Side::Right;
+    // How far the hand closes on it: 0 an open hand laid on it, 1 a fist round it.
+    float Grip = 0.5f;
+    // How far the member's head turns to look at it while they hold it, 0 to 1.
+    float Watch = 0.f;
+};
+ME_REGISTER_COMPONENT_FOLDER( VenueHold, "Venue" )
 
 
 // A floor rectangle the crowd fills. Position is the centre of the rectangle, scale x and z are
@@ -266,6 +299,11 @@ public:
     // whole landscape). It is switched back on a few seconds before its flags show it again
     // (VenueShow::UpdateStory), so its fires and loops are already running when they do.
     bool Cull = false;
+    // Mode Clock: the clips run at the song's rush_<percent> story flags instead of at one speed
+    // (rush_100 is theirs, rush_300 three times it, turning from each flag to the next), still
+    // held to the song's clock: where they are is the speed's sum since the flag landed, so a
+    // loop that streams by speeds up without a jump and a seek lands where it should.
+    bool Rush = false;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueStory, "Venue" )
 
@@ -295,6 +333,10 @@ public:
     // A VenueFigure on the same entity nods its head this far at the peak (degrees, on top of its
     // own Nod): a cop at the wheel banging his head to the band.
     float Nod = 0.f;
+    // A shader graph parameter of this entity's own Mesh and Model that is set to how far out the
+    // move is (0 at rest, 1 at its peak; a Sway runs -1 to 1): a wall that lights up on the
+    // beat, by a graph with a parameter of that name. Empty: none.
+    std::string Param;
     // How much of the move there is while the player is playing at their worst (VenueShow's mood:
     // 1, the same whatever the playing; 0.2, a wallflower who hardly moves unless they play well).
     float Calm = 1.f;
@@ -351,6 +393,60 @@ public:
     float Seconds = 3.f;
 };
 ME_REGISTER_COMPONENT_FOLDER( VenueAim, "Venue" )
+
+// A black hole: where this entity is, gravity bends the picture, and (from the song's first
+// cross_ flag) the hole itself is drawn there (Director::SetLens / SetHole, the GravityLens and
+// GravityFringe post-process graphs; Docs/Venue-Authoring.md, VenueLens). One to a venue.
+//
+// The song's lens_<percent> story flags bend the scene's own picture round it: what stands beside
+// it is drawn out into arcs, ripples go out from it and the colours part (none: no bend).
+//
+// From the song's first cross_<percent> flag the hole is traced: behind everything the scene
+// draws, each pixel's light is followed back round a Schwarzschild black hole to its accretion
+// disk (in this entity's XZ plane, turning about its up) or out to a night sky of stars and a
+// Milky Way. It is not a picture, so it holds up from any distance and from inside: hide the
+// scene's own picture of the hole and its stars on the same flag. Shadow says how big it is,
+// and at cross_0 it is seen from where the camera stands. The flags then bring the camera down
+// to its horizon, whatever the scene's distances are: cross_<percent> is how much of the sky
+// its black takes, as an angle (50: half the sky, the camera on the photon sphere; past that the
+// sky is a circle behind the camera, closing to a point at 100, the horizon). red_<percent>
+// shifts what is left of the outside's light to the red and dims it.
+class VenueLens : public Component<VenueLens>
+{
+    ME_REFLECTABLE( VenueLens )
+public:
+    VenueLens() : Component( "VenueLens" ) {}
+    void Init() final {}
+    // How far off the mass the light is turned the most at lens_100, in degrees of the camera's
+    // view: the reach of the bend.
+    float Radius = 20.f;
+    // How strong the ripples going out from it and the twist round it are (0 none).
+    float Ripple = 0.5f;
+    // The tint of the traced disk's light.
+    Vector3 Light = Vector3( 1.f, 1.f, 1.f );
+    // The radius of the hole's black disc seen from far off, in this entity's own metres (it
+    // grows with the entity's scale; about 2.6 times its horizon's radius). Give it the size of
+    // the scene's own picture of the hole and the traced one takes over at the same size.
+    float Shadow = 0.f;
+    // What is nearer the camera than this is left unbent once the hole's black is a good part
+    // of the sky (metres; 0: everything bends): the band falls in with the camera.
+    float Near = 0.f;
+    // The traced disk: its inner and outer edge in horizon radii, and how bright it burns.
+    float DiskInner = 1.65f;
+    float DiskOuter = 10.f;
+    float DiskHeat = 1.f;
+    // The traced night sky: the Milky Way lies round SkyPole and is brightest toward SkyCentre
+    // (world directions), and how bright its stars and its Milky Way are.
+    Vector3 SkyPole = Vector3( 0.f, 1.f, 0.f );
+    Vector3 SkyCentre = Vector3( 0.f, 0.f, 1.f );
+    float Stars = 1.f;
+    float MilkyWay = 1.f;
+    // Where the traced hole is seen from, in the venue's space: every camera has it in the
+    // direction it has from here and at this distance, as the sky is (a camera across the room
+    // sees the same hole, and is no nearer the disk's plane).
+    Vector3 SeenFrom = Vector3( 0.f, 0.f, 0.f );
+};
+ME_REGISTER_COMPONENT_FOLDER( VenueLens, "Venue" )
 
 
 // Plays a sound once when a story flag lands (VenueShow::UpdateSounds): a crash, a siren winding

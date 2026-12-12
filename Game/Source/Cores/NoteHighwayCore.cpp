@@ -426,6 +426,39 @@ TrackData& NoteHighwayCore::PlayChart( int inTrackIndex, const std::string& inRe
 }
 
 
+void NoteHighwayCore::CutStoryNotes( TrackData& ioTrackData )
+{
+    // A story song can stop its chart early (ProgressionStorySong::NotesUntil): from that cue the
+    // song has no notes, the highway goes down as it does after any last note, and the venue has
+    // the rest of the recording to itself. The chart on disk is not touched (it was just read
+    // again), so the song is whole anywhere else it is played.
+    VenueShow::StagePreviewStory();
+    const VenueRegistry::StoryStage& stage = VenueRegistry::Story();
+    if( !stage.Active() || stage.NotesUntil.empty() || ioTrackData.m_noteData.empty() )
+    {
+        return;
+    }
+    float first = ioTrackData.m_noteData.front().m_triggerTime;
+    float last = first;
+    for( const NoteData& note : ioTrackData.m_noteData )
+    {
+        first = std::min( first, note.m_triggerTime );
+        last = std::max( last, note.m_triggerTime );
+    }
+    const double until = VenueShow::StoryCueTime( ioTrackData.m_venue, stage.NotesUntil, std::max( last + 4.f, ioTrackData.m_duration ), first, last );
+    const size_t before = ioTrackData.m_noteData.size();
+    ioTrackData.m_noteData.erase( std::remove_if( ioTrackData.m_noteData.begin(), ioTrackData.m_noteData.end(),
+        [until]( const NoteData& inNote ) { return static_cast<double>( inNote.m_triggerTime ) > until; } ), ioTrackData.m_noteData.end() );
+    // (The drummer's own hands too, where the chart has them written out.)
+    std::vector<VenueData::DrumHitData>& hits = ioTrackData.m_venue.m_drumHits;
+    hits.erase( std::remove_if( hits.begin(), hits.end(), [until]( const VenueData::DrumHitData& inHit ) { return static_cast<double>( inHit.m_time ) > until; } ), hits.end() );
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: the story stops the chart at %.2f s (%s): %d of %d notes left", until, stage.NotesUntil.c_str(), static_cast<int>( ioTrackData.m_noteData.size() ), static_cast<int>( before ) );
+    }
+}
+
+
 void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool inContinue )
 {
     // A hand-off brings the next song's audio, opened during the tail.
@@ -448,6 +481,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     if( !inTrackData.m_practice && !inTrackData.m_calibration )
     {
         inTrackData.LoadNoteData();
+        CutStoryNotes( inTrackData );
     }
     m_calibrating = inTrackData.m_calibration;
     m_lastTapMs = m_autoTapsToMs = -1e9;
@@ -4039,6 +4073,8 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     {
         const int average = static_cast<int>( std::lround( m_offsetSumMs / m_offsetCount ) );
         averageTiming = average == 0 ? std::string( "On the beat" ) : std::to_string( std::abs( average ) ) + ( average < 0 ? " ms early" : " ms late" );
+    // The story has switched the picture off (tv_off): the HUD goes dark with it.
+    ui->ModelSetNumber( kModel, "picture_off", m_songState != SongState::Idle && m_venueShow.PictureOff( VisualTimeMs() / 1000.0 ) );
     }
     ui->ModelSetString( kModel, "avg_timing", averageTiming );
     ui->ModelSetString( kModel, "result_news", m_resultNews );

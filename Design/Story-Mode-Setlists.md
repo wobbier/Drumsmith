@@ -606,21 +606,49 @@ Your induction concert is already on the air when a black hole starts eating the
 
    **Alternates.** TOOL — [Forty Six & 2](https://open.spotify.com/track/6AioOohg4bQZFA4jIYQQ2r) or TOOL — [Pneuma](https://open.spotify.com/track/03sEzk1VyrUZSgyhoQR0LZ).
 
-4. Daft Punk — [Contact](https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc). **Crescendo under fatigue.** Build the rolling snare and cymbals against the repeating synth. As the distortion swallows the attack, keep subdividing all the way through the noise tail into the next tune.
+4. Snarky Puppy — [What About Me?](https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF). **Leading the ensemble.** The funk figure gives everyone a common pulse. Keep it audible through the displaced accents, make a phrase out of the drum feature, and give the ensemble a clear way back in. After a quarter of an hour on the kit, the skill is listening.
 
-   **Outro · wide shot.** The fourth ring glows white. The black disc fills the windows until the musicians can see only one another under the rehearsal lamp. The conductor turns to the drummer for the next entrance.
-
-   **Alternates.** Daft Punk — [Giorgio by Moroder](https://open.spotify.com/track/0oks4FnzhNp5QPTZtoet7c) or Pendulum, Liam Howlett — [Immunize (feat. Liam Howlett)](https://open.spotify.com/track/75Ik1zcZSvXSVCFHPwQr4E).
-
-5. Snarky Puppy — [What About Me?](https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF). **Leading the ensemble.** The funk figure gives everyone a common pulse. Keep it audible through the displaced accents, make a phrase out of the drum feature, and give the ensemble a clear way back in. After twenty-two minutes on the kit, the last skill is listening.
-
-   **Outro · band shot.** The horns come up over the Hall speakers. The fifth ring turns above the kit. Hold the shot on the drummer through the exposed figures, then widen to catch the whole band taking the closing hits from the sticks.
+   **Outro · band shot.** The horns come up over the Hall speakers. The fourth ring glows white and the black disc swells until it fills the windows. Hold the shot on the drummer through the exposed figures, then widen to catch the whole band taking the closing hits from the sticks. The conductor turns to the drummer for the last entrance.
 
    **Alternates.** TOOL — [Chocolate Chip Trip](https://open.spotify.com/track/3VcEEhf6NL8oq2e1IxFUVM) or Flying Lotus — [Arkestry](https://open.spotify.com/track/5SZw9E4I8wQfJaVJkVUlaY).
 
-**What carries through this run.** Each song brings one ring into position. The fifth arms the array. The final verdict determines whether the pulse fires. A missed pass leaves the hole in the window and the nameplate blank.
+5. Daft Punk — [Contact](https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc). **Crescendo under fatigue.** The last song of the game. Build the rolling snare and cymbals against the repeating synth. As the distortion swallows the attack, keep subdividing all the way to the last hit: the crash that takes you into the wormhole (4:50). Nothing after it is yours to play: the chart stops there and you watch the fall.
 
-**Reward and epilogue.** The rings strike together on your cutoff. Their returning pulse pinches the black hole shut. Stars reappear through its centre. In the silence, the conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue. The engraved stand goes beside the practice pad.
+   **The opening · the singer at the ring drive desk.** Contact has nothing to sing after its opening lines, so for this song the singer is at a console at the front of the stage: a master dial that reads to 11, five ring levers, meters. The song opens on the venue (the station from outside, the Hall from the back of the house), and when the NASA recording starts it is the singer's voice, at the desk's microphone, cut against what the lines are about: the bright object in the window, the rings, the dial ("up at about eleven o'clock"), the Hall against the hole ("ten or twelve Earth diameters"), the hole down the rings' axis ("there's something out there").
+
+   **Drums in (1:29) · wide shot.** The singer throws the fifth ring's lever. The fifth ring locks above the kit. Charge nodes light on every ring and a beam joins the rings' centre to the hole.
+
+   **2:15 to 2:46 · up to eleven.** Through the break the singer turns the drive up, 4 to 7, 7 to 9. Two and a half seconds before the drums come back: over the shoulder, tight on the dial, 9 to 10, a beat, and past the end of the scale to the red 11.
+
+   **2:46 · the tremor.** The drums come back and the Hall jolts: the lamp by the 11 lights red and the array runs away. The hole takes the outside of the Hall first: from out past the end of one of the two booms that reach from under the great window toward the hole, looking back along it at the lit rotunda, the beacon mast at its tip shakes, snaps off and goes by the lens, then a radiator panel, another, the last bay of the truss. Nothing inside has moved. The jolt dies to a tremble that never stops; the booms go on losing a piece every few seconds, seen through the window, and from here the picture starts, very slightly, to bend round the hole. (The hole is behind that camera: on the cut the hole in the window stops being the Hall's picture of one and becomes a real one, traced, and from here it holds up however close they come.)
+
+   **3:17, as the song starts to speed up.** The Hall is being sucked into the black hole, from the outside in. The disc grows in the great window. What is left of the booms and the walkway under the window is stripped off in the first seconds; then the window itself is torn out, storey by storey, glass and dust streaming out after it. Only then does anything inside go: from six seconds in the first guests are dragged off their feet and plucked up over the band's heads, one at a time, and from eight the plaques, the great plates and the friezes tear off the walls, the ones beside the window first, faster as it goes: each rattles where it hangs, snaps, and tumbles into the hole drawn out long and thin.
+
+   **3:33.** The dome rips away in pieces. A guest goes every second, then several. The hole's light on what is left is fiercer, and straight lines near the hole are arcs.
+
+   **3:48.** The columns and the gallery walls break off, the hole's side first and round to the doors. The house is going five a second and faster, a stream of people over the stage, each turned along the line and drawn out thin as they reach the hole.
+
+   **4:03.** What is left of the shell goes at once and the floor breaks up under the last of the house, who go with it. Under where the floor was is the accretion disk: a sea of fire reaching out from the hole, coming up at them, its far side standing over the hole's black in an arch. The band is left playing on the stage dais, a raft of marble.
+
+   **4:19.** The five rings are taken one after another, innermost first, down their own axis into the hole. The raft is skimming the disk now: streams of burning gas go by under it and across the stage. Round the hole the rings and the raft itself are bent into arcs, and the hole's black is a quarter of the way up the sky. (There is one hole in the picture, always.)
+
+   **4:34 · through the horizon.** One take, no cut. From the house's side, past the band, the hole's black is most of the picture, the burning disk squeezed round its edge. The camera goes round the band by the house's left, climbing. Everything that stood on the raft is torn off it, a thing at a time, and the kit starts to decay: from here each piece of it is torn away as soon as its own last note has been played (the ride first, the hi-hat at 4:46, the snare at 4:48, the toms through the last fill), so the drummer plays the song out on less and less of a kit. As the camera comes side on to the fall the black is half the sky: its edge is a wall across the picture, the disk and the stars bent along it, and the raft is torn from under the band and goes in.
+
+   **4:44 · the last of the light.** The camera has come round to the hole's side of the band, who float now. Looking back the way they came, the outside is a circle with the whole sky drawn into it: the stars, the Milky Way through the middle of it, the disk a band across it and a ring round its rim, the band dark against it. It closes behind them, going red as it goes (they are falling away from the light), to a coin, a point, and out. For the last half second it is dark.
+
+   **4:50 · the wormhole.** They are through, and falling down a wormhole, as at the end of Outer Wilds: a tunnel of dark indigo cloud in rolls, turning slowly and streaming past, going into a light far ahead with a small black disc in a bright ring at its heart: the tunnel has no end to see, its wall is lost in that light. Stretches of the tunnel's wall light up from inside on the beat, a different turn of them each beat, and the far end flares on the drummer's crashes and kicks. There is no floor. The last note, the crash and the kick on the downbeat, takes the last of the kit: from behind the band the kick, the crash, the stands and the sticks are still going away down the tunnel ahead of them, and the drummer comes up off the throne. And from here the fall draws them out: each of the band is stretched toward the far end, the head end the most, a little more with every phrase, until they are ten times their length and thin as rope as the end comes at them. Their colours come apart with it, a red, a green and a blue strand wound round each of them, and over the last three phrases all the threads close on one point just short of the tunnel's end, as if they were being sewn together.
+
+   **5:55 · the multiverse.** The last hit, and the song is static. The tunnel lets them out into a dark void hung with the mouths of other wormholes, rolled out of the same cloud: some far off and small, a few so near they are walls. The kit is gone. The band floats, sinking slowly through them. Thrown out, they snap back to their own shapes.
+
+   **6:13 · the floor.** The floor of the multiverse comes up under them. As they pass through it the picture switches off like a tube television: squeezed to a white line, the line to a dot, the dot dying away as the static cuts out. It stays dark.
+
+   These are blocked out, not dressed: the shapes, the timing and the cameras (`Tools/Venues/story_event_horizon_beyond.py`).
+
+   **Alternates.** Daft Punk — [Giorgio by Moroder](https://open.spotify.com/track/0oks4FnzhNp5QPTZtoet7c) or Pendulum, Liam Howlett — [Immunize (feat. Liam Howlett)](https://open.spotify.com/track/75Ik1zcZSvXSVCFHPwQr4E).
+
+**What carries through this run.** Each song brings one ring into position. The fifth arms the array on Contact, and the Hall goes into the hole anyway. A missed pass leaves the hole in the window and the nameplate blank.
+
+**Reward and epilogue.** The picture comes back on. The Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue. The engraved stand goes beside the practice pad. (The old ending, the rings' pulse pinching the hole shut, is gone with Contact moving to the end; how the Hall is whole again is still to be written.)
 
 ## Proposed setlist — Highway to the afterlife
 

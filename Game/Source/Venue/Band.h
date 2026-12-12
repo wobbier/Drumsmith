@@ -55,7 +55,11 @@ public:
     // them see-through and pale, glowing: a ghost of themselves. Reach and Shield are Aloft
     // with the singer's free hand at work: up toward the light overhead, the fingers spread
     // (Reach), then brought across in front of the eyes against it (Shield).
-    enum class StoryPose : int { Playing = 0, Hidden, Falling, Rising, Down, Floating, Aloft, Reach, Shield, Struck };
+    // Pulled is a fall toward something (SetPull's point: a black hole) instead of down: they
+    // come off the floor tumbling, turn to face it and go at it head first, strung out along the
+    // way, the kit going over with its drummer. Adrift is weightless with nothing under them and
+    // no gear: turning slowly over, each their own way, limbs loose.
+    enum class StoryPose : int { Playing = 0, Hidden, Falling, Rising, Down, Floating, Aloft, Reach, Shield, Struck, Pulled, Adrift };
     void SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo, float inToSeconds, float inBlend, float inGhost );
     // The bird (the story flag band_bird, or --band-bird; set before SetStoryState): a fall's band
     // holds on to the kit as one shape instead of each diving on their own. The kit goes over
@@ -65,6 +69,40 @@ public:
     // bird was asked for (they come together from then or from the fall's start, the later).
     // Off, a fall is as it always was.
     void SetBird( bool inBird, int inShape = 0, float inSeconds = 1e6f );
+    // The pull (set before SetStoryState): the point, in world space, that a Pulled band dives at
+    // and that what they play is torn away toward. inStrippedSeconds: how long ago everything the
+    // standing players hold or stand beside was taken (the story flag band_stripped; negative:
+    // it has not been). Amps, wedges and mic stands go first, then the mic, the guitar and the
+    // bass: each strains toward the pull with its player's hands still on it, snaps free and is
+    // gone, tumbling, and the hands are empty from then on. inKitSeconds: the same for the
+    // drummer's kit (band_kit_taken), a piece at a time, cymbals first and the sticks last; the
+    // drummer comes off the throne as it goes. inKitDecaySeconds: how long ago the kit started
+    // to decay (band_kit_decays): from then each piece is torn off as its own last note of the
+    // song has been played (the pieces with nothing left to play go first), then the stands,
+    // the throne and the sticks, so the drummer plays out the song on less and less of a kit.
+    void SetPull( const Vector3& inWorldPoint, float inStrippedSeconds, float inKitSeconds, float inKitDecaySeconds = -1.f );
+    // The stretch (the story's stretch_<percent> flags; call after SetStoryState, which places
+    // them): every member's body, and whatever is in their hands, is drawn out toward the pull
+    // (SetPull's point) about their own chest and thinned across the way, the end nearer the
+    // pull the most: spaghettified. In the vertex shader (the engine's StandardMaterial::Stretch),
+    // so where a member is, for the cameras and for each other, does not change. inAmount: how
+    // many of their own lengths are added at the chest (0: as they are; 5: six times as long).
+    // inGathered (0..1, the story's gather_<percent>): the threads close on one point ahead of
+    // the band, on the way to the pull, each member's shoulders landing on it and what is
+    // ahead of them going on from it as one thread: sewn together. inSplit (metres, the story's
+    // split_<millimetres>): their colours part, a red and a blue strand wound round each
+    // thread, closing again where they are gathered (the engine's StretchSplit).
+    void SetStretch( float inAmount, float inGathered = 0.f, float inSplit = 0.f );
+    // Hands on things (the scene's VenueHold markers), each frame before Update: ReleaseHolds
+    // lets every hand go, then Hold puts a member's hand (0 left, 1 right) on a thing that is on
+    // show: where it is in the world, and its turn (the palm goes toward its -y, the fingers
+    // along its +z). inGrip closes the hand, inWatch turns the head to look at it. A hand eases
+    // on to a hold and off it; between two holds it goes straight across.
+    void ReleaseHolds();
+    void Hold( int inMember, int inSide, const Vector3& inWorldAt, const glm::quat& inWorldTurn, float inGrip, float inWatch );
+    // The notes a singer mouths in a chart that has lyrics but no sung notes (spoken lines): a
+    // short one on each syllable, ended by the next.
+    static std::vector<VenueData::SpanData> NotesFromLyrics( const std::vector<TimedCueData>& inLyrics );
     // A bird shape by name ("eagle", "stoop"), -1 for none.
     static int BirdShapeNamed( const std::string& inName );
     // A member's spot on something that moves (a trailer on its hitch, a truck on the road):
@@ -130,6 +168,7 @@ private:
         float Wobble = 0.f;    // cymbals swing after a hit, drums squash
         bool Cymbal = false;
         Vector3 Scale;
+        Vector3 At;            // where it stands, in the kit's space
     };
 
     struct Member
@@ -152,6 +191,9 @@ private:
         std::vector<LoosePiece> Loose;
         EntityHandle HandMic;      // the singer's, in their hand while in the air (hidden otherwise)
         EntityHandle Rug;          // the drummer's: it stays behind when the kit leaves the floor
+        EntityHandle Hardware;     // the drummer's stands, pedals and throne (one model)
+        EntityHandle Keyboard;     // the keyboard player's
+        Vector3 MicStandAt;        // where the mic stand stands, in the backline's space
         Performer Body;
         int Model = -1;            // which character (People::kPeople)
         Performer::Pose Pose;
@@ -184,6 +226,22 @@ private:
         float SeatHeight = 0.f;
         bool PowerStance = false;
         bool Gear = true;
+        // At a desk or console (VenueSpot::Station): never off the mark, no mic, hands for the holds.
+        bool Station = false;
+        // A hand on something (Hold): where the thing is and how the hand lies on it, in the
+        // member's own space; how far the hand has gone over to it (0 to 1) and where it is.
+        struct HeldHand
+        {
+            bool Shown = false;
+            glm::vec3 Target{ 0.f };
+            glm::vec3 Palm{ 0.f, -1.f, 0.f };
+            glm::vec3 Fingers{ 0.f, 0.f, 1.f };
+            float Grip = 0.5f;
+            float Watch = 0.f;
+            float Weight = 0.f;
+            glm::vec3 At{ 0.f };
+        };
+        std::array<HeldHand, 2> Held;
         // A seated driver's steering wheel (the spot's, in their own space at rest): the hub,
         // its axis toward them and the rim's radius. Zero radius: no wheel.
         glm::vec3 Wheel{ 0.f };
@@ -235,6 +293,9 @@ private:
     // arched, the head up to see where they're going, the legs trailing and kicking.
     // A planted carried member's throw (PlaceCarried) put into their pose: the body off the feet.
     void CarryPose( const Member& inMember, Performer::Pose& ioPose ) const;
+    // The hands a member has on the scene's holds (Hold), after their own pose is applied: the
+    // arms reach for what they hold, the head turns to it, and the body is posed again.
+    void ApplyHolds( Member& ioMember, float inDeltaTime, bool inSnap );
     void DivePose( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const;
     // The tumble and dive alone (DivePose, once it is a fall).
     void DiveOnly( const Member& inMember, Performer::Pose& ioPose, bool inKeepLean ) const;
@@ -252,6 +313,24 @@ private:
     // Hanging aloft (m_aloft), laid over a playing pose before DivePose: nothing under the feet,
     // so the legs dangle and tread the air slowly, each out of step with the other.
     void FloatPose( const Member& inMember, Performer::Pose& ioPose ) const;
+    // Something torn away toward the pull (SetPull), in its parent's space: inSince seconds after
+    // the flag that takes it, it lets go at inSnap. Before that it strains toward the pull and
+    // shakes (ioPosition moved, false returned: still held); after, it is gone down the line to
+    // the pull, tumbling, and shrinks to nothing (true; outScale its size, 0.001 once gone).
+    // outStrain is how hard it is being pulled before it goes, 0 to 1. inLinger: how many times
+    // as long as usual it takes to get there.
+    bool Torn( Transform& inParent, float inSince, float inSnap, float inSeed, glm::vec3& ioPosition, glm::quat& ioRotation, float& outScale, float* outStrain = nullptr, float inLinger = 1.f ) const;
+    // An arm with nothing in its hand (after Torn has taken what it held, inSince seconds ago):
+    // floating loose, flailing through a tumble, and in a dive swept back or stretched out ahead.
+    void EmptyHand( const Member& inMember, int inIndex, int inSide, float inSince, Performer::Arm& outArm ) const;
+    // When each thing goes, in seconds after its flag (SetPull).
+    static float StripSnap( int inMember );
+    // The kit taken or decaying (SetPull): for each piece (by DrumPiece), the stands and throne,
+    // the drummer's seat and the two sticks, the seconds since it let go at inSeconds of the
+    // song (negative: that long until it does; it strains for the last of that, Torn).
+    enum : int { kKitHardware = 10, kKitUnseated = 11, kKitSticks = 12, kKitThings = 14 };
+    using KitTimes = std::array<float, kKitThings>;
+    KitTimes KitGone( double inSeconds ) const;
 
     // Where a piece is struck (the drummer's space): its middle, or where a hand's (0 left, 1
     // right) stick lands on it.
@@ -306,6 +385,19 @@ private:
     // about their spots, so nobody is off walking the stage (DivePose).
     float m_down = 0.f;
     float m_poseSeconds = 0.f;
+    // The pull (SetPull): its point in the stage's space and in the world, and how long ago the
+    // band was stripped and the kit taken (negative: not).
+    glm::vec3 m_pull{ 0.f, 400.f, 0.f };
+    Vector3 m_pullWorld{ 0.f, 400.f, 0.f };
+    float m_stripped = -1.f;
+    float m_kitTaken = -1.f;
+    float m_kitDecay = -1.f;
+    // The song's seconds each piece of the kit is last played at (by DrumPiece; never: far back).
+    std::array<float, 10> m_kitLast{};
+    // The fall is at the pull, not down (StoryPose Pulled is in the hold).
+    bool m_pulled = false;
+    // SetStretch's amount as last applied.
+    float m_stretch = 0.f;
     // The singer's plea (StoryPose Reach, Shield) as last set: how far the free hand is up toward
     // the light (0 to 1), how far it has come across the eyes, and how long the pose has held.
     float m_reach = 0.f;

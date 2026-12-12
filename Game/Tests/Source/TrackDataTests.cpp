@@ -564,6 +564,30 @@ TEST_CASE( "Story cues: a chart's own Story cue moves a set's moment, the rest k
 }
 
 
+TEST_CASE( "VenueShow: a story track's sum is its speed added up, so a rushed clock never jumps" )
+{
+    // rush_100 at 10 s, turning to rush_300 by 20 s, held after.
+    const std::vector<std::pair<double, float>> keys = { { 10.0, 100.f }, { 20.0, 300.f } };
+    // Held at its first value before the first key, at its last after the last.
+    CHECK( VenueShow::StoryTrackSumOf( keys, 0.0, 10.0 ) == doctest::Approx( 1000.0 ) );
+    CHECK( VenueShow::StoryTrackSumOf( keys, 20.0, 25.0 ) == doctest::Approx( 1500.0 ) );
+    // Between two keys it is the mean of its ends over the stretch.
+    CHECK( VenueShow::StoryTrackSumOf( keys, 10.0, 20.0 ) == doctest::Approx( 2000.0 ) );
+    CHECK( VenueShow::StoryTrackSumOf( keys, 10.0, 15.0 ) == doctest::Approx( 750.0 ) );
+    // Whole or in pieces, the same: where a clock has got to does not depend on how it was asked.
+    const double whole = VenueShow::StoryTrackSumOf( keys, 3.0, 27.0 );
+    double pieces = 0.0;
+    for( double at = 3.0; at < 27.0 - 1e-9; at += 0.4 )
+    {
+        pieces += VenueShow::StoryTrackSumOf( keys, at, std::min( at + 0.4, 27.0 ) );
+    }
+    CHECK( pieces == doctest::Approx( whole ) );
+    // Nothing backwards, and nothing from no keys.
+    CHECK( VenueShow::StoryTrackSumOf( keys, 20.0, 10.0 ) == 0.0 );
+    CHECK( VenueShow::StoryTrackSumOf( {}, 0.0, 10.0 ) == 0.0 );
+}
+
+
 TEST_CASE( "TrackVerify: a complete song is clean" )
 {
     TrackData track;

@@ -83,6 +83,8 @@ public:
 	// one whose tail just ended: no countdown or title card, only the silence the first note
 	// needs to be read (kShowReadMs), and the score, streak and hit counts carry on.
 	void SetupTrack( TrackData& inTrackData, int inTrackIndex, bool inContinue = false );
+	// Drops the notes a story song's set leaves out (ProgressionStorySong::NotesUntil).
+	void CutStoryNotes( TrackData& ioTrackData );
 	// The chart a library song plays (Docs/Songs-and-DLC.md → Chart versions): inRequested (a
 	// version id or a chart kind) when given, else the one a story set pins for it, else the
 	// player's chart preference and the song's default (TrackDatabase::PlayVersion).
