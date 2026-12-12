@@ -29,7 +29,7 @@ namespace
     const PropDef kToolChest{ "Assets/Models/Venue/ToolChest.obj", 0.f };
     const PropDef kToolBox{ "Assets/Models/Venue/ToolBox.obj", 0.f };
     const PropDef kStool{ "Assets/Models/Venue/Stool.obj", 0.f };
-    const PropDef kAmpRack{ "Assets/Models/Venue/AmpRack.obj", 0.f };
+    const PropDef kAmpRack{ "Assets/Models/Venue/RoadRack.obj", 0.f };
     const PropDef kPowerDistro{ "Assets/Models/Venue/PowerDistro.obj", 0.f };
     const PropDef kStageFan{ "Assets/Models/Venue/StageFan.obj", 0.f };
     const PropDef kCooler{ "Assets/Models/Venue/Cooler.obj", 0.f };
@@ -173,6 +173,11 @@ namespace
     // grille on the raised face.
     void Wedge( VenueKit& inKit, Transform& inRoot, const Vector3& inPosition, float inYaw )
     {
+        static const PropDef monitor{ "Assets/Models/Venue/FloorMonitor.obj", 180.f };
+        if( Put( inKit, inRoot, monitor, inPosition, inYaw ) )
+        {
+            return;
+        }
         EntityHandle group = inKit.Group( "Wedge", &inRoot, inPosition + Vector3( 0.f, 0.19f, 0.f ) );
         if( !group )
         {

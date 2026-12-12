@@ -193,6 +193,24 @@ def blanket(venue):
     return A.prop(venue, 'Blanket', lambda m: m.box((0, 0.15, 0), (0.64, 0.3, 0.84), 'sky', taper=0.66))
 
 
+def cot_blanket(venue):
+    """Cross-sections from the tucked foot hem to the lap, centred on the leg strap."""
+    def build(m):
+        rows = []
+        for z, height in ((-0.46, 0.04), (-0.39, 0.29), (-0.32, 0.30),
+                          (-0.18, 0.24), (0, 0.30), (0.22, 0.27), (0.43, 0.28)):
+            shoulder = height * 0.60
+            profile = [(-0.30, -0.025), (-0.26, shoulder), (-0.20, height),
+                       (0.20, height), (0.26, shoulder), (0.30, -0.025)]
+            rows.append([(x, y, z) for x, y in profile])
+        for a, b in zip(rows, rows[1:]):
+            for i in range(len(a) - 1):
+                m.face([a[i], b[i], b[i + 1], a[i + 1]], 'sky')
+        for row, normal in ((rows[0], -1), (rows[-1], 1)):
+            m.face(row, 'sky', outward=(0, 0, normal))
+    return A.prop(venue, 'CotBlanket', build)
+
+
 def run_lane(venue, half):
     """The paint on a stretch of four-lane road from -half to half along z: edge lines, the double
     yellow, a dash and a delineator post every 16 m."""
@@ -317,16 +335,29 @@ def ward_bed(venue, raised):
 def ward_fittings(venue):
     """A bedside cabinet and a chair, each on the floor at the origin (the chair faces +z)."""
     def cabinet(m):
-        m.box((0, 0.36, 0), (0.5, 0.72, 0.45), 'wood')
-        m.box((0, 0.5, 0.23), (0.42, 0.02, 0.02), 'chrome')
+        for x in (-0.19, 0.19):
+            for z in (-0.16, 0.16):
+                m.lathe((x, 0.052, z), [(0.045, -0.019), (0.052, -0.013),
+                                        (0.052, 0.013), (0.045, 0.019)], 'rubber', 10, axis='x')
+                m.box((x, 0.102, z), (0.034, 0.063, 0.036), 'post')
+        m.box((0, 0.425, 0), (0.49, 0.60, 0.44), 'wood')
+        for y, h in ((0.32, 0.34), (0.614, 0.215)):
+            m.box((0, y, 0.225), (0.451, h, 0.023), 'deck')
+            m.tube([(-0.085, y + h * 0.25, 0.235), (-0.075, y + h * 0.25, 0.259),
+                    (0.075, y + h * 0.25, 0.259), (0.085, y + h * 0.25, 0.235)], 0.009, 'chrome', 6)
         m.box((0, 0.73, 0), (0.54, 0.03, 0.49), 'marble')
 
     def chair(m):
-        m.box((0, 0.45, 0), (0.5, 0.06, 0.5), 'navy')
-        m.box((0, 0.8, -0.24), (0.5, 0.6, 0.05), 'navy')
+        # Nested sled frames support the upholstered seat, leaving a clear footwell.
         for x in (-0.22, 0.22):
-            for z in (-0.22, 0.22):
-                m.tube([(x, 0, z), (x, 0.44, z)], 0.016, 'chrome', 4)
+            m.tube([(x, 0.439, 0.19), (x, 0.068, 0.214), (x, 0.018, 0.177),
+                    (x, 0.018, -0.193), (x, 0.061, -0.218), (x, 0.45, -0.193),
+                    (x, 0.98, -0.272)], 0.018, 'chrome', 8)
+            m.tube([(x, 0.43, 0.17), (x, 0.63, 0.15), (x, 0.65, 0.11),
+                    (x, 0.65, -0.2)], 0.014, 'post', 8)
+            m.box((x, 0.665, -0.035), (0.052, 0.027, 0.31), 'deck')
+        m.box((0, 0.45, 0), (0.48, 0.063, 0.46), 'navy', taper=0.95)
+        m.box((0, 0.834, -0.233), (0.47, 0.32, 0.066), 'navy', euler=(-9, 0, 0), taper=0.94)
     return A.prop(venue, 'WardCabinet', cabinet), A.prop(venue, 'WardChair', chair)
 
 
@@ -440,7 +471,7 @@ def patient(s, parent, V, who, deck=0.92, head=1):
     """A band member on their back on a gurney or cot under parent (its mattress's top at deck,
     its middle at the origin), the head toward +z or (head -1) -z, a blanket over the legs."""
     P.lie(s, parent, who.capitalize(), body_of(V, who), (0, deck, -0.85 * head), 180 if head > 0 else 0)
-    A.model(s, parent, 'Blanket', blanket(V), (0, deck, -0.5 * head), material=A.mat(V, 'Palette', (1.25, 1.2, 1.1), rough=1.0))
+    A.model(s, parent, 'Blanket', cot_blanket(V), (0, deck, -0.5 * head), (0, 0 if head > 0 else 180, 0), material=A.mat(V, 'Palette', (1.25, 1.2, 1.1), rough=1.0))
     s.box('Strap', parent, (0, deck + 0.305, -0.5 * head), (0.46, 0.012, 0.06), (0.08, 0.08, 0.1), shadows=False)
 
 
@@ -492,11 +523,14 @@ def crash(s, root, marks, V, M):
     # loading: the gurney runs in head first (2.6 m: its foot still out of the doors at the end),
     # its legs folding up under it as they reach the bumper.
     loading = P.between(s, amb, 'Loading', 'loading', None, 0.0, start)
-    go_in = P.clip(V, 'GurneyIn', 66, [P.track('Position', [(0, (0, 0, 0)), (66, (0, 0, 2.6))], 'SmoothStep')])
+    # At 1.07 m of travel the head rollers (+0.957) bear on the floor (-2.90).
+    # Ease the push at each release, with the hinge still outside the rear step (-3.16).
+    travel = [(0, 0), (21, 1.07), (30, 1.14), (46, 2.25), (55, 2.32), (66, 2.60)]
+    go_in = P.clip(V, 'GurneyIn', 66, [P.track('Position', [(f, (0, 0, z)) for f, z in travel], 'Linear')])
     moving = P.play(s, loading, 'Gurney goes in', 'loading', go_in, start)
     braun(s, moving, 'Deck')
-    for legs, z, first, last in [('FrontLegs', 0.57, 10, 28), ('RearLegs', -0.61, 30, 59)]:
-        rest, stowed = (0, 0, 0), (97, 0, 0)
+    for legs, z, first, last in [('FrontLegs', 0.57, 21, 34), ('RearLegs', -0.61, 46, 59)]:
+        rest, stowed = (0, 0, 0), (90, 0, 0)
         fold = P.clip(V, 'Braun' + legs, 66, [P.track('Rotation', [(0, rest), (first, rest), (last, stowed), (66, stowed)], 'SmoothStep')])
         hinge = P.play(s, moving, legs + ' fold', 'loading', fold, (0, 0.774, z))
         braun(s, hinge, legs)

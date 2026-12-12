@@ -2,7 +2,9 @@
 
 ## Files
 
-- `Tools/Venues/make_story_event_horizon.py`: the generator (deterministic; rerun rebuilds everything).
+- `StoryEventHorizon.blend` holds the editable venue assembly and the character references. Run the adjacent `export_models.py` with Blender to refresh the individual game models.
+
+- `Tools/Venues/make_story_event_horizon.py`: the layout, story and texture generator.
 - `Tools/Venues/story_event_horizon_mesh.py`: a small OBJ writer + drawn swatch palette (pure Python PNG).
 - `Tools/Venues/story_event_horizon_props.py`: the rotunda, rings, star field, lensed stars, stand, lamp,
   podium, conductor figure, plaques, kit leads.

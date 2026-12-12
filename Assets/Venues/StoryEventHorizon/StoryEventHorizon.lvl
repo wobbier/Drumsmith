@@ -606,12 +606,17 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Plane",
-     "CastShadows": false,
-     "Material": {
-      "Type": "ShaderGraphMaterial",
-      "Graph": "Assets/ShaderGraphs/Venue/KerrDisk.shadergraph"
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/DiskSurface.obj",
+     "Compact": true,
+     "Parts": {
+      "DiskSurface.obj#0/DiskSurface#0/@#0": {
+       "Material": {
+        "Type": "ShaderGraphMaterial",
+        "Graph": "Assets/ShaderGraphs/Venue/KerrDisk.shadergraph"
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -379726,24 +379731,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.8,
-       0.95,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.92,
-       1.0
-      ],
-      "EmissiveIntensity": 2.5
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/PulseBeam.obj",
+     "Compact": true,
+     "Parts": {
+      "PulseBeam.obj#0/PulseBeam#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.8,
+         0.95,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.92,
+         1.0
+        ],
+        "EmissiveIntensity": 2.5
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -379883,24 +379893,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       1.0,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.85,
-       0.97,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/PulseCore.obj",
+     "Compact": true,
+     "Parts": {
+      "PulseCore.obj#0/PulseCore#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.85,
+         0.97,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -385492,9 +385507,9 @@
     {
      "Type": "Transform",
      "Position": [
-      7.2,
-      0.92,
-      7.0
+      0.0,
+      0.0,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -385554,9 +385569,9 @@
     {
      "Type": "Transform",
      "Position": [
-      7.45,
-      0.92,
-      7.25
+      0.0,
+      0.0,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -385586,9 +385601,9 @@
     {
      "Type": "Transform",
      "Position": [
-      7.45,
-      0.92,
-      7.25
+      0.0,
+      0.0,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -385648,9 +385663,9 @@
     {
      "Type": "Transform",
      "Position": [
-      7.2,
-      0.92,
-      7.0
+      0.0,
+      0.0,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -386743,7 +386758,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallMonitor.obj"
     }
    ]
   },
@@ -387821,7 +387836,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallMonitor.obj"
     }
    ]
   },
@@ -388899,7 +388914,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallBassCab.obj"
     }
    ]
   },
@@ -388929,7 +388944,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpHead.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallAmpHead.obj"
     }
    ]
   },
@@ -390007,7 +390022,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallGuitarCab.obj"
     }
    ]
   },
@@ -390037,7 +390052,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpHead.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallAmpHead.obj"
     }
    ]
   },
@@ -394652,7 +394667,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/DrumRug.obj"
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/HallDrumRug.obj"
     }
    ]
   },
@@ -394666,8 +394681,8 @@
      "Type": "Transform",
      "Position": [
       0.0,
-      8.0,
-      -2.0
+      0.0,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -394713,24 +394728,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -394797,24 +394817,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -394881,24 +394906,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -394965,24 +394995,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -395049,24 +395084,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -395133,24 +395173,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -395217,24 +395262,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -395301,24 +395351,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       1.0,
-       0.72,
-       0.42
-      ],
-      "EmissiveIntensity": 4.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceGlass.obj",
+     "Compact": true,
+     "Parts": {
+      "SconceGlass.obj#0/SconceGlass#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         1.0,
+         0.72,
+         0.42
+        ],
+        "EmissiveIntensity": 4.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396250,24 +396305,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396297,24 +396357,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396344,24 +396409,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396391,24 +396461,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396438,24 +396513,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396485,24 +396565,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396532,24 +396617,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -396579,24 +396669,29 @@
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9,
-      "EmissiveColor": [
-       0.7,
-       0.85,
-       1.0
-      ],
-      "EmissiveIntensity": 3.0
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusLens.obj",
+     "Compact": true,
+     "Parts": {
+      "OculusLens.obj#0/OculusLens#0/@#0": {
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "Metallic": 0.0,
+        "Roughness": 0.9,
+        "EmissiveColor": [
+         0.7,
+         0.85,
+         1.0
+        ],
+        "EmissiveIntensity": 3.0
+       },
+       "CastShadows": false
+      }
      }
     }
    ]
@@ -443186,6 +443281,486 @@
      "Shot": "Custom",
      "FieldOfView": 56.0,
      "Tag": "story/floor_rises/end"
+    }
+   ]
+  },
+  {
+   "GUID": "12e4fe0f4eda902f",
+   "Name": "Sconce 1 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.7552,
+      6.6,
+      -27.2107
+     ],
+     "Rotation": [
+      0.0,
+      -165.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "0ba5ad99096aa35a",
+   "Name": "Sconce 2 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -18.4555,
+      6.6,
+      -20.4555
+     ],
+     "Rotation": [
+      0.0,
+      -135.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "7e08a942aa7bf254",
+   "Name": "Sconce 3 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -25.2107,
+      6.6,
+      -8.7552
+     ],
+     "Rotation": [
+      0.0,
+      -105.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "3d7d7900accc379e",
+   "Name": "Sconce 4 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -25.2107,
+      6.6,
+      4.7552
+     ],
+     "Rotation": [
+      0.0,
+      -75.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "71f233f15e3cf8a1",
+   "Name": "Sconce 9 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      25.2107,
+      6.6,
+      4.7552
+     ],
+     "Rotation": [
+      0.0,
+      75.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "6ef059238f4503b7",
+   "Name": "Sconce 10 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      25.2107,
+      6.6,
+      -8.7552
+     ],
+     "Rotation": [
+      0.0,
+      105.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "1841a27194b9af3d",
+   "Name": "Sconce 11 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      18.4555,
+      6.6,
+      -20.4555
+     ],
+     "Rotation": [
+      0.0,
+      135.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "03f330e8de56594c",
+   "Name": "Sconce 12 housing",
+   "DestroyOnLoad": true,
+   "Parent": "5715c4f39f4b8de8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.7552,
+      6.6,
+      -27.2107
+     ],
+     "Rotation": [
+      0.0,
+      165.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/SconceCage.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "3704297681da44e1",
+   "Name": "Oculus lamp 1 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.9497,
+      45.3,
+      -6.9497
+     ],
+     "Rotation": [
+      0.0,
+      -135.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "20ba1f956237f272",
+   "Name": "Oculus lamp 2 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -7.0,
+      45.3,
+      -2.0
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "77f16011502310cc",
+   "Name": "Oculus lamp 3 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.9497,
+      45.3,
+      2.9497
+     ],
+     "Rotation": [
+      0.0,
+      -45.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "6f581882d5d50431",
+   "Name": "Oculus lamp 4 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      45.3,
+      5.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "12907658d1556eb9",
+   "Name": "Oculus lamp 5 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.9497,
+      45.3,
+      2.9497
+     ],
+     "Rotation": [
+      0.0,
+      45.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4955cc20a72514e3",
+   "Name": "Oculus lamp 6 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.0,
+      45.3,
+      -2.0
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "26085773b03c320b",
+   "Name": "Oculus lamp 7 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.9497,
+      45.3,
+      -6.9497
+     ],
+     "Rotation": [
+      0.0,
+      135.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "0cacbee7fd39270f",
+   "Name": "Oculus lamp 8 housing",
+   "DestroyOnLoad": true,
+   "Parent": "3db8df21bf8cfdfa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      45.3,
+      -9.0
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryEventHorizon/Models/OculusHousing.obj"
     }
    ]
   }

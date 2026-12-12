@@ -338,8 +338,8 @@ def build_booth(s, parent, story_root):
     s.prop('FM mast', g, M.fm_mast(15.0), (4.8, 4.45, 9.0), 30)
     glow(s, 'Mast beacon', g, (4.8, 20.15, 9.0), (.3, .3, .3), RED, 6.0, 'Sphere')
     s.light('Mast beacon glow', g, (4.8, 20.0, 9.0), 'Point', RED, 40, 7)
-    s.prop('Uplink dish', g, VM + 'FloodLight.obj', (-4.6, 4.45, 9.6), 160, 2.4)
-    s.prop('Roof AC unit', g, VM + 'AmpRack.obj', (-2.8, 4.45, 9.7), 90, 1.0)
+    s.prop('Uplink dish', g, VM + 'UplinkDish.obj', (-4.6, 4.45, 9.6), 160, 1.0)
+    s.prop('Roof AC unit', g, VM + 'RooftopCondenser.obj', (-2.8, 4.45, 9.7), 90, 1.0)
     return g
 
 
@@ -356,7 +356,7 @@ def build_deck(s, parent):
     # PA stacks either side.
     for x in (-8.3, 8.3):
         for k, h in enumerate((0, 1.6, 3.2)):
-            s.prop('PA cabinet', g, VM + 'Speaker.obj', (x, h, -.6), 0, 1.6)
+            s.prop('PA cabinet', g, VM + 'TourBassBin.obj', (x, h, -.6), 180, 1.6)
     s.prop('Rug under the kit', g, VM + 'DrumRug.obj', (DRUMMER[0], DECK_Y, 2.3), 0, 1.0)
     # The hybrid kit's electronics: a sample pad on a stand, the laptop on a flight case, trigger
     # module, the kit-cam on its tripod that ends up on the screen.
@@ -384,7 +384,7 @@ def build_deck(s, parent):
         s.box('Drum machine', g, (kx - 1.7, DECK_Y + .86, kz - .35 + i * .35), (.36, .06, .28), (.1, .1, .11))
         for j in range(4):
             glow(s, 'Step', g, (kx - 1.82 + j * .08, DECK_Y + .895, kz - .42 + i * .35), (.05, .01, .04), col, 2.5)
-    s.prop('Synth rack', g, VM + 'AmpRack.obj', (kx - .3, DECK_Y, kz + 1.6), 0, 1.0)
+    s.prop('Synth rack', g, VM + 'RoadRack.obj', (kx - .3, DECK_Y, kz + 1.6), 0, 1.0)
     glow(s, 'Rack LEDs', g, (kx - .3, DECK_Y + .9, kz + 1.25), (.5, .05, .02), (.3, 1.0, .5), 3.0)
     for x, z, yaw in ((-6.6, 3.6, 0), (6.4, 3.0, 0)):
         s.prop('Road case', g, VM + 'RoadCase.obj', (x, DECK_Y, z), yaw, 1.0)

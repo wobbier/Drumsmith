@@ -62,11 +62,13 @@ def upright_piano(m):
     m.slab(-.74, .74, .88, 1.24, -.1, -.05, 'piano')                  # upper panel
     m.slab(-.6, .6, .98, 1.16, -.105, -.1, 'piano_edge')              # music desk
     m.slab(-.76, .76, .64, .72, -.36, -.05, 'piano')                  # key bed
-    m.slab(-.72, .72, .72, .745, -.34, -.12, 'ivory')                 # white keys
-    for i in range(36):
-        x = -.7 + i * .04
-        if i % 7 in (0, 1, 3, 4, 5):
-            m.box((x + .02, .755, -.2), (.018, .02, .12), 'key_black')
+    # Full A0-C8 keyboard. The dark key bed shows through the narrow gaps.
+    width = 1.44 / 52
+    for i in range(52):
+        left = -.72 + i * width
+        m.slab(left + .0008, left + width - .0008, .72, .745, -.34, -.12, 'ivory')
+        if i < 51 and i % 7 in (0, 2, 3, 5, 6):
+            m.box((left + width, .755, -.19), (.016, .024, .13), 'key_black')
     m.slab(-.76, .76, .745, .82, -.11, -.05, 'piano')                 # fallboard
     for x in (-.76, .7):
         m.slab(x, x + .06, .0, .82, -.42, -.05, 'piano')              # cheeks

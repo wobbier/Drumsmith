@@ -395,43 +395,65 @@ def props_meshes():
     write_obj(st, mats)
 
     mug = Mesh("TravelMug", "The commuter's steel travel mug, dented. Base pivot; 0.2 m tall.")
-    mug.cylinder((0, 0, 0), 0.04, 0.043, 0.17, "mug", 12)
-    mug.cylinder((0, 0.17, 0), 0.045, 0.042, 0.03, "char", 12)
-    mug.box((0.035, 0.09, -0.02), (0.02, 0.04, 0.03), "mug_dk", yaw=30)
+    # Press a crease into the steel wall. Its highlight bends with the metal as she lifts it.
+    rings = []
+    for y, radius, dent in ((0, .036, 0), (.008, .04, 0), (.045, .041, 0),
+                            (.088, .042, .009), (.11, .042, .004), (.155, .043, 0), (.17, .043, 0)):
+        ring = []
+        for i in range(16):
+            a = i * math.tau / 16
+            r = radius - dent * max(0, math.cos(a + .5)) ** 8
+            ring.append((r * math.cos(a), y, r * math.sin(a)))
+        rings.append(ring)
+    for low, high in zip(rings, rings[1:]):
+        for i, point in enumerate(low):
+            j = (i + 1) % len(low)
+            mug.face([point, low[j], high[j], high[i]], "Pal", "mug", hint=(point[0], 0, point[2]))
+    mug.face(rings[0], "Pal", "mug_dk", hint=(0, -1, 0))
+    mug.cylinder((0, .165, 0), .044, .045, .008, "mug_dk", 16)
+    mug.cylinder((0, .173, 0), .045, .042, .02, "char", 16)
+    mug.cylinder((0, .193, 0), .042, .035, .007, "char", 16)
+    mug.box((0, .201, -.013), (.021, .003, .034), "mug_dk")
     write_obj(mug, mats)
 
     c = Mesh("Loonie", "A drilled eleven-sided gold coin: 1 m across before scaling; hangs from its hole (pivot).")
     def coin(mesh, r, t, hole_y):
         n = 11
         pts = [(r * math.sin(2 * math.pi * i / n), -hole_y + r * math.cos(2 * math.pi * i / n)) for i in range(n)]
-        for zf, hint in ((t / 2, (0, 0, 1)), (-t / 2, (0, 0, -1))):
-            mesh.face([(x, y, zf) for x, y in pts], "Pal", "coin", hint=hint)
+        # The swing pivot runs through the drilled hole. Both faces share the open bore.
+        bore = [(0.046 * math.sin(i * math.tau / n), 0.046 * math.cos(i * math.tau / n)) for i in range(n)]
         for i in range(n):
-            (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
-            mid = ((x0 + x1) / 2, (y0 + y1) / 2 + hole_y)
-            mesh.face([(x0, y0, -t / 2), (x1, y1, -t / 2), (x1, y1, t / 2), (x0, y0, t / 2)], "Pal", "coin_dk", hint=(mid[0], mid[1], 0))
-        ri = r * 0.84
+            j = (i + 1) % n
+            x0, y0 = pts[i]
+            x1, y1 = pts[j]
+            for zf, sign in ((t / 2, 1), (-t / 2, -1)):
+                mesh.face([(x0, y0, zf), (x1, y1, zf), (*bore[j], zf), (*bore[i], zf)],
+                          "Pal", "coin", hint=(0, 0, sign))
+            for ring, hint in ((pts, (x0 + x1, y0 + y1 + 2 * hole_y, 0)),
+                               (bore, (-bore[i][0] - bore[j][0], -bore[i][1] - bore[j][1], 0))):
+                mesh.face([(*ring[i], -t / 2), (*ring[j], -t / 2), (*ring[j], t / 2), (*ring[i], t / 2)],
+                          "Pal", "coin_dk", hint=hint)
+        ri = r * 0.91
         inner = [(ri * math.sin(2 * math.pi * (i + .5) / n), -hole_y + ri * math.cos(2 * math.pi * (i + .5) / n)) for i in range(n)]
         for zf, hint in ((t / 2 + 0.002, (0, 0, 1)), (-t / 2 - 0.002, (0, 0, -1))):
             for i in range(n):
                 (x0, y0), (x1, y1) = inner[i], inner[(i + 1) % n]
                 d0, d1 = (x0 * 0.97, (y0 + hole_y) * 0.97 - hole_y), (x1 * 0.97, (y1 + hole_y) * 0.97 - hole_y)
                 mesh.face([(x0, y0, zf), (x1, y1, zf), (d1[0], d1[1], zf), (d0[0], d0[1], zf)], "Pal", "coin_dk", hint=hint)
-            # the drilled hole, read as a dark disc both sides
-            hole = [(0.035 * math.cos(2 * math.pi * i / 10), -0.0 + 0.035 * math.sin(2 * math.pi * i / 10)) for i in range(10)]
-            mesh.face([(x, y - 0.075, zf * 1.05) for x, y in hole], "Pal", "black", hint=hint)
             # the bird on the water (generic)
             bird = [(-0.18, -0.62), (0.2, -0.6), (0.26, -0.55), (0.06, -0.5), (-0.12, -0.5), (-0.2, -0.44), (-0.28, -0.46), (-0.24, -0.55)]
             mesh.face([(x, y, zf * 1.08) for x, y in bird], "Pal", "coin_dk", hint=hint)
             mesh.face([(-0.36, -0.68, zf * 1.08), (0.36, -0.68, zf * 1.08), (0.36, -0.66, zf * 1.08), (-0.36, -0.66, zf * 1.08)], "Pal", "coin_dk", hint=hint)
-    coin(c, 0.5, 0.06, 0.08 + 0.5 - 0.0)
+    coin(c, 0.5, 0.06, 0.37)
     write_obj(c, mats)
 
     stand = Mesh("LoonieStand", "The loonie's stand by the hi-hat: a short boom with a hook. Floor pivot.")
     stand.cylinder((0, 0, 0), 0.16, 0.16, 0.02, "steel", 10)
     stand.tube((0, 0, 0), (0, 1.32, 0), 0.012, "silver", 6)
-    stand.tube((0, 1.32, 0), (-0.32, 1.38, 0), 0.01, "silver", 6)
-    stand.tube((-0.32, 1.38, 0), (-0.32, 1.33, 0), 0.004, "silver", 4)
+    stand.tube((0, 1.32, 0), (-0.35, 1.38, 0), 0.01, "silver", 6)
+    hook = [(-.35, 1.38, 0), (-.35, 1.337, 0), (-.34, 1.33, 0), (-.30, 1.33, 0), (-.296, 1.34, 0)]
+    for a, b in zip(hook, hook[1:]):
+        stand.tube(a, b, .0035, "silver", 6)
     write_obj(stand, mats)
 
     for nm in ("Insert_Mug", "Insert_Loonie", "Insert_Bucket", "Insert_StandW", "Insert_StandE", "LedWall"):
@@ -445,9 +467,20 @@ def props_meshes():
     write_obj(beam, {"Pal": art.GLOW})
 
     ld = Mesh("LoonieChain", "The chain the giant loonie hangs from (unit length down from the pivot).")
-    for i in range(20):
-        y = -i / 20.0
-        ld.box((0, y - 0.025, 0), (0.06 if i % 2 else 0.02, 0.05, 0.02 if i % 2 else 0.06), "silver")
+    # Adjacent links pass through each other. The bottom shackle clears the coin's edge
+    # and crosses the bore at the swing pivot with the stage's authored chain/coin scales.
+    def link(y, ry, width, side):
+        path = []
+        for j in range(17):
+            a = j * math.tau / 16
+            offset = width * math.cos(a)
+            path.append((0 if side else offset, y + ry * math.sin(a), offset if side else 0))
+        for start, end in zip(path, path[1:]):
+            ld.tube(start, end, .0055, "silver", 6)
+
+    for i in range(17):
+        link(-.029 - i * .05, .032, .016, i % 2 == 1)
+    link(-.916, .084, .075, True)
     write_obj(ld, mats)
 
 
@@ -537,23 +570,23 @@ def stage(s, root):
         s.box("Array bumper", pa, (side * 15.6, 17.45, 0.9), (1.4, 0.12, 0.9), (0.4, 0.41, 0.44), metallic=0.6)
         s.box("Array hoist", pa, (side * 15.6, 17.8, 0.9), (0.05, 0.5, 0.05), (0.4, 0.41, 0.44))
         for i in range(3):
-            s.prop("Sub stack", pa, V("Speaker"), (side * (13.0 + i * 1.1), DECK, 0.8), 0, 1.0)
-            s.prop("Sub stack top", pa, V("Speaker"), (side * (13.0 + i * 1.1), DECK + 1.0, 0.8), 0, 1.0)
+            s.prop("Sub stack", pa, V("TourBassBin"), (side * (13.0 + i * 1.1), DECK, 0.8), 180, 1.0)
+            s.prop("Sub stack top", pa, V("TourBassBin"), (side * (13.0 + i * 1.1), DECK + 1.0, 0.8), 180, 1.0)
 
     # backline and kit dressing
     bl = s.group("Backline", g)
     for x in (-6.4, -5.6):
-        s.prop("Guitar cab", bl, V("GuitarCab"), (x, DECK, 9.2), 180, 1.3)
-        s.prop("Guitar cab", bl, V("GuitarCab"), (x, DECK + 0.97, 9.2), 180, 1.3)
-    s.prop("Amp head", bl, V("AmpHead"), (-6.0, DECK + 1.95, 9.2), 180, 1.3)
+        s.prop("Guitar cab", bl, V("TourGuitarCab"), (x, DECK, 9.2), 180, 1.3)
+        s.prop("Guitar cab", bl, V("TourGuitarCab"), (x, DECK + 0.97, 9.2), 180, 1.3)
+    s.prop("Amp head", bl, V("TourAmpHead"), (-6.0, DECK + 1.95, 9.2), 180, 1.3)
     for x in (5.4, 6.4):
-        s.prop("Bass cab", bl, V("Speaker"), (x, DECK, 9.2), 180, 1.2)
-    s.prop("Bass head", bl, V("AmpHead"), (5.9, DECK + 1.2, 9.2), 180, 1.3)
+        s.prop("Bass cab", bl, V("TourBassBin"), (x, DECK, 9.2), 180, 1.2)
+    s.prop("Bass head", bl, V("TourAmpHead"), (5.9, DECK + 1.2, 9.2), 180, 1.3)
     for pos, yaw in [((-4.6, DECK, 2.3), 0), ((4.6, DECK, 2.5), 0), ((-0.6, DECK, 0.7), 8), ((0.6, DECK, 0.7), -8),
                      ((-7.2, 2.7, 4.6), 0), ((1.9, RISER, 5.4), -20)]:
-        s.prop("Wedge", bl, V("Wedge"), pos, yaw + 180, 1.0)
+        s.prop("Wedge", bl, V("FloorMonitor"), pos, yaw + 180, 1.0)
     for x in (-3.4, 3.4):
-        s.prop("Drum fill", bl, V("SpeakerTall"), (x, RISER, 7.6), 180 - 14 * x / 3.4, 1.0)
+        s.prop("Drum fill", bl, V("TwoWayPA"), (x, RISER, 7.6), 180 - 14 * x / 3.4, 1.0)
     for pos, yaw in [((-11.5, DECK, 11.5), 10), ((-10.2, DECK, 12.6), -4), ((11.0, DECK, 11.8), -12), ((12.4, DECK, 12.4), 6)]:
         s.prop("Road case", bl, V("RoadCase"), pos, yaw, 1.0)
     s.prop("Flight case", bl, V("FlightCaseWide"), (-1.8, RISER, 9.1), 90, 1.0)

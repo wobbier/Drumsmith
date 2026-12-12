@@ -21,11 +21,14 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _HERE)
 sys.path.insert(1, os.path.join(_HERE, "..", "Hideout"))
 
+from venuegen import Entity
+
 import basement as B  # noqa: E402
 import hideoutgen as HG  # noqa: E402
 
 HIDEOUT_ONLY = {"HideoutMotion", "HideoutStation", "HideoutView", "HideoutDrummer", "HideoutBandName", "HideoutItemSlot",
-                "HideoutReadout", "HideoutWhen", "AudioSource"}
+                "HideoutReadout", "HideoutWhen", "HideoutSpeaker", "AudioSource",
+                "UIDocument", "UISurface", "DLCMenuController"}
 KEEP_SLOTS = {"Radio"}
 
 SETLIST = ["Royals", "bad guy", "Feb. Air", "Sleeping In", "Fireflies"]
@@ -64,6 +67,18 @@ def comp(e, kind):
 def venue_safe(s, drop_names=(), when_flag="window_well_blue", light_gain=1.0):
     """Rewrites the hideout parts in place (see the module doc). drop_names: entities (and their
     children) the story rebuilds. Returns {name: entity} of what's left, the first of each name."""
+    # Bake the hideout prefab instances before freezing their readouts and visibility.
+    for root in list(s.entities):
+        if root.prefab_link:
+            parents = {root.guid: root}
+            for data in root.prefab_parts:
+                child = Entity(s, data["Name"], parents[data["Parent"]], data["GUID"])
+                child.components = data["Components"]
+                parents[child.guid] = child
+                s.entities.append(child)
+            root.prefab_parts.clear()
+            root.prefab_link = None
+
     kids = {}
     for e in s.entities:
         if e.parent is not None:

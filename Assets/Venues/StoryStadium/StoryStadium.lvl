@@ -4450,7 +4450,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -4461,7 +4461,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -4480,7 +4480,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -4491,7 +4491,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -4510,7 +4510,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -4521,7 +4521,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -4540,7 +4540,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -4551,7 +4551,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -4570,7 +4570,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -4581,7 +4581,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -4600,7 +4600,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -4611,7 +4611,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5204,7 +5204,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -5215,7 +5215,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5234,7 +5234,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -5245,7 +5245,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5264,7 +5264,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -5275,7 +5275,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5294,7 +5294,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -5305,7 +5305,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5324,7 +5324,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -5335,7 +5335,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5354,7 +5354,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -5365,7 +5365,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5421,7 +5421,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Models/Venue/TourGuitarCab.obj"
     }
    ]
   },
@@ -5451,7 +5451,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Models/Venue/TourGuitarCab.obj"
     }
    ]
   },
@@ -5481,7 +5481,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Models/Venue/TourGuitarCab.obj"
     }
    ]
   },
@@ -5511,7 +5511,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Models/Venue/TourGuitarCab.obj"
     }
    ]
   },
@@ -5541,7 +5541,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpHead.obj"
+     "ModelPath": "Assets/Models/Venue/TourAmpHead.obj"
     }
    ]
   },
@@ -5571,7 +5571,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5601,7 +5601,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -5631,7 +5631,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpHead.obj"
+     "ModelPath": "Assets/Models/Venue/TourAmpHead.obj"
     }
    ]
   },
@@ -5661,7 +5661,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -5691,7 +5691,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -5721,7 +5721,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -5751,7 +5751,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -5781,7 +5781,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -5811,7 +5811,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -5841,7 +5841,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/SpeakerTall.obj"
+     "ModelPath": "Assets/Models/Venue/TwoWayPA.obj"
     }
    ]
   },
@@ -5871,7 +5871,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/SpeakerTall.obj"
+     "ModelPath": "Assets/Models/Venue/TwoWayPA.obj"
     }
    ]
   },

@@ -358,7 +358,7 @@ def build():
                 box("Sub grille", pa, (side * x, y + 0.37, -1.36), (1.1, 0.6, 0.02), (0.09, 0.09, 0.1))
     for x in (12.2, 13.5):
         for y in (STAGE_Y, STAGE_Y + 1.0):
-            s.prop("Side fill", pa, VM + "Speaker.obj", (x, y, 1.4), yaw=200)
+            s.prop("Side fill", pa, VM + "TourBassBin.obj", (x, y, 1.4), yaw=200)
     # Barricade and the photo pit.
     bar = s.group("Barricade", stage)
     for k in range(10):
@@ -369,15 +369,15 @@ def build():
     # Monitor world and amps.
     gear = s.group("Backline", stage)
     for x in (-5.6, -4.0):
-        s.prop("Guitar cab", gear, VM + "GuitarCab.obj", (x, STAGE_Y, 8.6), yaw=180, scale=1.4)
-        s.prop("Amp head", gear, VM + "AmpHead.obj", (x, STAGE_Y + 1.05, 8.6), yaw=180, scale=1.4)
+        s.prop("Guitar cab", gear, VM + "TourGuitarCab.obj", (x, STAGE_Y, 8.6), yaw=180, scale=1.4)
+        s.prop("Amp head", gear, VM + "TourAmpHead.obj", (x, STAGE_Y + 1.05, 8.6), yaw=180, scale=1.4)
     for x in (4.0, 5.6):
-        s.prop("Bass cab", gear, VM + "SpeakerTall.obj", (x, STAGE_Y, 8.7), yaw=180, scale=1.3)
+        s.prop("Bass cab", gear, VM + "TwoWayPA.obj", (x, STAGE_Y, 8.7), yaw=180, scale=1.3)
     for x, z, yaw in [(-4.8, 2.2, 0), (4.8, 2.4, 0), (-1.0, 0.9, 10), (1.0, 0.9, -10), (1.9, 5.0, 30)]:
-        s.prop("Wedge", gear, VM + "Wedge.obj", (x, STAGE_Y, z), yaw=yaw, scale=1.1)
+        s.prop("Wedge", gear, VM + "FloorMonitor.obj", (x, STAGE_Y, z), yaw=180 + yaw, scale=1.1)
     s.prop("Drum rug", gear, VM + "DrumRug.obj", (0, RISER_Y + 0.02, 7.3), yaw=0, scale=0.8)
     s.prop("Stage fan", gear, VM + "StageFan.obj", (2.9, RISER_Y, 8.6), yaw=210)
-    s.prop("Amp rack", gear, VM + "AmpRack.obj", (13.2, STAGE_Y, 9.5), yaw=270)
+    s.prop("Amp rack", gear, VM + "RoadRack.obj", (13.2, STAGE_Y, 9.5), yaw=270)
     s.prop("Power distro", gear, VM + "PowerDistro.obj", (14.6, STAGE_Y, 7.6), yaw=270)
     for x, z, yaw in [(12.0, 6.0, 10), (13.4, 4.6, -20), (14.8, 10.8, 90)]:
         s.prop("Flight case", gear, VM + "FlightCaseWide.obj", (x, STAGE_Y, z), yaw=yaw)
@@ -419,7 +419,7 @@ def build():
     s.prop("Wing tool chest", wing, VM + "ToolChest.obj", (-16.3, STAGE_Y, 6.2), yaw=90)
     s.prop("Wing ladder", wing, VM + "Ladder.obj", (-16.7, STAGE_Y, 4.6), yaw=90)
     s.prop("Wing power", wing, VM + "PowerDistro.obj", (-16.4, STAGE_Y, 2.4), yaw=90)
-    s.prop("Wing wedge", wing, VM + "Wedge.obj", (-11.0, STAGE_Y, 2.6), yaw=-110, scale=1.1)
+    s.prop("Wing wedge", wing, VM + "FloorMonitor.obj", (-11.0, STAGE_Y, 2.6), yaw=-110, scale=1.1)
     # The changeover board, angled to the house.
     bg = s.group("Changeover board", wing, (-14.6, STAGE_Y, 3.2))
     bg.components[0]["Rotation"] = [0.0, 32.0, 0.0]
@@ -450,8 +450,7 @@ def build():
     lamps = s.group("Act lamps (always hung)", story)
     for x in lamp_x:
         box("Lamp drop rod", lamps, (x, 12.75, 0.0), (0.05, 0.6, 0.05), STEEL_DK, shadows=False)
-        box("Lamp shade", lamps, (x, 12.3, 0.0), (0.95, 0.32, 0.95), (0.12, 0.17, 0.22), shape="Cylinder", metallic=0.5)
-        box("Lamp cage", lamps, (x, 12.0, 0.0), (0.55, 0.3, 0.55), (0.08, 0.08, 0.09), shape="Sphere", shadows=False)
+        s.prop("Act lamp housing and guard", lamps, VM + "MillPendant.obj", (x, 12.0, 0.0))
     for i, (flag, x, lx_) in enumerate(zip(sheet_flags, sheet_x, lamp_x)):
         g = s.story(f"Sheet {i + 1}", story, flag, pos=(x, STAGE_Y + 0.35, 5.14))
         textured("Set sheet", g, (0, 0, 0), (0.46, 0.62, 0.01), f"Sheet{i + 1}", rot=(0, 0, (-4, 3, -2, 5, -3)[i]))
@@ -462,9 +461,9 @@ def build():
             emissive_intensity=3, shadows=False)
         s.light("Act lamp", lamp, (0, -0.3, -0.2), "Point", AMBER, 260, 9)
     # A roll of tape on the wing monitor, from sheet three.
-    tape = s.story("Roll of tape on the wing monitor", wing, "sheet_three", pos=(-11.0, STAGE_Y + 0.44, 2.6))
-    cyl("Gaffer roll", tape, (0, 0.03, 0), 0.07, 0.05, (0.15, 0.15, 0.16))
-    cyl("Gaffer core", tape, (0, 0.031, 0), 0.04, 0.052, (0.7, 0.62, 0.45))
+    tape = s.story("Roll of tape on the wing monitor", wing, "sheet_three", pos=(-11.04, STAGE_Y + 0.44, 2.35))
+    roll = s.entity("Gaffer roll", tape, rot=(-38, -110, 0), scale=(1.15, 1.15, 1.15))
+    roll.add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/GafferRoll.obj"})
     # The work lamp and the road case, from sheet four.
     work = s.story("Work lamp beyond the fourth sheet", story, "sheet_four", pos=(-10.0, STAGE_Y, 4.9))
     for k in range(3):

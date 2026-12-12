@@ -291,10 +291,10 @@ def build():
         s.prop('Menu board', g, menus[i % 3], (x, 2.55, 12.75))
         s.slab('Roller box', g, x - w / 2, x + w / 2, 3.25, 3.45, 8.8, 9.0, (.55, .56, .6), metallic=.6, rough=.4)
         if i in (1, 3, 5):
-            model('Hot cabinet', g, VENUE + 'FoodStall.obj', (x - 1.1, 1.06, 9.35), 180, .8)
+            model('Hot cabinet', g, VENUE + 'CounterWarmer.obj', (x - 1.1, 1.06, 9.35), 180, .8)
         model('Cup stack', g, 'PaperCup', (x + 1.2, 1.06, 9.3))
         model('Cup stack', g, 'PaperCup', (x + 1.35, 1.06, 9.4))
-        s.box('Till', g, (x + .4, 1.2, 9.45), (.4, .26, .32), DARK, rough=.4)
+        model('Till', g, VENUE + 'CounterTill.obj', (x + .4, 1.06, 9.45))
         stall_light.append((x, tint))
         stall_shutters.append(x)
     # The left and right walls: a department store closing, the skate shop, a vending corner.
@@ -346,15 +346,15 @@ def build():
     model('Stick bag road case', riser, VENUE + 'RoadCase.obj', (1.55, TOP, 7.0), 90, .55)
     model('Spare stool', stage, 'StackChair', (-2.3, 0, 7.2), 30)
     # Amps, PA, wedges for the floor-level band.
-    model('Guitar cab', stage, VENUE + 'GuitarCab.obj', (-3.7, 0, 5.0), 180)
-    model('Guitar head', stage, VENUE + 'AmpHead.obj', (-3.7, .75, 5.0), 180)
-    model('Bass cab', stage, VENUE + 'GuitarCab.obj', (3.7, 0, 5.0), 180, 1.15)
-    model('Bass head', stage, VENUE + 'AmpHead.obj', (3.7, .86, 5.0), 180)
+    model('Guitar cab', stage, VENUE + 'TourGuitarCab.obj', (-3.7, 0, 5.0), 180)
+    model('Guitar head', stage, VENUE + 'TourAmpHead.obj', (-3.7, .75, 5.0), 180)
+    model('Bass cab', stage, VENUE + 'TourGuitarCab.obj', (3.7, 0, 5.0), 180, 1.15)
+    model('Bass head', stage, VENUE + 'TourAmpHead.obj', (3.7, .86, 5.0), 180)
     for x in (-5.8, 5.8):
         model('PA on a road case', stage, VENUE + 'RoadCase.obj', (x, 0, 2.2), 0)
-        model('PA speaker', stage, VENUE + 'Speaker.obj', (x, .85, 2.2), 180, 1.1)
+        model('PA speaker', stage, VENUE + 'TourBassBin.obj', (x, .85, 2.2), 180, 1.1)
     for x, yaw in ((-3.0, 15), (0, 0), (3.0, -15)):
-        model('Wedge', stage, VENUE + 'Wedge.obj', (x, 0, 1.1), 180 + yaw)
+        model('Wedge', stage, VENUE + 'FloorMonitor.obj', (x, 0, 1.1), 180 + yaw)
     model('Power distro', stage, VENUE + 'PowerDistro.obj', (5.2, 0, 6.8), -90, .8)
     model('Cable coil', stage, VENUE + 'CableCoil.obj', (-1.5, 0, 3.3))
     model('Cable run', stage, VENUE + 'CableA.obj', (1.6, 0, 3.0), 70)

@@ -249,10 +249,7 @@ def dressing(s, parent):
     """Benches, a bin, a vending machine, posters on the side walls, the clock."""
     g = s.group("Platform furniture", parent)
     for x in (-8.8, 7.6):
-        s.box("Bench seat", g, (x, 0.45, 2.7), (2.2, 0.06, 0.45), (0.5, 0.32, 0.16), rough=0.6)
-        s.box("Bench back", g, (x, 0.8, 2.95), (2.2, 0.4, 0.05), (0.5, 0.32, 0.16), rough=0.6, rot=(-12, 0, 0))
-        for dx in (-0.9, 0.9):
-            s.box("Bench leg", g, (x + dx, 0.22, 2.75), (0.06, 0.44, 0.4), (0.15, 0.15, 0.16), metallic=0.6)
+        s.prop("Platform bench", g, "Assets/Models/Venue/PlatformBench.obj", (x, 0, 2.7))
     s.box("Bin", g, (-6.2, 0.45, 2.9), (0.55, 0.9, 0.55), (0.2, 0.22, 0.22), shape="Cylinder", metallic=0.5, rough=0.5)
     s.box("Bin lid", g, (-6.2, 0.92, 2.9), (0.6, 0.06, 0.6), (0.08, 0.08, 0.09), shape="Cylinder")
     vend = s.group("Vending machine", g, (-10.45, 0, -1.6))
@@ -374,23 +371,15 @@ def the_pitch(s, parent):
     """The busker's things beside the fixed kit: crates, the orange bucket, the practice pad, the
     phone speaker, the cardboard sign and the open case (whose tip arrives at the end)."""
     g = s.group("The pitch", parent)
-    crate = (0.12, 0.14, 0.16)
-
     def milk_crate(name, cx, cz, yaw=0):
-        c = s.group(name, g, (cx, 0, cz))
-        c.components[0]["Rotation"] = vec((0, yaw, 0))
-        w, d, h = 0.46, 0.34, 0.3
-        s.box("Crate top (upturned base)", c, (0, h - 0.02, 0), (w, 0.04, d), crate, rough=0.7)
-        for sx in (-1, 1):
-            s.box("Crate side", c, (sx * (w / 2 - 0.02), h / 2, 0), (0.04, h, d), crate, rough=0.7)
-            s.box("Crate end", c, (0, h / 2, sx * (d / 2 - 0.02)), (w, h, 0.04), crate, rough=0.7)
-            s.box("Handle hole", c, (0, h * 0.62, sx * (d / 2 - 0.01)), (0.14, 0.05, 0.03), (0.02, 0.02, 0.02))
-        return c
+        crate = s.entity(name, g, (cx, 0, cz), (0, yaw, 0))
+        shell = s.entity("Crate shell", crate, (0, 0.15, 0), (180, 0, 0),
+                         (0.46 / 0.34, 0.3 / 0.33, 1))
+        shell.add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/CrateBlue.obj"})
+        return crate
 
     a = milk_crate("Upturned crate (bucket)", 1.95, 2.3, 8)
-    s.box("Orange bucket", a, (0, 0.3 + 0.19, 0), (0.31, 0.38, 0.31), (0.95, 0.36, 0.04), shape="Cylinder", rough=0.45)
-    s.box("Bucket rim", a, (0, 0.3 + 0.36, 0), (0.33, 0.03, 0.33), (0.85, 0.3, 0.03), shape="Cylinder", rough=0.45)
-    s.box("Bucket base (played)", a, (0, 0.3 + 0.385, 0), (0.25, 0.012, 0.25), (0.98, 0.5, 0.18), shape="Cylinder", rough=0.4)
+    s.prop("Orange bucket", a, "Assets/Hideout/Models/BuskingBucket.obj", (0, 0.3, 0))
     b = milk_crate("Upturned crate (pad)", 1.85, 1.55, -12)
     s.box("Practice pad", b, (0, 0.3 + 0.02, 0), (0.3, 0.03, 0.3), (0.1, 0.1, 0.1), shape="Cylinder", rough=0.6)
     s.box("Pad gum", b, (0, 0.3 + 0.04, 0), (0.24, 0.01, 0.24), (0.35, 0.36, 0.38), shape="Cylinder", rough=0.9)
@@ -417,9 +406,8 @@ def the_pitch(s, parent):
           emissive=(0.6, 0.6, 0.58), emissive_intensity=1.0)
 
     tip = s.story("The first tip", c, "tip_in_case", when_set=True, fade=0.6, pos=(0, 0.13, 0))
-    s.box("Drilled loonie", tip, (0.05, 0.0, -0.03), (0.06, 0.006, 0.06), (0.95, 0.68, 0.2), shape="Cylinder", metallic=1.0,
-          rough=0.25, emissive=(1.0, 0.7, 0.22), emissive_intensity=2.2)
-    s.box("Drill hole", tip, (0.05, 0.0035, -0.012), (0.012, 0.004, 0.012), (0.02, 0.02, 0.02), shape="Cylinder")
+    coin = s.entity("Drilled loonie", tip, (0.05, 0, -0.03), (90, 12, 0), (2.2, 2.2, 2.2))
+    coin.add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/FirstTipCoin.obj"})
     xfer = s.box("Cafe transfer", tip, (-0.12, 0.004, 0.02), (0.11, 0.003, 0.22), (1, 1, 1), rot=(0, 72, 0), rough=0.9, shadows=False)
     textured(xfer, "Transfer")
     for i, (x, z) in enumerate(((0.22, 0.08), (0.3, -0.07), (-0.34, 0.1), (0.16, -0.12))):

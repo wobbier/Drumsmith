@@ -58,7 +58,6 @@ DARKWOOD = (0.16, 0.09, 0.05)
 WOOD = (0.36, 0.2, 0.1)
 BRASS = (0.75, 0.55, 0.22)
 CHROME = (0.7, 0.7, 0.72)
-GREEN_SHADE = (0.06, 0.32, 0.12)
 LAMP = (1.0, 0.93, 0.72)
 WARM = (1.0, 0.62, 0.3)
 AMBER = (1.0, 0.5, 0.1)
@@ -317,18 +316,18 @@ def stage(k, root):
     k.box("Setlist", g, (1.7, STAGE_Y + 0.006, 6.0), (0.21, 0.004, 0.3), (0.9, 0.9, 0.86), rot=(0, 18, 0), shadows=False)
     # Bass rig: a combo wedged against the drummer's knees, aimed at them.
     amp_at = (1.45, STAGE_Y, 7.45)
-    k.prop("Bass combo", g, SHARED + "GuitarCab.obj", amp_at, face(amp_at, (3.0, 0, 7.3)) + 180, 1.0)
-    k.prop("Bass amp head", g, SHARED + "AmpHead.obj", (1.45, STAGE_Y + 0.75, 7.45), face(amp_at, (3.0, 0, 7.3)) + 180, 1.2)
-    k.prop("Pint on the amp", g, SHARED + "BeerCup.obj", (1.3, STAGE_Y + 0.75, 7.25), 0, 1.15)
-    k.box("Bar towel on the amp", g, (1.6, STAGE_Y + 0.76, 7.6), (0.3, 0.02, 0.22), (0.85, 0.82, 0.7), rot=(0, 20, 0))
+    k.prop("Bass combo", g, SHARED + "TourGuitarCab.obj", amp_at, face(amp_at, (3.0, 0, 7.3)), 1.0)
+    k.prop("Bass amp head", g, SHARED + "TourAmpHead.obj", (1.45, STAGE_Y + 0.75, 7.45), face(amp_at, (3.0, 0, 7.3)), 1.2)
+    k.prop("Pint on the amp", g, SHARED + "BeerCup.obj", (1.44, STAGE_Y + 1.006, 7.23), 0, 1.15)
+    k.box("Bar towel on the amp", g, (1.45, STAGE_Y + 1.016, 7.64), (0.3, 0.02, 0.22), (0.85, 0.82, 0.7), rot=(0, 20, 0))
     k.prop("Bass cable", g, SHARED + "CableCoil.obj", (0.9, STAGE_Y, 6.6), 40, 1.0)
     # A pair of tired PA tops on poles and one wedge.
     for i, x in enumerate((STAGE_X0 + 0.35, 6.05)):
         k.rod(f"PA pole {i}", g, (x, STAGE_Y, 3.75), (x, 1.7, 3.75), 0.04, CHROME, metallic=0.8, rough=0.3)
-        k.prop(f"PA top {i}", g, SHARED + "SpeakerTall.obj", (x, 1.7, 3.75), 0 if i else 0, 0.75)
-    k.prop("Wedge", g, SHARED + "Wedge.obj", (0.6, STAGE_Y, 3.75), 180, 1.0)
+        k.prop(f"PA top {i}", g, SHARED + "TwoWayPA.obj", (x, 1.7, 3.75), 180, 0.75)
+    k.prop("Wedge", g, SHARED + "FloorMonitor.obj", (0.6, STAGE_Y, 3.75), 180, 1.0)
     k.prop("Road case", g, SHARED + "RoadCase.obj", (5.6, STAGE_Y, 7.9), 10, 0.8)
-    k.prop("Spare cab", g, SHARED + "GuitarCab.obj", (5.6, STAGE_Y + 0.68, 7.95), 175, 0.8)
+    k.prop("Spare cab", g, SHARED + "TourGuitarCab.obj", (5.6, STAGE_Y + 0.68, 7.95), 175, 0.8)
     # The sign over the stage.
     k.sign("THE DEAD END neon", g, "NeonDeadEnd", (2.9, 2.62, Z1 - 0.03), 3.4, 0.68, "-z", glow=2.6)
     k.light("Dead End neon spill", g, (2.9, 2.45, Z1 - 0.5), "Point", PINK, 7.0, 4.5)
@@ -356,7 +355,7 @@ def pool(k, root):
     k.slab("Ball return", g, x - hl - 0.02, x - hl + 0.2, 0.28, 0.4, z - 0.35, z + 0.35, (0.05, 0.04, 0.035))
     # Lamp: a long green shade on chains.
     ly = 1.95
-    k.slab("Lamp shade", g, x - 0.85, x + 0.85, ly, ly + 0.2, z - 0.24, z + 0.24, GREEN_SHADE, rough=0.4, metallic=0.2)
+    k.prop("Lamp shade", g, SHARED + "PoolTableLamp.obj", (x, ly + 0.1, z))
     k.slab("Lamp shade cap", g, x - 0.8, x + 0.8, ly + 0.2, ly + 0.24, z - 0.12, z + 0.12, BRASS, metallic=0.8, rough=0.3)
     for dx in (-0.6, 0.6):
         k.rod(f"Lamp chain {dx}", g, (x + dx, ly + 0.24, z), (x + dx, CEIL - 0.2, z), 0.018, BRASS, metallic=0.8, rough=0.4,
@@ -436,8 +435,9 @@ def pool_story(k, root):
     ly = 1.95
     # league_at_table: the lamp comes on, the league gathers.
     lamp = k.story("Pool lamp on [league_at_table]", g, "league_at_table", True, (x, ly, z))
-    k.slab("Lamp glow", lamp, x - 0.8, x + 0.8, ly - 0.01, ly + 0.01, z - 0.2, z + 0.2, LAMP, emissive=LAMP,
-           emissive_intensity=3.0, shadows=False)
+    for dx in (-0.58, 0, 0.58):
+        k.glowbox("Lit pool lamp diffuser", lamp, (x + dx, ly + 0.038, z),
+                  (0.395, 0.004, 0.395), LAMP, 3.0, shape="Cylinder")
     k.light("Green felt lamp", lamp, (x, ly - 0.05, z), "Spot", FELTLIGHT, 110.0, 5.0, to=(x, 0, z), inner=40, outer=70)
     k.light("Green felt bounce", lamp, (x, 1.2, z - 1.4), "Point", (0.45, 1.0, 0.5), 6.0, 4.0)
     league = k.story("League at the table [league_at_table]", g, "league_at_table", True, (x, 0, z))

@@ -10,6 +10,9 @@ from backyard_meshes import ART, MODELS, backdrop, canopy, decks, flyers, geo, m
 from venuegen import Scene, look_rotation, write_venue_json
 
 
+STAGE_MODELS = {"Wedge": "FloorMonitor", "GuitarCab": "TourGuitarCab", "AmpHead": "TourAmpHead",
+                "Speaker": "TourBassBin", "SpeakerTall": "TwoWayPA"}
+
 LOCAL='Assets/Venues/Backyard/Models/'
 AMBER=(1,.48,.115); HONEY=(1,.76,.41); PINK=(1,.045,.245); ICE=(.055,.81,1); BLUE=(.20,.29,1)
 
@@ -43,6 +46,9 @@ def build():
         if name=='FloodLight' and idx in (1,2): xyz[1]=3.13
         if name=='NeighbourHouse': scale=.89;xyz[2]+=1.6
         path=p['path'] if p['path'].startswith('Assets/') else LOCAL+name+'.obj'
+        if name in STAGE_MODELS:
+            path = 'Assets/Models/Venue/' + STAGE_MODELS[name] + '.obj'
+            yaw += 180
         if name=='BeerCup' and idx%3!=0: path=LOCAL+'PaperCup.obj'
         node=s.entity(f'{name} {idx+1:02}',ground if name in ('PartyHouse','PrivacyFence','FencePost','GardenTree','NeighbourHouse','PatioDeck','PoolBasin','PoolWater') else party,
                       xyz,(0,yaw,roll),(scale,)*3 if isinstance(scale,(float,int)) else scale)

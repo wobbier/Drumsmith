@@ -727,12 +727,44 @@ def work_zone(venue, width=9.6, length=12.0, height=1.7):
         # The excavator: tracks, house, cab, boom, stick and bucket.
         ex, ez = -(w + 4.6), length + 5.0
         for dx in (-1.0, 1.0):
-            m.box((ex + dx, 0.4, ez), (0.6, 0.8, 4.2), 'rubber')
+            # Rounded crawler belt around the idlers, with the rollers visible from the verge.
+            belt = [(ez - 1.7, 0.02), (ez + 1.7, 0.02), (ez + 2.05, 0.21),
+                    (ez + 2.1, 0.54), (ez + 1.8, 0.81), (ez - 1.8, 0.81),
+                    (ez - 2.1, 0.54), (ez - 2.05, 0.21)]
+            rings = [[(ex + dx + offset, y, z) for z, y in belt] for offset in (-0.30, 0.30)]
+            m.loft(rings, 'rubber', cap_start=True, cap_end=True, inward=True)
+            for i in range(5):
+                axle = (ex + dx * 1.30, 0.40, ez - 1.58 + i * 0.79)
+                m.lathe(axle, [(0.28, -0.036), (0.29, 0.036)], 'post', 10, axis='x')
+                m.lathe(axle, [(0.11, -0.05), (0.11, 0.05)], 'brass', 8, axis='x')
+            for i in range(12):
+                m.box((ex + dx, 0.82, ez - 1.68 + i * 0.30), (0.62, 0.04, 0.08), 'steel_dark')
         m.box((ex, 1.45, ez - 0.3), (2.5, 1.3, 3.2), 'brass')
         m.box((ex - 0.6, 2.5, ez + 0.6), (1.1, 1.0, 1.4), 'glass')
+        m.box((ex - 0.6, 3.05, ez + 0.6), (1.2, 0.12, 1.52), 'brass')
+        for x in (-1.12, -0.08):
+            for z in (-0.055, 1.255):
+                m.box((ex + x, 2.53, ez + z), (0.065, 1.02, 0.065), 'brass')
+        for i in range(5):
+            m.box((ex + 1.255, 1.68, ez - 1.53 + i * 0.19), (0.025, 0.26, 0.075), 'steel_dark')
         m.box((ex + 0.5, 3.4, ez + 2.6), (0.45, 0.55, 4.6), 'brass', euler=(-48, 0, 0))
         m.box((ex + 0.5, 3.9, ez + 5.6), (0.36, 0.42, 3.4), 'brass', euler=(52, 0, 0))
-        m.box((ex + 0.5, 2.3, ez + 6.9), (1.0, 0.9, 0.9), 'steel_dark', euler=(25, 0, 0))
+        # Piston sleeves and exposed rods follow the articulated boom to the bucket linkage.
+        for x in (ex + 0.22, ex + 0.78):
+            m.tube([(x, 1.73, ez + 0.76), (x, 3.16, ez + 1.78)], 0.09, 'brass', 8)
+            m.tube([(x, 3.16, ez + 1.78), (x, 4.18, ez + 2.52)], 0.046, 'chrome', 8)
+        m.tube([(ex + .5, 4.25, ez + 3.63), (ex + .5, 5.27, ez + 4.6)], .09, 'brass', 8)
+        m.tube([(ex + .5, 5.27, ez + 4.6), (ex + .5, 4.58, ez + 5.22)], .052, 'chrome', 8)
+        # Open scoop, curved heel and projecting cutting teeth.
+        profile = [(1.69, 6.51), (1.73, 6.96), (1.98, 7.31), (2.40, 7.39), (2.64, 7.06)]
+        for a, b in zip(profile, profile[1:]):
+            m.face([(ex + x, y, ez + z) for x, (y, z) in ((-.08, a), (1.08, a), (1.08, b), (-.08, b))],
+                   'steel_dark', both=True)
+        for x in (-.08, 1.08):
+            m.face([(ex + x, y, ez + z) for y, z in profile], 'post', outward=(x - .5, 0, 0))
+        for x in (.04, .27, .50, .73, .96):
+            m.tube([(ex + x, 1.71, ez + 6.56), (ex + x, 1.64, ez + 6.28)],
+                   [.071, .017], 'rail', sides=4)
     return prop(venue, 'WorkZone', build)
 
 
@@ -1454,12 +1486,29 @@ def gargoyle(venue):
             m.tube([(side * 0.16, 1.48, 0.25), (side * 0.36, 1.72, 0.2), (side * 0.42, 1.98, 0.32)], [0.07, 0.05, 0.0], 'stone_dark', 5, caps=False)
             m.tube([(side * 0.38, 0.9, 0.1), (side * 0.52, 0.5, 0.45), (side * 0.4, 0.08, 0.55)], [0.13, 0.1, 0.09], 'stone', 5)
             m.tube([(side * 0.3, 0.35, -0.05), (side * 0.5, 0.42, 0.4), (side * 0.48, 0.05, 0.42)], [0.16, 0.12, 0.1], 'stone', 5)
+            # Brow ridge, sunken eye and chipped fangs read from below the plinth.
+            m.blob((side * 0.125, 1.35, 0.51), 0.069, 'stone_dark', 1, scale=(1.15, 0.67, 0.40))
+            m.tube([(side * 0.042, 1.36, 0.53), (side * 0.16, 1.425, 0.49),
+                    (side * 0.23, 1.41, 0.42)], [0.043, 0.047, 0.026], 'stone', 6)
+            m.tube([(side * 0.078, 1.19, 0.62), (side * 0.087, 1.09, 0.61)],
+                   [0.029, 0.004], 'bone_dark', 5)
+            for toe in (-1, 0, 1):
+                x = side * 0.4 + toe * 0.049
+                m.tube([(x, 0.09, 0.55), (x + toe * 0.016, 0.065, 0.66),
+                        (x + toe * 0.024, 0.018, 0.72)], [0.037, 0.024, 0.003], 'stone', 5)
             root = (side * 0.2, 1.05, -0.3)
             tips = [(side * 0.95, 2.2, -0.75), (side * 1.25, 1.5, -0.95), (side * 1.05, 0.75, -0.85)]
+            wrist = (side * 0.61, 1.61, -0.51)
+            m.tube([root, wrist, tips[0]], [0.12, 0.081, 0.017], 'stone', 6)
             for a, b in zip(tips, tips[1:]):
-                m.face([root, a, b], 'stone_dark', both=True)
-            for tp in tips:
-                m.tube([root, tp], [0.04, 0.0], 'stone', 4, caps=False)
+                notch = lerp(lerp(a, b, 0.54), wrist, 0.29)
+                ridge = lerp(wrist, notch, 0.55)
+                ridge = (ridge[0], ridge[1], ridge[2] + 0.068)
+                for u, v in ((wrist, a), (a, notch), (notch, b), (b, wrist)):
+                    m.face([ridge, u, v], 'stone_dark', both=True)
+            m.face([root, wrist, tips[-1]], 'stone_dark', both=True)
+            for tip in tips[1:]:
+                m.tube([wrist, tip], [0.05, 0.006], 'stone', 5)
     return prop(venue, 'Gargoyle', build)
 
 

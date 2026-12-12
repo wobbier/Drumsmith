@@ -231,6 +231,15 @@ def speaker_post():
         m.strut((sx * .1, 1.15, 0), (sx * .26, 1.15, 0), .03, 'steel')
         m.box((sx * .26 - .09, .92, -.06), (sx * .26 + .09, 1.12, .06), 'roof')
         m.box((sx * .26 - .075, .94, .06), (sx * .26 + .075, 1.10, .065), 'black')
+        # Cast louvres over the grille, a volume dial, and the lead looping down to the post.
+        for i in range(5):
+            y = .962 + i * .026
+            m.box((sx * .26 - .062, y, .065), (sx * .26 + .062, y + .009, .072), 'silver')
+        m.prism((sx * .26, .94, .069), 'z', .016, .009, 'chrome', sides=8)
+        lead = [(sx * .26, .925, -.01), (sx * .25, .66, -.025), (sx * .20, .55, -.03),
+                (sx * .14, .57, -.03), (sx * .09, .74, -.03), (sx * .075, 1.0, -.03)]
+        for a, b in zip(lead, lead[1:]):
+            m.strut(a, b, .012, 'rubber')
     m.box((-.18, 0, -.18), (.18, .06, .18), 'block_dark')
     return mesh_file(m)
 

@@ -25274,14 +25274,14 @@
       0.0
      ],
      "Scale": [
-      2.4,
-      2.4,
-      2.4
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/FloodLight.obj"
+     "ModelPath": "Assets/Models/Venue/UplinkDish.obj"
     }
    ]
   },
@@ -25311,7 +25311,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpRack.obj"
+     "ModelPath": "Assets/Models/Venue/RooftopCondenser.obj"
     }
    ]
   },
@@ -25649,7 +25649,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -25660,7 +25660,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -25679,7 +25679,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -25690,7 +25690,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -25709,7 +25709,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -25720,7 +25720,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -25739,7 +25739,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -25750,7 +25750,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -25769,7 +25769,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -25780,7 +25780,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -25799,7 +25799,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -25810,7 +25810,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -27522,7 +27522,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpRack.obj"
+     "ModelPath": "Assets/Models/Venue/RoadRack.obj"
     }
    ]
   },

@@ -12184,7 +12184,7 @@
      "Type": "Transform",
      "Position": [
       -12.5,
-      1.2,
+      1.06,
       9.45
      ],
      "Rotation": [
@@ -12193,25 +12193,14 @@
       0.0
      ],
      "Scale": [
-      0.2,
-      0.13,
-      0.16
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.1,
-       0.12
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/CounterTill.obj"
     }
    ]
   },
@@ -12655,7 +12644,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/FoodStall.obj"
+     "ModelPath": "Assets/Models/Venue/CounterWarmer.obj"
     }
    ]
   },
@@ -12729,7 +12718,7 @@
      "Type": "Transform",
      "Position": [
       -7.4,
-      1.2,
+      1.06,
       9.45
      ],
      "Rotation": [
@@ -12738,25 +12727,14 @@
       0.0
      ],
      "Scale": [
-      0.2,
-      0.13,
-      0.16
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.1,
-       0.12
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/CounterTill.obj"
     }
    ]
   },
@@ -13244,7 +13222,7 @@
      "Type": "Transform",
      "Position": [
       -2.2,
-      1.2,
+      1.06,
       9.45
      ],
      "Rotation": [
@@ -13253,25 +13231,14 @@
       0.0
      ],
      "Scale": [
-      0.2,
-      0.13,
-      0.16
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.1,
-       0.12
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/CounterTill.obj"
     }
    ]
   },
@@ -13715,7 +13682,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/FoodStall.obj"
+     "ModelPath": "Assets/Models/Venue/CounterWarmer.obj"
     }
    ]
   },
@@ -13789,7 +13756,7 @@
      "Type": "Transform",
      "Position": [
       3.0,
-      1.2,
+      1.06,
       9.45
      ],
      "Rotation": [
@@ -13798,25 +13765,14 @@
       0.0
      ],
      "Scale": [
-      0.2,
-      0.13,
-      0.16
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.1,
-       0.12
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/CounterTill.obj"
     }
    ]
   },
@@ -14304,7 +14260,7 @@
      "Type": "Transform",
      "Position": [
       8.2,
-      1.2,
+      1.06,
       9.45
      ],
      "Rotation": [
@@ -14313,25 +14269,14 @@
       0.0
      ],
      "Scale": [
-      0.2,
-      0.13,
-      0.16
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.1,
-       0.12
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/CounterTill.obj"
     }
    ]
   },
@@ -14775,7 +14720,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/FoodStall.obj"
+     "ModelPath": "Assets/Models/Venue/CounterWarmer.obj"
     }
    ]
   },
@@ -14849,7 +14794,7 @@
      "Type": "Transform",
      "Position": [
       13.3,
-      1.2,
+      1.06,
       9.45
      ],
      "Rotation": [
@@ -14858,25 +14803,14 @@
       0.0
      ],
      "Scale": [
-      0.2,
-      0.13,
-      0.16
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.1,
-       0.1,
-       0.12
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.4
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/CounterTill.obj"
     }
    ]
   },
@@ -17077,7 +17011,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Models/Venue/TourGuitarCab.obj"
     }
    ]
   },
@@ -17107,7 +17041,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpHead.obj"
+     "ModelPath": "Assets/Models/Venue/TourAmpHead.obj"
     }
    ]
   },
@@ -17137,7 +17071,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/GuitarCab.obj"
+     "ModelPath": "Assets/Models/Venue/TourGuitarCab.obj"
     }
    ]
   },
@@ -17167,7 +17101,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/AmpHead.obj"
+     "ModelPath": "Assets/Models/Venue/TourAmpHead.obj"
     }
    ]
   },
@@ -17227,7 +17161,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -17287,7 +17221,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Speaker.obj"
+     "ModelPath": "Assets/Models/Venue/TourBassBin.obj"
     }
    ]
   },
@@ -17317,7 +17251,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -17347,7 +17281,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },
@@ -17377,7 +17311,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/Venue/Wedge.obj"
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
     }
    ]
   },

@@ -229,13 +229,13 @@ def build():
     model('Mug by the throne', stage, VM + 'BeerCup.obj', (DRUMMER[0] - .85, DRUMMER[1], DRUMMER[2] + .1), 0, .9)
     s.box('Setlist taped down', stage, (.9, DRUMMER[1] + .003, DRUMMER[2] - 1.45), (.21, .004, .29), (.95, .93, .88), rot=(0, 14, 0), shadows=False)
     # Backline.
-    model('Guitar cab', stage, VM + 'GuitarCab.obj', (-3.1, STAGE_H, 6.6), 180)
-    model('Guitar head', stage, VM + 'AmpHead.obj', (-3.1, STAGE_H + .75, 6.6), 180)
-    model('Bass rig', stage, VM + 'AmpRack.obj', (3.2, STAGE_H, 6.7), 180)
+    model('Guitar cab', stage, VM + 'TourGuitarCab.obj', (-3.1, STAGE_H, 6.6), 180)
+    model('Guitar head', stage, VM + 'TourAmpHead.obj', (-3.1, STAGE_H + .75, 6.6), 180)
+    model('Bass rig', stage, VM + 'RoadRack.obj', (3.2, STAGE_H, 6.7), 180)
     for i, (x, z) in enumerate(((-2.6, 3.15), (2.6, 3.15))):
-        model(f'Wedge {i + 1}', stage, VM + 'Wedge.obj', (x, STAGE_H, z), 180)
+        model(f'Wedge {i + 1}', stage, VM + 'FloorMonitor.obj', (x, STAGE_H, z), 180)
     for i, x in enumerate((-4.4, 4.4)):
-        model(f'PA {i + 1}', stage, VM + 'SpeakerTall.obj', (x, STAGE_H, 3.3), 0 if x < 0 else 0)
+        model(f'PA {i + 1}', stage, VM + 'TwoWayPA.obj', (x, STAGE_H, 3.3), 180)
     model('Cable coil', stage, VM + 'CableCoil.obj', (-1.9, STAGE_H, 7.6))
     # Flags and the crest behind the band.
     model('Flag of Canada', stage, models['FlagCanada'], (-4.4, STAGE_H, 7.9), 0)

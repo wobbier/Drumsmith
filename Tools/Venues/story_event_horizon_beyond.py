@@ -342,19 +342,46 @@ def tunnel_back():
     return m
 
 
+def folded_rim(m, point, samples, phase, relief=1.0):
+    """A raised lip with a lit crest and a dark return. The open centre shows the next fold."""
+    profile = ((1.00, 0.04, 0.23), (0.90, -0.10, 0.97), (0.68, 0.09, 0.62), (0.59, 0.23, 0.20))
+    def row(i):
+        a = math.tau * i / samples
+        ridge = math.cos(3 * a + phase)
+        return [point(a, r * (1.0 + 0.14 * ridge + 0.045 * math.cos(6 * a + 2 * phase)),
+                      relief * (z + 0.22 * math.sin(3 * a + phase + 1.8 * z))) for r, z, _ in profile]
+    last = row(0)
+    for i in range(1, samples + 1):
+        nxt = row(i)
+        for j in range(len(profile) - 1):
+            a, b = phase / math.tau + (i - 1) / samples, phase / math.tau + i / samples
+            va, vb = profile[j][2], profile[j + 1][2]
+            m.face([last[j], nxt[j], nxt[j + 1], last[j + 1]], 'white', uvs=[(a, va), (b, va), (b, vb), (a, vb)])
+        last = nxt
+
+
 def eye():
-    """A wormhole's mouth seen from outside (the multiverse is hung with them): a fat ring of
-    cloud a metre in radius, with three rolls going down its throat into the dark."""
-    m = Mesh('WormEye', 'The mouth of a wormhole, 1 m in radius: its throat along +z.')
-    rnd = random.Random(5150)
-    for z0, root, lip in ((0.0, 1.62, 1.0), (0.5, 1.22, 0.66), (1.0, 0.84, 0.4)):
-        profile = roll_profile(z0, 0.95, root, lip)[:-1]
-        lathe(m, profile, rnd, seg=36, u0=rnd.random(), wobble=0.07, slip=0.1, twist=0.5)
-    # Its outside, round to the back, and the dark at the bottom of the throat.
-    lathe(m, [(1.62, 0.0, 0.12), (1.86, 0.45, 0.75), (1.74, 1.15, 0.5), (1.3, 1.8, 0.3), (0.7, 2.15, 0.16), (0.0, 2.25, 0.1)],
-          rnd, seg=36, wobble=0.06, slip=0.05)
-    # The bottom of the throat: the light of wherever it goes (the cloud's own lit lip, UV.y 1).
-    lathe(m, [(0.46, 1.86, 0.55), (0.3, 1.9, 0.95), (0.0, 1.92, 1.0)], rnd, seg=36, wobble=0.0, slip=0.0)
+    """A throat that opens into smaller tilted copies of itself, even around its outside."""
+    m = Mesh('WormEye', 'A recursive three-lobed aperture; its smaller throats turn onto other axes.')
+    def aperture(c, radius, tilt, roll, depth):
+        cs, sn = math.cos(roll), math.sin(roll)
+        u = (cs, sn, 0.0)
+        v = (-sn * math.cos(tilt), cs * math.cos(tilt), math.sin(tilt))
+        n = cross(u, v)
+        def point(a, r, z):
+            return add(c, mul(add(add(mul(u, r * math.cos(a)), mul(v, r * math.sin(a))), mul(n, z)), radius))
+        folded_rim(m, point, (15, 24, 42)[depth], roll)
+        if depth:
+            for i in range(3):
+                a = i * math.tau / 3 - roll / 3
+                aperture(point(a, 1.03, -0.04), radius * 0.34, tilt + (0.7 if i != 1 else -0.85),
+                         roll + a + 0.61, depth - 1)
+    aperture((0, 0, 0), 1.22, -0.12, 0.24, 2)
+    # Behind the first aperture its bore changes axis and handedness on each scale.
+    for i in range(1, 5):
+        r = 1.16 * 0.63 ** i
+        aperture((0.19 * math.sin(i), 0.12 * math.cos(i), 0.28 + 0.20 * i), r,
+                 (-1) ** i * 0.37, i * 0.83, 0)
     return m
 
 
@@ -388,6 +415,56 @@ def void_floor():
             if i == 0:
                 pts, uvs = pts[1:], uvs[1:]
             m.face(pts, 'white', uvs=uvs)
+    # A packing of tangent circular basins under a logarithmic twist. Invert a bounding
+    # circle through the other three to find the next gap (Descartes' circle theorem).
+    # Repeating the packing inside the two largest basins gives the descending camera
+    # the same landmarks at kilometre, stage and instrument scales.
+    def basin(cx, cz, radius, angle, level):
+        distance = math.hypot(cx, cz)
+        part = parts[next(i for i, (_, bound, _) in enumerate(FLOOR_PARTS) if distance <= bound)]
+        samples = 48 if radius > 30 else 24
+        def surface(a, r, z):
+            # Warp the whole plane continuously; pieces on opposite sides of a mesh
+            # boundary still meet. At the origin the band goes through at the original cue.
+            a += angle
+            x, y = cx + radius * r * math.cos(a), cz + radius * r * math.sin(a)
+            reach = math.hypot(x, y)
+            turn = 0.42 * math.log1p(reach / 4.0)
+            c, s = math.cos(turn), math.sin(turn)
+            return (x * c - y * s, 0.028 + min(3.5, radius * 0.05) * (0.50 - z), x * s + y * c)
+        folded_rim(part, surface, samples, angle, 0.68)
+        if level:
+            # An off-centre pair and their two interstices, tangent before the warp.
+            # Complex coordinates hold centres weighted by signed curvature.
+            split = 0.57
+            a, b = 1 / split, 1 / (1 - split)
+            k = -1 + a + b
+            seed = ((-1, 0j), (a, complex(-a * (1 - split))), (b, complex(b * split)))
+            x = (seed[1][1] + seed[2][1]).real / k
+            y = math.sqrt(max(0, (1 - 1 / k) ** 2 - x * x))
+            rot = complex(math.cos(angle), math.sin(angle))
+            def place(circle, recurse):
+                curvature, weighted = circle
+                p = complex(cx, cz) + rot * weighted / curvature * radius * 0.87
+                basin(p.real, p.imag, radius * 0.87 / curvature, angle + 0.83, recurse)
+            for circle in seed[1:]:
+                place(circle, level - 1)
+            for sign in (-1, 1):
+                fourth = (k, k * complex(x, sign * y))
+                place(fourth, 0)
+                for i in (1, 2):
+                    others = [circle for j, circle in enumerate((*seed, fourth)) if i != j]
+                    place((2 * sum(v for v, _ in others) - seed[i][0],
+                           2 * sum(w for _, w in others) - seed[i][1]), 0)
+    # The descent aims between the huge basins. Keep a succession of smaller folds
+    # directly below the final camera as the outer pattern passes out of frame.
+    for i in range(7):
+        a = i * math.tau / 7
+        basin(1470 * math.cos(a), 1470 * math.sin(a), 640, a, 3)
+    for size, phase in ((680, 0.0), (190, 0.88), (52, 1.76), (14, 2.64), (3.7, 3.52), (0.95, 4.4)):
+        for i in range(4):
+            a = i * math.pi / 2 + phase
+            basin(size * math.cos(a), size * math.sin(a), size * 0.61, a, 2)
     return parts
 
 

@@ -98907,10 +98907,10 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/Blanket.obj",
+     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/CotBlanket.obj",
      "Compact": true,
      "Parts": {
-      "Blanket.obj#0/Blanket#0/@#0": {
+      "CotBlanket.obj#0/CotBlanket#0/@#0": {
        "CastShadows": true,
        "Material": {
         "Type": "StandardMaterial",
@@ -116295,10 +116295,10 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/Blanket.obj",
+     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/CotBlanket.obj",
      "Compact": true,
      "Parts": {
-      "Blanket.obj#0/Blanket#0/@#0": {
+      "CotBlanket.obj#0/CotBlanket#0/@#0": {
        "CastShadows": true,
        "Material": {
         "Type": "StandardMaterial",
@@ -134063,7 +134063,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -134074,10 +134074,10 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/Blanket.obj",
+     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/CotBlanket.obj",
      "Compact": true,
      "Parts": {
-      "Blanket.obj#0/Blanket#0/@#0": {
+      "CotBlanket.obj#0/CotBlanket#0/@#0": {
        "CastShadows": true,
        "Material": {
         "Type": "StandardMaterial",
@@ -134620,7 +134620,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -134631,10 +134631,10 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/Blanket.obj",
+     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/CotBlanket.obj",
      "Compact": true,
      "Parts": {
-      "Blanket.obj#0/Blanket#0/@#0": {
+      "CotBlanket.obj#0/CotBlanket#0/@#0": {
        "CastShadows": true,
        "Material": {
         "Type": "StandardMaterial",
@@ -135365,7 +135365,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -135376,10 +135376,10 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/Blanket.obj",
+     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/CotBlanket.obj",
      "Compact": true,
      "Parts": {
-      "Blanket.obj#0/Blanket#0/@#0": {
+      "CotBlanket.obj#0/CotBlanket#0/@#0": {
        "CastShadows": true,
        "Material": {
         "Type": "StandardMaterial",
@@ -136110,7 +136110,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      180.0,
       0.0
      ],
      "Scale": [
@@ -136121,10 +136121,10 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/Blanket.obj",
+     "ModelPath": "Assets/Venues/StoryHeaven/Models/Set/CotBlanket.obj",
      "Compact": true,
      "Parts": {
-      "Blanket.obj#0/Blanket#0/@#0": {
+      "CotBlanket.obj#0/CotBlanket#0/@#0": {
        "CastShadows": true,
        "Material": {
         "Type": "StandardMaterial",

@@ -1,0 +1,15 @@
+# UV plane for the Kerr disk shader; engine plane extent and orientation.
+mtllib EH.mtl
+o DiskSurface
+s off
+v 1 0 1
+v 1 0 -1
+v -1 0 -1
+v -1 0 1
+vt 1.000000 1.000000
+vt 1.000000 0.000000
+vt 0.000000 0.000000
+vt 0.000000 1.000000
+vn 0.000000 1.000000 -0.000000
+usemtl EH
+f 1/1/1 2/2/1 3/3/1 4/4/1

@@ -302,7 +302,7 @@ def build(folder):
 
     # ---- the centre-hung scoreboard
     sb = s.group("Scoreboard", bowl, (0, 21.0, 0.5))
-    s.box("Scoreboard case", sb, (0, 0, 0), (6.2, 4.2, 6.2), (0.05, 0.05, 0.055), metallic=0.3)
+    s.prop("Scoreboard case", sb, VM + "ScoreboardHousing.obj", (0, 0, 0))
     for n, yaw in enumerate((0, 90, 180, 270)):
         r = math.radians(yaw)
         face = s.box(f"Scoreboard face {n}", sb, (-3.12 * math.sin(r), -0.1, -3.12 * math.cos(r)), (5.8, 3.6, 0.04), (1, 1, 1),
@@ -350,14 +350,14 @@ def build(folder):
     # Backline: amp lines either side of the riser, wedges at the lip, side fills.
     for x, yaw in ((-5.0, 0), (5.0, 0)):
         for k in (-0.75, 0.75):
-            s.prop("Cab", stage, VM + "GuitarCab.obj", (x + k, 1.82, 7.6), 180 + yaw, 1.4)
-            s.prop("Head", stage, VM + "AmpHead.obj", (x + k, 1.82 + 1.05, 7.6), 180 + yaw, 1.4)
-    s.prop("Keys rack", stage, VM + "AmpRack.obj", (-6.4, 1.82, 8.6), 180, 1.0)
+            s.prop("Cab", stage, VM + "TourGuitarCab.obj", (x + k, 1.82, 7.6), 180 + yaw, 1.4)
+            s.prop("Head", stage, VM + "TourAmpHead.obj", (x + k, 1.82 + 1.05, 7.6), 180 + yaw, 1.4)
+    s.prop("Keys rack", stage, VM + "RoadRack.obj", (-6.4, 1.82, 8.6), 180, 1.0)
     for x, yaw in ((-4.2, 8), (-1.0, 0), (1.0, 0), (4.2, -8), (0, 0)):
         z = 0.95 if x != 0 or yaw else 4.7
-        s.prop("Wedge", stage, VM + "Wedge.obj", (x, 1.82, z), 180 + yaw, 1.5)
+        s.prop("Wedge", stage, VM + "FloorMonitor.obj", (x, 1.82, z), 180 + yaw, 1.5)
     for x in (-7.0, 7.0):
-        s.prop("Side fill", stage, VM + "SpeakerTall.obj", (x, 1.82, 1.6), 180, 1.6)
+        s.prop("Side fill", stage, VM + "TwoWayPA.obj", (x, 1.82, 1.6), 180, 1.6)
     # Under-stage skirt of black scrim and the steps at the back.
     s.slab("Stage steps", stage, 7.6, 9.2, 0, 0.9, 7.5, 9.0, (0.1, 0.1, 0.11))
     s.slab("Stage steps upper", stage, 7.6, 8.4, 0.9, 1.8, 7.5, 9.0, (0.1, 0.1, 0.11))
@@ -409,7 +409,7 @@ def build(folder):
     s.slab("FOH desk", stage, -1.6, 1.6, 0.45, 1.3, -10.4, -9.6, (0.12, 0.12, 0.13))
     s.slab("FOH desk glow", stage, -1.5, 1.5, 1.3, 1.33, -10.3, -9.7, (0.1, 0.2, 0.3), emissive=(0.2, 0.45, 0.9),
            emissive_intensity=0.9, shadows=False)
-    s.prop("FOH rack", stage, VM + "AmpRack.obj", (1.8, 0.45, -10.8), 180, 0.8)
+    s.prop("FOH rack", stage, VM + "RoadRack.obj", (1.8, 0.45, -10.8), 180, 0.8)
 
     # Follow-spot gondolas hung in the near rafters, the operators' perches.
     gondolas = [(-14, 22.5, -30), (0, 23.5, -32), (14, 22.5, -30), (-34, 22.5, -12), (34, 22.5, -12)]

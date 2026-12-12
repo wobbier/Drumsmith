@@ -17,7 +17,47 @@
       0,
       0
      ],
-     "Interpolation": "SmoothStep"
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 21,
+     "Value": [
+      0,
+      0,
+      1.07,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 30,
+     "Value": [
+      0,
+      0,
+      1.14,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 46,
+     "Value": [
+      0,
+      0,
+      2.25,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 55,
+     "Value": [
+      0,
+      0,
+      2.32,
+      0
+     ],
+     "Interpolation": "Linear"
     },
     {
      "Frame": 66,
@@ -27,7 +67,7 @@
       2.6,
       0
      ],
-     "Interpolation": "SmoothStep"
+     "Interpolation": "Linear"
     }
    ]
   }

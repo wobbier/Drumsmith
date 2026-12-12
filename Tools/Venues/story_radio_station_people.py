@@ -109,7 +109,8 @@ def person(s, parent, label, who, pos, yaw=180.0, clip="Bounce", seated=False, a
     left = piece("ArmL", (-0.191, 0.5141, -0.0484), spine, p0[4], _part(who, "ArmL", arm_l))
     right = piece("ArmR", (0.191, 0.5141, -0.0484), spine, p0[5], _part(who, "ArmR", arm_r))
     if handset:
-        s.box("Handset", head, (0.11, 0.07, 0.03), (0.05, 0.06, 0.2), (0.09, 0.09, 0.1), rot=(70, 0, 0), rough=0.5)
+        receiver = s.entity("Handset", head, (0.11, 0.07, 0.03), (70, 0, 0))
+        receiver.add({"Type": "Model", "ModelPath": "Assets/Models/Venue/PhoneReceiver.obj"})
     if sheet:
         hand = s.entity("Slip in hand", left, (0, -0.55, 0.12), (60, 0, 0))
         e = s.box("Slip", hand, (0, 0, 0), (0.2, 0.26, 0.004), (1, 1, 1), shadows=False)

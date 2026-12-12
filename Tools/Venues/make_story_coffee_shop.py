@@ -207,10 +207,9 @@ def bar(s, root):
     rod(s, g, "Steam wand", (1.02, 1.62, 4.5), (0.92, 1.24, 4.22), 0.025, CHROME, metallic=1.0, rough=0.2)
     rod(s, g, "Hot water spout", (2.1, 1.6, 4.5), (2.12, 1.32, 4.3), 0.025, CHROME, metallic=1.0, rough=0.2)
     for i, x in enumerate((1.25, 1.85)):
-        s.box(f"Cups warming {i + 1}", g, (x, 1.78, 4.72), (0.32, 0.08, 0.2), (0.95, 0.94, 0.9), rough=0.3)
+        model(s, g, f"Cups warming {i + 1}", "CafeCup.fbx", (x, 1.74, 4.72), 35 * i, 0.75)
     # Grinder.
-    s.box("Grinder body", g, (0.55, 1.28, 4.7), (0.2, 0.44, 0.26), BLACK, metallic=0.4, rough=0.35)
-    s.box("Grinder hopper", g, (0.55, 1.62, 4.7), (0.2, 0.26, 0.2), (0.35, 0.22, 0.12), rough=0.15, shape="Cylinder")
+    s.prop("Burr grinder", g, "Assets/Models/Venue/BurrGrinder.obj", (0.55, 1.06, 4.7))
     # Pastry case.
     see_through(s.slab("Pastry case glass", g, -1.3, -0.25, 1.06, 1.46, 4.3, 4.85, (0.85, 0.92, 0.95), rough=0.05), 0.18)
     s.slab("Pastry shelf", g, -1.28, -0.27, 1.22, 1.24, 4.32, 4.83, (0.9, 0.9, 0.9))
@@ -235,8 +234,7 @@ def bar(s, root):
     s.box("Fridge door", g, (2.4, 0.46, Z1 - 0.63), (1.0, 0.8, 0.02), (0.75, 0.76, 0.78), metallic=0.8, rough=0.3)
     for i, c in enumerate([(0.6, 0.2, 0.15), (0.75, 0.5, 0.15), (0.35, 0.18, 0.1), (0.5, 0.6, 0.3), (0.65, 0.3, 0.4)]):
         s.box(f"Syrup {i + 1}", g, (-3.9 + i * 0.12, 1.1, Z1 - 0.3), (0.07, 0.28, 0.07), c, rough=0.15, shape="Cylinder")
-    s.box("Record player", g, (-1.8, 1.0, Z1 - 0.3), (0.45, 0.1, 0.35), (0.3, 0.2, 0.12))
-    s.box("Record", g, (-1.85, 1.06, Z1 - 0.3), (0.3, 0.01, 0.3), BLACK, shape="Cylinder", rough=0.3)
+    s.prop("Record player", g, "Assets/Venues/StoryRollerRink/Models/Turntable.obj", (-1.8, 0.96, Z1 - 0.3))
     model(s, g, "Back-bar plant", "PlantSnake.fbx", (3.3, 0.96, Z1 - 0.3), 0, 0.6)
 
     # Shelves of coffee bags and cups to the right of the chalkboard.

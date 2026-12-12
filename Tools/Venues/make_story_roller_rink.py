@@ -234,7 +234,17 @@ def turntable():
     m.tube((-0.04, 0.08, 0), (-0.04, 0.095, 0), 0.15, 0.15, "steel", 16)
     m.tube((-0.04, 0.095, 0), (-0.04, 0.1, 0), 0.145, 0.145, "rubber", 16)
     m.tube((-0.04, 0.1, 0), (-0.04, 0.104, 0), 0.045, 0.045, "orange", 12)
-    m.tube((0.17, 0.09, 0.12), (0.09, 0.11, -0.06), 0.008, 0.008, "chrome", 5)
+    m.tube((-0.04, 0.104, 0), (-0.04, 0.114, 0), 0.004, 0.003, "chrome", 8)
+    m.tube((0.156, 0.08, 0.117), (0.156, 0.109, 0.117), 0.027, 0.025, "steel", 10)
+    arm = [(0.173, 0.13, 0.151), (0.156, 0.13, 0.117), (0.145, 0.119, 0.048),
+           (0.108, 0.116, 0.017), (0.08, 0.115, -0.045)]
+    for a, b in zip(arm, arm[1:]):
+        m.tube(a, b, 0.005, 0.005, "chrome", 6)
+    m.tube(arm[0], arm[1], 0.014, 0.014, "black", 8)
+    m.box((0.08, 0.112, -0.05), (0.016, 0.016, 0.027), "orange")
+    m.box((0.183, 0.081, -0.07), (0.009, 0.002, 0.14), "steel")
+    m.box((0.183, 0.088, -0.044), (0.026, 0.012, 0.012), "chrome")
+    m.box((-0.191, 0.085, -0.136), (0.035, 0.01, 0.02), "steel")
     return m.write()
 
 
@@ -431,15 +441,15 @@ def build():
     s.prop("Record crate R", booth, LOCAL + "RecordCrate.obj", (2.9, DECK_Y, 7.0), -14)
     s.prop("Record crate R2", booth, LOCAL + "RecordCrate.obj", (3.25, DECK_Y, 6.6), 8)
     # Speakers, the booth's back panel and the big sign.
-    for x, yaw in ((-6.0, 8), (6.0, -8)):
-        s.prop("Booth speaker", booth, "Assets/Models/Venue/Speaker.obj", (x, DECK_Y, 3.2), yaw, 1.5)
-        s.prop("Booth speaker top", booth, "Assets/Models/Venue/SpeakerTall.obj", (x, DECK_Y + 1.5, 3.25), yaw, 1.0)
+    for x, yaw in ((-6.0, 172), (6.0, 188)):
+        s.prop("Booth speaker", booth, "Assets/Models/Venue/TourBassBin.obj", (x, DECK_Y, 3.2), yaw, 1.5)
+        s.prop("Booth speaker top", booth, "Assets/Models/Venue/TwoWayPA.obj", (x, DECK_Y + 1.5, 3.25), yaw, 1.0)
     for x in (-4.6, 4.6):
-        s.prop("Wedge", booth, "Assets/Models/Venue/Wedge.obj", (x * 0.75, DECK_Y, 1.5), 180)
-    s.prop("Guitar cab", booth, "Assets/Models/Venue/GuitarCab.obj", (-4.8, DECK_Y, 5.0), 160)
-    s.prop("Amp head", booth, "Assets/Models/Venue/AmpHead.obj", (-4.8, DECK_Y + 0.75, 5.0), 160)
-    s.prop("Bass cab", booth, "Assets/Models/Venue/GuitarCab.obj", (4.8, DECK_Y, 5.2), 200)
-    s.prop("Bass head", booth, "Assets/Models/Venue/AmpHead.obj", (4.8, DECK_Y + 0.75, 5.2), 200)
+        s.prop("Wedge", booth, "Assets/Models/Venue/FloorMonitor.obj", (x * 0.75, DECK_Y, 1.5), 180)
+    s.prop("Guitar cab", booth, "Assets/Models/Venue/TourGuitarCab.obj", (-4.8, DECK_Y, 5.0), 160)
+    s.prop("Amp head", booth, "Assets/Models/Venue/TourAmpHead.obj", (-4.8, DECK_Y + 0.75, 5.0), 160)
+    s.prop("Bass cab", booth, "Assets/Models/Venue/TourGuitarCab.obj", (4.8, DECK_Y, 5.2), 200)
+    s.prop("Bass head", booth, "Assets/Models/Venue/TourAmpHead.obj", (4.8, DECK_Y + 0.75, 5.2), 200)
     tbox(s, "Booth back panel", booth, (0, DECK_Y + 1.6, 9.6), (13.0, 3.2, 0.1), "Glitter.png", (8, 2), glow=0.35)
     for x in (-6.5, 6.5):
         neon(s, "Booth panel edge", deco, (x, DECK_Y, 9.5), (x, DECK_Y + 3.2, 9.5), CYAN, 4.0, 0.04)
@@ -460,7 +470,7 @@ def build():
     s.prop("Rental sign", deco, sign_quad("SignRental", "SignRental.png", 4.0, 1.0, 2.2), (-W + 0.15, 3.9, -9.4), 90)
     s.prop("Couples skate poster", deco, sign_quad("PosterCouples", "PosterCouples.png", 0.75, 1.0), (-W + 0.12, 2.6, -2.5), 90)
     s.prop("Rules poster", deco, sign_quad("PosterRules", "PosterRules.png", 0.75, 1.0), (-W + 0.12, 2.6, -15.2), 90)
-    s.prop("Rental till", rental, "Assets/Models/Venue/AmpHead.obj", (-14.8, 1.05, -6.0), 90, 0.8)
+    s.prop("Rental till", rental, "Assets/Models/Venue/CounterTill.obj", (-14.8, 1.05, -6.0), 90, 0.8)
     for i, z in enumerate((-12.4, -11.1)):
         sk_obj = LOCAL + ("SkatesTan.obj" if i else "SkatesBlack.obj")
         s.prop("Skates on the counter", rental, sk_obj, (-14.75, 1.05, z), 60 + 40 * i)

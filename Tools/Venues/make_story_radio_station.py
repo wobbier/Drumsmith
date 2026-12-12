@@ -202,7 +202,8 @@ def kit_corner(s, dress):
     for k in range(3):
         a = math.radians(k * 120)
         rod(s, kit, f"Boom leg {k}", (base[0], 0.35, base[2]), (base[0] + 0.32 * math.sin(a), 0.01, base[2] + 0.32 * math.cos(a)), 0.02, (0.06, 0.06, 0.07))
-    model(s, kit, "Drummer's cans", "Chr_Attachment_Headset_01", (base[0] + 0.06, 1.35, base[2] - 0.02), 0, 1.0)
+    rod(s, kit, "Headphone hook", (base[0], 1.35, base[2]), (base[0] + 0.08, 1.35, base[2]), 0.012, FRAME)
+    s.prop("Drummer's cans", kit, "Assets/Hideout/Models/Headphones.obj", (base[0] + 0.055, 1.348, base[2]))
     s.prop("Cable coil", kit, "Assets/Models/Venue/CableCoil.obj", (dx - 1.4, 0.0, dz - 1.5), 30.0)
     s.prop("Cable run", kit, "Assets/Models/Venue/CableA.obj", (dx - 0.9, 0.0, dz - 2.1), 80.0)
     # Gaffer-tape mark and a setlist on the floor.
@@ -332,7 +333,7 @@ def control_room(s, geo, dress, lamps, cast):
         textured(m, TEX + "ConsoleScreen.png", emissive=1.4)
         s.box(f"Screen back {i}", con, (x, TIER0 + 1.12, cz + 0.43), (0.74, 0.4, 0.03), (0.05, 0.05, 0.06))
     for x in (-1.75, 1.75):
-        s.prop("Nearfield", con, "Assets/Models/Venue/Wedge.obj", (x, TIER0 + 0.82, cz + 0.2), 180.0)
+        s.prop("Nearfield", con, "Assets/Models/Venue/StudioMonitor.obj", (x, TIER0 + 0.82, cz + 0.2), 0.0)
     plain_light(s, lamps, "Console glow", (0, TIER0 + 1.5, cz - 0.3), (0.4, 0.95, 0.75), 4.0, 2.5)
     model(s, con, "Engineer chair", "Prop_Chair_02", (0.2, TIER0, 6.45), 180)
     people.person(s, cast, "Engineer riding the faders", "Mother_02", (0.2, TIER0, 6.42), 180, "Faders", seated=True, speed=1.0)

@@ -33,8 +33,6 @@ LOCAL = f"Assets/Venues/{ID}/"
 TEX = LOCAL + "Textures/"
 H, D, TOP, JOIST = B.H, B.D, B.TOP, B.JOIST
 
-ORANGE = B.ORANGE
-PLASTIC_RED = B.PLASTIC_RED
 STICK = (0.86, 0.72, 0.46)
 KITCHEN = (1.0, 0.78, 0.5)
 STREET = (0.45, 0.6, 1.0)
@@ -94,19 +92,17 @@ def crt(s, parent, name, pos, yaw, pictures, glow=5.0):
     """The TV on its milk crate (the hideout's): the picture is up to `pictures`, a list of
     (story args or None, texture, emissive)."""
     tv = s.group(name, parent, pos)
-    s.box("TV Crate", tv, (0.0, 0.16, 0.0), (0.46, 0.32, 0.36), PLASTIC_RED, rough=0.6)
+    HG.milk_crate(s, tv, "TV Crate", (0.0, 0.16, 0.0), (0.46, 0.32, 0.36), "CrateRed", inverted=True)
     s.box("Console", tv, (0.0, 0.345, 0.0), (0.3, 0.05, 0.22), (0.16, 0.16, 0.18), rough=0.4)
     body = s.entity("TV Body", tv, (0.0, 0.0, 0.0), (0.0, yaw, 0.0))
-    s.box("Tube", body, (0.0, 0.58, 0.0), (0.52, 0.44, 0.46), (0.22, 0.21, 0.19), rough=0.55)
-    s.box("Tube Back", body, (0.0, 0.57, -0.3), (0.38, 0.32, 0.18), (0.2, 0.19, 0.17), rough=0.6)
-    s.box("Bezel", body, (0.0, 0.59, 0.231), (0.46, 0.36, 0.006), (0.08, 0.08, 0.085), rough=0.5, shadows=False)
+    s.prop("TV Housing", body, "Assets/Hideout/Models/PortableCRT.obj", (0, 0.59, 0))
     for i, (story, texture, emissive) in enumerate(pictures):
         holder = body
         if story:
-            holder = s.story(f"Picture {i}", body, *story, pos=(0.0, 0.59, 0.236))
+            holder = s.story(f"Picture {i}", body, *story, pos=(0.0, 0.602, 0.244))
             at = (0.0, 0.0, 0.0)
         else:
-            at = (0.0, 0.59, 0.236)
+            at = (0.0, 0.602, 0.244)
         own_tex(s.box("Screen", holder, at, (0.42, 0.32, 0.006), (1, 1, 1), rough=0.1, shadows=False), texture, emissive)
     for side in (-1, 1):
         HG.rod(s, body, f"Rabbit Ear {side}", (0.0, 0.8, -0.05), (side * 0.22, 1.18, -0.08), 0.008, HG.CHROME, metallic=0.9)
@@ -209,10 +205,7 @@ def kitchen_door(s, items, lights):
     # Propped open (song 4): someone upstairs wants to hear the take. The laundry basket holds it.
     ajar = s.story("Kitchen Door Propped", items, "kitchen_door_ajar", fade=1.5, pos=HINGE)
     door(s, ajar, "Kitchen Door", 78.0)
-    basket = s.group("Laundry Basket", ajar, rel((-2.92, TOP + 0.04, -2.12)))
-    s.box("Basket", basket, (0.0, 0.14, 0.0), (0.42, 0.28, 0.32), (0.25, 0.45, 0.75), rough=0.6)
-    s.box("Towels", basket, (0.0, 0.29, 0.0), (0.38, 0.08, 0.28), (0.92, 0.9, 0.84), shape="Sphere", rough=1.0)
-    s.box("Red Sock", basket, (0.1, 0.33, 0.06), (0.12, 0.04, 0.06), (0.8, 0.15, 0.15), rough=1.0)
+    s.prop("Laundry Basket", ajar, "Assets/Models/Venue/LaundryBasket.obj", rel((-2.92, TOP + 0.04, -2.12)))
     eye = (-2.68, 4.0, -2.35)
     s.light("Kitchen Down The Stairs", ajar, rel(eye), "Spot", KITCHEN, 160.0, 9.0, rot=look_rotation(eye, (-2.55, 0.0, 2.0)),
             inner=13.0, outer=24.0)
@@ -233,51 +226,23 @@ def kitchen_door(s, items, lights):
 
 # ---- the crate at the foot of the stairs ------------------------------------------------------
 
-def bucket(s, parent, name, pos):
-    s.box(name, parent, pos, (0.3, 0.38, 0.3), ORANGE, shape="Cylinder", rough=0.55)
-    s.box(name + " Rim", parent, (pos[0], pos[1] - 0.178, pos[2]), (0.32, 0.024, 0.32), (0.85, 0.35, 0.06), shape="Cylinder")
-
-
-def milk_crate(s, parent, pos, yaw):
-    c = s.entity("Milk Crate", parent, pos, (0.0, yaw, 0.0))
-    blue = (0.1, 0.24, 0.62)
-    w, h = 0.37, 0.29
-    s.box("Crate Floor", c, (0, 0.012, 0), (w, 0.024, w), blue, rough=0.6)
-    for x in (-1, 1):
-        for z in (-1, 1):
-            s.box(f"Crate Post {x}{z}", c, (x * (w / 2 - 0.015), h / 2, z * (w / 2 - 0.015)), (0.03, h, 0.03), blue, rough=0.6)
-    for y in (0.03, 0.13, 0.27):
-        for k, (dx, dz, sx, sz) in enumerate(((0, w / 2 - 0.01, w, 0.02), (0, -w / 2 + 0.01, w, 0.02), (w / 2 - 0.01, 0, 0.02, w),
-                                               (-w / 2 + 0.01, 0, 0.02, w))):
-            s.box(f"Crate Rail {y} {k}", c, (dx, y, dz), (sx, 0.035 if y > 0.2 else 0.025, sz), blue, rough=0.6)
-    for k in range(5):
-        x = -w / 2 + 0.06 + k * (w - 0.12) / 4
-        for dz in (w / 2 - 0.01, -w / 2 + 0.01):
-            s.box(f"Crate Bar {k} {dz}", c, (x, 0.2, dz), (0.018, 0.12, 0.02), blue, rough=0.6)
-    return c
-
-
 def crate_at_stairs(s, items, named):
     # The old bucket leaves the kit...
     home = (-1.0, 0.0, 3.75)
     stays = s.story("Bucket By The Kit", items, "crate_at_stairs", when_set=False, fade=0.9, pos=home)
-    for nm in ("Bucket 0", "Bucket Rim 0", "Bucket Stick L", "Bucket Stick R"):
-        e = named[nm]
-        R.reparent(s, e, stays)
-        p = e.components[0]["Position"]
-        e.components[0]["Position"] = [round(p[0] - home[0], 4), round(p[1] - home[1], 4), round(p[2] - home[2], 4)]
+    first = named["First Bucket"]
+    R.reparent(s, first, stays)
+    first.components[0]["Position"] = [0.0, 0.0, 0.0]
+    R.comp(first, "Model")["ModelPath"] = "Assets/Hideout/Models/BuskingBucket.obj"
     # ...and waits in a milk crate in the kitchen light at the foot of the stairs, sticks in it,
     # the phone speaker on top: ready for the station.
     at = (-2.1, 0.0, 2.35)
     g = s.story("The Crate At The Stairs", items, "crate_at_stairs", fade=1.2, pos=at)
-    c = milk_crate(s, g, (0, 0, 0), 9.0)
+    c = s.entity("Milk Crate", g, rot=(0, 9, 0))
+    HG.milk_crate(s, c, "Crate shell", (0, 0.145, 0), (0.37, 0.29, 0.37), "CrateBlue")
     s.light("On The Crate", g, (0.25, 1.1, -0.5), "Point", KITCHEN, 8.0, 2.2)
-    bucket(s, c, "Old Orange Bucket", (0.0, 0.215, 0.0))
-    for k, (dx, dz, lean) in enumerate(((0.03, 0.02, 12), (-0.02, 0.04, 18), (0.0, -0.03, 8))):
-        top = (dx + math.sin(math.radians(lean)) * 0.4, 0.35 + 0.38, dz + 0.1)
-        HG.rod(s, c, f"Stick {k}", (dx, 0.08, dz), top, 0.015, STICK)
-    s.box("Phone Speaker", c, (0.1, 0.43, -0.06), (0.15, 0.07, 0.07), (0.07, 0.07, 0.08), rot=(0, 20, 0), rough=0.5)
-    s.box("Speaker Grille", c, (0.1, 0.43, -0.096), (0.13, 0.05, 0.004), (0.2, 0.2, 0.22), rot=(0, 20, 0), rough=0.8)
+    s.prop("Old Orange Bucket", c, "Assets/Hideout/Models/BuskingBucket.obj", (0, 0.025, 0))
+    s.prop("Phone Speaker", c, "Assets/Models/Venue/BuskingSpeaker.obj", (0.055, 0.407, -0.055), yaw=20)
     s.box("Tag Tape", c, (0.0, 0.2, -0.19), (0.2, 0.06, 0.004), (0.86, 0.8, 0.62), rough=0.9, shadows=False)
     HG.scrawl(s, c, "Tag", (0.0, 0.2, -0.193), "SAT - SUBWAY", 0.032, (0.12, 0.16, 0.42), facing="-z", font=HG.MARKER)
 
@@ -319,7 +284,7 @@ def build():
     marks = s.group("Venue markers", root)
     R.build_room(s, geo, items, stations, lights)
     named = R.venue_safe(s, drop_names=("Kitchen Door", "Kitchen Door Knob", "Landing Wall", "Kick Logo", "Kick Logo Blank",
-                                        "Band Name On The Kick", "TV", "Upstairs"), light_gain=GAIN)
+                                        "Band Name On The Kick", "TV", "Upstairs", "First Sticks"), light_gain=GAIN)
     story = s.group("Story", root)
     camcorder(s, story, lights)
     crts(s, story)
@@ -336,8 +301,8 @@ def build():
     for i, e in enumerate(k for k in s.entities if k.name.startswith("Bulb ") and R.comp(k, "Light") and k.parent.name == "Christmas Lights"):
         e.add({"Type": "VenueShowLight", "Kind": "Wash", "Group": i % 3})
     clamp = (0.95, JOIST - 0.08, 2.75)
-    s.box("Clamp Light", lights, clamp, (0.14, 0.14, 0.14), (0.75, 0.6, 0.3), shape="Cylinder",
-          rot=(look_rotation(clamp, DRUMMER_HEAD)[0] + 90, look_rotation(clamp, DRUMMER_HEAD)[1], 0), metallic=0.6, rough=0.4)
+    lamp = s.prop("Clamp Light", lights, "Assets/Models/Venue/ClampLamp.obj", clamp)
+    lamp.components[0]["Rotation"] = look_rotation(clamp, DRUMMER_HEAD)
     s.light("Clamp Light Beam", lights, clamp, "Spot", (1.0, 0.86, 0.7), 14.0, 6.0, rot=look_rotation(clamp, DRUMMER_HEAD),
             inner=16.0, outer=34.0, show="Spot")
     s.light("Sky Over The House", lights, (0, 20, 0), "Directional", (0.6, 0.7, 1.0), 0.2, rot=(55, -30, 0), shadows=True, show="Static")

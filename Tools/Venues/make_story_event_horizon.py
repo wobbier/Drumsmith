@@ -31,7 +31,6 @@ Deterministic: rerun = same bytes. Helpers: story_event_horizon_{mesh,props,text
 """
 import math
 import os
-import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -78,8 +77,11 @@ def model(scene, name, parent, obj, pos=(0, 0, 0), rot=(0, 0, 0), scale=1.0):
     return e
 
 
-def meshes():
-    """Write every OBJ/MTL/texture; returns nothing (files are referenced by name)."""
+def prepare_layout():
+    """Refresh surface maps and compute the pivots used by the tear sequences.
+
+    The editable geometry and individual OBJ exports belong to StoryEventHorizon.blend.
+    """
     os.makedirs(MODELS, exist_ok=True)
     em.palette_png(os.path.join(MODELS, 'EH_Palette.png'))
     em.write_mtl(MODELS, 'EH', 'EH_Palette.png')
@@ -87,41 +89,9 @@ def meshes():
     by.speck_png(os.path.join(TEXTURES, 'MouthSpeck.png'))
     for name in ('Plaque_1', 'Plaque_2', 'Plaque_3', 'Plaque_4', 'Plaque_Blank', 'Frieze', 'FriezeBack'):
         em.write_mtl(MODELS, name, f'../Textures/{name}.png')
-    floor, shell = pr.hall()
-    stage, _ = pr.stage()
-    outside, _ = pr.exterior()
-    dk.write_textured(MODELS, TEXTURES)
-    out = [*dk.meshes(), *stage, *outside, pr.boom_beacon(), *by.split_hall(floor, shell, pr.FLOOR_RINGS), *by.meshes(), pr.pylons(RING_C), pr.ring_clamps(), pr.clamp_lamps(), pr.music_stand(),
-           pr.rehearsal_lamp(), pr.lamp_shade(), pr.podium(), pr.hat_loonie(),
-           pr.pickups_and_leads(pr.STAGE_H + pr.RISER_H, RING_C)]
-    out += [pr.conductor(p) for p in ('up', 'down', 'point')]
-    for k in range(5):
-        out += [pr.ring(k), pr.ring_arc(k), pr.ring_arc_glow(k), pr.ring_nodes(k)]
-    out += pr.stars(tuple(h - e for h, e in zip(HOLE, EYE)))
-    out.append(pr.night_sky(*by.sky_frame(HOLE, by.BAND)))
-    out.append(pr.lensed_stars())
-    for m in out:
-        m.write(MODELS, 'EH')
-    # The rotunda used to be one mesh, then three: it is now the pieces it breaks into.
-    # (And the floor's ten wedges are its tiles, HallTile_*; the dais is its layers, Stage*.)
-    for stale in ('Hall', 'HallShell', 'HallFloor', 'HallDais') + tuple(f'HallPiece_f_{i:02}' for i in range(10)) + by.STALE:
-        for ext in ('.obj', '.obj.meta', '.obj.assbin'):
-            if os.path.exists(os.path.join(MODELS, stale + ext)):
-                os.remove(os.path.join(MODELS, stale + ext))
-    # (Whatever piece of the shell the last cut made and this one does not; and the baked guests:
-    # the house is the game's own crowd now, taken a guest at a time by the song's taken_ flags.)
-    written = {m.name for m in out}
-    for name in os.listdir(MODELS):
-        if name.startswith('HallPiece_') and name.split('.')[0] not in written:
-            os.remove(os.path.join(MODELS, name))
-    people = os.path.join(MODELS, 'People')
-    if os.path.isdir(people) and all(name.startswith('Guest_') or not name.endswith('.obj') for name in os.listdir(people)):
-        shutil.rmtree(people)
-    for i in range(1, 5):
-        pr.plaque(f'Plaque{i}', f'Plaque_{i}').write(MODELS, f'Plaque_{i}')
-    pr.plaque('PlaqueBlank', 'Plaque_Blank').write(MODELS, 'Plaque_Blank')
-    pr.plaque('Frieze', 'Frieze', 16.0, 2.0, 0.15).write(MODELS, 'Frieze')
-    pr.plaque('FriezeBack', 'FriezeBack', 16.0, 2.0, 0.15).write(MODELS, 'FriezeBack')
+    dk.dial_png(os.path.join(TEXTURES, 'DriveDial.png'))
+    em.write_mtl(MODELS, 'DriveDial', '../Textures/DriveDial.png')
+    by.split_hall(*pr.hall(), pr.FLOOR_RINGS)
 
 
 def black_hole(s, parent):
@@ -144,7 +114,7 @@ def black_hole(s, parent):
 
 
 def build():
-    meshes()
+    prepare_layout()
     s = Scene(seed='story-event-horizon-v1')
     root = s.group('The Drummer Hall of Fame at the Event Horizon')
     # Everything of the Hall and the space it hangs in is one place, gone once Contact takes the
@@ -282,30 +252,30 @@ def build():
     dress = wreck.tear(stays, 'The conductor, taken', (7.2, stand_y + 0.9, 7.0), ('hall_torn', 0.7), seconds=(2.0, 2.6), rattle=0.5, spin=500.0, stretch=3.0)
     model(s, 'Conductor podium', dress, 'ConductorPodium.obj', podium_at, (0, 73, 0))
     before = s.story('Conductor at the desk', dress, 'third_ring_locked', False, 0.6, (7.2, stand_y, 7.0))
-    model(s, 'Conductor, baton up', before, 'Conductor_up.obj', (7.2, stand_y, 7.0), (0, 73, 0))
+    model(s, 'Conductor, baton up', before, 'Conductor_up.obj', (0, 0, 0), (0, 73, 0))
     back = s.story('Conductor steps back', dress, 'third_ring_locked', True, 0.6, (7.45, stand_y, 7.25))
-    back2 = s.story('...until the fourth', back, 'fourth_ring_charged', False, 0.6, (7.45, stand_y, 7.25))
-    model(s, 'Conductor, listening', back2, 'Conductor_down.obj', (7.45, stand_y, 7.25), (0, 73, 0))
+    back2 = s.story('...until the fourth', back, 'fourth_ring_charged', False, 0.6)
+    model(s, 'Conductor, listening', back2, 'Conductor_down.obj', (0, 0, 0), (0, 73, 0))
     turn = s.story('Conductor turns to the drummer', dress, 'fourth_ring_charged', True, 0.6, (7.2, stand_y, 7.0))
-    model(s, 'Conductor, cueing the drummer', turn, 'Conductor_point.obj', (7.2, stand_y, 7.0), (0, 94, 0))
+    model(s, 'Conductor, cueing the drummer', turn, 'Conductor_point.obj', (0, 0, 0), (0, 94, 0))
     dress = stays
     for i, (x, z, yaw) in enumerate(((-6.4, 2.0, 20), (6.0, 2.2, -20))):
-        s.prop(f'Wedge {i+1}', off_the_dais(f'Wedge {i+1}', (x, pr.STAGE_H + 0.2, z), 4.0 + 0.9 * i), 'Assets/Models/Venue/Wedge.obj', (x, pr.STAGE_H, z), yaw + 180)
+        s.prop(f'Wedge {i+1}', off_the_dais(f'Wedge {i+1}', (x, pr.STAGE_H + 0.2, z), 4.0 + 0.9 * i), LOCAL + 'HallMonitor.obj', (x, pr.STAGE_H, z), yaw + 180)
     rig = off_the_dais('Bass rig', (5.6, pr.STAGE_H + 0.6, 6.6), 6.2)
-    s.prop('Bass rig', rig, 'Assets/Models/Venue/GuitarCab.obj', (5.6, pr.STAGE_H, 6.6), 190)
-    s.prop('Bass head', rig, 'Assets/Models/Venue/AmpHead.obj', (5.6, pr.STAGE_H + 0.75, 6.6), 190)
+    s.prop('Bass rig', rig, LOCAL + 'HallBassCab.obj', (5.6, pr.STAGE_H, 6.6), 190)
+    s.prop('Bass head', rig, LOCAL + 'HallAmpHead.obj', (5.6, pr.STAGE_H + 0.75, 6.6), 190)
     rig = off_the_dais('Guitar rig', (-5.4, pr.STAGE_H + 0.6, 6.4), 5.3)
-    s.prop('Guitar rig', rig, 'Assets/Models/Venue/GuitarCab.obj', (-5.4, pr.STAGE_H, 6.4), 170)
-    s.prop('Guitar head', rig, 'Assets/Models/Venue/AmpHead.obj', (-5.4, pr.STAGE_H + 0.75, 6.4), 170)
+    s.prop('Guitar rig', rig, LOCAL + 'HallGuitarCab.obj', (-5.4, pr.STAGE_H, 6.4), 170)
+    s.prop('Guitar head', rig, LOCAL + 'HallAmpHead.obj', (-5.4, pr.STAGE_H + 0.75, 6.4), 170)
     # Contact's own: the ring drive desk at the front of the stage, where the singer stands for
     # the song with nothing to sing after its opening lines (story_event_horizon_desk).
     desk_cams = s.group('Camera positions, the desk and the opening', place)
     dk.build(s, wreck, stays, desk_cams, glow, model)
     rug = wreck.tear(stays, 'Drum rug, torn off the riser', (0, top + 0.05, 6.9), ('horizon', 9.5), seconds=(1.6, 2.2), rattle=0.6, shake=0.04, spin=500.0, stretch=3.0, size=1.6)
-    s.prop('Drum rug', rug, 'Assets/Models/Venue/DrumRug.obj', (0, top + 0.005, 6.9), 0, 0.9)
+    s.prop('Drum rug', rug, LOCAL + 'HallDrumRug.obj', (0, top + 0.005, 6.9), 0, 0.9)
 
     # ---- house lights (go down when the hole fills the window) -----------------------------
-    houselit = s.story('House lights', house, 'fourth_ring_charged', False, 3.0, (0, 8, -2))
+    houselit = s.story('House lights', house, 'fourth_ring_charged', False, 3.0)
     for i in range(12):
         th = -180 + i * 30 + 15
         if abs(th) < pr.WINDOW_HALF:
@@ -401,6 +371,30 @@ def build():
     by.crossing(s, place, cams, HOLE)
     by.wormhole(s, root)
     by.multiverse(s, root, VID)
+    # Keep each lamp's luminous glass on its original story entity. Append the metalwork
+    # after the show is assembled so the new pieces cannot renumber existing cue targets.
+    effect_shapes = {'Accretion disk': 'DiskSurface', 'Pulse beam': 'PulseBeam', 'Pulse core': 'PulseCore'}
+    for entity in list(s.entities):
+        primitive = next((c for c in entity.components if c['Type'] == 'Mesh'), None)
+        if primitive is None:
+            continue
+        if entity.name.startswith('Sconce '):
+            shape, housing = 'SconceGlass', 'SconceCage'
+        elif entity.name.startswith('Oculus lamp '):
+            shape, housing = 'OculusLens', 'OculusHousing'
+        elif entity.name in effect_shapes:
+            shape, housing = effect_shapes[entity.name], None
+        else:
+            continue
+        filename = shape + '.obj'
+        entity.components[entity.components.index(primitive)] = {
+            'Type': 'Model', 'ModelPath': LOCAL + filename, 'Compact': True,
+            'Parts': {em.part(filename, shape): {'Material': primitive['Material'], 'CastShadows': False}}}
+        if housing:
+            transform = entity.components[0]
+            x, _, z = transform['Position']
+            yaw = math.degrees(math.atan2(x - pr.HALL_C[0], z - pr.HALL_C[2]))
+            model(s, entity.name + ' housing', entity.parent, housing + '.obj', transform['Position'], (0, yaw, 0))
     return s
 
 
