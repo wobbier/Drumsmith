@@ -16,11 +16,7 @@ import math
 from hideoutgen import (BLACK, BRASS, CHROME, GOLD, MARKER, PEN, STEEL, WHITE, band_name_text, glow_light, light, milk_crate, motion,
                         prefab, readout, rod, scrawl, slot, textured)
 
-ORANGE = (0.95, 0.42, 0.08)
-STICK = (0.86, 0.72, 0.46)
-ALU = (0.7, 0.72, 0.74)
 FELT = (0.42, 0.07, 0.09)
-LOONIE = (0.78, 0.6, 0.25)
 
 
 def _pin(s, parent, name, pos, colour=(0.85, 0.12, 0.1)):
@@ -40,11 +36,7 @@ def busking_crate(s, g):
     bucket upside down beside it, the sticks across it and the phone speaker on the crate; a
     cardboard TIPS sign leaning on them. About 0.75 m across."""
     milk_crate(s, g, "Upturned Crate", (-0.2, 0.165, 0.0), (0.34, 0.33, 0.34), "CrateRed", inverted=True)
-    s.box("Bucket", g, (0.2, 0.19, 0.0), (0.3, 0.38, 0.3), ORANGE, shape="Cylinder", rough=0.55)
-    s.box("Bucket Rim", g, (0.2, 0.012, 0.0), (0.32, 0.024, 0.32), (0.85, 0.35, 0.06), shape="Cylinder")
-    s.box("Bucket Gaffer", g, (0.2, 0.381, 0.0), (0.2, 0.003, 0.05), (0.12, 0.12, 0.13), rot=(0, 30, 0), rough=0.6, shadows=False)
-    rod(s, g, "Bucket Stick L", (0.08, 0.392, -0.08), (0.34, 0.392, 0.06), 0.014, STICK)
-    rod(s, g, "Bucket Stick R", (0.1, 0.398, -0.04), (0.33, 0.4, 0.1), 0.014, STICK)
+    s.entity("Bucket", g, (0.2, 0, 0)).add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/BuskingBucket.obj"})
     s.box("Phone Speaker", g, (-0.22, 0.365, 0.03), (0.07, 0.17, 0.07), (0.08, 0.08, 0.09), rot=(0, 20, 90), shape="Capsule", rough=0.5)
     s.box("Speaker LED", g, (-0.22, 0.4, -0.004), (0.01, 0.01, 0.01), (0.2, 0.5, 1.0), shape="Sphere", emissive=(0.2, 0.5, 1.0),
           emissive_intensity=8.0, shadows=False)
@@ -61,25 +53,15 @@ def loonie_and_transfer(s, g):
     thread_top = (0.13, 0.07, -0.01)
     coin = (0.13, -0.035, -0.012)
     _pin(s, g, "Loonie Pin", thread_top, (0.1, 0.35, 0.85))
-    rod(s, g, "Thread", thread_top, (coin[0], coin[1] + 0.016, coin[2]), 0.0025, (0.8, 0.08, 0.08), shadows=False)
-    s.box("Loonie", g, coin, (0.0265, 0.003, 0.0265), LOONIE, rot=(90, 0, 0), shape="Cylinder", metallic=0.85, rough=0.3)
-    s.box("Loonie Hole", g, (coin[0], coin[1] + 0.009, coin[2] - 0.002), (0.004, 0.001, 0.004), (0.05, 0.05, 0.05), rot=(90, 0, 0), shape="Cylinder",
-          shadows=False)
+    rod(s, g, "Thread", thread_top, (coin[0], coin[1] + 0.009, coin[2]), 0.0025, (0.8, 0.08, 0.08), shadows=False)
+    s.entity("Loonie", g, coin).add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/FirstTipCoin.obj"})
     s.box("Tag", g, (0.13, -0.085, -0.003), (0.07, 0.035, 0.002), (0.97, 0.96, 0.9), rot=(0, 0, 3.0), shadows=False)
     scrawl(s, g, "Tag Text", (0.13, -0.085, -0.005), "1st tip!", 0.018, (0.12, 0.16, 0.42), tilt=3.0)
 
 
 def espresso_tin(s, g):
     """s03: the café's house brushes, handles up in a stained espresso tin. On a bench or shelf."""
-    s.box("Tin", g, (0.0, 0.055, 0.0), (0.085, 0.11, 0.085), (0.5, 0.1, 0.08), shape="Cylinder", metallic=0.6, rough=0.45)
-    s.box("Tin Band", g, (0.0, 0.07, 0.0), (0.087, 0.035, 0.087), (0.88, 0.8, 0.6), shape="Cylinder", metallic=0.3, rough=0.6)
-    s.box("Tin Rim", g, (0.0, 0.109, 0.0), (0.087, 0.004, 0.087), (0.75, 0.75, 0.78), shape="Cylinder", metallic=0.9, rough=0.3)
-    s.box("Coffee Stain", g, (0.03, 0.035, -0.032), (0.03, 0.05, 0.004), (0.22, 0.12, 0.06), rot=(0, 40, 0), rough=0.9, shadows=False)
-    for i, (dx, dz, lean) in enumerate(((-0.012, 0.0, -9.0), (0.014, 0.008, 11.0))):
-        brush = s.entity(f"Brush {i}", g, (dx, 0.02, dz), (0.0, 0.0, lean))
-        rod(s, brush, "Rod", (0.0, 0.0, 0.0), (0.0, 0.3, 0.0), 0.006, CHROME, metallic=0.9)
-        rod(s, brush, "Grip", (0.0, 0.17, 0.0), (0.0, 0.3, 0.0), 0.014, BLACK, rough=0.8)
-        s.box("End Cap", brush, (0.0, 0.302, 0.0), (0.016, 0.008, 0.016), (0.85, 0.1, 0.1), shape="Cylinder")
+    g.add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/EspressoBrushTin.obj"})
 
 
 # ---- the garage's: the dive bar, the legion, the roller rink ----------------------------------
@@ -160,12 +142,12 @@ def on_air_lamp(s, g):
         s.box(f"Bracket {x}", g, (x, -0.25, -0.03), (0.02, 0.05, 0.06), STEEL, metallic=0.7)
     s.box("Tape Box", g, (-0.04, -0.12, -0.07), (0.19, 0.19, 0.025), (0.85, 0.82, 0.74), rot=(0, 0, 4), rough=0.8)
     scrawl(s, g, "Tape Label", (-0.04, -0.1, -0.084), "PLEDGE DRIVE\n3 AM SHIFT\nthe drummer", 0.018, (0.12, 0.16, 0.42), tilt=4.0)
-    s.box("Reel", g, (0.1, -0.15, -0.075), (0.1, 0.012, 0.1), (0.7, 0.72, 0.74), rot=(90, 0, 0), shape="Cylinder", metallic=0.7)
+    s.entity("Reel", g, (0.1, -0.15, -0.075)).add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/PledgeTapeReel.obj"})
 
 
 def signed_kick_head(s, g):
     """s08: the food court's kick head, signed by the crowd, hung on a nail. On a wall."""
-    s.box("Hoop", g, (0.0, 0.0, -0.012), (0.6, 0.02, 0.6), (0.08, 0.08, 0.09), rot=(90, 0, 0), shape="Cylinder", metallic=0.4)
+    s.entity("Hoop", g, (0, 0, 0)).add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/SignedHeadHoop.obj"})
     head = s.box("Signed Head", g, (0.0, 0.0, -0.024), (0.56, 0.004, 0.56), (1, 1, 1), rot=(90, 0, 0), shape="Cylinder", rough=0.6, shadows=False)
     textured(head, "KickHeadSigned")
     _pin(s, g, "Nail", (0.0, 0.31, -0.01), STEEL)
@@ -174,20 +156,13 @@ def signed_kick_head(s, g):
 def amber_lamp(s, g):
     """s09: the projectionist's amber count-in lamp on a stand, blinking with the beat. On the
     floor."""
-    for k in range(3):
-        a = math.radians(120 * k + 30)
-        rod(s, g, f"Leg {k}", (0.22 * math.cos(a), 0.0, 0.22 * math.sin(a)), (0.0, 0.3, 0.0), 0.016, BLACK, metallic=0.5)
-    rod(s, g, "Pole", (0.0, 0.3, 0.0), (0.0, 1.42, 0.0), 0.022, BLACK, metallic=0.5)
-    s.box("Lamp Box", g, (0.0, 1.5, 0.0), (0.16, 0.16, 0.12), (0.16, 0.16, 0.17), metallic=0.5, rough=0.4)
-    s.box("Hood", g, (0.0, 1.585, -0.08), (0.16, 0.01, 0.06), (0.16, 0.16, 0.17), rot=(-15, 0, 0), metallic=0.5)
+    s.entity("Lamp Stand", g, (0, 0, 0)).add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/CountInLamp.obj"})
     lens = s.box("Amber Lens", g, (0.0, 1.5, -0.062), (0.13, 0.01, 0.13), (1.0, 0.6, 0.1), rot=(90, 0, 0), shape="Cylinder",
                  emissive=(1.0, 0.55, 0.08), emissive_intensity=6.0, shadows=False)
     glow = light(s, g, "Amber Glow", (0.0, 1.5, -0.15), color=(1.0, 0.6, 0.15), intensity=2.5, range_=2.5)
     motion(glow, "Pulse", amount=0.9, speed=0.4, music=True)
     motion(lens, "Pulse", amount=0.12, speed=0.4, music=True)
-    s.box("Toggle", g, (0.06, 1.44, -0.062), (0.015, 0.03, 0.02), CHROME, metallic=0.9)
     scrawl(s, g, "Count In", (0.0, 1.405, -0.061), "COUNT IN", 0.016, (0.9, 0.85, 0.7), lit=False)
-    rod(s, g, "Cable", (0.0, 1.45, 0.06), (0.25, 0.0, 0.3), 0.008, BLACK, shadows=False)
 
 
 TAPE_BANDS = (("THE DIMMERS", (0.95, 0.95, 0.92)), ("GLUE TRAP", (0.95, 0.82, 0.2)), ("HALF STACK", (0.85, 0.2, 0.18)),
@@ -197,20 +172,8 @@ TAPE_BANDS = (("THE DIMMERS", (0.95, 0.95, 0.92)), ("GLUE TRAP", (0.95, 0.82, 0.
 def stencilled_case(s, g):
     """s10: the tour crew's road case, five bands' tape on its lid and the player's band name
     stencilled on its front. On the floor, 0.9 m wide."""
-    w, h, d = 0.9, 0.62, 0.56
-    s.box("Body", g, (0.0, h / 2, 0.0), (w, h, d), (0.06, 0.06, 0.065), rough=0.6)
-    for y in (0.02, h - 0.02):
-        s.box(f"Edge Front {y}", g, (0.0, y, -d / 2 - 0.004), (w + 0.01, 0.03, 0.012), ALU, metallic=0.8, rough=0.35)
-        s.box(f"Edge Back {y}", g, (0.0, y, d / 2 + 0.004), (w + 0.01, 0.03, 0.012), ALU, metallic=0.8, rough=0.35)
-    s.box("Lid Seam", g, (0.0, h * 0.7, -d / 2 - 0.005), (w + 0.01, 0.025, 0.012), ALU, metallic=0.8, rough=0.35)
-    for dx in (-w / 2, w / 2):
-        for dz in (-d / 2, d / 2):
-            for y in (0.03, h - 0.03):
-                s.box(f"Corner {dx} {dz} {y}", g, (dx, y, dz), (0.06, 0.06, 0.06), (0.8, 0.8, 0.82), shape="Sphere", metallic=0.8, rough=0.3)
-    for dx in (-w / 4, w / 4):
-        s.box(f"Latch {dx}", g, (dx, h * 0.7, -d / 2 - 0.012), (0.08, 0.05, 0.015), ALU, metallic=0.9, rough=0.3)
-    for side in (-1, 1):
-        s.box(f"Handle {side}", g, (side * (w / 2 + 0.01), h * 0.55, 0.0), (0.02, 0.04, 0.16), BLACK, metallic=0.5)
+    h, d = 0.62, 0.56
+    s.entity("Body", g, (0, 0, 0)).add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/TourRoadCase.obj"})
     # The tape on the lid, one strip a band, a little crooked.
     for i, (name, colour) in enumerate(TAPE_BANDS):
         z = -0.2 + i * 0.1

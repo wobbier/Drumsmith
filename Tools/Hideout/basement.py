@@ -24,6 +24,7 @@ from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRA
 from hideoutgen import laptop_page, later, menu_only, milk_crate, records  # noqa: E402
 from hideoutgen import slot_machine  # noqa: E402
 from hideoutgen import records_station  # noqa: E402
+from laundry import SHIRTS, SPAN, line_height
 from records_dress import record_milk_crate, shoebox, tape_pile, taped_wall  # noqa: E402
 from story_items import place_all  # noqa: E402
 
@@ -46,10 +47,10 @@ BULB_COLOURS = [(1.0, 0.12, 0.08), (0.1, 0.9, 0.2), (0.15, 0.35, 1.0), (1.0, 0.6
 def shell(s, geo):
     # Slab and block walls. The stairs exit through the ceiling above the front wall.
     textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D, (1, 1, 1), rough=0.92), "ConcreteFloor", (1.6, 1.9))
-    textured(s.slab("Back Wall", geo, -H, H, 0.0, TOP, D, D + 0.12, (1, 1, 1), rough=0.95), "ConcreteBlock", (4.0, 2.94))
+    textured(s.slab("Back Wall", geo, -H, H, 0.0, TOP, D, D + 0.12, (1, 1, 1), rough=0.95), "BasementBrick", (4.0, 2.94))
     for name, x0, x1 in (("Left Wall", -H - 0.12, -H), ("Right Wall", H, H + 0.12)):
-        textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.95), "ConcreteBlock", (4.75, 2.94))
-    textured(s.slab("Front Wall", geo, -H, H, 0.0, TOP, -1.72, -1.6, (1, 1, 1), rough=0.95), "ConcreteBlock", (4, 2.94))
+        textured(s.slab(name, geo, x0, x1, 0.0, TOP, -1.6, D, (1, 1, 1), rough=0.95), "BasementBrick", (4.75, 2.94))
+    textured(s.slab("Front Wall", geo, -H, H, 0.0, TOP, -1.72, -1.6, (1, 1, 1), rough=0.95), "BasementBrick", (4, 2.94))
     # Overhead: the subfloor, joists every 40 cm, insulation in some bays (one batt sagging).
     # The subfloor casts shadows: it's what keeps the sky (the engine's sun, when a scene has no
     # directional of its own) out; through the joists alone it falls in stripes.
@@ -313,10 +314,10 @@ def couch_corner(s, geo, items, stations, lights):
     yaw = math.degrees(math.atan2(screen_dir[0], screen_dir[1]))
     body = s.group("TV Body", tv, (0.0, 0.0, 0.0))
     body.components[0]["Rotation"] = [0.0, round(yaw, 4), 0.0]
-    s.box("Tube", body, (0.0, 0.58, 0.0), (0.52, 0.44, 0.46), (0.22, 0.21, 0.19), rough=0.55)
+    s.prop("TV Housing", body, "Assets/Hideout/Models/PortableCRT.obj", (0.0, 0.59, 0.0))
     # The picture is mom's camcorder's, on the tripod by the kit (camcorder() below), a few frames
     # a second like a tape.
-    screen = s.box("Screen", body, (0.0, 0.59, 0.232), (0.42, 0.32, 0.01), (1, 1, 1), rough=0.1, shadows=False)
+    screen = s.box("Screen", body, (0.0, 0.602, 0.244), (0.42, 0.32, 0.01), (1, 1, 1), rough=0.1, shadows=False)
     feed = "Assets/Hideout/Camcorder.rendertexture"
     m = screen.components[-1]["Material"]
     m["Textures"] = {"Diffuse": {"Path": feed}, "Emissive": {"Path": feed}}
@@ -332,7 +333,7 @@ def couch_corner(s, geo, items, stations, lights):
                  "VolumetricMultiplier": 0.0})
     motion(tvlight, "Flicker", amount=0.4, speed=3.0)
     # The space heater by the couch, glowing.
-    s.box("Heater", items, (1.75, 0.17, 1.9), (0.26, 0.34, 0.14), (0.75, 0.72, 0.66), rot=(0, -25, 0), rough=0.5)
+    s.prop("Heater", items, "Assets/Hideout/Models/FloorHeater.obj", (1.75, 0, 1.9), yaw=-25)
     coils = s.box("Heater Coils", items, (1.782, 0.17, 1.832), (0.2, 0.24, 0.01), (1.0, 0.4, 0.1), rot=(0, -25, 0),
                   emissive=(1.0, 0.32, 0.06), emissive_intensity=3.0, shadows=False)
     glow_light(coils, color=(1.0, 0.42, 0.12), intensity=1.6, range_=2.2)
@@ -341,14 +342,14 @@ def couch_corner(s, geo, items, stations, lights):
 
 def utilities(s, geo, items, lights):
     """Back right: the furnace (pilot light flickering) and the water heater."""
-    s.box("Furnace", geo, (2.75, 0.675, 5.45), (0.62, 1.35, 0.82), (0.6, 0.58, 0.53), metallic=0.3, rough=0.55)
-    s.box("Furnace Panel", geo, (2.75, 0.6, 5.035), (0.5, 0.7, 0.01), (0.5, 0.48, 0.44), metallic=0.3, rough=0.5)
+    s.prop("Furnace", geo, "Assets/Hideout/Models/Furnace.obj", (2.75, 0, 5.45))
+    s.box("Plenum Collar", geo, (2.75, 1.375, 5.45), (0.31, 0.05, 0.31), STEEL, metallic=0.7)
     pilot = s.box("Pilot Light", lights, (2.75, 0.22, 5.03), (0.08, 0.05, 0.005), (0.3, 0.5, 1.0), emissive=(0.35, 0.55, 1.0),
                   emissive_intensity=8.0, shadows=False)
     glow_light(pilot, color=(0.4, 0.55, 1.0), intensity=0.5, range_=1.2)
     motion(pilot, "Flicker", amount=0.5, speed=4.0)
     s.slab("Furnace Flue", geo, 2.62, 2.88, 1.35, 1.93, 5.32, 5.58, (0.62, 0.63, 0.66), metallic=0.85, rough=0.35)
-    s.box("Water Heater", geo, (2.02, 0.76, 5.62), (0.55, 1.52, 0.55), OFFWHITE, shape="Cylinder", metallic=0.2, rough=0.4)
+    s.prop("Water Heater", geo, "Assets/Hideout/Models/WaterHeater.obj", (2.02, 0, 5.62))
     for i, x in enumerate((1.94, 2.1)):
         rod(s, geo, f"Heater Pipe {i}", (x, 1.52, 5.62), (x, TOP, 5.62), 0.022, COPPER, metallic=0.85, rough=0.3)
 
@@ -415,8 +416,8 @@ def workbench(s, geo, items, stations, lights):
     glow_light(tube, color=(0.82, 0.92, 1.0), intensity=7.0, range_=4.5, volumetric=0.4)
     motion(tube, "Flicker", amount=0.95, speed=1.2)
     # The mini fridge (mom's note on it), with the kit repair supplies on top.
-    s.box("Fridge", items, (-H + 0.27, 0.42, 2.72), (0.5, 0.84, 0.5), (0.86, 0.86, 0.84), rough=0.35)
-    s.box("Fridge Handle", items, (-H + 0.525, 0.6, 2.92), (0.02, 0.3, 0.025), CHROME, metallic=0.9)
+    s.prop("Fridge", items, "Assets/Hideout/Models/MiniFridge.obj", (-H + 0.27, 0, 2.72))
+    s.box("Dinner Note Magnet", items, (-H + 0.53, 0.661, 2.69), (0.012, 0.018, 0.021), PLASTIC_RED)
     poster(s, items, "Sticky Dinner", "StickyDinner", (-H + 0.523, 0.62, 2.69), 0.11, 0.11, "+x", tilt=-4.0)
     s.prop("Gaffer Roll", items, "Assets/Hideout/Models/GafferRoll.obj", (-H + 0.17, 0.84, 2.78), yaw=16)
     s.prop("Drum Key", items, "Assets/Hideout/Models/DrumKey.obj", (-H + 0.37, 0.84, 2.65), yaw=28)
@@ -502,22 +503,13 @@ def front(s, geo, items, stations):
     motion(led, "Blink", amount=0.06, speed=0.5)
     # Laundry drying on a line across the corner, nodding in the fan's draught.
     a, b = (2.24, 2.04, 0.2), (H, 2.04, 2.0)
-    rod(s, items, "Clothesline Hook", (a[0], JOIST, a[2]), a, 0.014, STEEL)
-    rod(s, items, "Clothesline", a, b, 0.006, OFFWHITE, shadows=False)
-    laundry = (("Sock", 0.12, (0.15, 0.24, 0.05), (0.8, 0.15, 0.15)), ("Sock 2", 0.22, (0.15, 0.22, 0.05), (0.85, 0.85, 0.8)),
-               ("Band Tee", 0.42, (0.5, 0.55, 0.02), (0.08, 0.08, 0.09)), ("Towel", 0.72, (0.45, 0.6, 0.02), (0.2, 0.45, 0.65)),
-               ("Boxers", 0.9, (0.3, 0.24, 0.03), (0.75, 0.3, 0.55)))
-    for i, (name, t, size, colour) in enumerate(laundry):
-        hook = tuple(a[k] + (b[k] - a[k]) * t for k in range(3))
-        pin = s.entity(f"{name} Peg", items, hook)
-        motion(pin, "Sway", amount=3.0, speed=0.4 + 0.07 * i, axis=(1, 0, -0.4), phase=0.17 * i)
-        yaw = math.degrees(math.atan2(b[0] - a[0], b[2] - a[2])) - 90.0
-        pin.components[0]["Rotation"] = [0.0, round(yaw, 4), 0.0]
-        s.box(name, pin, (0.0, -size[1] / 2, 0.0), size, colour, rough=1.0)
-        if name == "Band Tee":
-            for side in (-1, 1):
-                s.box(f"Tee Sleeve {side}", pin, (side * 0.27, -0.09, 0.0), (0.13, 0.15, 0.018), colour, rot=(0, 0, side * -18))
-            print_area = band_name(s.group("Tee Print", pin, (0.0, -0.18, 0.011)), "Unnamed")
+    yaw = math.degrees(math.atan2(a[2] - b[2], b[0] - a[0]))
+    line = s.prop("Clothesline", items, "Assets/Hideout/Models/Clothesline.obj", a, yaw=yaw)
+    for i, (name, t, _, _) in enumerate(SHIRTS):
+        shirt = s.prop(name, line, f"Assets/Hideout/Models/{name}.obj", (SPAN * t, line_height(t), 0))
+        motion(shirt, "Sway", amount=3.0, speed=0.4 + 0.07 * i, axis=(1, 0, 0), phase=0.17 * i)
+        if name == "BandTee":
+            print_area = band_name(s.group("Tee Print", shirt, (0, -0.18, 0.025)), "Unnamed")
             scrawl(s, print_area, "Tee Lettering", (0, 0, 0), "BAND NAME\nTBD", 0.065, OFFWHITE, facing="+z", font=MARKER)
     # The clock over the stairs, five minutes fast since forever.
     clock_z = 1.35

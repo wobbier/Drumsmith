@@ -174,17 +174,17 @@
      "Type": "Transform",
      "Position": [
       0.13,
-      0.0255,
+      0.022,
       -0.011
      ],
      "Rotation": [
-      178.7127,
+      178.8065,
       180.0,
       0.0
      ],
      "Scale": [
       0.0013,
-      0.0445,
+      0.048,
       0.0013
      ]
     },
@@ -219,76 +219,24 @@
       -0.012
      ],
      "Rotation": [
-      90.0,
+      0.0,
       0.0,
       0.0
      ],
      "Scale": [
-      0.0132,
-      0.0015,
-      0.0132
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.78,
-       0.6,
-       0.25
-      ],
-      "Metallic": 0.85,
-      "Roughness": 0.3
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/FirstTipCoin.obj"
     }
    ]
   },
   {
-   "GUID": "2b298a9d453977f8",
-   "Name": "Loonie Hole",
-   "DestroyOnLoad": true,
-   "Parent": "59a43fde5b745f76",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.13,
-      -0.026,
-      -0.014
-     ],
-     "Rotation": [
-      90.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.002,
-      0.0005,
-      0.002
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.05,
-       0.05,
-       0.05
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "25cbccd0fcc2d497",
+   "GUID": "42845a22b6d63f9b",
    "Name": "Tag",
    "DestroyOnLoad": true,
    "Parent": "59a43fde5b745f76",
@@ -329,7 +277,7 @@
    ]
   },
   {
-   "GUID": "7ad0511a693f3336",
+   "GUID": "2c0f79b5b7b064b3",
    "Name": "Tag Text",
    "DestroyOnLoad": true,
    "Parent": "59a43fde5b745f76",

@@ -4,7 +4,10 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Venues"))
+from laundry import SHIRTS, clothesline, hanging_shirt
+from basement_props import floor_heater, furnace, mini_fridge, water_heater
 from garage_props import bench_vise, portable_tv, portastudio, push_mower, sleeping_tabby, ten_speed
+from rehearsal_props import count_in_lamp, signed_head_hoop, tape_reel, tour_road_case
 from story_afterlife_mesh import Mesh, palette_png, write_mtl
 
 FOLDER = Path(__file__).resolve().parents[2] / "Assets/Hideout/Models"
@@ -317,6 +320,61 @@ def audio_interface():
     return mesh
 
 
+def busking_bucket():
+    mesh = Mesh("BuskingBucket")
+    mesh.lathe((0, 0, 0), [(0.159, 0), (0.161, 0.007), (0.157, 0.017),
+                            (0.151, 0.023), (0.121, 0.372), (0.117, 0.38)], "cone", sides=32)
+    # The wire bail rests against the inverted pail.
+    bail = [(0.15 * math.cos(t), 0.057 + 0.148 * math.sin(t), -0.15 * math.sin(t))
+            for t in (math.pi * i / 24 for i in range(25))]
+    mesh.tube(bail, 0.003, "rail")
+    mesh.tube(bail[10:15], 0.007, "bone")
+    mesh.box((0, 0.381, 0), (0.16, 0.002, 0.046), "soot", euler=(0, 30, 0))
+    for start, end in (((-0.12, 0.388, -0.08), (0.14, 0.388, 0.06)),
+                       ((-0.10, 0.394, -0.04), (0.13, 0.398, 0.10))):
+        shaft = [tuple(a + (b - a) * t for a, b in zip(start, end))
+                 for t in (0, 0.02, 0.70, 0.94, 0.97, 1)]
+        mesh.tube(shaft, [0.005, 0.007, 0.007, 0.003, 0.005, 0.002], "bone")
+    return mesh
+
+
+def espresso_brush_tin():
+    mesh = Mesh("EspressoBrushTin")
+    band_ring(mesh, 0.042, 0.040, 0, 0.109, "cab_red", 32)
+    mesh.lathe((0, 0, 0), [(0.041, 0), (0.041, 0.003)], "steel_dark", sides=32)
+    for y in (0.003, 0.105):
+        band_ring(mesh, 0.044, 0.039, y, y + 0.004, "rail", 32)
+    band_ring(mesh, 0.0425, 0.042, 0.052, 0.085, "bone", 32)
+    # A coffee bean and its curved crease on the paper band.
+    mesh.blob((0, 0.069, -0.042), 1, "deck_dark", scale=(0.010, 0.013, 0.002))
+    mesh.tube([(-0.003, 0.060, -0.044), (0.001, 0.069, -0.044),
+               (0.003, 0.077, -0.044)], 0.001, "wood", sides=5)
+    for x, z, tilt in ((-0.010, 0, 9), (0.013, 0.008, -11)):
+        brush = Mesh("brush")
+        brush.lathe((0, 0, 0), [(0.003, 0), (0.003, 0.17), (0.006, 0.178)], "chrome")
+        brush.lathe((0, 0, 0), [(0.006, 0.17), (0.008, 0.177), (0.007, 0.30)], "rubber")
+        brush.lathe((0, 0, 0), [(0.007, 0.30), (0.0075, 0.303), (0.005, 0.306)], "cab_red")
+        mesh.merge(brush, pos=(x, 0.02, z), euler=(0, 0, tilt))
+    return mesh
+
+
+def first_tip_coin():
+    mesh = Mesh("FirstTipCoin")
+    # Eleven flats around a bevelled rim and a drilled hole above the bird.
+    rings = []
+    for radius, y, z in ((0.0128, 0, 0.0015), (0.01325, 0, 0.001),
+                         (0.01325, 0, -0.001), (0.0128, 0, -0.0015),
+                         (0.0016, 0.009, -0.0015), (0.0016, 0.009, 0.0015)):
+        rings.append([(radius * math.cos(i * math.tau / 11), y + radius * math.sin(i * math.tau / 11), z)
+                      for i in range(11)])
+    mesh.loft(rings + rings[:1], "brass", inward=True)
+    mesh.blob((0, -0.002, -0.0015), 1, "gold_dark", scale=(0.007, 0.0024, 0.0006))
+    mesh.tube([(0.003, -0.002, -0.002), (0.005, 0.002, -0.002),
+               (0.006, 0.0026, -0.002), (0.009, 0.0022, -0.002)],
+              [0.0016, 0.0014, 0.0013, 0.00025], "gold_dark", sides=6)
+    return mesh
+
+
 def lava_lamp_housing():
     mesh = Mesh("LavaLampHousing", smooth=True)
     # Spun aluminium hourglass pedestal, inset foot, brass bands and matching bottle cap.
@@ -355,5 +413,9 @@ if __name__ == "__main__":
                  cassette_radio("CassetteRadio", "steel_dark"), cassette_radio("ChromeRadio", "chrome"),
                  laptop(), beanbag(), engineer_chair(), headphones(), demo_tapes(), extension_reel(), pedalboard(), tape_deck(),
                  tambourine(), mini_keys(), snare_case(), gaffer_roll(), drum_key(), audio_interface(), sampler(),
+                 busking_bucket(), espresso_brush_tin(), first_tip_coin(),
+                 clothesline(), *(hanging_shirt(*shirt) for shirt in SHIRTS),
+                 floor_heater(), furnace(), mini_fridge(), water_heater(),
+                 tape_reel(), signed_head_hoop(), count_in_lamp(), tour_road_case(),
                  egg_shaker(), booth_mic(), lava_lamp_housing(), ten_speed(), push_mower(), portastudio(), portable_tv(), sleeping_tabby(), bench_vise()):
         prop.write(FOLDER, "HideoutProps")

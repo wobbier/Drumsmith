@@ -68,7 +68,7 @@
      "Type": "Transform",
      "Position": [
       0.2,
-      0.19,
+      0.0,
       0.0
      ],
      "Rotation": [
@@ -77,194 +77,19 @@
       0.0
      ],
      "Scale": [
-      0.15,
-      0.19,
-      0.15
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.95,
-       0.42,
-       0.08
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.55
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/BuskingBucket.obj"
     }
    ]
   },
   {
-   "GUID": "56ef4b3a6cbfae70",
-   "Name": "Bucket Rim",
-   "DestroyOnLoad": true,
-   "Parent": "3bd562e93ca3aa53",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.2,
-      0.012,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.16,
-      0.012,
-      0.16
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.85,
-       0.35,
-       0.06
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "5e27f3894fbbeb9b",
-   "Name": "Bucket Gaffer",
-   "DestroyOnLoad": true,
-   "Parent": "3bd562e93ca3aa53",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.2,
-      0.381,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      30.0,
-      0.0
-     ],
-     "Scale": [
-      0.1,
-      0.0015,
-      0.025
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.12,
-       0.12,
-       0.13
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "5ce6fe940bb8522d",
-   "Name": "Bucket Stick L",
-   "DestroyOnLoad": true,
-   "Parent": "3bd562e93ca3aa53",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.21,
-      0.392,
-      -0.01
-     ],
-     "Rotation": [
-      90.0,
-      61.6992,
-      0.0
-     ],
-     "Scale": [
-      0.007,
-      0.1476,
-      0.007
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.86,
-       0.72,
-       0.46
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "1ef9e9092cd36fc0",
-   "Name": "Bucket Stick R",
-   "DestroyOnLoad": true,
-   "Parent": "3bd562e93ca3aa53",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.215,
-      0.399,
-      0.03
-     ],
-     "Rotation": [
-      89.5744,
-      58.6713,
-      0.0
-     ],
-     "Scale": [
-      0.007,
-      0.1346,
-      0.007
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.86,
-       0.72,
-       0.46
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "77d7ceba23f50b2c",
+   "GUID": "72ef96494b29c8a0",
    "Name": "Phone Speaker",
    "DestroyOnLoad": true,
    "Parent": "3bd562e93ca3aa53",
@@ -305,7 +130,7 @@
    ]
   },
   {
-   "GUID": "7a986226330ae865",
+   "GUID": "152b74e6f52c5dbd",
    "Name": "Speaker LED",
    "DestroyOnLoad": true,
    "Parent": "3bd562e93ca3aa53",
@@ -352,7 +177,7 @@
    ]
   },
   {
-   "GUID": "3935b1ccb46ba976",
+   "GUID": "5cf1a01a4828373e",
    "Name": "Tips Sign",
    "DestroyOnLoad": true,
    "Parent": "3bd562e93ca3aa53",
@@ -378,10 +203,10 @@
    ]
   },
   {
-   "GUID": "5a17c05ca3f11308",
+   "GUID": "56d08b1c512a66af",
    "Name": "Cardboard",
    "DestroyOnLoad": true,
-   "Parent": "3935b1ccb46ba976",
+   "Parent": "5cf1a01a4828373e",
    "Components": [
     {
      "Type": "Transform",
@@ -419,10 +244,10 @@
    ]
   },
   {
-   "GUID": "7fef7ac237570d44",
+   "GUID": "18487f8e83e393bd",
    "Name": "Tips",
    "DestroyOnLoad": true,
-   "Parent": "3935b1ccb46ba976",
+   "Parent": "5cf1a01a4828373e",
    "Components": [
     {
      "Type": "Transform",

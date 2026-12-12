@@ -88,14 +88,26 @@ def portable_tv():
         x, y, r = width / 2, height / 2, 0.022
         rings.append([(dx, dy, z) for dx, dy in ((-x+r, -y), (x-r, -y), (x, -y+r), (x, y-r),
                                                   (x-r, y), (-x+r, y), (-x, y-r), (-x, -y+r))])
-    mesh.loft(rings, "steel_dark", cap_start=True, cap_end=True)
-    mesh.box((0, 0.012, 0.232), (0.446, 0.345, 0.014), "rubber")
-    for i in range(13):
-        mesh.box((-0.18 + i * 0.013, -0.176, 0.234), (0.005, 0.021, 0.006), "black")
-    for x in (0.13, 0.19):
-        mesh.lathe((x, -0.176, 0.236), [(0.014, 0), (0.012, 0.009)], "rail", axis="z")
+    mesh.loft(rings[:3], "deck_dark", cap_start=True)
+    mesh.loft(rings[2:4], "wood")
+    mesh.loft(rings[3:], "bone", cap_end=True)
+    mesh.box((0, 0.012, 0.232), (0.452, 0.346, 0.014), "deck_dark")
+    # Brushed metal control strip under the glass, with a perforated grille and two
+    # fluted tuning wheels. The index marks are readable from the couch.
+    mesh.box((0, -0.178, 0.233), (0.466, 0.049, 0.008), "grille")
+    for row in range(3):
+        for col in range(17):
+            mesh.box((-0.211 + col * 0.014, -0.187 + row * 0.009, 0.238),
+                     (0.009, 0.004, 0.003), "black")
+    for x, angle in ((0.122, -32), (0.189, 54)):
+        mesh.lathe((x, -0.177, 0.237), [(0.021, 0), (0.021, 0.004), (0.016, 0.006),
+                                         (0.016, 0.017)], "rail", axis="z", sides=16)
+        mesh.box((x, -0.177, 0.255), (0.003, 0.024, 0.002), "deck_dark", euler=(0, 0, angle))
+    mesh.box((0.063, -0.178, 0.239), (0.012, 0.005, 0.003), "amb_red")
     for x in (-0.16, 0.16):
-        mesh.box((x, -0.213, 0.115), (0.07, 0.017, 0.09), "rubber")
+        mesh.box((x, -0.213, 0.105), (0.07, 0.017, 0.09), "rubber")
+    for i in range(12):
+        mesh.box(((i - 5.5) * 0.021, 0.211, 0.144), (0.012, 0.003, 0.051), "soot")
     return mesh
 
 

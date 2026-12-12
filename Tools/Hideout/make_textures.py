@@ -117,6 +117,35 @@ def wrapped(size, draw):
     return args
 
 
+def basement_brick():
+    """Eight staggered courses of salvaged clay brick in a 1.6 x 0.8 metre tile."""
+    rnd = random.Random(473)
+    draws = []
+    for row in range(8):
+        for col in range(7):
+            x = round((col - 0.5 * (row % 2)) * 1024 / 7)
+            width = round((col + 1 - 0.5 * (row % 2)) * 1024 / 7) - x
+            y = row * 64
+            inset = rnd.randrange(3, 6)
+            corners = [(inset, 7), (9, 3), (width // 2, 4), (width - 9, 3),
+                       (width - 4, 8), (width - 4, 55), (width - 10, 60),
+                       (width // 3, 61), (4, 58)]
+            tone = rnd.randrange(-18, 19)
+            colour = (155 + tone, 87 + tone + rnd.randrange(-7, 8), 65 + tone)
+            # Repeat the cut brick across the tile boundary with the same chipped edge.
+            for dx in ([0, 1024] if x < 0 else [0]):
+                points = " ".join(f"{x+dx+u},{y+v}" for u, v in corners)
+                draws += ["-fill", "rgb(%d,%d,%d)" % colour, "-draw", f"polygon {points}",
+                          "-stroke", "rgb(117,81,65)", "-strokewidth", 2, "-draw",
+                          f"line {x+dx+9},{y+4} {x+dx+width-9},{y+4}", "+stroke"]
+    path = out("BasementBrick")
+    tile_noise(tmp("brick_grain"), 512, 77, [(5, 9), (18, 24), (49, 65)], soft=True)
+    magick("-size", "1024x512", "xc:rgb(154,140,122)", *draws, "(", tmp("brick_grain"),
+           "-resize", "1024x512!", "+level", "72%,105%", ")", "-compose", "multiply", "-composite", path)
+    grain(path, 0.55, 52)
+    finish8("BasementBrick")
+
+
 def concrete_floor():
     """4 x 4 m of old slab: mottled, a hairline crack, a few stains. It repeats seamlessly."""
     rnd = random.Random(5)
@@ -1003,6 +1032,7 @@ def mirror_tiles():
 
 
 ALL = {
+    "BasementBrick": basement_brick,
     "ConcreteBlock": concrete_block,
     "ConcreteFloor": concrete_floor,
     "Wood": lambda: wood("Wood", "rgb(176,128,80)", "rgb(120,80,44)", 101),

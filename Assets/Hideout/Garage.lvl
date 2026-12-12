@@ -23770,7 +23770,7 @@
      "Type": "Transform",
      "Position": [
       0.2,
-      0.19,
+      0.0,
       0.0
      ],
      "Rotation": [
@@ -23779,25 +23779,14 @@
       0.0
      ],
      "Scale": [
-      0.15,
-      0.19,
-      0.15
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.95,
-       0.42,
-       0.08
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.55
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/BuskingBucket.obj"
     }
    ],
    "Prefab": {
@@ -23806,187 +23795,7 @@
    }
   },
   {
-   "GUID": "2e5090ee6550fb81",
-   "Name": "Bucket Rim",
-   "DestroyOnLoad": true,
-   "Parent": "2c7d299496840972",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.2,
-      0.012,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.16,
-      0.012,
-      0.16
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.85,
-       0.35,
-       0.06
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "56ef4b3a6cbfae70"
-   }
-  },
-  {
-   "GUID": "50b417e7e331542d",
-   "Name": "Bucket Gaffer",
-   "DestroyOnLoad": true,
-   "Parent": "2c7d299496840972",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.2,
-      0.381,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      30.0,
-      0.0
-     ],
-     "Scale": [
-      0.1,
-      0.0015,
-      0.025
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.12,
-       0.12,
-       0.13
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "5e27f3894fbbeb9b"
-   }
-  },
-  {
-   "GUID": "85d85ba44363b21f",
-   "Name": "Bucket Stick L",
-   "DestroyOnLoad": true,
-   "Parent": "2c7d299496840972",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.21,
-      0.392,
-      -0.01
-     ],
-     "Rotation": [
-      90.0,
-      61.6992,
-      0.0
-     ],
-     "Scale": [
-      0.007,
-      0.1476,
-      0.007
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.86,
-       0.72,
-       0.46
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "5ce6fe940bb8522d"
-   }
-  },
-  {
-   "GUID": "a6b4f8a5b9a6d0e5",
-   "Name": "Bucket Stick R",
-   "DestroyOnLoad": true,
-   "Parent": "2c7d299496840972",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.215,
-      0.399,
-      0.03
-     ],
-     "Rotation": [
-      89.5744,
-      58.6713,
-      0.0
-     ],
-     "Scale": [
-      0.007,
-      0.1346,
-      0.007
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.86,
-       0.72,
-       0.46
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.6
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "1ef9e9092cd36fc0"
-   }
-  },
-  {
-   "GUID": "5d794d0b411e4723",
+   "GUID": "c96338af903cdca5",
    "Name": "Phone Speaker",
    "DestroyOnLoad": true,
    "Parent": "2c7d299496840972",
@@ -24027,11 +23836,11 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "77d7ceba23f50b2c"
+    "Source": "72ef96494b29c8a0"
    }
   },
   {
-   "GUID": "8209942a607de1c2",
+   "GUID": "c3ae54b723f6d89c",
    "Name": "Speaker LED",
    "DestroyOnLoad": true,
    "Parent": "2c7d299496840972",
@@ -24078,11 +23887,11 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "7a986226330ae865"
+    "Source": "152b74e6f52c5dbd"
    }
   },
   {
-   "GUID": "47cc5d17b1dce423",
+   "GUID": "82196db272eda92e",
    "Name": "Tips Sign",
    "DestroyOnLoad": true,
    "Parent": "2c7d299496840972",
@@ -24108,14 +23917,14 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "3935b1ccb46ba976"
+    "Source": "5cf1a01a4828373e"
    }
   },
   {
-   "GUID": "bbf1e4901afd5ae5",
+   "GUID": "520f8c0565bfdc52",
    "Name": "Cardboard",
    "DestroyOnLoad": true,
-   "Parent": "47cc5d17b1dce423",
+   "Parent": "82196db272eda92e",
    "Components": [
     {
      "Type": "Transform",
@@ -24153,14 +23962,14 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "5a17c05ca3f11308"
+    "Source": "56d08b1c512a66af"
    }
   },
   {
-   "GUID": "8823397470983559",
+   "GUID": "a20e2780730b9270",
    "Name": "Tips",
    "DestroyOnLoad": true,
-   "Parent": "47cc5d17b1dce423",
+   "Parent": "82196db272eda92e",
    "Components": [
     {
      "Type": "Transform",
@@ -24198,7 +24007,7 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/BuskingCrate.prefab",
-    "Source": "7fef7ac237570d44"
+    "Source": "18487f8e83e393bd"
    }
   },
   {
@@ -24419,17 +24228,17 @@
      "Type": "Transform",
      "Position": [
       0.13,
-      0.0255,
+      0.022,
       -0.011
      ],
      "Rotation": [
-      178.7127,
+      178.8065,
       180.0,
       0.0
      ],
      "Scale": [
       0.0013,
-      0.0445,
+      0.048,
       0.0013
      ]
     },
@@ -24468,30 +24277,19 @@
       -0.012
      ],
      "Rotation": [
-      90.0,
+      0.0,
       0.0,
       0.0
      ],
      "Scale": [
-      0.0132,
-      0.0015,
-      0.0132
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.78,
-       0.6,
-       0.25
-      ],
-      "Metallic": 0.85,
-      "Roughness": 0.3
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/FirstTipCoin.obj"
     }
    ],
    "Prefab": {
@@ -24500,52 +24298,7 @@
    }
   },
   {
-   "GUID": "e85d2de58fa81904",
-   "Name": "Loonie Hole",
-   "DestroyOnLoad": true,
-   "Parent": "67f47033403f31fe",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.13,
-      -0.026,
-      -0.014
-     ],
-     "Rotation": [
-      90.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.002,
-      0.0005,
-      0.002
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.05,
-       0.05,
-       0.05
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/FirstTip.prefab",
-    "Source": "2b298a9d453977f8"
-   }
-  },
-  {
-   "GUID": "111c0655a8568f57",
+   "GUID": "899289093575f9df",
    "Name": "Tag",
    "DestroyOnLoad": true,
    "Parent": "67f47033403f31fe",
@@ -24586,11 +24339,11 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/FirstTip.prefab",
-    "Source": "25cbccd0fcc2d497"
+    "Source": "42845a22b6d63f9b"
    }
   },
   {
-   "GUID": "e5db64e934cf42d6",
+   "GUID": "4ad5806ab2b7d969",
    "Name": "Tag Text",
    "DestroyOnLoad": true,
    "Parent": "67f47033403f31fe",
@@ -24631,7 +24384,7 @@
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/FirstTip.prefab",
-    "Source": "7ad0511a693f3336"
+    "Source": "2c0f79b5b7b064b3"
    }
   },
   {
@@ -24691,518 +24444,12 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/EspressoBrushTin.obj"
     }
    ]
-  },
-  {
-   "GUID": "869f4729245d5829",
-   "Name": "Tin",
-   "DestroyOnLoad": true,
-   "Parent": "1cb8f0b3ac8e0213",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.055,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.0425,
-      0.055,
-      0.0425
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.5,
-       0.1,
-       0.08
-      ],
-      "Metallic": 0.6,
-      "Roughness": 0.45
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "6715ed85ea44f3fc"
-   }
-  },
-  {
-   "GUID": "9d02ef358b816ca2",
-   "Name": "Tin Band",
-   "DestroyOnLoad": true,
-   "Parent": "1cb8f0b3ac8e0213",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.07,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.0435,
-      0.0175,
-      0.0435
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.88,
-       0.8,
-       0.6
-      ],
-      "Metallic": 0.3,
-      "Roughness": 0.6
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "122f21bce884d4dd"
-   }
-  },
-  {
-   "GUID": "1724ad0b96be7d5c",
-   "Name": "Tin Rim",
-   "DestroyOnLoad": true,
-   "Parent": "1cb8f0b3ac8e0213",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.109,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.0435,
-      0.002,
-      0.0435
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.75,
-       0.75,
-       0.78
-      ],
-      "Metallic": 0.9,
-      "Roughness": 0.3
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "314312430d836681"
-   }
-  },
-  {
-   "GUID": "fff076112ddf503c",
-   "Name": "Coffee Stain",
-   "DestroyOnLoad": true,
-   "Parent": "1cb8f0b3ac8e0213",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.03,
-      0.035,
-      -0.032
-     ],
-     "Rotation": [
-      0.0,
-      40.0,
-      0.0
-     ],
-     "Scale": [
-      0.015,
-      0.025,
-      0.002
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": false,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.22,
-       0.12,
-       0.06
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "68b9570d585662bb"
-   }
-  },
-  {
-   "GUID": "64f086603d8e5fed",
-   "Name": "Brush 0",
-   "DestroyOnLoad": true,
-   "Parent": "1cb8f0b3ac8e0213",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.012,
-      0.02,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      -9.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "52c88ab01cad050b"
-   }
-  },
-  {
-   "GUID": "5237d2265e74a4cc",
-   "Name": "Rod",
-   "DestroyOnLoad": true,
-   "Parent": "64f086603d8e5fed",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.15,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.003,
-      0.15,
-      0.003
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.75,
-       0.75,
-       0.78
-      ],
-      "Metallic": 0.9,
-      "Roughness": 0.6
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "65df33fd63e73b0d"
-   }
-  },
-  {
-   "GUID": "ed22af852d4160ef",
-   "Name": "Grip",
-   "DestroyOnLoad": true,
-   "Parent": "64f086603d8e5fed",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.235,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.007,
-      0.065,
-      0.007
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.04,
-       0.04,
-       0.045
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.8
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "3a56478b056e7b58"
-   }
-  },
-  {
-   "GUID": "00a839e867735482",
-   "Name": "End Cap",
-   "DestroyOnLoad": true,
-   "Parent": "64f086603d8e5fed",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.302,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.008,
-      0.004,
-      0.008
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.85,
-       0.1,
-       0.1
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "1dac20b5a5340219"
-   }
-  },
-  {
-   "GUID": "59492b05ca7b4e87",
-   "Name": "Brush 1",
-   "DestroyOnLoad": true,
-   "Parent": "1cb8f0b3ac8e0213",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.014,
-      0.02,
-      0.008
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      11.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "3b52e41cb5bc36a0"
-   }
-  },
-  {
-   "GUID": "5efd25653db236a0",
-   "Name": "Rod",
-   "DestroyOnLoad": true,
-   "Parent": "59492b05ca7b4e87",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.15,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.003,
-      0.15,
-      0.003
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.75,
-       0.75,
-       0.78
-      ],
-      "Metallic": 0.9,
-      "Roughness": 0.6
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "398aee3c65794c60"
-   }
-  },
-  {
-   "GUID": "97031666a63506c6",
-   "Name": "Grip",
-   "DestroyOnLoad": true,
-   "Parent": "59492b05ca7b4e87",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.235,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.007,
-      0.065,
-      0.007
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.04,
-       0.04,
-       0.045
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.8
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "5ccca3f2be21848b"
-   }
-  },
-  {
-   "GUID": "220d8b89f27bb7a5",
-   "Name": "End Cap",
-   "DestroyOnLoad": true,
-   "Parent": "59492b05ca7b4e87",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.302,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.008,
-      0.004,
-      0.008
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cylinder",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.85,
-       0.1,
-       0.1
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ],
-   "Prefab": {
-    "Asset": "Assets/Prefabs/Hideout/EspressoTin.prefab",
-    "Source": "3e1b9096f6dab0c8"
-   }
   },
   {
    "GUID": "0c6937ad52b9e05c",
@@ -26222,6 +25469,1627 @@
       0.6,
       -2.3
      ]
+    }
+   ]
+  },
+  {
+   "GUID": "4d44fec4b29bbcdb",
+   "Name": "Slot Machine",
+   "DestroyOnLoad": true,
+   "Parent": "1ec984add6688caf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.42,
+      0.0,
+      6.72
+     ],
+     "Rotation": [
+      0.0,
+      20.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "497a261e22ee1162",
+   "Name": "Slot Machine Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.03,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.34,
+      0.03,
+      0.3
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "48988fdedbb0cd85",
+   "Name": "Slot Machine Base",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.42,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.31,
+      0.36,
+      0.26
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.17,
+       0.1,
+       0.3
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.55
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4f039647e8585688",
+   "Name": "Slot Machine Head",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.2,
+      0.08
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.31,
+      0.42,
+      0.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.17,
+       0.1,
+       0.3
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.55
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "46ff054c1915cb71",
+   "Name": "Slot Machine Side L",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.312,
+      0.83,
+      0.05
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.75,
+      0.22
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/SlotSide.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5834ef45e4dd101e",
+   "Name": "Slot Machine Side R",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.312,
+      0.83,
+      0.05
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.75,
+      0.22
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/SlotSide.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "778b2452c68cae0c",
+   "Name": "Slot Machine Deck",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.81,
+      -0.13
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.33,
+      0.03,
+      0.17
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       0.09,
+       0.12
+      ],
+      "Metallic": 0.4,
+      "Roughness": 0.35
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "70606387982d2763",
+   "Name": "Slot Machine Deck Trim",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.81,
+      -0.303
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.33,
+      0.0325,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.74,
+       0.2
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1d650092e36aa325",
+   "Name": "Slot Machine Spin Button",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.85,
+      -0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.015,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.82,
+       0.25
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.75,
+       0.15
+      ],
+      "EmissiveIntensity": 1.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Pulse",
+     "Amount": 0.5,
+     "Speed": 1.0,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "15019b4b3f1a5d2c",
+   "Name": "Slot Machine Button 0",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.24,
+      0.848,
+      -0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.025,
+      0.01,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.25,
+       0.3
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.25,
+       0.3
+      ],
+      "EmissiveIntensity": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7430634209a63ce9",
+   "Name": "Slot Machine Button 1",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.165,
+      0.848,
+      -0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.025,
+      0.01,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       1.0,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       0.3,
+       1.0,
+       0.55
+      ],
+      "EmissiveIntensity": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "644cc9ad9fd10599",
+   "Name": "Slot Machine Button 2",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.09,
+      0.848,
+      -0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.025,
+      0.01,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.35,
+       0.6,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       0.35,
+       0.6,
+       1.0
+      ],
+      "EmissiveIntensity": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "24e2b7a3c2b8ca81",
+   "Name": "Slot Machine Tray",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.5,
+      -0.27
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.17,
+      0.025,
+      0.06
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.08,
+       0.09
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0ef4f8f60b281f67",
+   "Name": "Slot Machine Tray Lip",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.53,
+      -0.327
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.17,
+      0.03,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.74,
+       0.2
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "188659f8c77c45ae",
+   "Name": "Slot Machine Coin 0",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.08,
+      0.53,
+      -0.26
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.002,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.78,
+       0.3
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "781864ecd179f8aa",
+   "Name": "Slot Machine Coin 1",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.03,
+      0.53,
+      -0.285
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.002,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.78,
+       0.3
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "66514dbcdc5e9fc6",
+   "Name": "Slot Machine Coin 2",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.09,
+      0.53,
+      -0.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.002,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.78,
+       0.3
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "01e5982b1b219b12",
+   "Name": "Slot Machine Lever Hub",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.34,
+      0.95,
+      -0.02
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.05,
+      0.05
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3ea60529f1e7ec3d",
+   "Name": "Slot Machine Lever",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.375,
+      1.125,
+      -0.07
+     ],
+     "Rotation": [
+      15.9454,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.011,
+      0.182,
+      0.011
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7258e5862c0284ca",
+   "Name": "Slot Machine Lever Ball",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.375,
+      1.32,
+      -0.126
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0375,
+      0.0375,
+      0.0375
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.9,
+       0.08,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.25
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "44b1577e993dd976",
+   "Name": "Slot Machine Bezel",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.16,
+      -0.16
+     ],
+     "Rotation": [
+      8.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.27,
+      0.215,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.03,
+       0.03,
+       0.04
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0c74fc521006c83b",
+   "Name": "Slot Machine Screen",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.16,
+      -0.185
+     ],
+     "Rotation": [
+      8.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.24,
+      0.18,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 1.0,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/SlotAttract.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/SlotAttract.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.85,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    },
+    {
+     "Type": "UIDocument",
+     "FilePath": "Assets/UI/Slots.rml",
+     "Visible": false,
+     "SortOrder": 0
+    },
+    {
+     "Type": "UISurface",
+     "Resolution": [
+      1280.0,
+      960.0
+     ],
+     "Face": "-Z",
+     "DpRatio": 1.0,
+     "ClearColor": [
+      0.078,
+      0.059,
+      0.149
+     ],
+     "Interactive": true,
+     "ShowOnDiffuse": false,
+     "ShowOnEmissive": true
+    },
+    {
+     "Type": "SlotMachineController"
+    }
+   ]
+  },
+  {
+   "GUID": "322e71efba1d7ebb",
+   "Name": "Slot Machine Marquee",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.535,
+      -0.15
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.075,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.4,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/SlotMarquee.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/SlotMarquee.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 1.5,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Pulse",
+     "Amount": 0.25,
+     "Speed": 1.0,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "0bdd0a1daebffaf2",
+   "Name": "Slot Machine Cap",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.64,
+      0.04
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.33,
+      0.025,
+      0.25
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.74,
+       0.2
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.3
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "68ad475ebafd509f",
+   "Name": "Slot Machine Bulb 0",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.27,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "26d55c13c0219591",
+   "Name": "Slot Machine Bulb 1",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.18,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.1429,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "526ce5b16ff51be9",
+   "Name": "Slot Machine Bulb 2",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.09,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.2857,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "705afa89b3fddc62",
+   "Name": "Slot Machine Bulb 3",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.4286,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "66aeb50f43a602d3",
+   "Name": "Slot Machine Bulb 4",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.09,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.5714,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "46a164fa147ea2d5",
+   "Name": "Slot Machine Bulb 5",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.18,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.7143,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "4ad517b72bdb12d2",
+   "Name": "Slot Machine Bulb 6",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.27,
+      1.635,
+      -0.225
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0175,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.9,
+       0.6
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.3,
+      "EmissiveColor": [
+       1.0,
+       0.8,
+       0.35
+      ],
+      "EmissiveIntensity": 2.2
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Blink",
+     "Amount": 1.0,
+     "Speed": 1.6,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.8571,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "402eca8249da81fa",
+   "Name": "Slot Machine Glow",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.72,
+      -0.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.55,
+      0.7
+     ],
+     "Intensity": 0.5,
+     "Range": 2.2
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Pulse",
+     "Amount": 0.3,
+     "Speed": 1.0,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "668dc4741ede603c",
+   "Name": "Slot Machine Station",
+   "DestroyOnLoad": true,
+   "Parent": "4d44fec4b29bbcdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.16,
+      -0.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "Slots",
+     "ViewOffset": [
+      0.15,
+      0.25,
+      -1.3
+     ],
+     "FieldOfView": 40
     }
    ]
   }
