@@ -23,7 +23,8 @@ public:
     //   2: Story records gain Beaten, song records gain LastPlayed.
     //   3: MemberLooks and PlayerLook, the band's and the player's own looks and names as the player changed them.
     //   4: song records gain Versions, the bests of each chart of a song that has several.
-    static constexpr int kVersion = 4;
+    //   5: Funds, the band fund (CoreGame/BandFunds.h), with its log and the slot machine's record.
+    static constexpr int kVersion = 5;
 
     // How one play of a song went, as the results screen shows it.
     struct SongResult
@@ -124,7 +125,33 @@ public:
         bool operator==( const MemberLook& inOther ) const = default;
     };
 
-    // What a recorded result changed, for the results screen to say so.
+    // One movement of the band fund (CoreGame/BandFunds.h): what came in (or, negative, went
+    // out), why, and when (seconds since the Unix epoch, UTC; 0: not known).
+    struct FundsEntry
+    {
+        std::int64_t Amount = 0;
+        std::string Reason;
+        std::int64_t When = 0;
+
+        bool operator==( const FundsEntry& inOther ) const = default;
+    };
+
+    // The slot machine's record (CoreGame/SlotMachine.h; Hideout → The slot machine).
+    struct SlotsRecord
+    {
+        std::int64_t Spins = 0;         // paid spins
+        std::int64_t Wagered = 0;
+        std::int64_t Paid = 0;          // what it gave back, doubles included
+        std::int64_t BiggestWin = 0;    // one spin's
+        int BestCombo = 0;
+        int Solos = 0;                  // drum solos started
+        // What carries between visits: the fever meter (0..SlotMachine::kFeverFull) and the bet last played.
+        int Fever = 0;
+        std::int64_t Bet = 0;
+
+        bool operator==( const SlotsRecord& inOther ) const = default;
+    };
+
     struct Outcome
     {
         bool NewBestScore = false;
@@ -199,7 +226,20 @@ public:
     // hideout's floor reads them).
     std::vector<std::string> RecentSongs;
     static constexpr size_t kRecentSongs = 12;
-    // Counts over the songs, for the progression rules.
+    // The band fund, in dollars (CoreGame/BandFunds.h is the way in and out: BandFunds::Earn,
+    // BandFunds::Spend). Never negative. A new band starts with a little pocket money.
+    static constexpr std::int64_t kStartingFunds = 50;
+    // What a profile from before the fund is paid for each song it has played, plus a dollar a
+    // point of that song's best accuracy (PlayerProfile.cpp, MigrateV4ToV5).
+    static constexpr std::int64_t kBackPayPerSong = 25;
+    std::int64_t Funds = kStartingFunds;
+    // Everything the band has been paid for playing (songs, lessons, gigs): never goes down,
+    // and nothing the slot machine pays counts.
+    std::int64_t FundsEarned = 0;
+    // The fund's latest movements, the latest first.
+    std::vector<FundsEntry> FundsLog;
+    static constexpr size_t kFundsLog = 20;
+    SlotsRecord Slots;
     int SongsPlayed() const { return static_cast<int>( m_songs.size() ); }
     int FullCombos() const;
     int SongsAtAccuracy( double inAccuracy ) const;

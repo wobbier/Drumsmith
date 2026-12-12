@@ -22,6 +22,7 @@ from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRA
                         boombox_display, clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import laptop_page, later, menu_only, milk_crate, records  # noqa: E402
+from hideoutgen import slot_machine  # noqa: E402
 from hideoutgen import records_station  # noqa: E402
 from records_dress import record_milk_crate, shoebox, tape_pile, taped_wall  # noqa: E402
 from story_items import place_all  # noqa: E402
@@ -755,4 +756,6 @@ def build_basement():
     # nothing under it, for the new items' tour and the wishlist's SHOW ME).
     later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.0, 0.75, 4.7), view=(0.3, 0.6, -2.3)))
     later(s, lambda: progression_dressing(s, items, cartons, desk, neon))
+    # DRUM ROLL, the slot machine (somebody's uncle's): in the back corner past the gig board's crates.
+    later(s, lambda: slot_machine(s, stations, (-2.45, 0.0, 5.6), yaw=-20.0, glow=0.8))
     return s

@@ -16,7 +16,7 @@ class HideoutStation
 {
     ME_REFLECTABLE( HideoutStation )
 public:
-    enum class Kind : int { Kit = 0, PracticePad, Radio, Laptop, TrophyWall, Mixer, GigBoard, Door, Wishlist, Records };
+    enum class Kind : int { Kit = 0, PracticePad, Radio, Laptop, TrophyWall, Mixer, GigBoard, Door, Wishlist, Records, Slots };
 
     HideoutStation();
 

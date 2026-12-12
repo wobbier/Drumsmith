@@ -490,6 +490,8 @@ private:
 	std::string m_resultUnlocks;
 	// A gig's last song: how the set went.
 	std::string m_resultGig;
+	// What the run paid into the band fund (CoreGame/BandFunds.h), for the results.
+	std::string m_resultFunds;
 	// The player seeked forward this run (the debug scrubber, --seek): its result isn't recorded.
 	bool m_skippedAhead = false;
 	// No-fail has been on at some point of this run: it isn't recorded, even if it is off again

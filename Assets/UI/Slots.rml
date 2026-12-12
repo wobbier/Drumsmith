@@ -1,0 +1,77 @@
+<rml>
+<head>
+    <title>Drumsmith — DRUM ROLL</title>
+    <link type="text/rcss" href="Drumsmith.rcss"/>
+    <link type="text/rcss" href="Slots.rcss"/>
+</head>
+<!-- DRUM ROLL, the hideout's slot machine (SlotMachineController, the "slots" model; Docs/Hideout-and-Progression.md → The slot machine).
+     Shown on the cabinet's screen (a UISurface of 1280 x 960). -->
+<body class="slots-page" data-model="slots" data-class-solo="solo > 0" data-class-hot="hot > 0">
+    <div id="slots-top">
+        <span id="slots-title">DRUM ROLL</span>
+        <div id="slots-fund"><span class="caption">BAND FUND</span><span id="slots-funds">{{funds}}</span></div>
+    </div>
+    <div id="slots-grid">
+        <div class="cell" data-for="cell : cells" data-class-win="cell.win > 0" data-class-dim="cell.dim > 0"><div class="tile" data-style-transform="cell.xf"><img data-attr-src="cell.img"/></div></div>
+    </div>
+    <div id="slots-side">
+        <div id="slots-combo" data-class-on="combo > 0" data-class-bump="bump > 0">
+            <span class="caption">COMBO</span>
+            <span id="combo-count">{{combo}}</span>
+            <span id="combo-mult">{{mult}}</span>
+        </div>
+        <div id="slots-win" data-class-on="win_on > 0">
+            <span class="caption">{{solo > 0 ? 'SOLO PAYS' : 'WIN'}}</span>
+            <span id="win-amount">{{win}}</span>
+        </div>
+        <div id="slots-fever">
+            <span class="caption">{{solo > 0 ? 'DRUM SOLO' : 'FEVER'}}</span><span id="solo-left" data-if="solo_left > 0">{{solo_left}} FREE</span>
+            <div class="fever-track"><div class="fever-fill" data-style-width="fever"></div></div>
+            <span class="fever-note">{{solo > 0 ? 'Free spins. The combo never drops.' : 'Every symbol popped feeds it. Full: a drum solo.'}}</span>
+        </div>
+        <div id="slots-bests"><span>Biggest win {{best_win}}</span><span>Best combo {{best_combo}}</span></div>
+    </div>
+    <div id="slots-message" data-class-won="tone == 1" data-class-big="tone == 2" data-class-lost="tone == 3"><span>{{message}}</span></div>
+    <div id="slots-controls">
+        <div id="slots-bet">
+            <span class="caption">BET</span>
+            <button id="bet-down" class="slot-button small" data-class-off="bet_down == 0" data-event-click="bet_down"><span>-</span></button>
+            <span id="bet-amount">{{bet}}</span>
+            <button id="bet-up" class="slot-button small" data-class-off="bet_up == 0" data-event-click="bet_up"><span>+</span></button>
+            <button id="bet-max" class="slot-button small wide" data-class-off="bet_up == 0" data-event-click="bet_max"><span>MAX</span></button>
+        </div>
+        <button id="slots-spin" class="slot-button spin" autofocus data-class-off="can_spin == 0" data-class-busy="busy > 0" data-event-click="spin"><span>{{spin_label}}</span></button>
+        <div id="slots-more">
+            <button id="slots-double" class="slot-button gold" data-class-off="can_double == 0" data-event-click="double"><span>DOUBLE UP</span></button>
+            <button id="slots-info" class="slot-button" data-event-click="info"><span>PAYS</span></button>
+            <button id="slots-leave" class="slot-button" data-event-click="leave"><span>LEAVE</span></button>
+        </div>
+    </div>
+    <!-- Double or nothing: call the next drum. -->
+    <div id="slots-double-panel" data-if="double_open > 0">
+        <h2>DOUBLE OR NOTHING</h2>
+        <p class="double-stake">{{double_stake}} <span>&gt;</span> {{double_to}}</p>
+        <p class="double-note" data-if="double_result == 0">Kick or snare? Call the next drum. Right doubles it; wrong and it's gone. {{double_left}} left.</p>
+        <p class="double-note right" data-if="double_result > 0">Called it.</p>
+        <p class="double-note wrong" data-if="double_result &lt; 0">Wrong drum.</p>
+        <div class="double-drums">
+            <button id="double-kick" class="double-drum" data-attrif-autofocus="double_open > 0" data-class-played="double_shown == 0" data-class-faded="double_shown == 1" data-event-click="double_pick(0)"><img data-attr-src="kick_img"/><span>KICK</span></button>
+            <button id="double-snare" class="double-drum" data-class-played="double_shown == 1" data-class-faded="double_shown == 0" data-event-click="double_pick(1)"><img data-attr-src="snare_img"/><span>SNARE</span></button>
+        </div>
+        <button id="double-keep" class="slot-button" data-if="double_result == 0" data-event-click="keep"><span>KEEP {{double_keep}}</span></button>
+    </div>
+    <!-- The pay table. -->
+    <div id="slots-info-panel" data-if="info_open > 0">
+        <h2>WHAT PAYS</h2>
+        <p>Three or more of a symbol touching (side by side, or one over the other) pop: they clear, the rest falls, and whatever pops next is the next step of the combo. Four or more pay, times the bet; threes mostly just build the combo.</p>
+        <div class="pay-row head"><span class="pay-name">touching</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9+</span></div>
+        <div class="pay-row" data-for="pay : pays"><span class="pay-name"><img data-attr-src="pay.img"/><span>{{pay.name}}</span></span><span>{{pay.p3}}</span><span>{{pay.p4}}</span><span>{{pay.p5}}</span><span>{{pay.p6}}</span><span>{{pay.p7}}</span><span>{{pay.p8}}</span><span>{{pay.p9}}</span></div>
+        <p class="pay-rule"><img data-attr-src="wild_img"/><span>WILD stands in for anything.</span></p>
+        <p>COMBO: each step multiplies what it pays: {{ladder}}. MORE COWBELL: every cowbell popped adds 1 to the multiplier for the rest of the spin.</p>
+        <p>CHAIN BONUS: a long combo pays bets on top, whatever its clusters paid: {{bonus}}.</p>
+        <p>FEVER: every symbol popped feeds the meter. Full, it's a DRUM SOLO: five free spins at your bet, and the combo carries from one to the next.</p>
+        <p>DOUBLE UP: after a win, call kick or snare. Right doubles it, up to four times; wrong loses it.</p>
+        <button id="info-close" class="slot-button" data-attrif-autofocus="info_open > 0" data-event-click="info"><span>GOT IT</span></button>
+    </div>
+</body>
+</rml>

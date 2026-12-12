@@ -33,7 +33,7 @@ class Hideout
 {
 public:
     // What choosing a station asks of the menu.
-    enum class Action { None, OpenLibrary, OpenSettings, ShowRadio, OpenDLC, Quit };
+    enum class Action { None, OpenLibrary, OpenSettings, ShowRadio, OpenDLC, OpenSlots, Quit };
 
     Hideout() = default;
     // Gives the radio back its full sound.
@@ -91,6 +91,9 @@ public:
     // The laptop's screen shows the song store (a UISurface page; MainMenuController opens it
     // once Update returns Action::OpenDLC): the room has one.
     bool HasLaptopScreen() const;
+    // The slot machine's screen (a UISurface page with a SlotMachineController; MainMenuController
+    // opens it once Update returns Action::OpenSlots): the room has one.
+    bool HasSlotsScreen() const;
     // A song on the shelf: its track (an index into TrackDatabase's list) and what it's owned on.
     struct ShelfRecord
     {

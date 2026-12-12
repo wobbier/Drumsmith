@@ -4,6 +4,7 @@
 #include <optick.h>
 #include "Core/CommandLine.h"
 #include "Components/DLCMenuController.h"
+#include "Components/SlotMachineController.h"
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Components/TrackListMenuController.h"
 
@@ -165,6 +166,34 @@ void MainMenuController::SetStoreOpen( bool inOpen )
         m_hideout->Back();
     }
     INFO_FMT( "[Store]", "%s", inOpen ? "open on the laptop" : "closed" );
+}
+
+
+void MainMenuController::SetSlotsOpen( bool inOpen )
+{
+    if( !m_slots || inOpen == m_slotsOpen )
+    {
+        return;
+    }
+    m_slotsOpen = inOpen;
+    // As the store on the laptop: the menu's labels go while the cabinet's screen has the game.
+    const auto show = []( Entity* inEntity, bool inVisible ) {
+        if( inEntity && inEntity->HasComponent<UIDocument>() )
+        {
+            inEntity->GetComponent<UIDocument>().Visible = inVisible;
+        }
+    };
+    show( Parent ? Parent.Get() : nullptr, !inOpen );
+    show( m_slots->Parent.Get(), inOpen );
+    if( inOpen )
+    {
+        m_slots->Open();
+    }
+    else
+    {
+        m_slots->Close();
+        m_hideout->Back();
+    }
 }
 
 
@@ -649,6 +678,17 @@ void MainMenuController::Update( float dt )
         m_hideout->Update( dt, *ui, kModel );
         return;
     }
+    // The slot machine has the input the same way (SlotMachineController reads Back).
+    if( m_slotsOpen && m_slots )
+    {
+        if( m_slots->TakeCloseRequest() )
+        {
+            SetSlotsOpen( false );
+            return;
+        }
+        m_hideout->Update( dt, *ui, kModel );
+        return;
+    }
     const bool settingsOpen = ui->ModelGetNumber( kModel, "settings_open" ) != 0;
     if( !settingsOpen && DrumMenuNav::BackPressed() )
     {
@@ -917,6 +957,9 @@ void MainMenuController::Update( float dt )
         // capture's --hideout-station) has it from the next one.
         m_storeWait = 3;
         break;
+    case Hideout::Action::OpenSlots:
+        m_slotsWait = 3;
+        break;
     case Hideout::Action::Quit:
 #if !USING( ME_EDITOR )
         GetEngine().Quit();
@@ -938,6 +981,19 @@ void MainMenuController::Update( float dt )
             LoadSceneEvent load;
             load.Level = "Assets/DLC.lvl";
             load.Queue();
+        }
+    }
+    if( m_slotsWait > 0 )
+    {
+        if( m_slots )
+        {
+            m_slotsWait = 0;
+            SetSlotsOpen( true );
+        }
+        else if( --m_slotsWait == 0 )
+        {
+            YIKES( "[Slots] the machine has a page but no SlotMachineController" );
+            m_hideout->ReturnToOverview();
         }
     }
     PumpServerChecks();

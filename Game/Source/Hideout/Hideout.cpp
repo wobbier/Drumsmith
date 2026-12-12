@@ -12,7 +12,9 @@
 #include "Materials/StandardMaterial.h"
 #include "Venue/People.generated.h"
 #include "Venue/VenuePlan.h"
+#include "Components/DLCMenuController.h"
 #include "Components/Hideout/HideoutMarkers.h"
+#include "Components/SlotMachineController.h"
 #include "Components/Transform.h"
 #include "Components/UI/UISurface.h"
 #include "Config/PlayerProfile.h"
@@ -47,7 +49,7 @@ namespace
 {
     const char* KindName( int inKind )
     {
-        static const char* kNames[] = { "PLAY", "PRACTICE", "RADIO", "DLC", "RECORDS", "SETTINGS", "GIGS", "EXIT", "WISHLIST", "COLLECTION" };
+        static const char* kNames[] = { "PLAY", "PRACTICE", "RADIO", "DLC", "RECORDS", "SETTINGS", "GIGS", "EXIT", "WISHLIST", "COLLECTION", "DRUM ROLL" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kNames ) ) ? kNames[inKind] : "";
     }
 
@@ -57,7 +59,7 @@ namespace
     {
         static const char* kHints[] = { "The kit: play a song", "The practice pad: lessons", "The radio", "The laptop: more songs",
             "The wall: your records", "The mixer: settings", "The board: gigs", "Leave", "The gear still to come",
-            "Your records: play one, or put it on" };
+            "Your records: play one, or put it on", "The slot machine: stake the band fund" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kHints ) ) ? kHints[inKind] : "";
     }
 
@@ -976,7 +978,7 @@ const std::vector<const char*>& Hideout::Events()
     static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_practise", "gig_song", "audition_pick", "audition_skip", "debug_story", "band_name_edit",
         "band_name_save", "band_name_cancel", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
-        "debug_freelook", "debug_hire", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
+        "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
         "roster_cancel", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
 }
@@ -994,6 +996,7 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetListCount( inModel, "stations", 0 );
     inUi.ModelSetNumber( inModel, "band_naming", 0 );
     inUi.ModelSetString( inModel, "band_label", "" );
+    inUi.ModelSetString( inModel, "hideout_funds", "" );
     inUi.ModelSetString( inModel, "band_name_input", "" );
     // The band panel (FillRoster).
     inUi.ModelSetNumber( inModel, "roster_count", 0 );
@@ -1566,10 +1569,13 @@ bool Hideout::Load( bool inEvaluate )
     {
         m_overlayHidden = true;
     }
-    // A laptop station's screen: the nearest page-showing surface within reach of it.
+    // A laptop station's screen, and a slot machine's: the nearest surface within reach of it
+    // showing its kind of page (the store's, the machine's).
     for( Station& station : m_stations )
     {
-        if( station.Kind != static_cast<int>( HideoutStation::Kind::Laptop ) )
+        const bool laptop = station.Kind == static_cast<int>( HideoutStation::Kind::Laptop );
+        const bool slots = station.Kind == static_cast<int>( HideoutStation::Kind::Slots );
+        if( !laptop && !slots )
         {
             continue;
         }
@@ -1577,7 +1583,7 @@ bool Hideout::Load( bool inEvaluate )
         for( Entity* entity : entities )
         {
             Transform* transform = entity->TryGetComponent<Transform>();
-            if( transform && entity->HasComponent<UISurface>() )
+            if( transform && entity->HasComponent<UISurface>() && ( laptop ? entity->HasComponent<DLCMenuController>() : entity->HasComponent<SlotMachineController>() ) )
             {
                 const float distance = Vector3::Distance( transform->GetWorldPosition(), station.Position );
                 if( distance < nearest )
@@ -1914,6 +1920,14 @@ bool Hideout::HasLaptopScreen() const
 {
     return std::any_of( m_stations.begin(), m_stations.end(), []( const Station& inStation ) {
         return inStation.Kind == static_cast<int>( HideoutStation::Kind::Laptop ) && inStation.Screen.Get() != nullptr;
+    } );
+}
+
+
+bool Hideout::HasSlotsScreen() const
+{
+    return std::any_of( m_stations.begin(), m_stations.end(), []( const Station& inStation ) {
+        return inStation.Kind == static_cast<int>( HideoutStation::Kind::Slots ) && inStation.Screen.Get() != nullptr;
     } );
 }
 
@@ -3293,6 +3307,7 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     inUi.ModelSetString( inModel, "hideout_room", tier ? tier->Name : std::string() );
     inUi.ModelSetString( inModel, "hideout_room_text", tier ? tier->Description : std::string() );
     inUi.ModelSetString( inModel, "hideout_goal", NextGoal() );
+    inUi.ModelSetString( inModel, "hideout_funds", "Band fund: " + BandFunds::Format( profile.Funds ) );
     inUi.ModelSetString( inModel, "hideout_panel", m_panel );
     inUi.ModelSetString( inModel, "hideout_status", m_status );
     inUi.ModelSetNumber( inModel, "band_naming", m_naming ? 1 : 0 );
@@ -3388,6 +3403,14 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         m_collectionPick = -1;
         FillCollection( inUi, inModel );
         m_panel = "collection";
+        return Action::None;
+    case HideoutStation::Kind::Slots:
+        // The machine plays on its own screen; one without a screen has nothing to open.
+        if( m_stations[m_chosen].Screen.Get() != nullptr )
+        {
+            return Action::OpenSlots;
+        }
+        m_status = "The machine is out of order.";
         return Action::None;
     case HideoutStation::Kind::Door:
         return Action::Quit;

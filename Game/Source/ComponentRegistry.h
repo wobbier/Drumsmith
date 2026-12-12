@@ -2,6 +2,7 @@
 
 #include "Components/TrackListMenuController.h"
 #include "Components/DLCMenuController.h"
+#include "Components/SlotMachineController.h"
 #include "Components/TrackStatsMenuController.h"
 #include "Components/PracticeMenuController.h"
 #include "Components/MainMenuController.h"

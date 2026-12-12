@@ -2452,36 +2452,18 @@ TEST_CASE( "Collection: a returning player's first look waits for a library that
 }
 
 
-TEST_CASE( "Collection: the radio plays the room's records and the favourites, or the whole library" )
+TEST_CASE( "Radio: every song is on it but lessons, calibration and story stand-ins" )
 {
-    json root = Journey();
-    root["Collection"] = json::parse( R"({ "Storage": [ { "Id": "box", "Stores": "Tape", "Capacity": 1, "Appears": 1, "Tier": 0 },
-        { "Id": "lean", "Stores": "Vinyl", "Capacity": 4, "Appears": 1, "Tier": 0 } ] })" );
-    const Progression progression( root );
     std::vector<TrackData> tracks = CollectionLibrary();
     tracks.push_back( Recording( "Toto", "Africa" ) );      // a second chart in the same folder name
-    PlayerProfile profile( "" );
-    const std::vector<int> library = { 0, 1, 2, 4 };       // the lesson's chart is never on it
+    tracks.push_back( Recording( "Stand", "In" ) );
+    tracks.back().m_dlcSource = "story-stub";
+    tracks.push_back( Recording( "Click", "Track" ) );
+    tracks.back().m_calibration = true;
 
-    // Nothing owned and no favourites: the whole library.
-    CHECK( progression.RadioTracks( profile, tracks, {} ) == library );
-    // One song is too few to be the radio's.
-    profile.RecordSong( "Toto - Africa", Played( 95.0, 10 ), 100 );
-    CHECK( progression.RadioTracks( profile, tracks, {} ) == library );
-
-    // A favourite as well: the record (the first chart of its folder), then the favourite. A
-    // favourite with no track, and the lesson's, aren't played.
-    std::vector<int> pool = progression.RadioTracks( profile, tracks, { "Muse - Uprising", "Gone - Song", "Lesson - Singles" } );
-    CHECK( pool == std::vector<int>{ 1, 2 } );
-
-    // Two tapes in a box that holds one: the loose one is off the radio.
-    PlayerProfile tapes( "" );
-    tapes.RecordSong( "Toto - Africa", Played( 65.0, 10 ), 100 );
-    tapes.RecordSong( "Muse - Uprising", Played( 65.0, 10 ), 200 );
-    tapes.RecordSong( "Lorde - Royals", Played( 99.0, 0 ), 300 );   // a full combo: gold, with the vinyl (no Story here, so a library song)
-    // Shelf order is by artist: the box holds Muse, the lean Lorde; Toto's tape is loose.
-    pool = progression.RadioTracks( tapes, tracks, {} );
-    CHECK( pool == std::vector<int>{ 2, 0 } );
+    // Owned or not, locked or not: the lesson's chart, the stand-in and calibration are left out.
+    CHECK( Progression::RadioTracks( tracks ) == std::vector<int>{ 0, 1, 2, 4 } );
+    CHECK( Progression::RadioTracks( {} ).empty() );
 }
 
 

@@ -93,6 +93,7 @@
         <p class="results-bests" data-if="result_bests != ''">{{result_bests}}</p>
         <p class="results-gig-result" data-if="gig_result != ''">{{gig_result}}</p>
         <p class="results-unlocks" data-if="result_unlocks != ''">{{result_unlocks}}</p>
+        <p class="results-funds" data-if="result_funds != ''">{{result_funds}}</p>
         <div class="results-grid">
             <div class="results-row"><span>Accuracy</span><span>{{accuracy}}</span></div>
             <div class="results-row"><span>Perfect</span><span>{{hits_perfect}}</span></div>

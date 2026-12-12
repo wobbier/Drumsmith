@@ -2,6 +2,7 @@
 #include "Singleton.h"
 #include "JSON.h"
 #include "CoreGame/CrowdMeter.h"
+#include "CoreGame/BandFunds.h"
 #include "CoreGame/RecordCollection.h"
 #include <map>
 #include <set>
@@ -142,12 +143,12 @@ struct ProgressionStorySong
     // the next song takes over, however short the recording's tail is (the wreck burning, the
     // bodies on the road). Its moments can land in it ("last_note+6"). 0: as the recording ends.
     double OutroSeconds = 0.0;
-};
     // The chart stops here: a cue (VenueShow::StoryCueTime: "section:Outro+0.2", "time:290")
     // after which the song has no notes in this set, whatever the chart has. The recording plays
     // on to its end and the venue has the rest of it to itself (the player watches). Empty: the
     // whole chart.
     std::string NotesUntil;
+};
 
 // A booking of story mode (Design/Story-Mode-Setlists.md): five songs at one venue, opened one
 // at a time. A song is beaten by a run that reaches PassAccuracy (GigSession::SongBeaten is the
@@ -356,6 +357,8 @@ public:
     // record collection). The rules are Progression.json's "Collection" block, the defaults
     // without one.
     const RecordRules& CollectionRules() const { return m_collection; }
+    // What playing pays into the band fund (the Funds block; CoreGame/BandFunds.h).
+    const FundsRules& Funds() const { return m_funds; }
     // The songs the player owns, in shelf order, from the profile's song records and inTracks
     // (TrackDatabase's list): each entry's title, artist and album art file are the track's, and
     // a campaign song (CampaignSong) is owned once it is beaten. A song with no track in inTracks
@@ -364,12 +367,11 @@ public:
     // The songs played most, at most inCount: by plays, then the latest played, then title. Any
     // song played that inTracks still has, owned or not (RecordEntry::Format None).
     std::vector<RecordEntry> MostPlayed( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, int inCount ) const;
-    // What the menu radio picks from (RecordCollection::RadioKeys), as indices into inTracks: the
-    // records on show in the profile's room (its HideoutTier's storage), then the favourites
-    // (inFavourites, song keys) inTracks has. Fewer than kMinRadioSongs of those and it is every
-    // song in inTracks; practice and calibration charts are never on it.
-    std::vector<int> RadioTracks( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, const std::set<std::string>& inFavourites ) const;
-    static constexpr int kMinRadioSongs = 2;
+    // What the menu radio picks from, as indices into inTracks: every song, a campaign song not
+    // beaten yet included (the radio plays it; TrackRadioUtils::CanLaunch keeps it from being
+    // started). Practice and calibration charts and story stand-ins (DLCSource "story-stub",
+    // superseded or not) are never on it.
+    static std::vector<int> RadioTracks( const std::vector<TrackData>& inTracks );
 
     // Moves the hideout up, grants rewards and records new unlocks in the profile until nothing
     // more changes. Returns what was new; their texts are also queued on the profile's Notices.
@@ -415,6 +417,7 @@ private:
     std::vector<ProgressionStorySet> m_proposed;
     std::vector<ProgressionAudition> m_auditions;
     RecordRules m_collection;
+    FundsRules m_funds;
     // The one that loaded the game's files: Evaluate( profile ) reads TrackDatabase's library.
     bool m_readsLibrary = false;
 };

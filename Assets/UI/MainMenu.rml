@@ -14,6 +14,7 @@
             <img class="hideout-logo" src="img/2x/Asset 2@2x.png"/>
             <p class="hideout-room">{{hideout_room}}</p>
             <p class="hideout-goal">{{hideout_goal}}</p>
+            <p class="hideout-funds">{{hideout_funds}}</p>
             <button id="band-name-link" class="band-link" data-event-click="band_name_edit">{{band_label}}</button>
             <button id="band-roster-link" class="band-link" data-if="roster_count > 0" data-event-click="roster_open">{{roster_label}}</button>
         </div>
@@ -50,7 +51,7 @@
             </div>
         </div>
         <div data-for="station : stations">
-            <button class="station-label" data-attrif-autofocus="station.index == 0" data-if="station.shown > 0 && roster_open == 0" data-style-left="station.left" data-style-top="station.top" data-style-transform="station.tilt" data-event-click="station(station.index)" data-event-mouseover="station_hover(station.index)" data-event-mouseout="station_hover(-1)" data-event-focus="station_hover(station.index)" data-event-blur="station_hover(-1)"><span class="station-name">{{station.label}}</span><span class="station-hint">{{station.hint}}</span></button>
+            <button class="station-label" data-attrif-autofocus="station.index == 0" data-if="station.shown > 0 && roster_open == 0" data-style-left="station.left" data-style-top="station.top" data-style-transform="station.tilt" data-event-click="station(station.index)" data-event-mouseover="station_hover(station.index)" data-event-mouseout="station_hover(-1)" data-event-focus="station_hover(station.index)" data-event-blur="station_hover(-1)"><span class="station-name">{{station.label}}</span></button>
         </div>
         <div id="hideout-focus" data-if="hideout_focus >= 0" data-class-wide="hideout_panel == 'collection'">
             <h1>{{hideout_title}}</h1>
@@ -219,6 +220,13 @@
                 <button id="debug-hire" class="debug-chip" data-event-click="debug_hire">Hire / let go the band</button>
                 <button id="debug-overlay" class="debug-chip" data-event-click="debug_overlay">{{debug_overlay_hidden > 0 ? 'Show the menu' : 'Hide the menu'}}</button>
                 <button id="debug-freelook" class="debug-chip" data-class-on="debug_freelook > 0" data-event-click="debug_freelook">Free look</button>
+            </div>
+            <h3>Band fund <span>{{hideout_funds}}</span></h3>
+            <div class="debug-row">
+                <button id="debug-funds-100" class="debug-chip" data-event-click="debug_funds(100)">+$100</button>
+                <button id="debug-funds-1000" class="debug-chip" data-event-click="debug_funds(1000)">+$1,000</button>
+                <button id="debug-funds-10000" class="debug-chip" data-event-click="debug_funds(10000)">+$10,000</button>
+                <button id="debug-funds-none" class="debug-chip" data-event-click="debug_funds(0)">Empty it</button>
             </div>
             <button id="debug-reset" class="debug-wide warn" data-event-click="debug_reset">Start over as a new player</button>
             <p id="debug-status" class="debug-status">{{debug_status}}</p>

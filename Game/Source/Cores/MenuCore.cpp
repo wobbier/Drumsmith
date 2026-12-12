@@ -7,6 +7,7 @@
 #include "Components/TrackListMenuController.h"
 #include "Components/TrackStatsMenuController.h"
 #include "Components/PracticeMenuController.h"
+#include "Components/SlotMachineController.h"
 #include "Midi/DrumMenuNav.h"
 #include "Midi/MidiDevice.h"
 #include "CoreGame/BandSession.h"
@@ -73,11 +74,17 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
     TrackListMenuController* library = nullptr;
     // So is the song store, on the room's laptop screen (not DLC.lvl's page of its own).
     DLCMenuController* store = nullptr;
+    // And the slot machine, on its cabinet's screen.
+    SlotMachineController* slots = nullptr;
     for( Entity& entity : GetEntities() )
     {
         if( entity.HasComponent<TrackListMenuController>() )
         {
             library = &entity.GetComponent<TrackListMenuController>();
+        }
+        if( entity.HasComponent<SlotMachineController>() )
+        {
+            slots = &entity.GetComponent<SlotMachineController>();
         }
         if( entity.HasComponent<DLCMenuController>() && !entity.GetComponent<DLCMenuController>().IsStandAlone() )
         {
@@ -90,9 +97,11 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
         {
             entity.GetComponent<MainMenuController>().SetLibrary( library );
             entity.GetComponent<MainMenuController>().SetStore( store );
+            entity.GetComponent<MainMenuController>().SetSlots( slots );
         }
         Tick<MainMenuController>( entity, deltaTime );
         Tick<DLCMenuController>( entity, deltaTime );
+        Tick<SlotMachineController>( entity, deltaTime );
         Tick<InGameMenuController>( entity, deltaTime );
         Tick<TrackStatsMenuController>( entity, deltaTime );
         Tick<PracticeMenuController>( entity, deltaTime );

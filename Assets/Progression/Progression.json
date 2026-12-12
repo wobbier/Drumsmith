@@ -148,5 +148,18 @@
             { "Id": "vinyl-shelves", "Name": "Record shelves", "Stores": "Vinyl", "Capacity": 40, "Appears": 36, "Tier": 2 },
             { "Id": "vinyl-wall", "Name": "Wall of records", "Stores": "Vinyl", "Capacity": 80, "Appears": 56, "Tier": 3 }
         ]
+    },
+    "Funds": {
+        "SongBase": 20,
+        "SongPerNote": 0.08,
+        "AccuracyFloor": 30,
+        "FullComboBonus": 0.5,
+        "GigBonus": 0.5,
+        "FailedShare": 0.25,
+        "SongBeaten": 100,
+        "GigPassed": 150,
+        "SetPassed": 300,
+        "Lesson": 10,
+        "LessonPassed": 50
     }
 }

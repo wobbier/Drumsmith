@@ -93,7 +93,7 @@ A singleton state machine (`None → Loading → Seeking → Playing ⇄ Paused`
 - `Playing`: when playback ends, returns to `None`, which lets `TrackRadioUtils` auto-play the next random track.
 - `Paused`: the widget's Pause button (`TrackRadio::Pause`; added 2026-12-02). Nothing advances; `Resume` (the button again, or a seek) goes back to `Playing`. Pause pressed while the song is still `Loading` or `Seeking` is held and applied as it starts playing. `IsPaused` counts both, `GetLevel` is 0 while paused, and `Stop` or a new song clears it.
 
-The next random track comes from the player's records (`Progression::RadioTracks`): the ones on show in their hideout room's storage, then their favourites, or the whole library while that is fewer than two songs (`Docs/Hideout-and-Progression.md` → The radio's records). The same track never plays twice running.
+The next random track comes from the whole library (`Progression::RadioTracks`): every song, locked campaign songs included (the widget's Play doesn't start those), but no practice or calibration charts and no story stand-ins (`Docs/Hideout-and-Progression.md` → The radio's songs). The same track never plays twice running.
 
 `TrackRadioUtils` also fills the radio widget's model values (title, art, position/duration, visibility) and handles its `skip`/`seek`/`radio_pause` events — see `Docs/UI-and-Menus.md`.
 

@@ -270,6 +270,62 @@ def laptop_page(e):
     return e
 
 
+def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0):
+    """DRUM ROLL, the slot machine (Docs/Hideout-and-Progression.md → The slot machine): a cabinet
+    standing on the floor at pos, its front facing -Z turned yaw degrees, and its station. The
+    screen is a UISurface page (Assets/UI/Slots.rml, 1280 x 960 on a 0.48 x 0.36 screen) with the
+    SlotMachineController that plays it; hidden, it shows the attract card (SlotAttract.png).
+    glow: how bright the marquee and bulbs are (a dim room wants less). Textures and sounds are
+    Tools/Hideout/make_slots.py's."""
+    body = (0.17, 0.1, 0.3)
+    trim = (0.95, 0.74, 0.2)
+    root = s.entity(name, parent, pos, (0, yaw, 0))
+    s.box(name + " Plinth", root, (0, 0.03, 0), (0.68, 0.06, 0.6), BLACK, rough=0.6)
+    s.box(name + " Base", root, (0, 0.42, 0.02), (0.62, 0.72, 0.52), body, rough=0.55)
+    s.box(name + " Head", root, (0, 1.2, 0.08), (0.62, 0.84, 0.4), body, rough=0.55)
+    for side, x in (("L", -0.312), ("R", 0.312)):
+        textured(s.box(f"{name} Side {side}", root, (x, 0.83, 0.05), (0.004, 1.5, 0.44), (1, 1, 1), rough=0.5, shadows=False), "SlotSide")
+    # The deck the buttons are on, and the tray the winnings never actually land in.
+    s.box(name + " Deck", root, (0, 0.81, -0.13), (0.66, 0.06, 0.34), (0.1, 0.09, 0.12), rough=0.35, metallic=0.4)
+    s.box(name + " Deck Trim", root, (0, 0.81, -0.303), (0.66, 0.065, 0.008), trim, rough=0.3, metallic=0.9)
+    motion(s.box(name + " Spin Button", root, (0.0, 0.85, -0.2), (0.13, 0.03, 0.13), (1, 0.82, 0.25), shape="Cylinder", rough=0.3,
+                 emissive=(1, 0.75, 0.15), emissive_intensity=1.2 * glow, shadows=False), "Pulse", 0.5, 1.0, music=True)
+    for i, colour in enumerate(((1, 0.25, 0.3), (0.3, 1, 0.55), (0.35, 0.6, 1))):
+        s.box(f"{name} Button {i}", root, (-0.24 + i * 0.075, 0.848, -0.2), (0.05, 0.02, 0.05), colour, shape="Cylinder", rough=0.3,
+              emissive=colour, emissive_intensity=0.7 * glow, shadows=False)
+    s.box(name + " Tray", root, (0, 0.5, -0.27), (0.34, 0.05, 0.12), (0.08, 0.08, 0.09), rough=0.3, metallic=0.7)
+    s.box(name + " Tray Lip", root, (0, 0.53, -0.327), (0.34, 0.06, 0.008), trim, rough=0.3, metallic=0.9)
+    for i, (dx, dz) in enumerate(((-0.08, -0.26), (0.03, -0.285), (0.09, -0.25))):
+        s.box(f"{name} Coin {i}", root, (dx, 0.53, dz), (0.03, 0.004, 0.03), GOLD, shape="Cylinder", rough=0.3, metallic=1.0, shadows=False)
+    # The lever, for show: the button does the work.
+    s.box(name + " Lever Hub", root, (0.34, 0.95, -0.02), (0.06, 0.1, 0.1), CHROME, rough=0.25, metallic=1.0)
+    rod(s, root, name + " Lever", (0.375, 0.95, -0.02), (0.375, 1.3, -0.12), 0.022, CHROME, metallic=1.0, rough=0.25)
+    s.box(name + " Lever Ball", root, (0.375, 1.32, -0.126), (0.075, 0.075, 0.075), (0.9, 0.08, 0.1), shape="Sphere", rough=0.25)
+    # The screen, leant back a little in a dark bezel.
+    # (Leaning back takes its top edge 3 cm toward the cabinet, so it stands that far proud of the head's face.)
+    s.box(name + " Bezel", root, (0, 1.16, -0.16), (0.54, 0.43, 0.03), (0.03, 0.03, 0.04), rot=(8, 0, 0), rough=0.4)
+    # The picture is all its own light (a black face, the page in the emissive slot only), so it
+    # reads the same in every room and no lamp washes it out (and matt: a glossy face put a
+    # lamp's highlight over a corner of the page).
+    screen = textured(s.box(name + " Screen", root, (0, 1.16, -0.185), (0.48, 0.36, 0.012), (1, 1, 1), rot=(8, 0, 0), rough=1.0, shadows=False),
+                      "SlotAttract", emissive=True, emissive_intensity=0.85, tint=(0, 0, 0))
+    screen.add({"Type": "UIDocument", "FilePath": "Assets/UI/Slots.rml", "Visible": False, "SortOrder": 0})
+    screen.add({"Type": "UISurface", "Resolution": [1280.0, 960.0], "Face": "-Z", "DpRatio": 1.0, "ClearColor": [0.078, 0.059, 0.149],
+                "Interactive": True, "ShowOnDiffuse": False, "ShowOnEmissive": True})
+    screen.add({"Type": "SlotMachineController"})
+    # The marquee, lit from behind, its bulbs chasing; a little of its light on the cabinet's front.
+    motion(textured(s.box(name + " Marquee", root, (0, 1.535, -0.15), (0.6, 0.15, 0.02), (1, 1, 1), rough=0.4, shadows=False),
+                    "SlotMarquee", emissive=True, emissive_intensity=1.5 * glow), "Pulse", 0.25, 1.0, music=True)
+    s.box(name + " Cap", root, (0, 1.64, 0.04), (0.66, 0.05, 0.5), trim, rough=0.3, metallic=0.9)
+    for i in range(7):
+        bulb = s.box(f"{name} Bulb {i}", root, (-0.27 + i * 0.09, 1.635, -0.225), (0.035, 0.035, 0.035), (1, 0.9, 0.6), shape="Sphere", rough=0.3,
+                     emissive=(1, 0.8, 0.35), emissive_intensity=2.2 * glow, shadows=False)
+        motion(bulb, "Blink", 1.0, 1.6, phase=i / 7.0)
+    motion(s.light(name + " Glow", root, (0, 1.72, -0.5), color=(1.0, 0.55, 0.7), intensity=0.5 * glow, range_=2.2), "Pulse", 0.3, 1.0, music=True)
+    station(s, root, name + " Station", "Slots", (0, 1.16, -0.19), (0.15, 0.25, -1.3), 40)
+    return root
+
+
 def poster(s, parent, name, texture, center, width, height, facing, tilt=0.0, glow=0.0, thick=0.004):
     """A sheet of paper on a wall. facing: the way the picture looks, '+x' | '-x' | '+z' | '-z'
     (a poster on the back wall looks '-z', at the room). tilt: degrees off level, taped crooked."""

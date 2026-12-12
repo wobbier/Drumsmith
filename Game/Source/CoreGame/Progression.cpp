@@ -229,6 +229,7 @@ void Progression::Load( const json& inRoot )
     m_proposed.clear();
     m_auditions.clear();
     m_collection = RecordCollection::LoadRules( inRoot );
+    m_funds = BandFunds::LoadRules( inRoot );
     if( !inRoot.is_object() )
     {
         return;
@@ -365,8 +366,8 @@ void Progression::LoadStory( const json& inRoot )
                 song.Venue = value.value( "Venue", std::string() );
                 song.Version = value.value( "Version", std::string() );
                 song.OutroSeconds = std::clamp( value.value( "OutroSeconds", 0.0 ), 0.0, 60.0 );
-                set.Songs.push_back( std::move( song ) );
                 song.NotesUntil = value.value( "NotesUntil", std::string() );
+                set.Songs.push_back( std::move( song ) );
             }
         }
         if( set.Songs.empty() )
@@ -1165,38 +1166,20 @@ std::vector<RecordEntry> Progression::MostPlayed( const PlayerProfile& inProfile
 }
 
 
-std::vector<int> Progression::RadioTracks( const PlayerProfile& inProfile, const std::vector<TrackData>& inTracks, const std::set<std::string>& inFavourites ) const
+std::vector<int> Progression::RadioTracks( const std::vector<TrackData>& inTracks )
 {
-    // A song key's track: the first of its folder name, as the collection takes it.
-    std::map<std::string, int> trackOf;
     std::vector<int> library;
     for( size_t i = 0; i < inTracks.size(); ++i )
     {
         const TrackData& track = inTracks[i];
-        if( track.m_practice || track.m_calibration || track.m_supersededStandIn )
+        // A stand-in is a click and a rock beat, not a song to listen to.
+        if( track.m_practice || track.m_calibration || track.m_dlcSource == kStubSource )
         {
             continue;
         }
         library.push_back( static_cast<int>( i ) );
-        const std::string key = TrackDatabase::FavoriteKey( track );
-        if( !key.empty() )
-        {
-            trackOf.emplace( key, static_cast<int>( i ) );
-        }
     }
-
-    const std::vector<RecordEntry> collection = Collection( inProfile, inTracks );
-    const RecordStorage storage = RecordCollection::Store( m_collection, RecordCollection::Count( collection ), inProfile.HideoutTier );
-    std::vector<int> pool;
-    for( const std::string& key : RecordCollection::RadioKeys( m_collection, collection, storage, inFavourites ) )
-    {
-        const auto found = trackOf.find( key );
-        if( found != trackOf.end() )
-        {
-            pool.push_back( found->second );
-        }
-    }
-    return static_cast<int>( pool.size() ) < kMinRadioSongs ? library : pool;
+    return library;
 }
 
 

@@ -660,6 +660,21 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
         m_debugStatus = m_freeLook ? "Free look: right-drag to look, WASD to move, Q/E down/up, Shift faster, wheel zooms, Esc leaves" : "Free look off";
         return true;
     }
+    if( inEvent == "debug_funds" )
+    {
+        // The band fund: more of it, or none.
+        KeepBackup();
+        const std::int64_t amount = static_cast<std::int64_t>( UIModel::ArgNumber( inArgs, 0, 0.0 ) );
+        if( amount > 0 )
+        {
+            BandFunds::Add( profile, amount );
+        }
+        else
+        {
+            profile.Funds = 0;
+        }
+        return done( "The band fund: " + BandFunds::Format( profile.Funds ), false );
+    }
     if( inEvent == "debug_name" )
     {
         KeepBackup();

@@ -541,6 +541,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
         m_resultBests.clear();
         m_resultUnlocks.clear();
         m_resultGig.clear();
+        m_resultFunds.clear();
         m_verdict = 0;
         m_verdictDetail.clear();
         m_verdictNote.clear();
@@ -3544,6 +3545,7 @@ void NoteHighwayCore::RecordResult()
     m_resultBests.clear();
     m_resultUnlocks.clear();
     m_resultGig.clear();
+    m_resultFunds.clear();
     m_verdict = 0;
     m_verdictDetail.clear();
     m_verdictNote.clear();
@@ -3573,6 +3575,10 @@ void NoteHighwayCore::RecordResult()
         return;
     }
     PlayerProfile& profile = PlayerProfile::GetInstance();
+    // What the run pays into the band fund (CoreGame/BandFunds.h), added up as it is judged.
+    const FundsRules& fundsRules = Progression::GetInstance().Funds();
+    std::int64_t pay = 0;
+    std::string payReason;
     // (A continuous show's counts run on from song to song: this song's are what it added.)
     const int perfect = m_perfect - m_songStart.Perfect;
     const int great = m_great - m_songStart.Great;
@@ -3592,6 +3598,8 @@ void NoteHighwayCore::RecordResult()
         }
         const PlayerProfile::Outcome outcome = profile.RecordLesson( *lesson, practice.Tempo(), accuracy );
         const PlayerProfile::LessonRecord* record = profile.FindLesson( lesson->Id );
+        pay = BandFunds::LessonPayout( fundsRules, accuracy, outcome.LessonPassed );
+        payReason = "Lesson: " + lesson->Name;
         if( outcome.LessonPassed )
         {
             m_resultNews = "Lesson passed!";
@@ -3665,6 +3673,17 @@ void NoteHighwayCore::RecordResult()
         // (A meter that emptied in a state that doesn't fail the song still fails the run.)
         run.MeterFailed = m_meterFailed || ( HasCrowdMeter() && m_crowd.Failed() );
         const bool setDone = gig.IsActive() && gig.RecordSong( m_trackIndex, run );
+        {
+            FundsSongRun paid;
+            paid.NotesHit = perfect + great + good;
+            paid.Accuracy = accuracy;
+            paid.Failed = run.MeterFailed;
+            paid.FullCombo = !run.MeterFailed && result.Missed == 0 && result.TotalNotes > 0;
+            paid.Gig = gigSong;
+            paid.FirstBeaten = storySet && !wasBeaten && GigSession::Verdict( run, *storySet ) == GigVerdict::Beaten;
+            pay = BandFunds::SongPayout( fundsRules, paid );
+            payReason = m_trackData->m_trackName;
+        }
         if( gig.IsStory() && !gig.IsOneSitting() )
         {
             gig.Bank( profile );
@@ -3710,6 +3729,8 @@ void NoteHighwayCore::RecordResult()
             if( gig.Passed() )
             {
                 gig.Complete( profile );
+                pay += storySet ? fundsRules.SetPassed : fundsRules.GigPassed;
+                payReason = gig.GigName();
                 if( storySet )
                 {
                     std::snprintf( text, sizeof( text ), "%s played! Every song in the set is beaten.", gig.GigName().c_str() );
@@ -3727,6 +3748,12 @@ void NoteHighwayCore::RecordResult()
             profile.Save();
         }
     }
+    if( pay > 0 )
+    {
+        BandFunds::Earn( profile, pay, payReason );
+        profile.Save();
+        m_resultFunds = "The band fund: +" + BandFunds::Format( pay ) + " (" + BandFunds::Format( profile.Funds ) + ")";
+    }
     // What it opened: a new room, items, lessons, venues. The hideout shows them again (Notices).
     const std::vector<ProgressionUnlock> unlocks = Progression::GetInstance().Evaluate( profile );
     for( const ProgressionUnlock& unlock : unlocks )
@@ -3740,6 +3767,7 @@ void NoteHighwayCore::RecordResult()
     if( CommandLine::Has( "--highway-log" ) )
     {
         BRUH_FMT( "Highway: recorded the result: '%s' / '%s', %d unlocks", m_resultNews.c_str(), m_resultBests.c_str(), static_cast<int>( unlocks.size() ) );
+        BRUH_FMT( "Highway: %s", m_resultFunds.empty() ? "the band fund: nothing paid" : m_resultFunds.c_str() );
         if( m_verdict != 0 )
         {
             static const char* const kVerdicts[] = { "none", "BEATEN", "NOT ENOUGH", "FAILED" };
@@ -3906,6 +3934,7 @@ void NoteHighwayCore::ResetScore()
     m_resultBests.clear();
     m_resultUnlocks.clear();
     m_resultGig.clear();
+    m_resultFunds.clear();
     m_verdict = 0;
     m_verdictDetail.clear();
     m_verdictNote.clear();
@@ -4044,6 +4073,8 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
             ui->ModelSetString( kModel, "story_caption", caption );
         }
     }
+    // The story has switched the picture off (tv_off): the HUD goes dark with it.
+    ui->ModelSetNumber( kModel, "picture_off", m_songState != SongState::Idle && m_venueShow.PictureOff( VisualTimeMs() / 1000.0 ) );
     // The title card shows over the lead-in; the count runs down to the first note, not the
     // song's start, so a long intro doesn't end the countdown long before there's anything to hit.
     // A show's hand-off has neither: the music never stops.
@@ -4073,13 +4104,12 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     {
         const int average = static_cast<int>( std::lround( m_offsetSumMs / m_offsetCount ) );
         averageTiming = average == 0 ? std::string( "On the beat" ) : std::to_string( std::abs( average ) ) + ( average < 0 ? " ms early" : " ms late" );
-    // The story has switched the picture off (tv_off): the HUD goes dark with it.
-    ui->ModelSetNumber( kModel, "picture_off", m_songState != SongState::Idle && m_venueShow.PictureOff( VisualTimeMs() / 1000.0 ) );
     }
     ui->ModelSetString( kModel, "avg_timing", averageTiming );
     ui->ModelSetString( kModel, "result_news", m_resultNews );
     ui->ModelSetString( kModel, "result_bests", m_resultBests );
     ui->ModelSetString( kModel, "result_unlocks", m_resultUnlocks );
+    ui->ModelSetString( kModel, "result_funds", m_resultFunds );
     // A gig in progress (CoreGame/GigSession.h): which song of the set, and what comes after.
     {
         const GigSession& gig = GigSession::GetInstance();

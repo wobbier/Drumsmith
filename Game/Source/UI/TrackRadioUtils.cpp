@@ -124,9 +124,9 @@ void TrackRadioUtils::PlayNextRandomTrack()
         return;
     }
 
-    // The records on show in the player's room and their favourites, or the whole library
-    // while there are too few of those (Progression::RadioTracks).
-    const std::vector<int> pool = Progression::GetInstance().RadioTracks( PlayerProfile::GetInstance(), tracks, GameSettings::GetInstance().FavoriteTracks );
+    // Every song in the library, locked campaign songs too (Play doesn't start those: CanLaunch),
+    // but no story stand-ins (Progression::RadioTracks).
+    const std::vector<int> pool = Progression::RadioTracks( tracks );
     if( pool.empty() )
     {
         return;

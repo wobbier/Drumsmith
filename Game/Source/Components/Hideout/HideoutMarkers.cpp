@@ -1,10 +1,10 @@
 #include "PCH.h"
 #include "HideoutMarkers.h"
 
-ME_REFLECT_ENUM( HideoutStation::Kind, { { "Kit", HideoutStation::Kind::Kit }, { "PracticePad", HideoutStation::Kind::PracticePad }, { "Radio", HideoutStation::Kind::Radio }, { "Laptop", HideoutStation::Kind::Laptop }, { "TrophyWall", HideoutStation::Kind::TrophyWall }, { "Mixer", HideoutStation::Kind::Mixer }, { "GigBoard", HideoutStation::Kind::GigBoard }, { "Door", HideoutStation::Kind::Door }, { "Wishlist", HideoutStation::Kind::Wishlist }, { "Records", HideoutStation::Kind::Records } } )
+ME_REFLECT_ENUM( HideoutStation::Kind, { { "Kit", HideoutStation::Kind::Kit }, { "PracticePad", HideoutStation::Kind::PracticePad }, { "Radio", HideoutStation::Kind::Radio }, { "Laptop", HideoutStation::Kind::Laptop }, { "TrophyWall", HideoutStation::Kind::TrophyWall }, { "Mixer", HideoutStation::Kind::Mixer }, { "GigBoard", HideoutStation::Kind::GigBoard }, { "Door", HideoutStation::Kind::Door }, { "Wishlist", HideoutStation::Kind::Wishlist }, { "Records", HideoutStation::Kind::Records }, { "Slots", HideoutStation::Kind::Slots } } )
 
 ME_REFLECT_BEGIN( HideoutStation )
-    ME_FIELD( Station ).Tooltip( "What choosing it does: Kit the song library, PracticePad the lessons, Radio the radio, Laptop the DLC catalogue, TrophyWall your records, Mixer the settings, GigBoard the gigs, Door quits, Wishlist the gear still to come and how to get it, Records the player's record collection (play one, practise it or put it on the radio)" );
+    ME_FIELD( Station ).Tooltip( "What choosing it does: Kit the song library, PracticePad the lessons, Radio the radio, Laptop the DLC catalogue, TrophyWall your records, Mixer the settings, GigBoard the gigs, Door quits, Wishlist the gear still to come and how to get it, Records the player's record collection (play one, practise it or put it on the radio), Slots the slot machine (the band fund staked on its screen: a UISurface with a SlotMachineController within reach)" );
     ME_FIELD( Label ).Tooltip( "The label shown over it; empty uses the station's usual name" );
     ME_FIELD( ViewOffset ).Unit( Reflection::Unit::Meters ).Tooltip( "Where the camera stands when the station is chosen, from the entity's position (room space)" );
     ME_FIELD( FieldOfView ).Unit( Reflection::Unit::Degrees ).Range( 10.f, 120.f ).Tooltip( "Vertical field of view while chosen" );

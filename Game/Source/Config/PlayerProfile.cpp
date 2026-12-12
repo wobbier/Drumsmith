@@ -93,6 +93,47 @@ namespace
     }
 
 
+    // 4 -> 5: the band fund. A band that has been playing is owed for it: every song on record
+    // pays once, by its best accuracy, on top of the pocket money a new band starts with. Older
+    // builds drop Funds, so a file that has been through one is paid again from its records (a
+    // fund spent or won since is lost with it; nothing older keeps it).
+    void MigrateV4ToV5( json& ioRoot )
+    {
+        if( !ioRoot.is_object() || ioRoot.contains( "Funds" ) )
+        {
+            return;
+        }
+        std::int64_t backPay = 0;
+        if( ioRoot.contains( "Songs" ) && ioRoot["Songs"].is_object() )
+        {
+            for( const auto& [key, entry] : ioRoot["Songs"].items() )
+            {
+                if( !entry.is_object() || entry.value( "Plays", 0 ) <= 0 )
+                {
+                    continue;
+                }
+                const double accuracy = entry.contains( "BestAccuracy" ) && entry["BestAccuracy"].is_number() ? entry["BestAccuracy"].get<double>() : 0.0;
+                backPay += PlayerProfile::kBackPayPerSong + static_cast<std::int64_t>( std::clamp( accuracy, 0.0, 100.0 ) );
+            }
+        }
+        ioRoot["Funds"] = PlayerProfile::kStartingFunds + backPay;
+        ioRoot["FundsEarned"] = backPay;
+        if( backPay > 0 )
+        {
+            json entry = json::object();
+            entry["Amount"] = backPay;
+            entry["Reason"] = "Back pay for the songs played so far";
+            entry["When"] = 0;
+            ioRoot["FundsLog"] = json::array( { entry } );
+            if( !ioRoot.contains( "Notices" ) || !ioRoot["Notices"].is_array() )
+            {
+                ioRoot["Notices"] = json::array();
+            }
+            ioRoot["Notices"].push_back( "The band fund: $" + std::to_string( backPay ) + " back pay for the songs you've played so far." );
+        }
+    }
+
+
     // The migrations, oldest first: kMigrations[n] takes a profile from version n + 1 to n + 2,
     // on the JSON, before anything is read from it. For the next format: raise
     // PlayerProfile::kVersion, write its step above and add it to the end of this list.
@@ -105,6 +146,7 @@ namespace
         MigrateV1ToV2,
         MigrateV2ToV3,
         MigrateV3ToV4,
+        MigrateV4ToV5,
     };
     static_assert( std::size( kMigrations ) == static_cast<size_t>( PlayerProfile::kVersion - 1 ), "one migration for each version before PlayerProfile::kVersion" );
 
@@ -575,6 +617,24 @@ json PlayerProfile::ToJson() const
     root["NewItems"] = NewItems;
     root["SeenTier"] = SeenTier;
     root["RecentSongs"] = RecentSongs;
+    root["Funds"] = Funds;
+    root["FundsEarned"] = FundsEarned;
+    json log = json::array();
+    for( const FundsEntry& entry : FundsLog )
+    {
+        log.push_back( { { "Amount", entry.Amount }, { "Reason", entry.Reason }, { "When", entry.When } } );
+    }
+    root["FundsLog"] = log;
+    root["Slots"] = {
+        { "Spins", Slots.Spins },
+        { "Wagered", Slots.Wagered },
+        { "Paid", Slots.Paid },
+        { "BiggestWin", Slots.BiggestWin },
+        { "BestCombo", Slots.BestCombo },
+        { "Solos", Slots.Solos },
+        { "Fever", Slots.Fever },
+        { "Bet", Slots.Bet },
+    };
     return root;
 }
 
@@ -611,9 +671,50 @@ void PlayerProfile::Read( const json& inRoot )
     HideoutTier = 0;
     SeenTier = -1;
     BandName.clear();
+    Funds = kStartingFunds;
+    FundsEarned = 0;
+    FundsLog.clear();
+    Slots = SlotsRecord();
     if( !inRoot.is_object() )
     {
         return;
+    }
+    // The band fund. A whole number of 0 or more; anything else is the starting money.
+    const auto whole = []( const json& inObject, const char* inKey, std::int64_t inDefault ) {
+        if( !inObject.is_object() || !inObject.contains( inKey ) || !inObject[inKey].is_number() )
+        {
+            return inDefault;
+        }
+        const double value = inObject[inKey].get<double>();
+        return value >= 0.0 && value < 9.0e15 ? static_cast<std::int64_t>( value ) : inDefault;
+    };
+    Funds = whole( inRoot, "Funds", kStartingFunds );
+    FundsEarned = whole( inRoot, "FundsEarned", 0 );
+    if( inRoot.contains( "FundsLog" ) && inRoot["FundsLog"].is_array() )
+    {
+        for( const json& value : inRoot["FundsLog"] )
+        {
+            if( value.is_object() && value.contains( "Amount" ) && value["Amount"].is_number() && FundsLog.size() < kFundsLog )
+            {
+                FundsEntry entry;
+                entry.Amount = static_cast<std::int64_t>( value["Amount"].get<double>() );
+                entry.Reason = value.contains( "Reason" ) && value["Reason"].is_string() ? value["Reason"].get<std::string>() : std::string();
+                entry.When = whole( value, "When", 0 );
+                FundsLog.push_back( std::move( entry ) );
+            }
+        }
+    }
+    if( inRoot.contains( "Slots" ) && inRoot["Slots"].is_object() )
+    {
+        const json& slots = inRoot["Slots"];
+        Slots.Spins = whole( slots, "Spins", 0 );
+        Slots.Wagered = whole( slots, "Wagered", 0 );
+        Slots.Paid = whole( slots, "Paid", 0 );
+        Slots.BiggestWin = whole( slots, "BiggestWin", 0 );
+        Slots.BestCombo = static_cast<int>( std::min<std::int64_t>( whole( slots, "BestCombo", 0 ), 1000 ) );
+        Slots.Solos = static_cast<int>( std::min<std::int64_t>( whole( slots, "Solos", 0 ), 1000000000 ) );
+        Slots.Fever = static_cast<int>( std::min<std::int64_t>( whole( slots, "Fever", 0 ), 1000 ) );
+        Slots.Bet = whole( slots, "Bet", 0 );
     }
     if( inRoot.contains( "Songs" ) && inRoot["Songs"].is_object() )
     {

@@ -6,6 +6,8 @@
 >
 > Updated 2026-11-30 (on game commit 7480573, engine fae5746c plus the text warm-up): HUD text and the first frame it shows.
 >
+> Updated 2026-12-12 against the working tree (on game commit 27eb33f): the hideout's station labels carry the name only, and bold text is really bold (Main menu). Checked on headless stills of the Studio and the Basement; the Garage and Rehearsal styles were not seen.
+>
 > Updated 2026-12-03 against the working tree (on game commit 57a1da9): the song library's chart versions (the Charts button, the charts lines, the dev chips), checked with headless stills and scripted clicks.
 >
 > Updated 2026-11-27 against the working tree (DRU-98, on game commit 63e7ea2): the in-game crowd meter and results verdict, the pause menu's restart in a one-sitting set, the Crowd Meter setting.
@@ -19,6 +21,8 @@
 > Updated 2026-12-02 against the working tree (DRU-100, on game commit 8e6c4ec): the song practice panel, PRACTISE in the library, locked songs on the DLC and lesson pages. Driven headless on lavapipe with keys and clicks; never played on a kit or heard.
 >
 > Checked against the code on 2026-12-02 (DRU-105, same commit): the locks, the practice ways in and the records station's panel. Reading only: nothing new was run.
+>
+> The slot machine's page (Slot machine) and the band fund's lines on the results and in the hideout header were added on 2026-12-12 against the working tree on game commit 27eb33f; checked with headless captures only.
 
 The game's menus are RmlUi documents (`.rml` + `.rcss` under `Assets/UI/`) shown by the engine's `UIDocument` component, and plain game components that drive them through the engine's script view models. There is no JavaScript and no browser: every value a page shows is a model value a controller sets, and every button either carries an engine inline action (`load-scene:`, `quit`) or raises a model event the controller polls. The engine side is documented in `Engine/Docs/UI-RmlUi-and-ImGui.md`.
 
@@ -90,6 +94,8 @@ Six links and a settings panel over the same backdrop. The panel is six tabs (`s
 
 **Calibrate audio and video** (the `calibrate` event) saves the panel, starts a `Calibration` session and loads `Assets/Example.lvl` with `LaunchPlayTrackEvent::TrackID = Calibration::kTrackId`, the way the practice page starts a lesson. The session runs on the highway and its HUD (`#hud-calibration`, `#calibration-results` in `InGameMenu.rml`; the `in_game` model's `calibration` and `cal_*` values); *Use these* (`cal_apply`, `InGameMenuController`) writes the delays and returns here, as do Back and Escape. It replaced the keyboard-only visual latency test that sat on this tab (`Docs/Latency-and-Responsiveness.md` → Calibration).
 
+**The station labels and the type** (2026-12-12). A station's label is its name alone, large on its plate (`.station-label .station-name` in `MainMenu.rcss`, sized per room under `body.basement` / `garage` / `rehearsal` / `studio`); the line of subtext under it is gone from the page, though the `stations` rows still carry `hint` and the station's panel still shows it under its title (`hideout_hint`). The plate's width is fixed per room because the label is centred by a negative margin, so a longer name or a bigger size needs the width and `margin-left` changed together. `font-weight: bold` was a no-op on every page until the engine shipped `Inter-Bold.ttf` beside the regular face: RmlUi does not fake a weight it has no face for. Permanent Marker and Gochi Hand have one weight each. A new face is a `.ttf` or `.otf` dropped in `Assets/Fonts` (with its licence beside it), named in RCSS by its family.
+
 ### The radio widget (`TrackRadioUtils`)
 
 Both pages that play menu music carry the same markup (`#track-radio`, styled by `Assets/UI/Radio.rcss`) and give their model to a `TrackRadioUtils`. It ticks `TrackRadio::Update`, auto-plays the next random track, and fills `radio_title`, `radio_artist`, `radio_art`, `radio_position`, `radio_duration`, `radio_progress` (0..1000), `radio_visible`, `radio_paused`, and `radio_locked` / `radio_lock_text` (a campaign song not beaten: Play is dimmed and does nothing, and the line replaces the caption). The widget slides in for a new track or a hover (`radio_show`, also raised by a hover zone where it hides) and slides out 15 s later. While the radio is paused the widget stays out. Events: `skip`, `seek(ev.value)`, `radio_pause` (the Pause / Resume button between Play and Skip: `TrackRadioUtils::TogglePause`), `radio_play` (the widget's Play button: `PlayRadioTrack` loads the gameplay scene with the song on the radio). `TrackRadioUtils::LaunchTrack( index, TrackLaunch )` is the one place a menu starts a song; the library, the DLC page, the radio and a gig all call it, and it refuses a library launch of a campaign song not beaten yet (`Docs/Hideout-and-Progression.md` → Story mode → Radio-only campaign songs). `MenuCore::Update` ticks `TrackRadio` itself on every page, so a page without the widget still loads, fades and finishes its songs; only a page with the widget starts the next random one (`Docs/Audio.md`).
@@ -134,6 +140,15 @@ All network work runs on one worker thread, one `Transfer` at a time (`Web::Down
 - **Back.** Back (Escape, crash, gamepad East) or the page's Main Menu link asks to close (`TakeCloseRequest`): the page hides, the wallpaper comes back and the camera returns to the overview. Installed songs closes it and opens the library (`TakeLibraryRequest`). The library's Download songs (`download_songs`, `TrackListMenuController::TakeStoreRequest`, `MainMenuController::GoToStore`) closes the library and flies to the laptop. The library's Refresh songs (`refresh_songs`, `TrackListMenuController::RefreshSongs`) runs `TrackDatabase::Rescan` and lists again, so songs copied into `Assets/DLC` while the game runs show up without a restart; the button then says how many were new or gone.
 - **`DLC.lvl`.** Its controller is `StandAlone` (the default): open from its first update, Back loads `MainMenu.lvl`, Installed songs loads `TrackList.lvl`.
 - **Known.** The radio widget overlaps the details panel's foot, as it does on the full-screen page. The laptop model's hinge blocks cover part of the footer line.
+
+### Slot machine (`slots`)
+
+`Assets/UI/Slots.rml` (with `Slots.rcss`) is DRUM ROLL, the hideout's slot machine, driven by `SlotMachineController` and shown on the cabinet's own screen in the room: a `UISurface` page of 1280 x 960, opened and closed by `MainMenuController::SetSlotsOpen` the way the laptop's store is (On the laptop, above). The rules, the money, the model's keys and the capture flags are in `Docs/Hideout-and-Progression.md` → The slot machine. Two things about the page itself:
+
+- **The grid is moved from C++.** Each of the 20 cells binds a `transform` string (`cell.xf`: a `translateY` in dp and a `scale`), written every frame while a spin plays; the grid's box clips what is above it, so symbols fall in over its top edge. `.cell` is 132dp square, which `kCellDp` in the controller has to match.
+- **It is laid out in absolute dp for its own screen**, not for the window: the surface's dp ratio is 1, so 1dp is a pixel of the 1280 x 960 target whatever the player's window is.
+
+The results screen's `result_funds` line ("The band fund: +$86 ($1,326)") and the hideout header's `hideout_funds` are the band fund's other two appearances (`Docs/Hideout-and-Progression.md` → The band fund).
 
 ### Pause menu (`in_game`)
 

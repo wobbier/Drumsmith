@@ -22,6 +22,7 @@ from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHR
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import laptop_page, later, menu_only, records, records_station  # noqa: E402
+from hideoutgen import slot_machine  # noqa: E402
 from records_dress import (framed_wall, picture_light, record_face_out, record_row, tape_pile, tape_run, turntable_record,  # noqa: E402
                            walnut_cubes)
 from story_items import place_all  # noqa: E402
@@ -771,4 +772,6 @@ def build_studio():
     # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
     # nothing under it, for the new items' tour and the wishlist's SHOW ME).
     later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.4, 0.75, 5.95), view=(0.3, 0.6, -2.3)))
+    # DRUM ROLL, the slot machine: against the vocal booth's front, right of the gig board.
+    later(s, lambda: slot_machine(s, stations, (-2.45, 0.0, 5.7), yaw=-8.0, glow=1.0))
     return s

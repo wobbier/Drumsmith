@@ -10,6 +10,7 @@
 #include <vector>
 
 class DLCMenuController;
+class SlotMachineController;
 class TrackListMenuController;
 class TrackRadioUtils;
 class Hideout;
@@ -30,6 +31,8 @@ public:
     void SetLibrary( TrackListMenuController* inLibrary ) { m_library = inLibrary; }
     // The song store on the room's laptop screen (MenuCore finds it); null without one.
     void SetStore( DLCMenuController* inStore ) { m_store = inStore; }
+    // The slot machine on its cabinet's screen (MenuCore finds it); null without one.
+    void SetSlots( SlotMachineController* inSlots ) { m_slots = inSlots; }
 
     virtual void OnSerialize( json& outJson ) final;
     virtual void OnDeserialize( const json& inJson ) final;
@@ -51,6 +54,13 @@ private:
     // Hideout::Action::OpenDLC arrived: updates left to wait for MenuCore's SetStore.
     int m_storeWait = 0;
     DLCMenuController* m_store = nullptr;
+    // The slot machine on its own screen and back, as the store on the laptop's: its page shows
+    // on the cabinet (a UISurface) while the menu's own document hides.
+    void SetSlotsOpen( bool inOpen );
+    bool m_slotsOpen = false;
+    // Hideout::Action::OpenSlots arrived: updates left to wait for MenuCore's SetSlots.
+    int m_slotsWait = 0;
+    SlotMachineController* m_slots = nullptr;
     void PopulateModel();
     void RefreshDevices();
     // The scene venues the Venue tab lists after the built-in rooms (VenueRegistry).
