@@ -27,13 +27,13 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 import story_food_court_art as art  # noqa: E402
 import story_food_court_fbx as fbx  # noqa: E402
 import story_food_court_people as people  # noqa: E402
 
 ID = 'StoryFoodCourt'
-FOLDER = os.path.join(repo_root(), 'Assets', 'Venues', ID)
+FOLDER = venue_folder(ID)
 L = art.LOCAL
 SYNTY = '/home/mitch/Projects/MitchGame/Assets/Models/Synty'
 VENUE = 'Assets/Models/Venue/'

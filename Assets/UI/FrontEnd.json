@@ -1,7 +1,7 @@
 {
     "Comment": "The main menu's labels, in the order Up and Down walk them, the same in every room (Game/Source/UI/FrontEndMenu.h; Docs/UI-and-Menus.md -> The front-end menu). Each entry names one target: Station (a HideoutStation kind by name, never an index), Scene (a level to load) or Action (library, roster, band_name, radio, settings, quit). Prop names the station whose spot in the room carries the entry's label and light (a station target is its own); an entry with no prop sits in the corner. Fallback is what the entry does when no room loads; an entry that can't work is left out.",
     "Entries": [
-        { "Id": "gigs", "Label": "GIGS", "Hint": "Story sets, side gigs, auditions", "Station": "GigBoard" },
+        { "Id": "gigs", "Label": "GIGS", "Hint": "Side gigs, and story mode once the campaign is in", "Station": "GigBoard" },
         { "Id": "quickplay", "Label": "QUICKPLAY", "Hint": "Any song in your library", "Station": "Kit", "Fallback": { "Action": "library" } },
         { "Id": "practice", "Label": "PRACTICE", "Hint": "Lessons, one groove at a time", "Station": "PracticePad", "Fallback": { "Scene": "Assets/Practice.lvl" } },
         { "Id": "get_songs", "Label": "GET SONGS", "Hint": "Download songs", "Station": "Laptop", "Fallback": { "Scene": "Assets/DLC.lvl" } },

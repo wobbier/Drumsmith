@@ -194,9 +194,14 @@ Progression::Progression()
         return;
     }
     Load( root );
-    // Story mode is its own file. Without it there is no story; the rest still works.
+    // Story mode is its own file, which the campaign mod (Mods/Campaign) lays over the game.
+    // Without it there is no story; the rest still works.
     const Path story( kStoryFile );
-    if( story.Exists )
+    if( !story.Exists )
+    {
+        INFO( "Progression", "No story mode: the campaign isn't installed" );
+    }
+    else
     {
         const json storyRoot = json::parse( File( story ).Read(), nullptr, false );
         if( storyRoot.is_discarded() )

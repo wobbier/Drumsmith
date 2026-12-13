@@ -14,8 +14,11 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import content_paths  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-MODELS = os.path.join(ROOT, 'Assets', 'Venues', 'StoryFoodCourt', 'Models')
+MODELS = content_paths.assets('Venues', 'StoryFoodCourt', 'Models')
 LOCAL = 'Assets/Venues/StoryFoodCourt/Models/'
 MARKER = os.path.join(ROOT, 'Assets', 'Fonts', 'PermanentMarker-Regular.ttf')
 HAND = os.path.join(ROOT, 'Assets', 'Fonts', 'GochiHand-Regular.ttf')

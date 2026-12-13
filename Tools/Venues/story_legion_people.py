@@ -10,9 +10,9 @@ applied x, then y, then z (glm's Rz * Ry * Rx); a negative x swings an arm forwa
 import json
 import math
 
-from story_legion_mesh import MODELS, LOCAL, VENUE, Mesh, ink_uv, rot_x, rot_y, rot_z, save, cross, sub, unit, dot
+from story_legion_mesh import MODELS, LOCAL, ROOT, VENUE, Mesh, ink_uv, rot_x, rot_y, rot_z, save, cross, sub, unit, dot
 
-CROWD = VENUE.parents[1] / 'Models/People/Crowd'
+CROWD = ROOT / 'Assets/Models/People/Crowd'
 HIP, SEATED_HIP = .8763, .57
 NECK = (0, .5727, -.0242)
 SHOULDER = (.191, .5141, -.0484)

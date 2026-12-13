@@ -26,6 +26,7 @@ Assets/Models/People/BodyType1_Variants.blend, the scene the other characters we
 import math
 import os
 import struct
+import sys
 import zlib
 
 import bmesh
@@ -35,10 +36,13 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools"))
+import content_paths  # noqa: E402
+
 PEOPLE = "Assets/Models/People"
 SOURCE = PEOPLE + "/BodyType1_Variants.blend"
 SOURCE_BODY = "SK_Character_Mother_02"
-OUT = PEOPLE + "/Demons"
+OUT = content_paths.physical(PEOPLE + "/Demons")
 NAME = "BodyType1_Demon_01"
 MESH_NAME = "SK_Character_Demon_01"
 

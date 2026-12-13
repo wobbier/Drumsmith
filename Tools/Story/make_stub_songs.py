@@ -24,10 +24,13 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 MANIFEST = os.path.join(ROOT, "Design", "Story-Mode-Setlists.json")
 DLC = os.path.join(ROOT, "Assets", "DLC")
-STORY = os.path.join(DLC, "Story")
+STORY = content_paths.physical("Assets/DLC/Story")  # the campaign's, beside the game's DLC
 
 BPM = 120.0
 LEAD_IN = 3.0  # seconds of nothing before the first note

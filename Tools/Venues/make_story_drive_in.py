@@ -25,7 +25,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, vec, _r, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, vec, _r, write_venue_json  # noqa: E402
 import story_drive_in_meshes as M  # noqa: E402
 
 ID = 'StoryDriveIn'
@@ -700,7 +700,7 @@ def main():
     if '--textures' in sys.argv:
         import story_drive_in_textures
         story_drive_in_textures.main()
-    folder = os.path.join(repo_root(), 'Assets', 'Venues', ID)
+    folder = venue_folder(ID)
     scene = build()
     scene.write(os.path.join(folder, ID + '.lvl'))
     preview = 'Preview.jpg' if os.path.exists(os.path.join(folder, 'Preview.jpg')) else None

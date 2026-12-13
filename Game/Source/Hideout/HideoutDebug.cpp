@@ -704,6 +704,12 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
     }
     if( inEvent == "debug_hire" )
     {
+        // The auditions are the campaign's: without it there is nobody to hire, and the hired
+        // band stays in the profile for when it's back.
+        if( progression.Auditions().empty() )
+        {
+            return done( "No auditions: the campaign isn't installed", false );
+        }
         KeepBackup();
         // Every seat filled with its audition's first candidate, or (all filled) everyone let go.
         // The looks the player gave them stay in the profile, for when they're back.

@@ -13,8 +13,11 @@ import subprocess
 import sys
 import zlib
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VENUE = os.path.join(ROOT, "Assets", "Venues", "StoryStadium")
+VENUE = content_paths.assets("Venues", "StoryStadium")
 MODELS = os.path.join(VENUE, "Models")
 LOCAL = "Assets/Venues/StoryStadium/Models/"
 

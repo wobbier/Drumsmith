@@ -37,7 +37,7 @@ import story_afterlife_circles as CIR  # noqa: E402
 import story_afterlife_heart as HT  # noqa: E402
 import story_afterlife_people as P  # noqa: E402
 import story_afterlife_rescue as RES  # noqa: E402
-from venuegen import Scene, look_rotation, repo_root, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 
 # Colours.
 ASPHALT = (0.07, 0.07, 0.08)
@@ -119,7 +119,7 @@ def shot(s, marks, flag, eye, target, fov=50.0, hold=None, hand=False, end=None,
 
 
 def write(s, venue, name, ambience=None):
-    folder = os.path.join(repo_root(), 'Assets', 'Venues', venue)
+    folder = venue_folder(venue)
     os.makedirs(folder, exist_ok=True)
     s.write(os.path.join(folder, venue + '.lvl'))
     write_venue_json(folder, name, venue + '.lvl', author='Drumsmith', ambience=ambience)
@@ -2402,7 +2402,7 @@ def prune(venue):
     """Remove what earlier runs generated into the venue that its scene no longer uses: models,
     material libraries, clips and textures (with their .meta and cooked twins)."""
     import re
-    folder = os.path.join(repo_root(), 'Assets', 'Venues', venue)
+    folder = venue_folder(venue)
     prefix = f'Assets/Venues/{venue}/'
     scene = open(os.path.join(folder, venue + '.lvl'), encoding='utf-8').read()
     keep = {m[len(prefix):] for m in re.findall(re.escape(prefix) + r'[^"]+', scene)}

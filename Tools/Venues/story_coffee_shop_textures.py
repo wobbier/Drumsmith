@@ -11,8 +11,11 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "Assets", "Venues", "StoryCoffeeShop", "Textures")
+OUT = content_paths.assets("Venues", "StoryCoffeeShop", "Textures")
 HAND = os.path.join(ROOT, "Assets", "Fonts", "GochiHand-Regular.ttf")
 MARKER = os.path.join(ROOT, "Assets", "Fonts", "PermanentMarker-Regular.ttf")
 SERIF = "Noto-Serif-Display-Black"

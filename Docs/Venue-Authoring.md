@@ -38,6 +38,7 @@ The three built-in rooms (Arena, Club, Festival) are not scenes: they are proced
 | `Assets/Venues/<Id>/venue.json` | the folder name, e.g. `Backyard` | Shipped venues. Read through the virtual file system. |
 | `<song folder>/Venue/venue.json` | `song:<folder>` | A venue that belongs to one song. |
 | A mod's `Assets/Venues/<Id>/` | the folder name | Mods overlay `Assets/...`; see `Engine/Docs/Modding.md`. |
+| `Mods/Campaign/Assets/Venues/Story*/` | the folder name, e.g. `StoryHell` | Story mode's venues, in the campaign mod (`Docs/Hideout-and-Progression.md` → The campaign mod). Same logical paths (`Assets/Venues/StoryHell/...`) in scenes; the generators write there through `venuegen.venue_folder`, and the editor opens and saves them in place. |
 
 `VenueRegistry` (`Game/Source/Venue/VenueRegistry.h`) scans these. A folder with bad JSON or a missing scene is skipped with a log line, not an error.
 

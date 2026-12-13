@@ -27,11 +27,11 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json, _r, vec  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json, _r, vec  # noqa: E402
 import story_dive_bar_art as art  # noqa: E402
 
 ID = "StoryDiveBar"
-FOLDER = os.path.join(repo_root(), "Assets", "Venues", ID)
+FOLDER = venue_folder(ID)
 TEX = art.TEX_REL
 LOCAL = art.MODELS_REL
 SHARED = "Assets/Models/Venue/"

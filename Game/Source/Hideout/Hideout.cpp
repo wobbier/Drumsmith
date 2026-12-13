@@ -3177,6 +3177,11 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
     {
         m_board.push_back( { audition, nullptr, nullptr, {} } );
     }
+    // Story mode is the campaign mod (Mods/Campaign). Without it the board says where to get it.
+    if( !progression.HasStory() )
+    {
+        m_board.push_back( { nullptr, nullptr, nullptr, {}, true } );
+    }
     // The story's bookings; the bonus after the credits shows once they've rolled.
     const bool finished = progression.StoryFinished( profile );
     for( const ProgressionStorySet& set : progression.StorySets() )
@@ -3241,6 +3246,20 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
             }
             card.State = "NOW";
             navRow.Kind = GigBoardNav::RowKind::Audition;
+        }
+        else if( row.GetCampaign )
+        {
+            // The board doesn't land on it (NextUp passes a done side gig by); its button is the row.
+            card.Kind = "campaign";
+            card.Name = "Story mode";
+            card.Description = "The band's story: thirteen sets from a basement to the end of everything, with auditions for the band between them.";
+            card.Detail = "Story mode is the campaign, a separate download. Get it from the store on the laptop.";
+            card.Play = "GET THE CAMPAIGN";
+            card.Open = true;
+            card.Booked = true;
+            card.State = "NOT INSTALLED";
+            navRow.Kind = GigBoardNav::RowKind::SideGig;
+            navRow.Done = true;
         }
         else if( row.Story )
         {
@@ -4064,6 +4083,18 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
     {
         const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
         const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
+        if( row && row->GetCampaign )
+        {
+            // To the store: the laptop's screen where the room has one, else the store's scene.
+            m_panel.clear();
+            if( !ChooseKind( static_cast<int>( HideoutStation::Kind::Laptop ) ) )
+            {
+                LoadSceneEvent event;
+                event.Level = "Assets/DLC.lvl";
+                event.Queue();
+            }
+            return true;
+        }
         if( !row || row->Audition || row->Setlist.empty() || std::find( row->Setlist.begin(), row->Setlist.end(), -1 ) != row->Setlist.end() )
         {
             m_status = "That gig isn't open yet.";

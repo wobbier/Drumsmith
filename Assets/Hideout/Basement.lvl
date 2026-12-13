@@ -10736,7 +10736,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryStadium/Models/Bucket.obj"
+     "ModelPath": "Assets/Hideout/Models/FromVenues/Bucket.obj"
     }
    ]
   },
@@ -10766,7 +10766,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryStadium/Models/Sticks.obj"
+     "ModelPath": "Assets/Hideout/Models/FromVenues/Sticks.obj"
     }
    ]
   },

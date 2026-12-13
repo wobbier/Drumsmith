@@ -26,7 +26,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json, vec, _r  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json, vec, _r  # noqa: E402
 import story_subway_textures as textures  # noqa: E402
 import story_subway_people as people  # noqa: E402
 
@@ -553,7 +553,7 @@ def ambience(folder):
 
 
 def main():
-    folder = os.path.join(repo_root(), "Assets", "Venues", ID)
+    folder = venue_folder(ID)
     ambience(folder)
     scene = build()
     scene.write(os.path.join(folder, ID + ".lvl"))

@@ -39,8 +39,11 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import content_paths  # noqa: E402
+
 ART = os.path.abspath(os.path.join(HERE, '..', '..', 'Art', 'Vehicles'))
-OUT = os.path.abspath(os.path.join(HERE, '..', '..', 'Assets', 'Models', 'Vehicles'))
+OUT = content_paths.assets('Models', 'Vehicles')
 FACTS = os.path.join(HERE, 'story_vehicles.json')
 
 # Name -> its .blend under Art/Vehicles.

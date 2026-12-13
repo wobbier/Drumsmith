@@ -9,11 +9,15 @@ or head, positive X leans or looks down.
 import json
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 VENUE = "Assets/Venues/StoryCoffeeShop"
-PEOPLE_DIR = os.path.join(ROOT, VENUE, "Models", "People")
-MOTION_DIR = os.path.join(ROOT, VENUE, "Motion")
+PEOPLE_DIR = content_paths.physical(VENUE, "Models", "People")
+MOTION_DIR = content_paths.physical(VENUE, "Motion")
 CROWD = os.path.join(ROOT, "Assets", "Models", "People", "Crowd")
 
 HIP_STAND, HIP_SEAT = 0.8763, 0.57

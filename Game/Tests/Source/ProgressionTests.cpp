@@ -79,6 +79,10 @@ namespace
 }
 
 
+// The shipped story is the campaign mod's (Docs/Hideout-and-Progression.md -> The campaign mod).
+static const char* const kShippedStory = "Mods/Campaign/Assets/Progression/Story.json";
+
+
 TEST_CASE( "Progression: the lesson ladder opens a step when the one before it has passed" )
 {
     const Progression progression( Journey() );
@@ -465,12 +469,12 @@ TEST_CASE( "Hideout: every room has a shelf for the song library, with its items
 TEST_CASE( "Hideout: every room has a spot for each seat the story auditions" )
 {
     std::filesystem::path root = std::filesystem::current_path();
-    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path(); ++up )
     {
         root = root.parent_path();
     }
     std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
-    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    std::ifstream storyFile( root / kShippedStory );
     if( !progressionFile || !storyFile )
     {
         MESSAGE( "Progression.json or Story.json not reachable from the test's working folder; skipped" );
@@ -532,12 +536,12 @@ TEST_CASE( "Hideout: every room has a spot for each seat the story auditions" )
 TEST_CASE( "Hideout: every item has a place in the room it comes in and every room after" )
 {
     std::filesystem::path root = std::filesystem::current_path();
-    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path(); ++up )
     {
         root = root.parent_path();
     }
     std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
-    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    std::ifstream storyFile( root / kShippedStory );
     if( !progressionFile || !storyFile )
     {
         MESSAGE( "Progression.json or Story.json not reachable from the test's working folder; skipped" );
@@ -1578,12 +1582,12 @@ TEST_CASE( "Story: the profile keeps banked songs and the band" )
 TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items that exist" )
 {
     std::filesystem::path root = std::filesystem::current_path();
-    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path(); ++up )
     {
         root = root.parent_path();
     }
     std::ifstream file( root / "Assets/Progression/Progression.json" );
-    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    std::ifstream storyFile( root / kShippedStory );
     if( !file || !storyFile )
     {
         MESSAGE( "Progression.json or Story.json not reachable from the test's working folder; skipped" );
@@ -1972,11 +1976,11 @@ TEST_CASE( "Story: a set's crowd meter tuning loads clamped, and a set without o
 TEST_CASE( "Story: the shipped sets tune the crowd meter from forgiving to strict, each under its pass mark" )
 {
     std::filesystem::path root = std::filesystem::current_path();
-    for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Story.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
+    for( int up = 0; up < 8 && !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path(); ++up )
     {
         root = root.parent_path();
     }
-    std::ifstream storyFile( root / "Assets/Progression/Story.json" );
+    std::ifstream storyFile( root / kShippedStory );
     if( !storyFile )
     {
         MESSAGE( "Story.json not reachable from the test's working folder; skipped" );

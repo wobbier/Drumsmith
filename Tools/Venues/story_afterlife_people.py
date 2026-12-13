@@ -14,13 +14,15 @@ A figure faces +z at yaw 0. A lying figure is a standing one turned onto its bac
 """
 import json
 import math
+import sys
 from pathlib import Path
 
 from story_legion_people import (HIP, NECK, SHOULDER, SITTING, STANDING, Pose, _add, _bend_arm, _quat,  # noqa: F401
                                  _read, _rot, _seat_legs)
 from story_legion_mesh import cross, dot, save, sub, unit
 
-ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import content_paths  # noqa: E402
 
 # Poses (see story_legion_people.Pose: torso / head Euler; arms (shoulder Euler, elbow bend)).
 THRONE = Pose(True, (-6, 0, 0), (4, 0, 0), ((-30, 0, 20), 60), ((-30, 0, -20), 60))
@@ -38,7 +40,7 @@ TAPPING = Pose(False, (0, 0, 0), (0, -25, 0), ((0, 0, 8), 0), ((-25, 0, -60), 40
 
 def figure(venue, name, body, variant, pose, note=''):
     """Bake one posed figure to Assets/Venues/<venue>/Models/People/<name>.obj; returns its path."""
-    folder = ROOT / 'Assets/Venues' / venue / 'Models/People'
+    folder = Path(content_paths.assets('Venues', venue, 'Models', 'People'))
     mtl = f'People_{variant}.mtl'
     save(folder / mtl, f'newmtl Clothes\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd ../../../../Models/Venue/PolygonTown_{variant}.png\n')
     hip = pose.hip()
@@ -89,7 +91,7 @@ def lie(s, parent, label, model, pos, yaw=0.0):
 def clip(venue, name, frames, tracks):
     """A looping Sequence clip at Assets/Venues/<venue>/Motion/<name>.sequence; returns its path."""
     data = {'Version': 1, 'Name': name, 'FrameRate': 30, 'DurationFrames': frames, 'Tracks': tracks}
-    save(ROOT / 'Assets/Venues' / venue / 'Motion' / (name + '.sequence'), json.dumps(data, indent=1) + '\n')
+    save(Path(content_paths.assets('Venues', venue, 'Motion', name + '.sequence')), json.dumps(data, indent=1) + '\n')
     return f'Assets/Venues/{venue}/Motion/{name}.sequence'
 
 

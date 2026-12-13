@@ -14,8 +14,11 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VENUE = os.path.join(ROOT, "Assets", "Venues", "StoryDiveBar")
+VENUE = content_paths.assets("Venues", "StoryDiveBar")
 TEX = os.path.join(VENUE, "Textures")
 MODELS = os.path.join(VENUE, "Models")
 TEX_REL = "Assets/Venues/StoryDiveBar/Textures/"

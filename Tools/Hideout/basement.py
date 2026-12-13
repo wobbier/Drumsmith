@@ -227,8 +227,8 @@ def kit_corner(s, geo, items, stations, lights):
         s.box(f"Fan Grille Bar {i}", fan, (0.08, 0.6, i * 0.065), (0.007, 0.46, 0.008), STEEL, shadows=False)
     # Bucket drums: where it started.
     # The scuffed pail and sticks are the same ones that turn up on the stadium stage.
-    s.prop("First Bucket", items, "Assets/Venues/StoryStadium/Models/Bucket.obj", (-1.0, 0.0, 3.75), yaw=23)
-    s.prop("First Sticks", items, "Assets/Venues/StoryStadium/Models/Sticks.obj", (-1.0, 0.367, 3.75), yaw=-18)
+    s.prop("First Bucket", items, "Assets/Hideout/Models/FromVenues/Bucket.obj", (-1.0, 0.0, 3.75), yaw=23)
+    s.prop("First Sticks", items, "Assets/Hideout/Models/FromVenues/Sticks.obj", (-1.0, 0.367, 3.75), yaw=-18)
     for i, (x, z) in enumerate(((-0.62, 3.52), (-1.28, 3.38)), start=1):
         s.prop(f"Bucket {i}", items, "Assets/Hideout/Models/PracticePail.obj", (x, 0, z), yaw=25 if i == 1 else -32)
     # The setlist, taped to the floor: the last songs played (the radio's, before there are any).

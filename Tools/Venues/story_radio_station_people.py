@@ -7,6 +7,10 @@ A figure faces local +Z as built; yaw 180 turns it to look at the glass and the 
 import json
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
 
 CROWD = "Assets/Models/People/Crowd/"
 BENT = "Assets/Venues/Backyard/Models/"
@@ -63,8 +67,8 @@ CLIPS = {
 }
 
 
-def write_clips(root):
-    folder = os.path.join(root, MOTION)
+def write_clips():
+    folder = content_paths.physical(MOTION)
     os.makedirs(folder, exist_ok=True)
     for name, (seconds, poses) in CLIPS.items():
         end = round(seconds * 30)

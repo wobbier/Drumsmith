@@ -34,7 +34,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 import story_event_horizon_mesh as em  # noqa: E402
 import story_event_horizon_props as pr  # noqa: E402
 import story_event_horizon_textures as tx  # noqa: E402
@@ -42,7 +42,7 @@ import story_event_horizon_beyond as by  # noqa: E402
 import story_event_horizon_desk as dk  # noqa: E402
 
 VID = 'StoryEventHorizon'
-FOLDER = os.path.join(repo_root(), 'Assets', 'Venues', VID)
+FOLDER = venue_folder(VID)
 MODELS = os.path.join(FOLDER, 'Models')
 TEXTURES = os.path.join(FOLDER, 'Textures')
 LOCAL = f'Assets/Venues/{VID}/Models/'

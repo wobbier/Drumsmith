@@ -27,7 +27,7 @@ import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, vec, write_venue_json, _r  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, vec, write_venue_json, _r  # noqa: E402
 import story_coffee_shop_people as people  # noqa: E402
 import story_coffee_shop_sound as sound  # noqa: E402
 import story_coffee_shop_textures as textures  # noqa: E402
@@ -679,7 +679,7 @@ def build():
 
 
 def main():
-    folder = os.path.join(repo_root(), "Assets", "Venues", ID)
+    folder = venue_folder(ID)
     if "--textures" in sys.argv or not os.path.exists(os.path.join(folder, "Textures", "Chalkboard.png")):
         textures.make_all()
     if "--textures" in sys.argv or not os.path.exists(os.path.join(folder, "Ambience.ogg")):

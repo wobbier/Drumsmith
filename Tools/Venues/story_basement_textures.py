@@ -19,8 +19,11 @@ import shutil
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "Assets", "Venues", "StoryBasement", "Textures")
+OUT = content_paths.assets("Venues", "StoryBasement", "Textures")
 RAW = os.path.join(ROOT, "Art", "Venues", "StoryBasement", "Scratch", "camcorder_raw.png")
 MAGICK = shutil.which("magick") or "/nix/store/s13s3r3pi67vj27s6ca7pbrxs2z4zjf6-imagemagick-7.1.2-31/bin/magick"
 

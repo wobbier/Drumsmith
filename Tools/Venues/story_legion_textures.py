@@ -11,13 +11,12 @@ import shutil
 import subprocess
 import sys
 
-from story_legion_mesh import GRID, INKS, SWATCH, VENUE
+from story_legion_mesh import GRID, INKS, ROOT, SWATCH, VENUE
 
 OUT = VENUE / 'Textures'
 SERIF = 'DejaVu-Serif-Bold'
 SANS = 'DejaVu-Sans-Bold'
 COND = 'DejaVu-Sans-Condensed-Bold'
-ROOT = VENUE.parents[2]
 HAND = str(ROOT / 'Assets/Fonts/GochiHand-Regular.ttf')
 MARKER = str(ROOT / 'Assets/Fonts/PermanentMarker-Regular.ttf')
 

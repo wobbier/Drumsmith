@@ -25,11 +25,15 @@ The .blend has the nose along +x, z up, the driver's side at +y; nothing in it i
 import json
 import math
 import os
+import sys
 
 import bpy
 from mathutils import Matrix, Vector
 
-OUT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'Assets', 'Models', 'CopCar'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import content_paths  # noqa: E402
+
+OUT = content_paths.assets('Models', 'CopCar')
 # The driver's door and its glass, the hinge line at the door's leading edge, and how far it swings.
 DOOR = ('SM_FrontDoorLeft', 'SM_PaneFrontLeft')
 HINGE = Vector((0.84, 0.95, 0.0))

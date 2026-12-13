@@ -252,6 +252,8 @@ public:
     const std::vector<ProgressionItem>& Items() const { return m_items; }
 
     const std::vector<ProgressionStorySet>& StorySets() const { return m_story; }
+    // Whether the campaign is installed: Story.json (the campaign mod's) gave any sets.
+    bool HasStory() const { return !m_story.empty(); }
     // Story.json's "ProposedSets": sets not placed in the campaign yet. Nothing books, unlocks or
     // lists them; FindStorySet finds them, so --gig and the gig board's debug rows can play them.
     const std::vector<ProgressionStorySet>& ProposedStorySets() const { return m_proposed; }

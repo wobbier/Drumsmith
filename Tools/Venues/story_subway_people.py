@@ -9,9 +9,13 @@ clips in Assets/Venues/StorySubway/Motion/.
 import json
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VENUE = os.path.join(ROOT, "Assets", "Venues", "StorySubway")
+VENUE = content_paths.assets("Venues", "StorySubway")
 MODELS = os.path.join(VENUE, "Models")
 MOTION = os.path.join(VENUE, "Motion")
 LOCAL = "Assets/Venues/StorySubway/Models/"

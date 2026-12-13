@@ -23,7 +23,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 
 ID = "StoryGardens"
 VPATH = f"Assets/Venues/{ID}/"
@@ -745,7 +745,7 @@ def build(folder):
 
 
 def main():
-    folder = os.path.join(repo_root(), "Assets", "Venues", ID)
+    folder = venue_folder(ID)
     if "--textures" in sys.argv or not os.path.exists(os.path.join(folder, "Textures", "Ice.png")):
         import story_gardens_textures
         story_gardens_textures.main()

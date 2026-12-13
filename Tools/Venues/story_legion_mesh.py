@@ -8,10 +8,14 @@ importer turns OBJ space back into venue space. Deterministic: a rerun writes th
 file that hasn't changed isn't touched.
 """
 import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VENUE = ROOT / 'Assets/Venues/StoryLegion'
+sys.path.insert(0, str(ROOT / 'Tools'))
+import content_paths  # noqa: E402
+
+VENUE = Path(content_paths.physical('Assets/Venues/StoryLegion'))
 MODELS = VENUE / 'Models'
 LOCAL = 'Assets/Venues/StoryLegion/Models/'
 

@@ -298,14 +298,14 @@ def right_side(s, geo, items, stations, lights):
     for side in (-1, 1):
         rod(s, body, f"Rabbit Ear {side}", (0.0, 0.84, -0.05), (side * 0.22, 1.22, -0.08), 0.008, CHROME, metallic=0.9)
     # The dartboard (darts in it, and in the wall round it).
-    s.prop("Dart Cabinet", items, "Assets/Venues/StoryLegion/Models/Dartboard.obj", (H - 0.04, 1.72, 3.85), yaw=90, scale=0.7)
+    s.prop("Dart Cabinet", items, "Assets/Hideout/Models/FromVenues/Dartboard.obj", (H - 0.04, 1.72, 3.85), yaw=90, scale=0.7)
     for i, (y, z) in enumerate(((1.75, 3.8), (1.62, 3.95), (2.05, 4.2))):
         rod(s, items, f"Dart {i}", (H - 0.05, y, z), (H - 0.2, y + 0.02, z - 0.03), 0.012, (0.2, 0.6, 0.9))
     # A moving blanket behind the couch takes the edge off the reflections.
     textured(s.box("Quilted Moving Blanket", items, (H - 0.018, 1.38, 1.25), (0.028, 1.50, 1.22),
                    WHITE, rough=1.0), "MovingBlanketBlue")
     # The soda fridge by the house door.
-    s.prop("Soda Fridge", items, "Assets/Venues/StoryRollerRink/Models/Synty/SM_Prop_Fridge_02.fbx",
+    s.prop("Soda Fridge", items, "Assets/Hideout/Models/FromVenues/SM_Prop_Fridge_02.fbx",
            (H - 0.39, 0, 0.2), yaw=-90, scale=0.76)
     # Metal shelving by the door: paint cans, boxes, the Christmas decorations.
     sx = 2.75

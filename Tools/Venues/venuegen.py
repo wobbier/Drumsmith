@@ -16,6 +16,10 @@ import hashlib
 import json
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
 
 
 def _r(v):
@@ -411,3 +415,9 @@ def write_venue_json(folder, name, scene_file, author="Drumsmith", preview=None,
 
 def repo_root():
     return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+
+def venue_folder(venue_id, *more):
+    """The venue's folder on disk: Assets/Venues/<id>, or the campaign mod's for a story venue
+    (Tools/content_paths.py). Scenes still name its files by logical path, Assets/Venues/<id>/..."""
+    return content_paths.assets("Venues", venue_id, *more)

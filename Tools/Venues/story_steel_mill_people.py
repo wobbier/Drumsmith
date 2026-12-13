@@ -7,9 +7,13 @@ Sequences so nobody stands like a statue.
 import json
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VENUE = os.path.join(ROOT, "Assets", "Venues", "StorySteelMill")
+VENUE = content_paths.assets("Venues", "StorySteelMill")
 REL = "Assets/Venues/StorySteelMill/"
 PIECES = ("Legs", "Torso", "Head", "ArmL", "ArmR")
 JOINTS = ("Spine", "Head", "Left", "Right")

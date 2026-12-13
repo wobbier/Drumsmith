@@ -5,10 +5,14 @@ the model's front toward +z and its pivot on the floor; mesh_file() mirrors z on
 because Assimp reflects it on the way in (the same as the Backyard's exporter).
 """
 import math
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-VENUE = ROOT / 'Assets/Venues/StoryDriveIn'
+sys.path.insert(0, str(ROOT / 'Tools'))
+import content_paths  # noqa: E402
+
+VENUE = Path(content_paths.physical('Assets/Venues/StoryDriveIn'))
 MODELS = VENUE / 'Models'
 PALETTE_PNG = '../Textures/Palette.png'
 

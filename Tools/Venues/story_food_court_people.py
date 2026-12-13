@@ -11,11 +11,11 @@ import math
 import os
 import shutil
 
-from story_food_court_art import LOCAL, MODELS, _save
+from story_food_court_art import LOCAL, MODELS, ROOT, _save
 
 PIECES = ('Legs', 'Torso', 'Head', 'ArmL', 'ArmR')
 JOINTS = ('Spine', 'Head', 'Left', 'Right')
-CROWD = os.path.join(os.path.dirname(MODELS), '..', '..', 'Models', 'People', 'Crowd')
+CROWD = os.path.join(ROOT, 'Assets', 'Models', 'People', 'Crowd')
 
 # Clip: seconds, keys of (time share, spine, head, left arm, right arm) Euler degrees.
 POSES = {

@@ -11,9 +11,13 @@ story_roller_rink_textures.py); a material may instead map its own texture with 
 """
 import math
 import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-VENUE = os.path.join(ROOT, "Assets", "Venues", "StoryRollerRink")
+VENUE = content_paths.assets("Venues", "StoryRollerRink")
 MODELS = os.path.join(VENUE, "Models")
 LOCAL = "Assets/Venues/StoryRollerRink/Models/"
 

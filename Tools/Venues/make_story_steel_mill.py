@@ -32,7 +32,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 import story_steel_mill_people as people  # noqa: E402
 import story_steel_mill_textures as paint  # noqa: E402
 
@@ -664,7 +664,7 @@ Everything else in the venue is engine primitives or models referenced in place 
 
 
 def main():
-    folder = os.path.join(repo_root(), "Assets", "Venues", VID)
+    folder = venue_folder(VID)
     scene = build()
     scene.write(os.path.join(folder, VID + ".lvl"))
     write_readme(folder)

@@ -244,3 +244,13 @@ Assets/DLC/*.songsterr.json
 *.bin
 *.bin.d
 *.blend1
+# Song audio never goes in the repo: charts and song info (TrackData.txt, NoteData.txt, notes.mid)
+# do, the recordings don't. The campaign's stand-in clicks (Mods/Campaign/Assets/DLC/Story/*/song.ogg,
+# Tools/Story/make_stub_songs.py) are the exception: tracked by hand with git add -f, so a real
+# recording dropped in a stand-in's folder stays out unless it replaces a tracked song.ogg.
+**/Assets/DLC/**/*.ogg
+**/Assets/DLC/**/*.mp3
+**/Assets/DLC/**/*.wav
+**/Assets/DLC/**/*.opus
+**/Assets/DLC/**/*.flac
+**/Assets/DLC/**/*.m4a

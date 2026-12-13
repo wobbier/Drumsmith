@@ -1,10 +1,14 @@
 """Run with blender -b StoryEventHorizon.blend -P export_models.py."""
+import sys
 from pathlib import Path
 
 import bpy
 
 root = Path(__file__).resolve().parents[3]
-models = root / 'Assets/Venues/StoryEventHorizon/Models'
+sys.path.insert(0, str(root / 'Tools'))
+import content_paths  # noqa: E402
+
+models = Path(content_paths.physical('Assets/Venues/StoryEventHorizon/Models'))
 
 
 def export(piece, depsgraph):

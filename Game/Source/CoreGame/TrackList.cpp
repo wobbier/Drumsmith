@@ -11,6 +11,7 @@
 #include "Config/PlayerProfile.h"
 #include "Global/TrackRadio.h"
 #include "CoreGame/Progression.h"
+#include "VFS/VFS.h"
 #include <cctype>
 #include <cstdlib>
 
@@ -189,41 +190,61 @@ std::vector<std::string> TrackDatabase::SongFolders()
 {
     // #TODO: Support CHART DLC files (song.ini + notes.chart folders without a TrackData.txt);
     // readSongFile can read them but nothing converts them yet.
+    // Listed through the VFS, so a mod's songs (the campaign's stand-ins in Mods/Campaign) are
+    // found beside the game's own; each folder is returned as its physical path. A mod's song
+    // folder that the game also has is the mod's (the higher mount wins).
     std::vector<std::string> folders;
-    const fs::path rootPath = Path( "Assets/DLC" ).FullPath;
-    try
+    const auto songFolder = []( const std::string& inLogical, std::string& outPhysical )
     {
-        for( const auto& entry : fs::directory_iterator( rootPath ) )
+        const Path trackData( inLogical + "/TrackData.txt" );
+        if( !trackData.Exists || trackData.FullPath.empty() )
         {
-            if( !entry.is_directory() )
+            return false;
+        }
+        outPhysical = Path( inLogical ).FullPath;
+        return !outPhysical.empty();
+    };
+    std::vector<std::string> entries;
+    VFS::Get().Enumerate( "Assets/DLC", false, [&entries]( const std::string& inPath, bool inIsDirectory )
+    {
+        if( inIsDirectory )
+        {
+            entries.push_back( inPath );
+        }
+    } );
+    for( const std::string& entry : entries )
+    {
+        const size_t slash = entry.find_last_of( '/' );
+        const std::string name = slash == std::string::npos ? entry : entry.substr( slash + 1 );
+        std::string physical;
+        if( songFolder( entry, physical ) )
+        {
+            folders.push_back( physical );
+        }
+        else if( name == kStoryFolder )
+        {
+            // Story mode's stand-ins (Tools/Story/make_stub_songs.py): a song folder each.
+            std::vector<std::string> songs;
+            VFS::Get().Enumerate( entry, false, [&songs]( const std::string& inPath, bool inIsDirectory )
             {
-                continue;
-            }
-            if( fileExistsInDirectory( entry.path(), "TrackData.txt" ) )
-            {
-                folders.push_back( entry.path().generic_string() );
-            }
-            else if( entry.path().filename().generic_string() == kStoryFolder )
-            {
-                // Story mode's stand-ins (Tools/Story/make_stub_songs.py): a song folder each.
-                for( const auto& song : fs::directory_iterator( entry.path() ) )
+                if( inIsDirectory )
                 {
-                    if( song.is_directory() && fileExistsInDirectory( song.path(), "TrackData.txt" ) )
-                    {
-                        folders.push_back( song.path().generic_string() );
-                    }
+                    songs.push_back( inPath );
+                }
+            } );
+            for( const std::string& song : songs )
+            {
+                if( songFolder( song, physical ) )
+                {
+                    folders.push_back( physical );
                 }
             }
-            else if( entry.path().filename().generic_string().rfind( '.', 0 ) != 0 )
-            {
-                // Dot-folders (the DLC page's .catalogue art cache) aren't songs.
-                YIKES_FMT( "TrackData.txt doesn't exist for: %s", entry.path().u8string().c_str() );
-            }
         }
-    }
-    catch( fs::filesystem_error& e )
-    {
-        std::cout << e.what() << std::endl;
+        else if( name.rfind( '.', 0 ) != 0 )
+        {
+            // Dot-folders (the DLC page's .catalogue art cache) aren't songs.
+            YIKES_FMT( "TrackData.txt doesn't exist for: %s", entry.c_str() );
+        }
     }
     return folders;
 }

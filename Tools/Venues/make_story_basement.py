@@ -25,7 +25,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import story_basement_room as R  # noqa: E402
 from story_basement_room import B, HG  # noqa: E402
-from venuegen import Scene, look_rotation, repo_root, write_venue_json  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 
 ID = "StoryBasement"
 TITLE = "In the Basement with My AirPods"
@@ -333,7 +333,7 @@ def build():
 
 
 def main():
-    folder = os.path.join(repo_root(), "Assets", "Venues", ID)
+    folder = venue_folder(ID)
     scene = build()
     scene.write(os.path.join(folder, ID + ".lvl"))
     preview = "Preview.jpg" if os.path.isfile(os.path.join(folder, "Preview.jpg")) else None

@@ -13,8 +13,11 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-OUT = os.path.join(ROOT, "Assets", "Venues", "StoryHighway", "Sounds", "Wreck.ogg")
+OUT = content_paths.assets("Venues", "StoryHighway", "Sounds", "Wreck.ogg")
 RATE = 44100
 LENGTH = 15.0
 BLAST = 0.35        # seconds after the crunch

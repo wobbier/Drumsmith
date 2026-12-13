@@ -9,17 +9,20 @@ import json
 import math
 import os
 import random
+import sys
 
 from story_afterlife_mesh import (FONT, Mesh, Tile, add, cells, ink_uv, lerp, mix, mul, palette_png, part, rot, save_bytes, smooth,  # noqa: F401
                                   sub, text_mask, texture, unit, write_mtl, fbm3)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+sys.path.insert(0, os.path.join(ROOT, 'Tools'))
+import content_paths  # noqa: E402
 _BYTES = {}     # texture name -> its PNG bytes (drawn once, copied to each venue)
 _MESHES = {}    # (venue, name) -> asset path
 
 
 def _folder(venue, sub_):
-    return os.path.join(ROOT, 'Assets', 'Venues', venue, sub_)
+    return content_paths.assets('Venues', venue, sub_)
 
 
 # ---- textures -------------------------------------------------------------------------------
@@ -834,7 +837,7 @@ def tree(venue, name, source, seed, edit=None):
     leaves['ParentCoverage'] = max(leaves['ParentCoverage'], 0.4 if broad else 0.6)
     if edit:
         edit(recipe)
-    save_bytes(os.path.join(ROOT, 'Assets', 'Venues', venue, 'Trees', name + '.mtree'), (json.dumps(recipe, indent=4) + '\n').encode())
+    save_bytes(content_paths.assets('Venues', venue, 'Trees', name + '.mtree'), (json.dumps(recipe, indent=4) + '\n').encode())
     _TREE_HEIGHT[f'Assets/Venues/{venue}/Trees/{name}.mtree'] = recipe['Trunk']['Height']
     return f'Assets/Venues/{venue}/Trees/{name}.mtree'
 

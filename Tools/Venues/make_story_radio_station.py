@@ -19,7 +19,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from venuegen import Scene, look_rotation, repo_root, write_venue_json, _r, vec  # noqa: E402
+from venuegen import Scene, look_rotation, venue_folder, write_venue_json, _r, vec  # noqa: E402
 import story_radio_station_people as people  # noqa: E402
 
 ID = "StoryRadioStation"
@@ -631,13 +631,13 @@ def make_sound(folder):
 
 
 def main():
-    folder = os.path.join(repo_root(), "Assets", "Venues", ID)
+    folder = venue_folder(ID)
     if "--textures" in sys.argv:
         import story_radio_station_textures
         story_radio_station_textures.make_all()
     if "--sound" in sys.argv or not os.path.exists(os.path.join(folder, "RoomTone.wav")):
         make_sound(folder)
-    people.write_clips(repo_root())
+    people.write_clips()
     scene = build()
     scene.write(os.path.join(folder, ID + ".lvl"))
     preview = "Preview.jpg" if os.path.exists(os.path.join(folder, "Preview.jpg")) else None

@@ -253,14 +253,16 @@ private:
     std::string m_panel;
     std::vector<std::string> m_notices;
     bool m_noticeShown = false;
-    // The gig board's rows, top to bottom: an audition to hold, the story sets, then the side
-    // gigs. Each row is one of the three; a set's or gig's setlist is filled when it's open.
+    // The gig board's rows, top to bottom: an audition to hold, the story sets (or, with no
+    // campaign installed, a card pointing at the store), then the side gigs. Each row is one of
+    // those; a set's or gig's setlist is filled when it's open.
     struct BoardRow
     {
         const ProgressionAudition* Audition = nullptr;
         const ProgressionStorySet* Story = nullptr;
         const ProgressionGig* Gig = nullptr;
         std::vector<int> Setlist;
+        bool GetCampaign = false;
     };
     std::vector<BoardRow> m_board;
     // A booked story set's songs as the board lists them, per board row (empty for the others),

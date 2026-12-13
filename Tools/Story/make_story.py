@@ -14,9 +14,12 @@ import math
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths  # noqa: E402
+
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SOURCE = os.path.join(ROOT, "Design", "Story-Mode-Setlists.json")
-TARGET = os.path.join(ROOT, "Assets", "Progression", "Story.json")
+TARGET = content_paths.physical("Assets/Progression/Story.json")
 
 # Each set's own venue scene, Assets/Venues/<Id>/ (Docs/Venue-Authoring.md). A set whose folder
 # isn't there yet plays in its VenueBase room when that is one the game has, else the player's own.
@@ -42,7 +45,7 @@ METER_KEYS = ("Start", "Danger", "Perfect", "Great", "Good", "Miss", "GraceSecon
 
 
 def scene_there(scene):
-    return bool(scene) and os.path.isfile(os.path.join(ROOT, "Assets", "Venues", scene, "venue.json"))
+    return bool(scene) and os.path.isfile(content_paths.assets("Venues", scene, "venue.json"))
 
 
 def venue(entry):

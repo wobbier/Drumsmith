@@ -12206,7 +12206,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryLegion/Models/Dartboard.obj"
+     "ModelPath": "Assets/Hideout/Models/FromVenues/Dartboard.obj"
     }
    ]
   },
@@ -12413,7 +12413,7 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Synty/SM_Prop_Fridge_02.fbx"
+     "ModelPath": "Assets/Hideout/Models/FromVenues/SM_Prop_Fridge_02.fbx"
     }
    ]
   },

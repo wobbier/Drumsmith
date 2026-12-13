@@ -38,7 +38,7 @@ import story_afterlife_art as A
 import story_afterlife_people as P
 from story_afterlife_mesh import Mesh, add, rot, save_bytes
 from story_legion_people import SEATED_HIP
-from venuegen import look_rotation
+from venuegen import look_rotation, venue_folder
 
 E = (1600.0, 0.0, 0.0)      # the crash site's stretch of road (the site itself is 6 m up it)
 R = (2100.0, 0.0, 0.0)      # the highway run: the ambulance stands here and the road goes by
@@ -969,7 +969,7 @@ def scrubs(venue, body, variant):
     crowd's pieces of the body have the character's UVs), so a hood and sleeves of one cloth keep
     their colour too: Son_01's are blue. Drawn with ffmpeg the first time and kept."""
     name = f'Scrubs_{body}_{variant}.png'
-    path = os.path.join(A.ROOT, 'Assets', 'Venues', venue, 'Textures', name)
+    path = venue_folder(venue, 'Textures', name)
     if not os.path.isfile(path):
         import subprocess
         source = os.path.join(A.ROOT, 'Assets', 'Models', 'Venue', f'PolygonTown_{variant}.png')
