@@ -12,6 +12,8 @@
 #include "Components/VocalsTestComponent.h"
 #include <Cores/UI/RmlUiCore.h>
 #include <deque>
+#include "Midi/DrumMenuNav.h"
+#include "Events/SceneEvents.h"
 
 
 VocalsTestCore::VocalsTestCore()
@@ -69,6 +71,16 @@ const int SMOOTHING_WINDOW = 100;
 void VocalsTestCore::Update( const UpdateContext& context )
 {
     ProcessFFT();
+    // Back (Escape, the kit's crash) returns to the main menu. MenuCore runs DrumMenuNav first.
+    {
+        RmlUiCore* ui = GetEngine().RmlUi;
+        if( DrumMenuNav::BackPressed() && !( ui && ui->WasUiBackConsumed() ) )
+        {
+            LoadSceneEvent event;
+            event.Level = "Assets/MainMenu.lvl";
+            event.Queue();
+        }
+    }
     for( auto& ent : GetEntities() )
     {
         Transform& transform = ent.GetComponent<Transform>();

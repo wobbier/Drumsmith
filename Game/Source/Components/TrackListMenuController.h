@@ -3,6 +3,7 @@
 #include <ECS/ComponentDetail.h>
 #include "CoreGame/RecordCollection.h"
 #include "CoreGame/TrackList.h"
+#include "UI/LibraryListNav.h"
 #include <future>
 #include <memory>
 #include <string>
@@ -135,6 +136,40 @@ private:
     void BindSlot( int inSlot, int inRow );
     // The sharper cover in the details panel, asked for once the selection has settled.
     void ShowDetailArt( int inTrackIndex );
+
+    // The page from the kit (Docs/UI-and-Menus.md → Song library → From the kit): the rows are a
+    // list, Accept opens the song's card (the details panel as the active list), and the card's
+    // LIST OPTIONS opens the options (SORT, FILTER, JUMP TO, CHARTS, REFRESH, GET SONGS).
+    void OpenCard( int inTrackIndex );
+    void CloseCard();
+    void OpenOptions();
+    void CloseOptions();
+    void SetOptionsPage( int inPage );
+    // One Back, innermost first (LibraryListNav::Back).
+    void Back( RmlUiCore& inUi );
+    bool m_cardOpen = false;
+    bool m_optionsOpen = false;
+    int m_optionsPage = 0;
+    // Updates left before a freshly opened card / options list stops marking where it lands.
+    int m_cardLand = 0;
+    int m_optionsLand = 0;
+
+    // The current sort's headings (JUMP TO, Left/Right), made again with the rows.
+    std::vector<LibraryListNav::Heading> m_headings;
+    void UpdateHeadings();
+    // Marks the selected row's heading as JUMP TO's current one.
+    void ShowCurrentHeading();
+    // The listed row of a track, or -1.
+    int RowOf( int inTrackIndex ) const;
+    // The selected song becomes the first row of that heading's run, at the top of the view.
+    void JumpToRow( int inRow );
+    // Brings row inRow into view through the scroll-view's scroll-to (inJump: at the top; else
+    // only if it is out of view), with the slots around it bound at once, so the list's focus
+    // can follow it (the scroll-view moves the focus to the autofocus row).
+    void RevealRow( int inRow, bool inJump );
+    // While a reveal is on its way the window is bound around it, not the frame-old scroll.
+    float m_anchorTop = -1.f;
+    int m_anchorFrames = 0;
 };
 
 ME_REGISTER_COMPONENT( TrackListMenuController )

@@ -32,23 +32,25 @@
         <div id="slots-bests"><span>Biggest win {{best_win}}</span><span>Best combo {{best_combo}}</span></div>
     </div>
     <div id="slots-message" data-class-won="tone == 1" data-class-big="tone == 2" data-class-lost="tone == 3"><span>{{message}}</span></div>
-    <div id="slots-controls">
-        <div id="slots-bet">
+    <!-- The main controls: one list (nav-scope) so Up, Down, Accept and Back reach all of it. The scope walks the markup order
+         (SPIN, BET, MAX, DOUBLE UP, PAYS, LEAVE); Slots.rcss places them as the three-part console (BET left, SPIN centre, the rest right).
+         BET is a nav-adjust block: Accept grabs it, Up / Down change the bet, Accept or Back let go; its - / + are for the mouse only
+         (nav-skip), and so is DOUBLE UP while there is nothing to double. -->
+    <div id="slots-controls" nav-scope>
+        <button id="slots-spin" class="slot-button spin" data-class-off="can_spin == 0" data-class-busy="busy > 0" data-event-click="spin"><span>{{spin_label}}</span></button>
+        <div id="slots-bet" nav-adjust data-event-adjust="bet(ev.delta)">
             <span class="caption">BET</span>
-            <button id="bet-down" class="slot-button small" data-class-off="bet_down == 0" data-event-click="bet_down"><span>-</span></button>
+            <button id="bet-down" class="slot-button small nav-skip" data-class-off="bet_down == 0" data-event-click="bet_down"><span>-</span></button>
             <span id="bet-amount">{{bet}}</span>
-            <button id="bet-up" class="slot-button small" data-class-off="bet_up == 0" data-event-click="bet_up"><span>+</span></button>
-            <button id="bet-max" class="slot-button small wide" data-class-off="bet_up == 0" data-event-click="bet_max"><span>MAX</span></button>
+            <button id="bet-up" class="slot-button small nav-skip" data-class-off="bet_up == 0" data-event-click="bet_up"><span>+</span></button>
         </div>
-        <button id="slots-spin" class="slot-button spin" autofocus data-class-off="can_spin == 0" data-class-busy="busy > 0" data-event-click="spin"><span>{{spin_label}}</span></button>
-        <div id="slots-more">
-            <button id="slots-double" class="slot-button gold" data-class-off="can_double == 0" data-event-click="double"><span>DOUBLE UP</span></button>
-            <button id="slots-info" class="slot-button" data-event-click="info"><span>PAYS</span></button>
-            <button id="slots-leave" class="slot-button" data-event-click="leave"><span>LEAVE</span></button>
-        </div>
+        <button id="bet-max" class="slot-button" data-class-off="bet_up == 0" data-event-click="bet_max"><span>MAX</span></button>
+        <button id="slots-double" class="slot-button gold" data-class-off="can_double == 0" data-class-nav-skip="can_double == 0" data-event-click="double"><span>DOUBLE UP</span></button>
+        <button id="slots-info" class="slot-button" data-event-click="info"><span>PAYS</span></button>
+        <button id="slots-leave" class="slot-button" data-event-click="leave"><span>LEAVE</span></button>
     </div>
     <!-- Double or nothing: call the next drum. -->
-    <div id="slots-double-panel" data-if="double_open > 0">
+    <div id="slots-double-panel" nav-scope data-if="double_open > 0">
         <h2>DOUBLE OR NOTHING</h2>
         <p class="double-stake">{{double_stake}} <span>&gt;</span> {{double_to}}</p>
         <p class="double-note" data-if="double_result == 0">Kick or snare? Call the next drum. Right doubles it; wrong and it's gone. {{double_left}} left.</p>
@@ -61,7 +63,7 @@
         <button id="double-keep" class="slot-button" data-if="double_result == 0" data-event-click="keep"><span>KEEP {{double_keep}}</span></button>
     </div>
     <!-- The pay table. -->
-    <div id="slots-info-panel" data-if="info_open > 0">
+    <div id="slots-info-panel" nav-scope data-if="info_open > 0">
         <h2>WHAT PAYS</h2>
         <p>Three or more of a symbol touching (side by side, or one over the other) pop: they clear, the rest falls, and whatever pops next is the next step of the combo. Four or more pay, times the bet; threes mostly just build the combo.</p>
         <div class="pay-row head"><span class="pay-name">touching</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9+</span></div>

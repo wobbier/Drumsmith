@@ -95,6 +95,7 @@ private:
     int m_doubleResult = 0;         // 1 doubled, -1 lost
     std::int64_t m_doubleFrom = 0;  // what was at stake when the last call was made
     bool m_infoOpen = false;
+    bool m_focusSpin = false;       // the page just opened: SPIN takes the focus once it is shown
     int m_bet = 0;                  // an index into SlotMachine::Bets()
     // The visit so far: what came back less what went in.
     std::int64_t m_sessionNet = 0;

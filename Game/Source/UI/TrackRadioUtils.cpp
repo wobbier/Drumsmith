@@ -334,6 +334,12 @@ void TrackRadioUtils::Show()
 }
 
 
+void TrackRadioUtils::KeepShown()
+{
+    m_visibleTimer = std::max( m_visibleTimer, 1.f );
+}
+
+
 std::string TrackRadioUtils::ArtSource( const TrackData& inTrack, int inMaxSize )
 {
     if( !inTrack.m_albumArtPath.empty() )

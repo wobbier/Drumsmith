@@ -24,6 +24,11 @@
 #include "Engine/World.h"
 #include "Midi/MidiDevice.h"
 #include "Editor/PadBindings.h"
+#include "UI/FrontEndMenu.h"
+#include "UI/SettingsRows.h"
+#include "Midi/KitBindGate.h"
+#include <chrono>
+#include <Engine/PlayerSettings.h>
 #include "UI/TrackRadioUtils.h"
 #include "UI/UIModelUtils.h"
 #include "Web/HttpDownload.h"
@@ -39,6 +44,19 @@
 namespace
 {
     constexpr const char* kModel = "main_menu";
+
+
+    // Seconds on the clock MIDI arrival times use (MidiMessageNew::m_arrival): the bind gate's.
+    double KitNow()
+    {
+        return std::chrono::duration<double>( std::chrono::steady_clock::now().time_since_epoch() ).count();
+    }
+
+
+    double KitSeconds( std::chrono::steady_clock::time_point inTime )
+    {
+        return std::chrono::duration<double>( inTime.time_since_epoch() ).count();
+    }
 
 
     // The kit page's rows, as a kit is laid out rather than in PadId order.
@@ -90,6 +108,8 @@ MainMenuController::MainMenuController()
 
 MainMenuController::~MainMenuController()
 {
+    // A bind armed as the menu went must not keep the kit off the next page's menus.
+    DrumMenuNav::SetBindArmed( false );
     // A check in flight finishes its download first (Web::DownloadFile has no cancel).
     if( m_serverCheck && m_serverCheck->Thread.joinable() )
     {
@@ -319,7 +339,7 @@ void MainMenuController::PopulateModel()
     }
     const GameSettings& settings = GameSettings::GetInstance();
     ui->ModelEnsure( kModel );
-    for( const char* event : { "open_library", "open_settings", "close_settings", "save_settings", "select_device", "refresh_devices", "convert_dlc", "calibrate", "bind_key", "bind_midi", "kit_clear", "kit_standard", "settings_tab", "server_add", "server_remove", "server_test", "technique", "crowd_meter", "stage_lighting", "venue", "venue_camera", "venue_style", "venue_pick", "song_venues", "lyrics", "metronome" } )
+    for( const char* event : { "open_library", "open_settings", "close_settings", "save_settings", "select_device", "refresh_devices", "convert_dlc", "calibrate", "bind_key", "bind_midi", "kit_clear", "kit_standard", "settings_tab", "settings_enter", "server_add", "server_remove", "server_test", "technique", "crowd_meter", "stage_lighting", "venue", "venue_camera", "venue_style", "venue_pick", "song_venues", "lyrics", "metronome", "menu_focus", "menu_pick", "radio_volume_step", "set_step", "player_step", "set_open", "set_close", "server_open", "kit_open" } )
     {
         ui->ModelRegisterEvent( kModel, event );
     }
@@ -329,8 +349,42 @@ void MainMenuController::PopulateModel()
         ui->ModelRegisterEvent( kModel, event );
     }
     Hideout::RegisterModel( *ui, kModel );
+    // The menu's tree, read on every load of the menu (and on the debug menu's Reload).
+    m_menu.Load();
+    GivePanelLabels();
+    // --hideout-menu <entry>: the focus on that entry's label, the camera turned to it (captures;
+    // an id or a label, any case). Once a session: after that the menu remembers where it was.
+    static bool menuAsked = false;
+    if( !menuAsked )
+    {
+        menuAsked = true;
+        const std::string path = CommandLine::GetString( "--hideout-menu" );
+        if( !path.empty() )
+        {
+            if( m_menu.OpenPath( path ) )
+            {
+                m_focusLed = true;
+            }
+            else
+            {
+                YIKES( "[Menu] --hideout-menu: no entry " + path );
+            }
+        }
+    }
     ui->ModelSetNumber( kModel, "settings_open", 0 );
     ui->ModelSetNumber( kModel, "settings_tab", 0 );
+    // 0: the sections' tabs are the list; 1: the shown section's rows are.
+    ui->ModelSetNumber( kModel, "settings_in", 0 );
+    // Settings: the choices open under a row ('' none; 'server' with server_at for a song
+    // server's TEST / REMOVE), the room's name.
+    ui->ModelSetString( kModel, "set_open", "" );
+    ui->ModelSetNumber( kModel, "server_at", -1 );
+    ui->ModelSetString( kModel, "venue_label", "" );
+    // DRUM KIT: the pad whose rows are open (-1 none), the pad row the list lands on, and the
+    // armed bind's countdown.
+    ui->ModelSetNumber( kModel, "kit_open", -1 );
+    ui->ModelSetNumber( kModel, "kit_pad_at", -1 );
+    ui->ModelSetNumber( kModel, "kit_wait", 0 );
     ui->ModelSetNumber( kModel, "radio_volume", std::round( settings.RadioVolume * 100.f ) );
     ui->ModelSetNumber( kModel, "audio_delay", settings.AudioLatency );
     ui->ModelSetNumber( kModel, "video_delay", settings.VideoLatency );
@@ -437,6 +491,14 @@ void MainMenuController::RefreshPads()
 
 void MainMenuController::StopBinding()
 {
+    if( m_bindKind == 2 )
+    {
+        // The kit is the menus' again, after a quiet moment: the binding hit's tail and any
+        // crosstalk right after it are not presses.
+        m_kitGate.Disarm();
+        DrumMenuNav::SetBindArmed( false );
+        DrumMenuNav::Quiet( 800 );
+    }
     if( m_bindKind != 0 )
     {
         m_bindKind = 0;
@@ -456,12 +518,14 @@ void MainMenuController::UpdateKitBinding( float dt )
     m_bindIgnore = std::max( 0.f, m_bindIgnore - dt );
     PadMappingStorage& storage = PadMappingStorage::GetInstance();
 
-    // Every hit while the page is open shows what it is bound to; the first one after a MIDI
-    // button was armed becomes that pad's note.
+    // The kit's hits are the page's only while a bind from the kit is armed (KitBindGate): the
+    // first hit after the arming stroke becomes the pad's note. The rest of the time they are the
+    // menus' (DrumMenuNav). The crash is a pad like any other, so an armed bind can't be cancelled
+    // from the kit: it times out.
     std::vector<PadMappingStorage::Resolved> resolved;
-    for( const MidiMessageNew& message : MidiDevice::GetInstance().PumpMessages() )
+    for( const MidiMessageNew& message : m_bindKind == 2 ? MidiDevice::GetInstance().PumpMessages() : std::vector<MidiMessageNew>() )
     {
-        if( !message.IsOnType() )
+        if( !message.IsOnType() || !m_kitGate.Accepts( KitSeconds( message.m_arrival ) ) )
         {
             continue;
         }
@@ -473,7 +537,9 @@ void MainMenuController::UpdateKitBinding( float dt )
             // The note is the pad's plain stroke now, not also one of its other strokes.
             pad.extraMidi.erase( std::remove_if( pad.extraMidi.begin(), pad.extraMidi.end(), [note]( const MidiNoteBinding& b ) { return b.note == note; } ), pad.extraMidi.end() );
             m_kitDirty = true;
-            ui->ModelSetString( kModel, "settings_status", std::string( KitName( static_cast<PadId>( m_bindPad ) ) ) + " is MIDI note " + std::to_string( note ) + "; save to keep it" );
+            const std::string name = KitName( static_cast<PadId>( m_bindPad ) );
+            INFO_FMT( "[Settings]", "kit bind: %s is MIDI note %d", name.c_str(), note );
+            ui->ModelSetString( kModel, "settings_status", name + " is MIDI note " + std::to_string( note ) + ". Saved when you leave the section." );
             StopBinding();
         }
         storage.Resolve( note, resolved );
@@ -484,6 +550,16 @@ void MainMenuController::UpdateKitBinding( float dt )
             meaning += ( meaning.empty() ? "" : ", " ) + std::string( KitName( hit.pad ) ) + ( *stroke ? std::string( " (" ) + stroke + ")" : std::string() );
         }
         ui->ModelSetString( kModel, "kit_last", "note " + std::to_string( note ) + ", velocity " + std::to_string( message.m_data2 ) + ": " + ( meaning.empty() ? std::string( "not bound" ) : meaning ) );
+    }
+    // The time-out after the queue: a hit that came in just before it still binds.
+    const double now = KitNow();
+    ui->ModelSetNumber( kModel, "kit_wait", m_kitGate.SecondsLeft( now ) );
+    if( m_bindKind == 2 && m_kitGate.TimedOut( now ) )
+    {
+        const std::string name = KitName( static_cast<PadId>( m_bindPad ) );
+        INFO_FMT( "[Settings]", "kit bind timed out: %s unchanged", name.c_str() );
+        ui->ModelSetString( kModel, "settings_status", "No hit in " + std::to_string( static_cast<int>( KitBindGate::kTimeout ) ) + " seconds: " + name + " is unchanged." );
+        StopBinding();
     }
 
     if( m_bindKind == 1 && m_bindPad >= 0 && m_bindPad < PadId::COUNT )
@@ -526,6 +602,7 @@ void MainMenuController::RefreshDevices()
     for( int i = 0; i < static_cast<int>( devices.size() ); ++i )
     {
         ui->ModelSetItemString( kModel, "devices", i, "name", devices[i].Name );
+        ui->ModelSetItemNumber( kModel, "devices", i, "index", i );
     }
 }
 
@@ -584,6 +661,7 @@ void MainMenuController::OpenSettings( bool inOpen )
         RefreshDevices();
         RefreshPads();
         ui->ModelSetString( kModel, "settings_status", "" );
+        UpdateSettingsLabels( *ui );
     }
     else
     {
@@ -591,6 +669,10 @@ void MainMenuController::OpenSettings( bool inOpen )
         ApplySettings( true );
     }
     ui->ModelSetNumber( kModel, "settings_open", inOpen );
+    // It opens on the tabs, on the section last shown.
+    ui->ModelSetNumber( kModel, "settings_in", 0 );
+    ui->ModelSetString( kModel, "set_open", "" );
+    ui->ModelSetNumber( kModel, "kit_open", -1 );
     if( !inOpen )
     {
         // Back from the mixer to the room.
@@ -690,16 +772,38 @@ void MainMenuController::Update( float dt )
         return;
     }
     const bool settingsOpen = ui->ModelGetNumber( kModel, "settings_open" ) != 0;
-    if( !settingsOpen && DrumMenuNav::BackPressed() )
+    // A Back that only let go of a grabbed value row (nav-adjust: the radio's VOLUME) closes nothing.
+    const bool back = DrumMenuNav::BackPressed() && !ui->WasUiBackConsumed();
+    if( !settingsOpen && back )
     {
-        m_hideout->Back();
+        // A panel, a station, the notice... At the overview Back does nothing.
+        const bool room = m_hideout->Back();
+        INFO_FMT( "[Menu]", "back: %s", room ? "the room's" : "nothing to close" );
     }
-    if( settingsOpen && DrumMenuNav::BackPressed() )
+    if( settingsOpen && back )
     {
-        // Escape first cancels a pad being bound, then closes the panel.
-        if( m_bindKind != 0 )
+        // Escape first closes a row's open choices, then cancels a pad being bound, then steps
+        // out of the section to the tabs, then closes the panel (saving it) onto SETTINGS' label.
+        if( !ui->ModelGetString( kModel, "set_open" ).empty() )
         {
+            ui->ModelSetString( kModel, "set_open", "" );
+        }
+        else if( m_bindKind != 0 )
+        {
+            // A keyboard's Escape or a gamepad's East cancels an armed bind (the kit can't: its
+            // hits are the bind's; it times out).
             StopBinding();
+            ui->ModelSetString( kModel, "settings_status", "Not bound: cancelled." );
+        }
+        else if( ui->ModelGetNumber( kModel, "kit_open" ) >= 0 )
+        {
+            // Out of a pad's rows, back onto its row.
+            ui->ModelSetNumber( kModel, "kit_pad_at", ui->ModelGetNumber( kModel, "kit_open" ) );
+            ui->ModelSetNumber( kModel, "kit_open", -1 );
+        }
+        else if( ui->ModelGetNumber( kModel, "settings_in" ) != 0 )
+        {
+            ui->ModelSetNumber( kModel, "settings_in", 0 );
         }
         else
         {
@@ -714,6 +818,50 @@ void MainMenuController::Update( float dt )
     for( std::string event; !( event = ui->ModelPollEvent( kModel ) ).empty(); )
     {
         const json args = UIModel::LastEventArgs( *ui, kModel );
+        // A pick from a row's open choices closes them: the list is back on that row.
+        if( event == "kit_standard" || event == "technique" || event == "lyrics" || event == "venue_style" || event == "venue_pick" || event == "server_test" || event == "server_remove" )
+        {
+            ui->ModelSetString( kModel, "set_open", "" );
+        }
+        if( event == "menu_focus" )
+        {
+            // The keys or the kit moved the focus onto a label: they lead, and the room's camera
+            // turns toward its prop.
+            const std::string id = UIModel::ArgString( args, 0 );
+            if( m_menu.Focus( id ) )
+            {
+                m_focusLed = true;
+            }
+            INFO_FMT( "[Menu]", "focus: %s", id.c_str() );
+            continue;
+        }
+        if( event == "menu_pick" )
+        {
+            // A label picked (clicked, or accepted from the keys or the kit): its entry runs.
+            if( const FrontEndMenu::Target* target = m_menu.Pick( UIModel::ArgString( args, 0 ) ) )
+            {
+                const FrontEndMenu::Target run = *target;
+                RunMenuTarget( run, *ui );
+                // The library has the frame now; a scene is on its way or the game is quitting:
+                // nothing of the room's runs on top of it.
+                if( m_libraryOpen || run.Kind == FrontEndMenu::TargetKind::Scene || ( run.Kind == FrontEndMenu::TargetKind::Action && run.Value == "quit" ) )
+                {
+                    return;
+                }
+            }
+            continue;
+        }
+        if( event == "station_hover" && UIModel::ArgNumber( args, 0, -1.0 ) >= 0.0 )
+        {
+            // The pointer is on a label: it leads now, and the camera goes back to the overview.
+            m_focusLed = false;
+        }
+        if( event == "debug_reload" )
+        {
+            // The hideout reloads its room below; the menu reads its tree again.
+            m_menu.Load();
+            GivePanelLabels();
+        }
         if( m_radioUtils->HandleEvent( event, args ) || m_hideout->HandleEvent( event, args, *ui, kModel ) )
         {
             continue;
@@ -828,6 +976,8 @@ void MainMenuController::Update( float dt )
         }
         else if( ( event == "bind_key" || event == "bind_midi" ) && m_bindIgnore <= 0.f )
         {
+            // A confirm left open (the mouse armed a pad) would take the first Back.
+            ui->ModelSetString( kModel, "set_open", "" );
             const int pad = static_cast<int>( UIModel::ArgNumber( args, 0, -1.0 ) );
             const int kind = event == "bind_key" ? 1 : 2;
             if( pad < 0 || pad >= PadId::COUNT || ( pad == m_bindPad && kind == m_bindKind ) )
@@ -836,10 +986,22 @@ void MainMenuController::Update( float dt )
             }
             else
             {
+                StopBinding();
                 m_bindPad = pad;
                 m_bindKind = kind;
-                // Hits from before the button was pressed aren't the answer.
-                MidiDevice::GetInstance().PumpMessages();
+                if( kind == 2 )
+                {
+                    // Hits from before the row was pressed (and the stroke that pressed it: the
+                    // gate's settle) aren't the answer; the kit stops navigating until it is over.
+                    MidiDevice::GetInstance().PumpMessages();
+                    m_kitGate.Arm( KitNow() );
+                    DrumMenuNav::SetBindArmed( true );
+                    ui->ModelSetString( kModel, "settings_status", std::string( "Hit the pad for " ) + KitName( static_cast<PadId>( pad ) ) + " now." );
+                }
+                else
+                {
+                    ui->ModelSetString( kModel, "settings_status", std::string( "Press the key for " ) + KitName( static_cast<PadId>( pad ) ) + " on a keyboard (Escape cancels)." );
+                }
                 RefreshPads();
             }
         }
@@ -858,10 +1020,21 @@ void MainMenuController::Update( float dt )
                 ui->ModelSetString( kModel, "settings_status", "" );
             }
         }
-        else if( event == "settings_tab" )
+        else if( event == "settings_tab" || event == "settings_enter" )
         {
-            StopBinding();
-            ui->ModelSetNumber( kModel, "settings_tab", std::clamp( static_cast<int>( UIModel::ArgNumber( args, 0, 0.0 ) ), 0, 5 ) );
+            // A tab focused shows its section; picked (Accept, or a click), its rows become the list.
+            const int tab = std::clamp( static_cast<int>( UIModel::ArgNumber( args, 0, 0.0 ) ), 0, 5 );
+            if( tab != static_cast<int>( ui->ModelGetNumber( kModel, "settings_tab" ) ) || event == "settings_enter" )
+            {
+                StopBinding();
+                ui->ModelSetNumber( kModel, "settings_tab", tab );
+                ui->ModelSetString( kModel, "set_open", "" );
+                ui->ModelSetNumber( kModel, "kit_open", -1 );
+            }
+            if( event == "settings_enter" )
+            {
+                ui->ModelSetNumber( kModel, "settings_in", 1 );
+            }
         }
         else if( event == "server_add" )
         {
@@ -935,6 +1108,65 @@ void MainMenuController::Update( float dt )
             load.Queue();
             return;
         }
+        else if( event == "set_step" )
+        {
+            // A value row (nav-adjust) of the settings panel: one step of its own size, in range.
+            const std::string key = UIModel::ArgString( args, 0 );
+            if( const SettingsRows::Range* range = SettingsRows::Find( key ) )
+            {
+                ui->ModelSetNumber( kModel, key, SettingsRows::Step( *range, ui->ModelGetNumber( kModel, key ), UIModel::ArgNumber( args, 1, 0.0 ) ) );
+                ui->ModelSetString( kModel, "settings_status", "" );
+            }
+        }
+        else if( event == "player_step" )
+        {
+            // An engine player setting's value row (Graphics.RenderScale): applied and saved by the engine.
+            const std::string key = UIModel::ArgString( args, 0 );
+            const json current = PlayerSettings::Get().GetValue( key );
+            if( const SettingsRows::Range* range = SettingsRows::Find( key ); range && current.is_number() )
+            {
+                PlayerSettings::Get().SetValue( key, SettingsRows::Step( *range, current.get<double>(), UIModel::ArgNumber( args, 1, 0.0 ) ) );
+            }
+        }
+        else if( event == "set_open" )
+        {
+            // A row whose choices are a list of their own: Accept opens it under the row (again: closes).
+            const std::string name = UIModel::ArgString( args, 0 );
+            ui->ModelSetString( kModel, "set_open", ui->ModelGetString( kModel, "set_open" ) == name ? std::string() : name );
+        }
+        else if( event == "set_close" )
+        {
+            ui->ModelSetString( kModel, "set_open", "" );
+        }
+        else if( event == "kit_open" )
+        {
+            ui->ModelSetString( kModel, "set_open", "" );
+            // A pad's row: its rows (BIND FROM THE KIT, BIND A KEY, CLEAR) open under it; again, close.
+            const int pad = static_cast<int>( UIModel::ArgNumber( args, 0, -1.0 ) );
+            StopBinding();
+            const bool open = static_cast<int>( ui->ModelGetNumber( kModel, "kit_open" ) ) == pad;
+            ui->ModelSetNumber( kModel, "kit_open", open ? -1 : pad );
+            ui->ModelSetNumber( kModel, "kit_pad_at", pad );
+        }
+        else if( event == "server_open" )
+        {
+            const int index = static_cast<int>( UIModel::ArgNumber( args, 0, -1.0 ) );
+            const bool open = ui->ModelGetString( kModel, "set_open" ) == "server" && static_cast<int>( ui->ModelGetNumber( kModel, "server_at" ) ) == index;
+            ui->ModelSetString( kModel, "set_open", open ? std::string() : std::string( "server" ) );
+            ui->ModelSetNumber( kModel, "server_at", index );
+        }
+        else if( event == "radio_volume_step" )
+        {
+            // The RADIO panel's VOLUME row (nav-adjust): 5% a step, heard and saved at once. The settings panel's slider shows the same value.
+            GameSettings& settings = GameSettings::GetInstance();
+            const double step = UIModel::ArgNumber( args, 0, 0.0 ) < 0.0 ? -5.0 : 5.0;
+            const double percent = std::clamp( std::round( settings.RadioVolume * 100.f / 5.0 ) * 5.0 + step, 0.0, 100.0 );
+            settings.RadioVolume = static_cast<float>( percent / 100.0 );
+            TrackRadio::GetInstance().SetVolume( settings.RadioVolume );
+            ui->ModelSetNumber( kModel, "radio_volume", percent );
+            // Saved at once too: the scene may change before the panel closes.
+            settings.Save();
+        }
         else if( event == "convert_dlc" )
         {
             TrackDatabase::GetInstance().ExportMidiTrackMetaData();
@@ -996,10 +1228,207 @@ void MainMenuController::Update( float dt )
             m_hideout->ReturnToOverview();
         }
     }
+    // The RADIO panel keeps the radio widget in while it is up.
+    if( m_hideout->Panel() == "radio" )
+    {
+        m_radioUtils->KeepShown();
+    }
     PumpServerChecks();
     if( settingsOpen )
     {
         ApplySettings( false );
         UpdateKitBinding( dt );
+        UpdateSettingsLabels( *ui );
+    }
+    UpdateMenu( *ui );
+}
+
+
+void MainMenuController::UpdateSettingsLabels( RmlUiCore& inUi )
+{
+    // The Room row's value: a scene venue's name, or the built-in room.
+    const GameSettings& settings = GameSettings::GetInstance();
+    static const char* kStyles[] = { "Arena", "Club", "Festival", "Random" };
+    std::string room = settings.VenueStyle >= 0 && settings.VenueStyle < static_cast<int>( std::size( kStyles ) ) ? kStyles[settings.VenueStyle] : "";
+    if( !settings.VenueId.empty() )
+    {
+        if( const VenueEntry* venue = VenueRegistry::GetInstance().Find( settings.VenueId ) )
+        {
+            room = venue->Name;
+        }
+    }
+    inUi.ModelSetString( kModel, "venue_label", room );
+}
+
+
+void MainMenuController::GivePanelLabels()
+{
+    // The station panels are titled as the menu calls them (RECORDS, STATS), not as KindName or a
+    // room's label does.
+    std::map<int, std::pair<std::string, std::string>> labels;
+    for( const FrontEndMenu::Entry& entry : m_menu.Entries() )
+    {
+        // SETTINGS at the mixer keeps the room's own word: the panel there is the settings'.
+        if( entry.Primary.Kind == FrontEndMenu::TargetKind::Station && entry.Primary.Number >= 0 )
+        {
+            labels.emplace( entry.Primary.Number, std::make_pair( entry.Label, entry.Hint ) );
+        }
+    }
+    m_hideout->SetPanelLabels( std::move( labels ) );
+}
+
+
+bool MainMenuController::MenuWorks( const FrontEndMenu::Target& inTarget ) const
+{
+    switch( inTarget.Kind )
+    {
+    case FrontEndMenu::TargetKind::Station:
+        return m_hideout->HasStation( inTarget.Number );
+    case FrontEndMenu::TargetKind::Scene:
+        return true;
+    case FrontEndMenu::TargetKind::Action:
+        if( inTarget.Value == "library" )
+        {
+            return m_library != nullptr;
+        }
+        if( inTarget.Value == "roster" || inTarget.Value == "band_name" )
+        {
+            // Their panels are the room's.
+            return m_hideout->IsReady();
+        }
+        return inTarget.Value == "radio" || inTarget.Value == "settings" || inTarget.Value == "quit";
+    case FrontEndMenu::TargetKind::None:
+        break;
+    }
+    return false;
+}
+
+
+void MainMenuController::RunMenuTarget( const FrontEndMenu::Target& inTarget, RmlUiCore& inUi )
+{
+    INFO_FMT( "[Menu]", "pick: target kind %d '%s' %d", static_cast<int>( inTarget.Kind ), inTarget.Value.c_str(), inTarget.Number );
+    switch( inTarget.Kind )
+    {
+    case FrontEndMenu::TargetKind::Station:
+        // The camera flies there and the station acts on arrival (the mixer opens the settings).
+        m_hideout->ChooseKind( inTarget.Number );
+        break;
+    case FrontEndMenu::TargetKind::Scene:
+    {
+        LoadSceneEvent load;
+        load.Level = inTarget.Value;
+        load.Queue();
+        break;
+    }
+    case FrontEndMenu::TargetKind::Action:
+        if( inTarget.Value == "library" )
+        {
+            SetLibraryOpen( true );
+        }
+        else if( inTarget.Value == "roster" )
+        {
+            m_hideout->HandleEvent( "roster_open", json::array(), inUi, kModel );
+        }
+        else if( inTarget.Value == "band_name" )
+        {
+            m_hideout->HandleEvent( "band_name_edit", json::array(), inUi, kModel );
+        }
+        else if( inTarget.Value == "radio" )
+        {
+            m_radioUtils->HandleEvent( "radio_show", json::array() );
+        }
+        else if( inTarget.Value == "settings" )
+        {
+            OpenSettings( true );
+        }
+        else if( inTarget.Value == "quit" )
+        {
+#if USING( ME_EDITOR )
+            INFO( "[Menu]", "quit (ignored in the editor)" );
+#else
+            GetEngine().Quit();
+#endif
+        }
+        break;
+    case FrontEndMenu::TargetKind::None:
+        break;
+    }
+}
+
+
+void MainMenuController::UpdateMenuView()
+{
+    Hideout::MenuView view;
+    view.Shown = m_menuShown;
+    const std::vector<int>& rows = m_menu.Rows();
+    for( int row = 0; row < static_cast<int>( rows.size() ); ++row )
+    {
+        const FrontEndMenu::Entry& entry = *m_menu.RowEntry( row );
+        view.Tags.push_back( { entry.Label, entry.Id, entry.Prop } );
+    }
+    if( const FrontEndMenu::Entry* on = m_menu.RowEntry( m_menu.Row() ) )
+    {
+        view.Focus = on->Id;
+    }
+    view.Lean = m_focusLed;
+    m_hideout->SetMenuView( std::move( view ) );
+}
+
+
+void MainMenuController::UpdateMenu( RmlUiCore& inUi )
+{
+    OPTICK_EVENT( "MainMenuController::UpdateMenu" );
+    const bool room = m_hideout->IsReady();
+    m_menu.Refresh( [this]( const FrontEndMenu::Target& inTarget ) { return MenuWorks( inTarget ); }, !room );
+    const bool settingsOpen = inUi.ModelGetNumber( kModel, "settings_open" ) != 0;
+    // Over the room only at its overview (not while a station, a panel, the notice or the way
+    // in has the screen); without a room whenever the settings panel is closed.
+    const bool shown = !settingsOpen && ( !room || m_hideout->AtOverview() );
+    inUi.ModelSetNumber( kModel, "menu_shown", shown ? 1 : 0 );
+    m_menuShown = shown && room;
+    UpdateMenuView();
+    // --hideout-pick <entry>: that label picked once the menu is up, as Accept on it would
+    // (captures); --settings-tab <n> then shows that section of the settings panel, rows as the list.
+    static bool pickAsked = false;
+    if( shown && !pickAsked )
+    {
+        pickAsked = true;
+        const std::string pick = CommandLine::GetString( "--hideout-pick" );
+        if( !pick.empty() && m_menu.OpenPath( pick ) )
+        {
+            if( const FrontEndMenu::Target* target = m_menu.Pick( FrontEndMenu::Remembered().Entry ) )
+            {
+                const FrontEndMenu::Target run = *target;
+                RunMenuTarget( run, inUi );
+            }
+        }
+    }
+    static bool tabAsked = false;
+    if( settingsOpen && !tabAsked )
+    {
+        tabAsked = true;
+        const int tab = CommandLine::GetInt( "--settings-tab", -1 );
+        if( tab >= 0 )
+        {
+            inUi.ModelSetNumber( kModel, "settings_tab", std::clamp( tab, 0, 5 ) );
+            inUi.ModelSetNumber( kModel, "settings_in", 1 );
+        }
+    }
+    // The hint is the focused label's, while the keys or the kit lead (or with no room).
+    inUi.ModelSetString( kModel, "menu_hint", m_focusLed || !room ? m_menu.Hint() : std::string() );
+    // The pads' legend shows while a kit is plugged in.
+    inUi.ModelSetNumber( kModel, "menu_kit", MidiDevice::GetInstance().GetOpenDeviceName().empty() ? 0 : 1 );
+    // The plain list, for when no room loads (the room's labels are Hideout::UpdateLabels').
+    const std::vector<int>& rows = m_menu.Rows();
+    inUi.ModelSetListCount( kModel, "menu_entries", static_cast<int>( rows.size() ) );
+    for( int row = 0; row < static_cast<int>( rows.size() ); ++row )
+    {
+        const FrontEndMenu::Entry& entry = *m_menu.RowEntry( row );
+        inUi.ModelSetItemNumber( kModel, "menu_entries", row, "index", row );
+        inUi.ModelSetItemString( kModel, "menu_entries", row, "id", entry.Id );
+        inUi.ModelSetItemString( kModel, "menu_entries", row, "label", entry.Label );
+        inUi.ModelSetItemNumber( kModel, "menu_entries", row, "on", row == m_menu.Row() ? 1 : 0 );
+        // The words' five colours, in turn.
+        inUi.ModelSetItemNumber( kModel, "menu_entries", row, "colour", row % 5 );
     }
 }

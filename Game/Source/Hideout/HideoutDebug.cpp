@@ -4,6 +4,7 @@
 // profile is copied aside before the first change (Profile.debug-backup.json beside it) and its
 // Restore button puts it back.
 #include "Hideout/Hideout.h"
+#include "Hideout/BandNames.h"
 #include "CLog.h"
 #include "Config/PlayerProfile.h"
 #include "CoreGame/Progression.h"
@@ -57,9 +58,6 @@ namespace
             YIKES( "Hideout debug: couldn't write " + file );
         }
     }
-
-
-    const char* kBandNames[] = { "The Rimshots", "Paradiddle Riot", "Lawnmower Money", "Blast Beat Bakery", "Ghost Notes", "Cracked Crash" };
 
 
     std::string Percent( double inAccuracy )
@@ -699,17 +697,8 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
     if( inEvent == "debug_name" )
     {
         KeepBackup();
-        // Round the names, then none.
-        const int count = static_cast<int>( std::size( kBandNames ) );
-        int next = 0;
-        for( int i = 0; i < count; ++i )
-        {
-            if( profile.BandName == kBandNames[i] )
-            {
-                next = i + 1;
-            }
-        }
-        profile.BandName = next < count ? kBandNames[next] : "";
+        // Round the names (Assets/Progression/BandNames.json, ROLL A NAME's), then none.
+        profile.BandName = BandNames::Next( BandNames::All(), profile.BandName, true );
         ApplyBandName();
         return done( profile.BandName.empty() ? "The band has no name" : "The band: " + profile.BandName, false );
     }

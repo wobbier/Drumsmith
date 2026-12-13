@@ -1,0 +1,200 @@
+# usage: from a SANDBOX folder (symlinks Assets, Engine and Project to the repo's, its own Settings.json)
+# and a scratch user dir (the engine's player settings are saved there): the panel saves on Back.
+#   cd <sandbox> && Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/SettingsListsFlow.edscript --profile <scratch Profile.json> --user-dir <scratch copy of .tmp/User> --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --no-audio
+# Expects the sandbox's Settings.json at HighwaySpeed 1, TechniqueStrictness 1, CrowdMeterMode 0, RadioVolume 0.5,
+# Metronome false, StageLighting 2, and the user dir's Graphics.RenderScale 1 and VSync false.
+# SETTINGS (Docs/UI-and-Menus.md -> Settings) with the four pads' inputs alone: the label picked, the
+# six tabs walked (each shows its section), each section stepped into, a choice and a slider changed
+# where it has them, and left with Back onto its tab; Back on the tabs closes the panel onto SETTINGS.
+# Read the two Settings.json files afterwards.
+play
+wait-log entities, loaded in | 3000
+wait 60
+# A notice or a tour from the profile's first look: Back clears them (at the overview it does nothing).
+input-press Back
+wait 30
+input-press Back
+wait 120
+# The focus is on the label last on (GIGS in a fresh session).
+ui-assert-focused #menu-item-gigs
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #menu-item-settings
+input-press Gamepad/South
+wait 240
+ui-assert-visible #settings-menu | 1
+ui-assert-focused #tab-game
+ui-assert-visible #set-game | 1
+# The tabs, down and round: each shows its section as it is focused
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-sound
+ui-assert-visible #set-sound | 1
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-venue
+ui-assert-visible #set-venue | 1
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-graphics
+ui-assert-visible #set-graphics | 1
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-kit
+ui-assert-visible #set-kit | 1
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-songs
+ui-assert-visible #set-songs | 1
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-game
+ui-assert-visible #set-game | 1
+# GAME: Highway Speed up a step (a value row), Technique from its chips, Crowd Meter stepped
+input-press Gamepad/South
+wait 10
+ui-assert-focused #set-highway-speed
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadUp
+wait 10
+input-press Gamepad/South
+wait 10
+ui-assert-text #set-highway-speed label span | 105%
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-technique
+input-press Gamepad/South
+wait 10
+ui-assert-focused #technique-lenient
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/South
+wait 10
+ui-assert-focused #set-technique
+ui-assert-class #technique-strict | selected | 1
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-crowd-meter
+input-press Gamepad/South
+wait 10
+ui-assert-class #crowd-meter-relaxed | selected | 1
+# Back: out of the section onto its tab, the panel still up
+input-press Back
+wait 10
+ui-assert-visible #settings-menu | 1
+ui-assert-focused #tab-game
+# SOUND & TIMING: Radio Volume up a step, Metronome stepped
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-sound
+input-press Gamepad/South
+wait 10
+ui-assert-focused #set-radio-volume
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadUp
+wait 10
+input-press Gamepad/South
+wait 10
+ui-assert-text #set-radio-volume label span | 55%
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-metronome
+input-press Gamepad/South
+wait 10
+ui-assert-class #metronome-on | selected | 1
+input-press Back
+wait 10
+ui-assert-focused #tab-sound
+# VENUE: Stage Lights stepped; the Room chips opened and left with Back
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-venue
+input-press Gamepad/South
+wait 10
+ui-assert-focused #set-stage-lights
+input-press Gamepad/South
+wait 10
+ui-assert-class #lighting-gentle | selected | 1
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-room
+input-press Gamepad/South
+wait 10
+input-press Back
+wait 10
+ui-assert-visible #settings-menu | 1
+ui-assert-focused #set-room
+input-press Back
+wait 10
+ui-assert-focused #tab-venue
+# GRAPHICS: the Quality chips opened and left; VSync stepped; Frame Rate Limit opened and left; Render Scale is a value row
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-graphics
+input-press Gamepad/South
+wait 10
+ui-assert-focused #set-quality
+input-press Gamepad/South
+wait 10
+input-press Back
+wait 10
+ui-assert-focused #set-quality
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-vsync
+input-press Gamepad/South
+wait 10
+ui-assert-class #vsync-on | selected | 1
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-max-fps
+input-press Gamepad/South
+wait 10
+input-press Back
+wait 10
+ui-assert-focused #set-max-fps
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #set-render-scale
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadDown
+wait 10
+input-press Gamepad/South
+wait 10
+input-press Back
+wait 10
+ui-assert-focused #tab-graphics
+# DRUM KIT and SONGS: stepped into and out of
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-kit
+input-press Gamepad/South
+wait 10
+input-press Back
+wait 10
+ui-assert-focused #tab-kit
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #tab-songs
+input-press Gamepad/South
+wait 10
+input-press Back
+wait 10
+ui-assert-focused #tab-songs
+# Back on the tabs closes the panel (saving it) onto SETTINGS
+input-press Back
+wait 120
+ui-assert-visible #settings-menu | 0
+ui-assert-focused #menu-item-settings
+stop
+wait 10
+quit

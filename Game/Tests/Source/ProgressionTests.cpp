@@ -6,6 +6,8 @@
 #include "CoreGame/Practice.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/TrackList.h"
+#include "Hideout/ZoneFraming.h"
+#include "UI/FrontEndMenu.h"
 #include "UI/TrackRadioUtils.h"
 #include "Venue/VenueRegistry.h"
 #include <algorithm>
@@ -711,7 +713,7 @@ TEST_CASE( "Hideout: every room shows the collection on a wall, in crates or she
 }
 
 
-TEST_CASE( "Hideout: every room's records station has its label in the overview, so it can be chosen" )
+TEST_CASE( "Hideout: every room has its five zone views and every menu entry's prop" )
 {
     std::filesystem::path root = std::filesystem::current_path();
     for( int up = 0; up < 8 && !std::filesystem::exists( root / "Assets/Progression/Progression.json" ) && root.has_parent_path() && root != root.parent_path(); ++up )
@@ -719,18 +721,24 @@ TEST_CASE( "Hideout: every room's records station has its label in the overview,
         root = root.parent_path();
     }
     std::ifstream progressionFile( root / "Assets/Progression/Progression.json" );
-    if( !progressionFile )
+    std::ifstream menuFile( root / FrontEndMenu::kFile );
+    if( !progressionFile || !menuFile )
     {
-        MESSAGE( "Progression.json not reachable from the test's working folder; skipped" );
+        MESSAGE( "Progression.json or FrontEnd.json not reachable from the test's working folder; skipped" );
         return;
     }
     std::stringstream progressionText;
     progressionText << progressionFile.rdbuf();
     const Progression progression( json::parse( progressionText.str() ) );
     REQUIRE( !progression.Tiers().empty() );
-    auto vec = []( const json& inValue ) {
-        return std::array<float, 3>{ inValue.at( 0 ).get<float>(), inValue.at( 1 ).get<float>(), inValue.at( 2 ).get<float>() };
-    };
+    std::stringstream menuText;
+    menuText << menuFile.rdbuf();
+    FrontEndMenu menu;
+    REQUIRE( menu.Parse( json::parse( menuText.str() ) ) );
+
+    // The rooms' authored views (HideoutZone markers). The menu is one flat list now and no
+    // longer flies to them, but the markers stay in the level files: none may go missing unnoticed.
+    const std::array<const char*, 5> kZones = { "play", "collection", "arcade", "band", "settings" };
     for( const ProgressionTier& tier : progression.Tiers() )
     {
         CAPTURE( tier.Scene );
@@ -740,82 +748,47 @@ TEST_CASE( "Hideout: every room's records station has its label in the overview,
         sceneText << scene.rdbuf();
         const json level = json::parse( sceneText.str() );
         REQUIRE( level.contains( "Entities" ) );
-        // Each entity's parent and local transform. The markers sit under unrotated groups (the
-        // generators' layout), so a world position is the sum up the chain.
-        std::map<std::string, std::string> parents;
-        std::map<std::string, std::array<float, 3>> positions;
-        std::map<std::string, std::array<float, 3>> rotations;
-        std::string overview;
-        float fieldOfView = 0.f;
-        std::vector<std::pair<std::string, std::array<float, 3>>> records;
+        // How many stations of each kind and zones of each name the room has.
+        std::map<int, int> stations;
+        std::map<std::string, int> zones;
         for( const json& entity : level["Entities"] )
         {
-            const std::string guid = entity.value( "GUID", std::string() );
-            parents[guid] = entity.value( "Parent", std::string() );
             for( const json& component : entity.value( "Components", json::array() ) )
             {
                 const std::string type = component.value( "Type", std::string() );
-                if( type == "Transform" )
+                if( type == "HideoutStation" )
                 {
-                    positions[guid] = vec( component.at( "Position" ) );
-                    rotations[guid] = vec( component.at( "Rotation" ) );
+                    const std::string name = component.value( "Station", std::string() );
+                    CAPTURE( name );
+                    // A station the game knows, by its name.
+                    const int kind = FrontEndMenu::StationKind( name );
+                    CHECK( kind >= 0 );
+                    ++stations[kind];
                 }
-                if( type == "HideoutView" )
+                if( type == "HideoutZone" )
                 {
-                    overview = guid;
-                    fieldOfView = component.value( "FieldOfView", 45.f );
-                }
-                if( type == "HideoutStation" && component.value( "Station", std::string() ) == "Records" )
-                {
-                    records.push_back( { guid, component.contains( "LabelOffset" ) ? vec( component["LabelOffset"] ) : std::array<float, 3>{ 0.f, 0.f, 0.f } } );
+                    ++zones[component.value( "Zone", std::string() )];
+                    CHECK( component.value( "FieldOfView", 50.f ) > 0.f );
                 }
             }
         }
-        auto world = [&]( const std::string& inGuid ) {
-            std::array<float, 3> sum{ 0.f, 0.f, 0.f };
-            for( std::string up = inGuid; !up.empty() && positions.count( up ); up = parents[up] )
-            {
-                if( up != inGuid )
-                {
-                    const std::array<float, 3>& rotation = rotations[up];
-                    CHECK( ( rotation[0] == 0.f && rotation[1] == 0.f && rotation[2] == 0.f ) );
-                }
-                for( int i = 0; i < 3; ++i )
-                {
-                    sum[i] += positions[up][i];
-                }
-            }
-            return sum;
-        };
-        REQUIRE( !overview.empty() );
-        REQUIRE( records.size() == 1 );
-        // The overview's camera as Hideout::Load builds it: local +Z, pitch then yaw.
-        const std::array<float, 3> eye = world( overview );
-        constexpr float kRadians = 0.01745329f;
-        const float pitch = rotations[overview][0] * kRadians, yaw = rotations[overview][1] * kRadians;
-        const std::array<float, 3> forward{ std::sin( yaw ) * std::cos( pitch ), -std::sin( pitch ), std::cos( yaw ) * std::cos( pitch ) };
-        const std::array<float, 3> right{ std::cos( yaw ), 0.f, -std::sin( yaw ) };
-        const std::array<float, 3> up{ forward[1] * right[2] - forward[2] * right[1], forward[2] * right[0] - forward[0] * right[2],
-                                       forward[0] * right[1] - forward[1] * right[0] };
-        // The label (HideoutStation::LabelOffset from the station) is in front of the camera and on a
-        // 16:9 screen, where Hideout::UpdateLabels shows it; behind the camera it is hidden and the
-        // station can't be chosen.
-        const std::array<float, 3> station = world( records[0].first );
-        std::array<float, 3> to{};
-        for( int i = 0; i < 3; ++i )
+        // Each of the five zones once, and no others.
+        for( const char* zone : kZones )
         {
-            to[i] = station[i] + records[0].second[i] - eye[i];
+            CAPTURE( zone );
+            CHECK( zones[zone] == 1 );
         }
-        const float depth = to[0] * forward[0] + to[1] * forward[1] + to[2] * forward[2];
-        CAPTURE( depth );
-        REQUIRE( depth > 0.5f );
-        const float halfHeight = std::tan( fieldOfView * 0.5f * kRadians );
-        const float x = ( to[0] * right[0] + to[1] * right[1] + to[2] * right[2] ) / depth / ( halfHeight * 16.f / 9.f );
-        const float y = ( to[0] * up[0] + to[1] * up[1] + to[2] * up[2] ) / depth / halfHeight;
-        CAPTURE( x );
-        CAPTURE( y );
-        CHECK( std::abs( x ) < 0.95f );
-        CHECK( std::abs( y ) < 0.95f );
+        CHECK( zones.size() == kZones.size() );
+        // Every entry's prop is in the room, so each has its tag and light.
+        for( const FrontEndMenu::Entry& entry : menu.Entries() )
+        {
+            if( entry.Prop < 0 )
+            {
+                continue;
+            }
+            CAPTURE( entry.Id );
+            CHECK( stations[entry.Prop] >= 1 );
+        }
     }
 }
 

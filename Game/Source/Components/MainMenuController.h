@@ -1,6 +1,8 @@
 #pragma once
 #include <ECS/Component.h>
 #include <ECS/ComponentDetail.h>
+#include "UI/FrontEndMenu.h"
+#include "Midi/KitBindGate.h"
 #include <array>
 #include <atomic>
 #include <deque>
@@ -14,10 +16,12 @@ class SlotMachineController;
 class TrackListMenuController;
 class TrackRadioUtils;
 class Hideout;
+class RmlUiCore;
 
 // Drives Assets/UI/MainMenu.rml through the "main_menu" view model: the settings panel in tabs
 // (game, sound and timing with the way into the delay calibration, venue, the drum kit's device and pad
-// bindings, the DLC servers with a check of each), the radio widget, and the hideout: the 3D room
+// bindings, the DLC servers with a check of each), the radio widget, the front-end menu's labels
+// (UI/FrontEndMenu.h: one per entry, over its prop in the room), and the hideout: the 3D room
 // behind it all with a label over each station (Docs/Hideout-and-Progression.md).
 class MainMenuController final
     : public Component<MainMenuController>
@@ -95,6 +99,24 @@ private:
     std::deque<std::string> m_serverChecks;
     std::vector<ServerResult> m_serverResults;
 
+    // The front-end menu (Assets/UI/FrontEnd.json): its labels in the model every frame, a pick
+    // run, and whether a target can be done here (a station this room has; without a room, the
+    // entries' fallbacks).
+    void UpdateMenu( RmlUiCore& inUi );
+    // What the room shows for the menu (Hideout::MenuView): a label per entry, the focused one lit.
+    void UpdateMenuView();
+    // The keys or the kit moved the focus last (not the pointer): the room's camera turns toward
+    // the focused label's prop. A pointer over a label gives the room back its overview.
+    bool m_focusLed = false;
+    bool m_menuShown = false;
+    bool MenuWorks( const FrontEndMenu::Target& inTarget ) const;
+    void RunMenuTarget( const FrontEndMenu::Target& inTarget, RmlUiCore& inUi );
+    FrontEndMenu m_menu;
+    // Hands the room the menu's label and hint for each station it names (Hideout::SetPanelLabels).
+    void GivePanelLabels();
+    // The settings panel's Room row's value.
+    void UpdateSettingsLabels( RmlUiCore& inUi );
+
     std::unique_ptr<TrackRadioUtils> m_radioUtils;
     // The room behind the menu (Hideout/Hideout.h); the flat menu shows when it has none.
     std::unique_ptr<Hideout> m_hideout;
@@ -108,6 +130,8 @@ private:
     // one of them was bound.
     float m_bindIgnore = 0.f;
     bool m_kitDirty = false;
+    // A bind from the kit: armed, its settle after the arming stroke, its time-out.
+    KitBindGate m_kitGate;
     int m_midiGeneration = -1;
 };
 

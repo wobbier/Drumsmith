@@ -1,0 +1,71 @@
+# usage (from the repo root, with a scratch profile):
+#   Havana --scene Assets/Practice.lvl --editor-exec Assets/Scenes/Tests/PracticeLessonsFlow.edscript --profile <scratch Profile.json>
+# The lessons page (Docs/UI-and-Menus.md -> Practice) driven with Up, Down, Accept and Back alone: walk the lesson
+# rows, open Double Stroke Roll's card (lands on START), change TEMPO (grab, Up Up Down, let go with Back with the
+# card still open) and BARS (Accept cycles), close the card with Back, then leave the page with Back.
+# Assumes the lesson's tempo has not been remembered (GameSettings::PracticeTempos): it starts at its own 60 BPM.
+play
+wait-log Practice: 16 lessons | 5000
+wait 90
+# The page lands on the first row (autofocus on the selected lesson).
+ui-assert-focused .lesson-row.selected
+ui-assert-text #lesson-name | Single Stroke Roll
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-text #lesson-name | Double Stroke Roll
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-text #lesson-name | Single Stroke Roll
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-text #lesson-name | Double Stroke Roll
+# Accept opens the card, on START.
+input-press Gamepad/South
+wait 10
+ui-assert-visible #card-close | 1
+ui-assert-focused #lesson-start
+# TEMPO: grab, +5 +5 -5, then Back lets go and leaves the card open.
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #lesson-tempo-row
+ui-assert-text #lesson-bpm | 60 BPM
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-text #lesson-bpm | 70 BPM
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-text #lesson-bpm | 65 BPM
+ui-assert-focused #lesson-tempo-row
+input-press Back
+wait 10
+ui-assert-visible #card-close | 1
+ui-assert-focused #lesson-tempo-row
+# BARS: Accept steps 16 -> 32 -> 8.
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #lesson-bars
+input-press Gamepad/South
+wait 6
+ui-assert-text .bars-opt.selected | 32
+input-press Gamepad/South
+wait 6
+ui-assert-text .bars-opt.selected | 8
+# Up twice from BARS is START again.
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #lesson-start
+# Back closes the card and lands on the lesson row left.
+input-press Back
+wait 10
+ui-assert-visible #card-close | 0
+ui-assert-focused .lesson-row.selected
+ui-assert-text #lesson-name | Double Stroke Roll
+# Back again leaves the page.
+input-press Back
+wait 60

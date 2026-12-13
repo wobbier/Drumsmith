@@ -32,6 +32,14 @@ namespace DrumMenuNav
     // song must not press a button on its results.
     void Update( bool inEnabled );
 
+    // A pad is being bound from the kit (the settings' DRUM KIT section, Midi/KitBindGate.h): its
+    // hits are the page's, so MenuCore leaves the kit off the menus while this is set.
+    void SetBindArmed( bool inArmed );
+    bool IsBindArmed();
+    // Nothing navigates for this long from now (on top of the usual quiet times): after a bind,
+    // the binding hit's own tail and any crosstalk in the next moments are not menu presses.
+    void Quiet( int inMilliseconds );
+
     // A page's "back": the Escape key, or the UI's back signal (the crash, a gamepad's East).
     bool BackPressed();
 }

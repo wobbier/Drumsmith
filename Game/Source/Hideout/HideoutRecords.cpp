@@ -1002,6 +1002,10 @@ void Hideout::RegisterCollection( RmlUiCore& inUi, const char* inModel )
     }
     inUi.ModelSetNumber( inModel, "coll_count", 0 );
     inUi.ModelSetNumber( inModel, "coll_pick", -1 );
+    // For four pads: the picked record's actions are the active list, and the cover the covers'
+    // list lands on (its place across the strip, then the grid).
+    inUi.ModelSetNumber( inModel, "coll_actions", 0 );
+    inUi.ModelSetNumber( inModel, "coll_at", 0 );
     inUi.ModelSetListCount( inModel, "coll_records", 0 );
     inUi.ModelSetListCount( inModel, "coll_strip", 0 );
 }
@@ -1063,6 +1067,8 @@ void Hideout::FillCollection( RmlUiCore& inUi, const char* inModel )
     {
         const RecordEntry& entry = m_collection[static_cast<size_t>( i )];
         inUi.ModelSetItemNumber( inModel, "coll_records", i, "index", i );
+        // Its place in the covers' list: after the strip's.
+        inUi.ModelSetItemNumber( inModel, "coll_records", i, "at", static_cast<double>( m_collectionStrip.size() ) + i );
         inUi.ModelSetItemString( inModel, "coll_records", i, "art", art( static_cast<size_t>( i ) ) );
         inUi.ModelSetItemString( inModel, "coll_records", i, "title", entry.Title );
         inUi.ModelSetItemString( inModel, "coll_records", i, "mark", CollectionPanel::Mark( entry.Format ) );
@@ -1076,6 +1082,7 @@ void Hideout::FillCollection( RmlUiCore& inUi, const char* inModel )
         const int record = m_collectionStrip[static_cast<size_t>( i )];
         const RecordEntry& entry = m_collection[static_cast<size_t>( record )];
         inUi.ModelSetItemNumber( inModel, "coll_strip", i, "index", record );
+        inUi.ModelSetItemNumber( inModel, "coll_strip", i, "at", i );
         inUi.ModelSetItemNumber( inModel, "coll_strip", i, "rank", i + 1 );
         inUi.ModelSetItemString( inModel, "coll_strip", i, "art", art( static_cast<size_t>( record ) ) );
         inUi.ModelSetItemString( inModel, "coll_strip", i, "title", entry.Title );
@@ -1094,6 +1101,10 @@ void Hideout::FillCollection( RmlUiCore& inUi, const char* inModel )
             m_collectionPick = std::clamp( CommandLine::GetInt( "--hideout-pick" ), 0, static_cast<int>( m_collection.size() ) - 1 );
         }
     }
+    // The covers' list lands on the picked record: its tile on the strip, else in the grid.
+    const auto onStrip = std::find( m_collectionStrip.begin(), m_collectionStrip.end(), m_collectionPick );
+    m_collectionAt = onStrip != m_collectionStrip.end() ? static_cast<int>( onStrip - m_collectionStrip.begin() )
+                                                         : static_cast<int>( m_collectionStrip.size() ) + std::max( 0, m_collectionPick );
     FillCollectionPick( inUi, inModel );
     INFO_FMT( "[Hideout]", "Records panel: %d records (%d tapes, %d vinyl, %d gold), %d on the most-played strip", static_cast<int>( m_collection.size() ), counts.Tapes,
         counts.Vinyls, counts.Golds, static_cast<int>( m_collectionStrip.size() ) );
@@ -1143,14 +1154,30 @@ void Hideout::FillCollectionPick( RmlUiCore& inUi, const char* inModel )
 
 bool Hideout::CollectionEvent( const std::string& inEvent, const json& inArgs, RmlUiCore& inUi, const char* inModel )
 {
-    if( inEvent == "coll_pick" )
+    if( inEvent == "coll_pick" || inEvent == "coll_open" )
     {
+        // A cover focused (coll_pick: picked, as the arrows, a pad or the kit walk them) or
+        // pressed (coll_open: Accept or a click, the actions become the list). The second
+        // argument is the tile's place across the strip and the grid, where the list lands again.
         const int pick = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
-        if( pick >= 0 && pick < static_cast<int>( m_collection.size() ) && pick != m_collectionPick )
+        const int at = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
+        if( pick < 0 || pick >= static_cast<int>( m_collection.size() ) )
+        {
+            return true;
+        }
+        if( at >= 0 )
+        {
+            m_collectionAt = at;
+        }
+        if( pick != m_collectionPick )
         {
             m_collectionPick = pick;
             inUi.ModelSetString( inModel, "coll_status", "" );
             FillCollectionPick( inUi, inModel );
+        }
+        if( inEvent == "coll_open" )
+        {
+            m_collectionActions = true;
         }
         return true;
     }

@@ -1,0 +1,42 @@
+# usage (from a sandbox folder, as PauseMenuFlow.edscript):
+#   Havana --scene Assets/Example.lvl --play-track 0 --practice-speed 100 --practice-setup --no-venue --no-audio --profile <scratch Profile.json> --editor-exec <this file>
+# Song practice's panel with the four pads' inputs alone: it opens on START; Up reaches WHOLE SONG and the last section,
+# Accept picks the section, Down returns to START, Accept starts; Back pauses, SPEED AND LOOP reopens the panel and Back
+# returns to the pause menu on the row it left.
+play
+wait 200
+ui-assert-visible #practice-panel | 1
+ui-assert-focused #practice-go
+input-press Gamepad/DPadUp
+wait 8
+ui-assert-focused #practice-whole
+ui-assert-class #practice-whole | on | 1
+input-press Gamepad/DPadUp
+wait 8
+input-press Gamepad/South
+wait 12
+ui-assert-class #practice-whole | on | 0
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #practice-whole
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #practice-go
+input-press Gamepad/South
+wait 250
+ui-assert-visible #practice-panel | 0
+input-press Back
+wait 40
+ui-assert-visible #pause-menu | 1
+ui-assert-focused #resume
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #practice-open
+input-press Gamepad/South
+wait 20
+ui-assert-visible #practice-panel | 1
+input-press Back
+wait 30
+ui-assert-visible #practice-panel | 0
+ui-assert-visible #pause-menu | 1
+ui-assert-focused #practice-open

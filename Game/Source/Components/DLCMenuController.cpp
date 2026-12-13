@@ -15,6 +15,7 @@
 #include "CoreGame/TrackList.h"
 #include "Config/PlayerProfile.h"
 #include "UI/MusicLinks.h"
+#include "UI/LibraryListNav.h"
 #include "UI/UIModelUtils.h"
 #include "Web/HttpDownload.h"
 #include <algorithm>
@@ -206,10 +207,10 @@ void DLCMenuController::Close()
     m_open = false;
     m_previewTrack = -1;
     m_confirmRemove = -1;
-    if( RmlUiCore* ui = GetEngine().RmlUi; ui && m_modelReady )
+    if( m_modelReady )
     {
-        ui->ModelSetNumber( kModel, "filters_open", 0 );
-        ui->ModelSetNumber( kModel, "detail_confirm_remove", 0 );
+        CloseOptions();
+        CloseCard();
     }
     INFO( "DLC", "DLC: page closed" );
 }
@@ -239,12 +240,17 @@ void DLCMenuController::PopulateModel()
         return;
     }
     ui->ModelEnsure( kModel );
-    for( const char* event : { "select", "download", "update", "play", "preview", "edit", "remove", "remove_confirm", "remove_cancel", "sort", "filter", "toggle_filters", "toggle_details", "refresh", "listen", "back", "library" } )
+    for( const char* event : { "select", "download", "update", "play", "preview", "edit", "remove", "remove_confirm", "remove_cancel", "sort", "filter", "toggle_filters", "toggle_details", "refresh", "listen", "back", "library", "open_card", "close_card", "open_options", "close_options", "options_go", "options_back", "row_act" } )
     {
         ui->ModelRegisterEvent( kModel, event );
     }
     m_radioUtils->RegisterEvents( *ui );
-    ui->ModelSetNumber( kModel, "filters_open", 0 );
+    ui->ModelSetNumber( kModel, "card_open", 0 );
+    ui->ModelSetNumber( kModel, "card_land", 0 );
+    ui->ModelSetNumber( kModel, "options_open", 0 );
+    ui->ModelSetNumber( kModel, "options_page", 0 );
+    ui->ModelSetNumber( kModel, "options_land", 0 );
+    ui->ModelSetNumber( kModel, "options_last", 0 );
     ui->ModelSetNumber( kModel, "details_open", 1 );
     ui->ModelSetNumber( kModel, "selected", -1 );
     ui->ModelSetNumber( kModel, "loading", 0 );
@@ -1177,6 +1183,164 @@ Path DLCMenuController::FilePath( const CatalogueTrack& inTrack, const std::stri
 }
 
 
+void DLCMenuController::OpenCard( int inTrack )
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inTrack < 0 || inTrack >= static_cast<int>( m_catalogue.size() ) )
+    {
+        return;
+    }
+    m_cardOpen = false;
+    SelectTrack( inTrack );
+    m_cardOpen = true;
+    m_cardLand = 3;
+    INFO_FMT( "DLC", "DLC: card: %s", m_catalogue[inTrack].Title.c_str() );
+    // The card is the details panel: it has to be showing.
+    ui->ModelSetNumber( kModel, "details_open", 1 );
+    ui->ModelSetNumber( kModel, "card_open", 1 );
+    ui->ModelSetNumber( kModel, "card_land", 1 );
+}
+
+
+void DLCMenuController::CloseCard()
+{
+    m_cardOpen = false;
+    m_cardLand = 0;
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui )
+    {
+        return;
+    }
+    ui->ModelSetNumber( kModel, "card_open", 0 );
+    ui->ModelSetNumber( kModel, "card_land", 0 );
+    if( m_confirmRemove >= 0 )
+    {
+        m_confirmRemove = -1;
+        SelectTrack( m_selectedTrack );
+    }
+    ui->ModelSetNumber( kModel, "detail_confirm_remove", 0 );
+}
+
+
+void DLCMenuController::OpenOptions()
+{
+    m_optionsOpen = true;
+    m_optionsLast = 0;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( kModel, "options_open", 1 );
+        ui->ModelSetNumber( kModel, "options_last", 0 );
+    }
+    SetOptionsPage( 0 );
+}
+
+
+void DLCMenuController::CloseOptions()
+{
+    m_optionsOpen = false;
+    m_optionsLand = 0;
+    m_optionsPage = 0;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( kModel, "options_open", 0 );
+        ui->ModelSetNumber( kModel, "options_land", 0 );
+        ui->ModelSetNumber( kModel, "options_page", 0 );
+    }
+}
+
+
+void DLCMenuController::SetOptionsPage( int inPage )
+{
+    // 0 the options, 1 SORT, 2 FILTER. A page that comes up marks where it lands for a few updates.
+    const int previous = m_optionsPage;
+    m_optionsPage = inPage >= 0 && inPage <= 2 ? inPage : 0;
+    if( previous != 0 && m_optionsPage == 0 )
+    {
+        m_optionsLast = previous;
+    }
+    m_optionsLand = 3;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( kModel, "options_page", m_optionsPage );
+        ui->ModelSetNumber( kModel, "options_last", m_optionsLast );
+        ui->ModelSetNumber( kModel, "options_land", 1 );
+    }
+}
+
+
+void DLCMenuController::Back()
+{
+    LibraryListNav::BackState state;
+    state.OptionsOpen = m_optionsOpen;
+    state.OptionsPage = m_optionsPage;
+    state.ConfirmRemove = m_confirmRemove >= 0;
+    state.CardOpen = m_cardOpen;
+    const LibraryListNav::BackStep step = LibraryListNav::Back( state );
+    const char* kSteps[] = { "options page", "options", "remove confirm", "card", "search", "close" };
+    INFO_FMT( "DLC", "DLC: back: %s", kSteps[static_cast<int>( step )] );
+    switch( step )
+    {
+    case LibraryListNav::BackStep::OptionsPage:
+        SetOptionsPage( 0 );
+        break;
+    case LibraryListNav::BackStep::Options:
+        CloseOptions();
+        break;
+    case LibraryListNav::BackStep::ConfirmRemove:
+        m_confirmRemove = -1;
+        SelectTrack( m_selectedTrack );
+        break;
+    case LibraryListNav::BackStep::Card:
+        CloseCard();
+        break;
+    case LibraryListNav::BackStep::Search:
+    case LibraryListNav::BackStep::Close:
+        Leave();
+        break;
+    }
+}
+
+
+void DLCMenuController::Leave()
+{
+    if( m_standAlone )
+    {
+        LoadSceneEvent event;
+        event.Level = "Assets/MainMenu.lvl";
+        event.Queue();
+    }
+    else
+    {
+        m_closeRequested = true;
+    }
+}
+
+
+void DLCMenuController::RefreshCatalogue()
+{
+    // Not while a song is downloading: its rows would be rebuilt under it.
+    const bool downloading = std::any_of( m_catalogue.begin(), m_catalogue.end(), []( const CatalogueTrack& t ) { return t.Busy; } );
+    if( downloading )
+    {
+        if( RmlUiCore* ui = GetEngine().RmlUi )
+        {
+            ui->ModelSetString( kModel, "status", "A song is downloading: refresh when it is done." );
+        }
+        return;
+    }
+    CloseCard();
+    CloseOptions();
+    m_queue.clear();
+    if( m_active )
+    {
+        // Whatever is in flight (art, a preview, an index) belongs to the old list.
+        m_active->Track = -1;
+        m_active->Server = -1;
+    }
+    BeginIndexFetch();
+}
+
+
 void DLCMenuController::Update( float inDeltaTime )
 {
     // Its own scene's page is open from the start; the laptop's waits for the menu.
@@ -1197,28 +1361,18 @@ void DLCMenuController::Update( float inDeltaTime )
     }
     m_radioUtils->OnUpdate( inDeltaTime );
 
-    // Back closes the filter flyout first, then the page.
-    const auto leave = [&]() {
-        if( m_standAlone )
-        {
-            LoadSceneEvent event;
-            event.Level = "Assets/MainMenu.lvl";
-            event.Queue();
-        }
-        else
-        {
-            m_closeRequested = true;
-        }
-    };
-    if( DrumMenuNav::BackPressed() )
+    // A land marker (card_land, options_land) is dropped once the focus has landed, so coming back
+    // to the list lands on the entry that was left.
+    if( m_cardLand > 0 && --m_cardLand == 0 ) ui->ModelSetNumber( kModel, "card_land", 0 );
+    if( m_optionsLand > 0 && --m_optionsLand == 0 ) ui->ModelSetNumber( kModel, "options_land", 0 );
+
+    // Back closes one level: an options page, the options, a remove confirm, the card, then the page.
+    // (No value rows here, but a Back that only let go of one is not a Back.)
+    if( DrumMenuNav::BackPressed() && !ui->WasUiBackConsumed() )
     {
-        if( ui->ModelGetNumber( kModel, "filters_open" ) != 0 )
+        Back();
+        if( m_closeRequested )
         {
-            ui->ModelSetNumber( kModel, "filters_open", 0 );
-        }
-        else
-        {
-            leave();
             return;
         }
     }
@@ -1241,7 +1395,7 @@ void DLCMenuController::Update( float inDeltaTime )
         }
         if( event == "back" )
         {
-            leave();
+            Leave();
             return;
         }
         else if( event == "library" )
@@ -1261,7 +1415,61 @@ void DLCMenuController::Update( float inDeltaTime )
         }
         else if( event == "select" )
         {
-            SelectTrack( index );
+            // The card shows its song until it is closed: a pointer passing over other rows moves nothing.
+            if( !m_cardOpen )
+            {
+                SelectTrack( index );
+            }
+        }
+        else if( event == "open_card" )
+        {
+            OpenCard( index );
+        }
+        else if( event == "close_card" )
+        {
+            CloseCard();
+        }
+        else if( event == "open_options" )
+        {
+            OpenOptions();
+        }
+        else if( event == "close_options" )
+        {
+            CloseOptions();
+        }
+        else if( event == "options_go" )
+        {
+            SetOptionsPage( index );
+        }
+        else if( event == "options_back" )
+        {
+            if( m_optionsPage != 0 )
+            {
+                SetOptionsPage( 0 );
+            }
+            else
+            {
+                CloseOptions();
+            }
+        }
+        else if( event == "row_act" && index >= 0 && index < static_cast<int>( m_catalogue.size() ) )
+        {
+            // A double-click on a row: what its card lands on.
+            const CatalogueTrack& track = m_catalogue[index];
+            if( track.Busy )
+            {
+                continue;
+            }
+            if( track.InstalledIndex < 0 || track.UpdateAvailable )
+            {
+                QueueTrackDownload( index );
+                OpenCard( index );
+            }
+            else
+            {
+                PlayInstalled( index );
+                return;
+            }
         }
         else if( event == "download" || event == "update" )
         {
@@ -1310,7 +1518,15 @@ void DLCMenuController::Update( float inDeltaTime )
         }
         else if( event == "toggle_filters" )
         {
-            ui->ModelSetNumber( kModel, "filters_open", ui->ModelGetNumber( kModel, "filters_open" ) == 0 );
+            // The footer's button (the mouse's way in).
+            if( m_optionsOpen )
+            {
+                CloseOptions();
+            }
+            else
+            {
+                OpenOptions();
+            }
         }
         else if( event == "toggle_details" )
         {
@@ -1320,29 +1536,17 @@ void DLCMenuController::Update( float inDeltaTime )
         {
             m_sort = static_cast<TrackListSort>( index );
             RefreshRows();
-            ui->ModelSetNumber( kModel, "filters_open", 0 );
+            SetOptionsPage( 0 );
         }
         else if( event == "filter" && index >= 0 && index < static_cast<int>( TrackListFilter::Count ) )
         {
             m_filter = static_cast<TrackListFilter>( index );
             RefreshRows();
-            ui->ModelSetNumber( kModel, "filters_open", 0 );
+            SetOptionsPage( 0 );
         }
         else if( event == "refresh" )
         {
-            // Not while a song is downloading: its rows would be rebuilt under it.
-            const bool downloading = std::any_of( m_catalogue.begin(), m_catalogue.end(), []( const CatalogueTrack& t ) { return t.Busy; } );
-            if( !downloading )
-            {
-                m_queue.clear();
-                if( m_active )
-                {
-                    // Whatever is in flight (art, a preview, an index) belongs to the old list.
-                    m_active->Track = -1;
-                    m_active->Server = -1;
-                }
-                BeginIndexFetch();
-            }
+            RefreshCatalogue();
         }
     }
 

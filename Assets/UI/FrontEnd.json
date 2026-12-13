@@ -1,0 +1,19 @@
+{
+    "Comment": "The main menu's labels, in the order Up and Down walk them, the same in every room (Game/Source/UI/FrontEndMenu.h; Docs/UI-and-Menus.md -> The front-end menu). Each entry names one target: Station (a HideoutStation kind by name, never an index), Scene (a level to load) or Action (library, roster, band_name, radio, settings, quit). Prop names the station whose spot in the room carries the entry's label and light (a station target is its own); an entry with no prop sits in the corner. Fallback is what the entry does when no room loads; an entry that can't work is left out.",
+    "Entries": [
+        { "Id": "gigs", "Label": "GIGS", "Hint": "Story sets, side gigs, auditions", "Station": "GigBoard" },
+        { "Id": "quickplay", "Label": "QUICKPLAY", "Hint": "Any song in your library", "Station": "Kit", "Fallback": { "Action": "library" } },
+        { "Id": "practice", "Label": "PRACTICE", "Hint": "Lessons, one groove at a time", "Station": "PracticePad", "Fallback": { "Scene": "Assets/Practice.lvl" } },
+        { "Id": "get_songs", "Label": "GET SONGS", "Hint": "Download songs", "Station": "Laptop", "Fallback": { "Scene": "Assets/DLC.lvl" } },
+        { "Id": "records", "Label": "RECORDS", "Hint": "Tapes and vinyl you've earned", "Station": "Records" },
+        { "Id": "stats", "Label": "STATS", "Hint": "Totals, best songs, milestones", "Station": "TrophyWall" },
+        { "Id": "radio", "Label": "RADIO", "Hint": "What's playing; skip it or play it", "Station": "Radio", "Fallback": { "Action": "radio" } },
+        { "Id": "drum_roll", "Label": "DRUM ROLL", "Hint": "The slot machine, for the band fund", "Station": "Slots" },
+        { "Id": "vocal_test", "Label": "VOCAL TEST", "Hint": "Sing into the mic (experiment)", "Scene": "Assets/Vocals.lvl", "Prop": "VocalTest" },
+        { "Id": "the_band", "Label": "THE BAND", "Hint": "Looks and names, yours too", "Action": "roster", "Prop": "Band" },
+        { "Id": "band_name", "Label": "BAND NAME", "Hint": "What goes on the kick drum", "Action": "band_name", "Prop": "BandName" },
+        { "Id": "wishlist", "Label": "WISHLIST", "Hint": "What the room still needs", "Station": "Wishlist" },
+        { "Id": "settings", "Label": "SETTINGS", "Hint": "Game, sound, venue, graphics, your kit, song servers", "Station": "Mixer", "Fallback": { "Action": "settings" } },
+        { "Id": "exit", "Label": "EXIT", "Hint": "Quit to the desktop", "Action": "quit" }
+    ]
+}

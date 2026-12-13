@@ -50,7 +50,8 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
     // The kit drives the menus (DrumMenuNav), before the pages tick so a Back reaches them this
     // frame. Not while its hits belong to something else: the song (this core runs before the
     // highway, so reading the queue during play would take its notes; paused or finished, the
-    // kit is the menu's), and the settings' Drum Kit page, which listens for pads to bind.
+    // kit is the menu's), and a pad being bound from the kit in the settings' DRUM KIT section
+    // (DrumMenuNav::SetBindArmed): the next hit is the bind's.
     bool drumsNavigate = true;
     if( RmlUiCore* ui = GetEngine().RmlUi )
     {
@@ -62,7 +63,7 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
             }
             else if( entity.HasComponent<MainMenuController>() )
             {
-                drumsNavigate = !( ui->ModelGetNumber( "main_menu", "settings_open" ) != 0 && ui->ModelGetNumber( "main_menu", "settings_tab" ) == 3 );
+                drumsNavigate = !DrumMenuNav::IsBindArmed();
             }
         }
     }

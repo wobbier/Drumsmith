@@ -120,6 +120,16 @@ private:
     void RefreshRow( int inTrack );
     void RefreshFilters();
     void SelectTrack( int inTrack );
+    // The kit's lists (Docs/UI-and-Menus.md -> DLC catalogue -> From the kit): the song's card
+    // and LIST OPTIONS with its pages (0 the options, 1 SORT, 2 FILTER), and what one Back closes.
+    void OpenCard( int inTrack );
+    void CloseCard();
+    void OpenOptions();
+    void CloseOptions();
+    void SetOptionsPage( int inPage );
+    void Back();
+    void Leave();
+    void RefreshCatalogue();
     void PlayInstalled( int inTrack );
     void PreviewInstalled( int inTrack );
     void EditInstalled( int inTrack );
@@ -145,6 +155,13 @@ private:
     int m_selectedTrack = -1;
     int m_previewTrack = -1;
     float m_previewDelay = 0.f;
+    bool m_cardOpen = false;
+    bool m_optionsOpen = false;
+    int m_optionsPage = 0;
+    int m_optionsLast = 0;      // The page entered last (1 SORT, 2 FILTER): where the options land again
+    // Updates left that a fresh card or options list marks where it lands (card_land, options_land).
+    int m_cardLand = 0;
+    int m_optionsLand = 0;
     bool m_modelReady = false;
     bool m_standAlone = true;
     bool m_open = false;

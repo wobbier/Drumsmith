@@ -469,6 +469,20 @@ int TrackDatabase::RefreshVersions()
 }
 
 
+namespace
+{
+    // Names sort without regard to case, so a lower-case name ("blink-182") files with its letter
+    // instead of after every capital.
+    bool NameSortsBefore( const std::string& inFirst, const std::string& inSecond )
+    {
+        return std::lexicographical_compare( inFirst.begin(), inFirst.end(), inSecond.begin(), inSecond.end(), []( char a, char b )
+            {
+                return std::tolower( static_cast<unsigned char>( a ) ) < std::tolower( static_cast<unsigned char>( b ) );
+            } );
+    }
+}
+
+
 std::vector<unsigned int>& TrackDatabase::SortTracks( TrackListSort inSortBy, TrackListFilter inFilterBy )
 {
     if( inSortBy != m_currentSort || inFilterBy != m_currentFilter )
@@ -505,15 +519,15 @@ std::vector<unsigned int>& TrackDatabase::SortTracks( TrackListSort inSortBy, Tr
     switch( inSortBy )
     {
     case TrackListSort::Title:
-        std::sort( sortedTracks.begin(), sortedTracks.end(), [&trackList]( unsigned int& first, unsigned int& second )
+        std::stable_sort( sortedTracks.begin(), sortedTracks.end(), [&trackList]( unsigned int first, unsigned int second )
             {
-                return trackList[first].m_trackName < trackList[second].m_trackName;
+                return NameSortsBefore( trackList[first].m_trackName, trackList[second].m_trackName );
             } );
         break;
     case TrackListSort::Artist:
-        std::sort( sortedTracks.begin(), sortedTracks.end(), [&trackList]( unsigned int& first, unsigned int& second )
+        std::stable_sort( sortedTracks.begin(), sortedTracks.end(), [&trackList]( unsigned int first, unsigned int second )
             {
-                return trackList[first].m_artistName < trackList[second].m_artistName;
+                return NameSortsBefore( trackList[first].m_artistName, trackList[second].m_artistName );
             } );
         break;
     case TrackListSort::Year:

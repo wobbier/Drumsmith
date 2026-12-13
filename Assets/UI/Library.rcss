@@ -73,11 +73,13 @@ body.library-page { background-color: #121212; font-family: Inter; }
 .song-library .row-play { display: flex; align-items: center; width: 100%; height: 76dp; padding: 0 64dp 0 0; border-bottom-width: 0; box-sizing: border-box; }
 .song-library .row-play:hover, .song-library .row-play:focus { background-color: transparent; }
 .song-library .song-art { width: 76dp; height: 76dp; flex-shrink: 0; border-radius: 4dp 0 0 4dp; }
-.song-library .row-text { display: block; flex: 1; min-width: 0; padding: 0 16dp; }
+/* The title keeps at least this much of the row; the badges and numbers beside it give way (clipped), so a
+   narrow window never squeezes a song's name down to a few letters. */
+.song-library .row-text { display: block; flex: 1; min-width: 46%; padding: 0 16dp; box-sizing: border-box; }
 .song-library .song-title, .song-library .song-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .song-library .song-title { font-size: 21dp; font-weight: bold; line-height: 1.2; color: #fff; }
 .song-library .song-artist { font-size: 16dp; margin-top: 4dp; color: #ffffffa0; }
-.song-library .row-meta { display: block; flex-shrink: 0; text-align: right; white-space: nowrap; }
+.song-library .row-meta { display: block; flex-shrink: 1; min-width: 0; overflow: hidden; text-align: right; white-space: nowrap; }
 .song-library .row-meta .song-year, .song-library .row-meta .song-notes { display: inline-block; position: static; margin: 0 0 0 14dp; font-size: 14dp; color: #ffffff80; }
 .song-library .row-meta .badge { vertical-align: middle; }
 .song-library .row-go { display: inline-block; visibility: hidden; flex-shrink: 0; margin-left: 16dp; padding: 6dp 14dp; font-size: 14dp; font-weight: bold; letter-spacing: 2dp; color: #101010; background-color: #77cc77; border-radius: 4dp; }
@@ -193,3 +195,93 @@ body.library-page.song-library.open { opacity: 1; }
 .library-page .library-header .band-link.listening { color: #ffffff; background-color: #ff993340; }
 .library-page .library-header .band-link.joined { color: #5fe08a; }
 .library-page .library-details .detail-guitar { color: #5fe08a; }
+/* The song library from the kit (DRU-125; TrackList.rml): the list, the song's card and LIST OPTIONS
+   are lists Up/Down walk (nav-scope). nav-skip takes a mouse-only button out of that order. The
+   focused entry of the active list is the bright one. Everything here is under .song-library, so
+   the DLC and lessons pages are untouched. */
+.song-library .nav-skip { tab-index: none; }
+.song-library .row-play:focus .row-go { visibility: visible; }
+.song-library.card-open .library-details { border-left: 3dp #ff9933; }
+.song-library.card-open .song-row.selected { border-left-color: #ff9933; background-color: #ff99332a; }
+.song-library .card-close { position: absolute; right: 10dp; top: 8dp; padding: 2dp 10dp; font-size: 24dp; color: #ffffffa0; border-bottom-width: 0; z-index: 1; }
+.song-library .detail-play.locked { cursor: pointer; }
+.song-library .detail-play.locked .locked-listen { color: #ffffff60; }
+.song-library .detail-play.locked:hover { color: #fff; background-color: #8a4fd0; }
+.song-library .card-list { display: block; margin: 2dp 0 14dp; }
+.song-library .card-row { display: block; width: 100%; box-sizing: border-box; margin: 0 0 3dp; padding: 7dp 12dp; font-size: 16dp; font-weight: bold; letter-spacing: 2dp; color: #ffffffd0; background-color: #ffffff10; border-radius: 4dp; border-bottom-width: 0; }
+.song-library .card-row.on { color: #ffcc33; }
+.song-library .card-row.red { color: #e36363; }
+.song-library .card-row:hover { background-color: #ffffff24; }
+.song-library .card-row:focus, .song-library .detail-play:focus, .song-library .detail-play.practise:focus, .song-library .detail-play.practise.secondary:focus, .song-library .detail-play.locked:focus { color: #101010; background-color: #ff9933; }
+.song-library .card-confirm { display: block; margin: 4dp 0 8dp; padding: 8dp 10dp; background-color: #00000060; border-left: 3dp #e36363; border-radius: 4dp; }
+.song-library .card-confirm .detail-state { font-size: 14dp; margin: 0 0 6dp; }
+.song-library .empty-library .card-row { width: auto; display: inline-block; margin-top: 8dp; }
+/* LIST OPTIONS: the old sort/filter flyout, now a list with a value on each row and a page per choice. */
+.song-library .list-options .options-page { display: block; }
+.song-library .list-options h1 { font-size: 30dp; margin: 14dp 0 12dp; }
+.song-library .list-options .option-row { display: flex; justify-content: space-between; align-items: center; font-size: 20dp; padding: 10dp 12dp; }
+.song-library .list-options .option-name { font-weight: bold; letter-spacing: 2dp; }
+.song-library .list-options .option-value { font-size: 16dp; color: #ffffff90; text-align: right; }
+.song-library .list-options button:focus { color: #101010; background-color: #ff9933; }
+.song-library .list-options button:focus .option-value { color: #101010; }
+.song-library .jump-grid { display: block; }
+.song-library .list-options .jump-tile { display: inline-block; width: 64dp; height: 52dp; margin: 0 6dp 6dp 0; padding: 0; font-size: 22dp; font-weight: bold; text-align: center; line-height: 52dp; background-color: #ffffff12; border-radius: 4dp; }
+.song-library .list-options .jump-tile.active { color: #ff9933; }
+.song-library .list-options .jump-tile:focus { color: #101010; background-color: #ff9933; }
+
+/* The song store from the kit (DRU-126; DLC.rml): the library's compact rows, card and LIST OPTIONS, all under
+   .song-store so the library and lessons pages are untouched. One focus stop per row (the whole row is the
+   button); nav-skip takes a mouse-only button out of the Up/Down order. */
+.song-store .nav-skip { tab-index: none; }
+.song-store .library-list { padding: 8dp 16dp 16dp 20dp; }
+.song-store .track-category { margin: 18dp 0 8dp; padding-bottom: 6dp; font-size: 15dp; font-weight: bold; letter-spacing: 3dp; color: #ff9933; border-bottom: 1dp #ffffff22; }
+.song-store .song-row { display: block; min-height: 0; height: 76dp; margin-bottom: 4dp; background-color: #00000050; border-left: 3dp #ffffff00; border-radius: 4dp; }
+.song-store .song-row.installed { border-left-color: #66ff6680; }
+.song-store .song-row:hover, .song-store .song-row.selected { background-color: #ffffff1c; border-left-color: #ff9933; }
+.song-store .row-play { display: flex; align-items: center; width: 100%; height: 76dp; padding: 0 12dp 0 0; border-bottom-width: 0; box-sizing: border-box; }
+.song-store .row-play:hover, .song-store .row-play:focus { background-color: transparent; }
+.song-store .song-art { width: 76dp; height: 76dp; flex-shrink: 0; border-radius: 4dp 0 0 4dp; }
+.song-store .row-text { display: block; flex: 1; min-width: 40%; padding: 0 16dp; box-sizing: border-box; }
+.song-store .song-title, .song-store .song-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-store .song-title { font-size: 21dp; font-weight: bold; line-height: 1.2; color: #fff; }
+.song-store .song-artist { font-size: 16dp; margin-top: 4dp; color: #ffffffa0; }
+.song-store .row-meta { display: block; flex-shrink: 1; min-width: 0; overflow: hidden; text-align: right; white-space: nowrap; }
+.song-store .row-meta .song-year, .song-store .row-meta .song-state { display: inline-block; position: static; margin: 0 0 0 14dp; font-size: 14dp; color: #ffffff80; }
+.song-store .row-meta .song-state.busy { color: #ff9933; }
+.song-store .row-meta .badge { vertical-align: middle; }
+.song-store .row-go { display: inline-block; visibility: hidden; flex-shrink: 0; margin-left: 16dp; padding: 6dp 14dp; font-size: 14dp; font-weight: bold; letter-spacing: 2dp; color: #101010; background-color: #e363c3; border-radius: 4dp; }
+.song-store .row-go.play { background-color: #77cc77; }
+.song-store .song-row.selected .row-go, .song-store .row-play:focus .row-go { visibility: visible; }
+.song-store .library-details { padding: 16dp 20dp; background-color: #00000060; border-left: 1dp #ffffff18; }
+.song-store .detail-art { display: block; width: 20vw; height: 20vw; margin: 0 auto; border-radius: 6dp; }
+.song-store .detail-copy { padding: 16dp 0 0; }
+.song-store .library-details h1 { font-size: 28dp; margin: 0 0 4dp; }
+.song-store .library-details h2 { font-size: 20dp; font-weight: normal; margin: 0 0 12dp; color: #ffffffd0; }
+.song-store .library-details .detail-meta { font-size: 15dp; margin: 0 0 4dp; color: #ffffff90; }
+.song-store .detail-badges { margin: 8dp 0 0; }
+.song-store .detail-play { display: block; width: 100%; box-sizing: border-box; margin: 16dp 0 10dp; padding: 12dp 0; font-size: 22dp; font-weight: bold; letter-spacing: 4dp; text-align: center; color: #101010; background-color: #77cc77; border-radius: 6dp; border-bottom-width: 0; }
+.song-store .detail-play.download { background-color: #e363c3; }
+.song-store .detail-play.busy { color: #ff9933; background-color: #ff993326; letter-spacing: 2dp; }
+.song-store .detail-play + .detail-play { margin-top: 0; }
+.song-store .detail-play:hover, .song-store .detail-play:focus { color: #000; background-color: #ff9933; }
+.song-store .detail-chips { display: block; margin-bottom: 12dp; }
+.song-store .chip { display: inline-block; margin: 0 6dp 6dp 0; padding: 7dp 12dp; font-size: 15dp; background-color: #ffffff16; border-radius: 4dp; border-bottom-width: 0; }
+.song-store .listen-link { border-radius: 4dp; border-bottom-width: 0; }
+.song-store.card-open .library-details { border-left: 3dp #ff9933; }
+.song-store.card-open .song-row.selected { border-left-color: #ff9933; background-color: #ff99332a; }
+.song-store .card-close { position: absolute; right: 10dp; top: 8dp; padding: 2dp 10dp; font-size: 24dp; color: #ffffffa0; border-bottom-width: 0; z-index: 1; }
+.song-store .card-list { display: block; margin: 2dp 0 14dp; }
+.song-store .card-row { display: block; width: 100%; box-sizing: border-box; margin: 0 0 3dp; padding: 7dp 12dp; font-size: 16dp; font-weight: bold; letter-spacing: 2dp; color: #ffffffd0; background-color: #ffffff10; border-radius: 4dp; border-bottom-width: 0; }
+.song-store .card-row.red { color: #e36363; }
+.song-store .card-row:hover { background-color: #ffffff24; }
+.song-store .card-row:focus { color: #101010; background-color: #ff9933; }
+.song-store .card-confirm { display: block; margin: 4dp 0 8dp; padding: 8dp 10dp; background-color: #00000060; border-left: 3dp #e36363; border-radius: 4dp; }
+.song-store .card-confirm .detail-state { font-size: 14dp; margin: 0 0 6dp; }
+.song-store .empty-library .card-row { width: auto; display: inline-block; margin-top: 8dp; }
+.song-store .list-options .options-page { display: block; }
+.song-store .list-options h1 { font-size: 30dp; margin: 14dp 0 12dp; }
+.song-store .list-options .option-row { display: flex; justify-content: space-between; align-items: center; font-size: 20dp; padding: 10dp 12dp; }
+.song-store .list-options .option-name { font-weight: bold; letter-spacing: 2dp; }
+.song-store .list-options .option-value { font-size: 16dp; color: #ffffff90; text-align: right; }
+.song-store .list-options button:focus { color: #101010; background-color: #ff9933; }
+.song-store .list-options button:focus .option-value { color: #101010; }

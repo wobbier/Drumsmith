@@ -5,84 +5,116 @@
     <link type="text/rcss" href="Library.rcss"/>
     <link type="text/rcss" href="Radio.rcss"/>
 </head>
-<body class="library-page" data-model="dlc_store">
+<body class="library-page song-store" data-model="dlc_store" data-class-card-open="card_open > 0">
     <div class="library-backdrop"></div>
+    <!-- From the kit (DRU-126): the rows are one list (nav-scope); Accept on a row opens its card, which is
+         the active list while card_open; LIST OPTIONS is a list of its own, each page a scope. The card and
+         the options come after the list in the markup, so they win while they show. Buttons with nav-skip
+         are mouse-only: Up/Down pass them by. -->
     <div class="library-header">
-        <button id="dlc-back" class="library-link" data-event-click="back"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
-        <button id="dlc-toggle-details" class="library-link" data-event-click="toggle_details"><span>{{details_open ? 'Hide details' : 'Show details'}}</span></button>
+        <button id="dlc-back" class="library-link nav-skip" data-event-click="back"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
+        <button id="dlc-toggle-details" class="library-link nav-skip" data-event-click="toggle_details"><span>{{details_open ? 'Hide details' : 'Show details'}}</span></button>
         <span class="library-heading">DOWNLOAD SONGS</span>
-        <button id="dlc-refresh" class="library-link" data-event-click="refresh"><span>Refresh</span></button>
-        <button id="dlc-library" class="library-link" data-event-click="library"><span>Installed songs</span></button>
+        <button id="dlc-refresh" class="library-link nav-skip" data-event-click="refresh"><span>Refresh</span></button>
+        <button id="dlc-library" class="library-link nav-skip" data-event-click="library"><span>Installed songs</span></button>
     </div>
-    <div id="song-list" class="library-list" data-class-full="!details_open">
+    <div id="song-list" class="library-list" nav-scope="nowrap" data-class-full="!details_open">
         <p class="library-status" data-if="status != ''">{{status}}</p>
-        <p class="empty-library" data-if="track_count == 0 && !loading">Nothing to show. Pick another filter, or set a DLC server under Settings.</p>
+        <div class="empty-library" data-if="track_count == 0 && !loading"><p>Nothing to show. Pick another filter, or set a DLC server under Settings.</p><button id="empty-options" class="card-row" data-event-click="open_options"><span>LIST OPTIONS</span></button></div>
         <div data-for="track : tracks">
             <h2 class="track-category" data-if="track.category != ''">{{track.category}}</h2>
             <div class="song-row" data-class-selected="selected == track.index" data-class-installed="track.installed" data-event-mouseover="select(track.index)">
-                <button class="art-button" data-event-click="select(track.index)" data-event-focus="select(track.index)"><img class="song-art" data-attr-src="track.art"/></button>
-                <button class="song-description has-actions" data-event-click="select(track.index)" data-event-focus="select(track.index)">
-                    <span class="song-title">{{track.title}}</span>
-                    <span class="song-artist">{{track.artist}}</span>
-                    <span class="song-year">{{track.year}}</span>
-                    <span class="song-badges"><span class="badge source" data-if="track.badge != ''">{{track.badge}}</span><span class="badge ds-ready" data-if="track.ds_ready">DS READY</span></span>
+                <button class="row-play" data-attrif-autofocus="selected == track.index" data-event-click="open_card(track.index)" data-event-dblclick="row_act(track.index)" data-event-focus="select(track.index)">
+                    <img class="song-art" data-attr-src="track.art"/>
+                    <span class="row-text">
+                        <span class="song-title">{{track.title}}</span>
+                        <span class="song-artist">{{track.artist}}</span>
+                    </span>
+                    <span class="row-meta">
+                        <span class="badge source" data-if="track.badge != ''">{{track.badge}}</span>
+                        <span class="badge ds-ready" data-if="track.ds_ready">DS READY</span>
+                        <span class="song-year">{{track.year}}</span>
+                        <span class="song-state" data-class-busy="track.busy">{{track.state}}</span>
+                    </span>
+                    <span class="row-go" data-if="!track.busy && !track.installed">GET</span>
+                    <span class="row-go update" data-if="!track.busy && track.update">UPDATE</span>
+                    <span class="row-go play" data-if="!track.busy && track.installed && !track.update">OPEN</span>
                 </button>
-                <div class="song-actions">
-                    <button class="song-action download" data-if="!track.installed && !track.busy" data-event-click="download(track.index)">DOWNLOAD TRACK</button>
-                    <button class="song-action download" data-if="track.update" data-event-click="update(track.index)">UPDATE</button>
-                    <button class="song-action play" data-if="track.installed && !track.locked" data-event-click="play(track.index)">PLAY</button>
-                    <button class="song-action tools" data-if="track.installed && tools" data-event-click="edit(track.index)">EDIT CHART</button>
-                </div>
-                <span class="song-notes">{{track.state}}</span>
             </div>
         </div>
     </div>
-    <div class="library-details" data-if="selected >= 0 && details_open">
+    <!-- The song's card: the details panel. Accept on a row opens it, its main action first (DOWNLOAD, UPDATE
+         or PLAY; while a download runs, its progress, which keeps the focus); Back goes back to the row. -->
+    <div id="song-card" class="library-details" data-if="selected >= 0 && details_open" data-attrif-nav-scope="card_open > 0">
+        <button id="card-close" class="card-close nav-skip" data-if="card_open > 0" data-event-click="close_card">&#xD7;</button>
         <img class="detail-art" data-attr-src="detail_art"/>
         <div class="detail-copy">
             <h1 id="detail-title-text">{{detail_title}}</h1>
             <h2>{{detail_artist}}</h2>
-            <p>{{detail_album}}</p>
-            <p>{{detail_source}}</p>
-            <p>{{detail_year}}</p>
+            <p class="detail-meta">{{detail_album}}</p>
+            <p class="detail-meta">{{detail_source}}</p>
+            <p class="detail-meta">{{detail_year}}</p>
             <p class="detail-badges"><span class="badge source" data-if="detail_badge != ''">{{detail_badge}}</span><span class="badge ds-ready" data-if="detail_ds_ready">DS READY</span></p>
-            <p data-if="detail_ds_ready">Charted for Drumsmith: open and closed hi-hat, rimshots and the rest of a real kit.</p>
-            <p data-if="detail_server != ''">{{detail_server}}</p>
-            <p class="detail-notes" data-if="detail_installed">Note Count: {{detail_notes}}</p>
-            <p class="detail-notes" data-if="!detail_installed">{{detail_files}} files to download</p>
-            <p class="detail-state" data-if="detail_state != ''">{{detail_state}}</p>
-            <button id="download-selected" class="detail-action pink" data-if="!detail_installed && !detail_busy" data-event-click="download(selected)">Download</button>
-            <button id="update-selected" class="detail-action pink" data-if="detail_update" data-event-click="update(selected)">Update</button>
-            <button id="play-selected" class="detail-action green" data-if="detail_installed && detail_lock_text == ''" data-event-click="play(selected)">PLAY</button>
+            <p class="detail-meta" data-if="detail_ds_ready">Charted for Drumsmith: open and closed hi-hat, rimshots and the rest of a real kit.</p>
+            <p class="detail-meta" data-if="detail_server != ''">{{detail_server}}</p>
+            <p class="detail-meta" data-if="detail_installed">Note Count: {{detail_notes}}</p>
+            <p class="detail-meta" data-if="!detail_installed">{{detail_files}} files to download</p>
+            <p class="detail-state" data-if="detail_state != '' && !detail_busy">{{detail_state}}</p>
             <p class="detail-state detail-lock" data-if="detail_installed && detail_lock_text != ''">{{detail_lock_text}}</p>
-            <button id="preview-selected" class="detail-action" data-if="!detail_busy" data-event-click="preview(selected)">Preview</button>
-            <button class="detail-action" data-if="detail_installed && tools" data-event-click="edit(selected)">Edit chart</button>
+            <!-- The card's list, in this order: DOWNLOAD, UPDATE or PLAY (a download's progress in their place), PREVIEW,
+                 REMOVE, LIST OPTIONS. card_land marks where a freshly opened card lands. -->
+            <button id="download-selected" class="detail-play download" data-if="!detail_installed && !detail_busy" data-attrif-autofocus="card_land > 0" data-event-click="download(selected)">DOWNLOAD TRACK</button>
+            <button id="update-selected" class="detail-play download" data-if="detail_update" data-attrif-autofocus="card_land > 0" data-event-click="update(selected)">UPDATE</button>
+            <button id="busy-selected" class="detail-play busy" data-if="detail_busy" data-attrif-autofocus="card_land > 0"><span>{{detail_state}}</span></button>
+            <button id="play-selected" class="detail-play" data-if="detail_installed && detail_lock_text == ''" data-attrif-autofocus="card_land > 0 && !detail_update" data-event-click="play(selected)">PLAY</button>
+            <div class="card-list">
+                <button id="preview-selected" class="card-row" data-if="!detail_busy" data-event-click="preview(selected)"><span>PREVIEW</span></button>
+                <button id="remove-selected" class="card-row red" data-if="detail_installed && !detail_busy && !detail_confirm_remove" data-event-click="remove(selected)"><span>REMOVE</span></button>
+                <div class="card-confirm" data-if="detail_confirm_remove" data-attrif-nav-scope="detail_confirm_remove">
+                    <p class="detail-state">Remove this song? Its folder is deleted from this computer.</p>
+                    <button id="remove-confirm" class="card-row red" data-event-click="remove_confirm"><span>YES, REMOVE IT</span></button>
+                    <button id="remove-cancel" class="card-row" autofocus="" data-event-click="remove_cancel"><span>KEEP IT</span></button>
+                </div>
+                <button id="card-options" class="card-row" data-event-click="open_options"><span>LIST OPTIONS</span></button>
+            </div>
+            <div class="detail-chips">
+                <button id="edit-selected" class="chip nav-skip" data-if="detail_installed && tools" data-event-click="edit(selected)">Edit chart (F4)</button>
+            </div>
             <p class="listen-caption">Hear the original on</p>
             <div class="listen-links">
-                <button class="listen-link" data-event-click="listen(0)">Spotify</button>
-                <button class="listen-link" data-event-click="listen(1)">Apple Music</button>
-                <button class="listen-link" data-event-click="listen(2)">YouTube Music</button>
+                <button class="listen-link nav-skip" data-event-click="listen(0)">Spotify</button>
+                <button class="listen-link nav-skip" data-event-click="listen(1)">Apple Music</button>
+                <button class="listen-link nav-skip" data-event-click="listen(2)">YouTube Music</button>
             </div>
-            <button id="remove-selected" class="detail-action red" data-if="detail_installed && !detail_busy && !detail_confirm_remove" data-event-click="remove(selected)">Remove</button>
-            <p class="detail-state" data-if="detail_confirm_remove">Remove this song? Its folder is deleted from this computer.</p>
-            <button id="remove-confirm" class="detail-action red" data-if="detail_confirm_remove" data-event-click="remove_confirm">Yes, remove it</button>
-            <button id="remove-cancel" class="detail-action" data-if="detail_confirm_remove" data-event-click="remove_cancel">Keep it</button>
         </div>
     </div>
     <div class="library-footer">
-        <button id="dlc-filters" class="library-link" data-event-click="toggle_filters"><span>Sorting: {{sort_name}} (Ascending) / Filter: {{filter_name}}</span></button>
+        <button id="dlc-filters" class="library-link nav-skip" data-event-click="toggle_filters"><span>Sorting: {{sort_name}} (Ascending) / Filter: {{filter_name}}</span></button>
         <span>{{track_count}} songs</span>
     </div>
-    <div class="filter-scrim" data-if="filters_open" data-event-click="toggle_filters"></div>
-    <div class="library-flyout" data-if="filters_open">
-        <button class="detail-action" data-event-click="toggle_filters">&lt; Back</button>
-        <h1>Sort</h1>
-        <button id="sort-default" data-class-active="sort == 0" data-event-click="sort(0)">Default</button>
-        <button id="sort-title" data-class-active="sort == 1" data-event-click="sort(1)">Title</button>
-        <button id="sort-artist" data-class-active="sort == 2" data-event-click="sort(2)">Artist</button>
-        <button id="sort-year" data-class-active="sort == 3" data-event-click="sort(3)">Year</button>
-        <h1>Filter</h1>
-        <button data-for="option : filters" data-class-active="filter == option.index" data-event-click="filter(option.index)">{{option.name}} ({{option.count}})</button>
+    <!-- LIST OPTIONS: a list of its own (options_open), each page a scope; Back goes from a page to the options,
+         then out (DLCMenuController::Back). The footer button opens it for the mouse; a click on the scrim closes it. -->
+    <div class="filter-scrim" data-if="options_open" data-event-click="close_options"></div>
+    <div id="list-options" class="library-flyout list-options" data-if="options_open">
+        <button id="options-back" class="detail-action nav-skip" data-event-click="options_back">&lt; Back</button>
+        <div class="options-page" data-if="options_page == 0" nav-scope="">
+            <h1>List options</h1>
+            <button id="opt-sort" class="option-row" data-attrif-autofocus="options_land > 0 && options_last != 2" data-event-click="options_go(1)"><span class="option-name">SORT</span><span class="option-value">{{sort_name}}</span></button>
+            <button id="opt-filter" class="option-row" data-attrif-autofocus="options_land > 0 && options_last == 2" data-event-click="options_go(2)"><span class="option-name">FILTER</span><span class="option-value">{{filter_name}}</span></button>
+            <button id="opt-refresh" class="option-row" data-event-click="refresh"><span class="option-name">REFRESH</span></button>
+            <button id="opt-installed" class="option-row" data-event-click="library"><span class="option-name">INSTALLED SONGS</span></button>
+        </div>
+        <div class="options-page" data-if="options_page == 1" nav-scope="">
+            <h1>Sort</h1>
+            <button id="sort-default" data-class-active="sort == 0" data-attrif-autofocus="sort == 0" data-event-click="sort(0)">Default</button>
+            <button id="sort-title" data-class-active="sort == 1" data-attrif-autofocus="sort == 1" data-event-click="sort(1)">Title</button>
+            <button id="sort-artist" data-class-active="sort == 2" data-attrif-autofocus="sort == 2" data-event-click="sort(2)">Artist</button>
+            <button id="sort-year" data-class-active="sort == 3" data-attrif-autofocus="sort == 3" data-event-click="sort(3)">Year</button>
+        </div>
+        <div class="options-page" data-if="options_page == 2" nav-scope="">
+            <h1>Filter</h1>
+            <button data-for="option : filters" data-class-active="filter == option.index" data-attrif-autofocus="filter == option.index" data-event-click="filter(option.index)">{{option.name}} ({{option.count}})</button>
+        </div>
     </div>
     <div id="track-radio-hover" data-event-mouseover="radio_show"></div>
     <div id="track-radio" data-if="radio_available" data-class-visible="radio_visible" data-event-mouseover="radio_show">
@@ -94,12 +126,12 @@
             <div id="radio-artist">{{radio_artist}}</div>
             <div class="radio-controls">
                 <div class="radio-progress">
-                    <input id="radio-seek" type="range" min="0" max="1000" step="1" data-attr-value="radio_progress" data-event-change="seek(ev.value)"/>
+                    <input id="radio-seek" class="nav-skip" type="range" min="0" max="1000" step="1" data-attr-value="radio_progress" data-event-change="seek(ev.value)"/>
                     <div class="radio-times"><span>{{radio_position}}</span><span>{{radio_duration}}</span></div>
                 </div>
-                <button id="radio-play" data-class-disabled="radio_locked > 0" data-event-click="radio_play">Play</button>
-                <button id="radio-pause" data-event-click="radio_pause"><span data-if="radio_paused == 0">Pause</span><span data-if="radio_paused > 0">Resume</span></button>
-                <button id="radio-skip" data-event-click="skip">Skip</button>
+                <button id="radio-play" class="nav-skip" data-class-disabled="radio_locked > 0" data-event-click="radio_play">Play</button>
+                <button id="radio-pause" class="nav-skip" data-event-click="radio_pause"><span data-if="radio_paused == 0">Pause</span><span data-if="radio_paused > 0">Resume</span></button>
+                <button id="radio-skip" class="nav-skip" data-event-click="skip">Skip</button>
             </div>
         </div>
     </div>

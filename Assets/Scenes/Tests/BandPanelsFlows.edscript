@@ -1,0 +1,103 @@
+# usage (from the repo root, with a scratch profile that has a hired member and no band name: the
+# panels save the band's name and looks to the profile):
+#   Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/BandPanelsFlows.edscript --profile <scratch Profile.json> --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro
+# THE BAND and BAND NAME (Docs/Hideout-and-Progression.md -> The band's looks, The
+# band's name) with the four pads' inputs alone: a member's BODY and SKIN changed and kept, a Back
+# that only lets go of a grabbed value, and the band renamed with ROLL A NAME and PAINT IT.
+# Written for a fresh session (the menu remembers rows for the life of the process).
+play
+wait-log entities, loaded in | 3000
+wait 60
+# A notice or a tour from the profile's first look: Back clears them (at the overview it does nothing).
+input-press Back
+wait 30
+input-press Back
+wait 120
+# The focus is on the label last on (GIGS in a fresh session).
+ui-assert-focused #menu-item-gigs
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #menu-item-the_band
+# THE BAND: the members, the player first
+input-press Gamepad/South
+wait 30
+ui-assert-visible #roster-panel | 1
+ui-assert-focused #roster-member-0
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #roster-member-1
+# Open the member: BODY first
+input-press Gamepad/South
+wait 30
+ui-assert-visible #roster-edit | 1
+ui-assert-focused #roster-body-row
+# Grab BODY, step it, and a Back only lets go (the member stays open)
+# (grabbed: Up steps the value and the focus stays; :adjusting is a pseudo-class, which
+# ui-assert-class can't see, so the Back and the Down below are the check)
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadUp
+wait 20
+input-press Back
+wait 10
+ui-assert-visible #roster-edit | 1
+ui-assert-focused #roster-body-row
+# SKIN: grab, step, let go with Accept (still grabbed, the Down after would step it instead of moving)
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #roster-skin-row
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadUp
+wait 20
+input-press Gamepad/South
+wait 6
+# KEEP IT: saved, back on the member's row
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #roster-save
+input-press Gamepad/South
+wait 30
+ui-assert-visible #roster-edit | 0
+ui-assert-visible #roster-status | 1
+ui-assert-focused #roster-member-1
+# Back closes the panel onto THE BAND
+input-press Back
+wait 30
+ui-assert-visible #roster-panel | 0
+ui-assert-focused #menu-item-the_band
+# BAND NAME: ROLL A NAME twice, then PAINT IT
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-band_name
+input-press Gamepad/South
+wait 30
+ui-assert-visible #band-name-panel | 1
+ui-assert-focused #band-name-roll
+input-press Gamepad/South
+wait 6
+input-press Gamepad/South
+wait 20
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #band-name-save
+input-press Gamepad/South
+wait 30
+ui-assert-visible #band-name-panel | 0
+ui-assert-focused #menu-item-band_name
+ui-assert-text #band-name-link | The band: Paradiddle Riot (rename)
+# At the overview Back does nothing
+input-press Back
+wait 10
+ui-assert-focused #menu-item-band_name
+stop
+wait 10
+quit

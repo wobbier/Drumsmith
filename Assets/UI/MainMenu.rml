@@ -3,11 +3,12 @@
     <title>Drumsmith</title>
     <link type="text/rcss" href="Drumsmith.rcss"/>
     <link type="text/rcss" href="Radio.rcss"/>
+    <link type="text/rcss" href="SettingsRows.rcss"/>
     <link type="text/rcss" href="MainMenu.rcss"/>
 </head>
-<body class="main-menu-page" data-model="main_menu" data-class-hideout="hideout > 0" data-class-basement="hideout > 0 && hideout_tier == 0" data-class-garage="hideout > 0 && hideout_tier == 1" data-class-rehearsal="hideout > 0 && hideout_tier == 2" data-class-studio="hideout > 0 && hideout_tier == 3">
+<body class="main-menu-page" data-model="main_menu" data-class-hideout="hideout > 0" data-class-basement="hideout > 0 && hideout_tier == 0" data-class-garage="hideout > 0 && hideout_tier == 1" data-class-rehearsal="hideout > 0 && hideout_tier == 2" data-class-studio="hideout > 0 && hideout_tier == 3" data-class-flat="hideout == 0">
     <div class="menu-shade" data-if="hideout == 0 || settings_open"></div>
-    <!-- The hideout (Docs/Hideout-and-Progression.md): the room is the menu; a label over each station. -->
+    <!-- The hideout (Docs/Hideout-and-Progression.md): the room is the menu; a label over each prop. -->
     <div id="hideout" data-if="hideout > 0 && !settings_open">
         <div id="hideout-overlay" data-if="debug_overlay_hidden == 0">
         <div id="hideout-header" data-if="hideout_focus < 0 && roster_open == 0">
@@ -15,96 +16,133 @@
             <p class="hideout-room">{{hideout_room}}</p>
             <p class="hideout-goal">{{hideout_goal}}</p>
             <p class="hideout-funds">{{hideout_funds}}</p>
+            <!-- Mouse only (tab-index: none): BAND NAME and THE BAND are labels in the room. -->
             <button id="band-name-link" class="band-link" data-event-click="band_name_edit">{{band_label}}</button>
             <button id="band-roster-link" class="band-link" data-if="roster_count > 0" data-event-click="roster_open">{{roster_label}}</button>
         </div>
-        <!-- The band panel (Hideout::FillRoster): each hired member's look and name; the room's figure is the preview. -->
+        <!-- The band panel (Hideout::FillRoster): each hired member's look and name; the room's figure is the preview.
+             From the kit (Docs/Hideout-and-Progression.md → The band's looks): the members are a list
+             (the player first); Accept opens one, whose rows are a later list. BODY and SKIN are value
+             rows (nav-adjust: Accept grabs, Up and Down step, Accept or Back let go). The name field
+             sits outside the rows: a keyboard's, which the kit passes over. -->
         <div id="roster-panel" data-if="roster_open > 0">
             <h2>You and the band</h2>
-            <div class="roster-members">
-                <button class="roster-member" data-for="member : roster_members" data-class-on="member.on > 0" data-event-click="roster_edit(member.index)" data-event-mouseover="roster_hover(member.index)" data-event-mouseout="roster_hover(-1)" data-event-focus="roster_hover(member.index)" data-event-blur="roster_hover(-1)"><span class="roster-name">{{member.name}}</span><span class="roster-seat">{{member.seat}}{{member.changed > 0 ? ' (made over)' : ''}}</span></button>
+            <div class="roster-members" nav-scope="">
+                <button class="roster-member" data-for="member : roster_members" data-attr-id="'roster-member-' + member.index" data-attrif-autofocus="member.index == roster_at" data-class-on="member.on > 0" data-event-click="roster_edit(member.index)" data-event-mouseover="roster_hover(member.index)" data-event-mouseout="roster_hover(-1)" data-event-focus="roster_hover(member.index)" data-event-blur="roster_hover(-1)"><span class="roster-name">{{member.name}}</span><span class="roster-seat">{{member.seat}}{{member.changed > 0 ? ' (made over)' : ''}}</span></button>
             </div>
             <div id="roster-edit" data-if="roster_editing > 0">
                 <p class="roster-note" data-if="roster_player > 0">You, at the drums. Your name and the look you play in, here and on stage.</p>
                 <p class="roster-note" data-if="roster_player == 0">Your {{roster_seat}}. They came to the audition as {{roster_came}}.<span data-if="roster_here == 0"> They're not in this room; you'll see them on stage.</span></p>
                 <label class="roster-label" for="roster-name-input">Name</label>
                 <input id="roster-name-input" type="text" maxlength="24" data-value="roster_name_input"/>
-                <div class="roster-step"><button id="roster-body-prev" class="roster-arrow" data-event-click="roster_body(-1)">&lt;</button><span>{{roster_body}}</span><button id="roster-body-next" class="roster-arrow" data-event-click="roster_body(1)">&gt;</button></div>
-                <div class="roster-step"><button id="roster-skin-prev" class="roster-arrow" data-event-click="roster_skin(-1)">&lt;</button><span>{{roster_skin}}</span><button id="roster-skin-next" class="roster-arrow" data-event-click="roster_skin(1)">&gt;</button></div>
-                <div class="band-name-buttons">
-                    <button id="roster-save" class="band-button save" data-event-click="roster_save">KEEP IT</button>
-                    <button id="roster-cancel" class="band-button" data-event-click="roster_cancel">Never mind</button>
-                    <button id="roster-default" class="band-button" data-if="roster_changed > 0" data-event-click="roster_default">{{roster_player > 0 ? 'As you started' : 'As they came'}}</button>
+                <p class="roster-keyboard">The name takes a keyboard: click the box, or Tab to it.</p>
+                <div id="roster-rows" nav-scope="">
+                    <div id="roster-body-row" class="roster-step roster-row" nav-adjust="" data-attrif-autofocus="roster_editing > 0 && roster_reset == 0" data-event-adjust="roster_body(ev.delta)"><span class="roster-row-label">BODY</span><button id="roster-body-prev" class="roster-arrow nav-skip" data-event-click="roster_body(-1)">&lt;</button><span id="roster-body-value" class="roster-row-value">{{roster_body}}</span><button id="roster-body-next" class="roster-arrow nav-skip" data-event-click="roster_body(1)">&gt;</button></div>
+                    <div id="roster-skin-row" class="roster-step roster-row" nav-adjust="" data-event-adjust="roster_skin(ev.delta)"><span class="roster-row-label">SKIN</span><button id="roster-skin-prev" class="roster-arrow nav-skip" data-event-click="roster_skin(-1)">&lt;</button><span id="roster-skin-value" class="roster-row-value">{{roster_skin}}</span><button id="roster-skin-next" class="roster-arrow nav-skip" data-event-click="roster_skin(1)">&gt;</button></div>
+                    <button id="roster-save" class="band-button save roster-row" data-attrif-autofocus="roster_reset > 0" data-event-click="roster_save">KEEP IT</button>
+                    <button id="roster-default" class="band-button roster-row" data-if="roster_changed > 0" data-event-click="roster_default">{{roster_player > 0 ? 'AS YOU STARTED' : 'AS THEY CAME'}}</button>
+                    <button id="roster-cancel" class="band-button roster-row" data-event-click="roster_cancel">NEVER MIND</button>
                 </div>
             </div>
             <p class="roster-hint" data-if="roster_editing == 0">Pick someone (you too) to change their look or their name. It's saved, and it's how they look on stage too.</p>
-            <p class="roster-status" data-if="roster_status != ''">{{roster_status}}</p>
-            <button id="roster-close" class="band-button" data-event-click="roster_close">Done</button>
+            <p id="roster-status" class="roster-status" data-if="roster_status != ''">{{roster_status}}</p>
+            <button id="roster-close" class="band-button nav-skip" data-event-click="roster_close">Done</button>
         </div>
+        <!-- BAND NAME: the field takes a keyboard; ROLL A NAME, PAINT IT and NEVER MIND are the kit's list. -->
         <div id="band-name-panel" data-if="band_naming > 0">
             <h2>Name the band</h2>
             <p>It goes on the bedsheet and the kick drum. You can change it later.</p>
             <input id="band-name-input" type="text" maxlength="28" placeholder="BAND NAME TBD" data-value="band_name_input"/>
-            <div class="band-name-buttons">
-                <button id="band-name-save" class="band-button save" data-event-click="band_name_save">PAINT IT</button>
-                <button id="band-name-cancel" class="band-button" data-event-click="band_name_cancel">Never mind</button>
+            <p class="band-name-keyboard">Type one on a keyboard, or roll one.</p>
+            <div id="band-name-rows" class="band-name-rows" nav-scope="">
+                <button id="band-name-roll" class="band-button roll" data-attrif-autofocus="band_name_input == ''" data-event-click="band_name_roll">ROLL A NAME</button>
+                <button id="band-name-save" class="band-button save" data-attrif-autofocus="band_name_input != ''" data-event-click="band_name_save">PAINT IT</button>
+                <button id="band-name-cancel" class="band-button" data-event-click="band_name_cancel">NEVER MIND</button>
             </div>
         </div>
-        <div data-for="station : stations">
-            <button class="station-label" data-attrif-autofocus="station.index == 0" data-if="station.shown > 0 && roster_open == 0" data-style-left="station.left" data-style-top="station.top" data-style-transform="station.tilt" data-event-click="station(station.index)" data-event-mouseover="station_hover(station.index)" data-event-mouseout="station_hover(-1)" data-event-focus="station_hover(station.index)" data-event-blur="station_hover(-1)"><span class="station-name">{{station.label}}</span></button>
+        <!-- The menu (UI/FrontEndMenu.h, Assets/UI/FrontEnd.json; Hideout::UpdateLabels): a label over
+             each entry's prop; an entry with no prop here (EXIT) is a corner label. One scope: Up and
+             Down walk the labels in the menu's order, the same in every room, and wrap; the pointer
+             hovers and clicks any of them. -->
+        <div id="room-menu" nav-scope="" data-if="menu_shown > 0">
+            <div data-for="tag : menu_tags">
+                <button class="station-label" data-if="tag.corner == 0 && tag.shown > 0" data-attr-id="tag.corner == 0 ? 'menu-item-' + tag.id : ''" data-attrif-autofocus="tag.on > 0" data-class-lit="tag.lit > 0" data-style-left="tag.left" data-style-top="tag.top" data-style-transform="tag.tilt" data-event-click="menu_pick(tag.id)" data-event-focus="menu_focus(tag.id)" data-event-mouseover="station_hover(tag.station)" data-event-mouseout="station_hover(-1)"><span class="station-name">{{tag.label}}</span></button>
+            </div>
+            <div id="hideout-corner">
+                <span data-for="tag : menu_tags"><button class="corner-link menu-corner" data-if="tag.corner > 0 && tag.shown > 0" data-attr-id="tag.corner > 0 ? 'menu-item-' + tag.id : ''" data-attrif-autofocus="tag.on > 0" data-event-click="menu_pick(tag.id)" data-event-focus="menu_focus(tag.id)">{{tag.label}}</button></span>
+                <button id="hideout-debug-link" class="corner-link" data-if="debug_allowed > 0" data-event-click="debug_toggle">Debug (F2)</button>
+            </div>
         </div>
+        <!-- The station panels (Hideout::Fill*). From the kit (Docs/Hideout-and-Progression.md → The
+             panels from the kit) each panel is a list (nav-scope) worked with Up, Down, Accept and
+             Back: the gig board and the records drill in, one list active at a time. < Back and
+             the debug buttons are the mouse's (nav-skip). -->
         <div id="hideout-focus" data-if="hideout_focus >= 0" data-class-wide="hideout_panel == 'collection'">
             <h1>{{hideout_title}}</h1>
             <p>{{hideout_hint}}</p>
-            <div id="hideout-records" class="hideout-panel" data-if="hideout_panel == 'records'">
-                <div class="record-row" data-for="record : records" data-class-head="record.value == ''"><span>{{record.name}}</span><span>{{record.value}}</span></div>
+            <!-- STATS: read-only; the section headings are the stops, so Up and Down scroll a section at a time. -->
+            <div id="hideout-records" class="hideout-panel" nav-scope="" data-if="hideout_panel == 'records'">
+                <div class="record-row" data-for="record : records" data-attr-id="'stats-row-' + record.index" data-class-head="record.head > 0" data-class-last="record.last > 0" data-attrif-autofocus="record.index == 0"><span>{{record.name}}</span><span>{{record.value}}</span></div>
             </div>
-            <div id="hideout-wishlist" class="hideout-panel" data-if="hideout_panel == 'wishlist'">
-                <div class="wish-row" data-for="wish : wishes" data-class-got="wish.got > 0">
-                    <div class="wish-title"><span class="wish-box">{{wish.got > 0 ? 'X' : ''}}</span><span class="wish-name">{{wish.name}}</span><button class="wish-show" data-event-click="wish_show(wish.item)">SHOW ME</button></div>
+            <!-- WISHLIST: a row per item; Accept is SHOW ME, and the panel comes back to the row after. -->
+            <div id="hideout-wishlist" class="hideout-panel" nav-scope="" data-if="hideout_panel == 'wishlist'">
+                <div class="wish-row" data-for="wish : wishes" data-attr-id="'wish-' + wish.index" data-attrif-autofocus="wish.index == wish_at" data-class-got="wish.got > 0" data-event-click="wish_show(wish.item, wish.index)">
+                    <div class="wish-title"><span class="wish-box">{{wish.got > 0 ? 'X' : ''}}</span><span class="wish-name">{{wish.name}}</span><span class="wish-show">SHOW ME</span></div>
                     <p class="wish-how" data-if="wish.how != ''">{{wish.how}}</p>
                     <p class="wish-description">{{wish.description}}</p>
                 </div>
             </div>
-            <div id="hideout-gigs" class="hideout-panel" data-if="hideout_panel == 'gigs'">
+            <!-- GIGS: every card, and under a story set's card a line for each of its songs. One list
+                 for the kit, whose rows change with gig_level (the rest carry nav-skip): 0 the cards
+                 (an audition's candidates, a set's heading, a side gig's PLAY THE GIG); Accept on a
+                 set makes its songs the rows (1); Accept on a song that can be practised makes its
+                 PLAY / PRACTISE the rows (2). The pointer clicks any song's buttons at any time. -->
+            <div id="hideout-gigs" class="hideout-panel" nav-scope="" data-if="hideout_panel == 'gigs'">
                 <div id="guitar-seat" data-if="guitar_seat > 0">
-                    <button id="guitar-seat-join" class="seat-button" data-class-listening="guitar_seat_state == 1" data-class-joined="guitar_seat_state == 2" data-event-click="guitar_seat"><span>{{guitar_seat_label}}</span></button>
-                    <button id="guitar-seat-difficulty" class="seat-button joined" data-if="guitar_seat_state == 2" data-event-click="guitar_seat_difficulty"><span>Guitar: {{guitar_seat_difficulty}}</span></button>
+                    <button id="guitar-seat-join" class="seat-button" data-class-nav-skip="gig_level != 0" data-class-listening="guitar_seat_state == 1" data-class-joined="guitar_seat_state == 2" data-event-click="guitar_seat"><span>{{guitar_seat_label}}</span></button>
+                    <button id="guitar-seat-difficulty" class="seat-button joined" data-if="guitar_seat_state == 2" data-class-nav-skip="gig_level != 0" data-event-click="guitar_seat_difficulty"><span>Guitar: {{guitar_seat_difficulty}}</span></button>
                     <p class="seat-note" data-if="guitar_seat_state == 2">The guitarist plays along where a song has a guitar part. The gig is still won or lost on the drums.</p>
                 </div>
                 <div class="gig-line" data-for="gig : gigs">
-                    <div class="gig-card" data-if="gig.song < 0" data-class-locked="gig.state == 'LOCKED'">
-                        <div class="gig-title"><span>{{gig.name}}</span><span class="gig-state" data-if="gig.state != ''">{{gig.state}}</span></div>
+                    <div class="gig-card" data-if="gig.song < 0" data-attr-id="'gig-' + gig.index" data-class-locked="gig.locked > 0" data-class-opened="gig.index == gig_open">
+                        <button class="gig-head" data-attr-id="'gig-head-' + gig.index" data-class-row="gig.head > 0 && gig_level == 0" data-attrif-autofocus="gig.head > 0 && gig.index == gig_at && gig_level == 0" data-event-click="gig_open(gig.index)"><span class="gig-name">{{gig.name}}</span><span class="gig-state" data-if="gig.state != ''">{{gig.state}}</span></button>
                         <p>{{gig.description}}</p>
                         <p class="gig-detail">{{gig.detail}}</p>
                         <p class="gig-songs" data-if="gig.songs != ''">{{gig.songs}}</p>
-                        <button class="gig-play" data-if="gig.open > 0" data-event-click="gig_play(gig.index)">{{gig.play}}</button>
-                        <button class="gig-play" data-if="gig.candidates > 0" data-event-click="audition_pick(gig.index, 0)">{{gig.candidate0}}</button>
-                        <button class="gig-play" data-if="gig.candidates > 1" data-event-click="audition_pick(gig.index, 1)">{{gig.candidate1}}</button>
-                        <button class="gig-play" data-if="gig.candidates > 2" data-event-click="audition_pick(gig.index, 2)">{{gig.candidate2}}</button>
-                        <button class="gig-play gig-skip" data-if="gig.can_skip > 0" data-event-click="audition_skip(gig.index)">KEEP THE SEAT EMPTY</button>
+                        <button class="gig-play" data-attr-id="'gig-play-' + gig.index" data-if="gig.open > 0" data-class-nav-skip="gig_level != 0" data-attrif-autofocus="gig.index == gig_at && gig_level == 0" data-event-click="gig_play(gig.index)">{{gig.play}}</button>
+                        <button class="gig-play" data-attr-id="'gig-take-' + gig.index + '-0'" data-if="gig.candidates > 0" data-class-nav-skip="gig_level != 0" data-attrif-autofocus="gig.index == gig_at && gig_level == 0" data-event-click="audition_pick(gig.index, 0)">{{gig.candidate0}}</button>
+                        <button class="gig-play" data-attr-id="'gig-take-' + gig.index + '-1'" data-if="gig.candidates > 1" data-class-nav-skip="gig_level != 0" data-event-click="audition_pick(gig.index, 1)">{{gig.candidate1}}</button>
+                        <button class="gig-play" data-attr-id="'gig-take-' + gig.index + '-2'" data-if="gig.candidates > 2" data-class-nav-skip="gig_level != 0" data-event-click="audition_pick(gig.index, 2)">{{gig.candidate2}}</button>
+                        <button class="gig-play gig-skip" data-attr-id="'gig-skip-' + gig.index" data-if="gig.can_skip > 0" data-class-nav-skip="gig_level != 0" data-event-click="audition_skip(gig.index)">KEEP THE SEAT EMPTY</button>
                         <div class="gig-debug" data-if="debug_allowed > 0 && gig.story_songs > 0"><span>DEBUG: PLAY SONG</span>
-                            <button data-if="gig.story_songs > 0" data-event-click="gig_song(gig.index, 0)">1</button>
-                            <button data-if="gig.story_songs > 1" data-event-click="gig_song(gig.index, 1)">2</button>
-                            <button data-if="gig.story_songs > 2" data-event-click="gig_song(gig.index, 2)">3</button>
-                            <button data-if="gig.story_songs > 3" data-event-click="gig_song(gig.index, 3)">4</button>
-                            <button data-if="gig.story_songs > 4" data-event-click="gig_song(gig.index, 4)">5</button></div>
+                            <button class="nav-skip" data-if="gig.story_songs > 0" data-event-click="gig_song(gig.index, 0)">1</button>
+                            <button class="nav-skip" data-if="gig.story_songs > 1" data-event-click="gig_song(gig.index, 1)">2</button>
+                            <button class="nav-skip" data-if="gig.story_songs > 2" data-event-click="gig_song(gig.index, 2)">3</button>
+                            <button class="nav-skip" data-if="gig.story_songs > 3" data-event-click="gig_song(gig.index, 3)">4</button>
+                            <button class="nav-skip" data-if="gig.story_songs > 4" data-event-click="gig_song(gig.index, 4)">5</button></div>
                     </div>
-                    <div class="gig-song" data-if="gig.song >= 0" data-class-beaten="gig.beaten > 0" data-class-locked="gig.locked > 0">
-                        <div class="song-title"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span><button class="song-play" data-if="gig.open > 0" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button><button class="song-play song-practise" data-if="gig.practise > 0" data-event-click="gig_practise(gig.index, gig.song)">PRACTISE</button></div>
-                        <div class="gig-debug" data-if="debug_allowed > 0 && gig.beaten == 0"><button data-event-click="debug_gig_complete(gig.set_id, gig.song)">DEBUG: MARK COMPLETE</button></div>
+                    <!-- A set's song: beaten (ticked), open to play, or locked behind the one before. -->
+                    <div class="gig-song" data-if="gig.song >= 0" data-class-beaten="gig.beaten > 0" data-class-locked="gig.locked > 0" data-class-of-open="gig.index == gig_open">
+                        <div class="song-title">
+                            <button class="song-row" data-attr-id="'gig-song-' + gig.index + '-' + gig.song" data-class-nav-skip="gig_level != 1 || gig.index != gig_open" data-class-chosen="gig.index == gig_open && gig.song == gig_song" data-attrif-autofocus="gig_level == 1 && gig.index == gig_open && gig.song == gig_song_at" data-event-click="gig_line_pick(gig.index, gig.song)"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span></button>
+                            <button class="song-play" data-attr-id="gig.index == gig_open && gig.song == gig_song ? 'gig-choice-play-' + gig.index : ''" data-if="gig.open > 0" data-class-nav-skip="gig_level != 2 || gig.index != gig_open || gig.song != gig_song" data-attrif-autofocus="gig_level == 2 && gig.index == gig_open && gig.song == gig_song" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button>
+                            <button class="song-play song-practise" data-attr-id="gig.index == gig_open && gig.song == gig_song ? 'gig-choice-practise-' + gig.index : ''" data-if="gig.practise > 0" data-class-nav-skip="gig_level != 2 || gig.index != gig_open || gig.song != gig_song" data-attrif-autofocus="gig_level == 2 && gig.index == gig_open && gig.song == gig_song && gig.open == 0" data-event-click="gig_practise(gig.index, gig.song)">PRACTISE</button>
+                        </div>
                         <p class="song-note" data-if="gig.detail != ''">{{gig.detail}}</p>
+                        <div class="gig-debug" data-if="debug_allowed > 0 && gig.beaten == 0"><button class="nav-skip" data-event-click="debug_gig_complete(gig.set_id, gig.song)">DEBUG: MARK COMPLETE</button></div>
                     </div>
                 </div>
             </div>
-            <!-- The records station (Hideout::FillCollection): what the player owns, the most played on top, the picked record and three ways to play it. -->
-            <div id="hideout-collection" class="hideout-panel" data-if="hideout_panel == 'collection'">
+            <!-- RECORDS (the records station, Hideout::FillCollection): the covers are the list, across
+                 the most-played strip and the grid; focusing one picks it; Accept opens its three
+                 actions as the list (coll_actions), Back returns to the cover. -->
+            <div id="hideout-collection" class="hideout-panel" data-attrif-nav-scope="coll_actions == 0" data-if="hideout_panel == 'collection'">
                 <p class="coll-counts">{{coll_counts}}</p>
                 <p class="coll-next" data-if="coll_next_tape != ''">{{coll_next_tape}}</p>
                 <p class="coll-next" data-if="coll_next_vinyl != ''">{{coll_next_vinyl}}</p>
                 <div class="coll-head" data-if="coll_strip.size > 0">MOST PLAYED</div>
                 <div class="coll-strip" data-if="coll_strip.size > 0">
-                    <button class="coll-tile top" data-for="top : coll_strip" data-class-on="top.on > 0" data-event-click="coll_pick(top.index)" data-event-focus="coll_pick(top.index)"><span class="coll-cover"><img data-attr-src="top.art"/><span class="coll-mark" data-class-tape="top.cls == 'tape'" data-class-vinyl="top.cls == 'vinyl'" data-class-gold="top.cls == 'gold'">{{top.mark}}</span><span class="coll-rank">{{top.rank}}</span></span><span class="coll-name">{{top.title}}</span><span class="coll-line">{{top.plays}}</span></button>
+                    <button class="coll-tile top" data-for="top : coll_strip" data-attr-id="'coll-top-' + top.at" data-class-on="top.on > 0" data-attrif-autofocus="top.at == coll_at" data-event-click="coll_open(top.index, top.at)" data-event-focus="coll_pick(top.index, top.at)"><span class="coll-cover"><img data-attr-src="top.art"/><span class="coll-mark" data-class-tape="top.cls == 'tape'" data-class-vinyl="top.cls == 'vinyl'" data-class-gold="top.cls == 'gold'">{{top.mark}}</span><span class="coll-rank">{{top.rank}}</span></span><span class="coll-name">{{top.title}}</span><span class="coll-line">{{top.plays}}</span></button>
                 </div>
                 <div class="coll-detail" data-if="coll_pick >= 0">
                     <img class="coll-art" data-attr-src="coll_art"/>
@@ -114,29 +152,50 @@
                         <p class="coll-artist">{{coll_artist}}</p>
                         <p class="coll-plays">{{coll_plays}}</p>
                         <p class="coll-upgrade">{{coll_upgrade}}</p>
-                        <div class="coll-actions">
-                            <button id="coll-radio" class="coll-action" data-event-click="coll_radio">ON THE RADIO</button>
-                            <button id="coll-play" class="coll-action play" data-event-click="coll_play">PLAY IT</button>
+                        <!-- In the kit's order only while open (.open); the mouse clicks them any time. -->
+                        <div class="coll-actions" data-class-open="coll_actions > 0" data-attrif-nav-scope="coll_actions > 0">
+                            <button id="coll-play" class="coll-action play" data-attrif-autofocus="coll_actions > 0" data-event-click="coll_play">PLAY IT</button>
                             <button id="coll-practise" class="coll-action" data-event-click="coll_practise">PRACTISE IT</button>
+                            <button id="coll-radio" class="coll-action" data-event-click="coll_radio">ON THE RADIO</button>
                         </div>
                         <p class="coll-status" data-if="coll_status != ''">{{coll_status}}</p>
                     </div>
                 </div>
                 <div class="coll-head" data-if="coll_count > 0">THE COLLECTION</div>
                 <div class="coll-grid" data-if="coll_count > 0">
-                    <button class="coll-tile" data-for="rec : coll_records" data-class-on="rec.on > 0" data-event-click="coll_pick(rec.index)" data-event-focus="coll_pick(rec.index)"><span class="coll-cover"><img data-attr-src="rec.art"/><span class="coll-mark" data-class-tape="rec.cls == 'tape'" data-class-vinyl="rec.cls == 'vinyl'" data-class-gold="rec.cls == 'gold'">{{rec.mark}}</span></span><span class="coll-name">{{rec.title}}</span><span class="coll-line">{{rec.line}}</span></button>
+                    <button class="coll-tile" data-for="rec : coll_records" data-attr-id="'coll-rec-' + rec.index" data-class-on="rec.on > 0" data-attrif-autofocus="rec.at == coll_at" data-event-click="coll_open(rec.index, rec.at)" data-event-focus="coll_pick(rec.index, rec.at)"><span class="coll-cover"><img data-attr-src="rec.art"/><span class="coll-mark" data-class-tape="rec.cls == 'tape'" data-class-vinyl="rec.cls == 'vinyl'" data-class-gold="rec.cls == 'gold'">{{rec.mark}}</span></span><span class="coll-name">{{rec.title}}</span><span class="coll-line">{{rec.line}}</span></button>
+                </div>
+            </div>
+            <!-- RADIO: what's playing, and its own rows (TrackRadioUtils' events; VOLUME is a value row:
+                 Accept grabs it, Up and Down change it, Accept or Back let go). -->
+            <div id="hideout-radio" class="hideout-panel" nav-scope="" data-if="hideout_panel == 'radio'">
+                <div class="radio-now">
+                    <img class="radio-now-art" data-attr-src="radio_art"/>
+                    <div class="radio-now-about">
+                        <p class="radio-now-caption">{{radio_available ? (radio_paused > 0 ? 'PAUSED' : 'NOW PLAYING') : 'NOTHING ON'}}</p>
+                        <p class="radio-now-title">{{radio_title}}</p>
+                        <p class="radio-now-artist">{{radio_artist}}</p>
+                        <p class="radio-now-time" data-if="radio_available">{{radio_position}} / {{radio_duration}}</p>
+                    </div>
+                </div>
+                <p class="radio-now-lock" data-if="radio_locked > 0">{{radio_lock_text}}</p>
+                <button id="radio-row-play" class="radio-row" autofocus="" data-class-disabled="radio_locked > 0" data-event-click="radio_play"><span>PLAY THIS SONG</span></button>
+                <button id="radio-row-pause" class="radio-row" data-event-click="radio_pause"><span>{{radio_paused > 0 ? 'RESUME' : 'PAUSE'}}</span></button>
+                <button id="radio-row-skip" class="radio-row" data-event-click="skip"><span>SKIP</span></button>
+                <div id="radio-row-volume" class="radio-row volume" nav-adjust="" data-event-adjust="radio_volume_step(ev.delta)">
+                    <span class="radio-row-label">VOLUME</span>
+                    <button class="radio-step nav-skip" data-event-click="radio_volume_step(-1)">-</button>
+                    <span class="radio-volume-bar"><span class="radio-volume-fill" data-style-width="radio_volume + '%'"></span></span>
+                    <button class="radio-step nav-skip" data-event-click="radio_volume_step(1)">+</button>
+                    <span class="radio-row-value">{{radio_volume}}%</span>
                 </div>
             </div>
             <p class="hideout-status" data-if="hideout_status != ''">{{hideout_status}}</p>
-            <button id="hideout-back" class="menu-link blue" data-event-click="hideout_back">&lt; Back<span class="underline"></span></button>
-        </div>
-        <div id="hideout-corner" data-if="hideout_focus < 0 && roster_open == 0">
-            <button id="hideout-vocals" class="corner-link" onclick="load-scene:Assets/Vocals.lvl">Vocal Test</button>
-            <button id="hideout-exit" class="corner-link" onclick="quit">Exit</button>
-            <button id="hideout-debug-link" class="corner-link" data-if="debug_allowed > 0" data-event-click="debug_toggle">Debug (F2)</button>
+            <button id="hideout-back" class="menu-link blue nav-skip" data-event-click="hideout_back">&lt; Back<span class="underline"></span></button>
         </div>
         <div id="hideout-reveal" data-if="hideout_reveal != ''"><span>{{hideout_reveal}}</span><p class="reveal-how" data-if="hideout_reveal_how != ''">{{hideout_reveal_how}}</p></div>
-        <div id="hideout-notice" data-if="hideout_notice != ''">
+        <!-- The notice holds the kit while it shows (a scope after the panels, so it wins over them). -->
+        <div id="hideout-notice" nav-scope="" data-if="hideout_notice != ''">
             <h2>{{hideout_notice_title}}</h2>
             <p>{{hideout_notice}}</p>
             <button id="hideout-notice-ok" class="menu-link green" autofocus data-event-click="dismiss_notice">OK<span class="underline"></span></button>
@@ -233,209 +292,244 @@
             <p id="debug-status" class="debug-status">{{debug_status}}</p>
         </div>
     </div>
-    <div id="main-menu" data-if="!settings_open && hideout == 0">
+    <!-- In a room: the focused label's hint (while the keys or the kit lead) and the pads' legend. -->
+    <div id="menu-foot" data-if="menu_shown > 0 && hideout > 0 && debug_overlay_hidden == 0">
+        <p id="menu-hint" data-if="menu_hint != ''">{{menu_hint}}</p>
+        <div id="menu-legend" data-if="menu_kit > 0"><span>TOMS MOVE</span><span>SNARE PICKS</span><span>CRASH GOES BACK</span></div>
+    </div>
+    <!-- With no room (UI/FrontEndMenu.h, Assets/UI/FrontEnd.json; Docs/UI-and-Menus.md): the same
+         entries as a column of words, one scope. -->
+    <div id="front-end" data-if="menu_shown > 0 && hideout == 0">
         <img class="brand-logo" src="img/2x/Asset 2@2x.png"/>
         <img class="brand-underline" src="img/Underline.png"/>
-        <div class="main-menu-items">
-            <button id="play" class="menu-link blue" autofocus data-event-click="open_library">PLAY<span class="underline"></span></button>
-            <button id="practice" class="menu-link green" onclick="load-scene:Assets/Practice.lvl">PRACTICE<span class="underline"></span></button>
-            <button id="dlc" class="menu-link pink" onclick="load-scene:Assets/DLC.lvl">DLC<span class="underline"></span></button>
-            <button id="vocals" class="menu-link pink" onclick="load-scene:Assets/Vocals.lvl">Vocal Test<span class="underline"></span></button>
-            <button id="settings" class="menu-link orange" data-event-click="open_settings">SETTINGS<span class="underline"></span></button>
-            <button id="exit" class="menu-link red" onclick="quit">EXIT<span class="underline"></span></button>
+        <div id="menu-entries" class="main-menu-items" nav-scope="">
+            <button class="menu-link" data-for="entry : menu_entries" data-attr-id="'menu-item-' + entry.id" data-attrif-autofocus="entry.on > 0" data-class-blue="entry.colour == 0" data-class-green="entry.colour == 1" data-class-pink="entry.colour == 2" data-class-orange="entry.colour == 3" data-class-red="entry.colour == 4" data-event-click="menu_pick(entry.id)" data-event-focus="menu_focus(entry.id)">{{entry.label}}<span class="underline"></span></button>
         </div>
     </div>
-    <div id="settings-menu" data-if="settings_open">
-        <button id="settings-back" class="menu-link blue" data-event-click="close_settings">&lt; Back<span class="underline"></span></button>
-        <h1>SETTINGS</h1>
-        <div id="settings-tabs">
-            <button id="tab-game" class="settings-tab" data-class-selected="settings_tab == 0" data-event-click="settings_tab(0)">Game</button>
-            <button id="tab-sound" class="settings-tab" data-class-selected="settings_tab == 1" data-event-click="settings_tab(1)">Sound &amp; Timing</button>
-            <button id="tab-venue" class="settings-tab" data-class-selected="settings_tab == 2" data-event-click="settings_tab(2)">Venue</button>
-            <button id="tab-graphics" class="settings-tab" data-class-selected="settings_tab == 5" data-event-click="settings_tab(5)">Graphics</button>
-            <button id="tab-kit" class="settings-tab" data-class-selected="settings_tab == 3" data-event-click="settings_tab(3)">Drum Kit</button>
-            <button id="tab-songs" class="settings-tab" data-class-selected="settings_tab == 4" data-event-click="settings_tab(4)">Songs</button>
-        </div>
-        <div class="settings-page" data-if="settings_tab == 0">
-            <div class="setting-row">
+    <!-- Settings (Docs/UI-and-Menus.md → Settings): the six sections are tabs down the left, the
+         shown section beside them. From the kit: the tabs are the list first (focusing one shows
+         its section); Accept steps into the section, whose rows are then the list; Back steps out
+         to the tabs, and from the tabs closes the panel (saving it). A slider row is a value row
+         (nav-adjust: Accept grabs, Up and Down change it); a row of two or three choices steps to
+         the next on Accept; a longer one opens its chips as the list (set_open). Every choice is
+         always shown and the pointer clicks any of them. -->
+    <div id="settings-menu" class="settings-panel" data-if="settings_open">
+        <button id="settings-back" class="menu-link blue nav-skip" data-event-click="close_settings">&lt; Back<span class="underline"></span></button>
+        <h1 id="settings-title">SETTINGS</h1>
+        <div id="settings-cols" class="settings-cols">
+            <div id="settings-tabs" class="settings-tabs" data-attrif-nav-scope="settings_in == 0">
+                <button id="tab-game" class="settings-tab" data-class-selected="settings_tab == 0" data-attrif-autofocus="settings_tab == 0 &amp;&amp; settings_in == 0" data-event-focus="settings_tab(0)" data-event-click="settings_enter(0)">Game</button>
+                <button id="tab-sound" class="settings-tab" data-class-selected="settings_tab == 1" data-attrif-autofocus="settings_tab == 1 &amp;&amp; settings_in == 0" data-event-focus="settings_tab(1)" data-event-click="settings_enter(1)">Sound &amp; Timing</button>
+                <button id="tab-venue" class="settings-tab" data-class-selected="settings_tab == 2" data-attrif-autofocus="settings_tab == 2 &amp;&amp; settings_in == 0" data-event-focus="settings_tab(2)" data-event-click="settings_enter(2)">Venue</button>
+                <button id="tab-graphics" class="settings-tab" data-class-selected="settings_tab == 5" data-attrif-autofocus="settings_tab == 5 &amp;&amp; settings_in == 0" data-event-focus="settings_tab(5)" data-event-click="settings_enter(5)">Graphics</button>
+                <button id="tab-kit" class="settings-tab" data-class-selected="settings_tab == 3" data-attrif-autofocus="settings_tab == 3 &amp;&amp; settings_in == 0" data-event-focus="settings_tab(3)" data-event-click="settings_enter(3)">Drum Kit</button>
+                <button id="tab-songs" class="settings-tab" data-class-selected="settings_tab == 4" data-attrif-autofocus="settings_tab == 4 &amp;&amp; settings_in == 0" data-event-focus="settings_tab(4)" data-event-click="settings_enter(4)">Songs</button>
+            </div>
+            <div id="settings-body" class="settings-body" data-class-in="settings_in > 0">
+            <div id="set-game" class="settings-page" data-attrif-nav-scope="settings_in > 0" data-if="settings_tab == 0">
+            <div id="set-highway-speed" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('highway_speed', ev.delta)">
                 <label>Highway Speed <span>{{highway_speed}}%</span></label>
-                <input id="highway-speed" type="range" min="50" max="200" step="5" data-value="highway_speed"/>
+                <input id="highway-speed" class="nav-skip" type="range" min="50" max="200" step="5" data-value="highway_speed"/>
             </div>
             <div class="setting-row">
-                <label>Technique <span>open/closed hi-hat, rimshots, bells</span></label>
-                <button id="technique-off" class="device-choice" data-class-selected="technique == 0" data-event-click="technique(0)">Off: any stroke on the right drum counts</button>
-                <button id="technique-lenient" class="device-choice" data-class-selected="technique == 1" data-event-click="technique(1)">Lenient: wrong stroke is one grade lower</button>
-                <button id="technique-strict" class="device-choice" data-class-selected="technique == 2" data-event-click="technique(2)">Strict: wrong stroke is a miss</button>
+                <button id="set-technique" class="set-head" data-event-click="set_open('technique')"><span class="set-name">Technique</span><span class="set-desc">open/closed hi-hat, rimshots, bells</span></button>
+                <div class="set-chips" data-class-open="set_open == 'technique'" data-attrif-nav-scope="set_open == 'technique'">
+                    <button id="technique-off" class="device-choice" data-class-selected="technique == 0" data-attrif-autofocus="technique == 0" data-event-click="technique(0)">Off: any stroke on the right drum counts</button>
+                    <button id="technique-lenient" class="device-choice" data-class-selected="technique == 1" data-attrif-autofocus="technique == 1" data-event-click="technique(1)">Lenient: wrong stroke is one grade lower</button>
+                    <button id="technique-strict" class="device-choice" data-class-selected="technique == 2" data-attrif-autofocus="technique == 2" data-event-click="technique(2)">Strict: wrong stroke is a miss</button>
+                </div>
             </div>
             <div class="setting-row">
-                <label>Crowd Meter <span>campaign songs: misses drain it, and an empty meter ends the song</span></label>
-                <button id="crowd-meter-standard" class="device-choice" data-class-selected="crowd_meter == 0" data-event-click="crowd_meter(0)">Standard</button>
-                <button id="crowd-meter-relaxed" class="device-choice" data-class-selected="crowd_meter == 1" data-event-click="crowd_meter(1)">Relaxed: a miss costs half as much</button>
+                <button id="set-crowd-meter" class="set-head" data-event-click="crowd_meter(crowd_meter == 0 ? 1 : 0)"><span class="set-name">Crowd Meter</span><span class="set-desc">campaign songs: misses drain it, and an empty meter ends the song</span></button>
+                <div class="set-chips choice-row">
+                    <button id="crowd-meter-standard" class="device-choice" data-class-selected="crowd_meter == 0" data-event-click="crowd_meter(0)">Standard</button>
+                    <button id="crowd-meter-relaxed" class="device-choice" data-class-selected="crowd_meter == 1" data-event-click="crowd_meter(1)">Relaxed: a miss costs half as much</button>
+                </div>
             </div>
             <div class="setting-row">
-                <label>Lyrics <span>karaoke lines, where the chart has them</span></label>
-                <button id="lyrics-both" class="device-choice" data-class-selected="lyrics == 3" data-event-click="lyrics(3)">Both</button>
-                <button id="lyrics-hud" class="device-choice" data-class-selected="lyrics == 1" data-event-click="lyrics(1)">HUD</button>
-                <button id="lyrics-venue" class="device-choice" data-class-selected="lyrics == 2" data-event-click="lyrics(2)">Venue</button>
-                <button id="lyrics-off" class="device-choice" data-class-selected="lyrics == 0" data-event-click="lyrics(0)">Off</button>
+                <button id="set-lyrics" class="set-head" data-event-click="set_open('lyrics')"><span class="set-name">Lyrics</span><span class="set-desc">karaoke lines, where the chart has them</span></button>
+                <div class="set-chips choice-row" data-class-open="set_open == 'lyrics'" data-attrif-nav-scope="set_open == 'lyrics'">
+                    <button id="lyrics-both" class="device-choice" data-class-selected="lyrics == 3" data-attrif-autofocus="lyrics == 3" data-event-click="lyrics(3)">Both</button>
+                    <button id="lyrics-hud" class="device-choice" data-class-selected="lyrics == 1" data-attrif-autofocus="lyrics == 1" data-event-click="lyrics(1)">HUD</button>
+                    <button id="lyrics-venue" class="device-choice" data-class-selected="lyrics == 2" data-attrif-autofocus="lyrics == 2" data-event-click="lyrics(2)">Venue</button>
+                    <button id="lyrics-off" class="device-choice" data-class-selected="lyrics == 0" data-attrif-autofocus="lyrics == 0" data-event-click="lyrics(0)">Off</button>
+                </div>
             </div>
-        </div>
-        <div class="settings-page" data-if="settings_tab == 1">
-            <div class="setting-row">
+            </div>
+            <div id="set-sound" class="settings-page" data-attrif-nav-scope="settings_in > 0" data-if="settings_tab == 1">
+            <div id="set-radio-volume" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('radio_volume', ev.delta)">
                 <label>Radio Volume <span>{{radio_volume}}%</span></label>
-                <input id="radio-volume" type="range" min="0" max="100" step="1" data-value="radio_volume"/>
+                <input id="radio-volume" class="nav-skip" type="range" min="0" max="100" step="1" data-value="radio_volume"/>
             </div>
             <div class="setting-row">
-                <label>Metronome <span>a click on every beat, over the song</span></label>
-                <button id="metronome-off" class="device-choice" data-class-selected="metronome == 0" data-event-click="metronome(0)">Off</button>
-                <button id="metronome-on" class="device-choice" data-class-selected="metronome == 1" data-event-click="metronome(1)">On</button>
+                <button id="set-metronome" class="set-head" data-event-click="metronome(metronome == 0 ? 1 : 0)"><span class="set-name">Metronome</span><span class="set-desc">a click on every beat, over the song</span></button>
+                <div class="set-chips choice-row">
+                    <button id="metronome-off" class="device-choice" data-class-selected="metronome == 0" data-event-click="metronome(0)">Off</button>
+                    <button id="metronome-on" class="device-choice" data-class-selected="metronome == 1" data-event-click="metronome(1)">On</button>
+                </div>
             </div>
-            <div class="setting-row">
+            <div id="set-audio-delay" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('audio_delay', ev.delta)">
                 <label>Audio Delay <span>{{audio_delay}} ms</span></label>
-                <input id="audio-delay" type="range" min="0" max="250" step="1" data-value="audio_delay"/>
+                <input id="audio-delay" class="nav-skip" type="range" min="0" max="250" step="1" data-value="audio_delay"/>
             </div>
-            <div class="setting-row">
+            <div id="set-video-delay" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('video_delay', ev.delta)">
                 <label>Visual Delay <span>{{video_delay}} ms</span></label>
-                <input id="video-delay" type="range" min="0" max="250" step="1" data-value="video_delay"/>
+                <input id="video-delay" class="nav-skip" type="range" min="0" max="250" step="1" data-value="video_delay"/>
             </div>
             <div class="setting-row">
                 <label>Calibration</label>
                 <p>Finds both delays for you, in about half a minute on the note highway: first hit as each note crosses the line, in silence, then hit on every click with nothing to watch. Use the kit and the screen and speakers you play with.</p>
                 <button id="calibrate" class="small-action" data-event-click="calibrate">Calibrate audio and video</button>
             </div>
-        </div>
-        <div class="settings-page" data-if="settings_tab == 2">
-            <div class="setting-row">
-                <label>Stage Lights <span>the light show from the chart</span></label>
-                <button id="lighting-full" class="device-choice" data-class-selected="stage_lighting == 2" data-event-click="stage_lighting(2)">Full show</button>
-                <button id="lighting-gentle" class="device-choice" data-class-selected="stage_lighting == 1" data-event-click="stage_lighting(1)">No strobes or flashes</button>
-                <button id="lighting-off" class="device-choice" data-class-selected="stage_lighting == 0" data-event-click="stage_lighting(0)">Off</button>
             </div>
+            <div id="set-venue" class="settings-page" data-attrif-nav-scope="settings_in > 0" data-if="settings_tab == 2">
             <div class="setting-row">
-                <label>Venue <span>the stage, band and crowd under the highway</span></label>
-                <button id="venue-full" class="device-choice" data-class-selected="venue == 2" data-event-click="venue(2)">Band and crowd</button>
-                <button id="venue-band" class="device-choice" data-class-selected="venue == 1" data-event-click="venue(1)">Band only</button>
-                <button id="venue-off" class="device-choice" data-class-selected="venue == 0" data-event-click="venue(0)">Off</button>
-            </div>
-            <div class="setting-row">
-                <label>Room <span>where the band plays (F7 swaps it mid-song)</span></label>
-                <button id="venue-style-arena" class="device-choice" data-class-selected="venue_id == '' && venue_style == 0" data-event-click="venue_style(0)">Arena<span class="venue-lock" data-if="venue_locked_arena > 0"> (locked: play its gig first)</span></button>
-                <button id="venue-style-club" class="device-choice" data-class-selected="venue_id == '' && venue_style == 1" data-event-click="venue_style(1)">Club<span class="venue-lock" data-if="venue_locked_club > 0"> (locked: play its gig first)</span></button>
-                <button id="venue-style-festival" class="device-choice" data-class-selected="venue_id == '' && venue_style == 2" data-event-click="venue_style(2)">Festival<span class="venue-lock" data-if="venue_locked_festival > 0"> (locked: play its gig first)</span></button>
-                <button id="venue-style-random" class="device-choice" data-class-selected="venue_id == '' && venue_style == 3" data-event-click="venue_style(3)">Random</button>
-                <button class="device-choice" data-for="place : venues" data-class-selected="venue_id == place.id" data-event-click="venue_pick(place.id)">{{place.name}}<span class="venue-lock" data-if="place.locked > 0"> (locked)</span></button>
-            </div>
-            <div class="setting-row">
-                <label>Song Venues <span>let a song bring its own venue</span></label>
-                <button id="song-venues-on" class="device-choice" data-class-selected="song_venues == 1" data-event-click="song_venues(1)">On</button>
-                <button id="song-venues-off" class="device-choice" data-class-selected="song_venues == 0" data-event-click="song_venues(0)">Off</button>
-            </div>
-            <div class="setting-row">
-                <label>Venue Camera <span>whose camera cuts to follow</span></label>
-                <button id="venue-camera-live" class="device-choice" data-class-selected="venue_camera == 0" data-event-click="venue_camera(0)">Live show</button>
-                <button id="venue-camera-mv" class="device-choice" data-class-selected="venue_camera == 1" data-event-click="venue_camera(1)">Music video</button>
-            </div>
-        </div>
-        <div class="settings-page" data-if="settings_tab == 3">
-            <div class="setting-row">
-                <label>Select a MIDI Device</label>
-                <button class="device-choice" data-for="device : devices" data-class-selected="midi_device == device.name" data-event-click="select_device(device.name)">{{device.name}}</button>
-                <p data-if="devices.size == 0">No devices available</p>
-                <p class="selected-device">Selected device: {{midi_device == '' ? 'None' : midi_device}}</p>
-                <p class="selected-device">{{midi_open == '' ? 'No device connected. Plug one in and it appears here.' : 'Connected: ' + midi_open}}</p>
-                <button class="small-action" data-event-click="refresh_devices">Refresh devices</button>
-            </div>
-            <div class="setting-row">
-                <label>Drum Kit <span>the key and the MIDI note that play each pad</span></label>
-                <p>Press a pad's Key or MIDI button, then press the key or hit the pad. Esc cancels.</p>
-                <div class="kit-row" data-for="pad : pads">
-                    <span class="kit-name">{{pad.name}}</span>
-                    <button class="kit-bind key" data-class-armed="pad.binding == 1" data-event-click="bind_key(pad.id)">{{pad.key}}</button>
-                    <button class="kit-bind midi" data-class-armed="pad.binding == 2" data-event-click="bind_midi(pad.id)">{{pad.midi}}</button>
-                    <button class="kit-clear" data-event-click="kit_clear(pad.id)">Clear</button>
-                    <span class="kit-extra">{{pad.extra}}</span>
+                <button id="set-stage-lights" class="set-head" data-event-click="stage_lighting(stage_lighting == 2 ? 1 : stage_lighting == 1 ? 0 : 2)"><span class="set-name">Stage Lights</span><span class="set-desc">the light show from the chart</span></button>
+                <div class="set-chips choice-row">
+                    <button id="lighting-full" class="device-choice" data-class-selected="stage_lighting == 2" data-event-click="stage_lighting(2)">Full show</button>
+                    <button id="lighting-gentle" class="device-choice" data-class-selected="stage_lighting == 1" data-event-click="stage_lighting(1)">No strobes or flashes</button>
+                    <button id="lighting-off" class="device-choice" data-class-selected="stage_lighting == 0" data-event-click="stage_lighting(0)">Off</button>
                 </div>
-                <p>Last hit: {{kit_last}}</p>
-                <button id="kit-standard" class="small-action" data-event-click="kit_standard">Use the standard e-kit MIDI notes</button>
             </div>
-        </div>
-        <div class="settings-page" data-if="settings_tab == 4">
             <div class="setting-row">
-                <label>DLC Servers <span>where Download Songs gets its catalogue</span></label>
-                <div class="server-row" data-for="server : servers">
-                    <span class="server-url">{{server.url}}</span>
-                    <span class="server-status" data-class-ok="server.state == 2" data-class-bad="server.state == 3">{{server.status}}</span>
-                    <button class="kit-clear server-test" data-event-click="server_test(server.index)">Test</button>
-                    <button class="kit-clear server-remove" data-event-click="server_remove(server.index)">Remove</button>
+                <button id="set-venue-show" class="set-head" data-event-click="venue(venue == 2 ? 1 : venue == 1 ? 0 : 2)"><span class="set-name">Venue</span><span class="set-desc">the stage, band and crowd under the highway</span></button>
+                <div class="set-chips choice-row">
+                    <button id="venue-full" class="device-choice" data-class-selected="venue == 2" data-event-click="venue(2)">Band and crowd</button>
+                    <button id="venue-band" class="device-choice" data-class-selected="venue == 1" data-event-click="venue(1)">Band only</button>
+                    <button id="venue-off" class="device-choice" data-class-selected="venue == 0" data-event-click="venue(0)">Off</button>
                 </div>
-                <p data-if="servers.size == 0">No servers yet. Add one below.</p>
-                <input id="dlc-server" type="text" placeholder="dlc.example.com" data-value="dlc_url"/>
-                <button id="server-add" class="small-action" data-event-click="server_add">Add and test this server</button>
-                <p>A server is a host name or a URL; https is assumed without one. Adding it checks that it has a Drumsmith catalogue.</p>
             </div>
             <div class="setting-row">
-                <label>Custom Songs <span>Rock Band and Clone Hero folders in Assets/DLC</span></label>
-                <button id="convert-dlc" class="small-action pink" data-event-click="convert_dlc">Convert Custom DLC</button>
+                <button id="set-room" class="set-head" data-event-click="set_open('room')"><span class="set-name">Room</span><span class="set-desc">where the band plays (F7 swaps it mid-song)</span></button>
+                <div class="set-chips" data-class-open="set_open == 'room'" data-attrif-nav-scope="set_open == 'room'">
+                    <button id="venue-style-arena" class="device-choice" data-class-selected="venue_id == '' &amp;&amp; venue_style == 0" data-attrif-autofocus="venue_id == '' &amp;&amp; venue_style == 0" data-event-click="venue_style(0)">Arena<span class="venue-lock" data-if="venue_locked_arena > 0"> (locked: play its gig first)</span></button>
+                    <button id="venue-style-club" class="device-choice" data-class-selected="venue_id == '' &amp;&amp; venue_style == 1" data-attrif-autofocus="venue_id == '' &amp;&amp; venue_style == 1" data-event-click="venue_style(1)">Club<span class="venue-lock" data-if="venue_locked_club > 0"> (locked: play its gig first)</span></button>
+                    <button id="venue-style-festival" class="device-choice" data-class-selected="venue_id == '' &amp;&amp; venue_style == 2" data-attrif-autofocus="venue_id == '' &amp;&amp; venue_style == 2" data-event-click="venue_style(2)">Festival<span class="venue-lock" data-if="venue_locked_festival > 0"> (locked: play its gig first)</span></button>
+                    <button id="venue-style-random" class="device-choice" data-class-selected="venue_id == '' &amp;&amp; venue_style == 3" data-attrif-autofocus="venue_id == '' &amp;&amp; venue_style == 3" data-event-click="venue_style(3)">Random</button>
+                    <button class="device-choice" data-for="place : venues" data-class-selected="venue_id == place.id" data-attrif-autofocus="venue_id == place.id" data-event-click="venue_pick(place.id)">{{place.name}}<span class="venue-lock" data-if="place.locked > 0"> (locked)</span></button>
+                </div>
             </div>
-        </div>
-        <div class="settings-page" data-if="settings_tab == 5">
+            <div class="setting-row">
+                <button id="set-song-venues" class="set-head" data-event-click="song_venues(song_venues == 0 ? 1 : 0)"><span class="set-name">Song Venues</span><span class="set-desc">let a song bring its own venue</span></button>
+                <div class="set-chips choice-row">
+                    <button id="song-venues-on" class="device-choice" data-class-selected="song_venues == 1" data-event-click="song_venues(1)">On</button>
+                    <button id="song-venues-off" class="device-choice" data-class-selected="song_venues == 0" data-event-click="song_venues(0)">Off</button>
+                </div>
+            </div>
+            <div class="setting-row">
+                <button id="set-venue-camera" class="set-head" data-event-click="venue_camera(venue_camera == 0 ? 1 : 0)"><span class="set-name">Venue Camera</span><span class="set-desc">whose camera cuts to follow</span></button>
+                <div class="set-chips choice-row">
+                    <button id="venue-camera-live" class="device-choice" data-class-selected="venue_camera == 0" data-event-click="venue_camera(0)">Live show</button>
+                    <button id="venue-camera-mv" class="device-choice" data-class-selected="venue_camera == 1" data-event-click="venue_camera(1)">Music video</button>
+                </div>
+            </div>
+            </div>
+            <div id="set-graphics" class="settings-page" data-attrif-nav-scope="settings_in > 0" data-if="settings_tab == 5">
             <p class="settings-note">Graphics settings apply and save as you change them.</p>
             <div class="setting-row">
-                <label>Quality <span>shadows, lighting and effects</span></label>
-                <div class="choice-row">
-                    <button id="quality-auto" class="device-choice" onclick="setting:Graphics.Quality|&quot;&quot;" data-setting-selected="Graphics.Quality|&quot;&quot;">Auto</button>
-                    <div class="choice-row" data-options="quality"></div>
+                <button id="set-quality" class="set-head" data-event-click="set_open('quality')"><span class="set-name">Quality</span><span class="set-desc">shadows, lighting and effects</span></button>
+                <div class="set-chips choice-row" data-class-open="set_open == 'quality'" data-attrif-nav-scope="set_open == 'quality'">
+                    <button id="quality-auto" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Quality|&quot;&quot;" data-setting-selected="Graphics.Quality|&quot;&quot;" data-event-click="set_close">Auto</button>
+                    <div class="choice-row set-generated" data-options="quality" data-focus-selected="" data-event-click="set_close"></div>
                 </div>
             </div>
             <div class="setting-row">
-                <label>Display <span>Alt+Enter also switches</span></label>
-                <div class="choice-row">
-                    <button id="window-windowed" class="device-choice" onclick="window-mode:windowed" data-window-mode="windowed">Windowed</button>
-                    <button id="window-borderless" class="device-choice" onclick="window-mode:borderless" data-window-mode="borderless">Borderless</button>
-                    <button id="window-fullscreen" class="device-choice" onclick="window-mode:fullscreen" data-window-mode="fullscreen">Fullscreen</button>
+                <button id="set-display" class="set-head" data-event-click="set_open('display')"><span class="set-name">Display</span><span class="set-desc">Alt+Enter also switches</span></button>
+                <div class="set-chips choice-row" data-class-open="set_open == 'display'" data-attrif-nav-scope="set_open == 'display'">
+                    <button id="window-windowed" class="device-choice" data-focus-selected="" onclick="window-mode:windowed" data-window-mode="windowed" data-event-click="set_close">Windowed</button>
+                    <button id="window-borderless" class="device-choice" data-focus-selected="" onclick="window-mode:borderless" data-window-mode="borderless" data-event-click="set_close">Borderless</button>
+                    <button id="window-fullscreen" class="device-choice" data-focus-selected="" onclick="window-mode:fullscreen" data-window-mode="fullscreen" data-event-click="set_close">Fullscreen</button>
                 </div>
             </div>
             <div class="setting-row">
-                <label>VSync <span>off lets frames through sooner, with tearing</span></label>
-                <div class="choice-row">
-                    <button id="vsync-on" class="device-choice" onclick="setting:Graphics.VSync|true" data-setting-selected="Graphics.VSync|true">On</button>
-                    <button id="vsync-off" class="device-choice" onclick="setting:Graphics.VSync|false" data-setting-selected="Graphics.VSync|false">Off</button>
+                <button id="set-vsync" class="set-head" onclick="setting-cycle:Graphics.VSync|true,false"><span class="set-name">VSync</span><span class="set-desc">off lets frames through sooner, with tearing</span></button>
+                <div class="set-chips choice-row">
+                    <button id="vsync-on" class="device-choice" data-focus-selected="" onclick="setting:Graphics.VSync|true" data-setting-selected="Graphics.VSync|true">On</button>
+                    <button id="vsync-off" class="device-choice" data-focus-selected="" onclick="setting:Graphics.VSync|false" data-setting-selected="Graphics.VSync|false">Off</button>
                 </div>
             </div>
             <div class="setting-row">
-                <label>Frame Rate Limit <span>frames a second</span></label>
-                <div class="choice-row">
-                    <button id="max-fps-0" class="device-choice" onclick="setting:Graphics.MaxFrameRate|0" data-setting-selected="Graphics.MaxFrameRate|0">None</button>
-                    <button id="max-fps-60" class="device-choice" onclick="setting:Graphics.MaxFrameRate|60" data-setting-selected="Graphics.MaxFrameRate|60">60</button>
-                    <button id="max-fps-120" class="device-choice" onclick="setting:Graphics.MaxFrameRate|120" data-setting-selected="Graphics.MaxFrameRate|120">120</button>
-                    <button id="max-fps-144" class="device-choice" onclick="setting:Graphics.MaxFrameRate|144" data-setting-selected="Graphics.MaxFrameRate|144">144</button>
-                    <button id="max-fps-240" class="device-choice" onclick="setting:Graphics.MaxFrameRate|240" data-setting-selected="Graphics.MaxFrameRate|240">240</button>
+                <button id="set-max-fps" class="set-head" data-event-click="set_open('max_fps')"><span class="set-name">Frame Rate Limit</span><span class="set-desc">frames a second</span></button>
+                <div class="set-chips choice-row" data-class-open="set_open == 'max_fps'" data-attrif-nav-scope="set_open == 'max_fps'">
+                    <button id="max-fps-0" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|0" data-setting-selected="Graphics.MaxFrameRate|0" data-event-click="set_close">None</button>
+                    <button id="max-fps-60" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|60" data-setting-selected="Graphics.MaxFrameRate|60" data-event-click="set_close">60</button>
+                    <button id="max-fps-120" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|120" data-setting-selected="Graphics.MaxFrameRate|120" data-event-click="set_close">120</button>
+                    <button id="max-fps-144" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|144" data-setting-selected="Graphics.MaxFrameRate|144" data-event-click="set_close">144</button>
+                    <button id="max-fps-240" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|240" data-setting-selected="Graphics.MaxFrameRate|240" data-event-click="set_close">240</button>
                 </div>
             </div>
-            <div class="setting-row">
+            <div id="set-render-scale" class="setting-row slider" nav-adjust="" data-event-adjust="player_step('Graphics.RenderScale', ev.delta)">
                 <label>Render Scale <span id="render-scale-value" data-setting-text="Graphics.RenderScale" data-format="percent"></span></label>
-                <div class="choice-row">
+                <div class="set-chips choice-row">
                     <button id="render-scale-down" class="device-choice" onclick="setting-step:Graphics.RenderScale|-0.1">Lower</button>
                     <button id="render-scale-up" class="device-choice" onclick="setting-step:Graphics.RenderScale|0.1">Higher</button>
                 </div>
             </div>
             <div class="setting-row">
-                <label>Upscaling <span>how a lower render scale is stretched to the screen</span></label>
-                <div class="choice-row">
-                    <button id="upscale-default" class="device-choice" onclick="setting:Graphics.Upscale|&quot;&quot;" data-setting-selected="Graphics.Upscale|&quot;&quot;">Default</button>
-                    <button id="upscale-smooth" class="device-choice" onclick="setting:Graphics.Upscale|Bilinear" data-setting-selected="Graphics.Upscale|Bilinear">Smooth</button>
-                    <button id="upscale-sharp" class="device-choice" onclick="setting:Graphics.Upscale|Sharp" data-setting-selected="Graphics.Upscale|Sharp">Sharp</button>
+                <button id="set-upscale" class="set-head" onclick="setting-cycle:Graphics.Upscale|&quot;&quot;,Bilinear,Sharp"><span class="set-name">Upscaling</span><span class="set-desc">how a lower render scale is stretched to the screen</span></button>
+                <div class="set-chips choice-row">
+                    <button id="upscale-default" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Upscale|&quot;&quot;" data-setting-selected="Graphics.Upscale|&quot;&quot;">Default</button>
+                    <button id="upscale-smooth" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Upscale|Bilinear" data-setting-selected="Graphics.Upscale|Bilinear">Smooth</button>
+                    <button id="upscale-sharp" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Upscale|Sharp" data-setting-selected="Graphics.Upscale|Sharp">Sharp</button>
                 </div>
             </div>
             <div class="setting-row">
-                <label>Dynamic Resolution <span>lowers the render scale when frames run long</span></label>
-                <div class="choice-row">
-                    <button id="dynamic-resolution-on" class="device-choice" onclick="setting:Graphics.DynamicResolution|true" data-setting-selected="Graphics.DynamicResolution|true">On</button>
-                    <button id="dynamic-resolution-off" class="device-choice" onclick="setting:Graphics.DynamicResolution|false" data-setting-selected="Graphics.DynamicResolution|false">Off</button>
+                <button id="set-dynamic-resolution" class="set-head" onclick="setting-cycle:Graphics.DynamicResolution|true,false"><span class="set-name">Dynamic Resolution</span><span class="set-desc">lowers the render scale when frames run long</span></button>
+                <div class="set-chips choice-row">
+                    <button id="dynamic-resolution-on" class="device-choice" data-focus-selected="" onclick="setting:Graphics.DynamicResolution|true" data-setting-selected="Graphics.DynamicResolution|true">On</button>
+                    <button id="dynamic-resolution-off" class="device-choice" data-focus-selected="" onclick="setting:Graphics.DynamicResolution|false" data-setting-selected="Graphics.DynamicResolution|false">Off</button>
                 </div>
             </div>
+            </div>
+            <div id="set-kit" class="settings-page" data-attrif-nav-scope="settings_in > 0" data-if="settings_tab == 3">
+            <div class="setting-row">
+                <label>MIDI Device <span>{{midi_open == '' ? 'none connected: plug one in and it appears here' : 'connected: ' + midi_open}}</span></label>
+                <button class="device-choice kit-device" data-for="device : devices" data-attr-id="'kit-device-' + device.index" data-class-selected="midi_device == device.name" data-attrif-autofocus="midi_device == device.name" data-event-click="select_device(device.name)">{{device.name}}</button>
+                <p data-if="devices.size == 0">No devices available</p>
+                <button id="refresh-devices" class="small-action" data-event-click="refresh_devices">Refresh devices</button>
+            </div>
+            <div class="setting-row">
+                <label>Drum Kit <span>the key and the MIDI note that play each pad</span></label>
+                <p>Pick a pad, then bind it from the kit (hit the pad) or from the keyboard. Last hit: {{kit_last}}</p>
+                <div class="kit-pad" data-for="pad : pads">
+                    <button class="kit-row" data-attr-id="'kit-pad-' + pad.id" data-class-opened="kit_open == pad.id" data-attrif-autofocus="pad.id == kit_pad_at" data-event-click="kit_open(pad.id)"><span class="kit-name">{{pad.name}}</span><span class="kit-bind key" data-class-armed="pad.binding == 1">{{pad.key}}</span><span class="kit-bind midi" data-class-armed="pad.binding == 2">{{pad.midi}}</span><span class="kit-extra">{{pad.extra}}</span></button>
+                    <div class="set-chips open kit-actions" nav-scope="" data-if="kit_open == pad.id">
+                        <button class="device-choice" data-attr-id="'kit-arm-' + pad.id" autofocus="" data-class-armed="pad.binding == 2" data-event-click="bind_midi(pad.id)">{{pad.binding == 2 ? 'HIT THE PAD NOW (' + kit_wait + ' s)' : 'BIND FROM THE KIT'}}</button>
+                        <button class="device-choice" data-attr-id="'kit-key-' + pad.id" data-class-armed="pad.binding == 1" data-event-click="bind_key(pad.id)">{{pad.binding == 1 ? 'PRESS A KEY ON THE KEYBOARD (Esc cancels)' : 'BIND A KEY (takes a keyboard)'}}</button>
+                        <button class="device-choice" data-attr-id="'kit-clear-' + pad.id" data-event-click="kit_clear(pad.id)">CLEAR</button>
+                        <p class="kit-status" data-if="settings_status != ''">{{settings_status}}</p>
+                    </div>
+                </div>
+                <button id="kit-standard" class="small-action" data-event-click="set_open('kit_standard')">Use the standard e-kit MIDI notes</button>
+                <div class="set-chips open" nav-scope="" data-if="set_open == 'kit_standard'">
+                    <p>Every pad's MIDI notes become the standard e-kit's; your own are replaced.</p>
+                    <button id="kit-standard-yes" class="device-choice" data-event-click="kit_standard">YES, REPLACE THEM</button>
+                    <button id="kit-standard-no" class="device-choice" autofocus="" data-event-click="set_close">KEEP MINE</button>
+                </div>
+            </div>
+            </div>
+            <div id="set-songs" class="settings-page" data-attrif-nav-scope="settings_in > 0" data-if="settings_tab == 4">
+            <div class="setting-row">
+                <label for="dlc-server">Song Servers <span>where Get Songs finds its catalogue</span></label>
+                <div data-for="server : servers">
+                    <button class="server-row" data-attr-id="'set-server-' + server.index" data-event-click="server_open(server.index)"><span class="server-url">{{server.url}}</span><span class="server-status" data-class-ok="server.state == 2" data-class-bad="server.state == 3">{{server.status}}</span></button>
+                    <div class="set-chips open choice-row" nav-scope="" data-if="set_open == 'server' &amp;&amp; server_at == server.index">
+                        <button class="device-choice" data-attr-id="'server-test-' + server.index" autofocus="" data-event-click="server_test(server.index)">Test</button>
+                        <button class="device-choice" data-attr-id="'server-remove-' + server.index" data-event-click="server_remove(server.index)">Remove</button>
+                    </div>
+                </div>
+                <p data-if="servers.size == 0">No servers yet. Add one below.</p>
+                <input id="dlc-server" type="text" placeholder="dlc.example.com" data-value="dlc_url"/>
+                <p>The address takes a keyboard: click the box, or Tab to it. A host name or a URL; https is assumed without one.</p>
+                <button id="server-add" class="small-action" data-event-click="server_add">Add and test this server</button>
+            </div>
+            <div class="setting-row">
+                <label>Custom Songs <span>Rock Band and Clone Hero folders in Assets/DLC</span></label>
+                <button id="convert-dlc" class="small-action pink" data-event-click="convert_dlc">Convert Custom DLC</button>
+            </div>
+            </div>
+            </div>
         </div>
-        <button id="save-settings" class="menu-link green" data-event-click="save_settings">Save Settings<span class="underline"></span></button>
         <p id="settings-status">{{settings_status}}</p>
     </div>
     <div id="track-radio-hover" data-event-mouseover="radio_show"></div>

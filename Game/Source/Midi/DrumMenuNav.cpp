@@ -5,6 +5,7 @@
 #include "Midi/MidiDevice.h"
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
+#include <algorithm>
 #include <chrono>
 
 namespace
@@ -22,6 +23,7 @@ namespace
     bool s_enabled = false;
     bool s_deviceAsked = false;
     SteadyClock::time_point s_quietUntil{};
+    bool s_bindArmed = false;
 }
 
 
@@ -108,6 +110,28 @@ void DrumMenuNav::Update( bool inEnabled )
         ui->InjectUiNav( action );
         s_quietUntil = now + kSameStrike;
     }
+}
+
+
+void DrumMenuNav::SetBindArmed( bool inArmed )
+{
+    if( inArmed != s_bindArmed )
+    {
+        INFO_FMT( "[DrumMenuNav]", "%s", inArmed ? "bind armed: the kit's hits are the page's" : "bind over: the kit navigates again" );
+    }
+    s_bindArmed = inArmed;
+}
+
+
+bool DrumMenuNav::IsBindArmed()
+{
+    return s_bindArmed;
+}
+
+
+void DrumMenuNav::Quiet( int inMilliseconds )
+{
+    s_quietUntil = std::max( s_quietUntil, SteadyClock::now() + std::chrono::milliseconds( inMilliseconds ) );
 }
 
 

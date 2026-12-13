@@ -1,6 +1,8 @@
 #include "Components/PracticeMenuController.h"
 
+#include "CLog.h"
 #include "Midi/DrumMenuNav.h"
+#include "UI/PracticeCardNav.h"
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
 #include <Engine/Input.h>
@@ -56,7 +58,7 @@ void PracticeMenuController::PopulateModel()
         return;
     }
     ui->ModelEnsure( kModel );
-    for( const char* event : { "select", "start", "bars", "tempo", "play_song" } )
+    for( const char* event : { "select", "start", "bars", "tempo", "play_song", "open_card", "close_card", "tempo_adjust", "bars_next" } )
     {
         ui->ModelRegisterEvent( kModel, event );
     }
@@ -64,6 +66,8 @@ void PracticeMenuController::PopulateModel()
     ui->ModelSetNumber( kModel, "selected", -1 );
     ui->ModelSetNumber( kModel, "bpm", 80 );
     ui->ModelSetNumber( kModel, "bars", m_bars );
+    ui->ModelSetNumber( kModel, "card_open", m_cardOpen ? 1 : 0 );
+    ui->ModelSetNumber( kModel, "card_land", 0 );
     ui->ModelSetNumber( kModel, "lesson_count", static_cast<int>( lessons.size() ) );
     for( const char* key : { "detail_name", "detail_category", "detail_description", "detail_pattern", "detail_feel", "detail_progress", "status", "songs_heading",
         "songs_state" } )
@@ -89,6 +93,7 @@ void PracticeMenuController::PopulateModel()
         previousCategory = lessons[i].Category;
     }
     m_modelReady = true;
+    INFO_FMT( "Practice", "Practice: %d lessons", static_cast<int>( lessons.size() ) );
     // Back from a lesson: the one just played is still the one selected.
     const int last = Practice::GetInstance().LessonIndex();
     SelectLesson( last >= 0 && last < static_cast<int>( lessons.size() ) ? last : 0 );
@@ -213,6 +218,36 @@ void PracticeMenuController::FillSongs()
 }
 
 
+void PracticeMenuController::OpenCard( int inLesson )
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inLesson < 0 || inLesson >= static_cast<int>( Practice::GetInstance().Lessons().size() ) )
+    {
+        return;
+    }
+    m_cardOpen = false;
+    SelectLesson( inLesson );
+    m_cardOpen = true;
+    // The card's START takes the focus (card_land), then the marker is dropped (Update).
+    m_cardLand = 3;
+    INFO_FMT( "Practice", "Practice: card: %s", Practice::GetInstance().Lessons()[inLesson].Name.c_str() );
+    ui->ModelSetNumber( kModel, "card_open", 1 );
+    ui->ModelSetNumber( kModel, "card_land", 1 );
+}
+
+
+void PracticeMenuController::CloseCard()
+{
+    m_cardOpen = false;
+    m_cardLand = 0;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( kModel, "card_open", 0 );
+        ui->ModelSetNumber( kModel, "card_land", 0 );
+    }
+}
+
+
 void PracticeMenuController::StartLesson()
 {
     RmlUiCore* ui = GetEngine().RmlUi;
@@ -264,8 +299,18 @@ void PracticeMenuController::Update( float inDeltaTime )
     {
         return;
     }
-    if( DrumMenuNav::BackPressed() )
+    if( m_cardLand > 0 && --m_cardLand == 0 )
     {
+        ui->ModelSetNumber( kModel, "card_land", 0 );
+    }
+    // Back: the card first, then the main menu. A Back that only let go of the TEMPO row is not one.
+    if( DrumMenuNav::BackPressed() && !ui->WasUiBackConsumed() )
+    {
+        if( m_cardOpen )
+        {
+            CloseCard();
+            return;
+        }
         LoadSceneEvent load;
         load.Level = "Assets/MainMenu.lvl";
         load.Queue();
@@ -280,6 +325,17 @@ void PracticeMenuController::Update( float inDeltaTime )
         {
             SelectLesson( select );
         }
+    }
+    // --practice-nav "DDAUB": the kit's presses (U, D, L, R, A, B) one every 0.4 s from 1.5 s in (captures).
+    static float navClock = 0.f;
+    static size_t navDone = 0;
+    const std::string navKeys = CommandLine::GetString( "--practice-nav" );
+    if( navDone < navKeys.size() && ( navClock += inDeltaTime ) > 1.5f + 0.4f * static_cast<float>( navDone ) )
+    {
+        const char key = navKeys[navDone++];
+        const UiNavAction action = key == 'U' ? UiNavAction::Up : key == 'D' ? UiNavAction::Down : key == 'L' ? UiNavAction::Left
+            : key == 'R' ? UiNavAction::Right : key == 'B' ? UiNavAction::Back : UiNavAction::Accept;
+        ui->InjectUiNav( action );
     }
     // The library's patterns arrive: the chosen lesson's songs, and any lesson a played song opens.
     if( LessonPatternIndex::GetInstance().Poll() )
@@ -310,6 +366,25 @@ void PracticeMenuController::Update( float inDeltaTime )
             {
                 SelectLesson( value );
             }
+        }
+        else if( event == "open_card" )
+        {
+            OpenCard( value );
+        }
+        else if( event == "close_card" )
+        {
+            CloseCard();
+        }
+        else if( event == "tempo_adjust" )
+        {
+            // The TEMPO row grabbed or nudged: Up / Right is +1 step, the buttons' own step.
+            const int bpm = static_cast<int>( std::lround( ui->ModelGetNumber( kModel, "bpm" ) ) );
+            ui->ModelSetNumber( kModel, "bpm", PracticeCardNav::SteppedTempo( bpm, value, Practice::kMinBpm, Practice::kMaxBpm ) );
+        }
+        else if( event == "bars_next" )
+        {
+            m_bars = PracticeCardNav::NextBars( m_bars );
+            ui->ModelSetNumber( kModel, "bars", m_bars );
         }
         else if( event == "bars" && value > 0 )
         {

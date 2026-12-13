@@ -5,21 +5,25 @@
     <link type="text/rcss" href="Library.rcss"/>
     <link type="text/rcss" href="Practice.rcss"/>
 </head>
-<body class="library-page" data-model="practice_menu">
+<body class="library-page practice-page" data-model="practice_menu" data-class-card-open="card_open > 0">
     <div class="library-backdrop"></div>
     <div class="library-header">
-        <button id="practice-back" class="library-link" onclick="load-scene:Assets/MainMenu.lvl"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
+        <button id="practice-back" class="library-link nav-skip" onclick="load-scene:Assets/MainMenu.lvl"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
         <span class="library-heading">PRACTICE</span>
-        <button id="practice-library" class="library-link" onclick="load-scene:Assets/TrackList.lvl"><span>Song library</span></button>
+        <button id="practice-library" class="library-link nav-skip" onclick="load-scene:Assets/TrackList.lvl"><span>Song library</span></button>
     </div>
-    <div id="lesson-list" class="library-list">
+    <!-- Four-pad navigation: the lesson rows are one list (nav-scope); Accept on a row opens its card, which is
+         the active scope while card_open (START first, then TEMPO, BARS, the songs). Back closes the card, then
+         leaves (PracticeMenuController). nav-skip buttons are mouse-only. -->
+    <div id="lesson-list" class="library-list" nav-scope>
         <p class="empty-library" data-if="lesson_count == 0">No lessons found. They live in Assets/Practice/Lessons.json.</p>
         <div data-for="lesson : lessons">
             <h2 class="track-category" data-if="lesson.category != ''">{{lesson.category}}</h2>
-            <button class="lesson-row" data-class-selected="selected == lesson.index" data-event-click="select(lesson.index)" data-event-focus="select(lesson.index)" data-class-locked="lesson.state == 'LOCKED'"><span class="lesson-name">{{lesson.name}}</span><span class="lesson-state" data-if="lesson.state != ''">{{lesson.state}}</span></button>
+            <button class="lesson-row" data-class-selected="selected == lesson.index" data-attrif-autofocus="selected == lesson.index" data-event-click="open_card(lesson.index)" data-event-focus="select(lesson.index)" data-class-locked="lesson.state == 'LOCKED'"><span class="lesson-name">{{lesson.name}}</span><span class="lesson-state" data-if="lesson.state != ''">{{lesson.state}}</span></button>
         </div>
     </div>
-    <div class="library-details" data-if="selected >= 0">
+    <div id="lesson-card" class="library-details" data-if="selected >= 0" data-attrif-nav-scope="card_open > 0">
+        <button id="card-close" class="card-close nav-skip" data-if="card_open > 0" data-event-click="close_card">&#xD7;</button>
         <div class="detail-copy">
             <h1 id="lesson-name">{{detail_name}}</h1>
             <h2>{{detail_category}}</h2>
@@ -28,20 +32,19 @@
             <p class="lesson-key" data-if="detail_pattern != ''">R and L are strokes, r and l quiet taps, ' an accent, f a flam.</p>
             <div class="lesson-lane" data-for="lane : lanes"><span class="lane-name">{{lane.name}}</span><span class="lane-steps">{{lane.steps}}</span></div>
             <p class="lesson-key" data-if="detail_feel != ''">Counted in {{detail_feel}}.</p>
-            <div class="lesson-tempo">
-                <label>Tempo <span id="lesson-bpm">{{bpm}} BPM</span></label>
-                <input id="tempo-slider" type="range" min="40" max="220" step="1" data-value="bpm"/>
-                <button id="tempo-down" class="tempo-step" data-event-click="tempo(-5)">- 5</button>
-                <button id="tempo-up" class="tempo-step" data-event-click="tempo(5)">+ 5</button>
-            </div>
-            <div class="lesson-length">
-                <label>Length</label>
-                <button class="tempo-step" data-class-selected="bars == 8" data-event-click="bars(8)">8 bars</button>
-                <button class="tempo-step" data-class-selected="bars == 16" data-event-click="bars(16)">16 bars</button>
-                <button class="tempo-step" data-class-selected="bars == 32" data-event-click="bars(32)">32 bars</button>
-            </div>
             <p class="lesson-progress" data-class-passed="detail_passed > 0" data-if="detail_progress != ''">{{detail_progress}}</p>
-            <button id="lesson-start" class="detail-action green" data-if="detail_locked == 0" data-event-click="start">START</button>
+            <button id="lesson-start" class="card-row start-row" data-if="detail_locked == 0" data-attrif-autofocus="card_land > 0" data-event-click="start">START</button>
+            <div id="lesson-tempo-row" class="card-row value-row tempo-row" nav-adjust data-event-adjust="tempo_adjust(ev.delta)">
+                <span class="value-name">TEMPO</span>
+                <button id="tempo-down" class="tempo-step nav-skip" data-event-click="tempo(-5)">- 5</button>
+                <span id="lesson-bpm" class="value-text">{{bpm}} BPM</span>
+                <button id="tempo-up" class="tempo-step nav-skip" data-event-click="tempo(5)">+ 5</button>
+            </div>
+            <input id="tempo-slider" class="nav-skip" type="range" min="40" max="220" step="1" data-value="bpm"/>
+            <button id="lesson-bars" class="card-row value-row bars-row" data-event-click="bars_next">
+                <span class="value-name">BARS</span>
+                <span class="value-text"><span class="bars-opt" data-class-selected="bars == 8">8</span><span class="bars-opt" data-class-selected="bars == 16">16</span><span class="bars-opt" data-class-selected="bars == 32">32</span></span>
+            </button>
             <p class="detail-state" data-if="status != ''">{{status}}</p>
             <div class="lesson-songs">
                 <h3>{{songs_heading}}</h3>

@@ -1,0 +1,77 @@
+# usage: from a SANDBOX folder whose Assets is a folder of symlinks with a real Config copy (the
+# bindings are saved to Assets/Config/PadMappings.json), its own Settings.json, and a scratch user dir:
+#   cd <sandbox> && Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/DrumKitSectionFlow.edscript --profile <scratch Profile.json> --user-dir <scratch copy of .tmp/User> --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --no-audio
+# SETTINGS, the DRUM KIT tab (Docs/MIDI-and-Pads.md -> Binding from the kit) with the four pads' inputs alone:
+# a pad opened, BIND FROM THE KIT armed and cancelled with Back, armed again and left to time out
+# (no kit plays here), nothing cleared, and out by Back to the tab, then SETTINGS' label.
+play
+wait-log entities, loaded in | 3000
+wait 60
+# A notice or a tour from the profile's first look: Back clears them (at the overview it does nothing).
+input-press Back
+wait 30
+input-press Back
+wait 120
+# The focus is on the label last on (GIGS in a fresh session).
+ui-assert-focused #menu-item-gigs
+input-press Gamepad/DPadUp
+wait 6
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #menu-item-settings
+input-press Gamepad/South
+wait 240
+ui-assert-focused #tab-game
+input-press Gamepad/DPadUp
+wait 10
+input-press Gamepad/DPadUp
+wait 10
+ui-assert-focused #tab-kit
+ui-assert-visible #set-kit | 1
+input-press Gamepad/South
+wait 10
+# Up from the top wraps to the last rows: the standard notes, then the last pad (China)
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #kit-standard
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #kit-pad-12
+input-press Gamepad/South
+wait 10
+ui-assert-focused #kit-arm-12
+ui-assert-text #kit-arm-12 | BIND FROM THE KIT
+# Armed, then cancelled with Back (a keyboard's or gamepad's: the kit can't)
+input-press Gamepad/South
+wait 10
+ui-assert-class #kit-arm-12 | armed | 1
+input-press Back
+wait 10
+ui-assert-class #kit-arm-12 | armed | 0
+ui-assert-text #settings-status | Not bound: cancelled.
+ui-assert-focused #kit-arm-12
+# Armed again and left alone: it times out after five seconds, back to the row
+input-press Gamepad/South
+wait 10
+ui-assert-class #kit-arm-12 | armed | 1
+wait-log kit bind timed out | 1200
+wait 10
+ui-assert-class #kit-arm-12 | armed | 0
+ui-assert-text #settings-status | No hit in 5 seconds: China is unchanged.
+ui-assert-text #kit-arm-12 | BIND FROM THE KIT
+ui-assert-focused #kit-arm-12
+# Back: the pad, the section (onto its tab), the panel (onto SETTINGS)
+input-press Back
+wait 10
+ui-assert-visible #kit-arm-12 | 0
+ui-assert-focused #kit-pad-12
+input-press Back
+wait 10
+ui-assert-focused #tab-kit
+input-press Back
+wait 120
+ui-assert-visible #settings-menu | 0
+ui-assert-focused #menu-item-settings
+stop
+wait 10
+quit

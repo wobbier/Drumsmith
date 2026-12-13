@@ -1,6 +1,9 @@
 {
     "Cores": [
         {
+            "Type": "MenuCore"
+        },
+        {
             "Type": "VocalsTestCore"
         }
     ],

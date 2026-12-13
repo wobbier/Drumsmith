@@ -18,12 +18,16 @@ private:
     void PopulateModel();
     void SelectLesson( int inLesson );
     void StartLesson();
+    void OpenCard( int inLesson );
+    void CloseCard();
     // The songs that play the chosen lesson (LessonPatternIndex), or why there are none yet.
     void FillSongs();
 
     bool m_modelReady = false;
     int m_selected = -1;
     int m_bars = 16;
+    bool m_cardOpen = false;
+    int m_cardLand = 0;
 };
 
 ME_REGISTER_COMPONENT( PracticeMenuController )

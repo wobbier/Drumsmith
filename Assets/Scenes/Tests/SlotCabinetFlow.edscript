@@ -1,0 +1,39 @@
+# usage (from a sandbox folder with Assets, Engine and Project symlinks and its own Settings.json; the machine spends the profile's fund, so a scratch profile):
+#   Havana --scene Assets/MainMenu.lvl --no-audio --profile <scratch Profile.json> --user-dir <scratch user dir> --no-hideout-intro --hideout-room Assets/Hideout/Basement.lvl --hideout-station 9 --editor-exec <this file>
+# (station 9 is DRUM ROLL in the Basement; the log prints '[Hideout] station N: DRUM ROLL' for other rooms.)
+# The slot machine with the four pads' inputs alone: it opens on SPIN; BET is grabbed, changed and let go with Back (the page stays);
+# PAYS opens the pay table and Back returns to PAYS; LEAVE closes the page.
+play
+wait-log station 9: DRUM ROLL | 4000
+wait 120
+wait 20
+ui-assert-focused #slots-spin
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #slots-bet
+input-press Gamepad/South
+wait 8
+input-press Gamepad/DPadUp
+wait 8
+ui-assert-focused #slots-bet
+input-press Back
+wait 12
+ui-assert-visible #slots-bet | 1
+ui-assert-focused #slots-bet
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #bet-max
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #slots-info
+input-press Gamepad/South
+wait 12
+ui-assert-focused #info-close
+input-press Back
+wait 12
+ui-assert-focused #slots-info
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #slots-leave
+input-press Gamepad/South
+wait-log closed: the visit came to | 600

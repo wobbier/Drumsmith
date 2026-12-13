@@ -21,6 +21,7 @@
 #include "Core/CommandLine.h"
 #include "UI/TrackRadioUtils.h"
 #include "UI/MusicLinks.h"
+#include <RmlUi/Core/Input.h>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -177,6 +178,32 @@ void TrackListMenuController::Prepare( Hideout& inHideout )
     {
         SelectTrack( m_listed[static_cast<size_t>( std::min<int>( row, static_cast<int>( m_listed.size() ) - 1 ) )] );
         m_previewTrack = -1;
+        RevealRow( RowOf( m_selectedTrack ), false );
+    }
+    // Captures: --library-sort N sorts the list (0 default, 1 title, 2 artist, 3 year); --library-card
+    // opens the selected song's card; --library-options PAGE opens LIST OPTIONS on that page (0 the
+    // options, 1 sort, 2 filter, 3 jump to).
+    static bool captureFlags = false;
+    if( !captureFlags )
+    {
+        captureFlags = true;
+        const int sort = CommandLine::GetInt( "--library-sort", -1 );
+        if( sort >= 0 && sort <= 3 )
+        {
+            auto& database = TrackDatabase::GetInstance();
+            database.SortTracks( static_cast<TrackListSort>( sort ), database.m_currentFilter );
+            PopulateModel();
+        }
+        if( CommandLine::Has( "--library-card" ) )
+        {
+            OpenCard( m_selectedTrack );
+        }
+        const int page = CommandLine::GetInt( "--library-options", -1 );
+        if( page >= 0 )
+        {
+            OpenOptions();
+            SetOptionsPage( page );
+        }
     }
     FillShelf();
     INFO_FMT( "[Library]", "%d songs listed in %.0f ms", static_cast<int>( m_listed.size() ),
@@ -190,6 +217,8 @@ void TrackListMenuController::Open()
     m_closeRequested = false;
     ShowRoom();
     if( RmlUiCore* ui = GetEngine().RmlUi ) ui->ModelSetNumber( "song_library", "open", 1 );
+    // The list, on the song the page was left on.
+    RevealRow( RowOf( m_selectedTrack ), false );
 }
 
 
@@ -200,9 +229,11 @@ void TrackListMenuController::Close()
     if( RmlUiCore* ui = GetEngine().RmlUi )
     {
         ui->ModelSetNumber( "song_library", "open", 0 );
-        ui->ModelSetNumber( "song_library", "filters_open", 0 );
         ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
     }
+    // It opens again on the list.
+    CloseOptions();
+    CloseCard();
 }
 
 
@@ -266,6 +297,7 @@ void TrackListMenuController::PopulateModel()
     OPTICK_EVENT( "TrackListMenuController::PopulateModel" );
     RmlUiCore* ui = GetEngine().RmlUi;
     if( !ui ) return;
+    const int selectedBefore = m_selectedTrack;
     auto& database = TrackDatabase::GetInstance();
     auto& tracks = database.m_trackList.m_tracks;
     const auto& sorted = database.SortTracks( database.m_currentSort, database.m_currentFilter );
@@ -300,12 +332,22 @@ void TrackListMenuController::PopulateModel()
         indices.push_back( index );
     }
     ui->ModelEnsure( "song_library" );
-    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise", "download_songs", "refresh_songs", "chart_pref", "play_version", "default_version" } )
+    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise", "download_songs", "refresh_songs", "chart_pref", "play_version", "default_version", "open_card", "close_card", "open_options", "close_options", "options_go", "options_back", "jump", "list_key" } )
         ui->ModelRegisterEvent( "song_library", event );
     if( !m_modelReady )
     {
-        ui->ModelSetNumber( "song_library", "filters_open", 0 );
         ui->ModelSetNumber( "song_library", "selected", -1 );
+        // The kit's lists: the card, LIST OPTIONS and its pages, where each lands when it opens,
+        // the list's jumps (the scroll-view's scroll-to) and JUMP TO's headings.
+        ui->ModelSetNumber( "song_library", "card_open", 0 );
+        ui->ModelSetNumber( "song_library", "card_land", 0 );
+        ui->ModelSetNumber( "song_library", "options_open", 0 );
+        ui->ModelSetNumber( "song_library", "options_page", 0 );
+        ui->ModelSetNumber( "song_library", "options_land", 0 );
+        ui->ModelSetNumber( "song_library", "list_scroll_to", -1 );
+        ui->ModelSetNumber( "song_library", "heading_count", 0 );
+        ui->ModelSetString( "song_library", "heading_name", "" );
+        ui->ModelSetListCount( "song_library", "headings", 0 );
         UpdateBandModel( *ui );
         ui->ModelSetString( "song_library", "detail_guitar", "" );
         // Where the list is scrolled to and how tall it is (its <scroll-view> writes them, in dp).
@@ -375,9 +417,13 @@ void TrackListMenuController::PopulateModel()
     ui->ModelSetString( "song_library", "sort_name", sortNames[static_cast<int>( database.m_currentSort )] );
     ui->ModelSetString( "song_library", "filter_name", database.m_currentFilter == TrackListFilter::None ? "All songs" : database.GetFilterName( database.m_currentFilter ) );
     const int count = static_cast<int>( std::min<size_t>( indices.size(), 4096 ) );
+    // Where the selected song was, so the list can follow it if this moves it.
+    const int oldRow = RowOf( m_selectedTrack );
+    const float oldTop = oldRow >= 0 ? m_rows[static_cast<size_t>( oldRow )].Top : -1.f;
     m_listed.assign( indices.begin(), indices.begin() + count );
     ui->ModelSetNumber( "song_library", "track_count", count );
     LayOutRows();
+    UpdateHeadings();
     UpdateWindow();
     int filterRow = 0;
     ui->ModelSetListCount( "song_library", "filters", 0 );
@@ -406,6 +452,17 @@ void TrackListMenuController::PopulateModel()
     }
     if( m_selectedTrack >= 0 && m_selectedTrack < static_cast<int>( tracks.size() ) )
         ui->ModelSetNumber( "song_library", "detail_favorite", database.IsFavorite( tracks[m_selectedTrack] ) );
+    // A selected song that moved (a new sort, a filter, the search) is brought into view, and the
+    // list's focus with it: its slot may now hold another song.
+    const int newRow = RowOf( m_selectedTrack );
+    if( m_modelReady && newRow >= 0 && ( newRow != oldRow || m_rows[static_cast<size_t>( newRow )].Top != oldTop ) )
+    {
+        RevealRow( newRow, false );
+    }
+    ShowCurrentHeading();
+    // The card's song left the list (a filter, Favorites only, a removal): the card would show
+    // and play another song, so it closes.
+    if( m_cardOpen && m_selectedTrack != selectedBefore ) CloseCard();
     FillShelf();
     m_modelReady = true;
 }
@@ -447,6 +504,7 @@ void TrackListMenuController::SelectTrack( int inTrackIndex )
     ui->ModelSetListCount( "song_library", "advice", 0 );
     m_adviceTrack = inTrackIndex;
     m_adviceDelay = 0.25f;
+    ShowCurrentHeading();
 }
 
 
@@ -593,8 +651,10 @@ void TrackListMenuController::RefreshSongs( RmlUiCore& inUi )
     const TrackDatabase::RescanResult result = TrackDatabase::GetInstance().Rescan();
     if( result.Removed > 0 )
     {
-        // Indices after a dropped song moved: select whatever is first, as a removal does.
+        // Indices after a dropped song moved: select whatever is first, as a removal does, and
+        // the card (it held an index) closes.
         m_selectedTrack = -1;
+        CloseCard();
         m_confirmRemove = -1;
         inUi.ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
     }
@@ -693,7 +753,9 @@ void TrackListMenuController::UpdateWindow()
     OPTICK_EVENT( "TrackListMenuController::UpdateWindow" );
     RmlUiCore* ui = GetEngine().RmlUi;
     // Until the page has been laid out its height isn't known: a tall screen's worth.
-    const double viewTop = std::max( ui->ModelGetNumber( "song_library", "list_top" ), 0.0 );
+    // A reveal on its way: the rows around where the view is going (the scroll offset catches up
+    // an update or two later).
+    const double viewTop = m_anchorTop >= 0.f ? static_cast<double>( m_anchorTop ) : std::max( ui->ModelGetNumber( "song_library", "list_top" ), 0.0 );
     double viewHeight = ui->ModelGetNumber( "song_library", "list_height" );
     if( viewHeight <= 0.0 )
     {
@@ -932,9 +994,20 @@ void TrackListMenuController::Update( float inDeltaTime )
     UpdateGuitarDetail( *ui, m_selectedTrack );
     if( DrumMenuNav::BackPressed() )
     {
-        if( ui->ModelGetNumber( "song_library", "filters_open" ) != 0 ) ui->ModelSetNumber( "song_library", "filters_open", 0 );
-        else if( !m_search.empty() ) { m_search.clear(); ui->ModelSetString( "song_library", "search", "" ); PopulateModel(); }
-        else m_closeRequested = true;
+        Back( *ui );
+    }
+    // A fresh card or options list stops marking where it lands once the focus has landed there.
+    if( m_cardLand > 0 && --m_cardLand == 0 ) ui->ModelSetNumber( "song_library", "card_land", 0 );
+    if( m_optionsLand > 0 && --m_optionsLand == 0 ) ui->ModelSetNumber( "song_library", "options_land", 0 );
+    if( m_anchorFrames > 0 )
+    {
+        // The view has got where the reveal sent it (or could not: the end of the list).
+        const double listTop = ui->ModelGetNumber( "song_library", "list_top" );
+        if( --m_anchorFrames == 0 || std::fabs( listTop - m_anchorTop ) < 1.0 )
+        {
+            m_anchorFrames = 0;
+            m_anchorTop = -1.f;
+        }
     }
 #if USING( ME_EDITOR )
     // F4 pulls up the Track Editor on the selected song.
@@ -961,29 +1034,67 @@ void TrackListMenuController::Update( float inDeltaTime )
         else if( event == "refresh_songs" ) RefreshSongs( *ui );
         else if( event == "band_guitar" ) BandSession::GetInstance().ClickSeat();
         else if( event == "band_difficulty" ) BandSession::GetInstance().CycleDifficulty();
-        else if( event == "select" ) SelectTrack( index );
+        else if( event == "select" )
+        {
+            // The card stays on the song it was opened for while the pointer crosses the rows.
+            if( !m_cardOpen ) SelectTrack( index );
+        }
+        else if( event == "open_card" ) OpenCard( index );
+        else if( event == "close_card" ) CloseCard();
+        else if( event == "open_options" ) OpenOptions();
+        else if( event == "close_options" ) CloseOptions();
+        else if( event == "options_go" ) SetOptionsPage( index );
+        else if( event == "options_back" )
+        {
+            if( m_optionsPage != 0 ) SetOptionsPage( 0 );
+            else CloseOptions();
+        }
+        else if( event == "jump" ) JumpToRow( index );
+        else if( event == "list_key" && !m_cardOpen && !m_optionsOpen )
+        {
+            // Left/Right on a row (hi-hat / floor tom on the kit): the previous / next heading.
+            const int step = index == Rml::Input::KI_LEFT ? -1 : index == Rml::Input::KI_RIGHT ? 1 : 0;
+            const int row = RowOf( m_selectedTrack );
+            const int target = step != 0 && row >= 0 ? LibraryListNav::StepHeading( m_headings, row, step ) : row;
+            if( target != row && target >= 0 )
+            {
+                SelectTrack( m_rows[static_cast<size_t>( target )].Track );
+                RevealRow( target, true );
+            }
+        }
         else if( event == "preview" ) { m_previewTrack = -1; PreviewTrack( index ); }
-        else if( event == "toggle_filters" ) ui->ModelSetNumber( "song_library", "filters_open", !ui->ModelGetNumber( "song_library", "filters_open" ) );
+        else if( event == "toggle_filters" )
+        {
+            // The footer's button (the mouse's way in).
+            if( m_optionsOpen ) CloseOptions();
+            else OpenOptions();
+        }
         else if( event == "sort" && index >= 0 && index <= 3 )
         {
             auto& database = TrackDatabase::GetInstance();
             database.SortTracks( static_cast<TrackListSort>( index ), database.m_currentFilter );
             PopulateModel();
-            ui->ModelSetNumber( "song_library", "filters_open", 0 );
+            INFO_FMT( "[Library]", "sorted by %d", index );
+            // Back up to LIST OPTIONS, where JUMP TO now has this sort's headings.
+            SetOptionsPage( 0 );
         }
         else if( event == "filter" && index >= 0 && index < static_cast<int>( TrackListFilter::Count ) )
         {
             auto& database = TrackDatabase::GetInstance();
             database.SortTracks( database.m_currentSort, static_cast<TrackListFilter>( index ) );
             PopulateModel();
-            ui->ModelSetNumber( "song_library", "filters_open", 0 );
+            SetOptionsPage( 0 );
         }
-        else if( event == "favorite" ) ToggleFavorite( index );
+        else if( event == "favorite" )
+        {
+            ToggleFavorite( index );
+            INFO_FMT( "[Library]", "favourite toggled on track %d", index );
+        }
         else if( event == "favorites_only" )
         {
             m_favoritesOnly = !m_favoritesOnly;
             PopulateModel();
-            ui->ModelSetNumber( "song_library", "filters_open", 0 );
+            // A toggle: the page it was on stays (FILTER, or none from the search row).
         }
         else if( event == "issue_filter" && IsDevBuild() )
         {
@@ -1040,6 +1151,8 @@ void TrackListMenuController::Update( float inDeltaTime )
                 m_verification.clear();
                 m_formats.clear();
                 PopulateModel();
+                // The song is gone: back to the list, on whatever is selected now.
+                CloseCard();
             }
             ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
         }
@@ -1059,4 +1172,214 @@ void TrackListMenuController::Update( float inDeltaTime )
         PreviewTrack( m_previewTrack );
         m_previewTrack = -1;
     }
+}
+
+
+void TrackListMenuController::OpenCard( int inTrackIndex )
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inTrackIndex < 0 || RowOf( inTrackIndex ) < 0 )
+    {
+        return;
+    }
+    SelectTrack( inTrackIndex );
+    m_cardOpen = true;
+    INFO_FMT( "[Library]", "card: %s", TrackDatabase::GetInstance().m_trackList.m_tracks[static_cast<size_t>( inTrackIndex )].m_trackName.c_str() );
+    m_cardLand = 3;
+    ui->ModelSetNumber( "song_library", "card_open", 1 );
+    ui->ModelSetNumber( "song_library", "card_land", 1 );
+}
+
+
+void TrackListMenuController::CloseCard()
+{
+    m_cardOpen = false;
+    m_cardLand = 0;
+    m_confirmRemove = -1;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( "song_library", "card_open", 0 );
+        ui->ModelSetNumber( "song_library", "card_land", 0 );
+        ui->ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
+    }
+}
+
+
+void TrackListMenuController::OpenOptions()
+{
+    m_optionsOpen = true;
+    m_optionsLand = 3;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( "song_library", "options_open", 1 );
+        ui->ModelSetNumber( "song_library", "options_land", 1 );
+    }
+    SetOptionsPage( 0 );
+}
+
+
+void TrackListMenuController::CloseOptions()
+{
+    m_optionsOpen = false;
+    m_optionsLand = 0;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( "song_library", "options_open", 0 );
+        ui->ModelSetNumber( "song_library", "options_land", 0 );
+    }
+    SetOptionsPage( 0 );
+}
+
+
+void TrackListMenuController::SetOptionsPage( int inPage )
+{
+    // 0 the options, 1 SORT, 2 FILTER, 3 JUMP TO (only with headings to jump to).
+    m_optionsPage = inPage >= 0 && inPage <= 3 && ( inPage != 3 || !m_headings.empty() ) ? inPage : 0;
+    if( RmlUiCore* ui = GetEngine().RmlUi )
+    {
+        ui->ModelSetNumber( "song_library", "options_page", m_optionsPage );
+    }
+}
+
+
+void TrackListMenuController::Back( RmlUiCore& inUi )
+{
+    LibraryListNav::BackState state;
+    state.OptionsOpen = m_optionsOpen;
+    state.OptionsPage = m_optionsPage;
+    state.ConfirmRemove = m_confirmRemove >= 0;
+    state.CardOpen = m_cardOpen;
+    state.HasSearch = !m_search.empty();
+    const LibraryListNav::BackStep step = LibraryListNav::Back( state );
+    const char* kSteps[] = { "options page", "options", "remove confirm", "card", "search", "close" };
+    INFO_FMT( "[Library]", "back: %s", kSteps[static_cast<int>( step )] );
+    switch( step )
+    {
+    case LibraryListNav::BackStep::OptionsPage:
+        SetOptionsPage( 0 );
+        break;
+    case LibraryListNav::BackStep::Options:
+        CloseOptions();
+        break;
+    case LibraryListNav::BackStep::ConfirmRemove:
+        m_confirmRemove = -1;
+        inUi.ModelSetNumber( "song_library", "detail_confirm_remove", 0 );
+        break;
+    case LibraryListNav::BackStep::Card:
+        CloseCard();
+        break;
+    case LibraryListNav::BackStep::Search:
+        m_search.clear();
+        inUi.ModelSetString( "song_library", "search", "" );
+        PopulateModel();
+        break;
+    case LibraryListNav::BackStep::Close:
+        m_closeRequested = true;
+        break;
+    }
+}
+
+
+int TrackListMenuController::RowOf( int inTrackIndex ) const
+{
+    if( inTrackIndex < 0 )
+    {
+        return -1;
+    }
+    for( int row = 0; row < static_cast<int>( m_rows.size() ); ++row )
+    {
+        if( m_rows[static_cast<size_t>( row )].Track == inTrackIndex )
+        {
+            return row;
+        }
+    }
+    return -1;
+}
+
+
+void TrackListMenuController::UpdateHeadings()
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    std::vector<std::string> categories;
+    categories.reserve( m_rows.size() );
+    for( const ListedRow& row : m_rows )
+    {
+        categories.push_back( row.Category );
+    }
+    m_headings = LibraryListNav::Headings( categories );
+    const int count = static_cast<int>( m_headings.size() );
+    ui->ModelSetNumber( "song_library", "heading_count", count );
+    ui->ModelSetListCount( "song_library", "headings", count );
+    for( int index = 0; index < count; ++index )
+    {
+        const LibraryListNav::Heading& heading = m_headings[static_cast<size_t>( index )];
+        ui->ModelSetItemString( "song_library", "headings", index, "name", heading.Name );
+        ui->ModelSetItemNumber( "song_library", "headings", index, "row", heading.FirstRow );
+        ui->ModelSetItemNumber( "song_library", "headings", index, "count", heading.Rows );
+        ui->ModelSetItemNumber( "song_library", "headings", index, "current", 0 );
+    }
+    if( m_optionsPage == 3 && m_headings.empty() )
+    {
+        SetOptionsPage( 0 );
+    }
+}
+
+
+void TrackListMenuController::ShowCurrentHeading()
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui )
+    {
+        return;
+    }
+    const int current = LibraryListNav::HeadingOf( m_headings, RowOf( m_selectedTrack ) );
+    for( int index = 0; index < static_cast<int>( m_headings.size() ); ++index )
+    {
+        ui->ModelSetItemNumber( "song_library", "headings", index, "current", index == current ? 1 : 0 );
+    }
+    ui->ModelSetString( "song_library", "heading_name", current >= 0 ? m_headings[static_cast<size_t>( current )].Name : std::string() );
+}
+
+
+void TrackListMenuController::JumpToRow( int inRow )
+{
+    if( inRow < 0 || inRow >= static_cast<int>( m_rows.size() ) )
+    {
+        return;
+    }
+    // JUMP TO acts and goes back to the list, on the heading's first song.
+    CloseOptions();
+    CloseCard();
+    SelectTrack( m_rows[static_cast<size_t>( inRow )].Track );
+    RevealRow( inRow, true );
+    INFO_FMT( "[Library]", "jump to row %d: %s", inRow, m_rows[static_cast<size_t>( inRow )].Category.c_str() );
+}
+
+
+void TrackListMenuController::RevealRow( int inRow, bool inJump )
+{
+    RmlUiCore* ui = GetEngine().RmlUi;
+    if( !ui || inRow < 0 || inRow >= static_cast<int>( m_rows.size() ) )
+    {
+        return;
+    }
+    const ListedRow& row = m_rows[static_cast<size_t>( inRow )];
+    const float viewTop = static_cast<float>( std::max( ui->ModelGetNumber( "song_library", "list_top" ), 0.0 ) );
+    float viewHeight = static_cast<float>( ui->ModelGetNumber( "song_library", "list_height" ) );
+    if( viewHeight <= 0.f )
+    {
+        viewHeight = 600.f;
+    }
+    const float rowEnd = row.Top + ( row.Category.empty() ? 0.f : kHeadingDp ) + kRowDp;
+    float target = row.Top;
+    if( !inJump )
+    {
+        // In view already: the view stays, only the focus is put right. Else a third of the way down.
+        const bool inView = row.Top >= viewTop && rowEnd <= viewTop + viewHeight;
+        target = inView ? viewTop : std::max( row.Top - viewHeight / 3.f, 0.f );
+    }
+    m_anchorTop = target;
+    m_anchorFrames = 8;
+    ui->ModelSetNumber( "song_library", "list_scroll_to", target );
+    UpdateWindow();
 }

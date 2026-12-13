@@ -1,0 +1,42 @@
+# usage (from a sandbox folder with Assets, Engine and Project symlinks and its own Settings.json: Options saves settings on Back):
+#   Havana --scene Assets/Example.lvl --play-track 0 --no-venue --no-audio --profile <scratch Profile.json> --editor-exec <this file>
+# The pause menu with the four pads' inputs alone: Back pauses, Down and Up walk RESUME, restart, OPTIONS, EXIT and wrap,
+# Accept opens Options, Back leaves it for the pause menu, Back resumes.
+play
+wait 400
+input-press Back
+wait 40
+ui-assert-visible #pause-menu | 1
+ui-assert-focused #resume
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #restart
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #options
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #pause-exit
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #resume
+input-press Gamepad/DPadUp
+wait 8
+ui-assert-focused #pause-exit
+input-press Gamepad/DPadUp
+wait 8
+ui-assert-focused #options
+input-press Gamepad/South
+wait 20
+ui-assert-visible #pause-options | 1
+input-press Gamepad/DPadDown
+wait 8
+input-press Gamepad/DPadDown
+wait 8
+input-press Back
+wait 30
+ui-assert-visible #pause-options | 0
+ui-assert-visible #pause-menu | 1
+input-press Back
+wait 40
+ui-assert-visible #pause-menu | 0

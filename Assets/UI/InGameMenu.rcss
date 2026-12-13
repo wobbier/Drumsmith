@@ -4,8 +4,10 @@
 .pause-logo { display: block; width: 100%; height: auto; }
 .pause-underline { display: block; width: 100%; height: 10dp; margin: 12dp 0 28dp; }
 #pause-options h2 { margin-top: 22dp; }
-#pause-options label { display: block; margin: 28dp 0 12dp; font-size: 26dp; }
-#pause-options input.range { display: block; width: 80%; margin: 0 auto; }
+/* Options is wider than the pause menu: its sections' tabs sit beside the rows (SettingsRows.rcss). */
+#pause-options { width: 900dp; max-width: 94vw; padding: 0 20dp 16dp; background-color: #101010d8; }
+#pause-cols { margin-top: 14dp; }
+#pause-body { max-height: 62vh; }
 #pause-options p { margin-top: 15dp; font-size: 17dp; }
 @media (max-height: 650px) {
     #pause-menu .menu-link, #pause-options .menu-link { font-size: 34dp; margin-top: 12dp; }
@@ -117,14 +119,6 @@
 .debug-toggle.on { color: #000000; background-color: #66ff66; border-color: #66ff66; }
 #debug-seek { display: block; width: 100%; }
 /* Options tabs (the engine's tab: action) and the Graphics page (the engine's player-settings actions). */
-#pause-tabs { display: flex; justify-content: center; margin: 12dp 0 4dp; border-bottom: 1dp #ffffff30; }
-#pause-options .tab { display: block; width: auto; margin: 0 4dp; padding: 9dp 16dp; font-size: 22dp; color: #c5c5c5; border-bottom: 3dp #ffffff00; }
-#pause-options .tab:hover, #pause-options .tab:focus { color: #ffffff; }
-#pause-options .tab.selected { color: #ffffff; border-bottom-color: #ff9933; }
-#pause-options .choice-row { display: flex; flex-wrap: wrap; justify-content: center; }
-#pause-options .choice-row .device-choice, #pause-options .choice-row .choice { display: block; width: auto; margin: 4dp; padding: 8dp 14dp; font-size: 18dp; border: 1dp #ffffff30; background-color: #ffffff08; }
-#pause-options .choice-row .device-choice:hover, #pause-options .choice-row .choice:hover { border-color: #ffffff80; }
-#pause-options .choice-row .device-choice.selected, #pause-options .choice-row .choice.selected { border-color: #66ff66; background-color: #66ff6618; }
 /* Song practice: the HUD's readout (top left) and the panel before the first pass and in the pause menu
    (InGameMenuController::OpenPracticePanel). */
 #hud-practice { position: absolute; top: 16dp; left: 18dp; padding: 8dp 12dp; font-size: 18dp; color: #ffffffd0; background-color: #00000080; border-radius: 6dp; pointer-events: none; }
@@ -143,23 +137,30 @@
 #practice-panel .practice-loop { color: #ff9933; }
 #practice-panel .practice-help { font-size: 15dp; color: #ffffff90; margin: 0 0 8dp; }
 .practice-speed-row { display: flex; justify-content: center; align-items: center; }
-.practice-speed-row .practice-step { width: 56dp; padding: 6dp 0; font-size: 30dp; font-weight: bold; text-align: center; border: 1dp #ffffff50; border-radius: 6dp; }
+.practice-speed-row { tab-index: auto; nav: auto; width: 520dp; margin: 14dp auto 6dp; padding: 4dp 0; border: 2dp #ffffff30; border-radius: 8dp; }
+.practice-speed-row:focus { border-color: #ff9933; background-color: #ffffff12; }
+.practice-speed-row:adjusting { border-color: #c090ff; background-color: #8a4fd060; }
+.practice-speed-row .practice-caption { width: 130dp; font-size: 22dp; letter-spacing: 3dp; color: #c090ff; text-align: left; padding-left: 14dp; }
+.practice-pitch-row { margin: 6dp 0; }
+.practice-speed-row .practice-step { tab-index: none; nav: none; width: 56dp; padding: 6dp 0; font-size: 30dp; font-weight: bold; text-align: center; border: 1dp #ffffff50; border-radius: 6dp; }
 .practice-speed-row .practice-step:hover, .practice-speed-row .practice-step:focus { background-color: #ffffff20; border-color: #ff9933; }
 .practice-speed-row .practice-speed { width: 110dp; font-size: 36dp; font-weight: bold; color: #ff9933; text-align: center; }
-.practice-speed-row .practice-pitch { margin-left: 20dp; font-size: 16dp; }
-.practice-speed-row .practice-pitch:focus { border-color: #ff9933; }
-.practice-sections { display: flex; flex-wrap: wrap; justify-content: center; margin: 0 auto 6dp; }
-.practice-section { display: block; width: 220dp; margin: 4dp; padding: 7dp 10dp; text-align: left; border: 1dp #ffffff30; border-radius: 5dp; background-color: #ffffff08; }
+.practice-pitch-row .practice-pitch { width: 520dp; padding: 8dp 0; font-size: 22dp; text-align: center; }
+.practice-pitch-row .practice-pitch:focus { border-color: #ff9933; }
+#debug-panel button, #debug-panel input { tab-index: none; nav: none; }
+.practice-sections { display: block; margin: 0 auto 6dp; }
+.practice-section { display: block; width: 520dp; margin: 4dp auto; padding: 7dp 10dp; text-align: left; border: 1dp #ffffff30; border-radius: 5dp; background-color: #ffffff08; }
 .practice-section:hover, .practice-section:focus { border-color: #ff9933; background-color: #ffffff18; }
 .practice-section.selected { border-color: #c090ff; background-color: #8a4fd060; }
 .practice-section.focus { border-color: #ffd166; }
 .practice-section .section-name { display: block; font-size: 18dp; color: #ffffff; }
 .practice-section .section-detail { display: block; font-size: 14dp; color: #ffffff90; }
 .practice-section.selected:focus, .practice-section.focus:focus { border-color: #ff9933; }
-.practice-actions { display: flex; justify-content: center; margin: 8dp 0 4dp; }
-.practice-action { display: block; margin: 4dp 8dp; padding: 8dp 16dp; font-size: 18dp; border: 1dp #ffffff50; border-radius: 5dp; }
+.practice-actions { display: block; text-align: center; margin: 8dp 0 4dp; }
+.practice-action { display: block; width: 520dp; margin: 4dp auto; text-align: center; padding: 8dp 16dp; font-size: 18dp; border: 1dp #ffffff50; border-radius: 5dp; }
 .practice-action:hover, .practice-action:focus { background-color: #ffffff20; border-color: #ff9933; }
 .practice-action.on { color: #000000; background-color: #c090ff; border-color: #c090ff; }
 #practice-panel .menu-link { font-size: 34dp; margin-top: 10dp; }
 #results .results-practise-focus { font-size: 18dp; color: #ffd166; margin: 0 0 4dp; }
 #results .results-practice-history { font-size: 18dp; color: #ffffffb0; margin: 4dp 0; }
+/* Options as one list (DRU-123; rows from SettingsRows.rcss): left-aligned rows under two headings. */

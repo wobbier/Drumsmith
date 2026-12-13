@@ -2,6 +2,7 @@
 <head>
     <title>Drumsmith</title>
     <link type="text/rcss" href="Drumsmith.rcss"/>
+    <link type="text/rcss" href="SettingsRows.rcss"/>
     <link type="text/rcss" href="InGameMenu.rcss"/>
 </head>
 <body data-model="in_game">
@@ -67,7 +68,7 @@
         <div id="countdown-number" data-if="countdown > 0">{{countdown}}</div>
         <div id="countdown-guitar" data-if="guitar_missing && countdown_intro">This song has no guitar part</div>
     </div>
-    <div id="calibration-results" data-if="finished && calibration">
+    <div id="calibration-results" nav-scope data-if="finished && calibration">
         <h2>Calibration</h2>
         <p class="results-artist">How late your hits landed, which is the delay to make up for</p>
         <div class="calibration-grid">
@@ -80,7 +81,7 @@
         <div><button id="calibration-retry" class="menu-link orange" data-event-click="retry">TRY AGAIN<span class="underline"></span></button></div>
         <div><button id="calibration-back" class="menu-link red" onclick="load-scene:Assets/MainMenu.lvl">BACK<span class="underline"></span></button></div>
     </div>
-    <div id="results" data-if="finished && !calibration">
+    <div id="results" nav-scope data-if="finished && !calibration">
         <h2>{{track_title}}</h2>
         <p class="results-artist">{{track_artist}}</p>
         <p class="results-gig" data-if="gig > 0">{{gig_name}}: {{gig_progress}}</p>
@@ -120,7 +121,7 @@
         <div data-if="practice"><button id="results-lessons" class="menu-link green" onclick="load-scene:Assets/Practice.lvl">LESSONS<span class="underline"></span></button></div>
     </div>
     <div id="pause-overlay" data-if="paused">
-        <div id="pause-menu" data-if="!options && !practice_panel">
+        <div id="pause-menu" nav-scope data-if="!options && !practice_panel">
             <img class="pause-logo" src="img/2x/Asset 2@2x.png"/>
             <img class="pause-underline" src="img/Underline.png"/>
             <p id="midi-notice" class="muted" data-if="midi_notice != ''">{{midi_notice}}</p>
@@ -129,21 +130,22 @@
             <div data-if="song_practice"><button id="practice-open" class="menu-link blue" data-event-click="practice_open">SPEED AND LOOP<span class="underline"></span></button></div>
             <div><button id="restart" class="menu-link pink" data-event-click="retry">{{restart_label}}<span class="underline"></span></button></div>
             <div><button id="options" class="menu-link orange" data-event-click="options">OPTIONS<span class="underline"></span></button></div>
-            <div><button class="menu-link red" data-event-click="exit">EXIT<span class="underline"></span></button></div>
+            <div><button id="pause-exit" class="menu-link red" data-event-click="exit">EXIT<span class="underline"></span></button></div>
         </div>
         <!-- Song practice's panel (InGameMenuController::OpenPracticePanel): before the first pass, and from the
              pause menu. What is picked here applies when the song goes on. -->
-        <div id="practice-panel" data-if="practice_panel && !options">
+        <div id="practice-panel" nav-scope data-if="practice_panel && !options">
             <h2>PRACTICE</h2>
             <p class="practice-song">{{track_title}} / {{track_artist}}</p>
             <p class="practice-reason" data-if="practice_setup && practice_reason != ''">{{practice_reason}}</p>
-            <p class="practice-label">Speed</p>
-            <div class="practice-speed-row">
+            <!-- SPEED is a nav-adjust row: Accept grabs it, Up/Down step the speed, Accept or Back let go. The small buttons are for the mouse. -->
+            <div id="practice-speed-row" class="practice-speed-row" nav-adjust data-event-adjust="practice_speed(ev.delta)">
+                <span class="practice-caption">SPEED</span>
                 <button id="practice-slower" class="practice-step" data-event-click="practice_speed(-1)"><span>-</span></button>
                 <span class="practice-speed">{{practice_pick_speed}}%</span>
                 <button id="practice-faster" class="practice-step" data-event-click="practice_speed(1)"><span>+</span></button>
-                <button id="practice-pitch" class="debug-toggle practice-pitch" data-class-on="practice_pick_pitch" data-event-click="practice_pitch"><span>Pitch: {{practice_pick_pitch ? 'KEPT' : 'LOWER'}}</span></button>
             </div>
+            <div class="practice-pitch-row"><button id="practice-pitch" class="debug-toggle practice-pitch" data-class-on="practice_pick_pitch" data-event-click="practice_pitch"><span>PITCH: {{practice_pick_pitch ? 'KEPT' : 'LOWER'}}</span></button></div>
             <p class="practice-label">Loop: <span class="practice-loop">{{practice_pick_loop}}</span></p>
             <p class="practice-help">Pick a section to loop it. Pick another to stretch the loop to it.</p>
             <div class="practice-sections">
@@ -156,69 +158,103 @@
             <div><button id="practice-go" class="menu-link green" data-event-click="practice_go">{{practice_setup ? 'START' : 'RESUME'}}<span class="underline"></span></button></div>
             <div><button id="practice-back" class="menu-link orange" data-event-click="practice_back">BACK<span class="underline"></span></button></div>
         </div>
-        <div id="pause-options" data-if="options">
-            <button id="options-back" class="menu-link green" data-event-click="back">Back<span class="underline"></span></button>
+        <!-- Options (Docs/UI-and-Menus.md → Settings; Assets/UI/SettingsRows.rcss), as the main menu's
+             settings: GAME and GRAPHICS are tabs down the left, the kit's list first; Accept steps
+             into the section, Back steps out, then closes Options (saving). A slider row is a value
+             row (nav-adjust); a longer choice opens its chips as the list (set_open). -->
+        <div id="pause-options" class="settings-panel" data-if="options">
+            <button id="options-back" class="menu-link green nav-skip" data-event-click="back">Back<span class="underline"></span></button>
             <h2>OPTIONS</h2>
-            <div id="pause-tabs">
-                <button id="pause-tab-game" class="tab selected" onclick="tab:pause-page-game">Game</button>
-                <button id="pause-tab-graphics" class="tab" onclick="tab:pause-page-graphics">Graphics</button>
+            <div id="pause-cols" class="settings-cols">
+                <div id="pause-tabs" class="settings-tabs" data-attrif-nav-scope="opt_in == 0">
+                    <button id="pause-tab-game" class="settings-tab" data-class-selected="opt_tab == 0" data-attrif-autofocus="opt_tab == 0 &amp;&amp; opt_in == 0" data-event-focus="opt_tab(0)" data-event-click="opt_enter(0)">Game</button>
+                    <button id="pause-tab-graphics" class="settings-tab" data-class-selected="opt_tab == 1" data-attrif-autofocus="opt_tab == 1 &amp;&amp; opt_in == 0" data-event-focus="opt_tab(1)" data-event-click="opt_enter(1)">Graphics</button>
+                </div>
+                <div id="pause-body" class="settings-body">
+                <div id="pause-page-game" data-attrif-nav-scope="opt_in > 0" data-if="opt_tab == 0">
+                    <div id="pause-set-master" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('master_volume', ev.delta)">
+                        <label>Master Volume <span>{{master_volume}}%</span></label>
+                        <input id="pause-master-volume" type="range" min="0" max="100" step="1" data-value="master_volume" data-event-change="master_volume(ev.value)"/>
+                    </div>
+                    <div id="pause-set-audio-delay" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('audio_delay', ev.delta)">
+                        <label>Audio Delay <span>{{audio_delay}} ms</span></label>
+                        <input id="pause-audio-delay" type="range" min="0" max="250" step="1" data-value="audio_delay" data-event-change="audio_delay(ev.value)"/>
+                    </div>
+                    <div id="pause-set-video-delay" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('video_delay', ev.delta)">
+                        <label>Visual Delay <span>{{video_delay}} ms</span></label>
+                        <input id="pause-video-delay" type="range" min="0" max="250" step="1" data-value="video_delay" data-event-change="video_delay(ev.value)"/>
+                    </div>
+                    <div class="setting-row">
+                        <button id="pause-metronome" class="set-head" data-event-click="metronome"><span class="set-name">Metronome</span><span class="set-desc">a click on every beat, over the song</span></button>
+                        <div class="set-chips choice-row">
+                            <button id="pause-metronome-off" class="device-choice" data-class-selected="!metronome" data-event-click="metronome(0)">Off</button>
+                            <button id="pause-metronome-on" class="device-choice" data-class-selected="metronome" data-event-click="metronome(1)">On</button>
+                        </div>
+                    </div>
+                    <div id="pause-set-highway-speed" class="setting-row slider" nav-adjust="" data-event-adjust="set_step('highway_speed', ev.delta)">
+                        <label>Highway Speed <span>{{highway_speed}}%</span></label>
+                        <input id="pause-highway-speed" type="range" min="50" max="200" step="5" data-value="highway_speed" data-event-change="highway_speed(ev.value)"/>
+                    </div>
+                </div>
+                <div id="pause-page-graphics" data-attrif-nav-scope="opt_in > 0" data-if="opt_tab == 1">
+                    <p class="settings-note">These apply and save as you change them.</p>
+                    <div class="setting-row">
+                        <button id="pause-set-quality" class="set-head" data-event-click="set_open('quality')"><span class="set-name">Quality</span><span class="set-desc">shadows, lighting and effects</span></button>
+                        <div class="set-chips choice-row" data-class-open="set_open == 'quality'" data-attrif-nav-scope="set_open == 'quality'">
+                            <button id="pause-quality-auto" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Quality|&quot;&quot;" data-setting-selected="Graphics.Quality|&quot;&quot;" data-event-click="set_close">Auto</button>
+                            <div class="choice-row set-generated" data-options="quality" data-focus-selected="" data-event-click="set_close"></div>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <button id="pause-set-display" class="set-head" data-event-click="set_open('display')"><span class="set-name">Display</span><span class="set-desc">Alt+Enter also switches</span></button>
+                        <div class="set-chips choice-row" data-class-open="set_open == 'display'" data-attrif-nav-scope="set_open == 'display'">
+                            <button id="pause-window-windowed" class="device-choice" data-focus-selected="" onclick="window-mode:windowed" data-window-mode="windowed" data-event-click="set_close">Windowed</button>
+                            <button id="pause-window-borderless" class="device-choice" data-focus-selected="" onclick="window-mode:borderless" data-window-mode="borderless" data-event-click="set_close">Borderless</button>
+                            <button id="pause-window-fullscreen" class="device-choice" data-focus-selected="" onclick="window-mode:fullscreen" data-window-mode="fullscreen" data-event-click="set_close">Fullscreen</button>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <button id="pause-set-vsync" class="set-head" onclick="setting-cycle:Graphics.VSync|true,false"><span class="set-name">VSync</span><span class="set-desc">off lets frames through sooner, with tearing</span></button>
+                        <div class="set-chips choice-row">
+                            <button id="pause-vsync-on" class="device-choice" data-focus-selected="" onclick="setting:Graphics.VSync|true" data-setting-selected="Graphics.VSync|true">On</button>
+                            <button id="pause-vsync-off" class="device-choice" data-focus-selected="" onclick="setting:Graphics.VSync|false" data-setting-selected="Graphics.VSync|false">Off</button>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <button id="pause-set-max-fps" class="set-head" data-event-click="set_open('max_fps')"><span class="set-name">Frame Rate Limit</span><span class="set-desc">frames a second</span></button>
+                        <div class="set-chips choice-row" data-class-open="set_open == 'max_fps'" data-attrif-nav-scope="set_open == 'max_fps'">
+                            <button id="pause-max-fps-0" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|0" data-setting-selected="Graphics.MaxFrameRate|0" data-event-click="set_close">None</button>
+                            <button id="pause-max-fps-60" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|60" data-setting-selected="Graphics.MaxFrameRate|60" data-event-click="set_close">60</button>
+                            <button id="pause-max-fps-120" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|120" data-setting-selected="Graphics.MaxFrameRate|120" data-event-click="set_close">120</button>
+                            <button id="pause-max-fps-144" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|144" data-setting-selected="Graphics.MaxFrameRate|144" data-event-click="set_close">144</button>
+                            <button id="pause-max-fps-240" class="device-choice" data-focus-selected="" onclick="setting:Graphics.MaxFrameRate|240" data-setting-selected="Graphics.MaxFrameRate|240" data-event-click="set_close">240</button>
+                        </div>
+                    </div>
+                    <div id="pause-set-render-scale" class="setting-row slider" nav-adjust="" data-event-adjust="player_step('Graphics.RenderScale', ev.delta)">
+                        <label>Render Scale <span data-setting-text="Graphics.RenderScale" data-format="percent"></span></label>
+                        <div class="set-chips choice-row">
+                            <button id="pause-render-scale-down" class="device-choice" onclick="setting-step:Graphics.RenderScale|-0.1">Lower</button>
+                            <button id="pause-render-scale-up" class="device-choice" onclick="setting-step:Graphics.RenderScale|0.1">Higher</button>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <button id="pause-set-upscale" class="set-head" onclick="setting-cycle:Graphics.Upscale|&quot;&quot;,Bilinear,Sharp"><span class="set-name">Upscaling</span><span class="set-desc">how a lower render scale is stretched to the screen</span></button>
+                        <div class="set-chips choice-row">
+                            <button id="pause-upscale-default" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Upscale|&quot;&quot;" data-setting-selected="Graphics.Upscale|&quot;&quot;">Default</button>
+                            <button id="pause-upscale-smooth" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Upscale|Bilinear" data-setting-selected="Graphics.Upscale|Bilinear">Smooth</button>
+                            <button id="pause-upscale-sharp" class="device-choice" data-focus-selected="" onclick="setting:Graphics.Upscale|Sharp" data-setting-selected="Graphics.Upscale|Sharp">Sharp</button>
+                        </div>
+                    </div>
+                    <div class="setting-row">
+                        <button id="pause-set-dynamic-resolution" class="set-head" onclick="setting-cycle:Graphics.DynamicResolution|true,false"><span class="set-name">Dynamic Resolution</span><span class="set-desc">lowers the render scale when frames run long</span></button>
+                        <div class="set-chips choice-row">
+                            <button id="pause-dynamic-resolution-on" class="device-choice" data-focus-selected="" onclick="setting:Graphics.DynamicResolution|true" data-setting-selected="Graphics.DynamicResolution|true">On</button>
+                            <button id="pause-dynamic-resolution-off" class="device-choice" data-focus-selected="" onclick="setting:Graphics.DynamicResolution|false" data-setting-selected="Graphics.DynamicResolution|false">Off</button>
+                        </div>
+                    </div>
+                </div>
+                </div>
             </div>
-            <div class="tab-page" id="pause-page-game">
-                <label for="pause-master-volume">Master Volume ({{master_volume}}%)</label>
-                <input id="pause-master-volume" class="range" type="range" min="0" max="100" step="1" data-value="master_volume" data-event-change="master_volume(ev.value)"/>
-                <label for="pause-audio-delay">Audio Delay ({{audio_delay}} ms)</label>
-                <input id="pause-audio-delay" class="range" type="range" min="0" max="250" step="1" data-value="audio_delay" data-event-change="audio_delay(ev.value)"/>
-                <label for="pause-video-delay">Visual Delay ({{video_delay}} ms)</label>
-                <input id="pause-video-delay" class="range" type="range" min="0" max="250" step="1" data-value="video_delay" data-event-change="video_delay(ev.value)"/>
-                <label>Metronome</label>
-                <button id="pause-metronome" class="debug-toggle" data-class-on="metronome" data-event-click="metronome">{{metronome ? 'ON' : 'OFF'}}</button>
-                <label for="pause-highway-speed">Highway Speed ({{highway_speed}}%)</label>
-                <input id="pause-highway-speed" class="range" type="range" min="50" max="200" step="5" data-value="highway_speed" data-event-change="highway_speed(ev.value)"/>
-            </div>
-            <div class="tab-page" id="pause-page-graphics" style="display: none;">
-                <p class="muted">These apply and save as you change them.</p>
-                <label>Quality</label>
-                <div class="choice-row">
-                    <button id="pause-quality-auto" class="device-choice" onclick="setting:Graphics.Quality|&quot;&quot;" data-setting-selected="Graphics.Quality|&quot;&quot;">Auto</button>
-                    <div class="choice-row" data-options="quality"></div>
-                </div>
-                <label>Display</label>
-                <div class="choice-row">
-                    <button id="pause-window-windowed" class="device-choice" onclick="window-mode:windowed" data-window-mode="windowed">Windowed</button>
-                    <button id="pause-window-borderless" class="device-choice" onclick="window-mode:borderless" data-window-mode="borderless">Borderless</button>
-                    <button id="pause-window-fullscreen" class="device-choice" onclick="window-mode:fullscreen" data-window-mode="fullscreen">Fullscreen</button>
-                </div>
-                <label>VSync</label>
-                <div class="choice-row">
-                    <button id="pause-vsync-on" class="device-choice" onclick="setting:Graphics.VSync|true" data-setting-selected="Graphics.VSync|true">On</button>
-                    <button id="pause-vsync-off" class="device-choice" onclick="setting:Graphics.VSync|false" data-setting-selected="Graphics.VSync|false">Off</button>
-                </div>
-                <label>Frame Rate Limit</label>
-                <div class="choice-row">
-                    <button id="pause-max-fps-0" class="device-choice" onclick="setting:Graphics.MaxFrameRate|0" data-setting-selected="Graphics.MaxFrameRate|0">None</button>
-                    <button id="pause-max-fps-60" class="device-choice" onclick="setting:Graphics.MaxFrameRate|60" data-setting-selected="Graphics.MaxFrameRate|60">60</button>
-                    <button id="pause-max-fps-120" class="device-choice" onclick="setting:Graphics.MaxFrameRate|120" data-setting-selected="Graphics.MaxFrameRate|120">120</button>
-                    <button id="pause-max-fps-144" class="device-choice" onclick="setting:Graphics.MaxFrameRate|144" data-setting-selected="Graphics.MaxFrameRate|144">144</button>
-                    <button id="pause-max-fps-240" class="device-choice" onclick="setting:Graphics.MaxFrameRate|240" data-setting-selected="Graphics.MaxFrameRate|240">240</button>
-                </div>
-                <label>Render Scale (<span data-setting-text="Graphics.RenderScale" data-format="percent"></span>)</label>
-                <div class="choice-row">
-                    <button id="pause-render-scale-down" class="device-choice" onclick="setting-step:Graphics.RenderScale|-0.1">Lower</button>
-                    <button id="pause-render-scale-up" class="device-choice" onclick="setting-step:Graphics.RenderScale|0.1">Higher</button>
-                </div>
-                <label>Upscaling</label>
-                <div class="choice-row">
-                    <button id="pause-upscale-default" class="device-choice" onclick="setting:Graphics.Upscale|&quot;&quot;" data-setting-selected="Graphics.Upscale|&quot;&quot;">Default</button>
-                    <button id="pause-upscale-smooth" class="device-choice" onclick="setting:Graphics.Upscale|Bilinear" data-setting-selected="Graphics.Upscale|Bilinear">Smooth</button>
-                    <button id="pause-upscale-sharp" class="device-choice" onclick="setting:Graphics.Upscale|Sharp" data-setting-selected="Graphics.Upscale|Sharp">Sharp</button>
-                </div>
-                <label>Dynamic Resolution</label>
-                <div class="choice-row">
-                    <button id="pause-dynamic-resolution-on" class="device-choice" onclick="setting:Graphics.DynamicResolution|true" data-setting-selected="Graphics.DynamicResolution|true">On</button>
-                    <button id="pause-dynamic-resolution-off" class="device-choice" onclick="setting:Graphics.DynamicResolution|false" data-setting-selected="Graphics.DynamicResolution|false">Off</button>
-                </div>
-            </div>
-            <button class="menu-link green" data-event-click="save">Save Settings<span class="underline"></span></button>
             <p class="muted">{{status}}</p>
         </div>
     </div>

@@ -1,5 +1,6 @@
 #include "CoreGame/BandSession.h"
 #include "Components/InGameMenuController.h"
+#include "UI/SettingsRows.h"
 #include "Config/GameSettings.h"
 #include "Events/GameEvents.h"
 #include "UI/UIModelUtils.h"
@@ -35,7 +36,9 @@ namespace
     // The UI's back signal (a crash on the kit while the menu is up, a gamepad's East) counts too.
     bool MenuKeyPressed( Input& inInput )
     {
-        const RmlUiCore* ui = GetEngine().RmlUi;
+        RmlUiCore* ui = GetEngine().RmlUi;
+        // A Back that only let go of a grabbed row (the practice panel's SPEED) is spent.
+        if( ui != nullptr && ui->WasUiBackConsumed() ) return false;
         if( ui != nullptr && ui->WasUiBackPressed() ) return true;
         // The guitarist's Start (CoreGame/BandSession.h): their frets are busy with the song.
         if( BandSession::GetInstance().HasGuitarist() && BandSession::GetInstance().StartPressed() ) return true;
@@ -271,9 +274,15 @@ void InGameMenuController::Update( float inDeltaTime )
     {
         ui->ModelEnsure( "in_game" );
         for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_empty_meter", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise",
-            "practice_open", "practice_back", "practice_go", "practice_speed", "practice_section", "practice_whole", "practice_restart", "practice_pitch", "practice_setup_again" } )
+            "practice_open", "practice_back", "practice_go", "practice_speed", "practice_section", "practice_whole", "practice_restart", "practice_pitch", "practice_setup_again",
+            "set_step", "player_step", "set_open", "set_close", "opt_tab", "opt_enter" } )
             ui->ModelRegisterEvent( "in_game", event );
         ui->ModelSetString( "in_game", "status", "" );
+        // Options: its two sections are tabs (opt_tab: 0 Game, 1 Graphics), the kit's list until
+        // one is picked (opt_in), and the row whose choices are open under it ('' none).
+        ui->ModelSetString( "in_game", "set_open", "" );
+        ui->ModelSetNumber( "in_game", "opt_tab", 0 );
+        ui->ModelSetNumber( "in_game", "opt_in", 0 );
         ui->ModelSetString( "in_game", "pause_hint", kPauseHint );
         // The debug panel (F8): no fail, and a scrubber over the song.
         ui->ModelSetNumber( "in_game", "debug", CommandLine::Has( "--debug-panel" ) ? 1 : 0 );
@@ -423,7 +432,17 @@ void InGameMenuController::Update( float inDeltaTime )
     }
     else if( menuKey )
     {
-        if( m_options )
+        if( m_options && !ui->ModelGetString( "in_game", "set_open" ).empty() )
+        {
+            // A row's open choices close first, back onto the row.
+            ui->ModelSetString( "in_game", "set_open", "" );
+        }
+        else if( m_options && ui->ModelGetNumber( "in_game", "opt_in" ) != 0 )
+        {
+            // Then out of the section, back onto its tab.
+            ui->ModelSetNumber( "in_game", "opt_in", 0 );
+        }
+        else if( m_options )
         {
             settings.Save();
             m_options = false;
@@ -500,12 +519,15 @@ void InGameMenuController::Update( float inDeltaTime )
         else if( event == "options" )
         {
             m_options = true;
-            m_focusTarget = "options-back";
+            ui->ModelSetString( "in_game", "set_open", "" );
+            ui->ModelSetNumber( "in_game", "opt_in", 0 );
+            m_focusTarget = ui->ModelGetNumber( "in_game", "opt_tab" ) != 0 ? "pause-tab-graphics" : "pause-tab-game";
         }
         else if( event == "back" )
         {
             settings.Save();
             m_options = false;
+            ui->ModelSetString( "in_game", "set_open", "" );
             m_focusTarget = "options";
         }
         else if( event == "save" )
@@ -627,6 +649,57 @@ void InGameMenuController::Update( float inDeltaTime )
                 seek.Fire();
             }
         }
+        else if( event == "set_step" || event == "player_step" )
+        {
+            // A value row (nav-adjust) of Options: one step of its own size, in range
+            // (UI/SettingsRows.h); the volume and the render scale are the engine's player settings.
+            const json args = UIModel::LastEventArgs( *ui, "in_game" );
+            const std::string key = UIModel::ArgString( args, 0 );
+            const double delta = UIModel::ArgNumber( args, 1, 0.0 );
+            const SettingsRows::Range* range = SettingsRows::Find( key );
+            if( range == nullptr ) continue;
+            if( key == "master_volume" || event == "player_step" )
+            {
+                const std::string setting = key == "master_volume" ? std::string( "Audio.Master" ) : key;
+                const double scale = key == "master_volume" ? 100.0 : 1.0;
+                const json current = PlayerSettings::Get().GetValue( setting );
+                const double now = ( current.is_number() ? current.get<double>() : 1.0 ) * scale;
+                PlayerSettings::Get().SetValue( setting, SettingsRows::Step( *range, now, delta ) / scale );
+            }
+            else if( key == "highway_speed" )
+            {
+                settings.HighwaySpeed = static_cast<float>( SettingsRows::Step( *range, std::round( settings.HighwaySpeed * 100.f ), delta ) / 100.0 );
+            }
+            else if( key == "audio_delay" || key == "video_delay" )
+            {
+                int& value = key == "audio_delay" ? settings.AudioLatency : settings.VideoLatency;
+                value = static_cast<int>( SettingsRows::Step( *range, value, delta ) );
+            }
+            ui->ModelSetString( "in_game", "status", "" );
+        }
+        else if( event == "opt_tab" || event == "opt_enter" )
+        {
+            // A tab focused shows its section; picked (Accept, or a click), its rows are the list.
+            const int tab = UIModel::ArgNumber( UIModel::LastEventArgs( *ui, "in_game" ), 0, 0.0 ) != 0.0 ? 1 : 0;
+            if( tab != static_cast<int>( ui->ModelGetNumber( "in_game", "opt_tab" ) ) || event == "opt_enter" )
+            {
+                ui->ModelSetNumber( "in_game", "opt_tab", tab );
+                ui->ModelSetString( "in_game", "set_open", "" );
+            }
+            if( event == "opt_enter" )
+            {
+                ui->ModelSetNumber( "in_game", "opt_in", 1 );
+            }
+        }
+        else if( event == "set_open" )
+        {
+            const std::string name = UIModel::ArgString( UIModel::LastEventArgs( *ui, "in_game" ), 0 );
+            ui->ModelSetString( "in_game", "set_open", ui->ModelGetString( "in_game", "set_open" ) == name ? std::string() : name );
+        }
+        else if( event == "set_close" )
+        {
+            ui->ModelSetString( "in_game", "set_open", "" );
+        }
         else if( event == "master_volume" )
         {
             // The engine's player settings own it: applied to the master bus, saved once it settles.
@@ -637,7 +710,9 @@ void InGameMenuController::Update( float inDeltaTime )
         else if( event == "metronome" )
         {
             // NoteHighwayCore::UpdateMetronome picks it up: mid-song, the click joins on resume.
-            settings.Metronome = !settings.Metronome;
+            // The row flips it; its Off and On chips say which (0 or 1).
+            const double want = UIModel::ArgNumber( UIModel::LastEventArgs( *ui, "in_game" ), 0, -1.0 );
+            settings.Metronome = want < 0.0 ? !settings.Metronome : want != 0.0;
             ui->ModelSetString( "in_game", "status", "" );
         }
         else if( event == "highway_speed" )

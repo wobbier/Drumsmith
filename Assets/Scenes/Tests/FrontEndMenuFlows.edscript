@@ -1,0 +1,96 @@
+# usage (from the repo root, with a scratch profile: the hideout saves the profile it runs on):
+#   Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/FrontEndMenuFlows.edscript --profile <scratch Profile.json> --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro
+# The front-end menu (Docs/UI-and-Menus.md -> The front-end menu) walked with the four pads' inputs alone:
+# Down through every label in the menu's order (and round), Up back the other way; a station picked and
+# left lands on its label again; at the overview Back does nothing.
+# Written for a fresh session (the menu remembers the label for the life of the process) and a profile
+# whose room has every station (a locked one's label is left out of the walk).
+play
+wait-log entities, loaded in | 3000
+wait 60
+# A notice or a tour from the profile's first look: Back clears them (at the overview it does nothing).
+input-press Back
+wait 30
+input-press Back
+wait 120
+# The focus is on the label last on (GIGS in a fresh session).
+ui-assert-focused #menu-item-gigs
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-quickplay
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-practice
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-get_songs
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-records
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-stats
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-radio
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-drum_roll
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-vocal_test
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-the_band
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-band_name
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-wishlist
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-settings
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-exit
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-gigs
+# Up wraps the other way: EXIT, then SETTINGS
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #menu-item-exit
+input-press Gamepad/DPadUp
+wait 6
+ui-assert-focused #menu-item-settings
+# Down the walk to STATS: the camera flies to the trophy wall and its panel opens; Back lands on STATS again
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #menu-item-stats
+input-press Gamepad/South
+wait 240
+ui-assert-visible #hideout-records | 1
+input-press Back
+wait 90
+ui-assert-focused #menu-item-stats
+# At the overview Back does nothing
+input-press Back
+wait 10
+ui-assert-focused #menu-item-stats
+ui-assert-visible #room-menu | 1
+stop
+wait 10
+quit

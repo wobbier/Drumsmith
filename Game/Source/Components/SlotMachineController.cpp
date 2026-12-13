@@ -11,6 +11,7 @@
 #include <Cores/UI/RmlUiCore.h>
 #include <Engine/Engine.h>
 #include "Path.h"
+#include <RmlUi/Core.h>
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -19,7 +20,7 @@
 namespace
 {
     constexpr const char* kModel = "slots";
-    constexpr const char* kEvents[] = { "spin", "bet_up", "bet_down", "bet_max", "double", "double_pick", "keep", "info", "leave" };
+    constexpr const char* kEvents[] = { "spin", "bet", "bet_up", "bet_down", "bet_max", "double", "double_pick", "keep", "info", "leave" };
 
     using Symbol = SlotMachine::Symbol;
     constexpr int kColumns = SlotMachine::kColumns;
@@ -265,6 +266,8 @@ void SlotMachineController::Open()
     // --slots-show info | double | pick: the pay table up from the start, or (once --slots-auto's
     // spins are done and a win is on offer) the double panel, with pick calling the kick (captures).
     m_infoOpen = CommandLine::GetString( "--slots-show" ) == "info";
+    // The page opens on SPIN; after that a list comes back to the row it left (the pay table to PAYS).
+    m_focusSpin = true;
     Say( BandFunds::CanAfford( profile, bets.front() ) ? "HIT SPIN. THREE TOUCHING POP, FOUR PAY." : "THE FUND IS EMPTY. PLAY A SONG: EVERY ONE PAYS THE BAND." );
     INFO_FMT( "[Slots]", "open: fund %s, fever %d, bet %s", BandFunds::Format( profile.Funds ).c_str(), m_state.Fever, BandFunds::Format( Bet() ).c_str() );
 }
@@ -607,6 +610,12 @@ void SlotMachineController::HandleEvent( const std::string& inEvent, const json&
             m_turbo = true;
         }
     }
+    else if( inEvent == "bet" )
+    {
+        // The BET row's adjust event (nav-adjust): +1 / -1 from Up / Down while grabbed, Right / Left any time.
+        const double delta = UIModel::ArgNumber( inArgs, 0, 0.0 );
+        ChangeBet( delta > 0.0 ? 1 : ( delta < 0.0 ? -1 : 0 ) );
+    }
     else if( inEvent == "bet_up" )
     {
         ChangeBet( 1 );
@@ -887,6 +896,18 @@ void SlotMachineController::FillModel()
     ui->ModelSetNumber( kModel, "double_shown", m_doubleShown );
     ui->ModelSetNumber( kModel, "double_result", m_doubleResult );
     ui->ModelSetNumber( kModel, "info_open", m_infoOpen ? 1 : 0 );
+    if( m_focusSpin )
+    {
+        for( const auto& loaded : ui->GetLoadedDocuments() )
+        {
+            Rml::Element* spin = loaded.Document ? loaded.Document->GetElementById( "slots-spin" ) : nullptr;
+            if( spin != nullptr && spin->IsVisible( true ) )
+            {
+                m_focusSpin = !spin->Focus( true );
+                break;
+            }
+        }
+    }
     ui->ModelSetString( kModel, "best_win", BandFunds::Format( profile.Slots.BiggestWin ) );
     ui->ModelSetNumber( kModel, "best_combo", profile.Slots.BestCombo );
 }
@@ -903,8 +924,9 @@ void SlotMachineController::Update( float inDeltaTime )
     {
         return;
     }
-    // Back closes the pay table, then a double on offer, then the machine.
-    if( DrumMenuNav::BackPressed() )
+    // Back closes the pay table, then a double on offer, then the machine. A Back that only let
+    // go of the grabbed BET row (RmlUiCore::WasUiBackConsumed) closes nothing.
+    if( DrumMenuNav::BackPressed() && !ui->WasUiBackConsumed() )
     {
         if( m_infoOpen )
         {

@@ -30,3 +30,35 @@
 .library-page .lesson-song .song-play:hover, .library-page .lesson-song .song-play:focus { background-color: #a6ffc6; }
 /* A campaign song not beaten yet: radio only, so no PLAY (PracticeMenuController::FillSongs). */
 .lesson-song .song-locked { display: block; padding: 5dp 12dp; font-size: 13dp; font-weight: bold; color: #ffffff90; background-color: #ffffff14; }
+/* Four-pad navigation (DRU-127): rows are one list, a lesson's card the next (nav-scope in Practice.rml).
+   nav-skip takes a mouse-only button out of the Up/Down order. The focused entry of the active list is the bright one. */
+.practice-page .nav-skip { tab-index: none; }
+.practice-page .lesson-row { tab-index: auto; }
+.practice-page .lesson-row:focus { color: #101010; background-color: #ff9933; border-left-color: #ff9933; }
+.practice-page .lesson-row:focus .lesson-state { color: #101010; }
+.practice-page.card-open .lesson-row.selected { border-left-color: #ff9933; background-color: #ff99332a; }
+.practice-page.card-open .lesson-row.selected:focus { background-color: #ff9933; }
+.practice-page.card-open .library-details { border-left: 3dp #ff9933; }
+.practice-page .card-close { position: absolute; right: 10dp; top: 8dp; padding: 2dp 10dp; font-size: 24dp; color: #ffffffa0; border-bottom-width: 0; z-index: 1; }
+.practice-page .card-row { display: block; width: 100%; box-sizing: border-box; margin: 10dp 0 3dp; padding: 9dp 12dp; font-size: 18dp; font-weight: bold; letter-spacing: 2dp; color: #ffffffd0; background-color: #ffffff10; border-radius: 4dp; border-bottom-width: 0; }
+.practice-page .card-row:hover { background-color: #ffffff24; }
+.practice-page .card-row:focus { color: #101010; background-color: #ff9933; }
+.practice-page .start-row { text-align: center; color: #101010; background-color: #77cc77; font-size: 22dp; letter-spacing: 4dp; }
+.practice-page .start-row:hover { background-color: #99ee99; }
+.practice-page .start-row:focus { background-color: #ffb347; }
+.practice-page .value-row { display: flex; align-items: center; margin-top: 3dp; }
+.practice-page .value-row .value-name { display: block; flex: 1; }
+.practice-page .value-row .value-text { display: block; color: #ffb347; }
+.practice-page .value-row:focus .value-text { color: #101010; }
+.practice-page .tempo-row { tab-index: auto; }
+.practice-page .tempo-row .tempo-step { display: block; margin: 0 8dp; padding: 2dp 8dp; font-size: 14dp; }
+.practice-page .tempo-row:adjusting { color: #101010; background-color: #7dffa8; }
+.practice-page .tempo-row:adjusting .value-text { color: #101010; }
+.practice-page .bars-row .bars-opt { display: inline-block; margin-left: 12dp; color: #ffffff70; }
+.practice-page .bars-row .bars-opt.selected { color: #ffb347; }
+.practice-page .bars-row:focus .bars-opt { color: #10101080; }
+.practice-page .bars-row:focus .bars-opt.selected { color: #101010; }
+.practice-page #tempo-slider { display: block; width: 100%; margin: 0 0 6dp; }
+.practice-page .lesson-song .song-play:focus { background-color: #ff9933; }
+.practice-page .lesson-row, .practice-page .lesson-row:focus { border-bottom-width: 0; }
+.practice-page input.nav-skip { tab-index: none; focus: none; }

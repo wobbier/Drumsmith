@@ -1,0 +1,18 @@
+# usage (from a sandbox folder with Assets, Engine and Project symlinks and its own Settings.json; a scratch profile):
+#   Havana --scene Assets/MainMenu.lvl --no-audio --profile <scratch Profile.json> --user-dir <scratch user dir> --no-hideout-intro --hideout-room Assets/Hideout/Basement.lvl --gig s01-basement --highway-autoplay --no-venue --seek 1000 --editor-exec <this file>
+# A story song's results with the four pads' inputs alone. A one-at-a-time set has no NEXT SONG, and a passed
+# song no PRACTISE IT, so the list is the retry row and BACK TO THE HIDEOUT: it opens on BACK TO THE HIDEOUT,
+# and Down and Up wrap between the two.
+play
+wait 1500
+ui-assert-visible #results | 1
+ui-assert-focused #results-gig-leave
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #results-retry
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #results-gig-leave
+input-press Gamepad/DPadUp
+wait 8
+ui-assert-focused #results-retry

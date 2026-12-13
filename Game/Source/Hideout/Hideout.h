@@ -4,6 +4,7 @@
 #include "CoreGame/RecordCollection.h"
 #include "CoreGame/TrackList.h"
 #include "ECS/EntityHandle.h"
+#include "Hideout/GigBoardNav.h"
 #include "Hideout/RecordDisplayPlan.h"
 #include "JSON.h"
 #include "Venue/Band.h"
@@ -78,6 +79,11 @@ public:
     static bool DebugAllowed();
     // Back to the overview (the settings panel closed).
     void ReturnToOverview() { Choose( -1 ); }
+    // The open panel: "", "records" (STATS), "gigs", "wishlist", "collection" (RECORDS), "radio".
+    const std::string& Panel() const { return m_panel; }
+    // The front-end menu's label and hint for each station kind it names (FrontEnd.json): a
+    // station's panel is titled as the menu calls it, whatever the room or KindName says.
+    void SetPanelLabels( std::map<int, std::pair<std::string, std::string>> inLabels ) { m_panelLabels = std::move( inLabels ); }
 
     // The song library is a page over the same room (MainMenuController and
     // TrackListMenuController; Docs/Hideout-and-Progression.md → The library's shelf): the camera
@@ -88,6 +94,29 @@ public:
     // Flies to the room's first station of that kind, as picking its label does. False when the
     // room has none.
     bool ChooseKind( int inKind );
+    // The room has a station of that kind (HideoutStation::Kind): the menu lists its entry.
+    bool HasStation( int inKind ) const;
+    // The overview with nothing over it (no station picked, no panel, notice, intro, tour, band
+    // panel or naming, the overlay not hidden, not the library): the menu's lists are up.
+    bool AtOverview() const;
+    // The front-end menu as the room shows it (MainMenuController fills it every frame;
+    // Docs/Hideout-and-Progression.md → The front-end menu over the room): a label floats over
+    // each entry's prop (one with no prop here sits in the corner), the focused entry's prop is
+    // lit, and while the keys or the kit lead the camera turns a little toward it.
+    struct MenuView
+    {
+        bool Shown = false;         // the labels are up (the overview with nothing over it)
+        struct Tag
+        {
+            std::string Label;
+            std::string Entry;      // the entry's id
+            int Kind = -1;          // the prop's HideoutStation::Kind; -1: a corner label
+        };
+        std::vector<Tag> Tags;      // every label, in the menu's order
+        std::string Focus;          // the entry the focus is on: its prop is lit
+        bool Lean = false;          // the camera turns toward the focused entry's prop
+    };
+    void SetMenuView( MenuView inView ) { m_menuView = std::move( inView ); }
     // The laptop's screen shows the song store (a UISurface page; MainMenuController opens it
     // once Update returns Action::OpenDLC): the room has one.
     bool HasLaptopScreen() const;
@@ -171,11 +200,36 @@ private:
     void BuildBand( const TrackData* inTrack );
     // Depth of field on the menu camera: focused on whatever the camera is looking at.
     void UpdateFocus( float inDeltaTime );
+    // The label pass: the menu's labels (menu_tags), each projected through the camera onto its
+    // prop and pushed apart where two would overlap; one with no prop here is a corner label.
     void UpdateLabels( RmlUiCore& inUi, const char* inModel );
+    MenuView m_menuView;
+    // The room's HideoutZone markers, by zone id (the rooms' layout; no view uses them yet).
+    std::map<std::string, Pose> m_zones;
+    // Where a prop of a kind is for the menu: its label point and the station (-1 none) when the
+    // room has the station; else, for Band and BandName, what stands in (the band members' spots,
+    // the band's name on the wall).
+    bool PropPoint( int inKind, Vector3& outTag, int& outStation, std::vector<Vector3>* outPoints ) const;
+    // The camera's goal while no station is chosen: the overview, turned a little toward the
+    // focused label's prop while the keys or the kit lead (MenuView::Lean).
+    Pose MenuPose() const;
+    struct TagSpot
+    {
+        std::string Label;
+        std::string Entry;
+        int Station = -1;
+        bool Corner = false;    // no prop here: drawn in the corner, not over the room
+        Vector3 At;
+    };
+    std::vector<TagSpot> m_tags;
+    // The focused entry's prop, lit like a hovered label (m_hover wins).
+    bool m_menuLit = false;
+    Vector3 m_menuLitAt;
     // The words in the room that come from the player (HideoutReadout).
     void UpdateReadouts( float inDeltaTime );
     void FillRecords( RmlUiCore& inUi, const char* inModel ) const;
     void FillGigs( RmlUiCore& inUi, const char* inModel );
+    // The open set's songs (gig_songs) for the gig board's second list.
     // The wishlist: every item, whether it's in, and how to get the ones that aren't.
     void FillWishlist( RmlUiCore& inUi, const char* inModel ) const;
     std::string NextGoal() const;
@@ -209,6 +263,30 @@ private:
         std::vector<int> Setlist;
     };
     std::vector<BoardRow> m_board;
+    // A booked story set's songs as the board lists them, per board row (empty for the others),
+    // and the song each set lands on when it opens (its next one).
+    struct GigSong
+    {
+        std::string Name;
+        std::string State;
+        std::string Detail;
+        std::string Play;       // the PLAY row's words ("PLAY", "PLAY AGAIN", "START THE RUN")
+        bool Open = false;      // it can be played from here
+        bool Beaten = false;
+        bool Locked = false;
+        bool Practise = false;  // it can be practised (TrackRadioUtils::CanPractise)
+    };
+    std::vector<std::vector<GigSong>> m_gigSongs;
+    std::vector<int> m_gigNextSong;
+    // The board's lists for four pads: the rows, a set's songs, a song's PLAY / PRACTISE.
+    GigBoardNav m_gigNav;
+    // The menu's labels and hints by station kind (SetPanelLabels).
+    std::map<int, std::pair<std::string, std::string>> m_panelLabels;
+    // The wishlist's SHOW ME: the row it was pressed on, and the panel comes back to it once the
+    // camera has shown the item (m_wishReturn), landing there (m_wishKeep).
+    int m_wishAt = 0;
+    bool m_wishReturn = false;
+    bool m_wishKeep = false;
     std::string m_status;
     float m_radioOpen = 0.f;
     // What the room's radio plays through (HideoutSpeaker): better with each room.
@@ -409,6 +487,10 @@ private:
     void UpdateRosterHover();
     BandRoster::Member m_rosterDraft;
     std::string m_rosterStatus;
+    // The member row the list lands on: the player first, then the one last opened.
+    int m_rosterAt = 0;
+    // AS THEY CAME just put the draft back (its row goes): the rows land on KEEP IT, not BODY.
+    bool m_rosterReset = false;
     void OpenRoster( const std::string& inSeat, RmlUiCore& inUi, const char* inModel );
     // Back to the list (inClose: closes the panel too), the member's figure as saved.
     void LeaveRoster( bool inClose );
@@ -426,6 +508,7 @@ private:
 
     // The drummer: where, who, and the chart of the song they're playing along with.
     bool m_hasDrummer = false;
+    EntityHandle m_kickLogo;
     Vector3 m_drummerFeet;
     float m_drummerYaw = 180.f;
     int m_drummerCast = 0;
@@ -608,13 +691,17 @@ private:
     void FillCollection( RmlUiCore& inUi, const char* inModel );
     // The picked record's details (coll_* values) and which tile is on.
     void FillCollectionPick( RmlUiCore& inUi, const char* inModel );
-    // coll_pick(i), coll_radio, coll_play, coll_practise.
+    // coll_pick(i, at), coll_open(i, at), coll_radio, coll_play, coll_practise.
     bool CollectionEvent( const std::string& inEvent, const json& inArgs, RmlUiCore& inUi, const char* inModel );
     std::vector<RecordEntry> m_collection;
     // Each record's track (an index into TrackDatabase's list; -1: none has its key any more).
     std::vector<int> m_collectionTracks;
     std::vector<int> m_collectionStrip;
     int m_collectionPick = -1;  // an index into m_collection; -1 before the panel picks one
+    // The picked record's three actions are the active list (Accept on a cover; Back closes
+    // them), and the cover the covers' list lands on: its place across the strip and the grid.
+    bool m_collectionActions = false;
+    int m_collectionAt = 0;
     // A record was just put on the radio: Update asks the menu to show the radio widget.
     bool m_collectionRadioShown = false;
 };

@@ -1,0 +1,82 @@
+# usage: from a SANDBOX folder (symlinks Assets, Engine and Project, its own Settings.json) with a scratch
+# user dir (Options saves the engine's player settings there):
+#   cd <sandbox> && Havana --scene Assets/Example.lvl --play-track 0 --no-venue --no-audio --profile <scratch Profile.json> --user-dir <scratch copy of .tmp/User> --editor-exec Assets/Scenes/Tests/OptionsListFlow.edscript
+# Expects Audio.Master 0.5, Graphics.Quality Ultra and Graphics.VSync false in the user dir, Metronome false in Settings.json.
+# The in-song Options, GAME and GRAPHICS as tabs (Docs/UI-and-Menus.md -> Settings) with the four pads' inputs alone:
+# Master Volume up a step, Metronome and VSync cycled, the Quality list opened and left, Back to the
+# pause menu, Back to the song.
+play
+wait 400
+input-press Back
+wait 40
+ui-assert-visible #pause-menu | 1
+input-press Gamepad/DPadDown
+wait 8
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #options
+input-press Gamepad/South
+wait 20
+ui-assert-visible #pause-options | 1
+ui-assert-focused #pause-tab-game
+# GAME: Master Volume up a step, Metronome stepped
+input-press Gamepad/South
+wait 10
+ui-assert-focused #pause-set-master
+input-press Gamepad/South
+wait 6
+input-press Gamepad/DPadUp
+wait 10
+input-press Gamepad/South
+wait 10
+ui-assert-text #pause-set-master label span | 55%
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #pause-metronome
+input-press Gamepad/South
+wait 10
+ui-assert-class #pause-metronome-on | selected | 1
+input-press Back
+wait 10
+ui-assert-focused #pause-tab-game
+# GRAPHICS: the Quality chips open on the current preset (the scratch user dir's Quality is Ultra) and are left; VSync stepped
+input-press Gamepad/DPadDown
+wait 10
+ui-assert-focused #pause-tab-graphics
+input-press Gamepad/South
+wait 10
+ui-assert-focused #pause-set-quality
+input-press Gamepad/South
+wait 10
+ui-assert-focused #quality-Ultra
+input-press Back
+wait 20
+ui-assert-visible #pause-options | 1
+ui-assert-focused #pause-set-quality
+input-press Gamepad/DPadDown
+wait 6
+input-press Gamepad/DPadDown
+wait 6
+ui-assert-focused #pause-set-vsync
+input-press Gamepad/South
+wait 10
+ui-assert-class #pause-vsync-on | selected | 1
+# Back: out of the section onto its tab, then out of Options
+input-press Back
+wait 10
+ui-assert-focused #pause-tab-graphics
+input-press Back
+wait 30
+ui-assert-visible #pause-options | 0
+ui-assert-visible #pause-menu | 1
+ui-assert-focused #options
+input-press Back
+wait 40
+ui-assert-visible #pause-menu | 0
+stop
+wait 10
+quit

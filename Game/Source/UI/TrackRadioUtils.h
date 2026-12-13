@@ -48,6 +48,9 @@ public:
     bool PlayRadioTrack();
     // Slides the widget in; it hides itself again after a while, like the old page's hover widget.
     void Show();
+    // Keeps the widget in for now, as a page showing the radio's own rows does every frame (the
+    // hideout's RADIO panel); unlike Show it doesn't work the lock out again.
+    void KeepShown();
 
     // An img src for a track's album art ("/Assets/DLC/..." so RmlUi resolves it through the VFS
     // instead of relative to the document), or the stock placeholder.

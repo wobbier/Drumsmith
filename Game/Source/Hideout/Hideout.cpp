@@ -1,4 +1,5 @@
 #include "Hideout/Hideout.h"
+#include "Hideout/BandNames.h"
 #include <optick.h>
 #include "Mathf.h"
 #include "CLog.h"
@@ -49,7 +50,7 @@ namespace
 {
     const char* KindName( int inKind )
     {
-        static const char* kNames[] = { "PLAY", "PRACTICE", "RADIO", "DLC", "RECORDS", "SETTINGS", "GIGS", "EXIT", "WISHLIST", "COLLECTION", "DRUM ROLL" };
+        static const char* kNames[] = { "PLAY", "PRACTICE", "RADIO", "DLC", "STATS", "SETTINGS", "GIGS", "EXIT", "WISHLIST", "RECORDS", "DRUM ROLL", "THE BAND", "BAND NAME", "VOCAL TEST" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kNames ) ) ? kNames[inKind] : "";
     }
 
@@ -58,8 +59,9 @@ namespace
     const char* KindHint( int inKind )
     {
         static const char* kHints[] = { "The kit: play a song", "The practice pad: lessons", "The radio", "The laptop: more songs",
-            "The wall: your records", "The mixer: settings", "The board: gigs", "Leave", "The gear still to come",
-            "Your records: play one, or put it on", "The slot machine: stake the band fund" };
+            "Totals, best songs, milestones", "The mixer: settings", "The board: gigs", "Leave", "The gear still to come",
+            "Tapes and vinyl you've earned", "The slot machine: stake the band fund", "The band: looks and names",
+            "The band's name: on the kick and the wall", "The mic: sing into it (experiment)" };
         return inKind >= 0 && inKind < static_cast<int>( std::size( kHints ) ) ? kHints[inKind] : "";
     }
 
@@ -276,8 +278,7 @@ void Hideout::ApplyFinish( float inDeltaTime )
     {
         return;
     }
-    // The drums' lacquer is the one dark red material in the kit's models (Kick, Snare, Tom1,
-    // Tom2, FloorTom: Oxblood_lacquer, Kd 0.19 0.008 0.016); everything else keeps its own.
+    // Candy ruby on the four lacquered shells and the throne piping. The snare is chrome.
     int painted = 0;
     const auto paintMesh = [&]( Mesh* inMesh ) {
         if( !inMesh || !inMesh->MeshMaterial )
@@ -286,7 +287,7 @@ void Hideout::ApplyFinish( float inDeltaTime )
         }
         Moonlight::Material& material = *inMesh->MeshMaterial;
         const Vector3 colour = material.DiffuseColor;
-        const bool lacquer = colour.x > 0.14f && colour.x < 0.24f && colour.y < 0.04f && colour.z < 0.05f;
+        const bool lacquer = std::abs( colour.x - 0.39f ) < 0.001f && colour.y < 0.04f && colour.z < 0.05f;
         const bool already = std::abs( colour.x - m_finish.x ) < 0.001f && std::abs( colour.y - m_finish.y ) < 0.001f && std::abs( colour.z - m_finish.z ) < 0.001f;
         if( lacquer || already )
         {
@@ -319,12 +320,12 @@ void Hideout::ApplyFinish( float inDeltaTime )
         }
     };
     paint( m_stage->GetComponent<Transform>() );
-    // Five drums; the models load on their own time, so keep at it for a while.
+    // Five finishes; the models load on their own time, so keep at it for a while.
     m_finishWait += inDeltaTime;
     m_finishDone = painted >= 5 || m_finishWait > 10.f;
     if( m_finishDone )
     {
-        INFO_FMT( "[Hideout]", "the kit's finish on %d drums", painted );
+        INFO_FMT( "[Hideout]", "the kit's finish on %d parts", painted );
     }
 }
 
@@ -362,6 +363,15 @@ void Hideout::UpdateDrummer( float inDeltaTime )
             m_bandShown = ready;
             stage->SetPosition( Vector3( 0.f, ready ? 0.f : -50.f, 0.f ) );
         }
+    }
+    // The room owns the logo and band name even when a track change replaces the kit.
+    // Keep the whole prefab just ahead of the raised lettering inside the maple hoop.
+    if( Transform* kick = m_band.KickTransform(); kick && m_kickLogo )
+    {
+        Transform& face = m_kickLogo->GetComponent<Transform>();
+        face.SetWorldPosition( kick->TransformPoint( Vector3( 0.f, 0.f, 0.231f ) ) );
+        face.SetWorldRotation( kick->GetWorldRotation() * Quaternion::FromEulerDegrees( Vector3( 0.f, 180.f, 0.f ) ) );
+        face.SetScale( kick->GetScale() );
     }
 }
 
@@ -976,10 +986,10 @@ void Hideout::ApplyRadio( float inDeltaTime )
 const std::vector<const char*>& Hideout::Events()
 {
     static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_practise", "gig_song", "audition_pick", "audition_skip", "debug_story", "debug_gig_complete", "band_name_edit",
-        "band_name_save", "band_name_cancel", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
+        "band_name_save", "band_name_cancel", "band_name_roll", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
-        "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
-        "roster_cancel", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_radio", "coll_play", "coll_practise" };
+        "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "gig_open", "gig_song_pick", "gig_line_pick", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
+        "roster_cancel", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
 }
 
@@ -993,7 +1003,13 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     {
         inUi.ModelSetString( inModel, key, "" );
     }
-    inUi.ModelSetListCount( inModel, "stations", 0 );
+    // The menu's labels over the props (UpdateLabels), and without a room its plain list
+    // (UI/FrontEndMenu.h; MainMenuController fills that one).
+    inUi.ModelSetListCount( inModel, "menu_tags", 0 );
+    inUi.ModelSetListCount( inModel, "menu_entries", 0 );
+    inUi.ModelSetNumber( inModel, "menu_shown", 0 );
+    inUi.ModelSetNumber( inModel, "menu_kit", 0 );
+    inUi.ModelSetString( inModel, "menu_hint", "" );
     inUi.ModelSetNumber( inModel, "band_naming", 0 );
     inUi.ModelSetString( inModel, "band_label", "" );
     inUi.ModelSetString( inModel, "hideout_funds", "" );
@@ -1005,6 +1021,9 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetNumber( inModel, "roster_changed", 0 );
     inUi.ModelSetNumber( inModel, "roster_here", 0 );
     inUi.ModelSetNumber( inModel, "roster_player", 0 );
+    // The list lands on this member (the player, or the one last opened).
+    inUi.ModelSetNumber( inModel, "roster_at", 0 );
+    inUi.ModelSetNumber( inModel, "roster_reset", 0 );
     for( const char* key : { "roster_label", "roster_status", "roster_seat", "roster_came", "roster_body", "roster_skin", "roster_name_input" } )
     {
         inUi.ModelSetString( inModel, key, "" );
@@ -1013,6 +1032,15 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetListCount( inModel, "records", 0 );
     inUi.ModelSetListCount( inModel, "gigs", 0 );
     inUi.ModelSetListCount( inModel, "wishes", 0 );
+    // The panels' lists for four pads (Docs/Hideout-and-Progression.md → The panels from the
+    // kit): the gig board's level (0 the rows, 1 a set's songs, 2 a song's PLAY / PRACTISE), the
+    // open set and song, where each list lands, the open set's songs; the wishlist's row.
+    for( const char* key : { "gig_level", "gig_at", "gig_song_at", "wish_at" } )
+    {
+        inUi.ModelSetNumber( inModel, key, 0 );
+    }
+    inUi.ModelSetNumber( inModel, "gig_open", -1 );
+    inUi.ModelSetNumber( inModel, "gig_song", -1 );
     // The records station's panel (FillCollection, HideoutRecords.cpp).
     RegisterCollection( inUi, inModel );
     // The guitarist's seat, on the gig board (CoreGame/BandSession.h).
@@ -1333,6 +1361,7 @@ bool Hideout::Load( bool inEvaluate )
 
     bool hasView = false;
     m_hasIntro = false;
+    m_zones.clear();
     m_speaker = RoomSpeaker();
     for( Entity* entity : entities )
     {
@@ -1355,6 +1384,18 @@ bool Hideout::Load( bool inEvaluate )
             m_introFrom.Eye = view->IntroEye;
             m_introFrom.Target = view->IntroTarget;
             m_introFrom.FieldOfView = view->FieldOfView + 8.f;
+        }
+        if( HideoutZone* zone = entity->TryGetComponent<HideoutZone>() )
+        {
+            // As the overview's: the eye, looking along local +Z.
+            Pose pose;
+            pose.Eye = transform->GetWorldPosition();
+            const Vector3 euler = transform->GetRotationEuler();
+            constexpr float kRadians = 0.01745329f;
+            const float pitch = euler.x * kRadians, yaw = euler.y * kRadians;
+            pose.Target = pose.Eye + Vector3( std::sin( yaw ) * std::cos( pitch ), -std::sin( pitch ), std::cos( yaw ) * std::cos( pitch ) ) * 10.f;
+            pose.FieldOfView = zone->FieldOfView;
+            m_zones[zone->Zone] = pose;
         }
         if( HideoutStation* marker = entity->TryGetComponent<HideoutStation>() )
         {
@@ -1465,6 +1506,10 @@ bool Hideout::Load( bool inEvaluate )
         if( !transform || gone( transform ) )
         {
             continue;
+        }
+        if( entity->GetName() == "Kick Head Logo" )
+        {
+            m_kickLogo = transform->Parent;
         }
         if( HideoutBandName* marker = entity->TryGetComponent<HideoutBandName>() )
         {
@@ -1814,6 +1859,7 @@ void Hideout::Clear()
     m_bandKit.Clear();
     m_kit.Clear();
     m_stage = EntityHandle();
+    m_kickLogo = EntityHandle();
     m_members.clear();
     m_memberKit.Clear();
     m_memberGroup = EntityHandle();
@@ -1837,9 +1883,14 @@ void Hideout::Clear()
     m_hasIntro = false;
     m_ready = false;
     m_chosen = -1;
+    m_wishReturn = false;
+    m_wishKeep = false;
     m_panel.clear();
     m_hasCurrent = false;
     m_hover = -1;
+    m_zones.clear();
+    m_tags.clear();
+    m_menuLit = false;
     m_highlightLevel = 0.f;
     m_freeLook = false;
     m_flight = -1.f;
@@ -1913,6 +1964,19 @@ bool Hideout::ChooseKind( int inKind )
         }
     }
     return false;
+}
+
+
+bool Hideout::HasStation( int inKind ) const
+{
+    return m_ready && std::any_of( m_stations.begin(), m_stations.end(), [inKind]( const Station& inStation ) { return inStation.Kind == inKind; } );
+}
+
+
+bool Hideout::AtOverview() const
+{
+    const bool touring = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() );
+    return m_ready && m_chosen < 0 && !m_noticeShown && m_intro < 0.f && !touring && !m_rosterOpen && !m_naming && !m_overlayHidden && !m_library && !m_freeLook;
 }
 
 
@@ -2331,6 +2395,8 @@ void Hideout::FillRoster( RmlUiCore& inUi, const char* inModel )
         return;
     }
     inUi.ModelSetListCount( inModel, "roster_members", static_cast<int>( members.size() ) );
+    inUi.ModelSetNumber( inModel, "roster_at", m_rosterAt < static_cast<int>( members.size() ) ? m_rosterAt : 0 );
+    inUi.ModelSetNumber( inModel, "roster_reset", m_rosterReset ? 1 : 0 );
     for( int i = 0; i < static_cast<int>( members.size() ); ++i )
     {
         const BandRoster::Member& member = members[i];
@@ -2351,8 +2417,8 @@ void Hideout::FillRoster( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetString( inModel, "roster_seat", seat );
     inUi.ModelSetString( inModel, "roster_came", draft.Candidate ? draft.Candidate->Name : std::string() );
     inUi.ModelSetNumber( inModel, "roster_player", draft.Seat == BandRoster::kPlayerSeat ? 1 : 0 );
-    inUi.ModelSetString( inModel, "roster_body", "Body " + std::to_string( draft.Body + 1 ) + " of " + std::to_string( BandRoster::BodyCount() ) );
-    inUi.ModelSetString( inModel, "roster_skin", "Clothes " + std::to_string( draft.Skin + 1 ) + " of " + std::to_string( BandRoster::SkinCount() ) );
+    inUi.ModelSetString( inModel, "roster_body", std::to_string( draft.Body + 1 ) + " of " + std::to_string( BandRoster::BodyCount() ) );
+    inUi.ModelSetString( inModel, "roster_skin", std::to_string( draft.Skin + 1 ) + " of " + std::to_string( BandRoster::SkinCount() ) );
     BandRoster::Member named = draft;
     named.Name = inUi.ModelGetString( inModel, "roster_name_input" );
     inUi.ModelSetNumber( inModel, "roster_changed", BandRoster::Changed( named ) ? 1 : 0 );
@@ -2370,6 +2436,8 @@ void Hideout::Choose( int inStation )
     m_chosenAge = 0.f;
     m_actionDone = inStation < 0;
     m_panel.clear();
+    // A wishlist reopened after SHOW ME sets this again once it is chosen (ChooseKind).
+    m_wishKeep = false;
     m_status.clear();
 }
 
@@ -2414,6 +2482,18 @@ bool Hideout::Back()
     }
     if( m_chosen >= 0 )
     {
+        // Inside a panel, one list up first: the gig board's song choice or open set, the
+        // records' actions.
+        if( m_panel == "gigs" && m_gigNav.Back() )
+        {
+            m_status.clear();
+            return true;
+        }
+        if( m_panel == "collection" && m_collectionActions )
+        {
+            m_collectionActions = false;
+            return true;
+        }
         Choose( -1 );
         return true;
     }
@@ -2516,7 +2596,8 @@ void Hideout::ApplyCamera( float inDeltaTime )
     const bool rosterView = m_chosen < 0 && RosterPose( rosterPose );
     const Pose goal = m_library && m_shelf.Has ? PoseOfShelf()
         : rosterView ? rosterPose
-        : m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() ) && m_chosen < 0 ? PoseOfReveal( m_reveals[m_reveal] ) : PoseOf( m_chosen );
+        : m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() ) && m_chosen < 0 ? PoseOfReveal( m_reveals[m_reveal] )
+        : m_chosen >= 0 ? PoseOf( m_chosen ) : MenuPose();
     if( !m_hasCurrent )
     {
         m_current = goal;
@@ -2602,74 +2683,257 @@ void Hideout::ApplyCamera( float inDeltaTime )
 void Hideout::UpdateLabels( RmlUiCore& inUi, const char* inModel )
 {
     OPTICK_EVENT( "Hideout::UpdateLabels" );
+    // The labels: one per entry of the menu, in its order, over the entry's prop (KindName stays
+    // the stations' own name, for a label the menu gives none). An entry with no prop in this
+    // room is a corner label.
+    m_tags.clear();
+    if( m_menuView.Shown )
+    {
+        for( const MenuView::Tag& tag : m_menuView.Tags )
+        {
+            TagSpot spot;
+            spot.Corner = tag.Kind < 0 || !PropPoint( tag.Kind, spot.At, spot.Station, nullptr );
+            spot.Label = tag.Label.empty() ? KindName( tag.Kind ) : tag.Label;
+            spot.Entry = tag.Entry;
+            m_tags.push_back( spot );
+        }
+    }
+    // The log says where the labels are whenever that changes (captures, the room tickets).
+    static std::string lastTags;
+    std::string tags;
+    for( const TagSpot& tag : m_tags )
+    {
+        char at[128];
+        if( tag.Corner )
+        {
+            std::snprintf( at, sizeof( at ), " %s (corner)", tag.Label.c_str() );
+        }
+        else
+        {
+            std::snprintf( at, sizeof( at ), " %s (%.2f, %.2f, %.2f)", tag.Label.c_str(), tag.At.x, tag.At.y, tag.At.z );
+        }
+        tags += at;
+    }
+    if( tags != lastTags )
+    {
+        lastTags = tags;
+        INFO_FMT( "[Hideout]", "labels:%s", tags.c_str() );
+    }
     Camera* camera = m_camera ? m_camera->TryGetComponent<Camera>() : nullptr;
-    inUi.ModelSetListCount( inModel, "stations", static_cast<int>( m_stations.size() ) );
+    inUi.ModelSetListCount( inModel, "menu_tags", static_cast<int>( m_tags.size() ) );
     if( !camera )
     {
         return;
     }
     const glm::mat4 viewProjection = camera->GetProjectionMatrix().GetInternalMatrix() * camera->WorldToCamera.GetInternalMatrix();
     // Where each label goes (percent of the screen), pushed apart where two would overlap: the
-    // lower of the two moves down until they clear (a label is about 19% wide and 7% tall).
+    // lower of the two moves down until they clear (a label is about 14% wide and 6% tall).
     struct Spot
     {
         float X = 0.f;
         float Y = 0.f;
         bool Shown = false;
     };
-    std::vector<Spot> spots( m_stations.size() );
-    for( int i = 0; i < static_cast<int>( m_stations.size() ); ++i )
+    std::vector<Spot> spots( m_tags.size() );
+    const bool touring = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() );
+    // Not during the intro: the labels come up once the camera is in the room.
+    const bool up = m_chosen < 0 && !m_noticeShown && m_intro < 0.f && !touring;
+    for( int i = 0; i < static_cast<int>( m_tags.size() ); ++i )
     {
-        const Station& station = m_stations[i];
-        const glm::vec4 clip = viewProjection * glm::vec4( station.LabelAt.x, station.LabelAt.y, station.LabelAt.z, 1.f );
         Spot& spot = spots[i];
-        // Not during the intro: the labels come up once the camera is in the room.
-        const bool touring = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() );
-        spot.Shown = clip.w > 0.05f && m_chosen < 0 && !m_noticeShown && m_intro < 0.f && !touring;
+        if( m_tags[i].Corner )
+        {
+            spot.Shown = up;
+            continue;
+        }
+        const glm::vec4 clip = viewProjection * glm::vec4( m_tags[i].At.x, m_tags[i].At.y, m_tags[i].At.z, 1.f );
+        spot.Shown = up;
         if( spot.Shown )
         {
-            const float x = clip.x / clip.w;
-            const float y = clip.y / clip.w;
-            spot.Shown = std::abs( x ) < 1.05f && std::abs( y ) < 1.f;
+            // A prop off the picture (the camera turned to another, or behind it) keeps its
+            // label, held at the screen's edge on its side: every label stays in the kit's walk.
+            const float w = std::max( std::abs( clip.w ), 0.05f );
+            const float x = clip.w > 0.05f ? clip.x / w : ( clip.x < 0.f ? 1.f : -1.f ) * 2.f;
+            const float y = clip.w > 0.05f ? clip.y / w : 0.f;
             spot.X = std::clamp( ( x + 1.f ) * 50.f, 11.f, 89.f );
-            spot.Y = std::clamp( ( 1.f - y ) * 50.f, 12.f, 90.f );
+            spot.Y = std::clamp( ( 1.f - y ) * 50.f, 14.f, 88.f );
+        }
+    }
+    // Clear of the header in the top left (MainMenu.rcss: 3vw in, 4vh down, 560dp across with its
+    // padding and about 300dp tall; a label is 204dp by 50dp around its point): a label that
+    // would sit on it goes just under it.
+    {
+        float width = 1600.f, height = 900.f;
+        if( IWindow* window = GetEngine().GetWindow() )
+        {
+            const Vector2 size = window->GetSize();
+            if( size.x > 1.f && size.y > 1.f )
+            {
+                width = size.x;
+                height = size.y;
+            }
+        }
+        const float dp = GetEngine().RmlUi ? GetEngine().RmlUi->GetTextScale() : 1.f;
+        const float headerRight = ( 0.03f * width + ( 560.f + 102.f ) * dp ) / width * 100.f;
+        const float headerBottom = ( 0.04f * height + ( 300.f + 70.f ) * dp ) / height * 100.f;
+        for( int i = 0; i < static_cast<int>( spots.size() ); ++i )
+        {
+            if( spots[i].Shown && !m_tags[i].Corner && spots[i].X < headerRight && spots[i].Y < headerBottom )
+            {
+                spots[i].Y = headerBottom;
+            }
         }
     }
     std::vector<int> order;
     for( int i = 0; i < static_cast<int>( spots.size() ); ++i )
     {
-        if( spots[i].Shown ) order.push_back( i );
+        if( spots[i].Shown && !m_tags[i].Corner ) order.push_back( i );
     }
     std::sort( order.begin(), order.end(), [&spots]( int a, int b ) { return spots[a].Y < spots[b].Y; } );
-    constexpr float kLabelWidth = 19.f;
-    constexpr float kLabelHeight = 8.5f;
+    const float aspect = std::max( WindowAspect(), 0.1f );
+    const float labelWidth = 14.5f * ( 16.f / 9.f ) / aspect;
+    constexpr float kLabelHeight = 6.6f;
     for( size_t a = 0; a < order.size(); ++a )
     {
         for( size_t b = 0; b < a; ++b )
         {
             Spot& lower = spots[order[a]];
             const Spot& upper = spots[order[b]];
-            if( std::abs( lower.X - upper.X ) < kLabelWidth && lower.Y - upper.Y < kLabelHeight )
+            if( std::abs( lower.X - upper.X ) < labelWidth && lower.Y - upper.Y < kLabelHeight )
             {
                 lower.Y = upper.Y + kLabelHeight;
             }
         }
     }
+    for( int i = 0; i < static_cast<int>( m_tags.size() ); ++i )
+    {
+        const TagSpot& tag = m_tags[i];
+        inUi.ModelSetItemNumber( inModel, "menu_tags", i, "index", i );
+        inUi.ModelSetItemString( inModel, "menu_tags", i, "id", tag.Entry );
+        inUi.ModelSetItemNumber( inModel, "menu_tags", i, "station", tag.Station );
+        inUi.ModelSetItemNumber( inModel, "menu_tags", i, "corner", tag.Corner ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "menu_tags", i, "shown", spots[i].Shown ? 1 : 0 );
+        inUi.ModelSetItemString( inModel, "menu_tags", i, "label", tag.Label );
+        // The entry the focus is on: where the kit lands, and lit.
+        const bool on = tag.Entry == m_menuView.Focus;
+        inUi.ModelSetItemNumber( inModel, "menu_tags", i, "on", on ? 1 : 0 );
+        inUi.ModelSetItemNumber( inModel, "menu_tags", i, "lit", on && m_menuLit ? 1 : 0 );
+        // Each label a little crooked, its own way (the basement's are strips of tape).
+        char tilt[32];
+        std::snprintf( tilt, sizeof( tilt ), "rotate(%ddeg)", tag.Corner ? 0 : ( ( tag.Station >= 0 ? tag.Station : i + 3 ) * 5 ) % 7 - 3 );
+        inUi.ModelSetItemString( inModel, "menu_tags", i, "tilt", tilt );
+        inUi.ModelSetItemString( inModel, "menu_tags", i, "left", Percent( spots[i].X ) );
+        inUi.ModelSetItemString( inModel, "menu_tags", i, "top", Percent( std::min( spots[i].Y, 92.f ) ) );
+    }
+}
+
+
+bool Hideout::PropPoint( int inKind, Vector3& outTag, int& outStation, std::vector<Vector3>* outPoints ) const
+{
+    outStation = -1;
     for( int i = 0; i < static_cast<int>( m_stations.size() ); ++i )
     {
-        const Station& station = m_stations[i];
-        inUi.ModelSetItemNumber( inModel, "stations", i, "index", i );
-        inUi.ModelSetItemNumber( inModel, "stations", i, "shown", spots[i].Shown ? 1 : 0 );
-        inUi.ModelSetItemString( inModel, "stations", i, "label", station.Label );
-        inUi.ModelSetItemString( inModel, "stations", i, "hint", KindHint( station.Kind ) );
-        // Each label a little crooked, its own way (the basement's labels are strips of tape).
-        char tilt[32];
-        std::snprintf( tilt, sizeof( tilt ), "rotate(%ddeg)", ( i * 5 ) % 7 - 3 );
-        inUi.ModelSetItemString( inModel, "stations", i, "tilt", tilt );
-        // Kept clear of the screen's edges (above), so a label at the side of the room isn't cut off.
-        inUi.ModelSetItemString( inModel, "stations", i, "left", Percent( spots[i].X ) );
-        inUi.ModelSetItemString( inModel, "stations", i, "top", Percent( std::min( spots[i].Y, 92.f ) ) );
+        if( m_stations[i].Kind == inKind )
+        {
+            outStation = i;
+            outTag = m_stations[i].LabelAt;
+            if( outPoints ) outPoints->push_back( outTag );
+            return true;
+        }
     }
+    // Until a room has the band's stations: the members' spots (at head height) for the band,
+    // the band's name where it is biggest (the wall, not the kick) for its name.
+    if( inKind == static_cast<int>( HideoutStation::Kind::Band ) )
+    {
+        Vector3 sum;
+        int count = 0;
+        for( const EntityHandle& spot : m_hangouts )
+        {
+            if( Entity* entity = spot.Get() )
+            {
+                const Vector3 head = entity->GetComponent<Transform>().GetWorldPosition() + Vector3( 0.f, 1.2f, 0.f );
+                sum = sum + head;
+                ++count;
+                if( outPoints ) outPoints->push_back( head );
+            }
+        }
+        if( count == 0 )
+        {
+            return false;
+        }
+        outTag = sum * ( 1.f / static_cast<float>( count ) );
+        return true;
+    }
+    if( inKind == static_cast<int>( HideoutStation::Kind::BandName ) )
+    {
+        // The biggest of them (the banner on the wall, not the kick or a shirt's print).
+        bool found = false;
+        float biggest = 0.f;
+        for( const BandNamePart& part : m_bandNameParts )
+        {
+            Entity* entity = part.Entity.Get();
+            if( !entity )
+            {
+                continue;
+            }
+            const float size = std::abs( part.Scale.x * part.Scale.y ) + std::abs( part.TextSize );
+            if( !found || size > biggest )
+            {
+                outTag = entity->GetComponent<Transform>().GetWorldPosition();
+                biggest = size;
+                found = true;
+            }
+        }
+        if( found && outPoints ) outPoints->push_back( outTag );
+        return found;
+    }
+    return false;
+}
+
+
+Hideout::Pose Hideout::MenuPose() const
+{
+    const Pose overview = PoseOf( -1 );
+    if( !m_menuView.Shown || !m_menuView.Lean )
+    {
+        return overview;
+    }
+    // The focused label's prop: the eye stays where the overview's is and the view turns part of
+    // the way to it, a touch closer, so walking the labels reads as looking round the room and
+    // the other labels stay in the picture.
+    for( const MenuView::Tag& tag : m_menuView.Tags )
+    {
+        if( tag.Entry != m_menuView.Focus || tag.Kind < 0 )
+        {
+            continue;
+        }
+        Vector3 at;
+        int station = -1;
+        if( !PropPoint( tag.Kind, at, station, nullptr ) )
+        {
+            break;
+        }
+        const glm::vec3 eye( overview.Eye.x, overview.Eye.y, overview.Eye.z );
+        const glm::vec3 ahead = glm::vec3( overview.Target.x, overview.Target.y, overview.Target.z ) - eye;
+        const glm::vec3 toProp = glm::vec3( at.x, at.y, at.z ) - eye;
+        const float reach = glm::length( ahead );
+        if( reach < 0.01f || glm::length( toProp ) < 0.01f )
+        {
+            break;
+        }
+        constexpr float kTurn = 0.3f;
+        const glm::vec3 blended = glm::mix( ahead / reach, glm::normalize( toProp ), kTurn );
+        if( glm::length( blended ) < 0.01f )
+        {
+            break;
+        }
+        const glm::vec3 target = eye + glm::normalize( blended ) * reach;
+        Pose pose = overview;
+        pose.Target = Vector3( target.x, target.y, target.z );
+        pose.FieldOfView = overview.FieldOfView * 0.94f;
+        return pose;
+    }
+    return overview;
 }
 
 
@@ -2832,6 +3096,7 @@ void Hideout::FillWishlist( RmlUiCore& inUi, const char* inModel ) const
         inUi.ModelSetItemString( inModel, "wishes", i, "how", in ? std::string() : progression.HowToUnlock( item.Id, profile ) );
         inUi.ModelSetItemNumber( inModel, "wishes", i, "got", in ? 1 : 0 );
         inUi.ModelSetItemNumber( inModel, "wishes", i, "item", static_cast<int>( items[i] - progression.Items().data() ) );
+        inUi.ModelSetItemNumber( inModel, "wishes", i, "index", i );
     }
 }
 
@@ -2840,7 +3105,9 @@ void Hideout::FillRecords( RmlUiCore& inUi, const char* inModel ) const
 {
     const PlayerProfile& profile = PlayerProfile::GetInstance();
     const Progression& progression = Progression::GetInstance();
+    // A row with no value is a section's heading: the kit's stops (STATS scrolls a section a press).
     std::vector<std::pair<std::string, std::string>> rows;
+    rows.emplace_back( "Totals", "" );
     rows.emplace_back( "Songs played", std::to_string( profile.SongsPlayed() ) );
     rows.emplace_back( "Full combos", std::to_string( profile.FullCombos() ) );
     rows.emplace_back( "Songs at 90% or better", std::to_string( profile.SongsAtAccuracy( 90.0 ) ) );
@@ -2878,6 +3145,10 @@ void Hideout::FillRecords( RmlUiCore& inUi, const char* inModel ) const
             rows.emplace_back( name, value );
         }
     }
+    if( !progression.Milestones().empty() )
+    {
+        rows.emplace_back( "Milestones", "" );
+    }
     for( const ProgressionMilestone& milestone : progression.Milestones() )
     {
         rows.emplace_back( milestone.Name, profile.UnlockedItems.count( "milestone:" + milestone.Id ) > 0 ? "Done" : "-" );
@@ -2887,6 +3158,10 @@ void Hideout::FillRecords( RmlUiCore& inUi, const char* inModel ) const
     {
         inUi.ModelSetItemString( inModel, "records", i, "name", rows[i].first );
         inUi.ModelSetItemString( inModel, "records", i, "value", rows[i].second );
+        inUi.ModelSetItemNumber( inModel, "records", i, "index", i );
+        inUi.ModelSetItemNumber( inModel, "records", i, "head", rows[i].second.empty() ? 1 : 0 );
+        // The last row is a stop too, so the last section scrolls fully into view.
+        inUi.ModelSetItemNumber( inModel, "records", i, "last", i + 1 == static_cast<int>( rows.size() ) ? 1 : 0 );
     }
 }
 
@@ -2896,6 +3171,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
     const PlayerProfile& profile = PlayerProfile::GetInstance();
     const Progression& progression = Progression::GetInstance();
     const std::vector<TrackData>& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    const size_t boardSize = m_board.size();
     m_board.clear();
     if( const ProgressionAudition* audition = progression.PendingAudition( profile ) )
     {
@@ -2924,11 +3200,11 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         m_board.push_back( { nullptr, nullptr, &gig, progression.GigOpen( gig, profile ) ? progression.Setlist( gig, tracks ) : std::vector<int>() } );
     }
     // The board as the page lists it: a card for each row of m_board, and under a booked story
-    // set's card a line for each of its songs (Song is its place in the set, -1 for the card).
-    struct Line
+    // set's card a line per song (m_gigSongs). For the kit the cards are the list (about twenty
+    // rows); a set opened makes its songs the list, a song chosen its PLAY / PRACTISE.
+    struct Card
     {
-        int Board = 0;
-        int Song = -1;
+        std::string Kind = "gig";
         std::string Name;
         std::string Description;
         std::string Detail;
@@ -2936,24 +3212,25 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         std::string State;
         std::string Play = "PLAY THE GIG";
         bool Open = false;
-        bool Beaten = false;
-        bool Locked = false;
-        // A story song that can be practised (beaten, or next up: TrackRadioUtils::CanPractise).
-        bool Practise = false;
+        bool Booked = false;
+        bool Head = false;      // the card's heading is its row (a story set, a side gig not open)
         std::vector<std::string> Candidates;
     };
-    std::vector<Line> lines;
+    std::vector<Card> cards;
+    std::vector<GigBoardNav::Row> navRows;
+    m_gigSongs.assign( m_board.size(), {} );
+    m_gigNextSong.assign( m_board.size(), 0 );
     for( int i = 0; i < static_cast<int>( m_board.size() ); ++i )
     {
         const BoardRow& row = m_board[i];
-        Line card;
-        card.Board = i;
-        std::vector<Line> songLines;
+        Card card;
+        GigBoardNav::Row navRow;
         char text[256];
         if( row.Audition )
         {
-            // The candidates each get a button; their pitch is the songs line.
+            // The candidates each get a row; their pitch is the songs line.
             const ProgressionAudition& audition = *row.Audition;
+            card.Kind = "audition";
             card.Name = "Auditions for " + audition.Seat;
             card.Description = audition.Description;
             card.Detail = audition.Optional ? "Pick one to join the band, or keep the seat empty." : "Pick one to join the band.";
@@ -2963,6 +3240,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
                 card.Candidates.push_back( "TAKE " + candidate.Name );
             }
             card.State = "NOW";
+            navRow.Kind = GigBoardNav::RowKind::Audition;
         }
         else if( row.Story )
         {
@@ -2972,6 +3250,9 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
             const bool booked = progression.StoryOpen( set, profile );
             const int missing = static_cast<int>( std::count( row.Setlist.begin(), row.Setlist.end(), -1 ) );
             const bool proposed = std::any_of( progression.ProposedStorySets().begin(), progression.ProposedStorySets().end(), [&set]( const ProgressionStorySet& inSet ) { return &inSet == &set; } );
+            card.Kind = "set";
+            card.Head = true;
+            card.Booked = booked;
             card.Name = proposed ? "PROPOSED: " + set.Name : set.Name;
             card.Description = set.Description;
             // The pass mark is each song's: what a run needs to beat it.
@@ -3003,12 +3284,9 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
                     const bool open = progression.StorySongOpen( set, s, profile );
                     const double best = progression.StorySongBest( set, s, profile );
                     beatenCount += beaten ? 1 : 0;
-                    Line line;
-                    line.Board = i;
-                    line.Song = s;
+                    GigSong line;
                     line.Name = std::to_string( s + 1 ) + ". " + song.Artist + " - " + song.Title;
                     line.Beaten = beaten;
-                    line.Play.clear();
                     if( beaten )
                     {
                         line.State = "BEATEN";
@@ -3027,7 +3305,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
                     }
                     else if( set.OneSitting )
                     {
-                        // Played from the top, every time: the one button is on its first song.
+                        // Played from the top, every time: only its first song starts it.
                         line.Open = s == 0 && missing == 0;
                     }
                     else if( open )
@@ -3050,14 +3328,19 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
                         line.Play = !set.OneSitting ? ( beaten ? "PLAY AGAIN" : "PLAY" ) : set.Continuous ? "START THE SHOW" : "START THE RUN";
                     }
                     line.Practise = row.Setlist[s] >= 0 && TrackRadioUtils::CanPractise( row.Setlist[s] );
-                    songLines.push_back( std::move( line ) );
+                    m_gigSongs[i].push_back( std::move( line ) );
                 }
                 if( !passed && !set.OneSitting && beatenCount > 0 )
                 {
                     card.Detail += " " + std::to_string( beatenCount ) + " of " + std::to_string( count ) + " beaten.";
                 }
+                m_gigNextSong[i] = std::clamp( progression.StoryNextSong( set, profile ), 0, std::max( 0, count - 1 ) );
             }
             card.State = passed ? "PASSED" : !booked ? "LOCKED" : missing > 0 ? "NEEDS " + std::to_string( missing ) + ( missing == 1 ? " CHART" : " CHARTS" ) : "";
+            navRow.Kind = GigBoardNav::RowKind::StorySet;
+            navRow.Booked = booked;
+            navRow.Done = passed;
+            navRow.Complete = missing == 0;
         }
         else
         {
@@ -3076,45 +3359,71 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
             card.Description = gig.Description;
             card.Detail = text;
             card.Open = gigOpen && !row.Setlist.empty();
+            card.Booked = gigOpen;
+            // An open gig's row is its PLAY THE GIG; one that can't be played is its heading.
+            card.Head = !card.Open;
             card.State = profile.CompletedGigs.count( gig.Id ) > 0 ? "PLAYED" : gigOpen ? "" : "LOCKED";
+            navRow.Kind = GigBoardNav::RowKind::SideGig;
+            navRow.Booked = card.Open;
+            navRow.Done = profile.CompletedGigs.count( gig.Id ) > 0;
         }
-        lines.push_back( std::move( card ) );
-        for( Line& line : songLines )
+        cards.push_back( std::move( card ) );
+        navRows.push_back( navRow );
+    }
+    // The list is the board's lines: each card, then under a story set's card a line per song
+    // ("song" >= 0; "index" is the card's board row on both kinds), so every set shows its songs.
+    int lines = static_cast<int>( cards.size() );
+    for( const std::vector<GigSong>& songs : m_gigSongs )
+    {
+        lines += static_cast<int>( songs.size() );
+    }
+    inUi.ModelSetListCount( inModel, "gigs", lines );
+    int at = 0;
+    for( int i = 0; i < static_cast<int>( cards.size() ); ++i )
+    {
+        const Card& card = cards[i];
+        const BoardRow& row = m_board[i];
+        const int songCount = static_cast<int>( m_gigSongs[i].size() );
+        for( int song = -1; song < songCount; ++song, ++at )
         {
-            lines.push_back( std::move( line ) );
+            const bool head = song < 0;
+            const GigSong* line = head ? nullptr : &m_gigSongs[i][song];
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "index", i );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "song", song );
+            inUi.ModelSetItemString( inModel, "gigs", at, "kind", card.Kind );
+            inUi.ModelSetItemString( inModel, "gigs", at, "set_id", row.Story ? row.Story->Id : "" );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "open", ( head ? card.Open : line->Open ) ? 1 : 0 );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "booked", card.Booked ? 1 : 0 );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "head", head && card.Head ? 1 : 0 );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "locked", ( head ? card.State == "LOCKED" : line->Locked ) ? 1 : 0 );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "beaten", !head && line->Beaten ? 1 : 0 );
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "practise", !head && line->Practise ? 1 : 0 );
+            inUi.ModelSetItemString( inModel, "gigs", at, "name", head ? card.Name : line->Name );
+            inUi.ModelSetItemString( inModel, "gigs", at, "description", head ? card.Description : std::string() );
+            inUi.ModelSetItemString( inModel, "gigs", at, "detail", head ? card.Detail : line->Detail );
+            // A story set's songs are its lines below; a side gig's are named on its card.
+            inUi.ModelSetItemString( inModel, "gigs", at, "songs", head && songCount == 0 ? card.Songs : std::string() );
+            inUi.ModelSetItemString( inModel, "gigs", at, "state", head ? card.State : line->State );
+            inUi.ModelSetItemString( inModel, "gigs", at, "play", head ? card.Play : line->Play );
+            // An audition's rows: up to three candidates, and a pass for an optional seat.
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "candidates", head ? static_cast<double>( card.Candidates.size() ) : 0.0 );
+            for( int c = 0; c < 3; ++c )
+            {
+                inUi.ModelSetItemString( inModel, "gigs", at, "candidate" + std::to_string( c ), head && c < static_cast<int>( card.Candidates.size() ) ? card.Candidates[c] : std::string() );
+            }
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "can_skip", head && row.Audition && row.Audition->Optional ? 1 : 0 );
+            // The debug menu's song buttons: any song of a story set whose songs are all there, locked or not.
+            const bool debugSongs = head && row.Story && !row.Story->Songs.empty() && DebugAllowed()
+                && std::find( row.Setlist.begin(), row.Setlist.end(), -1 ) == row.Setlist.end() && row.Setlist.size() == row.Story->Songs.size();
+            inUi.ModelSetItemNumber( inModel, "gigs", at, "story_songs", debugSongs ? static_cast<double>( row.Story->Songs.size() ) : 0.0 );
         }
     }
-    inUi.ModelSetListCount( inModel, "gigs", static_cast<int>( lines.size() ) );
-    for( int i = 0; i < static_cast<int>( lines.size() ); ++i )
+    // The board opens on its rows, on what's next. Filled again while it is up with the same rows
+    // (the debug menu marked a song), the open set and song stay.
+    const bool refill = m_panel == "gigs" && boardSize == m_board.size() && m_gigNav.OpenSet() < static_cast<int>( m_board.size() );
+    if( !refill )
     {
-        const Line& line = lines[i];
-        const BoardRow& row = m_board[line.Board];
-        const bool card = line.Song < 0;
-        // Every line sets every key, so the page binds a card and a song line alike.
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "index", line.Board );
-        inUi.ModelSetItemString( inModel, "gigs", i, "set_id", row.Story ? row.Story->Id : "" );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "song", line.Song );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "open", line.Open ? 1 : 0 );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "beaten", line.Beaten ? 1 : 0 );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "locked", line.Locked ? 1 : 0 );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "practise", line.Practise ? 1 : 0 );
-        inUi.ModelSetItemString( inModel, "gigs", i, "name", line.Name );
-        inUi.ModelSetItemString( inModel, "gigs", i, "description", line.Description );
-        inUi.ModelSetItemString( inModel, "gigs", i, "detail", line.Detail );
-        inUi.ModelSetItemString( inModel, "gigs", i, "songs", line.Songs );
-        inUi.ModelSetItemString( inModel, "gigs", i, "state", line.State );
-        inUi.ModelSetItemString( inModel, "gigs", i, "play", line.Play );
-        // An audition's buttons: up to three candidates, and a pass for an optional seat.
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "candidates", static_cast<double>( line.Candidates.size() ) );
-        for( int c = 0; c < 3; ++c )
-        {
-            inUi.ModelSetItemString( inModel, "gigs", i, "candidate" + std::to_string( c ), c < static_cast<int>( line.Candidates.size() ) ? line.Candidates[c] : std::string() );
-        }
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "can_skip", card && row.Audition && row.Audition->Optional ? 1 : 0 );
-        // The debug menu's song buttons: any song of a story set whose songs are all there, locked or not.
-        const bool debugSongs = card && row.Story && !row.Story->Songs.empty() && DebugAllowed()
-            && std::find( row.Setlist.begin(), row.Setlist.end(), -1 ) == row.Setlist.end() && row.Setlist.size() == row.Story->Songs.size();
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "story_songs", debugSongs ? static_cast<double>( row.Story->Songs.size() ) : 0.0 );
+        m_gigNav.Reset( GigBoardNav::NextUp( navRows ) );
     }
 }
 
@@ -3272,6 +3581,13 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         }
     }
     const bool showing = m_reveal >= 0 && m_reveal < static_cast<int>( m_reveals.size() );
+    // The wishlist's SHOW ME has shown its item (or Back cut it short): back to the wishlist, on
+    // the row it was pressed on.
+    if( m_wishReturn && m_reveal >= static_cast<int>( m_reveals.size() ) )
+    {
+        m_wishReturn = false;
+        m_wishKeep = ChooseKind( static_cast<int>( HideoutStation::Kind::Wishlist ) );
+    }
     if( showing && !m_reveals[m_reveal].Placed )
     {
         // Where to see it from, worked out as it comes up: by then the room's models have loaded.
@@ -3287,11 +3603,24 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     if( m_highlight )
     {
         const bool hovering = m_hover >= 0 && m_hover < static_cast<int>( m_stations.size() ) && m_chosen < 0 && !m_noticeShown;
-        const bool lit = hovering || showing;
+        // The menu's focused entry lights its prop the same way (a pointed-at label wins).
+        m_menuLit = false;
+        if( m_menuView.Shown && !m_menuView.Focus.empty() && m_chosen < 0 )
+        {
+            for( const MenuView::Tag& tag : m_menuView.Tags )
+            {
+                int station = -1;
+                if( tag.Entry == m_menuView.Focus && tag.Kind >= 0 )
+                {
+                    m_menuLit = PropPoint( tag.Kind, m_menuLitAt, station, nullptr );
+                }
+            }
+        }
+        const bool lit = hovering || showing || m_menuLit;
         m_highlightLevel += ( ( lit ? 1.f : 0.f ) - m_highlightLevel ) * ( 1.f - std::exp( -inDeltaTime * 8.f ) );
         if( lit )
         {
-            const Vector3 at = showing ? m_reveals[m_reveal].Centre : m_stations[m_hover].LabelAt;
+            const Vector3 at = showing ? m_reveals[m_reveal].Centre : hovering ? m_stations[m_hover].LabelAt : m_menuLitAt;
             const Vector3 toward = m_current.Eye - at;
             const float length = std::max( 0.01f, Vector3::Distance( m_current.Eye, at ) );
             m_highlight->GetComponent<Transform>().SetPosition( at + toward * ( 0.7f / length ) + Vector3( 0.f, 0.35f, 0.f ) );
@@ -3338,8 +3667,21 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     inUi.ModelSetString( inModel, "hideout_notice", notice );
     inUi.ModelSetString( inModel, "hideout_notice_title", m_movingIn && tier ? "Welcome to " + tier->Name : std::string( "While you were out" ) );
     const bool chosen = m_chosen >= 0 && m_chosen < static_cast<int>( m_stations.size() );
-    inUi.ModelSetString( inModel, "hideout_title", chosen ? m_stations[m_chosen].Label : std::string() );
-    inUi.ModelSetString( inModel, "hideout_hint", chosen ? KindHint( m_stations[m_chosen].Kind ) : std::string() );
+    // Titled as the menu calls the station (STATS, RECORDS), else as the room or KindName does.
+    const auto label = chosen ? m_panelLabels.find( m_stations[m_chosen].Kind ) : m_panelLabels.end();
+    const bool labelled = label != m_panelLabels.end() && !label->second.first.empty();
+    inUi.ModelSetString( inModel, "hideout_title", !chosen ? std::string() : labelled ? label->second.first : m_stations[m_chosen].Label );
+    inUi.ModelSetString( inModel, "hideout_hint", !chosen ? std::string() : labelled && !label->second.second.empty() ? label->second.second : std::string( KindHint( m_stations[m_chosen].Kind ) ) );
+    // The panels' lists for four pads: the gig board's level and where each list lands, the
+    // records' actions, the wishlist's row.
+    inUi.ModelSetNumber( inModel, "gig_level", m_gigNav.Level() );
+    inUi.ModelSetNumber( inModel, "gig_open", m_gigNav.OpenSet() );
+    inUi.ModelSetNumber( inModel, "gig_song", m_gigNav.OpenSong() );
+    inUi.ModelSetNumber( inModel, "gig_at", m_gigNav.RowAt() );
+    inUi.ModelSetNumber( inModel, "gig_song_at", m_gigNav.SongAt() );
+    inUi.ModelSetNumber( inModel, "coll_actions", m_collectionActions ? 1 : 0 );
+    inUi.ModelSetNumber( inModel, "coll_at", m_collectionAt );
+    inUi.ModelSetNumber( inModel, "wish_at", m_wishAt );
 
     // A record just put on the radio from the records panel: the radio widget slides in to say so.
     if( m_collectionRadioShown )
@@ -3353,10 +3695,26 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         return Action::None;
     }
     // The kit opens the library over this room: no stop at the kit, straight on to the shelf.
-    if( static_cast<HideoutStation::Kind>( m_stations[m_chosen].Kind ) == HideoutStation::Kind::Kit )
+    const HideoutStation::Kind chosenKind = static_cast<HideoutStation::Kind>( m_stations[m_chosen].Kind );
+    if( chosenKind == HideoutStation::Kind::Kit )
     {
         Choose( -1 );
         return Action::OpenLibrary;
+    }
+    // The band and its name open their panels over the room the same way: no stop at the prop.
+    if( chosenKind == HideoutStation::Kind::Band )
+    {
+        Choose( -1 );
+        m_naming = false;
+        OpenRoster( std::string(), inUi, inModel );
+        return Action::None;
+    }
+    if( chosenKind == HideoutStation::Kind::BandName )
+    {
+        Choose( -1 );
+        m_naming = true;
+        inUi.ModelSetString( inModel, "band_name_input", PlayerProfile::GetInstance().BandName );
+        return Action::None;
     }
     m_chosenAge += inDeltaTime;
     const Pose goal = PoseOf( m_chosen );
@@ -3397,11 +3755,18 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         m_panel = "gigs";
         return Action::None;
     case HideoutStation::Kind::Wishlist:
+        // Fresh from the menu it lands on its first row; back from SHOW ME, on the row it left.
+        if( !m_wishKeep )
+        {
+            m_wishAt = 0;
+        }
+        m_wishKeep = false;
         FillWishlist( inUi, inModel );
         m_panel = "wishlist";
         return Action::None;
     case HideoutStation::Kind::Records:
         m_collectionPick = -1;
+        m_collectionActions = false;
         FillCollection( inUi, inModel );
         m_panel = "collection";
         return Action::None;
@@ -3415,7 +3780,12 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         return Action::None;
     case HideoutStation::Kind::Door:
         return Action::Quit;
+    case HideoutStation::Kind::VocalTest:
+        load( "Assets/Vocals.lvl" );
+        return Action::None;
     case HideoutStation::Kind::Kit:
+    case HideoutStation::Kind::Band:
+    case HideoutStation::Kind::BandName:
         break; // Handled above.
     }
     return Action::None;
@@ -3445,6 +3815,10 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             const std::vector<BandRoster::Member> members = BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() );
             const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
             m_rosterHover = index >= 0 && index < static_cast<int>( members.size() ) ? members[index].Seat : std::string();
+            if( !m_rosterHover.empty() )
+            {
+                INFO_FMT( "[Hideout]", "roster: %s pointed at or focused", m_rosterHover.c_str() );
+            }
             return true;
         }
         const auto step = [&inArgs]( int inValue, int inCount ) {
@@ -3463,6 +3837,8 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             if( figure >= 0 ) DressMember( m_members[figure], m_rosterDraft );
         };
         m_rosterStatus.clear();
+        // Only AS THEY CAME lands the rows on KEEP IT; anything else lands as usual.
+        m_rosterReset = inEvent == "roster_default";
         if( inEvent == "roster_open" )
         {
             m_naming = false;
@@ -3478,6 +3854,7 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
             if( index >= 0 && index < static_cast<int>( members.size() ) )
             {
+                m_rosterAt = index;
                 OpenRoster( members[index].Seat, inUi, inModel );
             }
         }
@@ -3539,6 +3916,12 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         inUi.ModelSetString( inModel, "band_name_input", PlayerProfile::GetInstance().BandName );
         return true;
     }
+    if( inEvent == "band_name_roll" )
+    {
+        // ROLL A NAME: the next suggestion after what the field says (Assets/Progression/BandNames.json).
+        inUi.ModelSetString( inModel, "band_name_input", BandNames::Next( BandNames::All(), inUi.ModelGetString( inModel, "band_name_input" ) ) );
+        return true;
+    }
     if( inEvent == "band_name_save" || inEvent == "band_name_cancel" )
     {
         if( inEvent == "band_name_save" )
@@ -3565,7 +3948,15 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
     }
     if( inEvent == "wish_show" )
     {
+        // A row of the wishlist (item, row): the camera shows the item, then comes back to the row.
+        const int row = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
         ShowItem( static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) ) );
+        // ShowItem leaves the station for the item, or stays and says the room has no place for it.
+        if( m_chosen < 0 && row >= 0 )
+        {
+            m_wishAt = row;
+            m_wishReturn = true;
+        }
         return true;
     }
     if( inEvent == "station_hover" )
@@ -3575,7 +3966,16 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
     }
     if( inEvent == "hideout_back" )
     {
-        Back();
+        // The panel's < Back is the mouse's: it leaves the station at once, whatever list is open
+        // inside the panel (the kit's Back steps out one list at a time: Back()).
+        if( m_chosen >= 0 )
+        {
+            Choose( -1 );
+        }
+        else
+        {
+            Back();
+        }
         return true;
     }
     if( inEvent == "dismiss_notice" )
@@ -3591,6 +3991,73 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
     if( inEvent == "guitar_seat_difficulty" )
     {
         BandSession::GetInstance().CycleDifficulty();
+        return true;
+    }
+    if( inEvent == "gig_open" )
+    {
+        // A story set's heading (Accept, or a click): it opens to its songs, its next one to land
+        // on; again, it closes. A side gig's heading (one that can't be played) says why.
+        const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
+        if( !row )
+        {
+            return true;
+        }
+        m_status.clear();
+        if( row->Gig && row->Setlist.empty() )
+        {
+            m_status = Progression::GetInstance().GigOpen( *row->Gig, PlayerProfile::GetInstance() ) ? "That gig needs songs you don't have yet." : "That gig isn't open yet.";
+        }
+        else if( row->Story && m_gigSongs[index].empty() )
+        {
+            m_status = "That set isn't booked yet.";
+        }
+        else if( row->Story )
+        {
+            m_gigNav.OpenSetAt( index, m_gigNextSong[index] );
+        }
+        return true;
+    }
+    if( inEvent == "gig_line_pick" )
+    {
+        // A song's line picked (Accept on it in the open set, or a click on any set's): its set
+        // opens when it isn't the open one, then as gig_song_pick.
+        const int set = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
+        if( set < 0 || set >= static_cast<int>( m_gigSongs.size() ) || song < 0 || song >= static_cast<int>( m_gigSongs[set].size() ) )
+        {
+            return true;
+        }
+        if( m_gigNav.OpenSet() != set )
+        {
+            m_gigNav.Reset( set );
+            m_gigNav.OpenSetAt( set, song );
+        }
+        return HandleEvent( "gig_song_pick", json::array( { song } ), inUi, inModel );
+    }
+    if( inEvent == "gig_song_pick" )
+    {
+        // A song of the open set: a song that can only be played starts; one that can be
+        // practised gives PLAY / PRACTISE as rows; a locked one says why.
+        const int set = m_gigNav.OpenSet();
+        const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        if( set < 0 || set >= static_cast<int>( m_gigSongs.size() ) || song < 0 || song >= static_cast<int>( m_gigSongs[set].size() ) )
+        {
+            return true;
+        }
+        const GigSong& line = m_gigSongs[set][song];
+        m_status.clear();
+        switch( GigBoardNav::OnSong( line.Open, line.Practise ) )
+        {
+        case GigBoardNav::SongAction::Play:
+            return HandleEvent( "gig_pick", json::array( { set, song } ), inUi, inModel );
+        case GigBoardNav::SongAction::Choose:
+            m_gigNav.ChooseSong( song );
+            break;
+        case GigBoardNav::SongAction::None:
+            m_status = line.Detail.empty() ? "That song isn't open yet." : line.Detail;
+            break;
+        }
         return true;
     }
     if( inEvent == "gig_play" )

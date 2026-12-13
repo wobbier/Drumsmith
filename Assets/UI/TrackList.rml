@@ -4,7 +4,7 @@
     <link type="text/rcss" href="Drumsmith.rcss"/>
     <link type="text/rcss" href="Library.rcss"/>
 </head>
-<body class="library-page song-library" data-model="song_library" data-class-hideout="hideout > 0" data-class-open="open > 0">
+<body class="library-page song-library" data-model="song_library" data-class-hideout="hideout > 0" data-class-open="open > 0" data-class-card-open="card_open > 0">
     <div class="library-backdrop" data-if="hideout == 0"></div>
     <div class="library-header">
         <button id="library-back" class="library-link" data-event-click="back"><img src="img/Esc_Key_Light.png"/><span>Main Menu</span></button>
@@ -23,14 +23,14 @@
     </div>
     <!-- The list is a window: a pool of row slots, each placed where its song is in the full run
          (TrackListMenuController::UpdateWindow follows list_top, which the scroll-view writes). -->
-    <scroll-view id="song-list" class="library-list with-search" model="song_library" top="list_top" height="list_height">
-        <p class="empty-library" data-if="track_count == 0">No songs match. Clear the search, choose All songs, turn off Favorites or download more DLC.</p>
+    <scroll-view id="song-list" class="library-list with-search" model="song_library" top="list_top" height="list_height" scroll-to="list_scroll_to" nav-scope="nowrap" nav-order="position" data-event-keydown="list_key(ev.key_identifier)">
+        <div class="empty-library" data-if="track_count == 0"><p>No songs match. Clear the search, choose All songs, turn off Favorites or download more DLC.</p><button id="empty-options" class="card-row" data-event-click="open_options"><span>LIST OPTIONS</span></button></div>
         <div class="track-window" data-style-height="list_total">
         <div class="track-slot" data-for="track : tracks" data-style-top="track.top">
         <div class="track-slot-body" data-if="track.index >= 0">
             <h2 class="track-category" data-if="track.category != ''">{{track.category}}</h2>
             <div class="song-row" data-class-locked="track.lock == 1" data-class-verify-error="track.verify == 2" data-class-verify-warning="track.verify == 1" data-class-verify-ok="dev && 1 > track.verify" data-class-selected="selected == track.index" data-event-mouseover="select(track.index)">
-                <button class="row-play" data-attrif-autofocus="selected == track.index" data-event-click="play(track.index)" data-event-focus="select(track.index)">
+                <button class="row-play" data-attrif-autofocus="selected == track.index" data-event-click="open_card(track.index)" data-event-dblclick="play(track.index)" data-event-focus="select(track.index)">
                     <img class="song-art" data-attr-src="track.art"/>
                     <span class="row-text">
                         <span class="song-title">{{track.title}}</span>
@@ -49,16 +49,20 @@
                         <span class="song-year">{{track.year}}</span>
                         <span class="song-notes">{{track.notes}} notes</span>
                     </span>
-                    <span class="row-go" data-if="track.lock != 1">PLAY</span>
+                    <span class="row-go" data-if="track.lock != 1">OPEN</span>
                     <span class="row-go listen" data-if="track.lock == 1">LISTEN</span>
                 </button>
-                <button class="favorite-toggle" data-class-on="track.favorite" data-event-click="favorite(track.index)" data-event-focus="select(track.index)"><span data-if="track.favorite">&#x2605;</span><span data-if="!track.favorite">&#x2606;</span></button>
+                <button class="favorite-toggle nav-skip" data-class-on="track.favorite" data-event-click="favorite(track.index)" data-event-focus="select(track.index)"><span data-if="track.favorite">&#x2605;</span><span data-if="!track.favorite">&#x2606;</span></button>
             </div>
         </div>
         </div>
         </div>
     </scroll-view>
-    <div class="library-details" data-if="selected >= 0">
+    <!-- The song's card: the details panel. Accept on a row makes it the active list (card_open), PLAY
+         first; Back goes back to the row. The mouse uses its buttons whenever it shows. Buttons with
+         nav-skip are mouse-only: Up/Down pass them by. -->
+    <div id="song-card" class="library-details" data-if="selected >= 0" data-attrif-nav-scope="card_open > 0">
+        <button id="card-close" class="card-close nav-skip" data-if="card_open > 0" data-event-click="close_card">&#xD7;</button>
         <div class="detail-art-frame">
             <img class="detail-art" data-attr-src="detail_art"/>
             <img class="detail-art sharp" data-if="detail_art_hi != ''" data-attr-src="detail_art_hi"/>
@@ -79,24 +83,35 @@
                 <p class="verify-lock" data-if="detail_lock != 0" data-class-locked="detail_lock == 1">{{detail_lock_text}}</p>
                 <p class="verify-issue" data-for="issue : issues" data-class-error="issue.level == 2" data-class-warning="issue.level == 1"><span data-if="issue.level == 2">ERROR </span><span data-if="issue.level == 1">WARN </span><span data-if="issue.level == 0">NOTE </span>{{issue.text}}</p>
             </div>
-            <button id="play-selected" class="detail-play" data-if="detail_lock != 1" data-event-click="play(selected)">PLAY</button>
+            <!-- The card's list, in this order: PLAY (or what a locked song has instead), PRACTISE, FAVOURITE,
+                 PREVIEW, STATS, REMOVE, LIST OPTIONS. card_land marks where a freshly opened card lands. -->
+            <button id="play-selected" class="detail-play" data-if="detail_lock != 1" data-attrif-autofocus="card_land > 0" data-event-click="play(selected)">PLAY</button>
             <!-- A campaign song not beaten yet plays on the radio only; the campaign's next one can be practised, like any
                  song the library plays (slowed down, looping sections, nothing recorded). -->
-            <button id="practise-selected" class="detail-play practise" data-class-secondary="detail_lock != 1" data-if="detail_lock != 1 || detail_next_up > 0" data-event-click="practise(selected)">PRACTISE</button>
-            <div id="locked-selected" class="detail-play locked" data-if="detail_lock == 1 && detail_next_up == 0"><span>RADIO ONLY</span></div>
+            <button id="practise-selected" class="detail-play practise" data-class-secondary="detail_lock != 1" data-if="detail_lock != 1 || detail_next_up > 0" data-attrif-autofocus="card_land > 0 && detail_lock == 1" data-event-click="practise(selected)">PRACTISE</button>
+            <button id="locked-selected" class="detail-play locked" data-if="detail_lock == 1" data-attrif-autofocus="card_land > 0" data-event-click="play(selected)"><span>RADIO ONLY</span><span class="locked-listen"> / LISTEN</span></button>
+            <div class="card-list">
+                <button id="favorite-selected" class="card-row" data-class-on="detail_favorite" data-event-click="favorite(selected)"><span data-if="detail_favorite">&#x2605; FAVOURITE</span><span data-if="!detail_favorite">&#x2606; FAVOURITE</span></button>
+                <button id="preview-selected" class="card-row" data-event-click="preview(selected)"><span>PREVIEW</span></button>
+                <button id="stats-selected" class="card-row" data-event-click="stats"><span>STATS</span></button>
+                <button id="remove-selected" class="card-row red" data-event-click="remove"><span>REMOVE</span></button>
+                <div class="card-confirm" data-if="detail_confirm_remove" data-attrif-nav-scope="detail_confirm_remove">
+                    <p class="detail-state">Remove this song? Its folder is deleted from this computer.</p>
+                    <button id="remove-confirm" class="card-row red" data-event-click="remove_confirm"><span>YES, REMOVE IT</span></button>
+                    <button id="remove-cancel" class="card-row" autofocus="" data-event-click="remove_cancel"><span>KEEP IT</span></button>
+                </div>
+                <button id="card-options" class="card-row" data-event-click="open_options"><span>LIST OPTIONS</span></button>
+            </div>
             <div class="detail-chips">
-                <button class="chip" data-event-click="preview(selected)">Preview</button>
-                <button class="chip" data-class-on="detail_favorite" data-event-click="favorite(selected)"><span data-if="detail_favorite">&#x2605; Favorited</span><span data-if="!detail_favorite">&#x2606; Favorite</span></button>
-                <button class="chip" data-event-click="stats">Stats</button>
-                <button id="perfect-selected" class="chip" data-if="dev" data-event-click="perfect">Mark perfect (dev)</button>
-                <button id="edit-selected" class="chip" data-if="tools" data-event-click="edit">Edit chart (F4)</button>
+                <button id="perfect-selected" class="chip nav-skip" data-if="dev" data-event-click="perfect">Mark perfect (dev)</button>
+                <button id="edit-selected" class="chip nav-skip" data-if="tools" data-event-click="edit">Edit chart (F4)</button>
             </div>
             <!-- Dev builds, a song with several charts: play one of them whatever the Charts preference says, or make
                  it the one the song plays by default (written to the song's TrackData.txt). -->
             <div class="detail-chips detail-versions" data-if="dev && detail_charts != ''">
                 <div class="version-row" data-for="version : versions">
-                    <button class="chip version-play" data-if="version.shown" data-event-click="play_version(version.slot)">Play {{version.label}} (dev)</button>
-                    <button class="chip version-default" data-if="version.shown && !version.is_default" data-event-click="default_version(version.slot)">Make default</button>
+                    <button class="chip version-play nav-skip" data-if="version.shown" data-event-click="play_version(version.slot)">Play {{version.label}} (dev)</button>
+                    <button class="chip version-default nav-skip" data-if="version.shown && !version.is_default" data-event-click="default_version(version.slot)">Make default</button>
                     <span class="version-is-default" data-if="version.shown && version.is_default">song default</span>
                 </div>
             </div>
@@ -105,31 +120,49 @@
             </div>
             <p class="listen-caption">Hear the original on</p>
             <div class="listen-links">
-                <button class="listen-link" data-event-click="listen(0)">Spotify</button>
-                <button class="listen-link" data-event-click="listen(1)">Apple Music</button>
-                <button class="listen-link" data-event-click="listen(2)">YouTube Music</button>
+                <button class="listen-link nav-skip" data-event-click="listen(0)">Spotify</button>
+                <button class="listen-link nav-skip" data-event-click="listen(1)">Apple Music</button>
+                <button class="listen-link nav-skip" data-event-click="listen(2)">YouTube Music</button>
             </div>
-            <button id="remove-selected" class="detail-remove" data-if="!detail_confirm_remove" data-event-click="remove">Remove from library</button>
-            <p class="detail-state" data-if="detail_confirm_remove">Remove this song? Its folder is deleted from this computer.</p>
-            <button id="remove-confirm" class="detail-action red" data-if="detail_confirm_remove" data-event-click="remove_confirm">Yes, remove it</button>
-            <button id="remove-cancel" class="detail-action" data-if="detail_confirm_remove" data-event-click="remove_cancel">Keep it</button>
         </div>
     </div>
     <div class="library-footer">
         <button id="library-filters" class="library-link" data-event-click="toggle_filters"><span>Sorting: {{sort_name}} (Ascending) / Filter: {{filter_name}}</span><span data-if="favorites_only"> / Favorites only</span></button>
         <span>{{track_count}} songs</span>
     </div>
-    <div class="filter-scrim" data-if="filters_open" data-event-click="toggle_filters"></div>
-    <div class="library-flyout" data-if="filters_open">
-        <button class="detail-action" data-event-click="toggle_filters">&lt; Back</button>
-        <h1>Sort</h1>
-        <button id="sort-default" data-class-active="sort == 0" data-event-click="sort(0)">Default</button>
-        <button id="sort-title" data-class-active="sort == 1" data-event-click="sort(1)">Title</button>
-        <button id="sort-artist" data-class-active="sort == 2" data-event-click="sort(2)">Artist</button>
-        <button id="sort-year" data-class-active="sort == 3" data-event-click="sort(3)">Year</button>
-        <h1>Filter</h1>
-        <button id="filter-favorites" data-class-active="favorites_only" data-event-click="favorites_only">&#x2605; Favorites only ({{favorite_count}})</button>
-        <button data-for="option : filters" data-class-active="filter == option.index" data-event-click="filter(option.index)">{{option.name}} ({{option.count}})</button>
+    <!-- LIST OPTIONS: a list of its own (options_open), each page a scope; Back goes from a page to the
+         options, then out (TrackListMenuController, LibraryListNav::Back). The footer button opens it
+         for the mouse; a click on the scrim closes it. -->
+    <div class="filter-scrim" data-if="options_open" data-event-click="close_options"></div>
+    <div id="list-options" class="library-flyout list-options" data-if="options_open">
+        <button id="options-back" class="detail-action nav-skip" data-event-click="options_back">&lt; Back</button>
+        <div class="options-page" data-if="options_page == 0" nav-scope="">
+            <h1>List options</h1>
+            <button id="opt-sort" class="option-row" data-attrif-autofocus="options_land > 0" data-event-click="options_go(1)"><span class="option-name">SORT</span><span class="option-value">{{sort_name}}</span></button>
+            <button id="opt-filter" class="option-row" data-event-click="options_go(2)"><span class="option-name">FILTER</span><span class="option-value">{{filter_name}}</span><span class="option-value" data-if="favorites_only"> / &#x2605;</span></button>
+            <button id="opt-jump" class="option-row" data-if="heading_count > 0" data-event-click="options_go(3)"><span class="option-name">JUMP TO</span><span class="option-value">{{heading_name}}</span></button>
+            <button id="opt-charts" class="option-row" data-if="any_versions > 0" data-event-click="chart_pref"><span class="option-name">CHARTS</span><span class="option-value">{{chart_pref_name}}</span></button>
+            <button id="opt-refresh" class="option-row" data-event-click="refresh_songs"><span class="option-name">REFRESH</span><span class="option-value" data-if="refresh_note != ''">{{refresh_note}}</span></button>
+            <button id="opt-get-songs" class="option-row" data-event-click="download_songs"><span class="option-name">GET SONGS</span></button>
+        </div>
+        <div class="options-page" data-if="options_page == 1" nav-scope="">
+            <h1>Sort</h1>
+            <button id="sort-default" data-class-active="sort == 0" data-attrif-autofocus="sort == 0" data-event-click="sort(0)">Default</button>
+            <button id="sort-title" data-class-active="sort == 1" data-attrif-autofocus="sort == 1" data-event-click="sort(1)">Title</button>
+            <button id="sort-artist" data-class-active="sort == 2" data-attrif-autofocus="sort == 2" data-event-click="sort(2)">Artist</button>
+            <button id="sort-year" data-class-active="sort == 3" data-attrif-autofocus="sort == 3" data-event-click="sort(3)">Year</button>
+        </div>
+        <div class="options-page" data-if="options_page == 2" nav-scope="">
+            <h1>Filter</h1>
+            <button id="filter-favorites" data-class-active="favorites_only" data-event-click="favorites_only">&#x2605; Favorites only ({{favorite_count}})</button>
+            <button data-for="option : filters" data-class-active="filter == option.index" data-attrif-autofocus="filter == option.index" data-event-click="filter(option.index)">{{option.name}} ({{option.count}})</button>
+        </div>
+        <div class="options-page jump-page" data-if="options_page == 3" nav-scope="">
+            <h1>Jump to</h1>
+            <div class="jump-grid">
+                <button class="jump-tile" data-for="heading : headings" data-class-active="heading.current" data-attrif-autofocus="heading.current" data-event-click="jump(heading.row)"><span>{{heading.name}}</span></button>
+            </div>
+        </div>
     </div>
 </body>
 </rml>
