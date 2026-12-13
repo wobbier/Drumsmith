@@ -2,7 +2,8 @@
 
 Contact has nothing to sing after its opening lines (the NASA recording, which the singer
 speaks into the desk's microphone), so for that song the singer stands at a console at the front
-of the stage and runs the ring drive: a master dial that reads to 11, five ring levers, meters.
+of the stage and runs the ring drive: a master dial that reads to 13, five ring levers, meters. (Spinal Tap's amps
+go to 11, Guitar Hero III's to 12; ours go one louder again.)
 The desk is there only in Contact (the story flag at_the_desk, cued at the song's start), and the
 singer's spot there is a station (VenueSpot Flag + Station): they never leave it, hold no mic,
 and their hands go to the desk's holds (VenueHold).
@@ -11,8 +12,9 @@ What happens at it, on the song's clock (CONTROLS, HANDS):
   the opening     both hands on the rail; at "eleven o'clock" the right hand nudges the dial 3 -> 4
   arm_fifth       the left hand throws the fifth ring's lever as the drums come in
   drive_up        through the song's break the dial goes up, 4 -> 7 and 7 -> 9
-  to_eleven       two and a half seconds before the Hall jolts: 9 -> 10, a beat, and past the
-                  end of the scale to 11. The lamp by the 11 lights, the array runs away, and
+  to_thirteen     two and a half seconds before the Hall jolts: 9 -> 10, a beat, and past the
+                  end of the scale, catching on 11 and 12, to 13. The lamp by the 13 lights,
+                  the array runs away, and
                   the hole starts taking the Hall (the set's tremor, the next moment)
   desk_goes       the desk is torn off the dais out of their hands, early in the horizon
 
@@ -45,8 +47,8 @@ BRIDGE = 0.15                             # how tall the meter bridge along the 
 RAIL = (NEAR_Z + 0.035, NEAR_Y + 0.012)   # the brass rail along the near edge (z, height over the stage)
 MIC = (0.0, TOP + 1.5, 2.2)               # the head of the desk's microphone
 
-# The dial: 0 at half past seven, 11 at half past four, clockwise as the singer reads it.
-DIAL_FROM, DIAL_SWEEP, DIAL_TOP = -135.0, 270.0, 11
+# The dial: 0 at half past seven, 13 at half past four, clockwise as the singer reads it.
+DIAL_FROM, DIAL_SWEEP, DIAL_TOP = -135.0, 270.0, 13
 # The song's seconds (Contact's sections: the set's cues are bound to them).
 T_ELEVEN_OCLOCK = 43.7
 T_ARM = 87.3
@@ -54,12 +56,13 @@ T_ARMED = by.T_ARMED
 T_DRIVE_UP = 135.2
 T_DRIVE_MORE = 150.7
 T_REACH = 162.9
-T_TO_ELEVEN = 163.55
+T_TO_THIRTEEN = 163.55
 T_TREMOR = by.FLAG_AT['tremor']
 # What the dial reads, and when (seconds, value): straight from each to the next.
 DIAL_KEYS = ((0.0, 3.0), (T_ELEVEN_OCLOCK + 1.5, 3.0), (T_ELEVEN_OCLOCK + 2.1, 4.0), (T_DRIVE_UP + 1.0, 4.0), (T_DRIVE_UP + 3.0, 7.0),
-             (T_DRIVE_MORE + 1.0, 7.0), (T_DRIVE_MORE + 2.6, 9.0), (T_TO_ELEVEN + 0.65, 9.0), (T_TO_ELEVEN + 1.15, 10.0),
-             (T_TO_ELEVEN + 1.9, 10.0), (T_TO_ELEVEN + 2.45, 11.0))
+             (T_DRIVE_MORE + 1.0, 7.0), (T_DRIVE_MORE + 2.6, 9.0), (T_TO_THIRTEEN + 0.65, 9.0), (T_TO_THIRTEEN + 1.15, 10.0),
+             (T_TO_THIRTEEN + 1.9, 10.0), (T_TO_THIRTEEN + 2.08, 11.0), (T_TO_THIRTEEN + 2.16, 11.0), (T_TO_THIRTEEN + 2.3, 12.0),
+             (T_TO_THIRTEEN + 2.36, 12.0), (T_TO_THIRTEEN + 2.45, 13.0))
 # The right hand on the dial: (flag it goes on at, the flag it comes off at, the song's seconds of each).
 DIAL_HANDS = (('eleven_oclock', 'diameters', T_ELEVEN_OCLOCK, 47.8), ('drive_up', 'drive_set', T_DRIVE_UP, T_DRIVE_UP + 4.2),
               ('drive_more', 'drive_held', T_DRIVE_MORE, T_DRIVE_MORE + 3.6), ('reach_dial', 'braced', T_REACH, T_TREMOR + 1.4))
@@ -157,7 +160,7 @@ def desk():
 
 def dial_face():
     """The dial's face, flat on the panel: the texture's top is away from the operator, its right their right."""
-    m = Mesh('DriveDial', 'The ring drive dial\'s face, 0 to 11 (texture DriveDial).')
+    m = Mesh('DriveDial', 'The ring drive dial\'s face, 0 to 13 (texture DriveDial).')
     half = DIAL_SIZE / 2
     along = half * math.cos(math.radians(SLOPE))
     corner = lambda u, v: top(DIAL[0] + (0.5 - u) * 2 * half, DIAL[1] + (0.5 - v) * 2 * along, 0.004)
@@ -192,10 +195,10 @@ def lamps():
         for i in which:
             m.sphere((LEVERS[4 - i][0], bridge_top, FAR_Z - 0.05), 0.028, 'amber', 8, 5)
         made.append(m)
-    m = Mesh('ElevenLamps', 'The drive desk\'s overload lamps: the jewel by the 11 and a row along the bridge.')
-    eleven = math.radians(clock(11))
+    m = Mesh('ElevenLamps', 'The drive desk\'s overload lamps: the jewel by the 13 and a row along the bridge.')
+    jewel = math.radians(clock(DIAL_TOP))
     r = DIAL_SIZE / 2 + 0.045
-    m.sphere(top(DIAL[0] - r * math.sin(eleven), DIAL[1] - r * math.cos(eleven) * math.cos(math.radians(SLOPE)), 0.012), 0.016, 'wine', 8, 5)
+    m.sphere(top(DIAL[0] - r * math.sin(jewel), DIAL[1] - r * math.cos(jewel) * math.cos(math.radians(SLOPE)), 0.012), 0.016, 'wine', 8, 5)
     for i in range(9):
         m.sphere((-0.96 + 0.1 * i, bridge_top, FAR_Z - 0.05), 0.02, 'wine', 6, 4)
     made.append(m)
@@ -203,7 +206,8 @@ def lamps():
 
 
 def dial_png(path):
-    """The dial's face: black enamel, ivory numerals 0 to 10 and a red 11 past the end of the scale."""
+    """The dial's face: black enamel, ivory numerals 0 to 10, then a red 11 and 12 past the end of the scale
+    and a bigger red 13 at the very end of it."""
     w = 512
     f = tx.font()
     c, r_num, r_tick = w / 2, 178.0, 226.0
@@ -218,9 +222,9 @@ def dial_png(path):
     for value in range(DIAL_TOP + 1):
         a = math.radians(clock(value))
         x, y = c + r_num * math.sin(a), c - r_num * math.cos(a)
-        size, colour = (58, '0xff3a2c') if value == 11 else (40, '0xe8dcc0')
+        size, colour = (58, '0xff3a2c') if value == DIAL_TOP else (40, '0xd8261c') if value > 10 else (40, '0xe8dcc0')
         filters.append(f"drawtext=fontfile='{f}':text='{value}':fontsize={size}:x={x:.0f}-text_w/2:y={y:.0f}-text_h/2:fontcolor={colour}")
-    filters.append(f"drawtext=fontfile='{f}':text='RING DRIVE':fontsize=26:x=(w-text_w)/2:y={c + 150:.0f}:fontcolor=0xb89a54")
+    filters.append(f"drawtext=fontfile='{f}':text='RING DRIVE':fontsize=26:x=(w-text_w)/2:y={c + 178:.0f}:fontcolor=0xb89a54")
     tx.render(path, w, w, filters, bg='0x101014', sheen=False)
 
 
@@ -254,8 +258,8 @@ SHOTS = {
     'desk_voice': ('The voice on the loop', (1.5, TOP + 1.68, 0.7), (0.0, TOP + 1.6, 2.55), 28, 5.5, (1.3, TOP + 1.7, 0.9), (0.0, TOP + 1.6, 2.55), 28, '/leadl'),
     # "...the flashes come around almost on time": the drummer, waiting, and the kit wired to the rings.
     'rhythmic': ('The kit, wired to the rings', (2.6, 2.9, 3.6), (0.0, 2.0, 7.7), 44, 4.7, (2.0, 2.8, 4.4), (0.0, 2.0, 7.7), 44, ''),
-    # "...up at about eleven o'clock": over the singer's shoulder, down on the dial that reads to 11.
-    'eleven_oclock': ('The dial that goes to eleven', (-1.0, TOP + 1.9, 3.3), DIAL_AT, 34, 4.0, (-0.92, TOP + 1.82, 3.2), DIAL_AT, 34, ''),
+    # "...up at about eleven o'clock": over the singer's shoulder, down on the dial that reads to 13.
+    'eleven_oclock': ('The dial that goes to thirteen', (-1.0, TOP + 1.9, 3.3), DIAL_AT, 34, 4.0, (-0.92, TOP + 1.82, 3.2), DIAL_AT, 34, ''),
     # "...ten or twelve Earth diameters": outside again, from behind the Hall, the hole past it.
     'diameters': ('The Hall against the hole', (-77, 9, -61), (-17, 25, 10), 44, 6.6, (-114, 1, -84), (-27, 28, 10), 41, '/lin/calm'),
     # "...but there's something out there": down the rings' own axis at the hole, pushing in.
@@ -264,9 +268,9 @@ SHOTS = {
     'arm_fifth': ('The fifth lever', (0.98, TOP + 1.82, 3.22), top(LEVERS[0][0], LEVERS[0][1], 0.12), 34, 2.1, (0.92, TOP + 1.76, 3.14), top(LEVERS[0][0], LEVERS[0][1], 0.12), 31, '/calm/leadl'),
     # The break: the drive goes up.
     'drive_up': ('The drive goes up', (1.2, TOP + 2.2, 0.55), (-0.3, TOP + 1.2, 2.35), 34, 4.2, (1.0, TOP + 2.15, 0.75), (-0.3, TOP + 1.2, 2.35), 32, '/leadl'),
-    # Up to eleven: over the shoulder, tight on the dial and the hand on it (the highway is up by
+    # Up to thirteen: over the shoulder, tight on the dial and the hand on it (the highway is up by
     # then, for the drums' return: the dial is held clear of it, to its right).
-    'to_eleven': ('Up to eleven', (-0.95, TOP + 1.76, 3.12), DIAL_AT, 30, 2.7, (-0.9, TOP + 1.7, 3.05), DIAL_AT, 27, '/calm/leadr'),
+    'to_thirteen': ('Up to thirteen', (-0.95, TOP + 1.76, 3.12), DIAL_AT, 30, 2.7, (-0.9, TOP + 1.7, 3.05), DIAL_AT, 27, '/calm/leadr'),
 }
 
 
@@ -300,7 +304,7 @@ def build(s, wreck, stays, cams, glow, model):
     model(s, 'Drive dial face', rig, 'DriveDial.obj')
     glow(s, 'Ring lamps, in line', rig, 'DeskLamps.obj', (1.0, 0.62, 0.22), 3.0)
     glow(s, 'Fifth ring lamp', s.story('The fifth ring\'s lamp', rig, 'fifth_ring_armed', True, 0.0, top(LEVERS[0][0], FAR_Z)), 'DeskLamp5.obj', (0.35, 0.85, 1.0), 4.0)
-    # Past ten: the jewel by the 11 and the overload row, as the Hall jolts.
+    # Past ten: the jewel by the 13 and the overload row, as the Hall jolts.
     hot = s.story('Overload lamps', rig, 'tremor', True, 0.0, top(DIAL[0], DIAL[1]))
     glow(s, 'Overload lamps', hot, 'ElevenLamps.obj', (1.0, 0.1, 0.05), 6.0)
     by.dark_light(s, 'Overload glow', hot, top(DIAL[0], DIAL[1], 0.35), 'Point', (1.0, 0.12, 0.06), 9.0, 2.2)

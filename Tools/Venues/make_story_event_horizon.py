@@ -20,7 +20,7 @@ down their axis. Story flags (s13-event-horizon):
 
 Contact, the last song, has the singer at the ring drive desk at the front of the stage
 (story_event_horizon_desk: nothing to sing after the opening lines), who turns the drive up to
-eleven just before the Hall starts to go. It then has the Hall sucked into the hole piece by piece, and takes the band
+thirteen just before the Hall starts to go. It then has the Hall sucked into the hole piece by piece, and takes the band
 through its horizon, down a wormhole and out into the multiverse (tremor, falling_in, tearing,
 breaking, hall_torn, rings_taken, horizon, last_light, wormhole, multiverse, tv_off), the rings
 turning faster all the way until they throw themselves apart from the outside in: that is

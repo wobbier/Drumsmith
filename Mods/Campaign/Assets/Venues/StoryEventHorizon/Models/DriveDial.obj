@@ -1,4 +1,4 @@
-# The ring drive dial's face, 0 to 11 (texture DriveDial).
+# The ring drive dial's face, 0 to 13 (texture DriveDial).
 mtllib DriveDial.mtl
 o DriveDial
 s off

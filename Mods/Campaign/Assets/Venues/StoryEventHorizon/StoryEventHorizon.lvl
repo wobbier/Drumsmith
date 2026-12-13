@@ -391685,9 +391685,9 @@
          "Frame": 0,
          "Value": [
           0.0,
-          -0.51027,
+          -0.592662,
           0.0,
-          0.860014
+          0.805451
          ],
          "Interpolation": "Linear"
         },
@@ -391695,9 +391695,9 @@
          "Frame": 1356,
          "Value": [
           0.0,
-          -0.51027,
+          -0.592662,
           0.0,
-          0.860014
+          0.805451
          ],
          "Interpolation": "Linear"
         },
@@ -391705,9 +391705,9 @@
          "Frame": 1374,
          "Value": [
           0.0,
-          -0.3158,
+          -0.437768,
           0.0,
-          0.948826
+          0.899088
          ],
          "Interpolation": "Linear"
         },
@@ -391715,9 +391715,9 @@
          "Frame": 4086,
          "Value": [
           0.0,
-          -0.3158,
+          -0.437768,
           0.0,
-          0.948826
+          0.899088
          ],
          "Interpolation": "Linear"
         },
@@ -391725,9 +391725,9 @@
          "Frame": 4146,
          "Value": [
           0.0,
-          0.3158,
+          0.090499,
           0.0,
-          0.948826
+          0.995897
          ],
          "Interpolation": "Linear"
         },
@@ -391735,9 +391735,9 @@
          "Frame": 4551,
          "Value": [
           0.0,
-          0.3158,
+          0.090499,
           0.0,
-          0.948826
+          0.995897
          ],
          "Interpolation": "Linear"
         },
@@ -391745,9 +391745,9 @@
          "Frame": 4599,
          "Value": [
           0.0,
-          0.681418,
+          0.437768,
           0.0,
-          0.731895
+          0.899088
          ],
          "Interpolation": "Linear"
         },
@@ -391755,9 +391755,9 @@
          "Frame": 4926,
          "Value": [
           0.0,
-          0.681418,
+          0.437768,
           0.0,
-          0.731895
+          0.899088
          ],
          "Interpolation": "Linear"
         },
@@ -391765,9 +391765,9 @@
          "Frame": 4941,
          "Value": [
           0.0,
-          0.821421,
+          0.592662,
           0.0,
-          0.570323
+          0.805451
          ],
          "Interpolation": "Linear"
         },
@@ -391775,9 +391775,49 @@
          "Frame": 4964,
          "Value": [
           0.0,
-          0.821421,
+          0.592662,
           0.0,
-          0.570323
+          0.805451
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4969,
+         "Value": [
+          0.0,
+          0.728141,
+          0.0,
+          0.685427
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4971,
+         "Value": [
+          0.0,
+          0.728141,
+          0.0,
+          0.685427
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4976,
+         "Value": [
+          0.0,
+          0.839766,
+          0.0,
+          0.542949
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4977,
+         "Value": [
+          0.0,
+          0.839766,
+          0.0,
+          0.542949
          ],
          "Interpolation": "Linear"
         },
@@ -391812,9 +391852,9 @@
          "Frame": 0,
          "Value": [
           0.0,
-          0.980396,
+          0.9841,
           0.0,
-          0.197035
+          0.177613
          ],
          "Interpolation": "Linear"
         },
@@ -391822,9 +391862,9 @@
          "Frame": 1311,
          "Value": [
           0.0,
-          0.980396,
+          0.9841,
           0.0,
-          0.197035
+          0.177613
          ],
          "Interpolation": "Linear"
         },
@@ -391832,9 +391872,9 @@
          "Frame": 1356,
          "Value": [
           0.0,
-          0.980396,
+          0.9841,
           0.0,
-          0.197035
+          0.177613
          ],
          "Interpolation": "Linear"
         },
@@ -391842,9 +391882,9 @@
          "Frame": 1374,
          "Value": [
           -0.0,
-          0.999874,
+          0.999996,
           -0.0,
-          -0.015866
+          -0.002685
          ],
          "Interpolation": "Linear"
         },
@@ -391852,9 +391892,9 @@
          "Frame": 1434,
          "Value": [
           -0.0,
-          0.999874,
+          0.999996,
           -0.0,
-          -0.015866
+          -0.002685
          ],
          "Interpolation": "Linear"
         },
@@ -391862,9 +391902,9 @@
          "Frame": 5045,
          "Value": [
           -0.0,
-          0.999874,
+          0.999996,
           -0.0,
-          -0.015866
+          -0.002685
          ],
          "Interpolation": "Linear"
         }
@@ -391879,9 +391919,9 @@
          "Frame": 0,
          "Value": [
           0.0,
-          0.898097,
+          0.92259,
           0.0,
-          0.439797
+          0.385782
          ],
          "Interpolation": "Linear"
         },
@@ -391889,9 +391929,9 @@
          "Frame": 4056,
          "Value": [
           0.0,
-          0.898097,
+          0.92259,
           0.0,
-          0.439797
+          0.385782
          ],
          "Interpolation": "Linear"
         },
@@ -391899,9 +391939,9 @@
          "Frame": 4086,
          "Value": [
           0.0,
-          0.898097,
+          0.92259,
           0.0,
-          0.439797
+          0.385782
          ],
          "Interpolation": "Linear"
         },
@@ -391909,9 +391949,9 @@
          "Frame": 4146,
          "Value": [
           -0.0,
-          0.982524,
+          0.989115,
           -0.0,
-          -0.186134
+          -0.147145
          ],
          "Interpolation": "Linear"
         },
@@ -391919,9 +391959,9 @@
          "Frame": 4182,
          "Value": [
           -0.0,
-          0.982524,
+          0.989115,
           -0.0,
-          -0.186134
+          -0.147145
          ],
          "Interpolation": "Linear"
         },
@@ -391929,9 +391969,9 @@
          "Frame": 5045,
          "Value": [
           -0.0,
-          0.982524,
+          0.989115,
           -0.0,
-          -0.186134
+          -0.147145
          ],
          "Interpolation": "Linear"
         }
@@ -391946,9 +391986,9 @@
          "Frame": 0,
          "Value": [
           0.0,
-          0.947058,
+          0.95901,
           0.0,
-          0.321064
+          0.283372
          ],
          "Interpolation": "Linear"
         },
@@ -391956,9 +391996,9 @@
          "Frame": 4521,
          "Value": [
           0.0,
-          0.947058,
+          0.95901,
           0.0,
-          0.321064
+          0.283372
          ],
          "Interpolation": "Linear"
         },
@@ -391966,9 +392006,9 @@
          "Frame": 4551,
          "Value": [
           0.0,
-          0.947058,
+          0.95901,
           0.0,
-          0.321064
+          0.283372
          ],
          "Interpolation": "Linear"
         },
@@ -391976,9 +392016,9 @@
          "Frame": 4599,
          "Value": [
           -0.0,
-          0.994849,
+          0.997175,
           -0.0,
-          -0.101372
+          -0.075113
          ],
          "Interpolation": "Linear"
         },
@@ -391986,9 +392026,9 @@
          "Frame": 4629,
          "Value": [
           -0.0,
-          0.994849,
+          0.997175,
           -0.0,
-          -0.101372
+          -0.075113
          ],
          "Interpolation": "Linear"
         },
@@ -391996,9 +392036,9 @@
          "Frame": 5045,
          "Value": [
           -0.0,
-          0.994849,
+          0.997175,
           -0.0,
-          -0.101372
+          -0.075113
          ],
          "Interpolation": "Linear"
         }
@@ -392013,9 +392053,9 @@
          "Frame": 0,
          "Value": [
           0.0,
-          0.947058,
+          0.87527,
           0.0,
-          0.321064
+          0.483635
          ],
          "Interpolation": "Linear"
         },
@@ -392023,9 +392063,9 @@
          "Frame": 4887,
          "Value": [
           0.0,
-          0.947058,
+          0.87527,
           0.0,
-          0.321064
+          0.483635
          ],
          "Interpolation": "Linear"
         },
@@ -392033,9 +392073,9 @@
          "Frame": 4926,
          "Value": [
           0.0,
-          0.947058,
+          0.87527,
           0.0,
-          0.321064
+          0.483635
          ],
          "Interpolation": "Linear"
         },
@@ -392043,9 +392083,9 @@
          "Frame": 4941,
          "Value": [
           0.0,
-          0.993661,
+          0.94811,
           0.0,
-          0.112415
+          0.317941
          ],
          "Interpolation": "Linear"
         },
@@ -392053,9 +392093,49 @@
          "Frame": 4964,
          "Value": [
           0.0,
-          0.993661,
+          0.94811,
           0.0,
-          0.112415
+          0.317941
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4969,
+         "Value": [
+          0.0,
+          0.989891,
+          0.0,
+          0.141832
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4971,
+         "Value": [
+          0.0,
+          0.989891,
+          0.0,
+          0.141832
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4976,
+         "Value": [
+          -0.0,
+          0.999242,
+          -0.0,
+          -0.038924
+         ],
+         "Interpolation": "Linear"
+        },
+        {
+         "Frame": 4977,
+         "Value": [
+          -0.0,
+          0.999242,
+          -0.0,
+          -0.038924
          ],
          "Interpolation": "Linear"
         },
@@ -392063,9 +392143,9 @@
          "Frame": 4980,
          "Value": [
           -0.0,
-          0.994849,
+          0.975858,
           -0.0,
-          -0.101372
+          -0.218405
          ],
          "Interpolation": "Linear"
         },
@@ -392073,9 +392153,9 @@
          "Frame": 5027,
          "Value": [
           -0.0,
-          0.994849,
+          0.975858,
           -0.0,
-          -0.101372
+          -0.218405
          ],
          "Interpolation": "Linear"
         },
@@ -392083,9 +392163,9 @@
          "Frame": 5045,
          "Value": [
           -0.0,
-          0.994849,
+          0.975858,
           -0.0,
-          -0.101372
+          -0.218405
          ],
          "Interpolation": "Linear"
         }
@@ -392183,7 +392263,7 @@
      ],
      "Rotation": [
       0.0,
-      -61.3636,
+      -72.6923,
       0.0
      ],
      "Scale": [
@@ -392246,7 +392326,7 @@
      ],
      "Rotation": [
       0.0,
-      157.2727,
+      159.5385,
       0.0
      ],
      "Scale": [
@@ -392312,7 +392392,7 @@
      ],
      "Rotation": [
       0.0,
-      127.8182,
+      134.6154,
       0.0
      ],
      "Scale": [
@@ -392378,7 +392458,7 @@
      ],
      "Rotation": [
       0.0,
-      142.5455,
+      147.0769,
       0.0
      ],
      "Scale": [
@@ -392444,7 +392524,7 @@
      ],
      "Rotation": [
       0.0,
-      142.5455,
+      122.1538,
       0.0
      ],
      "Scale": [
@@ -393257,8 +393337,8 @@
    ]
   },
   {
-   "GUID": "0954e6ba5d62095f",
-   "Name": "The dial that goes to eleven",
+   "GUID": "24cdbfd3b0f1ee2c",
+   "Name": "The dial that goes to thirteen",
    "DestroyOnLoad": true,
    "Parent": "19750822caf70120",
    "Components": [
@@ -393289,8 +393369,8 @@
    ]
   },
   {
-   "GUID": "175073b12d7a11b5",
-   "Name": "The dial that goes to eleven, after it",
+   "GUID": "3f6118f66f65ad4c",
+   "Name": "The dial that goes to thirteen, after it",
    "DestroyOnLoad": true,
    "Parent": "19750822caf70120",
    "Components": [
@@ -393577,8 +393657,8 @@
    ]
   },
   {
-   "GUID": "72799142aa9bb830",
-   "Name": "Up to eleven",
+   "GUID": "18bcdfed16d5297d",
+   "Name": "Up to thirteen",
    "DestroyOnLoad": true,
    "Parent": "19750822caf70120",
    "Components": [
@@ -393604,13 +393684,13 @@
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
      "FieldOfView": 30.0,
-     "Tag": "story/to_eleven/2.7/calm/leadr"
+     "Tag": "story/to_thirteen/2.7/calm/leadr"
     }
    ]
   },
   {
-   "GUID": "016bd9c9185a513f",
-   "Name": "Up to eleven, after it",
+   "GUID": "11b26616193a7b83",
+   "Name": "Up to thirteen, after it",
    "DestroyOnLoad": true,
    "Parent": "19750822caf70120",
    "Components": [
@@ -393636,7 +393716,7 @@
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
      "FieldOfView": 27.0,
-     "Tag": "story/to_eleven/end"
+     "Tag": "story/to_thirteen/end"
     }
    ]
   },
@@ -412668,7 +412748,7 @@
    ]
   },
   {
-   "GUID": "573f318816e57dff",
+   "GUID": "16cd8bc626db75ee",
    "Name": "Sconce 1 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412698,7 +412778,7 @@
    ]
   },
   {
-   "GUID": "28e1a56add0efe10",
+   "GUID": "552c28c27a15ea8a",
    "Name": "Sconce 2 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412728,7 +412808,7 @@
    ]
   },
   {
-   "GUID": "64f31bf4eb9451f9",
+   "GUID": "19a129949df6c6a4",
    "Name": "Sconce 3 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412758,7 +412838,7 @@
    ]
   },
   {
-   "GUID": "1ae5fd27d1bf0c37",
+   "GUID": "1caf1c9659098513",
    "Name": "Sconce 4 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412788,7 +412868,7 @@
    ]
   },
   {
-   "GUID": "5a6a1a73603bdbb7",
+   "GUID": "0993a5594a3e1522",
    "Name": "Sconce 9 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412818,7 +412898,7 @@
    ]
   },
   {
-   "GUID": "5c20022da923980c",
+   "GUID": "2c10bcc4723fd28e",
    "Name": "Sconce 10 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412848,7 +412928,7 @@
    ]
   },
   {
-   "GUID": "1036f4af8892d5f9",
+   "GUID": "29feeb37eaf0defa",
    "Name": "Sconce 11 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412878,7 +412958,7 @@
    ]
   },
   {
-   "GUID": "308c080d5f41e24d",
+   "GUID": "13b45b45897110dd",
    "Name": "Sconce 12 housing",
    "DestroyOnLoad": true,
    "Parent": "5715c4f39f4b8de8",
@@ -412908,7 +412988,7 @@
    ]
   },
   {
-   "GUID": "206db2fb5b82610d",
+   "GUID": "730fff37c998c96f",
    "Name": "Oculus lamp 1 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -412938,7 +413018,7 @@
    ]
   },
   {
-   "GUID": "38daacc585cb3041",
+   "GUID": "1c2eeb2a571017f3",
    "Name": "Oculus lamp 2 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -412968,7 +413048,7 @@
    ]
   },
   {
-   "GUID": "5600dd623ca3508f",
+   "GUID": "023c4fca29b92971",
    "Name": "Oculus lamp 3 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -412998,7 +413078,7 @@
    ]
   },
   {
-   "GUID": "6ce44d248a8aa4e2",
+   "GUID": "20fe5ed19425e2df",
    "Name": "Oculus lamp 4 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -413028,7 +413108,7 @@
    ]
   },
   {
-   "GUID": "3d86d19763c4f7ad",
+   "GUID": "3d6be2743a0b1d00",
    "Name": "Oculus lamp 5 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -413058,7 +413138,7 @@
    ]
   },
   {
-   "GUID": "6a490c1c98d35c23",
+   "GUID": "4b71cdaf325b6ec0",
    "Name": "Oculus lamp 6 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -413088,7 +413168,7 @@
    ]
   },
   {
-   "GUID": "19d124b43dec3257",
+   "GUID": "08ca7423afc81bc1",
    "Name": "Oculus lamp 7 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
@@ -413118,7 +413198,7 @@
    ]
   },
   {
-   "GUID": "5970d5034398e356",
+   "GUID": "4ec3de4cc7450ba7",
    "Name": "Oculus lamp 8 housing",
    "DestroyOnLoad": true,
    "Parent": "3db8df21bf8cfdfa",
