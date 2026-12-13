@@ -2534,6 +2534,61 @@ float Band::AwayFromMic( double inSeconds, uint32_t* outBreak ) const
 }
 
 
+namespace
+{
+    void SingToCrowd( Performer::Pose& ioPose, Transform& ioStand, double inBeat, float inVoiced )
+    {
+        // Alternate every twelve beats, leaving space for the ordinary singing between gestures.
+        // Start a beat ahead of the accent and take a little longer to settle back.
+        const float beat = static_cast<float>( std::fmod( inBeat + 1.0, 24.0 ) );
+        const float phase = std::fmod( beat, 12.f );
+        const float weight = inVoiced * VenueTiming::Smooth( phase ) * VenueTiming::Smooth( ( 5.f - phase ) / 1.5f );
+        if( weight <= 0.f ) return;
+
+        Performer::Arm& freeArm = ioPose.Arms[0];
+        Performer::Arm& micArm = ioPose.Arms[1];
+        if( beat < 12.f )
+        {
+            // Sink into the note with the feet planted and the chin up. Tip the stand from
+            // the floor and shorten the post with the dip, taking the gripping palm with it.
+            const float belt = weight * ( 0.92f + 0.08f * SoftPulse( inBeat ) );
+            ioPose.Crouch = 0.12f * belt;
+            ioPose.Lean += 16.f * belt;
+            ioPose.Nod -= 21.f * belt;
+            ioPose.Side *= 1.f - belt;
+            ioPose.Mouth = std::min( 1.f, ioPose.Mouth * ( 1.f + 0.45f * belt ) );
+            freeArm.Raise = glm::mix( freeArm.Raise, -18.f, belt );
+            freeArm.Spread = glm::mix( freeArm.Spread, 32.f, belt );
+            freeArm.Elbow = glm::mix( freeArm.Elbow, 65.f, belt );
+            freeArm.Grip = glm::mix( freeArm.Grip, 0.95f, belt );
+
+            const glm::quat lean = Axis( 4.7f * belt, kX );
+            const float height = 1.f - 0.10f * belt;
+            ioStand.SetRotation( Quaternion( lean ) );
+            ioStand.SetScale( Vector3( 1.f, height, 1.f ) );
+            micArm.Target = kZ * kMicStandZ + lean * ( kY * ( kMicGrip.y * height ) );
+            micArm.Fingers = lean * micArm.Fingers;
+        }
+        else
+        {
+            // Sweep the mic hand around the grille, opening the fingers before the arm
+            // extends. Keep the reach active all the way back to the grip.
+            ioPose.Lean -= 9.f * weight;
+            ioPose.Nod -= 9.f * weight;
+            freeArm.Raise = glm::mix( freeArm.Raise, 120.f, weight );
+            freeArm.Spread = glm::mix( freeArm.Spread, 68.f, weight );
+            freeArm.Elbow = glm::mix( freeArm.Elbow, 12.f, weight );
+            freeArm.Grip *= 1.f - weight;
+            micArm.Target = glm::mix( kMicGrip, glm::vec3( 0.78f, 1.51f, 0.24f ), weight );
+            micArm.Target.z += 0.15f * std::sin( kPi * weight );
+            micArm.Grip *= 1.f - VenueTiming::Smooth( weight * 4.f );
+            micArm.Fingers = glm::mix( micArm.Fingers, glm::vec3( 1.f, 0.3f, 0.3f ), weight );
+            micArm.Palm = glm::mix( micArm.Palm, glm::vec3( 0.f, 0.6f, 1.f ), weight );
+        }
+    }
+}
+
+
 void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, float inEnergy )
 {
     Performer::Pose& pose = ioMember.Pose;
@@ -2573,6 +2628,7 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
 
     Performer::Arm& micArm = pose.Arms[1];
     Performer::Arm& freeArm = pose.Arms[0];
+    const PercussionSpan* percussion = singing || seated || stationed ? nullptr : PercussionAt( inSeconds );
     // What they do with their hands on this break, the same every time it plays.
     const float habit = VenueTiming::Noise( gap, 23u );
     if( stationed )
@@ -2620,6 +2676,10 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
         freeArm.Raise = glm::mix( 15.f + 5.f * pulse, 30.f + 60.f * phrase, voiced );
         freeArm.Spread = glm::mix( 15.f, 25.f + 20.f * phrase, voiced );
         freeArm.Elbow = glm::mix( 25.f, 40.f, voiced );
+        if( ioMember.MicStand && !percussion && m_air == 0.f && m_stripped < 0.f && !ioMember.Held[0].Shown && !ioMember.Held[1].Shown )
+        {
+            SingToCrowd( pose, ioMember.MicStand->GetComponent<Transform>(), inBeat, voiced );
+        }
     }
     else if( out && intense )
     {
@@ -2664,7 +2724,6 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
     }
     // Percussion sections (the vocal part's tambourine, cowbell or clap), struck on the chart's
     // hits. The free hand plays, and the mic hand helps when it isn't on the mic.
-    const PercussionSpan* percussion = singing || seated || stationed ? nullptr : PercussionAt( inSeconds );
     const float strike = percussion ? PercussionStrike( inSeconds, inBeat ) : 0.f;
     if( percussion && percussion->Kind == Percussion::Clap )
     {
@@ -3694,6 +3753,13 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
         if( !member.Present )
         {
             continue;
+        }
+        // Restore the floor stand after a belt, including seeks straight to a break or the finale.
+        if( index == VenueData::Vocals && member.MicStand && m_air == 0.f && m_stripped < 0.f )
+        {
+            Transform& stand = member.MicStand->GetComponent<Transform>();
+            stand.SetRotation( Vector3( 0.f, 0.f, 0.f ) );
+            stand.SetScale( Vector3( 1.f, 1.f, 1.f ) );
         }
         if( inSeconds > m_endTime && index != VenueData::Drums && m_stripped < 0.f )
         {
