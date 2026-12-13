@@ -129,7 +129,7 @@ Persistence is explicit: nothing auto-saves; Save Settings, Back and Escape on t
 - **All four platforms link `rtmidi` and `midifile`** (Win64/UWP add `winmm.lib`; Win64 adds `winhttp.lib`; macOS adds `curl`; Linux adds `libasound.so` + `libcurl.so`). The Win64-only MIDI *gameplay* gate is a source-level `#if`, not a build limitation — see `Docs/MIDI-and-Pads.md`.
 - `SharpGameSolution` sets machine-specific `Globals.FMOD_*_Dir` / `Globals.DOTNET_Win64_Dir` paths and enables `IsPhysicsEnabled3D`.
 
-The menu pages are plain `.rml`/`.rcss` files under `Assets/UI/` with no build step — see `Docs/UI-and-Menus.md` (the retired Vue project in `Game/ui/` is no longer used). The full project graph lives in `Docs/SharpmakeDependencies.md`; engine-side flags and generators in `Engine/Docs/Build-System.md`.
+The menu pages are plain `.rml`/`.rcss` files under `Assets/UI/` with no build step — see `Docs/UI-and-Menus.md`. The full project graph lives in `Docs/SharpmakeDependencies.md`; engine-side flags and generators in `Engine/Docs/Build-System.md`.
 
 ## Caveats & Fragility
 

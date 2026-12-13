@@ -109,7 +109,7 @@ The big list. **Consequence** is what bites you; **Verdict** is what I'd do. Ite
 | 37 | ~~Latency sliders have no read-back~~ | `MainMenuController` | Fixed by the RmlUi port: sliders show the stored values | Done (consumers still missing, item 3) |
 | 38 | The visual latency test measures keyboard-vs-marker offsets in ms and can write the average into `VideoLatency`, but nothing reads that field and MIDI pads don't register | `MainMenuController::UpdateLatencyTest` | Calibrates a value nobody consumes | **Fixed** 2026-11-17: replaced by the highway calibration, which hears the kit and sets both delays |
 | 39 | The library and the DLC page each build their own `tracks` list and sort/filter code; the DLC page keeps its own copy of the `DLCSource` tag table | `DLCMenuController`, `TrackListMenuController`, `TrackList.cpp` | Three places to update when a tag or sort changes | **Partly fixed 2026-11-17**: the tag table is shared; the two pages still sort their own lists |
-| 40 | The retired Vue project and HTML/CSS/JS pages still ship under `Game/ui/` and `Assets/UI/` | `Game/ui/`, `Assets/UI/*.html` | Dead weight in the assets; misleads readers | Delete |
+| 40 | ~~The retired Vue project and HTML/CSS/JS pages still ship under `Game/ui/` and `Assets/UI/`~~ | `Game/ui/`, `Assets/UI/*.html` | Dead weight in the assets; misleads readers | **Deleted** 2026-12-13 |
 | 41 | Leaving the DLC page mid-download joins the worker thread, so the scene change waits for the file in flight | `DLCMenuController::~DLCMenuController` | A multi-megabyte stem can stall the transition for seconds | Add a cancel hook to `Web::DownloadFile` |
 | 42 | `LaunchPlayTrackEvent` handoff relies on scene-load callback ordering; `TrackID`/`Callback` fields dead | controllers → `NoteHighwayCore` | Works today; silently drops the event if core registration ever lands later | Cleanup batch |
 | 43 | `GameSettings` saves only via UI button; `Engine.cfg` has two `Title`s (window shows "MitchEngine") | `GameSettings`, `Assets/Config/Engine.cfg` | Crash loses settings; wrong window title | Trivial fixes |
@@ -128,7 +128,6 @@ The big list. **Consequence** is what bites you; **Verdict** is what I'd do. Ite
 | Vocals mode (`VocalsTestCore`) | FFT spike | Park it — explicitly out of the responsiveness path |
 | `LaunchPlayTrackEvent::TrackID`/`Callback` | Dead fields | Delete |
 | `AudioPack::LoadURL` streaming | Lightly used | Decide with DLC hardening |
-| Legacy HTML pages (`SongList.html`, `TrackStats.html`, `Old/`) and the Vue project | Unused since the RmlUi port | Delete |
 | `TrackDatabase.json` config wiring | Vestigial | Delete |
 | Venue follow-ups (meant for the MitchEngine Linear board; logged here) | See below | Pick off in order |
 

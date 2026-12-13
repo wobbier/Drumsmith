@@ -58,7 +58,6 @@ Each menu scene has one entity carrying two components: a `UIDocument` naming th
 | `Game/Source/Cores/MenuCore.h/.cpp` | Ticks the controllers of the loaded scene |
 | `Game/Source/UI/TrackRadioUtils.h/.cpp` | The radio: random playback between menus, and the `radio_*` values and events of a page's model |
 | `Game/Source/UI/UIModelUtils.h` | `UIModel::LastEventArgs` / `ArgNumber` / `ArgString`: event arguments as JSON |
-| `Game/ui/`, `Assets/UI/*.html`, `Assets/UI/css`, `Assets/UI/js`, `Assets/UI/Old` | The retired Ultralight/Vue pages. Nothing loads them; kept until deleted |
 
 ## How It Works
 
@@ -247,7 +246,6 @@ Nothing records play statistics, so `TrackStats.rml` says so and offers Back. `V
 - **Space and Enter also press the focused button.** Binding one of them to a pad would click the pad's Key button again, so `bind_key` / `bind_midi` events are ignored for 0.3 s after either is bound (`m_bindIgnore`).
 - **A server check in flight is joined on scene change**, like the DLC worker.
 - **The music links open the system browser** (`SDL_OpenURL`); nothing checks that the search finds the song.
-- **Leftovers:** the Vue project (`Game/ui/`) and the old HTML/CSS/JS under `Assets/UI/` are unused and ship with the assets until deleted.
 
 ## Related Docs
 
