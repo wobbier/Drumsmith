@@ -95,6 +95,7 @@ public:
         float Near = 0.f;
     };
     void SetHole( const LensHole& inHole ) { m_hole = inHole; }
+    const LensHole& Hole() const { return m_hole; }
     // The hole's black as an angle off its middle (radians) for a camera hanging inDistance
     // horizon radii from its centre, and the distance that gives an angle: half the sky at 1.5
     // (the photon sphere), all of it at 1.

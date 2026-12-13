@@ -7,10 +7,10 @@
 </head>
 <body data-model="in_game">
     <div id="pause-hint" data-if="!paused && !finished && countdown_intro">{{pause_hint}}</div>
-    <div id="hud-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && callout != '' && !countdown_intro && countdown == 0 && !picture_off">
+    <div id="hud-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && (callout != '' || hud_taking) && !countdown_intro && countdown == 0 && !picture_off">
         <div id="hud" data-style-opacity="callout_opacity" data-class-m2="multiplier == 2" data-class-m3="multiplier == 3" data-class-m4="multiplier >= 4">
             <div id="callout-text" data-style-transform="callout_transform">{{callout}}</div>
-            <div id="hud-score">{{score_text}}</div>
+            <div id="hud-score" data-style-transform="score_transform">{{score_text}}</div>
             <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
         </div>
     </div>

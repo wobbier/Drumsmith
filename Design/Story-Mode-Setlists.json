@@ -3227,9 +3227,10 @@
             {
               "On": "section:Synth Quads 3a+5.5|time:249.0",
               "StateAfter": [
-                "crowd_gone"
+                "crowd_gone",
+                "meter_taken"
               ],
-              "Do": "(Nobody is left in the air: the crowd is switched off.)"
+              "Do": "(Nobody is left in the air: the crowd is switched off.) With nobody left to win over, the crowd meter's strip breaks off the highway's right rail and falls into the hole, and from here the song can't be failed."
             },
             {
               "On": "section:Synth Quads 3b|time:259.0",
@@ -3264,9 +3265,10 @@
             {
               "On": "section:Synth Quads 3c+2|time:276.5",
               "StateAfter": [
-                "band_kit_decays"
+                "band_kit_decays",
+                "hud_decays"
               ],
-              "Do": "The kit starts to decay: from here each piece of it is torn off toward the hole as soon as its own last note of the chart has been played, so the drummer plays the song out on less and less of a kit. The ride and whatever else has nothing left to play go first, straining and shaking and then gone; the hi-hat after its last stroke at 4:46, the snare at 4:48, the toms through the last fill, and the kick and the crash on the last note, the downbeat of the outro. The stands and the throne follow, the drummer comes up off it, and the sticks are pulled out of their hands last. There are no notes after the last one: the player watches."
+              "Do": "The kit starts to decay: from here each piece of it is torn off toward the hole as soon as its own last note of the chart has been played, so the drummer plays the song out on less and less of a kit. The ride and whatever else has nothing left to play go first, straining and shaking and then gone; the hi-hat after its last stroke at 4:46, the snare at 4:48, the toms through the last fill, and the kick and the crash on the last note, the downbeat of the outro. The stands and the throne follow, the drummer comes up off it, and the sticks are pulled out of their hands last. There are no notes after the last one: the player watches. The highway comes apart the same way: the streak strip and the score break off first, then each lane crumbles behind its own last note and its pad goes once that note has been played, the idle lanes first; the strike bar goes after the last kick, and all of it falls toward the hole."
             },
             {
               "On": "section:Synth Quads 3c+3.1|time:277.6",

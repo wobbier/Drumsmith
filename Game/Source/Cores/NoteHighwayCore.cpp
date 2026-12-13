@@ -21,6 +21,7 @@
 #include "CoreGame/Practice.h"
 #include "CoreGame/Calibration.h"
 #include "CoreGame/ClickTrack.h"
+#include "CoreGame/HighwayWreck.h"
 #include "CoreGame/BandSession.h"
 #include "Components/Camera.h"
 #include "Venue/VenueLayout.h"
@@ -553,6 +554,8 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     // A story set's song gets its crowd meter, fresh for every song (a show's next one too).
     BeginPerformance();
     BeginCrowdMeter();
+    // (Once the venue knows when the story's flags land, and the crowd meter is armed.)
+    PlanWreck();
     m_songState = SongState::Loading;
     // At least kLeadInMs of silence, and enough that a song whose drums come in straight away still
     // gets a full countdown before its first note. A show's next song only waits as long as its
@@ -1371,6 +1374,35 @@ void NoteHighwayCore::ShutdownTrack()
     }
     m_venueShow.Clear();
     m_highwayParts.clear();
+    // The strike bar is the scene's: it comes back whole for the next song.
+    if( m_barMoved && TrackMover )
+    {
+        if( Transform* bar = TrackMover->GetComponent<Transform>().GetChildByName( "Bar" ) )
+        {
+            bar->SetPosition( m_barRest );
+            bar->SetRotation( m_barRestRotation );
+            if( bar->Parent )
+            {
+                bar->Parent->SetActive( true );
+                if( Mesh* mesh = bar->Parent->TryGetComponent<Mesh>() )
+                {
+                    if( auto* material = dynamic_cast<StandardMaterial*>( mesh->MeshMaterial.get() ) )
+                    {
+                        material->SetStretch( 0.f, Vector3(), Vector3() );
+                    }
+                }
+            }
+        }
+    }
+    m_barMoved = false;
+    m_wreck.clear();
+    m_wreckSurface.clear();
+    m_wreckEdges.clear();
+    m_wreckCuts.clear();
+    m_wreckPadColumn.clear();
+    m_wreckScore = m_wreckMeter = 1e9f;
+    m_wreckDone = -1.f;
+    m_wreckMoving = false;
     m_streakHousing = {};
     m_streakIdleSeconds = 0.f;
     m_streakLights = {};
@@ -1510,6 +1542,11 @@ void NoteHighwayCore::UpdateHighwayRests( float inDeltaTime )
         if( longRest && next - now > kRestReturnMs + kRestFadeSeconds * 1000.0 && ( opening || now - previous > kRestLeaveMs ) )
         {
             target = 0.f;
+        }
+        // A highway coming apart (PlanWreck) stays up while its pieces are on their way.
+        if( m_wreckMoving )
+        {
+            target = 1.f;
         }
     }
     // The debug panel's Highway toggle hides it at once, and brings it back the same way.
@@ -1706,21 +1743,77 @@ void NoteHighwayCore::BuildHighway()
     }
     const float length = kHighwayLength + kHighwayBehind;
     const float centreZ = kHighwayLength * 0.5f - kHighwayBehind * 0.5f;
-    m_highwayParts.push_back( SpawnBox( Vector3( 0.f, -0.08f, centreZ ), Vector3( m_highwayWidth + 0.3f, 0.04f, length ), Vector3( 0.02f, 0.02f, 0.03f ), Vector3( 0.03f, 0.03f, 0.045f ), mover ) );
-    // Edge rails and lane dividers.
-    for( size_t i = 0; i < m_columnEdges.size(); ++i )
+    const Vector3 surface( 0.02f, 0.02f, 0.03f );
+    const Vector3 surfaceGlow( 0.03f, 0.03f, 0.045f );
+    m_wreckSurface.clear();
+    m_wreckEdges.clear();
+    m_wreckCuts.clear();
+    m_wreckPadColumn.clear();
+    if( WreckWanted() && VenueRegistry::Story().Has( "hud_decays" ) )
     {
-        const float x = m_columnEdges[i];
-        const bool edge = i == 0 || i + 1 == m_columnEdges.size();
-        const float brightness = edge ? 0.35f : 0.14f;
-        m_highwayParts.push_back( SpawnBox( Vector3( x, -0.05f, centreZ ), Vector3( edge ? 0.08f : 0.035f, 0.02f, length ), Vector3( brightness, brightness, brightness ), Vector3( brightness, brightness, brightness ), mover ) );
+        // A highway that will come apart (HighwayWreck.h) is built in lengths: each column's
+        // surface and each rail and divider, short near the bar, one piece for the fogged far end,
+        // and one for the stretch behind the bar. Far end first.
+        std::vector<std::pair<float, float>> lengths{ { HighwayWreck::kCutReach, kHighwayLength } };
+        for( float near = HighwayWreck::kCutReach - HighwayWreck::kCutLength; near > -0.01f; near -= HighwayWreck::kCutLength )
+        {
+            lengths.emplace_back( near, near + HighwayWreck::kCutLength );
+        }
+        lengths.emplace_back( -kHighwayBehind, 0.f );
+        for( const auto& [near, far] : lengths )
+        {
+            m_wreckCuts.push_back( near );
+        }
+        const size_t columns = m_columnEdges.size() > 1 ? m_columnEdges.size() - 1 : 0;
+        m_wreckSurface.resize( columns );
+        for( size_t c = 0; c < columns; ++c )
+        {
+            // (The outer columns take the surface's lip past the rails.)
+            const float left = m_columnEdges[c] - ( c == 0 ? 0.15f : 0.f );
+            const float right = m_columnEdges[c + 1] + ( c + 1 == columns ? 0.15f : 0.f );
+            for( const auto& [near, far] : lengths )
+            {
+                m_wreckSurface[c].push_back( SpawnBox( Vector3( ( left + right ) * 0.5f, -0.08f, ( near + far ) * 0.5f ), Vector3( right - left, 0.04f, far - near ), surface, surfaceGlow, mover ) );
+                m_highwayParts.push_back( m_wreckSurface[c].back() );
+            }
+        }
+        m_wreckEdges.resize( m_columnEdges.size() );
+        for( size_t i = 0; i < m_columnEdges.size(); ++i )
+        {
+            const bool edge = i == 0 || i + 1 == m_columnEdges.size();
+            const Vector3 grey = Vector3( 1.f, 1.f, 1.f ) * ( edge ? 0.35f : 0.14f );
+            for( const auto& [near, far] : lengths )
+            {
+                m_wreckEdges[i].push_back( SpawnBox( Vector3( m_columnEdges[i], -0.05f, ( near + far ) * 0.5f ), Vector3( edge ? 0.08f : 0.035f, 0.02f, far - near ), grey, grey, mover ) );
+                m_highwayParts.push_back( m_wreckEdges[i].back() );
+            }
+        }
+    }
+    else
+    {
+        m_highwayParts.push_back( SpawnBox( Vector3( 0.f, -0.08f, centreZ ), Vector3( m_highwayWidth + 0.3f, 0.04f, length ), surface, surfaceGlow, mover ) );
+        // Edge rails and lane dividers.
+        for( size_t i = 0; i < m_columnEdges.size(); ++i )
+        {
+            const float x = m_columnEdges[i];
+            const bool edge = i == 0 || i + 1 == m_columnEdges.size();
+            const float brightness = edge ? 0.35f : 0.14f;
+            m_highwayParts.push_back( SpawnBox( Vector3( x, -0.05f, centreZ ), Vector3( edge ? 0.08f : 0.035f, 0.02f, length ), Vector3( brightness, brightness, brightness ), Vector3( brightness, brightness, brightness ), mover ) );
+        }
     }
     // Target pads, dim until their lane is hit.
+    int column = -1;
     for( PadId pad : kColumnOrder )
     {
         const int lane = LaneOf( pad );
         const auto entity = m_lanes.find( PadUtils::GetPadId( pad ) );
-        if( !ShowsColumn( pad ) || entity == m_lanes.end() || !entity->second )
+        if( !ShowsColumn( pad ) )
+        {
+            continue;
+        }
+        // (Columns as LayoutLanes lays them out: every one shown.)
+        ++column;
+        if( entity == m_lanes.end() || !entity->second )
         {
             continue;
         }
@@ -1732,6 +1825,7 @@ void NoteHighwayCore::BuildHighway()
         target.Pad = SpawnBox( Vector3( x, kTargetPadY, 0.f ), Vector3( LaneWidth( pad ) * 0.86f, kTargetPadHeight, kTargetPadDepth ), color * 0.5f, color * 0.35f, mover );
         m_highwayParts.push_back( target.Pad );
         m_targetPads.push_back( target );
+        m_wreckPadColumn.push_back( column );
 
         // The hi-hat pedal's pad: a small bar just in front of the hi-hat's.
         if( pad == PadId::ClosedHiHat && !m_laneNotes[PadId::HiHatPedal].Notes.empty() )
@@ -1742,6 +1836,7 @@ void NoteHighwayCore::BuildHighway()
             pedal.Pad = SpawnBox( Vector3( x, -0.035f, -0.5f ), Vector3( m_laneSpacing * 0.5f, 0.04f, 0.22f ), color * 0.5f, color * 0.35f, mover );
             m_highwayParts.push_back( pedal.Pad );
             m_targetPads.push_back( pedal );
+            m_wreckPadColumn.push_back( column );
         }
     }
 }
@@ -1773,7 +1868,8 @@ void NoteHighwayCore::BuildStreakMeter()
 
 void NoteHighwayCore::UpdateStreakMeter( bool inBroken, float inDeltaTime )
 {
-    if( !m_streakHousing )
+    // (Torn off in a story song, hud_decays: PlanWreck has it from then.)
+    if( !m_streakHousing || VisualTimeMs() / 1000.0 >= static_cast<double>( m_wreckScore ) - HighwayWreck::kStrainSeconds )
     {
         return;
     }
@@ -1868,6 +1964,303 @@ void NoteHighwayCore::BuildCrowdMeter()
     m_crowdLightLooks.fill( -1 );
     m_crowdStripShown = -1;
     m_crowdMarkAt = -1.f;
+}
+
+
+bool NoteHighwayCore::WreckWanted() const
+{
+    // A story song that says so, played as a song: never a lesson, the calibration or song practice.
+    const VenueRegistry::StoryStage& stage = VenueRegistry::Story();
+    if( !m_trackData || m_trackData->m_practice || m_trackData->m_calibration || m_songPractice.IsActive() || !stage.Active() )
+    {
+        return false;
+    }
+    return stage.Has( "hud_decays" ) || stage.Has( "meter_taken" );
+}
+
+
+bool NoteHighwayCore::MeterTaken() const
+{
+    return m_wreckMeter < 1e8f && VisualTimeMs() / 1000.0 >= static_cast<double>( m_wreckMeter ) - HighwayWreck::kStrainSeconds;
+}
+
+
+void NoteHighwayCore::PlanWreck()
+{
+    // When each piece of the highway lets go (HighwayWreck.h): the lanes as nothing more comes
+    // down them once hud_decays has landed, the streak strip and the score's readout with it,
+    // the crowd meter's strip on meter_taken. The flags land where the venue's story puts them.
+    for( WreckPiece& piece : m_wreck )
+    {
+        // (A plan made again, at a new highway speed, starts from the pieces at rest.)
+        if( piece.Entity && piece.Moved )
+        {
+            Transform& transform = piece.Entity->GetComponent<Transform>();
+            transform.SetPosition( piece.Rest );
+            transform.SetRotation( piece.RestRotation );
+        }
+    }
+    m_wreck.clear();
+    m_wreckScore = m_wreckMeter = 1e9f;
+    m_wreckDone = -1.f;
+    m_wreckMoving = false;
+    m_wreckSpeed = UnitsPerSecond();
+    if( !WreckWanted() || !m_venueShow.IsActive() || !TrackMover )
+    {
+        return;
+    }
+    const float lands = static_cast<float>( m_venueShow.StoryFlagLands( "hud_decays" ) );
+    const float meter = static_cast<float>( m_venueShow.StoryFlagLands( "meter_taken" ) );
+    int count = 0;
+    const auto add = [this, &count]( const EntityHandle& inEntity, float inAt ) {
+        if( !inEntity || inAt >= 1e8f )
+        {
+            return;
+        }
+        Transform& transform = inEntity->GetComponent<Transform>();
+        WreckPiece piece;
+        piece.Entity = inEntity;
+        piece.Rest = transform.GetPosition();
+        piece.RestRotation = transform.GetRotation();
+        piece.LetGo = inAt;
+        piece.Seed = HighwayWreck::Seed( count++ );
+        m_wreck.push_back( piece );
+        m_wreckDone = std::max( m_wreckDone, inAt + HighwayWreck::FlightSeconds( piece.Seed ) );
+    };
+    if( lands >= 0.f )
+    {
+        // Each column's last note (the hi-hat's column has the open hi-hat and the pedal too).
+        std::vector<PadId> columns;
+        for( PadId pad : kColumnOrder )
+        {
+            if( ShowsColumn( pad ) )
+            {
+                columns.push_back( pad );
+            }
+        }
+        const auto lastOf = [this]( PadId inPad ) {
+            const std::vector<NoteState>& notes = m_laneNotes[LaneOf( inPad )].Notes;
+            return notes.empty() ? -1e9f : static_cast<float>( notes.back().TimeMs / 1000.0 );
+        };
+        std::vector<float> last( columns.size() );
+        for( size_t c = 0; c < columns.size(); ++c )
+        {
+            last[c] = lastOf( columns[c] );
+            if( columns[c] == PadId::ClosedHiHat )
+            {
+                last[c] = std::max( { last[c], lastOf( PadId::OpenHiHat ), lastOf( PadId::HiHatPedal ) } );
+            }
+        }
+        // What has nothing left to play when the flag lands goes first, a column at a time, the
+        // cymbals before the drums (as the kit decays: Band::KitGone); the rest crumble behind
+        // their last notes.
+        const auto rank = []( PadId inPad ) {
+            switch( inPad )
+            {
+            case PadId::Crash2: case PadId::China: case PadId::Splash: return 0;
+            case PadId::Ride: return 1;
+            case PadId::Crash1: return 2;
+            case PadId::ClosedHiHat: return 3;
+            case PadId::HighTom: return 4;
+            case PadId::MidTom: return 5;
+            case PadId::FloorTom: return 6;
+            default: return 7;
+            }
+        };
+        std::vector<size_t> idle;
+        for( size_t c = 0; c < columns.size(); ++c )
+        {
+            if( last[c] < lands )
+            {
+                idle.push_back( c );
+            }
+        }
+        std::stable_sort( idle.begin(), idle.end(), [&]( size_t a, size_t b ) { return rank( columns[a] ) < rank( columns[b] ); } );
+        std::vector<float> turn( columns.size(), lands + HighwayWreck::kIdleFirst + HighwayWreck::kIdleApart * static_cast<float>( idle.size() ) );
+        for( size_t i = 0; i < idle.size(); ++i )
+        {
+            turn[idle[i]] = lands + HighwayWreck::kIdleFirst + HighwayWreck::kIdleApart * static_cast<float>( i );
+        }
+        // Each column's lengths, far end first; the last length (behind the bar) and the pads
+        // go once its last note can no longer be hit.
+        const float speed = std::max( UnitsPerSecond(), 0.01f );
+        const size_t cuts = m_wreckCuts.size();
+        std::vector<std::vector<float>> at( columns.size(), std::vector<float>( cuts, 1e9f ) );
+        std::vector<float> padAt( columns.size(), 1e9f );
+        for( size_t c = 0; c < columns.size(); ++c )
+        {
+            padAt[c] = std::max( last[c] + HighwayWreck::kAfterLast, turn[c] + HighwayWreck::kCrumbleSeconds );
+            for( size_t k = 0; k < cuts; ++k )
+            {
+                const float share = cuts > 2 ? static_cast<float>( k ) / static_cast<float>( cuts - 2 ) : 1.f;
+                at[c][k] = k + 1 == cuts ? padAt[c] : HighwayWreck::LetGoAt( last[c], m_wreckCuts[k], speed, turn[c], share );
+            }
+        }
+        for( size_t c = 0; c < m_wreckSurface.size() && c < columns.size(); ++c )
+        {
+            for( size_t k = 0; k < m_wreckSurface[c].size() && k < cuts; ++k )
+            {
+                add( m_wreckSurface[c][k], at[c][k] );
+            }
+        }
+        // A rail goes with its column; a divider once both its columns have gone.
+        for( size_t e = 0; e < m_wreckEdges.size(); ++e )
+        {
+            for( size_t k = 0; k < m_wreckEdges[e].size() && k < cuts; ++k )
+            {
+                float when = -1e9f;
+                if( e > 0 && e - 1 < columns.size() ) when = std::max( when, at[e - 1][k] );
+                if( e < columns.size() ) when = std::max( when, at[e][k] );
+                add( m_wreckEdges[e][k], when > -1e8f ? when + 0.04f : 1e9f );
+            }
+        }
+        float lastPad = lands;
+        for( size_t i = 0; i < m_targetPads.size() && i < m_wreckPadColumn.size(); ++i )
+        {
+            const int c = m_wreckPadColumn[i];
+            if( c >= 0 && c < static_cast<int>( columns.size() ) )
+            {
+                add( m_targetPads[i].Pad, padAt[c] );
+                lastPad = std::max( lastPad, padAt[c] );
+            }
+        }
+        // The strike bar is the last thing left: after the kick's last note and every pad.
+        if( Transform* bar = TrackMover->GetComponent<Transform>().GetChildByName( "Bar" ) )
+        {
+            m_barMoved = true;
+            m_barRest = bar->GetPosition();
+            m_barRestRotation = bar->GetRotation();
+            add( bar->Parent, std::max( lastOf( PadId::Bass ) + HighwayWreck::kAfterLast, lastPad ) + 0.12f );
+        }
+        // The streak strip and the score's readout go first: nobody is counting any more.
+        m_wreckScore = lands + 0.3f;
+        add( m_streakHousing, m_wreckScore );
+        for( size_t i = 0; i < m_streakLights.size(); ++i )
+        {
+            add( m_streakLights[i], m_wreckScore + 0.05f * static_cast<float>( i + 1 ) );
+        }
+        m_wreckDone = std::max( m_wreckDone, m_wreckScore + HighwayWreck::FlightSeconds( 0.5f ) );
+        // No beat lines come down the highway after the flag: the grid goes before the lanes do.
+        // (Planned before any has been spawned; a new plan at a new speed finds them gone.)
+        m_beatLines.erase( std::remove_if( m_beatLines.begin(), m_beatLines.end(), [lands]( const BeatLine& inLine ) { return !inLine.Line && inLine.TimeMs > lands * 1000.0; } ), m_beatLines.end() );
+        m_beatLive.End = std::min( m_beatLive.End, m_beatLines.size() );
+        m_beatLive.Begin = std::min( m_beatLive.Begin, m_beatLive.End );
+    }
+    if( meter >= 0.f && HasCrowdMeter() )
+    {
+        m_wreckMeter = meter + 0.3f;
+        const size_t first = m_wreck.size();
+        add( m_crowdHousing, m_wreckMeter );
+        add( m_crowdMark, m_wreckMeter + 0.08f );
+        for( size_t i = 0; i < m_crowdLights.size(); ++i )
+        {
+            add( m_crowdLights[i], m_wreckMeter + 0.05f * static_cast<float>( i + 1 ) );
+        }
+        for( size_t i = first; i < m_wreck.size(); ++i )
+        {
+            m_wreck[i].Meter = true;
+        }
+    }
+    if( CommandLine::Has( "--highway-log" ) )
+    {
+        BRUH_FMT( "Highway: the highway comes apart: hud_decays %.2f s, meter_taken %.2f s, %d pieces, the last gone at %.2f s", lands, meter, static_cast<int>( m_wreck.size() ), m_wreckDone );
+    }
+}
+
+
+void NoteHighwayCore::UpdateWreck()
+{
+    if( m_wreck.empty() && m_wreckScore >= 1e8f )
+    {
+        return;
+    }
+    if( m_wreckSpeed != UnitsPerSecond() )
+    {
+        // The highway speed changed (the pause options): the lanes empty at another pace.
+        PlanWreck();
+    }
+    if( !TrackMover )
+    {
+        return;
+    }
+    Transform& mover = TrackMover->GetComponent<Transform>();
+    // Where the pieces go: out from the highway's camera toward where the hole is on the picture
+    // (the venue's camera films it; the highway is drawn over that by its own camera), far enough
+    // for the camera's fog to have them on the way. With no hole, up the highway.
+    Vector3 screen( 0.f, 0.55f, 1.f );
+    m_venueShow.PullOnScreen( screen );
+    Vector3 target( 0.f, 2.f, HighwayWreck::kReach );
+    if( Transform* eye = mover.GetChildByName( "Main Camera" ) )
+    {
+        if( eye->Parent && eye->Parent->HasComponent<Camera>() )
+        {
+            Camera& camera = eye->Parent->GetComponent<Camera>();
+            const float tanHalf = std::tan( camera.GetFOV() * 3.14159265f / 360.f );
+            const float aspect = std::max( camera.GetAspectRatio(), 0.1f );
+            const Vector3 way = ( eye->Right() * ( screen.x * tanHalf * aspect ) + eye->Up() * ( screen.y * tanHalf ) + eye->Front() * ( screen.z < 0.f ? 0.3f : 1.f ) ).Normalized();
+            target = mover.InverseTransformPoint( eye->GetWorldPosition() + way * HighwayWreck::kReach );
+        }
+    }
+    const Vector3 targetWorld = mover.TransformPoint( target );
+    const float now = static_cast<float>( VisualTimeMs() / 1000.0 );
+    m_wreckMoving = false;
+    for( WreckPiece& piece : m_wreck )
+    {
+        if( !piece.Entity )
+        {
+            continue;
+        }
+        const float since = now - piece.LetGo;
+        if( since < -HighwayWreck::kStrainSeconds && !piece.Moved )
+        {
+            continue;
+        }
+        // (The crowd meter's strip only shows in a run that still has the meter: not after a
+        // skip ahead or no-fail.)
+        if( piece.Meter && !HasCrowdMeter() && !m_meterFailed )
+        {
+            continue;
+        }
+        const HighwayWreck::Pose pose = HighwayWreck::PoseAt( piece.Rest, piece.RestRotation, target, since, piece.Seed );
+        Transform& transform = piece.Entity->GetComponent<Transform>();
+        transform.SetPosition( pose.Position );
+        transform.SetRotation( pose.Rotation );
+        if( piece.Entity->IsActiveSelf() == pose.Gone )
+        {
+            piece.Entity->SetActive( !pose.Gone );
+        }
+        if( Mesh* mesh = piece.Entity->TryGetComponent<Mesh>() )
+        {
+            if( auto* material = dynamic_cast<StandardMaterial*>( mesh->MeshMaterial.get() ) )
+            {
+                // Whole while it goes (the streak strip may have been faded out when it went),
+                // and drawn out toward the hole.
+                if( pose.Moved && material->Opacity != 1.f )
+                {
+                    material->SetRenderMode( Moonlight::RenderingMode::Opaque );
+                    material->SetOpacity( 1.f );
+                }
+                // It heats as it falls, toward the disk's colour, so a dark length still shows
+                // against the black. (Its own glow kept from the moment it let go.)
+                if( pose.Moved && !piece.Moved )
+                {
+                    piece.Glow = material->EmissiveColor;
+                }
+                if( piece.Moved || pose.Moved )
+                {
+                    const float heat = pose.Moved ? std::clamp( since / HighwayWreck::FlightSeconds( piece.Seed ), 0.f, 1.f ) : 0.f;
+                    material->SetEmissiveColor( piece.Glow + HighwayWreck::kHeat * ( heat * ( 2.f - heat ) ) );
+                }
+                if( pose.Stretch > 0.f || material->Stretch > 0.f )
+                {
+                    material->SetStretchThin( 0.5f );
+                    material->SetStretch( pose.Stretch, mover.TransformPoint( pose.Position ), targetWorld );
+                }
+            }
+        }
+        piece.Moved = pose.Moved;
+        m_wreckMoving = m_wreckMoving || ( pose.Moved && !pose.Gone );
+    }
 }
 
 
@@ -3255,7 +3648,8 @@ void NoteHighwayCore::CheckCrowdMeter( double inJudgeTimeMs )
     {
         m_crowd.SkipTo( inJudgeTimeMs - window );
     }
-    if( m_crowd.Failed() && ( m_songState == SongState::LeadIn || m_songState == SongState::Playing ) )
+    // (Once its strip has been taken by the story, meter_taken, the crowd is gone: nothing can fail.)
+    if( m_crowd.Failed() && ( m_songState == SongState::LeadIn || m_songState == SongState::Playing ) && !MeterTaken() )
     {
         FailSong();
     }
@@ -3348,7 +3742,8 @@ void NoteHighwayCore::UpdateCrowdMeter( RmlUiCore& inUi, float inDeltaTime )
     const bool running = m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing || m_songState == SongState::Failed;
     const bool shown = running && ( m_meterFailed || HasCrowdMeter() );
     inUi.ModelSetNumber( kModel, "song_failed", m_songState == SongState::Failed );
-    if( m_crowdHousing && m_crowdStripShown != static_cast<int>( shown ) )
+    // (Once the story has taken the strip, PlanWreck's pieces show it till they're gone.)
+    if( m_crowdHousing && m_crowdStripShown != static_cast<int>( shown ) && !MeterTaken() )
     {
         m_crowdStripShown = shown;
         m_crowdHousing->SetActive( shown );
@@ -4168,8 +4563,49 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
         ui->ModelSetNumber( kModel, "cal_can_apply", 0 );
     }
     ui->ModelSetString( kModel, "judgement_opacity", std::to_string( opacity ) );
+    // The score's readout is torn off with the streak strip in a story song (hud_decays,
+    // PlanWreck): it shows once more, shakes, and falls toward where the hole is on the picture,
+    // spinning and shrinking; no callout shows after it.
+    std::string scoreTransform = "translate(0vh, 0vh)";
+    bool scoreTaking = false;
+    float hudOpacity = calloutOpacity;
+    const float scoreSince = static_cast<float>( VisualTimeMs() / 1000.0 ) - m_wreckScore;
+    if( m_wreckScore < 1e8f && m_songState != SongState::Idle && scoreSince >= -HighwayWreck::kStrainSeconds )
+    {
+        m_callout.clear();
+        const float flight = HighwayWreck::FlightSeconds( 0.5f );
+        if( scoreSince < flight )
+        {
+            scoreTaking = true;
+            hudOpacity = 1.f;
+            char text[160];
+            if( scoreSince < 0.f )
+            {
+                const float s = 1.f + scoreSince / HighwayWreck::kStrainSeconds;
+                const float t = scoreSince * 61.f;
+                std::snprintf( text, sizeof( text ), "translate(%.2fvh, %.2fvh) rotate(%.2fdeg)", 0.5f * s * s * std::sin( t ), 0.4f * s * s * std::sin( t * 1.13f + 1.f ), 3.f * s * s * std::sin( t * 0.87f + 2.f ) );
+            }
+            else
+            {
+                // From the readout (left of the highway, low on the screen) to the hole's place on
+                // the screen, in vh (the screen is 100vh tall and, at 16:9, 178vh wide).
+                Vector3 screen( 0.f, 0.55f, 1.f );
+                m_venueShow.PullOnScreen( screen );
+                const float u = scoreSince / flight;
+                const float f = std::pow( u, 1.5f );
+                const float fromX = -( m_highwayWidth * 0.5f + 0.95f ) * m_vhPerUnit - 12.f;
+                const float dx = ( std::clamp( screen.x, -1.6f, 1.6f ) * 89.f - fromX ) * f;
+                const float dy = -( ( std::clamp( screen.y, -1.6f, 1.6f ) + 1.f ) * 50.f - 23.f ) * f;
+                std::snprintf( text, sizeof( text ), "translate(%.2fvh, %.2fvh) rotate(%.1fdeg) scale(%.3f)", dx, dy, 260.f * ( u + u * u ), std::max( 0.05f, 1.f - 0.92f * f ) );
+                hudOpacity = 1.f - std::clamp( ( u - 0.6f ) / 0.4f, 0.f, 1.f );
+            }
+            scoreTransform = text;
+        }
+    }
+    ui->ModelSetNumber( kModel, "hud_taking", scoreTaking );
+    ui->ModelSetString( kModel, "score_transform", scoreTransform );
     ui->ModelSetString( kModel, "callout", calloutOpacity > 0.f ? m_callout : std::string() );
-    ui->ModelSetString( kModel, "callout_opacity", std::to_string( calloutOpacity ) );
+    ui->ModelSetString( kModel, "callout_opacity", std::to_string( hudOpacity ) );
     ui->ModelSetString( kModel, "callout_transform", "scale(" + std::to_string( calloutScale ) + ")" );
 
     // Keep the rolling score current between milestone readouts.
@@ -4394,6 +4830,7 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         }
     }
     UpdateHud( context.GetDeltaTime() );
+    UpdateWreck();
 
     // --highway-log: once a second, the clock against FMOD and the score, to check sync by hand.
     static const bool logClock = CommandLine::Has( "--highway-log" );

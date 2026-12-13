@@ -4,6 +4,7 @@
 #include "CoreGame/Calibration.h"
 #include "CoreGame/ChartAdvice.h"
 #include "CoreGame/ClickTrack.h"
+#include "CoreGame/HighwayWreck.h"
 #include "CoreGame/Practice.h"
 #include "CoreGame/TrackList.h"
 #include "JSON.h"
@@ -429,4 +430,44 @@ TEST_CASE( "Of pads struck together only the loudest one that does something mov
     CHECK( action == UiNavAction::Down );
     CHECK_FALSE( DrumMenuNav::Loudest( { { PadId::Bass, 120 }, { PadId::Ride, 80 } }, action ) );
     CHECK_FALSE( DrumMenuNav::Loudest( {}, action ) );
+}
+
+
+TEST_CASE( "HighwayWreck: a lane lets go behind its last note, not before its turn" )
+{
+    // 20 units ahead of the bar at 10 units/s: the last note at 100 s passed it at 98 s.
+    CHECK( HighwayWreck::LetGoAt( 100.f, 20.f, 10.f, 0.f, 0.f ) == doctest::Approx( 98.f + HighwayWreck::kAfterPass ) );
+    // Its turn (and where it is along the lane) holds it back.
+    CHECK( HighwayWreck::LetGoAt( 100.f, 20.f, 10.f, 99.f, 0.f ) == doctest::Approx( 99.f ) );
+    CHECK( HighwayWreck::LetGoAt( 100.f, 20.f, 10.f, 99.f, 1.f ) == doctest::Approx( 99.f + HighwayWreck::kCrumbleSeconds ) );
+    // A lane that was idle long before: its turn alone.
+    CHECK( HighwayWreck::LetGoAt( -1e9f, 0.f, 10.f, 50.f, 0.5f ) == doctest::Approx( 50.f + 0.5f * HighwayWreck::kCrumbleSeconds ) );
+}
+
+
+TEST_CASE( "HighwayWreck: a piece rests, strains, falls to the pull and is gone" )
+{
+    const Vector3 rest( 1.f, 0.f, 5.f );
+    const Vector3 target( -20.f, 30.f, 100.f );
+    const float seed = HighwayWreck::Seed( 3 );
+    CHECK( seed >= 0.f );
+    CHECK( seed < 1.f );
+
+    const HighwayWreck::Pose before = HighwayWreck::PoseAt( rest, Quaternion(), target, -1.f, seed );
+    CHECK_FALSE( before.Moved );
+    CHECK( ( before.Position - rest ).Length() == doctest::Approx( 0.f ) );
+
+    const HighwayWreck::Pose straining = HighwayWreck::PoseAt( rest, Quaternion(), target, -0.1f, seed );
+    CHECK( straining.Moved );
+    CHECK_FALSE( straining.Gone );
+    CHECK( ( straining.Position - rest ).Length() < 0.2f );
+
+    const float flight = HighwayWreck::FlightSeconds( seed );
+    const HighwayWreck::Pose early = HighwayWreck::PoseAt( rest, Quaternion(), target, flight * 0.3f, seed );
+    const HighwayWreck::Pose late = HighwayWreck::PoseAt( rest, Quaternion(), target, flight * 0.95f, seed );
+    CHECK( ( late.Position - target ).Length() < ( early.Position - target ).Length() );
+    CHECK( ( late.Position - target ).Length() < 0.25f * ( rest - target ).Length() );
+    CHECK( late.Stretch > early.Stretch );
+
+    CHECK( HighwayWreck::PoseAt( rest, Quaternion(), target, flight + 0.01f, seed ).Gone );
 }

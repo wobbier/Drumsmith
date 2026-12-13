@@ -295,6 +295,15 @@ private:
 	void BuildStreakMeter();
 	void UpdateStreakMeter( bool inBroken, float inDeltaTime );
 	void BuildCrowdMeter();
+	// The highway coming apart in a story song (hud_decays, meter_taken; CoreGame/HighwayWreck.h):
+	// whether this song's highway is built to come apart (in lengths, BuildHighway), when each
+	// piece of it lets go (PlanWreck, once the venue knows when the flags land), and each piece
+	// posed from the song clock (UpdateWreck). The score's readout goes with the streak strip.
+	bool WreckWanted() const;
+	void PlanWreck();
+	void UpdateWreck();
+	// Whether the crowd meter's strip has been taken (meter_taken): from then the song can't fail.
+	bool MeterTaken() const;
 	void BuildBeatLines();
 	// The chart's notes as lane states and gems, and their removal.
 	// inStandIns: unbound crash 2 / splash / china notes play on the crash (off for the Track
@@ -433,6 +442,43 @@ private:
 	// Highway pieces built per chart: surface, dividers and pads move with the camera; beat lines
 	// sit in song space like the notes.
 	std::vector<EntityHandle> m_highwayParts;
+	// The highway coming apart (PlanWreck, UpdateWreck). A piece, where it rests (local to its
+	// parent: the TrackMover), and when it lets go (song seconds; never: 1e9).
+	struct WreckPiece
+	{
+		EntityHandle Entity;
+		Vector3 Rest;
+		Quaternion RestRotation;
+		float LetGo = 1e9f;
+		float Seed = 0.f;
+		bool Moved = false;
+		// Part of the crowd meter's strip (shown only in a run with the meter).
+		bool Meter = false;
+		// Its glow as it let go (it heats from there on the way: HighwayWreck::kHeat).
+		Vector3 Glow;
+	};
+	std::vector<WreckPiece> m_wreck;
+	// Built in lengths for it (BuildHighway): per column, the surface's lengths from the far end
+	// to the strike bar (the last is the stretch behind the bar); per edge (m_columnEdges), the
+	// rail's or divider's the same way. m_wreckCuts: each length's near end, units ahead of the bar.
+	std::vector<std::vector<EntityHandle>> m_wreckSurface;
+	std::vector<std::vector<EntityHandle>> m_wreckEdges;
+	std::vector<float> m_wreckCuts;
+	// Each target pad's column (m_targetPads' order).
+	std::vector<int> m_wreckPadColumn;
+	// When the score's readout lets go, the crowd meter's strip does (meter_taken), and the last
+	// piece is gone (song seconds; never: 1e9, none: -1).
+	float m_wreckScore = 1e9f;
+	float m_wreckMeter = 1e9f;
+	float m_wreckDone = -1.f;
+	// The highway speed the plan was made for (UnitsPerSecond).
+	float m_wreckSpeed = 0.f;
+	// A piece is straining or on its way (UpdateWreck): the highway stays up (UpdateHighwayRests).
+	bool m_wreckMoving = false;
+	// Where the strike bar rests, to put it back after the song.
+	bool m_barMoved = false;
+	Vector3 m_barRest;
+	Quaternion m_barRestRotation;
 	EntityHandle m_streakHousing;
 	std::array<EntityHandle, 10> m_streakLights{};
 	float m_streakIdleSeconds = 0.f;

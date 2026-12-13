@@ -1347,7 +1347,8 @@
       {
        "Cue": "section:Synth Quads 3a+5.5|time:249.0",
        "Flags": [
-        "crowd_gone"
+        "crowd_gone",
+        "meter_taken"
        ]
       },
       {
@@ -1378,7 +1379,8 @@
       {
        "Cue": "section:Synth Quads 3c+2|time:276.5",
        "Flags": [
-        "band_kit_decays"
+        "band_kit_decays",
+        "hud_decays"
        ]
       },
       {

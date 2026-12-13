@@ -3329,6 +3329,47 @@ Vector3 VenueShow::StoryPull()
 }
 
 
+double VenueShow::StoryFlagLands( const std::string& inFlag ) const
+{
+    // (A flag set from before the song is in m_storyLanding long before it: it lands at 0.)
+    double at = -1.0;
+    for( const auto& [flag, landed] : m_storyLanding )
+    {
+        if( flag == inFlag )
+        {
+            at = std::max( landed, 0.0 );
+        }
+    }
+    return at;
+}
+
+
+bool VenueShow::PullOnScreen( Vector3& outScreen )
+{
+    const EntityHandle& main = m_director.MainCamera();
+    if( !IsActive() || !main || !main->HasComponent<Camera>() )
+    {
+        return false;
+    }
+    Transform& transform = main->GetComponent<Transform>();
+    Camera& camera = main->GetComponent<Camera>();
+    // Once the hole is traced (after the first cross_ flag) it is the same way off for every
+    // camera, as the sky is (Director::LensHole::Toward); before that, its marker.
+    const Director::LensHole& hole = m_director.Hole();
+    const Vector3 toward = hole.Traced && hole.Horizon > 0.f ? hole.Toward.Normalized() : ( StoryPull() - transform.GetWorldPosition() ).Normalized();
+    const float x = toward.Dot( transform.Right() );
+    const float y = toward.Dot( transform.Up() );
+    const float z = toward.Dot( transform.Front() );
+    // The picture is the middle of what the camera films while the lens bends (LensOverscan).
+    const float tanHalf = std::tan( camera.GetFOV() * 3.14159265f / 360.f ) / std::max( m_director.LensOverscan(), 0.1f );
+    const float aspect = std::max( camera.GetAspectRatio(), 0.1f );
+    // Off to the side or behind: out past the edge on that side.
+    const float ahead = std::max( z, 0.05f );
+    outScreen = Vector3( std::clamp( x / ( ahead * tanHalf * aspect ), -4.f, 4.f ), std::clamp( y / ( ahead * tanHalf ), -4.f, 4.f ), z );
+    return true;
+}
+
+
 void VenueShow::UpdateStoryTaken( double inSeconds )
 {
     // The taken_ flags: the house goes a guest at a time, toward what pulls (Crowd::SetTaking).

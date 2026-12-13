@@ -119,6 +119,13 @@ public:
 
     bool IsActive() const { return static_cast<bool>( m_root ); }
     const Director& GetDirector() const { return m_director; }
+    // When a story flag lands this song (song seconds; a flag set from before the song, the
+    // song's start), or under 0 when the song never sets it.
+    double StoryFlagLands( const std::string& inFlag ) const;
+    // Where what pulls at the venue (its VenueLens marker: the black hole) is on the picture the
+    // venue's camera shows: x and y its place on screen (-1..1 edge to edge; further out when it is
+    // off screen), z ahead of the camera (under 0: behind it). False with no venue up.
+    bool PullOnScreen( Vector3& outScreen );
     // A story moment's caption showing at inSeconds (a line said on screen), else empty.
     std::string StoryCaption( double inSeconds ) const;
     // Whether the story has switched the picture off by inSeconds (the flag tv_off): the HUD goes
