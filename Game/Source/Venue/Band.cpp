@@ -21,7 +21,9 @@ namespace
 {
     constexpr float kPi = 3.14159265f;
     constexpr float kDeg = kPi / 180.f;
-    constexpr float kStickLength = 0.4f;
+    constexpr float kStickLength = 0.4f; // butt to bead centre
+    constexpr float kBead = 0.005f;
+    constexpr float kRackPitch = -18.f; // baked into both meshes in InstrumentAssets/build.py
     // The grip: the hand holds the stick this far from its tip (a quarter up from the butt).
     constexpr float kStickReach = 0.3f;
     // Free Bird's plea: how long the singer takes to turn to the gates before the hand goes up
@@ -230,17 +232,17 @@ namespace
         return static_cast<float>( ( 1.0 - fall ) * ( 1.0 - fall ) );
     }
 
-    // Where each piece is struck, in the drummer's space (the throne at the origin, the kit at +z).
+    // Head centres, cymbal pivots and pedal targets, in the drummer's space (the throne at the origin, the kit at +z).
     const glm::vec3 kStrike[10] = {
         glm::vec3( 0.12f, 0.06f, 0.52f ),    // Kick (the pedal)
-        glm::vec3( -0.44f, 0.98f, 0.56f ),   // HiHat
+        glm::vec3( -0.44f, 0.97f, 0.56f ),   // HiHat
         glm::vec3( -0.16f, 0.74f, 0.6f ),    // Snare
         glm::vec3( -0.15f, 0.95f, 0.82f ),   // Tom1
         glm::vec3( 0.18f, 0.95f, 0.82f ),    // Tom2
         glm::vec3( 0.52f, 0.68f, 0.52f ),    // FloorTom
-        glm::vec3( -0.6f, 1.28f, 0.86f ),    // Crash1
-        glm::vec3( 0.55f, 1.32f, 0.92f ),    // Crash2
-        glm::vec3( 0.72f, 1.06f, 0.66f ),    // Ride
+        glm::vec3( -0.6f, 1.26f, 0.98f ),    // Crash1
+        glm::vec3( 0.55f, 1.30f, 1.04f ),    // Crash2
+        glm::vec3( 0.72f, 1.04f, 0.76f ),    // Ride
         glm::vec3( -0.26f, 0.05f, 0.44f ),   // HiHatPedal
     };
 
@@ -287,31 +289,35 @@ namespace
         return inPiece == Piece::HiHat || inPiece == Piece::Crash1 || inPiece == Piece::Crash2 || inPiece == Piece::Ride;
     }
 
-    // Where a hand's stick lands on a piece, from kStrike: each hand has its own side of a head
-    // (so the sticks of a roll don't share a spot), and the hi-hat is struck on its near edge,
-    // toward the hand reaching for it, not on its bell.
+    // Bead centre at contact, expressed relative to the head centre or cymbal pivot.
     glm::vec3 HandSpot( VenueData::DrumPiece inPiece, int inHand )
     {
         using Piece = VenueData::DrumPiece;
         const float side = inHand == 0 ? -1.f : 1.f;
         switch( inPiece )
         {
-        case Piece::HiHat: return inHand == 0 ? glm::vec3( 0.01f, 0.01f, -0.11f ) : glm::vec3( 0.1f, 0.01f, -0.07f );
-        case Piece::Snare: return glm::vec3( side * 0.045f, 0.f, inHand == 0 ? -0.02f : 0.01f );
+        case Piece::Snare: return glm::vec3( side * 0.045f, kBead, inHand == 0 ? -0.02f : 0.01f );
         case Piece::Tom1:
-        case Piece::Tom2: return glm::vec3( side * 0.035f, 0.f, -0.02f );
-        case Piece::FloorTom: return glm::vec3( side * 0.045f, 0.f, 0.f );
+        case Piece::Tom2: return Axis( kRackPitch, kX ) * glm::vec3( side * 0.035f, kBead, -0.02f );
+        case Piece::FloorTom: return glm::vec3( side * 0.045f, kBead, 0.f );
+        case Piece::HiHat:
         case Piece::Crash1:
         case Piece::Crash2:
         case Piece::Ride:
         {
-            // A cymbal is struck where the hand's shoulder is nearest it: on a crash's edge, on
-            // the ride's bow. (kStrike has them at their near edge; their middles are behind.)
-            const glm::vec3 point = kStrike[static_cast<int>( inPiece )];
+            // Strike the near edge of a crash, the bow of the ride and the outer third
+            // of the hat. Work in the plate's plane before applying its stand angle.
             const bool ride = inPiece == Piece::Ride;
-            const glm::vec3 middle( point.x, 0.f, point.z + ( ride ? 0.1f : 0.12f ) );
-            const glm::vec3 shoulder( side * 0.19f, 0.f, 0.03f );
-            return middle + glm::normalize( shoulder - middle ) * ( ride ? 0.11f : 0.19f ) - glm::vec3( point.x, 0.f, point.z );
+            const bool hat = inPiece == Piece::HiHat;
+            const float radius = hat ? 0.18f : ride ? 0.28f : inPiece == Piece::Crash1 ? 0.23f : 0.24f;
+            const float fraction = ride ? 0.52f : hat ? 0.68f : 0.9f;
+            const float tilt = hat ? 0.f : ride ? 15.f : inPiece == Piece::Crash1 ? -12.f : 10.f;
+            const glm::quat plate = Axis( tilt, kZ );
+            const glm::vec3 centre = kStrike[static_cast<int>( inPiece )];
+            glm::vec3 nearSide = glm::inverse( plate ) * ( glm::vec3( side * 0.19f, centre.y, 0.03f ) - centre );
+            nearSide.y = 0.f;
+            const float bow = 0.024f * ( 1.f - fraction ) * ( 1.f - fraction );
+            return plate * ( glm::normalize( nearSide ) * ( radius * fraction ) + kY * ( bow + kBead ) );
         }
         default: return glm::vec3( 0.f );
         }
@@ -674,7 +680,7 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             }
             loose.SetPosition( Vector3( at ) );
             loose.SetRotation( Quaternion( turned ) );
-            loose.SetScale( Vector3( size, size, size ) );
+            loose.SetScale( piece.Scale * size );
         }
         if( member.MicStand )
         {
@@ -1052,7 +1058,7 @@ namespace
 }
 
 
-void Band::SetStretch( float inAmount, float inGathered, float inSplit )
+void Band::SetStretch( float inAmount, float inGathered, float inSplit, float inSwirl )
 {
     // How much faster the end nearer the pull lengthens, per metre, and how much a body thins
     // as it lengthens (0.5 would keep its volume: a little more, so it goes to a thread).
@@ -1067,7 +1073,7 @@ void Band::SetStretch( float inAmount, float inGathered, float inSplit )
     // the gather point is as far off as the stretch has drawn (about the hands held out ahead,
     // in a dive).
     constexpr float kTwist = 0.11f;
-    constexpr float kGatherAhead = 0.4f;
+    constexpr float kGatherAhead = 0.15f;
     m_stretch = inAmount;
     // Where they are gathered: ahead of the middle of the band on the way to the pull, as far
     // as the stretch has drawn a point kGatherAhead in front of a chest.
@@ -1110,11 +1116,13 @@ void Band::SetStretch( float inAmount, float inGathered, float inSplit )
         // to it, from the feet: a straight thread from where their legs trail to the point.
         constexpr float reach = 0.28f;
         constexpr float from = -1.f;
+        // What goes on from the point is drawn out much further: one line, on toward the pull.
+        constexpr float kRun = 12.f;
         EachStandardMaterial( group, [&]( StandardMaterial& ioMaterial ) {
             ioMaterial.SetStretchGradient( kGradient );
             ioMaterial.SetStretchThin( kThin );
             ioMaterial.SetStretchSplit( inSplit, kTwist );
-            ioMaterial.SetStretchGather( gathered, gather, reach, from );
+            ioMaterial.SetStretchGather( gathered, gather, reach, from, inSwirl, kRun );
             ioMaterial.SetStretch( inAmount, centre, m_pullWorld );
         } );
     }
@@ -1392,7 +1400,6 @@ void Band::BuildMicStand( VenueKit& inKit, Member& ioMember, const Vector3& inPo
 
 void Band::BuildDrums( VenueKit& inKit, Member& ioMember )
 {
-    using Shape = Moonlight::MeshType;
     Transform& group = ioMember.Group->GetComponent<Transform>();
     // The kit stands on the floor: the drummer leaves it there (SetStoryState). The sticks go with them.
     Transform& floor = FloorOf( ioMember );
@@ -1411,20 +1418,20 @@ void Band::BuildDrums( VenueKit& inKit, Member& ioMember )
     };
     piece( Piece::Kick, "Kick", glm::vec3( 0.f, 0.31f, 0.9f ), false );
     piece( Piece::Snare, "Snare", kStrike[2] - glm::vec3( 0.f, 0.069f, 0.f ), false );
-    piece( Piece::Tom1, "Tom1", kStrike[3] - glm::vec3( 0.f, 0.104f, 0.f ), false );
-    piece( Piece::Tom2, "Tom2", kStrike[4] - glm::vec3( 0.f, 0.114f, 0.f ), false );
+    piece( Piece::Tom1, "Tom1", kStrike[3] - Axis( kRackPitch, kX ) * kY * 0.104f, false );
+    piece( Piece::Tom2, "Tom2", kStrike[4] - Axis( kRackPitch, kX ) * kY * 0.114f, false );
     piece( Piece::FloorTom, "FloorTom", kStrike[5] - glm::vec3( 0.f, 0.214f, 0.f ), false );
-    piece( Piece::HiHat, "HiHat", kStrike[1] - glm::vec3( 0.f, 0.01f, 0.f ), true );
-    piece( Piece::Crash1, "Crash1", kStrike[6] - glm::vec3( 0.f, 0.02f, -0.12f ), true );
-    piece( Piece::Crash2, "Crash2", kStrike[7] - glm::vec3( 0.f, 0.02f, -0.12f ), true );
-    piece( Piece::Ride, "Ride", kStrike[8] - glm::vec3( 0.f, 0.02f, -0.1f ), true );
+    piece( Piece::HiHat, "HiHat", kStrike[1], true );
+    piece( Piece::Crash1, "Crash1", kStrike[6], true );
+    piece( Piece::Crash2, "Crash2", kStrike[7], true );
+    piece( Piece::Ride, "Ride", kStrike[8], true );
     for( int side = 0; side < 2; ++side )
     {
-        ioMember.Sticks[side] = inKit.Piece( Shape::Cylinder, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.02f, kStickLength, 0.02f ), Vector3( 0.85f, 0.7f, 0.45f ), &group );
+        ioMember.Sticks[side] = inKit.Prop( "Assets/Models/Instruments/Runtime/Drumstick.obj", Vector3( 0.f, 0.f, 0.f ), 1.f, 0.f, &group );
     }
-    // The drummer turns left to sing. Rotate the grille's local -Z back toward their mouth.
-    BuildMicStand( inKit, ioMember, Vector3( -0.30f, 0.f, 0.25f ), 1.25f );
-    if( ioMember.MicStand ) ioMember.MicStand->GetComponent<Transform>().SetRotation( Vector3( 0.f, -65.f, 0.f ) );
+    // Keep the post clear of the left wrist over the snare and aim the grille back at the singer.
+    BuildMicStand( inKit, ioMember, Vector3( -0.43f, 0.f, 0.15f ), 1.25f );
+    if( ioMember.MicStand ) ioMember.MicStand->GetComponent<Transform>().SetRotation( Vector3( 0.f, -94.f, 0.f ) );
 }
 
 
@@ -1514,7 +1521,7 @@ void Band::BuildVocals( VenueKit& inKit, Member& ioMember )
         if( wedge )
         {
             wedge->GetComponent<Transform>().SetRotation( Quaternion( Axis( 35.f, kX ) ) );
-            ioMember.Loose.push_back( { wedge, wedgeAt, Axis( 35.f, kX ), x < 0.f ? 0.13f : 0.59f } );
+            ioMember.Loose.push_back( { wedge, wedgeAt, Axis( 35.f, kX ), x < 0.f ? 0.13f : 0.59f, wedge->GetComponent<Transform>().GetScale() } );
         }
     }
 
@@ -1730,12 +1737,53 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
         pose.Nod = -4.f;
     }
 
+    // Kit reactions as strokes land.
+    const Stroke* contact[2] = {};
+    for( int limb = 0; limb < 4; ++limb )
+    {
+        const auto& strokes = m_strokes[limb];
+        size_t& cursor = m_strokeCursor[limb];
+        if( inSeconds < m_lastSeconds )
+        {
+            cursor = 0;
+        }
+        while( cursor < strokes.size() && strokes[cursor].Time <= inSeconds )
+        {
+            if( inSeconds - strokes[cursor].Time < 0.25 )
+            {
+                KitPiece& piece = m_kit[static_cast<int>( strokes[cursor].Target == Piece::HiHatPedal ? Piece::HiHat : strokes[cursor].Target )];
+                if( limb < 2 && inSeconds - strokes[cursor].Time < 0.04 )
+                {
+                    contact[limb] = &strokes[cursor];
+                }
+                piece.HitTime = strokes[cursor].Time;
+                piece.Wobble = std::max( piece.Wobble, strokes[cursor].Soft ? 0.45f : 1.f );
+            }
+            ++cursor;
+        }
+    }
+    UpdateKit( inSeconds, inDeltaTime );
     // Hands: the stick tips follow the strokes; the hand sits a stick's length behind each tip.
     float lift[2] = { 0.f, 0.f };
     glm::vec3 tips[2];
     for( int side = 0; side < 2; ++side )
     {
         tips[side] = StickTip( side, inSeconds, lift[side] );
+        // Show contact for one rendered frame even when the note fell between frames.
+        // Use the actual reacting surface, including squash during a fast roll.
+        if( contact[side] )
+        {
+            const Piece target = contact[side]->Target;
+            const KitPiece& piece = m_kit[static_cast<int>( target )];
+            if( piece.Entity )
+            {
+                const Transform& mesh = piece.Entity->GetComponent<Transform>();
+                const glm::vec3 centre = piece.At.InternalVector;
+                const glm::vec3 local = StrikePoint( target, side ) - centre;
+                tips[side] = centre + mesh.GetRotation().InternalQuat * ( mesh.GetScale().InternalVector * local );
+                lift[side] = 0.f;
+            }
+        }
     }
     // The body goes with the hands across the kit: turned and tipped toward where they are, and
     // leaning in for what's far away (a crash). Where they are is averaged from a little behind
@@ -1881,7 +1929,11 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
         origin.z += 0.05f + across * 0.9f;
         glm::vec3 away = tips[side] - origin;
         away.y = 0.f;
-        toward[side] = glm::dot( away, away ) > 1e-6f ? glm::normalize( away ) : kZ;
+        // Keep the grips outside the beads in a relaxed V. Ease the angle off on
+        // long reaches and when the right hand crosses over to the hi-hat.
+        const float spread = 32.f * ( 1.f - VenueTiming::Smooth( ( glm::length( away ) - 0.45f ) / 0.45f ) )
+            * ( 1.f - VenueTiming::Smooth( across / 0.25f ) );
+        toward[side] = Axis( -outward * spread, kY ) * ( glm::dot( away, away ) > 1e-6f ? glm::normalize( away ) : kZ );
         // No higher than the arm can hold it: a high cymbal is struck from below its edge.
         handHeight[side] = std::min( tips[side].y - lift[side] + kGripRise, chest.y + 0.12f ) + kHandLift * lift[side];
     }
@@ -1904,12 +1956,18 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
         Performer::Arm& arm = pose.Arms[side];
         arm.Reach = true;
         arm.Target = hand;
-        arm.Pole = spine * glm::vec3( side == 0 ? -1.f : 1.f, -0.45f, 0.65f );
+        const float outward = side == 0 ? -1.f : 1.f;
+        arm.Pole = spine * glm::vec3( outward * 0.32f, -1.f, -0.25f );
         arm.ClearTorso = true;
-        // Palm down, the stick running across it: the fingers point a little outside the stick.
-        arm.Fingers = Axis( side == 0 ? -30.f : 30.f, kY ) * stick;
-        arm.Palm = -kY;
-        arm.Grip = 0.85f;
+        // Matched grip. Roll the palms slightly inward and run the shaft from
+        // the little-finger side of the hand out between the thumb and index.
+        const glm::vec3 lateral = glm::cross( kY, stick );
+        const glm::vec3 across = glm::dot( lateral, lateral ) > 1e-6f ? glm::normalize( lateral ) : glm::cross( kY, toward[side] );
+        const glm::vec3 knuckles = Axis( -outward * 32.f, stick ) * ( outward * across );
+        arm.Fingers = 0.26f * stick + knuckles;
+        arm.Palm = outward * glm::cross( knuckles, stick );
+        arm.StickGrip = true;
+        arm.Grip = 1.f;
         // The sticks are the last of the kit to go: then the hand is empty.
         if( kitGone[kKitSticks + side] >= 0.f )
         {
@@ -1968,45 +2026,21 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
         {
             const glm::vec3 hand = ioMember.Body.Hand( side );
             const glm::vec3 along = glm::normalize( tips[side] - hand );
-            // At full stretch the stick slides through the fingers a little to make the distance.
-            const float held = std::clamp( glm::length( tips[side] - hand ), kStickReach, kStickLength - 0.03f );
-            Puppet::PlaceBone( ioMember.Sticks[side], hand - along * ( kStickLength - held ), hand + along * held );
+            // Anchor the bead and let the grip slide along the shaft as the wrist solves.
+            glm::vec3 at = tips[side] - along * ( kStickLength * 0.5f );
+            glm::quat turned = Puppet::FromTo( kY, along );
             // Torn out of the hand (SetPull), end over end.
             float size = 1.f;
             if( kitGone[kKitSticks + side] > -kTornStrain && ioMember.Group )
             {
-                glm::vec3 at = hand + along * ( held - kStickLength * 0.5f );
-                glm::quat turned = Puppet::FromTo( kY, along );
-                if( Torn( ioMember.Group->GetComponent<Transform>(), kitGone[kKitSticks + side] + kTornStrain, kTornStrain, 0.21f + 0.47f * static_cast<float>( side ), at, turned, size, nullptr,
-                        m_kitDecay >= 0.f ? kDecayLinger : 1.f ) )
-                {
-                    Puppet::PlacePiece( ioMember.Sticks[side], at, turned );
-                }
+                Torn( ioMember.Group->GetComponent<Transform>(), kitGone[kKitSticks + side] + kTornStrain, kTornStrain, 0.21f + 0.47f * static_cast<float>( side ), at, turned, size, nullptr,
+                    m_kitDecay >= 0.f ? kDecayLinger : 1.f );
             }
-            ioMember.Sticks[side]->GetComponent<Transform>().SetScale( Vector3( 0.02f * size, kStickLength * size, 0.02f * size ) );
+            Puppet::PlacePiece( ioMember.Sticks[side], at, turned );
+            ioMember.Sticks[side]->GetComponent<Transform>().SetScale( size );
         }
     }
 
-    // Kit reactions as strokes land.
-    for( int limb = 0; limb < 4; ++limb )
-    {
-        const auto& strokes = m_strokes[limb];
-        size_t& cursor = m_strokeCursor[limb];
-        if( inSeconds < m_lastSeconds - 0.5 )
-        {
-            cursor = 0;
-        }
-        while( cursor < strokes.size() && strokes[cursor].Time <= inSeconds )
-        {
-            if( inSeconds - strokes[cursor].Time < 0.25 )
-            {
-                KitPiece& piece = m_kit[static_cast<int>( strokes[cursor].Target == Piece::HiHatPedal ? Piece::HiHat : strokes[cursor].Target )];
-                piece.Wobble = std::max( piece.Wobble, strokes[cursor].Soft ? 0.45f : 1.f );
-            }
-            ++cursor;
-        }
-    }
-    UpdateKit( inDeltaTime );
     // The kit taken (SetPull): cymbals first, then the drums, the stands and the kick, each torn
     // off toward what pulls; or decaying, each piece as its last note has been played (KitGone).
     // (Every frame, so a seek back stands it all up again.)
@@ -2048,7 +2082,14 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
 }
 
 
-void Band::UpdateKit( float inDeltaTime )
+Transform* Band::KickTransform() const
+{
+    const EntityHandle& kick = m_kit[static_cast<int>( Piece::Kick )].Entity;
+    return kick ? kick->TryGetComponent<Transform>() : nullptr;
+}
+
+
+void Band::UpdateKit( double inSeconds, float inDeltaTime )
 {
     for( int i = 0; i < static_cast<int>( m_kit.size() ); ++i )
     {
@@ -2062,18 +2103,18 @@ void Band::UpdateKit( float inDeltaTime )
         {
             // A struck cymbal rocks on its stand.
             piece.Wobble *= std::exp( -inDeltaTime * 2.2f );
-            const float swing = piece.Wobble * 9.f * std::sin( static_cast<float>( m_lastSeconds ) * 16.f + i );
+            const float swing = piece.Wobble * ( i == static_cast<int>( Piece::HiHat ) ? 1.5f : 7.f ) * std::sin( static_cast<float>( inSeconds - piece.HitTime ) * 16.f );
             transform.SetRotation( piece.Rest + Vector3( swing, 0.f, swing * 0.6f ) );
         }
         else if( i != static_cast<int>( Piece::Kick ) )
         {
             piece.Wobble *= std::exp( -inDeltaTime * 18.f );
-            transform.SetScale( Vector3( 1.f + 0.04f * piece.Wobble, 1.f - 0.08f * piece.Wobble, 1.f + 0.04f * piece.Wobble ) );
+            transform.SetScale( Vector3( 1.f + 0.012f * piece.Wobble, 1.f - 0.025f * piece.Wobble, 1.f + 0.012f * piece.Wobble ) );
         }
         else
         {
             piece.Wobble *= std::exp( -inDeltaTime * 14.f );
-            transform.SetScale( Vector3( 1.f + 0.05f * piece.Wobble, 1.f, 1.f + 0.05f * piece.Wobble ) );
+            transform.SetScale( Vector3( 1.f + 0.02f * piece.Wobble, 1.f + 0.02f * piece.Wobble, 1.f + 0.05f * piece.Wobble ) );
         }
     }
 }

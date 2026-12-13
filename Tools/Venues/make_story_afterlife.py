@@ -249,6 +249,8 @@ def driver(s, parent, kind=None, name='Cop', **pose):
     fields = dict(SeatHeight=round(sy - heel, 3), Lean=-4.0, LeftArm=on_wheel(-1), RightArm=on_wheel(1),
                   LeftLeg=P.leg(foot=(-0.11, 0, reach - 0.06), knee=(-0.25, 1, 0.3)), RightLeg=P.leg(foot=(0.1, 0, reach), knee=(0.25, 1, 0.3)))
     fields.update(pose)
+    if s.venue == 'StoryHighway':
+        fields['look'] = HIGHWAY_OFFICER
     return P.actor(s, parent, name, *COP_LOOK, at, 0, 'Seated', **fields)
 
 
@@ -371,8 +373,10 @@ def burning_wreck(s, parent, venue, o):
     return g
 
 
-# The cop and the EMS crews: a character and its PolygonTown atlas (skinned: P.actor).
+# The chase uses the custom model from Game/Tools/MakeOfficer.py. The rescue scenes use Town figures.
 COP_LOOK = ('ShopKeeper_01', '04_B')
+HIGHWAY_OFFICER = ('Assets/Models/People/Patrol/BodyType1_Officer_01.fbx',
+                   'Assets/Models/People/Patrol/BodyType1_Officer_01.png')
 MEDIC_LOOK = ('Son_01', '02_A')
 # Who lies where at the crash site, relative to it: (x, z, yaw), the feet at (x, z).
 LYING = {'drummer': (-1.0, 1.0, 200), 'guitar': (-5.0, 4.0, 140), 'bass': (4.5, -1.5, 260), 'vocals': (-3.5, -3.0, 30)}

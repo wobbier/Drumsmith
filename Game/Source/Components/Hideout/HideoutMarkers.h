@@ -16,7 +16,7 @@ class HideoutStation
 {
     ME_REFLECTABLE( HideoutStation )
 public:
-    enum class Kind : int { Kit = 0, PracticePad, Radio, Laptop, TrophyWall, Mixer, GigBoard, Door, Wishlist, Records, Slots };
+    enum class Kind : int { Kit = 0, PracticePad, Radio, Laptop, TrophyWall, Mixer, GigBoard, Door, Wishlist, Records, Slots, Band, BandName, VocalTest };
 
     HideoutStation();
 
@@ -220,6 +220,26 @@ public:
     Vector3 IntroTarget{ 0.f, 0.f, 0.f };
 };
 ME_REGISTER_COMPONENT_FOLDER( HideoutView, "Hideout" )
+
+
+// Where the camera looks from while a category of the front-end menu (UI/FrontEndMenu.h) is
+// highlighted or open: Zone names the category's zone ("play", "collection", "arcade", "band",
+// "settings"; Assets/UI/FrontEnd.json). The entity is the eye; it looks along local +Z, as
+// HideoutView does. A zone without one is framed from its stations (Hideout/ZoneFraming.h).
+// Its own type, not a HideoutView: the room takes any HideoutView as its overview.
+class HideoutZone
+    : public Component<HideoutZone>
+{
+    ME_REFLECTABLE( HideoutZone )
+public:
+    HideoutZone();
+
+    virtual void Init() final;
+
+    std::string Zone;
+    float FieldOfView = 50.f;
+};
+ME_REGISTER_COMPONENT_FOLDER( HideoutZone, "Hideout" )
 
 
 // Part of the room that is only there sometimes. Day and Night follow the player's clock (day is

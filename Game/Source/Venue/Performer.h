@@ -52,6 +52,7 @@ public:
         // leaves either to the arm: a straight wrist, the palm as the arm's swing turned it.
         glm::vec3 Fingers{ 0.f };
         glm::vec3 Palm{ 0.f };
+        bool StickGrip = false;    // matched grip, shaft between thumb and index finger
         float Grip = 0.15f;        // 0 an open hand, 1 a fist
     };
 
@@ -181,7 +182,7 @@ private:
     // inPole (a point). ioTip is carried along at rest.
     void Solve( Bone& ioRoot, Bone& ioMid, Bone& ioTip, const glm::vec3& inTarget, const glm::vec3& inPole );
     glm::quat TurnHand( int inSide, const glm::quat& inFollow, const Arm& inArm, const glm::vec3& inForearm ) const;
-    void CurlFingers( int inSide, float inGrip );
+    void CurlFingers( int inSide, const Arm& inArm );
     // Moves a spine bone (performer space, from where its anchor puts it) and leaves the bones
     // under it where they were, so only the skin weighted to it goes: a chest pushed in.
     void Give( int inCentre, const glm::vec3& inShift );
@@ -209,6 +210,7 @@ private:
     float m_leg = 0.78f;
     std::array<glm::vec3, 2> m_fingers{};      // the way the fingers point
     std::array<glm::vec3, 2> m_palm{};         // what the palm faces
+    std::array<glm::vec3, 2> m_stickGrip{};    // shaft just behind the knuckles
     std::array<glm::vec3, 2> m_grip{};         // the palm's centre, from the wrist
     std::array<glm::vec3, 2> m_curlAxis{};     // fingers curl about it, toward the palm
     std::array<glm::vec3, 2> m_thumbAxis{};

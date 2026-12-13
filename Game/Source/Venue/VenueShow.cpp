@@ -183,6 +183,7 @@ void VenueShow::Clear()
     m_storyStretch.clear();
     m_storyGather.clear();
     m_storySplit.clear();
+    m_storySwirl.clear();
     m_storyHazeOn = false;
     m_storySkyOn = false;
     m_bandStoried = false;
@@ -1865,6 +1866,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     m_storyStretch.clear();
     m_storyGather.clear();
     m_storySplit.clear();
+    m_storySwirl.clear();
     for( const auto& [flag, at] : m_storyLanding )
     {
         // How high the sky is seen from, how much of it is cloud, how convective, the gap round
@@ -1887,7 +1889,8 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
             : flag.rfind( "taken_", 0 ) == 0 ? &m_storyTaken
             : flag.rfind( "stretch_", 0 ) == 0 ? &m_storyStretch
             : flag.rfind( "gather_", 0 ) == 0 ? &m_storyGather
-            : flag.rfind( "split_", 0 ) == 0 ? &m_storySplit : nullptr;
+            : flag.rfind( "split_", 0 ) == 0 ? &m_storySplit
+            : flag.rfind( "swirl_", 0 ) == 0 ? &m_storySwirl : nullptr;
         if( track )
         {
             StorySkyKey key;
@@ -1911,7 +1914,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
         key.Hour = key.Off ? 0.f : static_cast<float>( std::atof( flag.c_str() + 4 ) );
         m_storySky.push_back( key );
     }
-    for( std::vector<StorySkyKey>* keys : { &m_storySky, &m_storyAltitude, &m_storyCover, &m_storyTowers, &m_storyClearing, &m_storyHeaps, &m_storyHigh, &m_storyNorth, &m_storyDetail, &m_storyRide, &m_storyLens, &m_storyCross, &m_storyRed, &m_storyRush, &m_storyFar, &m_storyHaze, &m_storyTaken, &m_storyStretch, &m_storyGather, &m_storySplit } )
+    for( std::vector<StorySkyKey>* keys : { &m_storySky, &m_storyAltitude, &m_storyCover, &m_storyTowers, &m_storyClearing, &m_storyHeaps, &m_storyHigh, &m_storyNorth, &m_storyDetail, &m_storyRide, &m_storyLens, &m_storyCross, &m_storyRed, &m_storyRush, &m_storyFar, &m_storyHaze, &m_storyTaken, &m_storyStretch, &m_storyGather, &m_storySplit, &m_storySwirl } )
     {
         std::stable_sort( keys->begin(), keys->end(), []( const StorySkyKey& a, const StorySkyKey& b ) { return a.At < b.At; } );
     }
@@ -3276,7 +3279,9 @@ void VenueShow::UpdateStoryStretch( double inSeconds )
     };
     const float gather = track( m_storyGather, "--venue-gather" );
     const float split = track( m_storySplit, "--venue-split" );
-    m_band.SetStretch( std::clamp( percent, 0.f, 5000.f ) / 100.f, std::clamp( gather, 0.f, 100.f ) / 100.f, std::clamp( split, 0.f, 1000.f ) / 1000.f );
+    // swirl_<degrees>: the threads' way in to that point wound round the line through it.
+    const float swirl = track( m_storySwirl, "--venue-swirl" );
+    m_band.SetStretch( std::clamp( percent, 0.f, 5000.f ) / 100.f, std::clamp( gather, 0.f, 100.f ) / 100.f, std::clamp( split, 0.f, 1000.f ) / 1000.f, std::clamp( swirl, 0.f, 3600.f ) / 360.f );
 }
 
 

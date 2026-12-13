@@ -28,10 +28,16 @@ The game applies the story lighting and shader graphs at runtime.
   dome behind them: the night sky and its Milky Way, drawn by the `NightSky` shader graph from the dome's UV.
   The disk and its shadow use the `KerrDisk` shader graph on a plane outside the window. (From Contact's tremor the hole, its disk
   and the sky are traced by the `GravityLens` post-process graph instead, and these are hidden: the `VenueLens` marker.)
-- `WormWall_*.obj` (the tunnel's wall, twelve stretches), `WormEndDisc.obj`, `WormEndRing.obj`, `WormEndHalo.obj`, `WormEndWall.obj` (the
-  black that spreads round the ring as the end comes up the tunnel), `WormBack.obj`, `WormEye.obj` (a wormhole's mouth, its throat lit at the
-  bottom), `VoidFloor.obj`, `VoidFloorB.obj` to `VoidFloorF.obj` (the multiverse's floor, in six by how far out): Contact's ending (`Tools/Venues/story_event_horizon_beyond.py`): the event horizon, the wormhole and
-  the multiverse. They are drawn with the `Wormhole` shader graph, so their UVs are the roll's way round and its root to lip.
+- `WormWall_*.obj`, `WormEndDisc.obj`, `WormEndRing.obj`, `WormEndHalo.obj`, `WormEndWall.obj`,
+  and `WormBack.obj` supply the wormhole. `WormExitThroat.obj` is the continuous bore and lip that
+  passes the band and recedes after the exit.
+- `Tools/Venues/contact_fractal_mesh.py` builds three meshes for the end of Contact.
+  `ContactSurface.obj` carries three spirals of smaller universes toward the impact pole.
+  `DistantUniverses.obj` batches the far clusters. `BetweenStars.obj` encloses the flight.
+  All three use `UniverseBoundary`. Only the destination receives the flight axis and impact
+  position that drive the expanding wave.
+- `WormEye.obj`, `VoidFloor*.obj`, `VoidFold*.obj`, and `UniverseDust*.obj` are alternate models from
+  earlier multiverse layouts.
 - `MusicStand.obj`, `RehearsalLamp.obj`, `LampShade.obj`, `ConductorPodium.obj`, `Conductor_*.obj`,
   `KitLeads.obj`, `HatLoonie.obj`: stage props and the house conductor.
 - `Plaque*.obj`, `Frieze*.obj` with `../Textures/*.png`: engraved plates drawn with ffmpeg drawtext

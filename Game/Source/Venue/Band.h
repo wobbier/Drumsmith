@@ -91,8 +91,10 @@ public:
     // the band, on the way to the pull, each member's shoulders landing on it and what is
     // ahead of them going on from it as one thread: sewn together. inSplit (metres, the story's
     // split_<millimetres>): their colours part, a red and a blue strand wound round each
-    // thread, closing again where they are gathered (the engine's StretchSplit).
-    void SetStretch( float inAmount, float inGathered = 0.f, float inSplit = 0.f );
+    // thread, closing again where they are gathered (the engine's StretchSplit). inSwirl (turns,
+    // the story's swirl_<degrees>): each thread's way in to the gather point winds round the
+    // line through it toward the pull, all the same way, tightening onto it: stirred into one.
+    void SetStretch( float inAmount, float inGathered = 0.f, float inSplit = 0.f, float inSwirl = 0.f );
     // Hands on things (the scene's VenueHold markers), each frame before Update: ReleaseHolds
     // lets every hand go, then Hold puts a member's hand (0 left, 1 right) on a thing that is on
     // show: where it is in the world, and its turn (the palm goes toward its -y, the fingers
@@ -115,6 +117,7 @@ public:
 
     // Venue-space points for the director and the lights: a member's head, chest and hands (for
     // a member who isn't there, points over their spot).
+    Transform* KickTransform() const;
     Vector3 HeadOf( int inMember ) const;
     // Which way the member's face looks (venue space, unit length).
     Vector3 GazeOf( int inMember ) const;
@@ -165,6 +168,7 @@ private:
     {
         EntityHandle Entity;
         Vector3 Rest;          // its rotation (euler degrees) at rest
+        float HitTime = 0.f;
         float Wobble = 0.f;    // cymbals swing after a hit, drums squash
         bool Cymbal = false;
         Vector3 Scale;
@@ -187,6 +191,8 @@ private:
             Vector3 Rest;
             glm::quat Turn{ 1.f, 0.f, 0.f, 0.f };
             float Seed = 0.f;
+            // Its own size at rest: a wedge is a box sized by its scale, an amp a group at 1.
+            Vector3 Scale = Vector3( 1.f, 1.f, 1.f );
         };
         std::vector<LoosePiece> Loose;
         EntityHandle HandMic;      // the singer's, in their hand while in the air (hidden otherwise)
@@ -288,7 +294,7 @@ private:
     void SwingInstrument( Member& ioMember, const glm::vec3& inOffset, glm::vec3& ioPosition, glm::quat& ioRotation, float inDeltaTime );
     void UpdateVocals( Member& ioMember, double inSeconds, double inBeat, float inEnergy );
     void UpdateKeys( Member& ioMember, double inSeconds, double inBeat, float inEnergy );
-    void UpdateKit( float inDeltaTime );
+    void UpdateKit( double inSeconds, float inDeltaTime );
     // A fall's dive (m_dive) laid over a playing pose, before the body stands in it: the back
     // arched, the head up to see where they're going, the legs trailing and kicking.
     // A planted carried member's throw (PlaceCarried) put into their pose: the body off the feet.

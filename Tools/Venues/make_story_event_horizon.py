@@ -141,7 +141,8 @@ def build():
         glow(s, obj[:-4], space, obj, col, p)
     # Behind them the night sky itself, the Milky Way across it: the sky the traced hole has,
     # star for star (the NightSky graph is GravityLens's own sky, on a dome).
-    sky = s.entity('Night sky', space)
+    # Keep the dome outside the 230 m stars and within the 400 m far plane on both exterior moves.
+    sky = s.entity('Night sky', space, scale=(0.84,) * 3)
     sky.add({'Type': 'Model', 'ModelPath': LOCAL + 'NightSky.obj', 'Compact': True, 'Parts': {em.part('NightSky.obj', 'NightSky'): {
         'CastShadows': False, 'Material': {'Type': 'ShaderGraphMaterial', 'Graph': 'Assets/ShaderGraphs/Venue/NightSky.shadergraph',
                                            'Params': {'Stars': [1.0] * 4, 'Milky': [1.8] * 4}, 'Textures': {}}}}})
@@ -370,7 +371,8 @@ def build():
     # Through the horizon: the hole's black takes the sky, and from inside the last of the light closes.
     by.crossing(s, place, cams, HOLE)
     by.wormhole(s, root)
-    by.multiverse(s, root, VID)
+    by.wormhole_exit(s, root)
+    by.multiverse(s, root)
     # Keep each lamp's luminous glass on its original story entity. Append the metalwork
     # after the show is assembled so the new pieces cannot renumber existing cue targets.
     effect_shapes = {'Accretion disk': 'DiskSurface', 'Pulse beam': 'PulseBeam', 'Pulse core': 'PulseCore'}
@@ -395,10 +397,16 @@ def build():
             x, _, z = transform['Position']
             yaw = math.degrees(math.atan2(x - pr.HALL_C[0], z - pr.HALL_C[2]))
             model(s, entity.name + ' housing', entity.parent, housing + '.obj', transform['Position'], (0, yaw, 0))
+    dk.opening_layout(s, desk_cams, marks)
     return s
 
 
 def main():
+    models = os.path.join(FOLDER, 'Models')
+    by.boundary_mesh().write(models, 'EH', smooth=True)
+    by.firmament_mesh().write(models, 'EH', smooth=True)
+    by.archipelago_mesh().write(models, 'EH', smooth=True)
+    by.exit_throat_mesh().write(models, 'EH', smooth=True)
     scene = build()
     scene.write(os.path.join(FOLDER, f'{VID}.lvl'))
     preview = 'Preview.jpg' if os.path.exists(os.path.join(FOLDER, 'Preview.jpg')) else None

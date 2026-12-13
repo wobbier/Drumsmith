@@ -75,3 +75,13 @@ Plain lights: 5 ring spills, armed core, rehearsal lamp, 6 sconces + hall glow (
 - The epilogue (pulse pinching the hole shut, the name engraved) is after the set; the blank plate is there for it.
 - The OBJs have no cooked `.assbin` twins yet: run Build Assets before a Retail ship.
 - Nothing for NEEDS.md.
+
+## Contact finale
+
+A continuous open throat takes over from the rolling tunnel for the last 1.15 seconds before the static. Its lip passes the band and the lens, and the same mesh recedes behind them. The exterior scene warms up with its collapsed pivot outside camera range.
+
+The destination is an asymmetric solid carved by intersecting cavities at three recursive scales. Its silhouette, through-holes and occlusion come from the mesh. Directional mineral lighting and finer object-space grain reveal the walls inside the openings. The pocket of empty space between the mouth and the destination gives the band a scale reference. Distant fractal boundaries remain on separate bearings around the flight corridor.
+
+The flight is locked to the song clock and carries the band’s momentum through impact. The leading point of the boundary reaches the band at 6:13.40, and the camera holds through the CRT collapse.
+
+`Previews/contact-cosmic-scale.mp4` shows an earlier version of this sequence.

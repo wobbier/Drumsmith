@@ -183,21 +183,35 @@ class Mesh:
             if both:
                 self.face(list(reversed(pts)), ink, mul(ax, -1))
 
-    def write(self, folder, mtl, texture=None):
+    def write(self, folder, mtl, texture=None, *, smooth=False):
         """Write <folder>/<name>.obj (and <mtl>.mtl if texture given). Returns the file name."""
         coords, normals, uvs, lines_f = {}, {}, {}, []
+
+        def obj_points(points):
+            return [(round(x, 5), round(y, 5), round(-z, 5)) for x, y, z in reversed(points)]
+
+        vertex_normals = {}
+        if smooth:
+            for pts, _, _ in self.faces:
+                xyz = obj_points(pts)
+                normal = cross(sub(xyz[1], xyz[0]), sub(xyz[2], xyz[0]))
+                for p in xyz:
+                    vertex_normals[p] = add(vertex_normals.get(p, (0.0, 0.0, 0.0)), normal)
+            vertex_normals = {p: unit(n) for p, n in vertex_normals.items() if dot(n, n) > 1e-16}
+
         for pts, ink, fuv in self.faces:
-            xyz = [(round(x, 5), round(y, 5), round(-z, 5)) for x, y, z in reversed(pts)]
+            xyz = obj_points(pts)
             fu = list(reversed(fuv)) if fuv else [uv(ink)] * len(pts)
             n = cross(sub(xyz[1], xyz[0]), sub(xyz[2], xyz[0]))
             if dot(n, n) < 1e-16:
                 continue
-            n = tuple(round(x, 5) for x in unit(n))
-            ni = normals.setdefault(n, len(normals) + 1)
+            n = unit(n)
             corner = []
             for p, t in zip(xyz, fu):
                 vi = coords.setdefault(p, len(coords) + 1)
                 ti = uvs.setdefault((round(t[0], 6), round(t[1], 6)), len(uvs) + 1)
+                normal = tuple(round(x, 5) for x in vertex_normals.get(p, n))
+                ni = normals.setdefault(normal, len(normals) + 1)
                 corner.append(f'{vi}/{ti}/{ni}')
             lines_f.append('f ' + ' '.join(corner))
         out = [f'# {self.note}', f'mtllib {mtl}.mtl', 'o ' + self.name, 's off']

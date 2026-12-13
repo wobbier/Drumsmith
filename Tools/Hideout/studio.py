@@ -8,7 +8,8 @@ the console glowing, the session up on the big screen, monitors either side, a r
 blinking. The vocal booth in the back left corner (the gig board on its front, RECORDING over its
 door). On the right: the lounge under a window with blinds (sun through them in stripes by day,
 the city by night), the turntable that is the radio (its record turning, its meters bouncing), the
-gold and platinum on the wall, the guitars, and the Hammond with its Leslie spinning in the corner.
+gold and platinum on the wall, the record wall behind them, the guitars at the front, and the
+Hammond in the back corner with its Leslie spinning beside it.
 
 Room space as the other rooms: x across (+x the lounge side), y up, z from the door (the camera)
 to the back wall.
@@ -22,7 +23,7 @@ from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHR
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import laptop_page, later, menu_only, records, records_station  # noqa: E402
-from hideoutgen import slot_machine  # noqa: E402
+from hideoutgen import slot_machine, zone  # noqa: E402
 from records_dress import (framed_wall, picture_light, record_face_out, record_row, tape_pile, tape_run, turntable_record,  # noqa: E402
                            walnut_cubes)
 from story_items import place_all  # noqa: E402
@@ -31,11 +32,18 @@ H = 4.6        # half the width
 D = 8.2        # the back wall's face
 TOP = 3.6      # the ceiling
 RECORD_CUBE = (H - 0.42, H - 0.02, 4.45, 4.9)     # the library's record cube by the hi-fi: x0, x1, z0, z1
-RECORD_CUBE_LABEL = (round(H - 0.22, 4), 0.5, round((RECORD_CUBE[2] + RECORD_CUBE[3]) / 2, 4))   # the records station's label, on it
 WIN = (3.2, 6.0, 0.95, 2.35)      # the control room window in the left wall: z from, z to, y from, y to
 CR = 4.2       # the control room's depth behind the left wall
 BOOTH = (2.0, 2.0)                # the vocal booth in the back left corner: across, deep
 LOUNGE_WIN = (1.6, 3.2, 1.1, 2.5)  # the lounge window in the right wall
+LAPTOP = (-3.4, 3.5)              # the laptop's side table, by the control room glass behind the practice corner: x, z
+LAPTOP_TOP = 0.6                  # its top
+LAPTOP_YAW = -34.0                # the laptop's turn: its screen faces the overview
+WISHLIST = (2.45, 0.95)           # the wishlist's chart stand, at the lounge's near end (clear of COLLECTION's line to the record wall): x, z
+WISHLIST_YAW = 45.0               # turned to the overview
+MIC = (-1.75, 0.0, 4.95)           # the vocal test's mic stand (MicStand.obj; its mic 1.5 m up, 0.17 m out), by the slot cabinet
+SLOTS = (-2.45, 0.0, 5.7)         # the slot cabinet's foot, against the vocal booth's front
+XF = H - 0.38                     # the record wall's cubes' front edge, on the right wall (walnut_cubes' depth)
 
 WALNUT = (0.32, 0.2, 0.12)
 INK = (0.12, 0.16, 0.42)
@@ -77,7 +85,9 @@ def shell(s, geo):
 def side_walls(s, geo, items, lights):
     """Fabric absorbers (the foam, grown up) and skyline diffusers down both sides; uplights."""
     foam = slot(s, items, "Acoustic Panels", "Foam", view=(0.0, 0.4, -4.0))
-    panels = (("-x", 0.6, "FabricCharcoal"), ("-x", 6.6, "FabricTeal"), ("+x", 7.0, "FabricTeal"), ("+x", 0.2, "FabricCharcoal"))
+    # The right wall's teal one hangs between the band poster and the lounge window: the back of
+    # that wall is the record collection's (collection()).
+    panels = (("-x", 0.6, "FabricCharcoal"), ("-x", 6.6, "FabricTeal"), ("+x", 1.0, "FabricTeal"), ("+x", 0.2, "FabricCharcoal"))
     for facing, z, texture in panels:
         x = -H + 0.05 if facing == "-x" else H - 0.05
         if facing == "+x" and z < 1.0:
@@ -91,7 +101,8 @@ def side_walls(s, geo, items, lights):
     # Skyline diffusers: 6 x 6 blocks of different depths (a fixed random field, so it reads as one).
     rnd = random.Random(808)
     depths = [[rnd.choice((0.02, 0.05, 0.08, 0.11, 0.14)) for _ in range(6)] for _ in range(6)]
-    for name, x, z, sign in (("Diffuser L1", -H, 2.1, 1), ("Diffuser R1", H, 6.05, -1)):
+    # The right one is over the guitars at the front of the right wall.
+    for name, x, z, sign in (("Diffuser L1", -H, 2.1, 1), ("Diffuser R1", H, -0.75, -1)):
         for row in range(2):
             for col in range(2):
                 for i in range(6):
@@ -284,7 +295,7 @@ def booth(s, geo, items, stations, lights):
 
 
 def lounge(s, geo, items, stations, lights):
-    """The right side: the couch under the window, the coffee table and the laptop, the turntable."""
+    """The right side: the couch under the window, the coffee table, the turntable."""
     w0, w1, v0, v1 = LOUNGE_WIN
     wz = (w0 + w1) / 2
     # The window: blinds, half open, and the city beyond (day or night).
@@ -303,22 +314,28 @@ def lounge(s, geo, items, stations, lights):
     light(s, day, "Sun Through The Blinds", sun, kind="Spot", color=(1.0, 0.9, 0.72), intensity=140.0, range_=12.0,
           rot=look_rotation(sun, (H - 2.6, 0.0, wz + 0.4)), inner=12.0, outer=22.0, shadows=True, volumetric=7.0)
     light(s, day, "Sky Fill", (H - 0.6, 2.0, wz), color=(0.75, 0.85, 1.0), intensity=3.0, range_=5.0)
-    # The couch under it, the rug, the coffee table with the laptop (and the lava lamp, once earned).
+    # The couch under it, the rug, the coffee table (and the lava lamp, once earned).
     s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (H - 0.5, 0.0, wz), yaw=90.0)
-    # The cat made it to the big time too: the studio's couch is the best spot in the building.
-    cat(s, items, (H - 0.62, 0.5, wz + 0.55), yaw=200.0)
+    # The cat made it to the big time too: the studio's couch arm is the best spot in the building
+    # (the seats are the band's).
+    cat(s, items, (H - 0.55, 0.62, wz - 0.95), yaw=200.0)
     textured(s.box("Lounge Rug", items, (H - 1.5, 0.006, wz), (1.8, 0.01, 2.6), (1, 1, 1), rough=1.0, shadows=False), "RugBlue")
     tx, tz = H - 1.55, wz
     s.box("Coffee Table", items, (tx, 0.4, tz), (0.6, 0.05, 1.1), WALNUT, rough=0.4)
     for dx in (-0.25, 0.25):
         for dz in (-0.5, 0.5):
             s.box(f"Table Leg {dx} {dz}", items, (tx + dx, 0.19, tz + dz), (0.04, 0.38, 0.04), WALNUT)
-    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (tx, 0.435, tz - 0.15), yaw=90.0)
-    scr = s.group("Laptop Lid", stations, (tx + 0.14, 0.553, tz - 0.15))
-    scr.components[0]["Rotation"] = [0.0, 90.0, 0.0]
+    # The laptop (GET SONGS) is on the left with the rest of PLAY: on its side table by the practice
+    # corner (front_end_menu()), its screen to the overview.
+    lx, lz = LAPTOP
+    back = (math.sin(math.radians(LAPTOP_YAW)), math.cos(math.radians(LAPTOP_YAW)))
+    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (lx, LAPTOP_TOP + 0.01, lz), yaw=LAPTOP_YAW)
+    scr = s.group("Laptop Lid", stations, (round(lx + back[0] * 0.14, 4), LAPTOP_TOP + 0.128, round(lz + back[1] * 0.14, 4)))
+    scr.components[0]["Rotation"] = [0.0, LAPTOP_YAW, 0.0]
     laptop_page(textured(s.box("Laptop Screen", scr, (0.0, 0.0, 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2, shadows=False), "LaptopScreen",
              emissive=True, emissive_intensity=1.1))
-    station(s, stations, "Laptop", "Laptop", (tx, 0.5, tz - 0.15), (-0.95, 0.5, -0.2), 40)
+    station(s, stations, "Laptop", "Laptop", (lx, LAPTOP_TOP + 0.075, lz), (-back[0] * 0.95, 0.5, -back[1] * 0.95), 40,
+            label_at=(lx, LAPTOP_TOP + 0.7, lz))
     s.prop("Listening Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (tx + 0.10, 0.425, tz + 0.17), yaw=90)
     s.prop("Demo Tapes", items, "Assets/Hideout/Models/DemoTapes.obj", (tx - 0.14, 0.425, tz + 0.27), yaw=78)
     lava_lamp(s, items, (tx, 0.425, tz + 0.42))
@@ -361,7 +378,7 @@ def lounge(s, geo, items, stations, lights):
     for i in range(12):
         menu_only(s.box(f"Sleeve {i}", shelf, (rx - 0.05, 0.3, rz - 0.4 + i * 0.065), (0.32, 0.31, 0.02),
                         [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1), (0.9, 0.9, 0.85)][i % 5], rough=0.7))
-    # Beside the hi-fi, between it and the guitars, an open walnut cube of records: the song
+    # Beside the hi-fi, between it and the record wall, an open walnut cube of records: the song
     # library's (it's the studio's own, there whether the record shelf item is in or not).
     def record_cube():
         x0, x1, z0, z1 = RECORD_CUBE
@@ -407,39 +424,33 @@ def right_wall(s, geo, items, stations, lights):
     head = slot(s, items, "Signed Snare Head", "WallLeft")
     s.box("Signed Head", head, (H - 0.03, 1.72, tz), (0.36, 0.01, 0.36), WHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.6)
     scrawl(s, head, "Signature", (H - 0.04, 1.72, tz), "rock on!\n- T.", 0.045, (0.1, 0.1, 0.12), facing="-x", font=MARKER, tilt=12.0)
+    # The front of the wall: the band poster by the teal absorber, the guitars under the diffuser;
+    # the certificate over the lounge window. The back of it is the record collection's.
     band = slot(s, items, "Band Poster", "PosterA")
-    s.box("Poster Frame", band, (H - 0.03, 1.85, 1.05), (0.03, 0.66, 0.46), BLACK)
-    poster(s, band, "Poster", "PosterGhostNotes", (H - 0.05, 1.85, 1.05), 0.4, 0.6, "-x")
-    poster(s, items, "Certificate", "Certificate", (H - 0.012, 1.65, 0.3), 0.4, 0.3, "-x", tilt=0.0)
-    tally(s, items, (H - 0.012, 1.15, tz + 0.95), "-x")
+    s.box("Poster Frame", band, (H - 0.03, 1.85, 0.2), (0.03, 0.66, 0.46), BLACK)
+    poster(s, band, "Poster", "PosterGhostNotes", (H - 0.05, 1.85, 0.2), 0.4, 0.6, "-x")
+    poster(s, items, "Certificate", "Certificate", (H - 0.012, 2.88, 2.4), 0.4, 0.3, "-x", tilt=0.0)
+    tally(s, items, (H - 0.012, 1.15, tz + 0.6), "-x")
     # The guitars, on stands along the wall.
-    for i, (z, model) in enumerate(((5.0, "Guitar"), (5.45, "Guitar"), (5.9, "Bass"), (6.35, "Guitar"))):
+    for i, (z, model) in enumerate(((-1.3, "Guitar"), (-0.85, "Guitar"), (-0.4, "Bass"), (0.05, "Guitar"))):
         g = s.entity(f"Wall {model} {i}", items, (H - 0.32, 0.62 if model == "Guitar" else 0.66, z), (0.0, -100.0 + 8 * i, -80.0))
         g.add({"Type": "Model", "ModelPath": f"Assets/Models/Instruments/Runtime/{model}.obj"})
         rod(s, items, f"Guitar Stand {i}", (H - 0.35, 0.0, z), (H - 0.32, 0.5, z), 0.02, BLACK)
-    # The Hammond and its Leslie in the back right corner.
+    # The Hammond in the back right corner, its Leslie beside it toward the kit.
     hx, hz = 2.75, D - 0.45
-    s.box("Hammond", items, (hx, 0.5, hz), (1.25, 0.95, 0.6), WALNUT, rough=0.45)
-    for k, y in enumerate((0.93, 1.03)):
-        s.box(f"Manual {k}", items, (hx, y, hz - 0.2 + k * 0.08), (1.1, 0.04, 0.18), (0.95, 0.94, 0.9), rough=0.3)
-        for n in range(15):
-            if n % 7 not in (2, 6):
-                s.box(f"Sharp {k} {n}", items, (hx - 0.5 + n * 0.07, y + 0.025, hz - 0.17 + k * 0.08), (0.03, 0.02, 0.1), BLACK)
-    for n in range(9):
-        s.box(f"Drawbar {n}", items, (hx - 0.2 + n * 0.05, 1.12, hz + 0.05), (0.02, 0.08 + 0.02 * (n % 3), 0.02),
-              [(0.5, 0.25, 0.1), (0.1, 0.1, 0.1), (0.9, 0.9, 0.88)][n % 3])
-    s.box("Hammond Bench", items, (hx, 0.3, hz - 0.75), (0.9, 0.06, 0.35), WALNUT)
-    lx, lz = 3.95, D - 0.5
-    s.box("Leslie", items, (lx, 0.6, lz), (0.6, 1.2, 0.55), WALNUT, rough=0.45)
-    s.box("Leslie Louvre", items, (lx, 0.95, lz - 0.28), (0.5, 0.3, 0.01), (0.08, 0.06, 0.04))
+    s.prop("Hammond", items, "Assets/Hideout/Models/TonewheelOrgan.obj", (hx, 0, hz))
+    # The Leslie on the Hammond's other side, so the corner is the record wall's.
+    lx, lz = 1.4, D - 0.5
+    s.prop("Leslie", items, "Assets/Hideout/Models/RotaryCabinet.obj", (lx, 0, lz))
     horn = s.entity("Leslie Horn", items, (lx, 0.95, lz))
     motion(horn, "Spin", speed=420.0, axis=(0, 1, 0))
     for k in (-1, 1):
-        s.box(f"Horn {k}", horn, (k * 0.15, 0.0, 0.0), (0.24, 0.07, 0.07), (0.6, 0.6, 0.62), rot=(0, 0, 90), shape="Cylinder", metallic=0.7)
+        s.box(f"Horn {k}", horn, (k * 0.12, 0.0, 0.0), (0.22, 0.07, 0.07), (0.6, 0.6, 0.62), rot=(0, 0, 90), shape="Cylinder", metallic=0.7)
 
 
 def practice_corner(s, items, stations):
-    """Front left: the pad on its stand, the metronome, and the wishlist on the chart stand."""
+    """Front left: the pad on its stand and the metronome. The wishlist's chart stand is built
+    here too, though it stands in the lounge (BAND's part of the room)."""
     px, pz = -2.6, 2.3
     station(s, stations, "Practice Pad", "PracticePad", (px, 0.78, pz), (1.35, 0.6, -0.75), 40)
     rod(s, items, "Pad Stand", (px, 0.0, pz), (px, 0.7, pz), 0.025, CHROME, metallic=0.9)
@@ -461,18 +472,21 @@ def practice_corner(s, items, stations):
     arm = s.entity("Metronome Arm", met, (px - 0.5, 0.65, pz + 0.05))
     motion(arm, "Sway", amount=25.0, speed=0.0, axis=(0, 0, 1), music=True)
     s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
-    # The wishlist: on the chart stand by the kit, where the drummer would read it.
-    ms = (-1.55, 0.0, 4.7)
+    # The wishlist: on the chart stand at the lounge's near end, where the band would read it,
+    # turned to the overview.
+    ms = (WISHLIST[0], 0.0, WISHLIST[1])
     rod(s, items, "Chart Stand Pole", ms, (ms[0], 1.1, ms[2]), 0.015, BLACK, metallic=0.5)
     stand = s.group("Chart Stand", items, (ms[0], 1.22, ms[2]))
-    stand.components[0]["Rotation"] = [-20.0, 0.0, 0.0]
+    stand.components[0]["Rotation"] = [-20.0, WISHLIST_YAW, 0.0]
     s.box("Chart Stand Desk", stand, (0.0, 0.0, 0.01), (0.5, 0.34, 0.01), BLACK, metallic=0.4)
     textured(s.box("Wishlist Page", stand, (0.0, 0.02, 0.0), (0.27, 0.35, 0.003), (1, 1, 1), rough=0.9, shadows=False), "NotebookRehearsal",
              emissive=True, emissive_intensity=0.25)
     wishes = ("gold-record", "teacher-certificate", "fc-plaque", "signed-snare-head", "neon-sign", "lava-lamp", "vinyl-shelf", "spare-cymbal", "stick-bag")
     for i, item in enumerate(wishes):
         readout(scrawl(s, stand, f"Wish {i}", (-0.098, 0.124 - i * 0.0202, -0.003), "", 0.017, INK, align="Left", anchor="Bottom"), "Wishlist", item=item)
-    station(s, stations, "Wishlist", "Wishlist", (ms[0], 1.25, ms[2]), (0.2, 0.2, -0.85), 40)
+    turn = math.radians(WISHLIST_YAW)
+    view_at = (0.2 * math.cos(turn) - 0.85 * math.sin(turn), 0.2, -0.85 * math.cos(turn) - 0.2 * math.sin(turn))
+    station(s, stations, "Wishlist", "Wishlist", (ms[0], 1.25, ms[2]), view_at, 40, label_at=(ms[0], 1.5, ms[2]))
 
 
 def moving_in(s, items):
@@ -488,81 +502,90 @@ def moving_in(s, items):
 
 
 def band(s, items):
-    """Where the band hangs out once it's hired (HideoutMember): the keys player on their phone
-    on the producer's couch in the control room, the bassist and the singer on the lounge couch,
-    the guitarist on the rug by the kit."""
+    """Where the band hangs out once it's hired (HideoutMember): all of them in the lounge (BAND's
+    part of the room), the bassist, the singer and the keys player on the couch, the guitarist on
+    the rug in front of its near end."""
     drummer_head = (0.4, 1.15, 6.45)
-    # On the producer's couch in the control room (its x0 - 2.0, z1 - 0.5), behind the glass.
-    pos, yaw = couch_seat((-H - 0.3 - 2.0, 0.0, 7.6 - 0.5), 0.0, 0.3, back=0.02)
-    member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
     wz = (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2
+    pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.55, back=0.02)
+    member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
     pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, -0.55, back=0.02)
     member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
     pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.0, back=0.02)
     member(s, items, "vocals", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
-    member(s, items, "guitar", (-1.25, 0.0, 5.3), 60.0, "Floor", seat_height=0.1, look_at=drummer_head)
+    member(s, items, "guitar", (3.3, 0.0, 1.2), -30.0, "Floor", seat_height=0.1, look_at=drummer_head)
 
 
-# ---- the record collection (DRU-103) ------------------------------------------------------------
-# The front wall either side of where the overview stands is free; the record wall takes the part
-# to the right of the door (x -0.7 to -4.0, as the room sees it facing the wall). Four stacks of
-# walnut cube modules, each storage unit its own module appearing with the unit: the tapes' stack
-# (stack and shoebox side by side on the floor, the crate's two cubes on them, the rack's on top),
-# the tape wall's six cubes, the vinyl wall's six, the vinyl's stack (lean and crate, the cabinet,
-# the shelves). A unit of one format only ever comes after the ones before it, so a module standing
-# on an earlier unit's never floats. The ten most played hang over it all in black frames.
+# ---- the record collection (DRU-103; moved to the right wall for DRU-120) ----------------------
+# The back of the right wall, from the trophies' tally to the back wall (z 4.93 to 8.19), with the
+# rest of COLLECTION: the trophies, the turntable and the library's record cube are just in front
+# of it. Four stacks of walnut cube modules, each storage unit its own module appearing with the
+# unit; the earliest units nearest the trophies, so a small collection isn't strung along the
+# wall: the tapes' stack (stack and shoebox side by side on the floor, the crate's two cubes on
+# them, the rack's on top), the vinyl's stack (lean and crate, the cabinet, the shelves), the tape
+# wall's six cubes, the vinyl wall's six in the corner. A unit of one format only ever comes after
+# the ones before it, so a module standing on an earlier unit's never floats. The ten most played
+# hang over it all in black frames.
+#
+# Positions along the wall are room z ("across": the room's right as it faces the wall is -z, so
+# a module's column 0, on the left as seen, is its +z end); into a cell is +x, from the cubes'
+# front edge XF to the wall.
 
-FRONT = -1.6                 # the front wall's face
-CZ = FRONT + 0.38            # the cubes' front edge (walnut_cubes' depth)
 CELL, BOARD = 0.36, 0.025
 TAPE_LAYER = 0.125           # a tape cell's insert shelves, a layer this far apart
 SPINE = (0.9, 0.88, 0.84)
 REEL_BOX = (0.5, 0.36, 0.22)
+TURN = -90.0                 # the cells' pieces were laid out facing the room along +z: this turns them to face -x
+
+
+def _at(across, y, into):
+    """A room point in the record wall: across is room z, into how far into a cell from its front."""
+    return (round(XF + into, 4), round(y, 4), round(across, 4))
 
 
 def _cells(columns, rows, plinth):
     """walnut_cubes' cells, worked out before it is built: (bottom of each row from the module's
-    floor, the middle across of each column in its own frame, +x the room's right as it faces it)."""
+    floor, the middle across of each column in its own frame, + the room's right as it faces it)."""
     wide = columns * CELL + (columns + 1) * BOARD
     bottoms = [plinth + BOARD + r * (CELL + BOARD) for r in range(rows)]
     centres = [-wide / 2 + BOARD + CELL / 2 + c * (CELL + BOARD) for c in range(columns)]
     return bottoms, centres
 
 
-def _module_cells(x, y, columns, rows):
-    """Each cell's (middle across in room x, floor y) for a module whose front edge's middle is at
-    room x, standing at height y; [row][column], row 0 the bottom, column 0 on the left as seen."""
+def _module_cells(z, y, columns, rows):
+    """Each cell's (middle across in room z, floor y) for a module whose front edge's middle is at
+    room z, standing at height y; [row][column], row 0 the bottom, column 0 on the left as seen."""
     plinth = 0.06 if y == 0.0 else 0.002
     bottoms, centres = _cells(columns, rows, plinth)
-    return [[(round(x - centres[c], 4), round(y + bottoms[r], 4)) for c in range(columns)] for r in range(rows)]
+    return [[(round(z - centres[c], 4), round(y + bottoms[r], 4)) for c in range(columns)] for r in range(rows)]
 
 
 def _local(marker_at, at):
     return tuple(round(at[i] - marker_at[i], 4) for i in range(3))
 
 
-def _module(s, marker, marker_at, name, x, y, columns, rows):
+def _module(s, marker, marker_at, name, z, y, columns, rows):
     """The unit's walnut cubes, under its first marker (positions under a marker are its own)."""
-    walnut_cubes(s, marker, name, _local(marker_at, (x, y, CZ)), columns, rows, facing="+z", plinth=0.06 if y == 0.0 else 0.002)
+    walnut_cubes(s, marker, name, _local(marker_at, _at(z, y, 0.0)), columns, rows, facing="-x", plinth=0.06 if y == 0.0 else 0.002)
 
 
 def _tape_inserts(s, marker, marker_at, cell, name, layers=3):
     """Thin walnut shelves across a tape cell, one under each layer of tapes but the bottom."""
-    x, y = cell
+    z, y = cell
     for k in range(1, layers):
-        s.box(f"{name} Insert {k}", marker, _local(marker_at, (x, y + k * TAPE_LAYER - 0.005, CZ - 0.18)), (CELL - 0.004, 0.01, 0.34), WALNUT, rough=0.5)
+        s.box(f"{name} Insert {k}", marker, _local(marker_at, _at(z, y + k * TAPE_LAYER - 0.005, 0.18)), (0.34, 0.01, CELL - 0.004), WALNUT, rough=0.5)
 
 
 def _tape_cell(s, shows, unit, cell, layers, name, host=None):
     """A tape cell: runs of tapes on three layers, spines to the room. host: (marker, its position)
     that the cell's inserts go under (the unit's first marker); none: this cell's first run is it."""
-    x, y = cell
+    z, y = cell
     first = None
     for k, cap in enumerate(layers):
         if cap <= 0:
             continue
-        at = (x, round(y + k * TAPE_LAYER, 4), CZ - 0.075)
-        e = tape_run(s, shows, f"{name} {k}", at, "+z", unit, cap)
+        at = _at(z, y + k * TAPE_LAYER, 0.075)
+        e = tape_run(s, shows, f"{name} {k}", at, "-x", unit, cap)
         if first is None:
             first = (e, at)
     host = host or first
@@ -571,125 +594,132 @@ def _tape_cell(s, shows, unit, cell, layers, name, host=None):
 
 
 def _vinyl_cell(s, shows, unit, cell, cap, name):
-    x, y = cell
-    at = (x, y, CZ - 0.175)
-    return record_row(s, shows, name, at, (-1.0, 0.0, 0.0), unit, cap, spacing=0.016, lean=3.0), at
+    z, y = cell
+    at = _at(z, y, 0.175)
+    return record_row(s, shows, name, at, (0.0, 0.0, -1.0), unit, cap, spacing=0.016, lean=3.0), at
 
 
 def _face_cell(s, shows, unit, cell, cap, name):
-    x, y = cell
-    at = (x, y, round(CZ - 0.02 - cap * 0.008, 4))
-    return record_face_out(s, shows, name, at, "+z", unit, cap, spacing=0.016, lean=12.0), at
+    z, y = cell
+    at = _at(z, y, 0.02 + cap * 0.008)
+    return record_face_out(s, shows, name, at, "-x", unit, cap, spacing=0.016, lean=12.0), at
 
 
 def _reel_boxes(s, marker, marker_at, cell, name):
     """A cell of quarter-inch reel boxes, the studio's own masters: three lying, two leaning."""
-    x, y = cell
+    z, y = cell
     for k in range(3):
-        s.box(f"{name} Reel Box {k}", marker, _local(marker_at, (x + 0.01 * (k - 1), y + 0.014 + k * 0.028, CZ - 0.18)), (0.28, 0.026, 0.28), REEL_BOX,
-              rot=(0.0, 4.0 * (k - 1), 0.0), rough=0.85)
-        s.box(f"{name} Reel Spine {k}", marker, _local(marker_at, (x + 0.01 * (k - 1), y + 0.014 + k * 0.028, CZ - 0.039)), (0.2, 0.012, 0.002), SPINE,
-              rot=(0.0, 4.0 * (k - 1), 0.0), rough=0.9, shadows=False)
+        s.box(f"{name} Reel Box {k}", marker, _local(marker_at, _at(z + 0.01 * (k - 1), y + 0.014 + k * 0.028, 0.18)), (0.28, 0.026, 0.28), REEL_BOX,
+              rot=(0.0, 4.0 * (k - 1) + TURN, 0.0), rough=0.85)
+        s.box(f"{name} Reel Spine {k}", marker, _local(marker_at, _at(z + 0.01 * (k - 1), y + 0.014 + k * 0.028, 0.039)), (0.2, 0.012, 0.002), SPINE,
+              rot=(0.0, 4.0 * (k - 1) + TURN, 0.0), rough=0.9, shadows=False)
     for k in range(2):
-        s.box(f"{name} Reel Lean {k}", marker, _local(marker_at, (x - 0.06 + k * 0.03, y + 0.235, CZ - 0.25 - k * 0.03)), (0.28, 0.28, 0.026), REEL_BOX,
-              rot=(-8.0, 0.0, 0.0), rough=0.85)
+        s.box(f"{name} Reel Lean {k}", marker, _local(marker_at, _at(z - 0.06 + k * 0.03, y + 0.235, 0.25 + k * 0.03)), (0.28, 0.28, 0.026), REEL_BOX,
+              rot=(-8.0, TURN, 0.0), rough=0.85)
 
 
 def _plant(s, marker, marker_at, cell, name):
     """A little potted plant in a cell."""
-    x, y = cell
-    s.box(f"{name} Pot", marker, _local(marker_at, (x, y + 0.06, CZ - 0.18)), (0.13, 0.12, 0.13), (0.86, 0.84, 0.8), shape="Cylinder", rough=0.6)
+    z, y = cell
+    s.box(f"{name} Pot", marker, _local(marker_at, _at(z, y + 0.06, 0.18)), (0.13, 0.12, 0.13), (0.86, 0.84, 0.8), shape="Cylinder", rough=0.6)
     rnd = random.Random(sum(map(ord, name)))
     for k in range(7):
-        s.box(f"{name} Leaf {k}", marker, _local(marker_at, (x + rnd.uniform(-0.07, 0.07), y + 0.16 + rnd.uniform(0.0, 0.1), CZ - 0.18 + rnd.uniform(-0.07, 0.07))),
-              (0.12, 0.02, 0.07), (0.2, 0.42, 0.17), rot=(rnd.uniform(-30, 30), rnd.uniform(0, 180), rnd.uniform(-25, 25)), shape="Sphere", rough=0.7)
+        side = rnd.uniform(-0.07, 0.07)
+        up = rnd.uniform(0.0, 0.1)
+        out = rnd.uniform(-0.07, 0.07)
+        s.box(f"{name} Leaf {k}", marker, _local(marker_at, _at(z + side, y + 0.16 + up, 0.18 - out)),
+              (0.12, 0.02, 0.07), (0.2, 0.42, 0.17), rot=(rnd.uniform(-30, 30), rnd.uniform(0, 180) + TURN, rnd.uniform(-25, 25)), shape="Sphere", rough=0.7)
 
 
 def _monitor(s, marker, marker_at, cell, name):
     """A little white nearfield monitor standing in a cell, facing the room."""
-    x, y = cell
-    s.box(f"{name} Cabinet", marker, _local(marker_at, (x, y + 0.13, CZ - 0.14)), (0.17, 0.26, 0.2), (0.9, 0.9, 0.88), rough=0.4)
-    s.box(f"{name} Woofer", marker, _local(marker_at, (x, y + 0.095, CZ - 0.039)), (0.12, 0.006, 0.12), (0.12, 0.12, 0.13), rot=(90, 0, 0), shape="Cylinder")
-    s.box(f"{name} Tweeter", marker, _local(marker_at, (x, y + 0.205, CZ - 0.039)), (0.04, 0.006, 0.04), (0.12, 0.12, 0.13), rot=(90, 0, 0), shape="Cylinder")
+    z, y = cell
+    s.box(f"{name} Cabinet", marker, _local(marker_at, _at(z, y + 0.13, 0.14)), (0.2, 0.26, 0.17), (0.9, 0.9, 0.88), rough=0.4)
+    s.box(f"{name} Woofer", marker, _local(marker_at, _at(z, y + 0.095, 0.039)), (0.12, 0.006, 0.12), (0.12, 0.12, 0.13), rot=(90, TURN, 0), shape="Cylinder")
+    s.box(f"{name} Tweeter", marker, _local(marker_at, _at(z, y + 0.205, 0.039)), (0.04, 0.006, 0.04), (0.12, 0.12, 0.13), rot=(90, TURN, 0), shape="Cylinder")
+
+
+RECORD_WALL = (4.93, 8.19)   # the record wall along the right wall: z from, z to
+RECORD_WALL_MID = round((RECORD_WALL[0] + RECORD_WALL[1]) / 2, 4)
 
 
 def collection(s, items):
-    """The player's records (Tools/Hideout/records_dress.py): the record wall on the front wall, the
-    ten most played over it, the radio song's record on the turntable."""
+    """The player's records (Tools/Hideout/records_dress.py): the record wall on the back of the
+    right wall, the ten most played over it, the radio song's record on the turntable."""
     shows = s.group("Collection", items)
-    # The tapes' stack: x -0.7 to -1.5.
-    tx = -1.1
-    band0 = [_module_cells(tx + 0.205, 0.0, 1, 1)[0][0], _module_cells(tx - 0.205, 0.0, 1, 1)[0][0]]
+    # The tapes' stack: z 4.93 to 5.75, by the trophies' tally.
+    tz = 5.34
+    band0 = [_module_cells(tz + 0.205, 0.0, 1, 1)[0][0], _module_cells(tz - 0.205, 0.0, 1, 1)[0][0]]
     stack_cell = band0[0]
-    at = (stack_cell[0], stack_cell[1], CZ - 0.16)
+    at = _at(stack_cell[0], stack_cell[1], 0.16)
     e = tape_pile(s, shows, "Tape Stack", at)
-    _module(s, e, at, "Tape Stack Cube", tx + 0.205, 0.0, 1, 1)
+    _module(s, e, at, "Tape Stack Cube", tz + 0.205, 0.0, 1, 1)
     first, first_at = e, at        # in the room as soon as anything is owned, as the wall is
     e, at = _tape_cell(s, shows, "tape-shoebox", band0[1], (9, 8), "Shoebox Tapes")
-    _module(s, e, at, "Shoebox Cube", tx - 0.205, 0.0, 1, 1)
+    _module(s, e, at, "Shoebox Cube", tz - 0.205, 0.0, 1, 1)
     y1 = 0.47
-    crate = _module_cells(tx, y1, 2, 1)[0]
+    crate = _module_cells(tz, y1, 2, 1)[0]
     e, at = _tape_cell(s, shows, "tape-crate", crate[0], (10, 10), "Crate Tapes")
-    _module(s, e, at, "Tape Crate Cubes", tx, y1, 2, 1)
+    _module(s, e, at, "Tape Crate Cubes", tz, y1, 2, 1)
     _reel_boxes(s, e, at, crate[1], "Crate")
     y2 = round(y1 + 0.002 + CELL + 2 * BOARD, 4)
-    rack = _module_cells(tx, y2, 2, 1)[0]
+    rack = _module_cells(tz, y2, 2, 1)[0]
     e, at = _tape_cell(s, shows, "tape-rack", rack[0], (14, 13, 13), "Rack Tapes")
-    _module(s, e, at, "Tape Rack Cubes", tx, y2, 2, 1)
-    hx, hy = rack[1]
-    s.prop("Rack Headphones", e, "Assets/Hideout/Models/Headphones.obj", _local(at, (hx, hy + 0.27, CZ - 0.16)), yaw=180.0)
+    _module(s, e, at, "Tape Rack Cubes", tz, y2, 2, 1)
+    hz, hy = rack[1]
+    s.prop("Rack Headphones", e, "Assets/Hideout/Models/Headphones.obj", _local(at, _at(hz, hy + 0.27, 0.16)), yaw=180.0 + TURN)
     # The tape wall: six cubes on the floor, the top two of tapes (left first), reel boxes and a
     # plant in the middle, a pair of little monitors at the bottom, so a wall still waiting for its
     # tapes isn't bare.
-    wx = -1.925
-    wall = _module_cells(wx, 0.0, 2, 3)
+    wz = 6.99
+    wall = _module_cells(wz, 0.0, 2, 3)
     e, at = _tape_cell(s, shows, "tape-wall", wall[2][0], (16, 16, 16), "Tape Wall A")
-    _module(s, e, at, "Tape Wall Cubes", wx, 0.0, 2, 3)
+    _module(s, e, at, "Tape Wall Cubes", wz, 0.0, 2, 3)
     _tape_cell(s, shows, "tape-wall", wall[2][1], (16, 16), "Tape Wall B", host=(e, at))
     _reel_boxes(s, e, at, wall[1][0], "Tape Wall")
     _plant(s, e, at, wall[1][1], "Tape Wall")
     _monitor(s, e, at, wall[0][0], "Tape Wall Monitor L")
     _monitor(s, e, at, wall[0][1], "Tape Wall Monitor R")
-    # The vinyl wall: the top row first (a face-out cell, then spines), then the middle; reel
-    # boxes and a plant at the bottom.
-    vx = -2.75
-    wall = _module_cells(vx, 0.0, 2, 3)
+    # The vinyl wall, in the back corner: the top row first (a face-out cell, then spines), then
+    # the middle; reel boxes and a plant at the bottom.
+    vz = 7.79
+    wall = _module_cells(vz, 0.0, 2, 3)
     e, at = _face_cell(s, shows, "vinyl-wall", wall[2][0], 10, "Vinyl Wall A")
-    _module(s, e, at, "Vinyl Wall Cubes", vx, 0.0, 2, 3)
+    _module(s, e, at, "Vinyl Wall Cubes", vz, 0.0, 2, 3)
     _vinyl_cell(s, shows, "vinyl-wall", wall[2][1], 20, "Vinyl Wall B")
     _vinyl_cell(s, shows, "vinyl-wall", wall[1][0], 20, "Vinyl Wall C")
     _face_cell(s, shows, "vinyl-wall", wall[1][1], 10, "Vinyl Wall D")
     _reel_boxes(s, e, at, wall[0][0], "Vinyl Wall")
     _plant(s, e, at, wall[0][1], "Vinyl Wall")
-    # The vinyl's stack: x -3.18 to -3.97.
-    sx = -3.575
-    band0 = [_module_cells(sx + 0.205, 0.0, 1, 1)[0][0], _module_cells(sx - 0.205, 0.0, 1, 1)[0][0]]
+    # The vinyl's stack: z 5.76 to 6.58, beside the tapes'.
+    sz = 6.17
+    band0 = [_module_cells(sz + 0.205, 0.0, 1, 1)[0][0], _module_cells(sz - 0.205, 0.0, 1, 1)[0][0]]
     e, at = _face_cell(s, shows, "vinyl-lean", band0[0], 5, "Vinyl Lean")
-    _module(s, e, at, "Vinyl Lean Cube", sx + 0.205, 0.0, 1, 1)
+    _module(s, e, at, "Vinyl Lean Cube", sz + 0.205, 0.0, 1, 1)
     e, at = _vinyl_cell(s, shows, "vinyl-crate", band0[1], 15, "Vinyl Crate")
-    _module(s, e, at, "Vinyl Crate Cube", sx - 0.205, 0.0, 1, 1)
-    cab = _module_cells(sx, y1, 2, 1)[0]
+    _module(s, e, at, "Vinyl Crate Cube", sz - 0.205, 0.0, 1, 1)
+    cab = _module_cells(sz, y1, 2, 1)[0]
     e, at = _vinyl_cell(s, shows, "vinyl-cabinet", cab[0], 12, "Cabinet Spines")
-    _module(s, e, at, "Vinyl Cabinet Cubes", sx, y1, 2, 1)
+    _module(s, e, at, "Vinyl Cabinet Cubes", sz, y1, 2, 1)
     _face_cell(s, shows, "vinyl-cabinet", cab[1], 8, "Cabinet Faces")
-    shelves = _module_cells(sx, y2, 2, 1)[0]
+    shelves = _module_cells(sz, y2, 2, 1)[0]
     e, at = _vinyl_cell(s, shows, "vinyl-shelves", shelves[0], 20, "Shelves A")
-    _module(s, e, at, "Vinyl Shelves Cubes", sx, y2, 2, 1)
+    _module(s, e, at, "Vinyl Shelves Cubes", sz, y2, 2, 1)
     _vinyl_cell(s, shows, "vinyl-shelves", shelves[1], 20, "Shelves B")
     # The ten most played over it all, the gold pressings first, a picture light over each column.
-    mx, my = -2.34, 2.0
-    framed_wall(s, shows, "Most Played", (mx, my, FRONT), "+z", 10, 5, (0.035, 0.03, 0.028), spacing=0.42, gold_first=True)
+    mz, my = RECORD_WALL_MID, 2.0
+    framed_wall(s, shows, "Most Played", (H, my, mz), "-x", 10, 5, (0.035, 0.03, 0.028), spacing=0.42, gold_first=True)
     for c in range(5):
         # Under the first unit's marker, so a wall with nothing on it isn't lit up.
-        picture_light(s, first, f"Most Played Light {c}", _local(first_at, (round(mx + (2 - c) * 0.42, 4), 2.48, FRONT)), "+z", width=0.3, intensity=1.6,
+        picture_light(s, first, f"Most Played Light {c}", _local(first_at, (H, 2.48, round(mz + (2 - c) * 0.42, 4))), "-x", width=0.3, intensity=1.6,
                       reach=0.75)
     # A low warm fill in front of the cubes, so the first few modules aren't black in the records
-    # station's shot. Short enough that it lights nothing the overview (behind it) sees.
-    light(s, first, "Record Wall Fill", _local(first_at, (-2.35, 0.9, -0.95)), color=(1.0, 0.8, 0.58), intensity=2.5, range_=2.0)
-    # Two ceiling spots washing the cubes (the front wall is otherwise in the dark).
-    for i, x in enumerate((-1.5, -3.2)):
-        at = (x, TOP - 0.06, 0.5)
-        aim = (x - 0.05, 0.55, FRONT)
+    # station's shot.
+    light(s, first, "Record Wall Fill", _local(first_at, (XF - 0.27, 0.9, RECORD_WALL_MID)), color=(1.0, 0.8, 0.58), intensity=2.5, range_=2.0)
+    # Two ceiling spots washing the cubes.
+    for i, z in enumerate((5.75, 7.45)):
+        at = (H - 2.1, TOP - 0.06, z)
+        aim = (H, 0.55, z + 0.05)
         pitch, yaw, _ = look_rotation(at, aim)
         s.box(f"Record Wall Can {i}", shows, at, (0.1, 0.1, 0.1), BLACK, rot=(pitch + 90.0, yaw, 0.0), shape="Cylinder", metallic=0.6)
         light(s, shows, f"Record Wall Spot {i}", at, kind="Spot", color=(1.0, 0.88, 0.7), intensity=20.0, range_=6.0, rot=look_rotation(at, aim),
@@ -701,6 +731,65 @@ def collection(s, items):
     lamp = (rx - 0.35, 1.55, rz - 0.15)
     light(s, s.studio_radio, "Turntable Spot", lamp, kind="Spot", color=(1.0, 0.85, 0.65), intensity=4.0, range_=2.0,
           rot=look_rotation(lamp, (rx, 0.82, rz - 0.15)), inner=12.0, outer=24.0)
+
+
+def front_end_menu(s, items, stations, marks):
+    """The front-end menu's parts of the room (Docs/Hideout-and-Progression.md -> The studio): PLAY
+    the left and the kit (the gig board, the practice pad, the laptop on its side table, the
+    kit), COLLECTION the right wall (the trophies, the turntable, the record wall behind them),
+    ARCADE the slot cabinet against the vocal booth with a mic stand beside it, BAND the lounge
+    (the couch, the wishlist's chart stand) with the band's name on the kick, SETTINGS the console
+    through the control room glass. Each category has its view (HideoutZone): the eye a step from
+    the overview's, so moving between them reads as a head turn, and the category's props right of
+    the menu's list."""
+    # The laptop's side table: a walnut top on a black pedestal, turned with the laptop.
+    lx, lz = LAPTOP
+    top = s.box("Laptop Table Top", items, (lx, LAPTOP_TOP - 0.0175, lz), (0.52, 0.035, 0.42), WALNUT, rot=(0, LAPTOP_YAW, 0), rough=0.45)
+    rod(s, items, "Laptop Table Pedestal", (lx, 0.02, lz), (lx, LAPTOP_TOP - 0.035, lz), 0.03, BLACK, metallic=0.5)
+    s.box("Laptop Table Foot", items, (lx, 0.012, lz), (0.36, 0.024, 0.36), BLACK, shape="Cylinder", metallic=0.5, rough=0.4)
+    # The mic stand the singer tries out the vocal test on, by the cabinet, its mic toward the room.
+    s.prop("Vocal Test Mic", items, "Assets/Models/Instruments/Runtime/MicStand.obj", MIC, yaw=180.0)
+    mic = (MIC[0], 1.52, MIC[2] - 0.17)
+    station(s, stations, "Vocal Test", "VocalTest", mic, (0.55, 0.1, -1.4), 40, label_at=(MIC[0], 1.85, MIC[2]))
+    # The band: the lounge (picked, the band panel opens over the overview); its name: the kick.
+    wz = (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2
+    station(s, stations, "The Band", "Band", (H - 0.75, 1.15, wz), (-2.2, 0.4, -1.3), 50, label_at=(H - 0.75, 1.5, 3.0))
+    station(s, stations, "Band Name", "BandName", (0.4, 0.31, 5.37), (0.1, 0.4, -2.2), 40, label_at=(0.7, 0.85, 5.3))
+    # The views, one per category (FrontEnd.json's zones). The overview's eye is (0.1, 1.75, -1.35).
+    zone(s, marks, "play", (-0.3, 1.75, -1.35), (-3.54, 1.02, 3.64), 62.0)
+    zone(s, marks, "collection", (-0.4, 2.25, -1.35), (2.08, 1.73, 4.09), 36.0)
+    zone(s, marks, "arcade", (0.4, 1.75, -1.35), (-2.75, 0.97, 3.69), 34.0)
+    zone(s, marks, "band", (0.7, 2.0, -1.35), (0.6, 0.45, 4.44), 66.0)
+    zone(s, marks, "settings", (-0.5, 1.95, -0.85), (-4.96, 1.74, 3.16), 30.0)
+
+
+def console_light(s, items):
+    """SETTINGS looks through the control room glass at the console from the live room's front,
+    where only the console's far end shows through the window: a second screen with the session
+    on it stands on that end turned to the glass, a pendant hangs over it (its shade lit, a soft
+    warm glow), a ceiling spot near the glass washes the faders there, and a low green spill
+    comes off the meter bridge, so the desk reads as a desk from across the room without lifting
+    the room."""
+    x0 = -H - 0.3
+    cx, cz = x0 - 1.5, 5.1             # the console's middle across, and the end the live room sees
+    drop = (cx + 0.15, 2.35, cz + 0.35)
+    rod(s, items, "Console Pendant Cord", (drop[0], TOP, drop[2]), (drop[0], drop[1] + 0.08, drop[2]), 0.01, BLACK, shadows=False)
+    shade = s.box("Console Pendant", items, drop, (0.42, 0.16, 0.42), (0.16, 0.13, 0.1), shape="Cylinder", metallic=0.6, rough=0.4,
+                  emissive=(1.0, 0.72, 0.42), emissive_intensity=1.2)
+    glow_light(shade, color=(1.0, 0.72, 0.44), intensity=5.0, range_=3.2)
+    spot = (x0 - 0.35, TOP - 0.1, cz + 0.3)
+    light(s, items, "Console Spot", spot, kind="Spot", color=(1.0, 0.84, 0.64), intensity=12.0, range_=4.5,
+          rot=look_rotation(spot, (cx - 0.1, 0.9, cz)), inner=18.0, outer=38.0)
+    light(s, items, "Meter Bridge Spill", (cx + 0.3, 1.25, cz), color=(0.4, 1.0, 0.55), intensity=1.5, range_=1.6)
+    # The second screen: the session's arrange page, on a short stand on the meter bridge, turned
+    # to the window (its face the box's -Z, as the overview sees it).
+    at = (cx + 0.4, 1.47, cz - 0.15)
+    rod(s, items, "Console Screen Stand", (at[0], 1.22, at[2]), (at[0], at[1] - 0.12, at[2]), 0.02, BLACK, metallic=0.5)
+    s.box("Console Screen Bezel", items, at, (0.74, 0.46, 0.03), (0.05, 0.05, 0.06), rot=(0, -43.5, 0), rough=0.4)
+    face = (round(at[0] + 0.017 * math.sin(math.radians(-43.5 + 180.0)), 4), at[1], round(at[2] + 0.017 * math.cos(math.radians(-43.5 + 180.0)), 4))
+    screen = textured(s.box("Console Screen", items, face, (0.7, 0.42, 0.006), (1, 1, 1), rot=(0, -43.5, 0), rough=0.2, shadows=False), "DawScreen",
+                      emissive=True, emissive_intensity=1.6)
+    glow_light(screen, color=(0.55, 0.7, 1.0), intensity=1.5, range_=1.8)
 
 
 def build_studio():
@@ -742,15 +831,16 @@ def build_studio():
     clock_hands(s, items, (-H + 0.036, cy, cz), "+x", 0.15)
     tone = s.group("Room Tone", root)
     sound(s, tone, "Air", (0.0, TOP - 0.2, 3.0), "StudioAir", volume=0.2, near=1.0, far=10.0)
-    sound(s, tone, "Leslie", (3.95, 0.9, D - 0.5), "AmpHum", volume=0.12, near=0.5, far=4.0)
+    sound(s, tone, "Leslie", (1.4, 0.9, D - 0.5), "AmpHum", volume=0.12, near=0.5, far=4.0)
     # The way in: from the drummer's shoulder, back out to the door.
     view(s, marks, (0.1, 1.75, -1.35), (0.2, 1.2, 6.0), 58.0, intro_eye=(0.75, 1.3, 4.5), intro_target=(0.4, 1.0, 6.4))
     band(s, items)
     later(s, lambda: s.prop("Reel-to-Reel", items, "Assets/Hideout/Models/ReelToReel.obj", (H - 0.22, 0.45, 4.675), yaw=90))
     later(s, lambda: collection(s, items))
-    # The records station: the record wall on the right of the picture, the panel's side clear.
-    # The wall is behind the overview's camera, so the label sits on the record cube by the hi-fi.
-    later(s, lambda: records_station(s, stations, (-1.15, 1.1, -1.4), (0.15, 0.65, 5.6), 52.0, label_at=RECORD_CUBE_LABEL))
+    # The records station: the record wall on the right of the picture, the panel's side clear: the
+    # camera looks at the wall's far end from by the lounge, so the wall runs off to the right of
+    # it. Its tag sits on the wall over the first two stacks.
+    later(s, lambda: records_station(s, stations, (4.3, 0.9, 7.9), (-3.3, 0.8, -5.3), 48.0, label_at=(4.35, 1.5, 5.75)))
     # The story's keepsakes (Tools/Hideout/story_items.py): everything the band brought, the
     # rafter banner over the console (seen through the glass), the headline ticket framed beside
     # the first tip, the Hall of Fame stand by the kit.
@@ -772,6 +862,13 @@ def build_studio():
     # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
     # nothing under it, for the new items' tour and the wishlist's SHOW ME).
     later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.4, 0.75, 5.95), view=(0.3, 0.6, -2.3)))
-    # DRUM ROLL, the slot machine: against the vocal booth's front, right of the gig board.
-    later(s, lambda: slot_machine(s, stations, (-2.45, 0.0, 5.7), yaw=-8.0, glow=1.0))
+    # DRUM ROLL, the slot machine: against the vocal booth's front, right of the gig board; its
+    # station in the stations group (room space), its tag over the cabinet.
+    later(s, lambda: slot_machine(s, stations, SLOTS, yaw=-8.0, glow=1.0, station_parent=stations,
+                                 label_at=(SLOTS[0], 1.95, SLOTS[2] - 0.1)))
+    # The front-end menu's parts of the room (DRU-120): the laptop's table, the mic stand for VOCAL
+    # TEST, the band's stations and a view for each category.
+    later(s, lambda: front_end_menu(s, items, stations, marks))
+    # The console lit so it reads through the glass from SETTINGS' view.
+    later(s, lambda: console_light(s, items))
     return s

@@ -383,6 +383,7 @@ private:
     std::vector<StorySkyKey> m_storyStretch;
     std::vector<StorySkyKey> m_storyGather;
     std::vector<StorySkyKey> m_storySplit;
+    std::vector<StorySkyKey> m_storySwirl;
     void UpdateStoryStretch( double inSeconds );
     // The scene's VenueHold markers: the band's hands on what is on show (Band::Hold).
     void UpdateHolds();

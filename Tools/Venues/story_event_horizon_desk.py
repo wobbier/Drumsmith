@@ -241,15 +241,15 @@ DIAL_AT = top(DIAL[0], DIAL[1], 0.05)
 # flag -> (name, eye, aim, lens, seconds, then eye, aim, lens, what else the tag carries).
 SHOTS = {
     # Outside, from the hole's side: the rotunda and its two booms against the stars.
-    'establish_station': ('The station, from outside', (30.0, 30.0, 72.0), (0.0, 12.0, 2.0), 46, 9.0, (24.0, 25.0, 60.0), (0.0, 12.0, 2.0), 46, ''),
+    'establish_station': ('The station, from outside', (78, 48, 104), (11, 21, 7), 36, 9.1, (28, 26, 78), (1, 19, 5), 42, '/lin/calm'),
     # Inside, from high at the back of the house: the gala floor, the stage, the rings and the hole in the window.
-    'establish_hall': ('The Hall, from the back of the house', (0.0, 17.5, -24.5), (0.0, 9.0, 8.0), 62, 9.6, (0.0, 9.5, -19.0), (0.0, 8.0, 8.0), 58, ''),
+    'establish_hall': ('The Hall, from the back of the house', (-14, 12, -18), (1, 8, 5), 65, 9.7, (0, 4.5, -20), (0, 10, 11), 55, '/calm'),
     # The singer at the desk, from the house's left: "Hey Bob, I'm looking at what Jack was talking about".
     'control_desk': ('At the drive desk', (-1.7, TOP + 1.95, 0.1), (0.0, TOP + 1.3, 2.5), 36, 5.3, (-1.45, TOP + 1.95, 0.45), (0.0, TOP + 1.3, 2.5), 36, '/leadr'),
-    # "...a bright object": the hole, through the great window, from behind the rings.
-    'bright_object': ('The bright object', (0.0, 9.0, 16.0), by.HOLE, 60, 5.1, (0.0, 12.0, 22.0), by.HOLE, 50, ''),
+    # "...a bright object": clear the window mullions for the first unobstructed view of the disk.
+    'bright_object': ('The bright object', (-5, 13, 25.8), (-18, 45, 125), 61, 5.15, (1, 16, 32), by.HOLE, 50, '/lin/calm'),
     # "...obviously rotating": up at the rings from the floor.
-    'rotating': ('Up at the rings', (-6.5, 2.3, -4.0), (0.0, 14.5, 11.5), 62, 3.7, (-5.0, 2.4, -2.0), (0.0, 14.5, 11.5), 62, ''),
+    'rotating': ('Up at the rings', (-9, 3, 0), (0, 14, 11), 57, 3.75, (-4, 2, -3), (0, 14, 11), 57, '/lin/calm'),
     # Close on the singer speaking: "...way out in the distance. Certainly rotating in a very rhythmic fashion".
     'desk_voice': ('The voice on the loop', (1.5, TOP + 1.68, 0.7), (0.0, TOP + 1.6, 2.55), 28, 5.5, (1.3, TOP + 1.7, 0.9), (0.0, TOP + 1.6, 2.55), 28, '/leadl'),
     # "...the flashes come around almost on time": the drummer, waiting, and the kit wired to the rings.
@@ -257,9 +257,9 @@ SHOTS = {
     # "...up at about eleven o'clock": over the singer's shoulder, down on the dial that reads to 11.
     'eleven_oclock': ('The dial that goes to eleven', (-1.0, TOP + 1.9, 3.3), DIAL_AT, 34, 4.0, (-0.92, TOP + 1.82, 3.2), DIAL_AT, 34, ''),
     # "...ten or twelve Earth diameters": outside again, from behind the Hall, the hole past it.
-    'diameters': ('The Hall against the hole', (-34.0, 20.0, -58.0), (0.0, 16.0, 10.0), 50, 6.5, (-40.0, 22.0, -68.0), (0.0, 16.0, 10.0), 50, ''),
+    'diameters': ('The Hall against the hole', (-77, 9, -61), (-17, 25, 10), 44, 6.6, (-114, 1, -84), (-27, 28, 10), 41, '/lin/calm'),
     # "...but there's something out there": down the rings' own axis at the hole, pushing in.
-    'something_out_there': ('Something out there', (0.0, 6.6, -13.0), by.HOLE, 54, 5.4, (0.0, 9.0, -5.0), by.HOLE, 44, ''),
+    'something_out_there': ('Something out there', (0, 4.5, -20), by.HOLE, 49, 5.4, (0, 10.5, 0), by.HOLE, 49, '/calm'),
     # The fifth ring's lever, thrown as the drums come in: over the singer's other shoulder.
     'arm_fifth': ('The fifth lever', (0.98, TOP + 1.82, 3.22), top(LEVERS[0][0], LEVERS[0][1], 0.12), 34, 2.1, (0.92, TOP + 1.76, 3.14), top(LEVERS[0][0], LEVERS[0][1], 0.12), 31, '/calm/leadl'),
     # The break: the drive goes up.
@@ -268,6 +268,25 @@ SHOTS = {
     # then, for the drums' return: the dial is held clear of it, to its right).
     'to_eleven': ('Up to eleven', (-0.95, TOP + 1.76, 3.12), DIAL_AT, 30, 2.7, (-0.9, TOP + 1.7, 3.05), DIAL_AT, 27, '/calm/leadr'),
 }
+
+
+def opening_layout(s, cams, marks):
+    # Leave a processional aisle beneath the crane, continuing the line of the console
+    # and the drum riser. The galleries and the two banks of guests frame the stage.
+    s.keep_out('Centre aisle', marks, (0, 1, -14), 2.8, 21)
+
+    # A grazing light separates the unlit side of the dome from the sky on the reverse.
+    rim = s.story('Cold edge on the rotunda', cams, 'diameters', unless='something_out_there', fade=0.0)
+    at = (-45, 37, -9)
+    by.dark_light(s, 'Starlight on the gallery', rim, at, 'Spot', (0.32, 0.53, 1.0),
+                  2200, 65, rot=look_rotation(at, (-17, 18, -16)), inner=18, outer=40)
+
+    # Round the near boom, then pick up the same sweep inside the rotunda. The crane
+    # drops toward the audience on the common axis of the drive rings and the disk.
+    for flag, eye, aim, lens in (
+            ('establish_station', (53, 36, 94), (6, 20, 6), 38),
+            ('establish_hall', (-7, 6, -21), (1, 9, 7), 60)):
+        s.camera_spot(SHOTS[flag][0] + ', midway', cams, eye, aim, 'Custom', lens, f'story/{flag}/w1')
 
 
 def build(s, wreck, stays, cams, glow, model):
@@ -326,8 +345,7 @@ def build(s, wreck, stays, cams, glow, model):
     for flag, (name, eye, aim, lens, seconds, eye2, aim2, lens2, more) in SHOTS.items():
         s.camera_spot(name, cams, eye, aim, 'Custom', lens, f'story/{flag}/{seconds:g}{more}')
         s.camera_spot(name + ', after it', cams, eye2, aim2, 'Custom', lens2, f'story/{flag}/end')
-    # The outside is dark but for the hole: its light on the Hall for the shot from the hole's
-    # side. (From behind the Hall there is none: the rotunda is a shape against the disk.)
+    # Warm key from the disk for the opening approach.
     lit = s.story('Light on the outside (establish_station)', shown, 'establish_station', True, 0.0, unless='establish_hall')
     at = add(by.HALL_AT, mul(unit((0.35, 0.3, 1.0)), 112.0))
     by.dark_light(s, 'Outside light (establish_station)', lit, at, 'Spot', (1.0, 0.78, 0.56), 26000.0, 190.0, rot=look_rotation(at, (0.0, 10.0, 6.0)), inner=17, outer=28)

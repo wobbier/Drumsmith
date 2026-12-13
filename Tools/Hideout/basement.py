@@ -24,6 +24,7 @@ from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRA
 from hideoutgen import laptop_page, later, menu_only, milk_crate, records  # noqa: E402
 from hideoutgen import slot_machine  # noqa: E402
 from hideoutgen import records_station  # noqa: E402
+from hideoutgen import zone  # noqa: E402
 from laundry import SHIRTS, SPAN, line_height
 from records_dress import record_milk_crate, shoebox, tape_pile, taped_wall  # noqa: E402
 from story_items import place_all  # noqa: E402
@@ -35,11 +36,13 @@ JOIST = 2.15   # the joists' undersides
 STAIR_EDGE = -2.18
 STAIR_END = 1.78
 RECORD_CENTRE = (H - 0.015, 1.88, 4.6)
+SLOTS = (-2.5, 0.0, 5.64)     # the slot cabinet's foot (its front faces -z turned SLOTS_YAW)
+SLOTS_YAW = -8.0
+MIC = (-1.9, 0.0, 5.15)       # the vocal test's mic stand (MicStand.obj; its mic 1.5 m up, 0.17 m out)
 
 PLASTIC_RED = (0.62, 0.08, 0.07)
 PLASTIC_BLUE = (0.08, 0.2, 0.55)
 COPPER = (0.72, 0.42, 0.25)
-ORANGE = (0.95, 0.42, 0.08)
 PINK = (0.6, 0.4, 0.43)
 BULB_COLOURS = [(1.0, 0.12, 0.08), (0.1, 0.9, 0.2), (0.15, 0.35, 1.0), (1.0, 0.65, 0.08), (1.0, 0.25, 0.7)]
 
@@ -197,7 +200,8 @@ def back_wall(s, geo, items, lights):
     rod(s, items, "Cord Fan", (-1.7, 0.02, 5.5), (-1.55, 0.02, 4.75), 0.012, BLACK)
     # Posters either side.
     poster(s, items, "Poster Kick Drum Kids", "PosterKickDrumKids", (2.78, 1.72, D - 0.012), 0.42, 0.63, "-z", tilt=2.5)
-    poster(s, items, "Calendar", "Calendar", (-2.62, 1.5, D - 0.012), 0.36, 0.48, "-z", tilt=-1.0)
+    # (On the left wall by the rudiment chart: the slot cabinet has the back-left corner.)
+    poster(s, items, "Calendar", "Calendar", (-H + 0.012, 1.5, 1.95), 0.36, 0.48, "+x", tilt=-1.0)
     return cartons
 
 
@@ -226,17 +230,12 @@ def kit_corner(s, geo, items, stations, lights):
     s.prop("First Bucket", items, "Assets/Venues/StoryStadium/Models/Bucket.obj", (-1.0, 0.0, 3.75), yaw=23)
     s.prop("First Sticks", items, "Assets/Venues/StoryStadium/Models/Sticks.obj", (-1.0, 0.367, 3.75), yaw=-18)
     for i, (x, z) in enumerate(((-0.62, 3.52), (-1.28, 3.38)), start=1):
-        s.box(f"Bucket {i}", items, (x, 0.19, z), (0.3, 0.38, 0.3), ORANGE, shape="Cylinder", rough=0.55)
-        s.box(f"Bucket Rim {i}", items, (x, 0.012, z), (0.32, 0.024, 0.32), (0.85, 0.35, 0.06), shape="Cylinder")
-        rod(s, items, f"Pail Grip {i}", (x - 0.08, 0.21, z - 0.13), (x + 0.08, 0.21, z - 0.13),
-            0.018, OFFWHITE)
+        s.prop(f"Bucket {i}", items, "Assets/Hideout/Models/PracticePail.obj", (x, 0, z), yaw=25 if i == 1 else -32)
     # The setlist, taped to the floor: the last songs played (the radio's, before there are any).
     setlist(s, items, (0.66, 0.003, 3.55), -12.0)
     # The amp the settings live in, its power light on.
     amp = (1.45, 0.0, 4.65)
-    s.box("Amp", stations, (amp[0], 0.32, amp[2]), (0.62, 0.64, 0.32), (0.07, 0.07, 0.07), rough=0.6)
-    s.box("Amp Grille", stations, (amp[0], 0.28, amp[2] - 0.165), (0.55, 0.45, 0.01), (0.16, 0.14, 0.12), rough=0.95)
-    s.box("Amp Panel", stations, (amp[0], 0.57, amp[2] - 0.165), (0.55, 0.06, 0.01), (0.7, 0.6, 0.4), metallic=0.6, rough=0.3)
+    s.prop("Amp", stations, "Assets/Hideout/Models/PracticeCombo.obj", amp)
     s.box("Amp Light", stations, (amp[0] + 0.22, 0.57, amp[2] - 0.172), (0.016, 0.016, 0.006), (1, 0.1, 0.05), shape="Sphere",
           emissive=(1.0, 0.1, 0.05), emissive_intensity=8.0, shadows=False)
     station(s, stations, "Mixer", "Mixer", (amp[0], 0.45, amp[2]), (-0.5, 0.65, -1.4), 45, label="SETTINGS")
@@ -528,11 +527,13 @@ def front(s, geo, items, stations):
 
 
 def wishlist(s, items, stations):
-    """The gear wishlist, a notebook page taped to the steel post where it can't be missed: each
-    thing ticked off once it's in (HideoutReadout Wishlist). The Wishlist station opens the whole
-    list, with how to get each one."""
-    x, y, z = -1.65, 1.44, 2.6
+    """The gear wishlist, a notebook page taped to the wall over the couch, in the lounge (BAND's
+    part of the room): each thing ticked off once it's in (HideoutReadout Wishlist). The Wishlist
+    station opens the whole list, with how to get each one."""
+    x, y, z = H - 0.006, 1.52, 2.12
     page = s.group("Wishlist", items, (x, y, z))
+    # Built facing -z; turned to face the room from the right wall (-x).
+    page.components[0]["Rotation"] = [0.0, 90.0, 0.0]
     textured(s.box("Wishlist Page", page, (0.0, 0.0, 0.0), (0.27, 0.35, 0.003), (1, 1, 1), rot=(0, 0, 2.0), rough=0.9, shadows=False),
              "Notebook", emissive=True, emissive_intensity=0.4)
     for k, dx in enumerate((-0.09, 0.09)):
@@ -542,7 +543,8 @@ def wishlist(s, items, stations):
         p = (-0.098, 0.104 - i * 0.0202, -0.003)
         readout(scrawl(s, page, f"Wish {i}", p, "", 0.017, (0.12, 0.16, 0.42), align="Left", anchor="Bottom", tilt=2.0), "Wishlist", item=item)
     scrawl(s, page, "Wishlist Footnote", (0.03, -0.165, -0.003), "(ask for xmas??)", 0.014, (0.55, 0.08, 0.08), tilt=4.0)
-    station(s, stations, "Wishlist", "Wishlist", (x, y, z), (0.35, 0.1, -0.8), 38)
+    # Its tag over the page, not on it.
+    station(s, stations, "Wishlist", "Wishlist", (x - 0.01, y, z), (-0.8, 0.35, -0.25), 38, label_at=(x - 0.01, y + 0.4, z))
 
 
 def stand_ins(s, items):
@@ -677,28 +679,59 @@ def progression_dressing(s, items, cartons, desk, neon):
 
 def band(s, items):
     """Where the band hangs out once it's hired (HideoutMember), watching the drummer: the bassist
-    sunk into the couch, the guitarist on the floor in front of it, the singer at the foot of the
-    stairs, the keys player on the stairs."""
+    sunk into the couch, the keys player perched on its far end, the guitarist and the singer on
+    the floor in front of its near end: the lounge, BAND's part of the room. Kept low and to the
+    front, so COLLECTION's view of the right wall sees past them."""
     drummer_head = (0.0, 1.15, 5.2)
     pos, yaw = couch_seat((2.74, 0.0, 2.15), 90.0, -0.05, back=0.02)
     member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
     member(s, items, "guitar", (1.95, 0.0, 1.6), -115.0, "Floor", seat_height=0.1, look_at=drummer_head)
-    member(s, items, "vocals", (-1.95, 0.0, 0.85), 60.0, "Stand", phone=True, look_at=drummer_head)
-    member(s, items, "keys", (-2.7, 0.0, 1.34), 0.0, "Perch", seat_height=0.47, look_at=drummer_head)
+    member(s, items, "vocals", (1.95, 0.0, 0.7), -45.0, "Floor", seat_height=0.1, phone=True, look_at=drummer_head)
+    keys, keys_yaw = couch_seat((2.74, 0.0, 2.15), 90.0, 0.62)
+    member(s, items, "keys", keys, keys_yaw, "Perch", seat_height=0.52, look_at=drummer_head)
 
 
 def collection(s, items):
     """The player's own records (Tools/Hideout/records_dress.py), each storage unit's furniture
     appearing with the unit: the first three tapes piled by the boombox, then a shoebox of them on
-    the floor by the keys; the first records in a blue milk crate under the gig board, a red one
-    beside it later, their covers to the room. The three most played are taped to the egg cartons left of the sheet."""
+    the floor by the keys; the first records in a blue milk crate against the right wall under the
+    trophies (COLLECTION's wall), a red one beside it later, their covers to the room. The three most played are taped to the egg cartons left of the sheet."""
     shows = s.group("Collection", items)
-    taped_wall(s, shows, "Most Played", (-1.68, 1.52, D - 0.04), "-z", count=3, spacing=0.34, crooked=12.0)
+    taped_wall(s, shows, "Most Played", (-1.62, 1.52, D - 0.04), "-z", count=3, spacing=0.31, crooked=12.0)
     tape_pile(s, shows, "Loose Tapes", (H - 0.22, 1.38, 3.17))
     shoebox(s, shows, "Shoebox Of Tapes", (0.15, 0.0, 2.75), yaw=-12.0)
-    # Against the wall under the gig board, the covers to the room (and past the lally column).
-    record_milk_crate(s, shows, "First Crate", (-2.98, 4.8), "vinyl-lean", capacity=5, model="CrateBlue", yaw=-90.0)
-    record_milk_crate(s, shows, "Second Crate", (-2.98, 5.19), "vinyl-crate", capacity=15, model="CrateRed", yaw=-90.0)
+    # Against the right wall under the trophies, between the library's block and the furnace, the
+    # covers to the room.
+    record_milk_crate(s, shows, "First Crate", (2.98, 4.46), "vinyl-lean", capacity=5, model="CrateBlue", yaw=90.0)
+    record_milk_crate(s, shows, "Second Crate", (2.98, 4.84), "vinyl-crate", capacity=15, model="CrateRed", yaw=90.0)
+
+
+def arcade_and_band(s, items, stations, marks):
+    """The front-end menu's parts of the room (Docs/Hideout-and-Progression.md -> The basement):
+    ARCADE is the back-left corner (the slot cabinet and a mic stand beside it for VOCAL TEST), BAND
+    the lounge on the right (the couch, the wishlist over it) with the banner on the back wall.
+    Each category has its view (HideoutZone): the eye a step from the overview's, so moving between
+    them reads as a head turn, and the category's props right of the menu's list."""
+    # The mic stand the singer tries out the vocal test on, its mic toward the room.
+    s.prop("Vocal Test Mic", items, "Assets/Models/Instruments/Runtime/MicStand.obj", MIC, yaw=180.0)
+    mic = (MIC[0], 1.52, MIC[2] - 0.17)
+    station(s, stations, "Vocal Test", "VocalTest", mic, (0.55, 0.1, -1.4), 40, label_at=(mic[0], 1.85, mic[2]))
+    # The band: the lounge (picked, the band panel opens over the overview); its name: the banner.
+    station(s, stations, "The Band", "Band", (2.3, 1.15, 1.95), (-1.6, 0.35, -1.4), 50, label_at=(2.35, 1.3, 2.05))
+    station(s, stations, "Band Name", "BandName", (0.0, 1.62, D - 0.03), (0.2, -0.1, -2.6), 45, label_at=(0.85, 1.95, D - 0.03))
+    # A clamp lamp on a joist over the trophies and the record crates, so COLLECTION's wall reads
+    # from across the room at night.
+    clamp = (H - 0.45, JOIST - 0.06, 4.5)
+    s.box("Trophy Lamp Shade", items, clamp, (0.13, 0.12, 0.13), (0.12, 0.25, 0.18), shape="Cylinder", rot=(0, 0, -35), metallic=0.4, rough=0.4)
+    rod(s, items, "Trophy Lamp Clamp", (clamp[0] - 0.04, JOIST, clamp[2]), (clamp[0], clamp[1] + 0.05, clamp[2]), 0.015, STEEL, metallic=0.7)
+    light(s, items, "Trophy Lamp", (clamp[0] + 0.03, clamp[1] - 0.05, clamp[2]), kind="Spot", color=(1.0, 0.8, 0.55), intensity=7.0, range_=3.2,
+          rot=look_rotation((clamp[0] + 0.03, clamp[1] - 0.05, clamp[2]), (H, 0.7, 4.5)), inner=28.0, outer=55.0, shadows=True, volumetric=0.4)
+    # The views, one per category (FrontEnd.json's zones). The overview's eye is (0.15, 1.5, -1.3).
+    zone(s, marks, "play", (0.0, 1.5, -1.3), (-3.17, 0.41, 3.68), 54.0)
+    zone(s, marks, "collection", (-0.4, 1.6, -1.3), (1.59, 0.87, 4.31), 46.0)
+    zone(s, marks, "arcade", (0.6, 1.5, -1.3), (-2.97, 1.24, 3.52), 38.0)
+    zone(s, marks, "band", (0.6, 1.55, -1.3), (0.7, 1.24, 4.69), 58.0)
+    zone(s, marks, "settings", (0.15, 1.5, -1.3), (-0.0, 0.3, 4.58), 40.0)
 
 
 def build_basement():
@@ -735,8 +768,8 @@ def build_basement():
     band(s, items)
     later(s, lambda: s.prop("Demo Tapes", items, "Assets/Hideout/Models/DemoTapes.obj", (H - 0.21, 1.38, 2.39), yaw=70))
     later(s, lambda: collection(s, items))
-    # The records station: the crates, from over the box fan, the covers facing the camera.
-    later(s, lambda: records_station(s, stations, (-2.9, 0.45, 5.0), (2.1, 1.05, -0.75), 50.0))
+    # The records station: the crates under the trophies, from by the amp, the covers facing the camera.
+    later(s, lambda: records_station(s, stations, (2.98, 0.45, 4.9), (-2.38, 0.65, -0.75), 50.0, label_at=(2.98, 0.8, 4.65)))
     # The story's keepsakes (Tools/Hideout/story_items.py): the busking crate under the stairs, the
     # café transfer and the first tip over the BASSIST WANTED ad, the brushes on the magazines.
     later(s, lambda: place_all(s, items, {
@@ -748,6 +781,11 @@ def build_basement():
     # nothing under it, for the new items' tour and the wishlist's SHOW ME).
     later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.0, 0.75, 4.7), view=(0.3, 0.6, -2.3)))
     later(s, lambda: progression_dressing(s, items, cartons, desk, neon))
-    # DRUM ROLL, the slot machine (somebody's uncle's): in the back corner past the gig board's crates.
-    later(s, lambda: slot_machine(s, stations, (-2.45, 0.0, 5.6), yaw=-20.0, glow=0.8))
+    # DRUM ROLL, the slot machine (somebody's uncle's): against the back wall in the left corner,
+    # past the end of the gig board; its station in the stations group (room space).
+    later(s, lambda: slot_machine(s, stations, SLOTS, yaw=SLOTS_YAW, glow=0.8, station_parent=stations,
+                                 label_at=(SLOTS[0], 1.95, SLOTS[2] - 0.1)))
+    # The front-end menu's parts of the room (DRU-117): the mic stand for VOCAL TEST, the band's
+    # stations and a view for each category.
+    later(s, lambda: arcade_and_band(s, items, stations, marks))
     return s

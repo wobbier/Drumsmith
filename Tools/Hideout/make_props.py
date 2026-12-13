@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Venues"))
+from set_pieces import cabinet, door_panel, opener, organ, pa_top, pail, rotary_cabinet
 from laundry import SHIRTS, clothesline, hanging_shirt
 from basement_props import floor_heater, furnace, mini_fridge, water_heater
 from garage_props import bench_vise, portable_tv, portastudio, push_mower, sleeping_tabby, ten_speed
@@ -409,7 +410,11 @@ if __name__ == "__main__":
     FOLDER.mkdir(exist_ok=True)
     palette_png(FOLDER / "PropPalette.png")
     write_mtl(FOLDER, "HideoutProps", "PropPalette.png")
-    for prop in (milk_crate("CrateRed", "cab_red"), milk_crate("CrateBlue", "iris"),
+    for prop in (pail(), door_panel(), opener(), organ(), rotary_cabinet(), pa_top(),
+                 cabinet("PracticeCombo", .62, .64, .32, 1, "brass"),
+                 cabinet("GuitarFour", .76, .78, .36, 2, "bone"),
+                 cabinet("BassEight", .62, 1.32, .44, 4, "rail"),
+                 milk_crate("CrateRed", "cab_red"), milk_crate("CrateBlue", "iris"),
                  cassette_radio("CassetteRadio", "steel_dark"), cassette_radio("ChromeRadio", "chrome"),
                  laptop(), beanbag(), engineer_chair(), headphones(), demo_tapes(), extension_reel(), pedalboard(), tape_deck(),
                  tambourine(), mini_keys(), snare_case(), gaffer_roll(), drum_key(), audio_interface(), sampler(),

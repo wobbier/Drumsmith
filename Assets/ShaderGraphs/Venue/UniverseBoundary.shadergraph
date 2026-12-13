@@ -1,0 +1,275 @@
+{
+	"Version": 1,
+	"Settings": {
+		"Target": "Unlit",
+		"Surface": "Opaque",
+		"RenderFace": "Both",
+		"CastShadows": false,
+		"Fog": false
+	},
+	"Properties": [
+		{
+			"Id": "p1",
+			"Name": "Exposure",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				1.0,
+				1.0,
+				1.0,
+				1.0
+			],
+			"Range": [
+				0.0,
+				2.0
+			]
+		},
+		{
+			"Id": "p2",
+			"Name": "Sky",
+			"Type": "Float",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			],
+			"Range": [
+				0.0,
+				1.0
+			]
+		},
+		{
+			"Id": "p3",
+			"Name": "Impact",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				2.6,
+				5.8,
+				0.0
+			]
+		},
+		{
+			"Id": "p4",
+			"Name": "Flight",
+			"Type": "Vec3",
+			"Exposed": true,
+			"Default": [
+				0.0,
+				0.0,
+				0.0,
+				0.0
+			]
+		}
+	],
+	"Nodes": [
+		{
+			"Id": 1,
+			"Type": "Output",
+			"Position": [
+				0,
+				0
+			],
+			"Settings": {}
+		},
+		{
+			"Id": 3,
+			"Type": "Property",
+			"Position": [
+				-900,
+				-150
+			],
+			"Settings": {
+				"Property": "p1"
+			}
+		},
+		{
+			"Id": 2,
+			"Type": "Position",
+			"Position": [
+				-900,
+				0
+			],
+			"Settings": {
+				"Space": "Object"
+			}
+		},
+		{
+			"Id": 4,
+			"Type": "NormalVector",
+			"Position": [
+				-900,
+				90
+			],
+			"Settings": {
+				"Space": "World"
+			}
+		},
+		{
+			"Id": 5,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				-60
+			],
+			"Settings": {
+				"Property": "p2"
+			}
+		},
+		{
+			"Id": 6,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				30
+			],
+			"Settings": {
+				"Property": "p3"
+			}
+		},
+		{
+			"Id": 7,
+			"Type": "Position",
+			"Position": [
+				-900,
+				180
+			],
+			"Settings": {
+				"Space": "World"
+			}
+		},
+		{
+			"Id": 8,
+			"Type": "ViewDirection",
+			"Position": [
+				-900,
+				270
+			],
+			"Settings": {
+				"Space": "World"
+			}
+		},
+		{
+			"Id": 9,
+			"Type": "Property",
+			"Position": [
+				-1200,
+				120
+			],
+			"Settings": {
+				"Property": "p4"
+			}
+		},
+		{
+			"Id": 100,
+			"Type": "CustomFunction",
+			"Position": [
+				-450,
+				0
+			],
+			"Settings": {
+				"Name": "UniverseBoundary",
+				"Inputs": [
+					{
+						"Name": "Exposure",
+						"Type": "Float"
+					},
+					{
+						"Name": "Sky",
+						"Type": "Float"
+					},
+					{
+						"Name": "Impact",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Flight",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "Local",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "WorldNormal",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "WorldPos",
+						"Type": "Vec3"
+					},
+					{
+						"Name": "ToCamera",
+						"Type": "Vec3"
+					}
+				],
+				"Outputs": [
+					{
+						"Name": "Color",
+						"Type": "Vec3"
+					}
+				],
+				"Code": "// Logarithmic coordinates keep opening up detail around the impact pole.\nfloat radius = length(Local);\nvec3 q = Local / max(4.0, radius);\nfloat zoom = log2(max(4.0, radius));\nvec3 p = q * 2.7 + vec3(0.33, -0.56, 0.79) * zoom;\nif (Sky > 0.5)\n    p = q * 3.5 + vec3(5.3, 7.1, -2.4);\nvec3 seed = p;\nfloat pixel = 0.0;\n#if BGFX_SHADER_TYPE_FRAGMENT\npixel = max(length(dFdx(p)), length(dFdy(p)));\n#endif\nfloat footprint = pixel;\nfloat density = 0.0;\nfloat region = 0.0;\nfloat weight = 0.42;\nfloat branch = 1.0;\nfor (int octave = 0; octave < 9; ++octave)\n{\n    ivec3 cell = ivec3(floor(p));\n    vec3 t = fract(p);\n    t = t * t * (vec3_splat(3.0) - 2.0 * t);\n\n    // Hash absolute integer corners. Adjacent cells must sample exactly the same corner\n    // values even when a GPU contracts floating-samplePos operations differently.\n    uvec4 x = uvec4_splat(uint(cell.x)) + uvec4(0u, 1u, 0u, 1u);\n    uvec4 y = uvec4_splat(uint(cell.y)) + uvec4(0u, 0u, 1u, 1u);\n    uvec4 columns = (x * 1597334677u) ^ (y * 3812015801u);\n    vec2 planes = vec2_splat(0.0);\n    for (int plane = 0; plane < 2; ++plane)\n    {\n        uvec4 h = columns ^ uvec4_splat(uint(cell.z + plane) * 2798796415u);\n        h = (h ^ (h >> 16u)) * 2146121005u;\n        h = (h ^ (h >> 15u)) * 2221713035u;\n        vec4 corners = vec4((h ^ (h >> 16u)) >> 8u) * (1.0 / 16777216.0);\n        planes[plane] = mix(mix(corners.x, corners.y, t.x), mix(corners.z, corners.w, t.x), t.y);\n    }\n    float field = mix(planes.x, planes.y, t.z);\n    float ridge = 1.0 - abs(2.0 * field - 1.0);\n    float visible = 1.0 - smoothstep(0.24, 0.72, pixel);\n    if (octave < 3)\n        region += (field - 0.5) * weight * 2.4;\n    density += weight * ridge * ridge * branch * visible;\n    branch = mix(0.31, 1.0, ridge * ridge);\n\n    p = vec3(dot(p, vec3(0.48, -0.80, 0.36)),\n             dot(p, vec3(0.68, 0.60, 0.42)),\n             dot(p, vec3(-0.55, 0.04, 0.83))) * 1.93 + vec3(0.71, 1.87, 4.13);\n    p += vec3(0.9, -1.3, 0.4) * field;\n    pixel *= 1.93;\n    weight *= 0.76;\n}\n\n// Mirror and invert space in a lattice of spheres. Track the magnification\n// to fade subpixel branches before they can shimmer in motion.\nvec3 orbit = seed * 0.78 + vec3(0.12, 0.29, 0.76);\nfloat width = footprint * 0.78;\nfloat lace = 0.0;\nfloat core = 0.0;\nfor (int i = 0; i < 10; ++i)\n{\n    orbit = 2.0 * fract(0.5 * orbit + 0.5) - 1.0;\n    float r2 = dot(orbit, orbit);\n    float scale = 1.38 / max(r2, 0.12);\n    float d = abs(r2 - 0.69);\n    float blur = 0.009 + width;\n    float filament = 0.009 / (blur + d * d / blur);\n    lace += filament * (1.0 - smoothstep(0.04, 0.36, width));\n    core += 0.012 / (0.015 + r2 + width);\n    orbit = orbit * scale + vec3(-0.43, 0.91, 0.26);\n    width *= scale;\n}\n\nvec3 ice = vec3(0.14, 0.68, 1.5);\nvec3 fire = vec3(1.9, 0.51, 0.13);\nvec3 tint = mix(ice, fire, smoothstep(0.08, 0.34, region));\nfloat cloud = smoothstep(0.21, 0.72, density);\nvec3 gas = mix(vec3(0.042, 0.018, 0.14), tint * 0.42, cloud * cloud);\nfloat rim = 1.0 - abs(dot(WorldNormal, ToCamera));\n\nfloat glow = pow(max(0.0, rim), 3.0);\nColor = vec3(0.002, 0.003, 0.012) + gas * (0.07 + cloud * 0.52)\n      + tint * (lace * (0.14 + cloud) + core * core * 1.5)\n      + (tint + vec3(0.32, 0.29, 0.36)) * glow * (0.32 + 1.3 * cloud + 2.0 * glow);\nif (Sky > 0.5)\n{\n    Color = Color * 0.11 + vec3(0.001, 0.002, 0.006);\n    // Two staggered populations of stars anchored to the celestial sphere.\n    for (int layer = 0; layer < 2; ++layer)\n    {\n        vec3 samplePos = q * (layer == 0 ? 54.0 : 147.0);\n        vec3 cell = fract(floor(samplePos) * vec3(0.1031, 0.1030, 0.0973));\n        cell += vec3_splat(dot(cell, cell.yzx + 33.33));\n        vec3 hash = fract((cell.xxy + cell.yxx) * cell.zyx);\n        vec3 delta = fract(samplePos) - 0.15 - 0.7 * hash;\n        float size = max(0.048, footprint * (layer == 0 ? 11.0 : 30.0));\n        float star = exp(-dot(delta, delta) / (size * size));\n        Color += mix(ice, vec3(1.4, 1.0, 0.74), hash.y) * star * (0.008 / (size * size));\n    }\n}\nelse if (dot(Flight, Flight) > 0.5)\n{\n    // The destination's local +Y faces back along the flight. Recover the\n    // gap to its pole from the moving mesh, including after a song seek.\n    float gap = dot(WorldPos - Impact, Flight) + Local.y;\n    float approach = 1.0 - smoothstep(4.0, 65.0, gap);\n    Color *= 1.0 - 0.77 * approach;\n    float pressure = 1.0 - smoothstep(0.0, 19.0, gap);\n    float front = 16.0 * pressure * pressure;\n    float ripple = abs(radius - front + (density - 0.4) * 1.4);\n    float crest = exp(-ripple * 2.7) + 0.24 * exp(-ripple * 0.46);\n    float heat = pressure * exp(-radius * 0.13);\n    Color += pressure * crest * vec3(2.5, 1.4, 0.55) * (1.0 + lace * 3.0)\n           + heat * (fire * (0.32 + 2.0 * lace) + vec3(5.0, 3.7, 2.5) * heat * heat);\n}\nColor *= Exposure;"
+			}
+		}
+	],
+	"Links": [
+		[
+			3,
+			"Out",
+			100,
+			"Exposure"
+		],
+		[
+			2,
+			"Out",
+			100,
+			"Local"
+		],
+		[
+			4,
+			"Out",
+			100,
+			"WorldNormal"
+		],
+		[
+			5,
+			"Out",
+			100,
+			"Sky"
+		],
+		[
+			6,
+			"Out",
+			100,
+			"Impact"
+		],
+		[
+			7,
+			"Out",
+			100,
+			"WorldPos"
+		],
+		[
+			8,
+			"Out",
+			100,
+			"ToCamera"
+		],
+		[
+			9,
+			"Out",
+			100,
+			"Flight"
+		],
+		[
+			100,
+			"Color",
+			1,
+			"Color"
+		]
+	]
+}

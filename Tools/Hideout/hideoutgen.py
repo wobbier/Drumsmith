@@ -227,6 +227,18 @@ def view(s, parent, eye, target, fov, intro_eye=None, intro_target=None):
     return e
 
 
+def zone(s, parent, zone_id, eye, target, fov=50.0):
+    """A menu category's view (HideoutZone): while the category (Assets/UI/FrontEnd.json: "play",
+    "collection", "arcade", "band", "settings") is highlighted or open, the camera stands at eye
+    looking at target. Keep eye near the overview's eye (a head turn, not a flight) and leave the
+    left of the picture for the menu's list: the props belong in its right two thirds. A zone
+    without one is framed from its stations' label points (Game/Source/Hideout/ZoneFraming.h).
+    Add zones through later(), so the entities before keep their GUIDs."""
+    e = s.entity("Zone " + zone_id, parent, eye, look_rotation(eye, target))
+    e.add({"Type": "HideoutZone", "Zone": zone_id, "FieldOfView": _r(fov)})
+    return e
+
+
 def motion(e, kind, amount=1.0, speed=1.0, axis=(0, 0, 1), phase=0.0, music=False):
     """HideoutMotion on an entity: Sway | Flicker | Pulse | Spin | Breathe | Blink | Bob."""
     e.add({"Type": "HideoutMotion", "Motion": kind, "Amount": _r(amount), "Speed": _r(speed), "Axis": vec(axis),
@@ -270,13 +282,17 @@ def laptop_page(e):
     return e
 
 
-def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0):
+def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0, station_parent=None, label_at=None):
     """DRUM ROLL, the slot machine (Docs/Hideout-and-Progression.md → The slot machine): a cabinet
     standing on the floor at pos, its front facing -Z turned yaw degrees, and its station. The
     screen is a UISurface page (Assets/UI/Slots.rml, 1280 x 960 on a 0.48 x 0.36 screen) with the
     SlotMachineController that plays it; hidden, it shows the attract card (SlotAttract.png).
     glow: how bright the marquee and bulbs are (a dim room wants less). Textures and sounds are
-    Tools/Hideout/make_slots.py's."""
+    Tools/Hideout/make_slots.py's. station_parent: an unturned group (the room's stations) to put
+    the station under at its room-space place, so a test can sum positions up the chain; None
+    keeps it under the turned cabinet (the rooms not yet re-dressed for the front-end menu).
+    label_at (with station_parent): where its tag and hover light go, in room space (over the
+    cabinet's top, say, so the tag doesn't cover the screen); None: on the screen."""
     body = (0.17, 0.1, 0.3)
     trim = (0.95, 0.74, 0.2)
     root = s.entity(name, parent, pos, (0, yaw, 0))
@@ -322,7 +338,14 @@ def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0):
                      emissive=(1, 0.8, 0.35), emissive_intensity=2.2 * glow, shadows=False)
         motion(bulb, "Blink", 1.0, 1.6, phase=i / 7.0)
     motion(s.light(name + " Glow", root, (0, 1.72, -0.5), color=(1.0, 0.55, 0.7), intensity=0.5 * glow, range_=2.2), "Pulse", 0.3, 1.0, music=True)
-    station(s, root, name + " Station", "Slots", (0, 1.16, -0.19), (0.15, 0.25, -1.3), 40)
+    if station_parent is None:
+        station(s, root, name + " Station", "Slots", (0, 1.16, -0.19), (0.15, 0.25, -1.3), 40)
+    else:
+        # The screen's middle in room space: the cabinet's local (0, 1.16, -0.19) turned by yaw
+        # (left-handed, y up: local +z turns toward +x). The view offset is room space either way.
+        a = math.radians(yaw)
+        at = (pos[0] - 0.19 * math.sin(a), pos[1] + 1.16, pos[2] - 0.19 * math.cos(a))
+        station(s, station_parent, name + " Station", "Slots", at, (0.15, 0.25, -1.3), 40, label_at=label_at)
     return root
 
 
@@ -550,11 +573,11 @@ def kick_logo_pieces(s, g):
     """The KickLogo prefab: what's on the kit's kick head, the logo while the band is Unnamed, a
     blank head with the band's name on it once it's Named. The origin is the head's face; it faces
     -z, at the drummer's audience."""
-    head = textured(s.box("Kick Logo", g, (0.0, 0.0, 0.0), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False), "KickHead",
+    head = textured(s.box("Kick Logo", g, (0.0, 0.0, 0.0), (0.56, 0.56, 0.0001), (1, 1, 1), rough=0.7, shadows=False), "KickHead",
                     emissive=True, emissive_intensity=0.25)
     head.components[-1]["Material"]["AlphaCutoff"] = 0.5
     band_name(head, "Unnamed")
-    blank = textured(s.box("Kick Logo Blank", g, (0.0, 0.0, -0.001), (0.56, 0.56, 0.004), (1, 1, 1), rough=0.7, shadows=False),
+    blank = textured(s.box("Kick Logo Blank", g, (0.0, 0.0, -0.001), (0.56, 0.56, 0.0001), (1, 1, 1), rough=0.7, shadows=False),
                      "KickHeadBlank", emissive=True, emissive_intensity=0.25)
     blank.components[-1]["Material"]["AlphaCutoff"] = 0.5
     band_name(blank, "Named")

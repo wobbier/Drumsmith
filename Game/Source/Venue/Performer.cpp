@@ -22,7 +22,7 @@ namespace
     constexpr float kDeg = 3.14159265f / 180.f;
     // How far the hand bends from the forearm's line, degrees.
     constexpr float kWristLimit = 70.f;
-    // The palm's centre under the hand bone, metres: where a stick or a mic sits in the fist.
+    // The palm's centre under the hand bone, metres: where a mic sits in the fist.
     constexpr float kPalmDepth = 0.045f;
     // Kneeling: how high the knee joint and the ankle sit off the floor, and how far the foot is
     // laid back from standing (its sole up, the toes trailing).
@@ -66,6 +66,10 @@ namespace
     };
     // Each finger bone's bend at a full fist, degrees: index, the other fingers, thumb.
     constexpr float kCurl[9] = { 70.f, 85.f, 55.f, 70.f, 85.f, 55.f, 30.f, 30.f, 25.f };
+
+    // The index hooks around the shaft with the thumb alongside it. The remaining
+    // fingers share a chain on the Town rig and close further around the butt.
+    constexpr float kStickCurl[9] = { 40.f, 80.f, 55.f, 63.f, 80.f, 52.f, 8.f, 12.f, 8.f };
 
     glm::quat Axis( float inDegrees, const glm::vec3& inAxis )
     {
@@ -266,7 +270,9 @@ bool Performer::Bind( Model& inModel )
         const glm::vec3 knuckles = ( Of( side, Index1 ).BindPosition + Of( side, Middle1 ).BindPosition ) * 0.5f;
         m_fingers[side] = glm::normalize( knuckles - wrist );
         m_palm[side] = glm::normalize( -kY + m_fingers[side] * m_fingers[side].y );
-        m_grip[side] = m_fingers[side] * ( glm::length( knuckles - wrist ) * 0.7f ) + m_palm[side] * kPalmDepth;
+        const float palmLength = glm::length( knuckles - wrist );
+        m_grip[side] = m_fingers[side] * ( palmLength * 0.7f ) + m_palm[side] * kPalmDepth;
+        m_stickGrip[side] = palmLength * ( 0.90f * m_fingers[side] + 0.28f * m_palm[side] );
         m_curlAxis[side] = glm::normalize( glm::cross( m_fingers[side], m_palm[side] ) );
         m_thumbAxis[side] = glm::normalize( glm::cross( Of( side, Thumb2 ).BindPosition - Of( side, Thumb1 ).BindPosition, m_palm[side] ) );
     }
@@ -415,15 +421,16 @@ glm::quat Performer::TurnHand( int inSide, const glm::quat& inFollow, const Arm&
 }
 
 
-void Performer::CurlFingers( int inSide, float inGrip )
+void Performer::CurlFingers( int inSide, const Arm& inArm )
 {
-    const float grip = std::clamp( inGrip, 0.f, 1.f );
+    const float grip = std::clamp( inArm.Grip, 0.f, 1.f );
+    const auto& curl = inArm.StickGrip ? kStickCurl : kCurl;
     for( int i = 0; i < 9; ++i )
     {
         const Bone& bone = Of( inSide, static_cast<Limb>( Index1 + i ) );
         const glm::vec3& axis = i < 6 ? m_curlAxis[inSide] : m_thumbAxis[inSide];
         // The axis in the bone's own space, so the curl follows wherever the hand has turned.
-        bone.Node->SetRotation( Quaternion( bone.BindLocal * glm::angleAxis( kCurl[i] * grip * kDeg, glm::conjugate( bone.BindWorld ) * axis ) ) );
+        bone.Node->SetRotation( Quaternion( bone.BindLocal * glm::angleAxis( curl[i] * grip * kDeg, glm::conjugate( bone.BindWorld ) * axis ) ) );
     }
 }
 
@@ -439,6 +446,9 @@ void Performer::PoseArm( int inSide, const Arm& inArm, float inInvScale )
     Rest( hand );
     const glm::vec3 shoulder = upper.Position;
     const glm::quat fromBind = glm::conjugate( hand.BindWorld );
+
+    // Use the same point for wrist IK and the resulting attachment.
+    const glm::vec3& grip = inArm.StickGrip ? m_stickGrip[inSide] : m_grip[inSide];
 
     if( !inArm.Reach )
     {
@@ -470,8 +480,8 @@ void Performer::PoseArm( int inSide, const Arm& inArm, float inInvScale )
         const glm::vec3 pole = shoulder + ( glm::dot( inArm.Pole, inArm.Pole ) > 1e-8f ? glm::normalize( inArm.Pole ) : -kY );
         const glm::vec3 reach = target - shoulder;
         const float distance = glm::length( reach );
-        glm::vec3 wrist = distance > 1e-4f ? target - reach * ( glm::length( m_grip[inSide] ) / distance ) : target;
-        for( int pass = 0; pass < 2; ++pass )
+        glm::vec3 wrist = distance > 1e-4f ? target - reach * ( glm::length( grip ) / distance ) : target;
+        for( int pass = 0; pass < ( inArm.StickGrip ? 4 : 2 ); ++pass )
         {
             if( pass > 0 )
             {
@@ -480,7 +490,7 @@ void Performer::PoseArm( int inSide, const Arm& inArm, float inInvScale )
                 Rest( hand );
             }
             Solve( upper, fore, hand, wrist, pole );
-            wrist = target - TurnHand( inSide, hand.World * fromBind, inArm, glm::normalize( hand.Position - fore.Position ) ) * m_grip[inSide];
+            wrist = target - TurnHand( inSide, hand.World * fromBind, inArm, glm::normalize( hand.Position - fore.Position ) ) * grip;
         }
     }
 
@@ -497,8 +507,8 @@ void Performer::PoseArm( int inSide, const Arm& inArm, float inInvScale )
         Turn( fore, Part( twist.w < 0.f ? -twist : twist, 0.5f ) * fore.World );
     }
     Turn( hand, turn * hand.BindWorld );
-    CurlFingers( inSide, inArm.Grip );
-    m_hands[inSide] = ( hand.Position + turn * m_grip[inSide] ) * m_look.Height;
+    CurlFingers( inSide, inArm );
+    m_hands[inSide] = ( hand.Position + turn * grip ) * m_look.Height;
     m_elbows[inSide] = fore.Position * m_look.Height;
 }
 

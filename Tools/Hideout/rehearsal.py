@@ -7,10 +7,11 @@ printed vinyl banner (the band's name once it has one), a guitar half-stack and 
 either side, a PA on tripods, two PAR cans on a T-bar throwing red and blue at the drummer on the
 beat. The steel door is open on the hallway (a tube flickering out there, a vending machine down
 the far end); a frosted transom high on the left wall shows day or the sodium night. The lounge on
-the right: a beat couch, a road case for a coffee table (the laptop on it), the fridge, the radio
-on top. The whiteboard has the week's bookings with the band's name on Mondays and Thursdays, the
-gear list taped to its corner; the landlord's rules by the door. Through the right wall, the band
-next door.
+the right: a beat couch with the whiteboard over it (the week's bookings with the band's name on
+Mondays and Thursdays, the gear list magneted to its corner), a road case for a coffee table, the
+fridge with the radio on top; past it the steel bays of records, the library's shelf and the
+trophies. The laptop on a road case by the left PA, the slot cabinet in the back-left corner. The
+landlord's rules by the door. Through the right wall, the band next door.
 
 Room space as the other rooms: x across (+x the lounge side), y up, z from the door (the camera)
 to the back wall.
@@ -24,7 +25,7 @@ from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHR
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import laptop_page, later, menu_only, record_crate, records, records_station  # noqa: E402
-from hideoutgen import slot_machine  # noqa: E402
+from hideoutgen import slot_machine, zone  # noqa: E402
 from records_dress import (CARDBOARD, framed_wall, record_face_out, record_milk_crate, record_row, shoebox, steel_bay, tape_pile,  # noqa: E402
                            tape_run)
 from story_items import place_all  # noqa: E402
@@ -34,6 +35,15 @@ D = 7.4        # the back wall's face
 TOP = 2.8      # the drop ceiling
 RISER = 0.2    # the drum riser's height
 DOOR = (-0.75, 0.35)   # the doorway in the front wall (x)
+# The front-end menu's parts of the room (Docs/Hideout-and-Progression.md -> The rehearsal space):
+LAPTOP = (-1.95, 3.95)          # the laptop's road case, left of the riser (PLAY), its screen to the door
+LAPTOP_CASE = (0.7, 0.62, 0.5)  # that case: wide, high, deep
+WZ = 1.45                       # the whiteboard's middle along the right wall, over the couch (BAND)
+WY = 0.25                       # how far it sits above where it hung before, clear of the couch's back
+SLOTS = (-3.25, 0.0, 6.15)      # the slot cabinet's foot in the back-left corner (its front faces -z turned SLOTS_YAW)
+SLOTS_YAW = -30.0
+MIC = (-2.25, 0.0, 5.85)        # the vocal test's mic stand beside it (MicStand.obj; the mic 1.52 m up, 0.17 m out)
+MIC_YAW = 200.0
 
 PAINT_PEN = (0.92, 0.92, 0.88)    # a white paint pen on black walls
 INK = (0.12, 0.16, 0.42)
@@ -173,14 +183,6 @@ def riser_and_kit(s, geo, items, stations, lights):
 
 def amps(s, geo, items, stations, lights):
     """The guitarist's half-stack on the left, the bassist's fridge on the right, the PA and its mixer."""
-    def cab(name, parent, centre, size, grille=(0.16, 0.14, 0.12)):
-        x, y, z = centre
-        s.box(name, parent, centre, size, TOLEX, rough=0.7)
-        s.box(f"{name} Grille", parent, (x, y, z - size[2] / 2 - 0.004), (size[0] - 0.08, size[1] - 0.08, 0.006), grille, rough=0.95)
-        for dx in (-size[0] / 2 + 0.03, size[0] / 2 - 0.03):
-            for dy in (-size[1] / 2 + 0.03, size[1] / 2 - 0.03):
-                s.box(f"{name} Corner {dx} {dy}", parent, (x + dx, y + dy, z - size[2] / 2 - 0.005), (0.05, 0.05, 0.01), CHROME, metallic=0.9)
-
     def head(name, parent, centre, size, panel, light_colour):
         x, y, z = centre
         s.box(name, parent, centre, size, TOLEX, rough=0.7)
@@ -194,7 +196,7 @@ def amps(s, geo, items, stations, lights):
 
     # Guitar: a 4x12 and a head, a guitar on a stand.
     gx, gz = -2.5, 6.85
-    cab("Guitar Cab", items, (gx, 0.39, gz), (0.76, 0.76, 0.36))
+    s.prop("Guitar Cab", items, "Assets/Hideout/Models/GuitarFour.obj", (gx, 0, gz))
     jewel = head("Guitar Head", items, (gx, 0.92, gz), (0.74, 0.27, 0.26), GOLD, (1.0, 0.12, 0.08))
     glow_light(jewel, color=(1.0, 0.3, 0.15), intensity=1.2, range_=1.8)
     light(s, lights, "Guitar Corner", (gx + 0.5, 1.6, gz - 0.9), color=(1.0, 0.7, 0.45), intensity=2.5, range_=2.6)
@@ -204,7 +206,7 @@ def amps(s, geo, items, stations, lights):
     rod(s, items, "Guitar Stand", (-1.9, 0.0, 6.6), (-1.85, 0.5, 6.58), 0.02, BLACK)
     # Bass: an 8x10 fridge and a head.
     bx, bz = 2.55, 6.95
-    cab("Bass Cab", items, (bx, 0.66, bz), (0.62, 1.3, 0.44))
+    s.prop("Bass Cab", items, "Assets/Hideout/Models/BassEight.obj", (bx, 0, bz))
     jewel = head("Bass Head", items, (bx, 1.45, bz), (0.6, 0.24, 0.3), (0.75, 0.75, 0.78), (0.2, 0.5, 1.0))
     glow_light(jewel, color=(0.3, 0.55, 1.0), intensity=1.2, range_=1.8)
     light(s, lights, "Bass Corner", (bx - 0.5, 1.9, bz - 0.9), color=(0.8, 0.85, 1.0), intensity=2.5, range_=2.6)
@@ -219,8 +221,7 @@ def amps(s, geo, items, stations, lights):
         rod(s, items, f"PA Pole {side}", (base[0], 0.6, base[2]), (base[0], 1.55, base[2]), 0.035, BLACK, metallic=0.5)
         top = s.group(f"PA Top {side}", items, (base[0], 1.95, base[2]))
         top.components[0]["Rotation"] = [0.0, round(180.0 - side * 18.0, 3), 0.0]
-        s.box("Box", top, (0.0, 0.0, 0.0), (0.46, 0.75, 0.42), TOLEX, rough=0.6)
-        s.box("Grille", top, (0.0, 0.0, 0.215), (0.42, 0.7, 0.01), (0.12, 0.12, 0.13), metallic=0.5, rough=0.5)
+        s.prop("Box", top, "Assets/Hideout/Models/RoadPA.obj", (0, 0, 0), yaw=180)
         led = s.box("Power LED", top, (0.17, -0.32, 0.222), (0.012, 0.012, 0.006), (0.1, 1.0, 0.2), shape="Sphere", emissive=(0.1, 1.0, 0.2),
                     emissive_intensity=10.0, shadows=False)
     # The mixer on a road case, right of the riser: the settings.
@@ -252,13 +253,15 @@ def amps(s, geo, items, stations, lights):
     wedge.components[0]["Rotation"] = [0.0, 20.0, 0.0]
     s.box("Wedge Body", wedge, (0.0, 0.17, 0.0), (0.55, 0.34, 0.42), TOLEX, rot=(35, 0, 0), rough=0.7)
     s.box("Wedge Grille", wedge, (0.0, 0.2, 0.06), (0.48, 0.28, 0.01), (0.12, 0.12, 0.13), rot=(35, 0, 0), metallic=0.5)
-    # The desk with the mixing desk on it, once there's one.
+    # The desk with the mixing desk on it, once there's one: along the right wall in the back
+    # corner, under the trophies, facing the room.
     desk_slot = slot(s, items, "Mixing Desk", "Desk")
-    s.box("Desk Table", desk_slot, (2.75, 0.72, 3.75), (1.1, 0.04, 0.6), (0.3, 0.22, 0.16), rough=0.7)
+    kx, kz = 3.52, 6.72
+    s.box("Desk Table", desk_slot, (kx, 0.72, kz), (0.6, 0.04, 1.1), (0.3, 0.22, 0.16), rough=0.7)
     for dx in (-0.5, 0.5):
-        rod(s, desk_slot, f"Desk Leg {dx}", (2.75 + dx, 0.0, 3.75), (2.75 + dx, 0.7, 3.75), 0.03, BLACK)
-    s.box("Desk", desk_slot, (2.75, 0.8, 3.75), (1.0, 0.1, 0.5), (0.15, 0.15, 0.16), rot=(-10, 0, 0), rough=0.4)
-    s.box("Desk Faders", desk_slot, (2.75, 0.86, 3.75), (0.95, 0.02, 0.42), (0.1, 0.1, 0.1), rot=(-10, 0, 0), emissive=(0.2, 0.9, 0.4),
+        rod(s, desk_slot, f"Desk Leg {dx}", (kx, 0.0, kz + dx), (kx, 0.7, kz + dx), 0.03, BLACK)
+    s.box("Desk", desk_slot, (kx, 0.8, kz), (0.5, 0.1, 1.0), (0.15, 0.15, 0.16), rot=(0, 0, 10), rough=0.4)
+    s.box("Desk Faders", desk_slot, (kx, 0.86, kz), (0.42, 0.02, 0.95), (0.1, 0.1, 0.1), rot=(0, 0, 10), emissive=(0.2, 0.9, 0.4),
           emissive_intensity=0.6)
 
 
@@ -344,8 +347,8 @@ def left_wall(s, geo, items, stations, lights):
         s.box(f"Clock Tick {k}", items, (-H + 0.036, 2.25 + 0.125 * math.cos(a), cz - 0.125 * math.sin(a)), (0.003, 0.02 if k % 3 == 0 else 0.01, 0.006),
               BLACK, rot=(-k * 30, 0, 0), shadows=False)
     clock_hands(s, items, (-H + 0.036, 2.25, cz), "+x", 0.14)
-    # The floor lamp in the corner, a red shade.
-    fl = (-3.35, 0.0, 6.5)
+    # The floor lamp right in the corner, a red shade, behind the slot cabinet.
+    fl = (-3.55, 0.0, 7.05)
     rod(s, items, "Floor Lamp Pole", fl, (fl[0], 1.55, fl[2]), 0.025, BRASS, metallic=0.8)
     s.box("Floor Lamp Base", items, (fl[0], 0.02, fl[2]), (0.3, 0.04, 0.3), BRASS, shape="Cylinder", metallic=0.8)
     shade = s.box("Floor Lamp Shade", items, (fl[0], 1.6, fl[2]), (0.42, 0.3, 0.42), (0.7, 0.08, 0.06), shape="Cylinder", rough=0.9,
@@ -354,26 +357,31 @@ def left_wall(s, geo, items, stations, lights):
 
 
 def lounge(s, geo, items, stations, lights):
-    """The right side: the couch, the road case table with the laptop, the fridge and the radio,
-    the whiteboard and the gear list, the trophies."""
+    """The right side: the couch with the whiteboard and the gear list over it (the lounge, BAND's),
+    the road case table, then COLLECTION's wall: the fridge and the radio, the library's shelf, the
+    trophies (the record bays are collection()'s)."""
     s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.4, 0.0, 1.45), yaw=90.0)
     textured(s.box("Lounge Rug", items, (2.3, 0.006, 1.45), (1.6, 0.01, 2.2), (1, 1, 1), rough=1.0, shadows=False), "RugBlue")
     s.box("Couch Tape", items, (3.05, 0.47, 1.1), (0.05, 0.004, 0.32), (0.55, 0.55, 0.55), rot=(0, 20, 0), metallic=0.4, rough=0.4)
     # The cat came too. It has opinions about the band next door.
-    cat(s, items, (3.25, 0.5, 2.0), yaw=160.0)
-    # The road case coffee table: the laptop, sampler, hand percussion, the lava lamp once it's earned.
+    # On the rug by the bassist's feet, now the singer has its end of the couch.
+    cat(s, items, (2.45, 0.01, 0.7), yaw=200.0)
+    # The road case coffee table: sampler, hand percussion, the lava lamp once it's earned.
     tx, tz = 2.25, 1.45
     road_case(s, items, "Coffee Case", (tx, 0.0, tz), (0.9, 0.44, 0.5), yaw=90.0)
-    top = 0.45
-    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (tx, top + 0.01, tz - 0.12))
-    laptop_page(textured(s.box("Laptop Screen", stations, (tx, top + 0.128, tz + 0.013), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
+    # The laptop: on its own road case left of the riser (PLAY's side; the case is menu_parts()'s),
+    # its screen to the doorway. Its tag sits over the screen.
+    lx, lz = LAPTOP
+    top = LAPTOP_CASE[1] + 0.01
+    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (lx, top + 0.01, lz - 0.12))
+    laptop_page(textured(s.box("Laptop Screen", stations, (lx, top + 0.128, lz + 0.013), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
                    shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1))
-    station(s, stations, "Laptop", "Laptop", (tx, top + 0.1, tz - 0.1), (-0.2, 0.45, -0.8), 40)
+    station(s, stations, "Laptop", "Laptop", (lx, top + 0.13, lz), (-0.2, 0.45, -0.8), 40, label_at=(lx, top + 0.42, lz))
     # Fairy lights along the wall over the couch, warm white.
     prev = None
     for i in range(18):
         t = i / 17
-        p = (H - 0.05, 2.05 - 0.18 * (1.0 - (2.0 * t - 1.0) ** 2), 0.3 + 2.4 * t)
+        p = (H - 0.05, 2.55 - 0.18 * (1.0 - (2.0 * t - 1.0) ** 2), 0.3 + 2.4 * t)
         bulb = s.box(f"Fairy Light {i}", lights, p, (0.03, 0.03, 0.03), (1.0, 0.85, 0.6), shape="Sphere", emissive=(1.0, 0.8, 0.5),
                      emissive_intensity=9.0, shadows=False)
         if i % 4 == 2:
@@ -406,23 +414,24 @@ def lounge(s, geo, items, stations, lights):
     # The big boombox: real bass, most of the top, the cones apart, a touch of its box left.
     speaker(station(s, stations, "Radio", "Radio", (rx, ry, rz), (-1.25, 0.4, -0.3), 40),
             low_cut=70.0, high_cut=13000.0, honk=1.5, honk_at=1000.0, width=0.7, drive=0.04)
-    # The whiteboard: the week, with the band's nights in it; the gear list taped to its corner.
-    wz = 4.05
-    textured(s.box("Whiteboard", items, (H - 0.025, 1.55, wz), (0.03, 1.0, 1.6), (1, 1, 1), rough=0.25, metallic=0.05), "Whiteboard")
-    s.box("Marker Tray", items, (H - 0.06, 1.03, wz), (0.06, 0.03, 1.2), (0.6, 0.6, 0.62), metallic=0.5)
+    # The whiteboard over the couch: the week, with the band's nights in it; the gear list magneted
+    # to its corner by the radio.
+    wz = WZ
+    textured(s.box("Whiteboard", items, (H - 0.025, 1.55 + WY, wz), (0.03, 1.0, 1.6), (1, 1, 1), rough=0.25, metallic=0.05), "Whiteboard")
+    s.box("Marker Tray", items, (H - 0.06, 1.03 + WY, wz), (0.06, 0.03, 1.2), (0.6, 0.6, 0.62), metallic=0.5)
     for i, colour in enumerate(((0.1, 0.2, 0.7), (0.75, 0.1, 0.1), (0.1, 0.1, 0.1))):
-        s.box(f"Marker {i}", items, (H - 0.07, 1.055, wz - 0.3 + i * 0.16), (0.02, 0.02, 0.13), colour, rot=(90, 0, 0), shape="Cylinder")
+        s.box(f"Marker {i}", items, (H - 0.07, 1.055 + WY, wz - 0.3 + i * 0.16), (0.02, 0.02, 0.13), colour, rot=(90, 0, 0), shape="Cylinder")
     nights = {0: None, 1: "grindcore guys (LOUD)", 2: "jazz trio - quiet pls", 3: None, 4: "ROOM CHECK", 5: "cover band", 6: "open"}
     for day in range(7):
         # On the day's line (the picture's rows, 72 px apart from 132 of 640), right of the days.
-        y = 1.55 + 0.5 - (128 + day * 72) / 640 * 1.0
+        y = 1.55 + WY + 0.5 - (128 + day * 72) / 640 * 1.0
         p = (H - 0.042, y, wz + 0.8 - 190 / 1024 * 1.6)
         e = scrawl(s, items, f"Booking {day}", p, nights[day] or "", 0.068, (0.04, 0.08, 0.4) if nights[day] else (0.7, 0.04, 0.06),
                    facing="-x", align="Left", anchor="Bottom", font=MARKER, tilt=-1.0)
         if nights[day] is None:
             readout(e, "BandName", max_letters=22)
-    scrawl(s, items, "Rent Due", (H - 0.042, 1.17, wz - 0.4), "RENT DUE 1st!!", 0.05, (0.75, 0.08, 0.1), facing="-x", font=MARKER, tilt=4.0)
-    page = s.group("Wishlist", items, (H - 0.045, 1.62, wz - 0.97))
+    scrawl(s, items, "Rent Due", (H - 0.042, 1.17 + WY, wz - 0.4), "RENT DUE 1st!!", 0.05, (0.75, 0.08, 0.1), facing="-x", font=MARKER, tilt=4.0)
+    page = s.group("Wishlist", items, (H - 0.045, 1.62 + WY, wz + 0.97))
     page.components[0]["Rotation"] = [0.0, 90.0, 0.0]
     textured(s.box("Wishlist Page", page, (0.0, 0.0, 0.0), (0.27, 0.35, 0.003), (1, 1, 1), rot=(0, 0, 3.0), rough=0.9, shadows=False),
              "NotebookRehearsal", emissive=True, emissive_intensity=0.25)
@@ -431,7 +440,9 @@ def lounge(s, geo, items, stations, lights):
     for i, item in enumerate(wishes):
         readout(scrawl(s, page, f"Wish {i}", (-0.098, 0.104 - i * 0.0202, -0.003), "", 0.017, INK, align="Left", anchor="Bottom", tilt=3.0), "Wishlist",
                 item=item)
-    station(s, stations, "Wishlist", "Wishlist", (H - 0.05, 1.6, wz - 0.4), (-1.6, 0.0, -0.45), 44)
+    # Its tag just over the page.
+    station(s, stations, "Wishlist", "Wishlist", (H - 0.05, 1.62 + WY, wz + 0.97), (-1.5, 0.0, -0.75), 44,
+            label_at=(H - 0.06, 1.62 + WY + 0.36, wz + 0.97))
     # The trophies, back right over the bass rig's shoulder.
     tz = 5.9
     station(s, stations, "Trophy Wall", "TrophyWall", (H - 0.05, 1.8, tz), (-1.9, -0.15, -0.6), 52)
@@ -450,12 +461,13 @@ def lounge(s, geo, items, stations, lights):
     s.box("Signed Head", head, (H - 0.03, 1.2, tz + 0.85), (0.33, 0.01, 0.33), WHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.6)
     scrawl(s, head, "Signature", (H - 0.04, 1.2, tz + 0.85), "rock on!\n- T.", 0.04, (0.1, 0.1, 0.12), facing="-x", font=MARKER, tilt=12.0)
     shelf = slot(s, items, "Vinyl Shelf", "Shelf")
-    s.slab("Vinyl Shelf", shelf, H - 0.32, H, 0.0, 0.62, 4.85, 5.4, WOOD, rough=0.8)
+    # Under the trophies, past the record bays.
+    s.slab("Vinyl Shelf", shelf, H - 0.32, H, 0.0, 0.62, 5.5, 6.05, WOOD, rough=0.8)
     for i in range(8):
-        menu_only(s.box(f"Sleeve {i}", shelf, (H - 0.16, 0.45, 4.9 + i * 0.06), (0.26, 0.3, 0.02),
+        menu_only(s.box(f"Sleeve {i}", shelf, (H - 0.16, 0.45, 5.55 + i * 0.06), (0.26, 0.3, 0.02),
                         [(0.8, 0.2, 0.2), (0.2, 0.5, 0.8), (0.9, 0.8, 0.2), (0.1, 0.1, 0.1)][i % 4], rough=0.7))
     # The song library's records stand on it; a milk crate of them until it's in.
-    later(s, lambda: records(s, shelf, "Library Shelf", (H - 0.16, 0.62, 5.125), slots=15))
+    later(s, lambda: records(s, shelf, "Library Shelf", (H - 0.16, 0.62, 5.775), slots=15))
     later(s, lambda: record_crate(s, items, "Records In A Crate", "Shelf", (1.25, 3.5), "CrateBlue"))
     tally(s, items, (H - 0.012, 1.1, tz + 0.15), "-x")
     # What's still to come, in paint pen on the black wall.
@@ -524,33 +536,37 @@ def walls_dressed(s, items):
         s.box(f"Sticker {i}", items, (x, y, D - 0.012), (rnd.uniform(0.08, 0.16), rnd.uniform(0.05, 0.1), 0.003), colour,
               rot=(0, 0, rnd.uniform(-20, 20)), shadows=False)
     scrawl(s, items, "Graffiti", (-H + 0.013, 0.7, 2.6), "ROOM 14 RULES", 0.09, PAINT_PEN, facing="+x", font=MARKER, tilt=6.0)
-    scrawl(s, items, "Graffiti 2", (H - 0.013, 0.75, 4.4), "tune ur drums", 0.06, (0.85, 0.2, 0.25), facing="-x", font=MARKER, tilt=-4.0)
+    scrawl(s, items, "Graffiti 2", (H - 0.013, 2.5, 4.3), "tune ur drums", 0.06, (0.85, 0.2, 0.25), facing="-x", font=MARKER, tilt=-4.0)
 
 
 def band(s, items):
-    """Where the band hangs out once it's hired (HideoutMember): the bassist and the guitarist on
-    the couch, the singer by the half-stack on their phone, the keys player on the riser's edge."""
+    """Where the band hangs out once it's hired (HideoutMember): the bassist, the guitarist and the
+    singer (on their phone) along the couch, the lounge, BAND's part of the room; the keys player
+    perched on the riser's edge, inside BAND's view between the couch and the banner."""
     drummer_head = (0.0, 1.35, 6.25)
     pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, -0.5, back=0.02)
     member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
     pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, 0.05, back=0.02)
     member(s, items, "guitar", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
-    member(s, items, "vocals", (-1.85, 0.0, 4.75), 35.0, "Stand", phone=True, look_at=drummer_head)
+    pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, 0.6, back=0.02)
+    member(s, items, "vocals", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
     member(s, items, "keys", (1.3, 0.0, 5.3), 200.0, "Perch", seat_height=0.29, look_at=drummer_head)
 
 
-BAY_FRONT = -H + 0.5        # the steel bays' front edge, clear of the foam behind them
-BAY_MID = BAY_FRONT - 0.2   # the middle of their shelves' depth
+INTO = -1.0                 # into the room from the bays' wall (the right wall, COLLECTION's)
+BAY_FRONT = H - 0.5         # the steel bays' front edge
+BAY_MID = BAY_FRONT - 0.2 * INTO   # the middle of their shelves' depth
 BAY_WIDE = 0.7
 BAY_SHELVES = (0.1, 0.6, 0.95, 1.3)
 FRAME_SILVER = (0.74, 0.75, 0.78)   # cheap silver-effect plastic: reads on the black block
+BAY_Z = (3.55, 4.27, 4.99)  # the three bays' middles, front to back: past the fridge, short of the library's shelf
 
 
 def bay_lamp(s, parent, name, z):
     """A clamp light gripping a bay's top shelf, its neck out over the room, aimed back down the
-    shelves so the spines read in this dark corner."""
-    grip = (BAY_FRONT + 0.01, BAY_SHELVES[-1] - 0.02, z)
-    head = (BAY_FRONT + 0.32, BAY_SHELVES[-1] + 0.38, z)
+    shelves so the spines read on the black wall."""
+    grip = (BAY_FRONT + INTO * 0.01, BAY_SHELVES[-1] - 0.02, z)
+    head = (BAY_FRONT + INTO * 0.32, BAY_SHELVES[-1] + 0.38, z)
     s.box(f"{name} Clamp", parent, grip, (0.04, 0.06, 0.05), (0.15, 0.15, 0.16), metallic=0.5, rough=0.5)
     rod(s, parent, f"{name} Neck", grip, head, 0.01, BLACK, metallic=0.5, shadows=False)
     aim = (BAY_MID, 0.55, z)
@@ -564,7 +580,7 @@ def bay_lamp(s, parent, name, z):
 def cable_box(s, parent, name, centre, label):
     """A cardboard box of leads on a bay's bottom shelf, its contents in marker on the end."""
     s.box(name, parent, (centre[0], centre[1] + 0.13, centre[2]), (0.3, 0.26, 0.34), CARDBOARD, rough=0.95)
-    scrawl(s, parent, f"{name} Label", (centre[0] + 0.152, centre[1] + 0.15, centre[2]), label, 0.05, (0.08, 0.08, 0.1), facing="+x",
+    scrawl(s, parent, f"{name} Label", (centre[0] + INTO * 0.152, centre[1] + 0.15, centre[2]), label, 0.05, (0.08, 0.08, 0.1), facing="-x",
            font=MARKER, tilt=-4.0)
 
 
@@ -576,37 +592,65 @@ def room_space(s, marker, base):
 
 def collection(s, items):
     """The player's own records (Tools/Hideout/records_dress.py): a run of three boltless steel
-    bays against the foam on the left wall, one bought at each stage, each under the marker of the
-    first unit it holds so it appears with that unit (the old shoebox and milk crate moved onto the
-    first); the seven most played in cheap silver frames in a row over the couch."""
+    bays against the right wall past the fridge (COLLECTION's wall), one bought at each stage, each
+    under the marker of the first unit it holds so it appears with that unit (the old shoebox and
+    milk crate moved onto the first); the seven most played in cheap silver frames over them, in
+    two rows."""
     shows = s.group("Collection", items)
-    z_a, z_b, z_c = 4.51, 5.23, 5.95
+    z_a, z_b, z_c = BAY_Z
     # The first bay: the tapes and records carried over from the basement.
-    at = (BAY_MID + 0.03, BAY_SHELVES[3], z_a + 0.2)
+    at = (BAY_MID + INTO * 0.03, BAY_SHELVES[3], z_a + 0.2)
     first = room_space(s, tape_pile(s, shows, "Tape Pile", at), at)
-    steel_bay(s, first, "First Bay", (BAY_FRONT, 0.0, z_a), BAY_WIDE, facing="+x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    steel_bay(s, first, "First Bay", (BAY_FRONT, 0.0, z_a), BAY_WIDE, facing="-x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
     bay_lamp(s, first, "First Bay Lamp", z_a)
-    shoebox(s, shows, "Shoebox Of Tapes", (BAY_MID, BAY_SHELVES[2], z_a - 0.08), yaw=-90.0)
-    record_face_out(s, shows, "Records Leant", (BAY_MID, BAY_SHELVES[1], z_a - 0.12), "+x", "vinyl-lean", 5)
-    record_milk_crate(s, shows, "Crate On The Shelf", (BAY_MID, z_a - 0.15), "vinyl-crate", capacity=15, model="CrateRed", yaw=-90.0,
+    shoebox(s, shows, "Shoebox Of Tapes", (BAY_MID, BAY_SHELVES[2], z_a - 0.08), yaw=90.0)
+    record_face_out(s, shows, "Records Leant", (BAY_MID, BAY_SHELVES[1], z_a - 0.12), "-x", "vinyl-lean", 5)
+    record_milk_crate(s, shows, "Crate On The Shelf", (BAY_MID, z_a - 0.15), "vinyl-crate", capacity=15, model="CrateRed", yaw=90.0,
                       floor=BAY_SHELVES[0])
     # The second: the tape crate's and the record cabinet's worth.
     at = (BAY_MID, BAY_SHELVES[2], z_b)
-    second = room_space(s, tape_run(s, shows, "Tapes Second Bay", at, "+x", "tape-crate", 20), at)
-    steel_bay(s, second, "Second Bay", (BAY_FRONT, 0.0, z_b), BAY_WIDE, facing="+x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    second = room_space(s, tape_run(s, shows, "Tapes Second Bay", at, "-x", "tape-crate", 20), at)
+    steel_bay(s, second, "Second Bay", (BAY_FRONT, 0.0, z_b), BAY_WIDE, facing="-x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
     bay_lamp(s, second, "Second Bay Lamp", z_b)
     cable_box(s, second, "Cable Box", (BAY_MID, BAY_SHELVES[0], z_b), "XLR\n+ 1/4")
-    record_row(s, shows, "Records Second Bay", (BAY_MID, BAY_SHELVES[1], z_b), (0.0, 0.0, 1.0), "vinyl-cabinet", 20, spacing=0.015)
+    record_row(s, shows, "Records Second Bay", (BAY_MID, BAY_SHELVES[1], z_b), (0.0, 0.0, -1.0), "vinyl-cabinet", 20, spacing=0.015)
     # The third: the rack and the shelves, full height.
     at = (BAY_MID, BAY_SHELVES[3], z_c)
-    third = room_space(s, tape_run(s, shows, "Tapes Third Bay Top", at, "+x", "tape-rack", 20), at)
-    steel_bay(s, third, "Third Bay", (BAY_FRONT, 0.0, z_c), BAY_WIDE, facing="+x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    third = room_space(s, tape_run(s, shows, "Tapes Third Bay Top", at, "-x", "tape-rack", 20), at)
+    steel_bay(s, third, "Third Bay", (BAY_FRONT, 0.0, z_c), BAY_WIDE, facing="-x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
     bay_lamp(s, third, "Third Bay Lamp", z_c)
-    tape_run(s, shows, "Tapes Third Bay", (BAY_MID, BAY_SHELVES[2], z_c), "+x", "tape-rack", 20)
-    record_row(s, shows, "Records Third Bay", (BAY_MID, BAY_SHELVES[1], z_c), (0.0, 0.0, 1.0), "vinyl-shelves", 20, spacing=0.015)
-    record_row(s, shows, "Records Third Bay Low", (BAY_MID, BAY_SHELVES[0], z_c), (0.0, 0.0, 1.0), "vinyl-shelves", 20, spacing=0.015)
-    # Most played: over the couch, under the fairy lights.
-    framed_wall(s, shows, "Most Played", (H, 1.55, 1.3), "-x", count=7, columns=0, frame=FRAME_SILVER, spacing=0.37)
+    tape_run(s, shows, "Tapes Third Bay", (BAY_MID, BAY_SHELVES[2], z_c), "-x", "tape-rack", 20)
+    record_row(s, shows, "Records Third Bay", (BAY_MID, BAY_SHELVES[1], z_c), (0.0, 0.0, -1.0), "vinyl-shelves", 20, spacing=0.015)
+    record_row(s, shows, "Records Third Bay Low", (BAY_MID, BAY_SHELVES[0], z_c), (0.0, 0.0, -1.0), "vinyl-shelves", 20, spacing=0.015)
+    # Most played: over the bays, four and three.
+    framed_wall(s, shows, "Most Played", (H, 2.0, z_b), "-x", count=7, columns=4, frame=FRAME_SILVER, spacing=0.37)
+
+
+def menu_parts(s, items, stations, marks):
+    """The front-end menu's parts of the room (Docs/Hideout-and-Progression.md -> The rehearsal
+    space): PLAY the left wall and the kit (the gig board, the practice pad, the laptop on its road
+    case left of the riser), COLLECTION the right wall past the lounge (the radio on the fridge, the
+    record bays, the library's shelf, the trophies), ARCADE the back-left corner (the slot cabinet
+    and a mic stand beside it for VOCAL TEST), BAND the lounge (the couch, the whiteboard with the
+    wishlist over it) with the banner on the back wall, SETTINGS the mixer by the riser. Each has
+    its view (HideoutZone): the eye a step from the overview's, so moving between them reads as a
+    head turn, and the category's props right of the menu's list."""
+    # The laptop's road case (the laptop itself is lounge()'s, placed on it).
+    road_case(s, items, "Laptop Case", (LAPTOP[0], 0.0, LAPTOP[1]), LAPTOP_CASE)
+    # The mic stand the singer tries out the vocal test on, its mic toward the room.
+    s.prop("Vocal Test Mic", items, "Assets/Models/Instruments/Runtime/MicStand.obj", MIC, yaw=MIC_YAW)
+    a = math.radians(MIC_YAW)
+    mic = (round(MIC[0] + 0.17 * math.sin(a), 3), 1.52, round(MIC[2] + 0.17 * math.cos(a), 3))
+    station(s, stations, "Vocal Test", "VocalTest", mic, (0.6, 0.1, -1.4), 40, label_at=(mic[0], 1.85, mic[2]))
+    # The band: the lounge (picked, the band panel opens over the overview); its name: the banner.
+    station(s, stations, "The Band", "Band", (2.9, 1.1, 1.5), (-1.7, 0.45, -1.5), 50, label_at=(2.95, 1.55, 1.6))
+    station(s, stations, "Band Name", "BandName", (0.0, 1.95, D - 0.03), (0.2, -0.2, -2.8), 45, label_at=(0.95, 2.25, D - 0.03))
+    # The views, one per category (FrontEnd.json's zones). The overview's eye is (0.0, 1.65, -1.25).
+    zone(s, marks, "play", (0.0, 1.65, -1.25), (-3.96, 0.66, 3.15), 68.0)
+    zone(s, marks, "collection", (-0.4, 1.7, -1.25), (1.98, 1.12, 4.23), 40.0)
+    zone(s, marks, "arcade", (0.4, 2.0, -1.25), (-3.28, 1.47, 3.46), 40.0)
+    zone(s, marks, "band", (0.4, 1.7, -1.25), (0.5, 1.49, 4.75), 70.0)
+    zone(s, marks, "settings", (0.0, 1.65, -1.25), (0.77, 0.76, 4.63), 40.0)
 
 
 def build_rehearsal():
@@ -642,8 +686,8 @@ def build_rehearsal():
     band(s, items)
     later(s, lambda: s.prop("Pedalboard", items, "Assets/Hideout/Models/Pedalboard.obj", (0.27, 0, 3.92), yaw=-12))
     later(s, lambda: collection(s, items))
-    # The records station on the bays, from the gig board's side (clear of the singer's spot by the PA).
-    later(s, lambda: records_station(s, stations, (BAY_MID, 0.75, 4.45), (1.9, 0.95, -2.5), 50.0))
+    # The records station on the bays, from the middle of the room (clear of the fridge and the couch).
+    later(s, lambda: records_station(s, stations, (BAY_MID, 0.75, BAY_Z[1]), (-2.4, 0.9, -1.6), 50.0))
     # The story's keepsakes (Tools/Hideout/story_items.py): what came from the basement and the
     # garage (the bar's rug rolled up by the crate), ON AIR over the door, the food court's kick
     # head on the foam over the guitar rig, the amber lamp by the PA, the crew's case by the door.
@@ -662,6 +706,11 @@ def build_rehearsal():
     # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
     # nothing under it, for the new items' tour and the wishlist's SHOW ME).
     later(s, lambda: slot(s, items, "Starter Kit", "Kit", (0.0, 0.95, 5.75), view=(0.3, 0.6, -2.3)))
-    # DRUM ROLL, the slot machine: against the right wall, between the whiteboard and the trophies.
-    later(s, lambda: slot_machine(s, stations, (3.5, 0.0, 5.75), yaw=70.0, glow=1.0))
+    # DRUM ROLL, the slot machine: the back-left corner, turned to the room, the floor lamp behind
+    # it; its station in the stations group (room space), its tag over the cabinet.
+    later(s, lambda: slot_machine(s, stations, SLOTS, yaw=SLOTS_YAW, glow=1.0, station_parent=stations,
+                                 label_at=(SLOTS[0], 1.95, SLOTS[2] - 0.1)))
+    # The front-end menu's parts of the room (DRU-119): the laptop's case, the mic stand for VOCAL
+    # TEST, the band's stations and a view for each category.
+    later(s, lambda: menu_parts(s, items, stations, marks))
     return s

@@ -241,3 +241,6 @@ Assets/DLC/*.songsterr.json
 /fmod_log.txt
 /startup.json
 /.nix-devshell-profile*
+*.bin
+*.bin.d
+*.blend1

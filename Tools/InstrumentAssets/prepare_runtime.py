@@ -2,7 +2,7 @@
 Export game-coordinate meshes with Z pre-flipped for Assimp ConvertToLeftHanded.
 Drums use local animation origins; static hardware is exported separately.
 """
-import bpy, json, secrets
+import bpy, json, secrets, sys
 from pathlib import Path
 from mathutils import Vector, Matrix
 ROOT=Path(__file__).resolve().parents[2]/'Assets/Models/Instruments'
@@ -25,7 +25,8 @@ def export(name, objects, pivot=(0,0,0), rotation=None):
     meta=dest/(name+'.obj.meta')
     if not meta.exists():meta.write_text(json.dumps({'ConvertUnits':False,'FileType':'obj','GUID':secrets.token_hex(8)},indent=4)+'\n')
     bpy.data.objects.remove(bpy.context.object,do_unlink=True)
-for name in ['MicStand','Guitar','Bass','Keyboard']:
+drums_only = '--' in sys.argv and sys.argv[sys.argv.index('--')+1:] == ['Drumkit']
+for name in ([] if drums_only else ['MicStand','Guitar','Bass','Keyboard']):
     bpy.ops.wm.open_mainfile(filepath=str(ROOT/name/(name+'.blend')))
     export(name,[o for o in bpy.context.scene.objects if o.type=='MESH'])
     if name == 'MicStand':
@@ -35,6 +36,8 @@ for name in ['MicStand','Guitar','Bass','Keyboard']:
         rotation = axis.rotation_difference(Vector((0,1,0))).to_matrix().to_4x4()
         export('HandMic', [o for o in bpy.context.scene.objects if o.type == 'MESH'
                            and o.name.startswith(('Microphone body','Grille'))], grip, rotation)
+bpy.ops.wm.open_mainfile(filepath=str(ROOT/'Drumstick/Drumstick.blend'))
+export('Drumstick',[bpy.data.objects['Drumstick']])
 bpy.ops.wm.open_mainfile(filepath=str(ROOT/'Drumkit/Drumkit.blend'))
 meshes=[o for o in bpy.context.scene.objects if o.type=='MESH'];used=set()
 # Authoring coordinates match Band's strike targets. Export moving pieces about their own
@@ -45,7 +48,8 @@ for name in ('Kick','Snare','Tom1','Tom2','FloorTom'):
     used.update(objects)
     export(name,objects,parent.location)
 for name in ('HiHat','Crash1','Crash2','Ride'):
-    objects=[o for o in meshes if o.name==name or o.name.startswith((name+' lathe',name+' felt',name+' wingnut'))]
+    plate=bpy.data.objects[name]
+    objects=[plate, *plate.children]
     used.update(objects)
     export(name,objects,bpy.data.objects[name].location)
 export('DrumHardware',[o for o in meshes if o not in used])
