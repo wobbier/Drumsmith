@@ -2738,7 +2738,7 @@
       "Title": "The Drummer Hall of Fame at the Event Horizon",
       "VenueBase": "Arena",
       "BuildCost": "High",
-      "VenueWork": "Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. For Contact, the last song: the Hall falls into the hole (the disc grows, the rotunda and the rings are pulled in, the horizon closes over the band), then a wormhole of indigo cloud, then the multiverse, and the picture switches off as they pass through its floor.",
+      "VenueWork": "Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. For Contact, the last song: the Hall falls into the hole (the disc grows, the rotunda and the rings are pulled in, the horizon closes over the band), then a wormhole of indigo cloud, then the empty distance between universes. The picture switches off on contact with a single fractal boundary.",
       "KitLook": "The touring kit with five brass contact pickups and the drilled loonie on the hat stand",
       "OnStage": [
         "drums",
@@ -3464,7 +3464,8 @@
                 "lens_24",
                 "stretch_290",
                 "split_42",
-                "gather_0"
+                "gather_0",
+                "swirl_0"
               ],
               "Shot": "story/worm_wide",
               "Do": "From far behind them: the tunnel is narrow now, its rolls drawn out to four times their length and going by very fast."
@@ -3485,7 +3486,8 @@
                 "lens_30",
                 "stretch_430",
                 "split_50",
-                "gather_35"
+                "gather_35",
+                "swirl_90"
               ],
               "Shot": "story/worm_under",
               "Do": "From under them and a little behind, looking up past their chests the way they are going: their heads are back, looking down the tunnel at what is coming."
@@ -3506,7 +3508,8 @@
                 "lens_38",
                 "stretch_640",
                 "split_58",
-                "gather_70"
+                "gather_70",
+                "swirl_190"
               ],
               "Shot": "story/worm_end",
               "Do": "Behind them again and tight. Eleven seconds from the end, the far end starts up the tunnel at them: the black dot in the light becomes a black wall with a bright rim, eating the tunnel a roll at a time."
@@ -3527,10 +3530,11 @@
                 "lens_48",
                 "stretch_950",
                 "split_66",
-                "gather_100"
+                "gather_100",
+                "swirl_300"
               ],
               "Shot": "story/worm_crash",
-              "Do": "The last of it: the black takes the whole tunnel, they go into it one after another, and it reaches the lens on the last hit."
+              "Do": "The exit rushes toward the band through the last rolls of the wormhole."
             },
             {
               "On": "section:Long Screaming Outro+63|time:353",
@@ -3540,31 +3544,49 @@
               "Do": "The kick: the tunnel is going by faster again."
             },
             {
+              "On": "section:Static-1.15|time:354.6",
+              "StateAfter": [
+                "worm_exit",
+                "lens_0!",
+                "stretch_220!",
+                "split_18!",
+                "swirl_0!"
+              ],
+              "Shot": "story/worm_exit",
+              "Do": "The tunnel opens into a final throat. The connected rim passes the band and the lens, then recedes behind them."
+            },
+            {
+              "On": "section:Static-0.38|time:355.37",
+              "StateAfter": [
+                "worm_lip"
+              ],
+              "Shot": "story/worm_lip",
+              "Do": "The camera looks back into the open throat as the band clears the rim."
+            },
+            {
               "On": "section:Static-0.1|time:355.65",
               "StateAfter": [
                 "rush_560",
-                "ride_220",
-                "lens_70",
-                "stretch_1500",
-                "split_80"
+                "ride_120"
               ],
-              "Do": "The instant before they hit: the shake and the bend of the picture at their worst. The band is at its longest: threads."
+              "Do": "The final surge carries them across the lit rim."
             },
             {
               "On": "section:Static|time:355.75",
               "StateAfter": [
                 "multiverse",
                 "band_adrift",
-                "far_30000!",
+                "far_100000!",
                 "haze_0!",
                 "ride_70!",
                 "lens_0!",
                 "stretch_350!",
                 "split_40!",
-                "gather_0!"
+                "gather_0!",
+                "swirl_0!"
               ],
               "Shot": "story/multiverse",
-              "Do": "5:55, the last hit, and the song is static: they crash through the tunnel's end and are thrown out of a mouth into the multiverse, tumbling, with a burst of the tunnel's light. From ahead of them looking back: the mouth they came out of falls away behind them while the void goes by, fast and then slower. A void with no walls, hung in every direction with the mouths of other wormholes, each rolled out of its own colour of cloud with its own light down its throat: near ones, far ones kilometres off, and past those their lights strung out in threads to the edge of sight. No kit, no guitars: the band hangs weightless, turning slowly over. What the fall did to them comes off as they are thrown out: they snap back to their own shapes inside a second (stretch_350!, then stretch_0)."
+              "Do": "5:55, the last hit, and the song is static. The band has just cleared the rim and tumbles out with a burst of the tunnel's light. Looking back, we see the same connected throat receding. The space around the band is empty. No kit, no guitars: the band hangs weightless, turning slowly over. What the fall did to them comes off as they are thrown out: they snap back to their own shapes inside a second (stretch_350!, then stretch_0)."
             },
             {
               "On": "section:Static+0.8|time:356.55",
@@ -3580,22 +3602,22 @@
                 "void_ahead"
               ],
               "Shot": "story/void_ahead",
-              "Do": "From behind them, the way they are going: mouth after mouth comes up out of the dark ahead and goes by on every side, slower and slower, as the throw leaves them."
+              "Do": "Turn to look ahead. The band carries its momentum into near-empty space. Several distant universes come into view on separate bearings. One lies directly ahead."
             },
             {
               "On": "section:Static+2.5|time:358.25",
               "StateAfter": [
                 "ride_0"
               ],
-              "Do": "The jolt of the crash has died away. They hang, sinking: far below there is a floor to it all, a sea of cloud in rings, kilometres across, and it is coming up."
+              "Do": "The jolt of the crash has died away. The band keeps travelling through the stillness."
             },
             {
               "On": "section:Static+5.5|time:361.25",
               "StateAfter": [
                 "void_vast"
               ],
-              "Shot": "story/void_vast",
-              "Do": "How far down it goes: from over them, looking down past the band at the floor far below, mouths hanging in between and coming up past them faster and faster."
+              "Shot": "story/void_ahead",
+              "Do": "Hold back from the band so they are tiny against the open space. An immense curved escarpment comes into view. Openings cut through it, and smaller versions of those openings repeat inside them."
             },
             {
               "On": "section:Static+11|time:366.75",
@@ -3603,14 +3625,14 @@
                 "floor_rises"
               ],
               "Shot": "story/floor_rises",
-              "Do": "From over the band, steeply down on them: they are falling now, and the floor comes up under them, its rings opening out until they fill the picture."
+              "Do": "Follow from the side as the band closes the gap at speed. The destination sweeps across the frame while the other universes remain far off the route. Keep the band in view through contact."
             },
             {
               "On": "section:Static+17.65|time:373.4",
               "StateAfter": [
                 "tv_off"
               ],
-              "Do": "They pass through the floor and the picture switches off like a tube television: squeezed to a white line, the line to a dot, the dot dying away as the static cuts out. It stays dark."
+              "Do": "The band reaches the surface of the other universe and the picture switches off like a tube television: squeezed to a white line, the line to a dot, the dot dying away as the static cuts out. It stays dark."
             }
           ]
         }
@@ -3621,7 +3643,7 @@
         "Room": "studio",
         "Placement": "beside the practice pad, open to the first page",
         "MovesInto": null,
-        "Description": "The fifth ring arms on Contact and the Hall goes in anyway: through the horizon, down the wormhole and out across the multiverse, until the picture switches off. When it comes back on the Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue."
+        "Description": "The fifth ring arms on Contact and the Hall goes in anyway: through the horizon, down the wormhole and out across the multiverse. The picture switches off when the band reaches the fractal surface of another universe. When it comes back on the Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue."
       },
       "AuditionAfter": null,
       "StateFlags": [
@@ -3964,6 +3986,7 @@
                 "ascent",
                 "band_aloft",
                 "sky_21.5",
+                "detail_400",
                 "alt_0",
                 "cover_25",
                 "towers_0",
@@ -3972,7 +3995,7 @@
                 "north_196"
               ],
               "Shot": "story/ascent",
-              "Do": "The first 'Lord knows I can't change': their feet leave the road. Down past the drummer to the cop at the body, the crash site dropping away: they are going up."
+              "Do": "The first 'Lord knows I can't change': their feet leave the road. Down past the drummer to the cop at the body, the crash site dropping away: they are going up. The clouds use the same high detail from liftoff through the climb as they do above the tops."
             },
             {
               "On": "section:slide_solo_2+12.97|at:0.302",
@@ -4021,10 +4044,9 @@
               "On": "section:verse_3+26|at:0.339+26",
               "StateAfter": [
                 "earth_lost",
-                "detail_400",
                 "cover_100"
               ],
-              "Do": "Nothing of the Earth can be seen any more, so it is switched off (its group is culled, not only hidden, until 'earth_back'), and from here until they fall back into the tops the sky's clouds are drawn at four times their standard quality (detail_400: their picture at the screen's own resolution, every billow shaded by the ones beside it). They are the whole picture now."
+              "Do": "The clouds have closed over the Earth. Cull its group until 'earth_back'."
             },
             {
               "On": "section:chorus_2|at:0.435",

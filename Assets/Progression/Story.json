@@ -1551,7 +1551,8 @@
         "lens_24",
         "stretch_290",
         "split_42",
-        "gather_0"
+        "gather_0",
+        "swirl_0"
        ]
       },
       {
@@ -1569,7 +1570,8 @@
         "lens_30",
         "stretch_430",
         "split_50",
-        "gather_35"
+        "gather_35",
+        "swirl_90"
        ]
       },
       {
@@ -1587,7 +1589,8 @@
         "lens_38",
         "stretch_640",
         "split_58",
-        "gather_70"
+        "gather_70",
+        "swirl_190"
        ]
       },
       {
@@ -1605,7 +1608,8 @@
         "lens_48",
         "stretch_950",
         "split_66",
-        "gather_100"
+        "gather_100",
+        "swirl_300"
        ]
       },
       {
@@ -1615,13 +1619,26 @@
        ]
       },
       {
+       "Cue": "section:Static-1.15|time:354.6",
+       "Flags": [
+        "worm_exit",
+        "lens_0!",
+        "stretch_220!",
+        "split_18!",
+        "swirl_0!"
+       ]
+      },
+      {
+       "Cue": "section:Static-0.38|time:355.37",
+       "Flags": [
+        "worm_lip"
+       ]
+      },
+      {
        "Cue": "section:Static-0.1|time:355.65",
        "Flags": [
         "rush_560",
-        "ride_220",
-        "lens_70",
-        "stretch_1500",
-        "split_80"
+        "ride_120"
        ]
       },
       {
@@ -1629,13 +1646,14 @@
        "Flags": [
         "multiverse",
         "band_adrift",
-        "far_30000!",
+        "far_100000!",
         "haze_0!",
         "ride_70!",
         "lens_0!",
         "stretch_350!",
         "split_40!",
-        "gather_0!"
+        "gather_0!",
+        "swirl_0!"
        ]
       },
       {
@@ -1913,6 +1931,7 @@
         "ascent",
         "band_aloft",
         "sky_21.5",
+        "detail_400",
         "alt_0",
         "cover_25",
         "towers_0",
@@ -1963,7 +1982,6 @@
        "Cue": "section:verse_3+26|at:0.339+26",
        "Flags": [
         "earth_lost",
-        "detail_400",
         "cover_100"
        ]
       },
@@ -2728,7 +2746,7 @@
   {
    "Id": "hall-of-fame-stand",
    "Name": "Engraved induction stand",
-   "Description": "The fifth ring arms on Contact and the Hall goes in anyway: through the horizon, down the wormhole and out across the multiverse, until the picture switches off. When it comes back on the Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue.",
+   "Description": "The fifth ring arms on Contact and the Hall goes in anyway: through the horizon, down the wormhole and out across the multiverse. The picture switches off when the band reaches the fractal surface of another universe. When it comes back on the Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue.",
    "Slot": "hall-of-fame-stand"
   }
  ]
