@@ -1089,6 +1089,7 @@ void Band::SetStretch( float inAmount, float inGathered, float inSplit, float in
     }
     Vector3 gather( 0.f, 0.f, 0.f );
     float gathered = 0.f;
+    glm::vec3 axis( 0.f );
     if( present > 0 && inGathered > 0.f )
     {
         middle /= static_cast<float>( present );
@@ -1097,10 +1098,15 @@ void Band::SetStretch( float inAmount, float inGathered, float inSplit, float in
         if( length > 1e-3f )
         {
             const float ahead = kGatherAhead + inAmount * ( std::exp( kGradient * kGatherAhead ) - 1.f ) / kGradient;
-            gather = Vector3( middle + way / length * std::min( ahead, length ) );
+            axis = way / length;
+            gather = Vector3( middle + axis * std::min( ahead, length ) );
             gathered = std::min( inGathered, 1.f );
         }
     }
+    // Once the heads meet, draw the trailing ends onto the same axis as the
+    // last quarter turn unwinds. Story placement resets the groups each frame.
+    const float close = m_pulled ? 0.92f * VenueTiming::Smooth( ( gathered - 0.9f ) * 10.f )
+        * VenueTiming::Smooth( 1.f - 4.f * inSwirl ) : 0.f;
     for( Member& member : m_members )
     {
         if( !member.Present || !member.Group )
@@ -1109,7 +1115,14 @@ void Band::SetStretch( float inAmount, float inGathered, float inSplit, float in
         }
         // About their own chest, where they are now (the story pose has placed them).
         Transform& group = member.Group->GetComponent<Transform>();
-        const Vector3 centre = group.TransformPoint( Vector3( member.Body.Chest() ) );
+        Vector3 centre = group.TransformPoint( Vector3( member.Body.Chest() ) );
+        if( close > 0.f )
+        {
+            const glm::vec3 offset = middle - centre.InternalVector;
+            const Vector3 shift( ( offset - axis * glm::dot( axis, offset ) ) * close );
+            group.SetWorldPosition( group.GetWorldPosition() + shift );
+            centre = centre + shift;
+        }
         // Their shoulders land on the gather point, where a body is still at its widest, so the
         // threads are thick where they meet; the head and whatever arm is held out ahead go on
         // from the point as one thread, all of the band's together. And the whole of them runs

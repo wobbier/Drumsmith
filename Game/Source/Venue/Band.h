@@ -84,9 +84,9 @@ public:
     // The stretch (the story's stretch_<percent> flags; call after SetStoryState, which places
     // them): every member's body, and whatever is in their hands, is drawn out toward the pull
     // (SetPull's point) about their own chest and thinned across the way, the end nearer the
-    // pull the most: spaghettified. In the vertex shader (the engine's StandardMaterial::Stretch),
-    // so where a member is, for the cameras and for each other, does not change. inAmount: how
-    // many of their own lengths are added at the chest (0: as they are; 5: six times as long).
+    // pull the most. The vertex shader stretches each body. As a fully gathered dive unwinds,
+    // the groups also move inward so their trailing ends line up along the pull.
+    // inAmount adds that many body lengths at the chest (5 makes them six times as long).
     // inGathered (0..1, the story's gather_<percent>): the threads close on one point ahead of
     // the band, on the way to the pull, each member's shoulders landing on it and what is
     // ahead of them going on from it as one thread: sewn together. inSplit (metres, the story's

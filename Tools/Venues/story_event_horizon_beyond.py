@@ -46,7 +46,7 @@ there the band is lit by plain lights that show no glow in the haze, so no lamp 
   wormhole       the Hall's whole place is gone: a tunnel of indigo cloud in rolls streams past,
                  stretches of its wall lighting up on the beat, a different turn of them each beat
   wormhole_deep  (a camera only)
-  worm_exit      the rim of the open throat passes the band and the lens in one motion
+  worm_end       follow the band through the bright ring until the ejection beat
   multiverse     the same throat recedes behind them. Nested universes spiral toward the impact point
   floor_rises    the band closes the last gap to the fractal boundary
   tv_off         contact with the surface switches off the picture (Director::SetPictureOff)
@@ -132,8 +132,6 @@ CREEP = 1.06                              # how far past its own value a phrase 
 # The end of it: for most of the fall a black dot in the light far ahead. Over the last seconds it
 # comes: a black wall with a bright rim, eating the tunnel a roll at a time, and they go into it.
 END_COMES = 11.0                          # seconds before the multiverse that it starts up the tunnel
-EXIT_LEAD = 1.15                         # the final open section starts this long before the last hit
-EXIT_LOOK_BACK = 0.38                    # cut outside while the band is still in the throat
 END_AT_CUT = -4.9                         # where along the tunnel it has got to at the cut: on the last shot's lens (TUNNEL_SHOTS)
 
 # ---- the multiverse ------------------------------------------------------------------------
@@ -143,11 +141,6 @@ SINK = 10.0                               # m/s they sink at first (the void ris
 FLOOR_EYE = BAND[1] + 9.0                 # the height of the last shot's lens: the floor reaches it at tv_off
 FLOOR_FROM = FLOOR_EYE - FALL
 FLOOR_OUT = 3400.0                        # how far out the floor goes: it is lost in the dark by then, and the void goes on past it
-# The launch settles toward CRUISE over COAST seconds, but never stops. The void is built
-# relative to the position reached at tv_off, so the destination pole meets the band.
-THROWN = 1800.0
-CRUISE = 650.0                           # keep crossing universes until the picture dies
-COAST = 4.5
 # The other universes: what each mouth is rolled out of (its dark, its lit lip).
 HUES = (((0.05, 0.04, 0.2), (0.56, 0.52, 0.93)), ((0.02, 0.1, 0.15), (0.42, 0.92, 0.88)), ((0.15, 0.03, 0.13), (1.0, 0.5, 0.9)),
         ((0.17, 0.07, 0.02), (1.0, 0.72, 0.38)), ((0.18, 0.02, 0.04), (1.0, 0.4, 0.42)), ((0.03, 0.12, 0.05), (0.55, 1.0, 0.62)),
@@ -395,7 +388,7 @@ def eye():
 def universe_dust():
     """Batched, open apertures beyond the hero folds, visible even on a direct story seek."""
     rnd = random.Random(91337)
-    center = sub(BAND, mul(tunnel_axis(), thrown(T_OFF - T_MULTIVERSE) * 0.5))
+    center = sub(BAND, mul(ejection(T_OFF - T_MULTIVERSE), 0.5))
     meshes = [Mesh(f'UniverseDust{i}', 'Thousands of open universe rims across a deep volume, batched by colour.') for i in range(len(HUES))]
     for i in range(8400):
         reach = 12000 * (100000 / 12000) ** rnd.random()
@@ -979,7 +972,7 @@ def debris(s, place, hole):
             ('falling_in', 'tearing', 45, 180, (10, 22), (2.4, 3.6), pale, 1.6),
             ('tearing', 'breaking', 130, 420, (18, 36), (1.8, 2.8), pale, 2.2),
             ('breaking', 'hall_torn', 260, 700, (28, 55), (1.3, 2.2), hot, 3.5),
-            ('hall_torn', None, 380, 800, (45, 90), (0.9, 1.6), hot, 5.0)):
+            ('hall_torn', 'last_light', 380, 800, (45, 90), (0.9, 1.6), hot, 5.0)):
         g = s.story(f'Dust going into the hole, from {flag}', place, flag, True, 0.5, unless=until)
         streaks(s, g, 'Grit', (0.0, 9.0, -8.0), out, (46, 6, 20), speed, life, (0.04, 0.12), colours, rate, most, power, 0.07, 2.2)
     # Through the great window: whatever was on the sill.
@@ -1175,6 +1168,7 @@ def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
     array = s.entity('The array', parent, ring_c)
     turning = moved(s, array, 'The array, turning', 'fifth_ring_armed', 'Clock')
     turning.components[-1]['Rush'] = True
+    spins = []
     frame = turning
     for k in range(5):
         axis, period = RING_SPIN[k]
@@ -1182,6 +1176,7 @@ def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
         spin = s.entity(f'Ring {k + 1}, turning', frame)
         sequence(spin, f'Ring {k + 1} turns', period, [track(spin, 'Rotation', [(period * i / 3, tuple(120.0 * i if c == axis else 0.0 for c in 'xyz')) for i in range(4)])],
                  loop=True)
+        spins.append(spin)
         frame = spin
         inline = s.story(f'Ring {k + 1} in line', spin, flags[k], True, 1.6)
         colour, power = lit[k]
@@ -1253,7 +1248,7 @@ def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
           emissive_intensity=3.0, shadows=False, shape='Sphere')
     glow = s.story('Core light', array, 'fifth_ring_armed', True, 1.4, unless='rings_taken')
     s.light('Armed core', glow, (0, -6.0, -3.0), 'Point', (0.35, 0.85, 1.0), 70.0, 12.0)
-    return array
+    return spins
 
 
 # ---- through the horizon -------------------------------------------------------------------
@@ -1331,12 +1326,10 @@ TUNNEL_SHOTS = (
     # Under them and a little behind, looking up past their chests the way they are going.
     # (It stays behind them all the way: a lens that goes under its own aim turns right over.)
     ('worm_under', 'Under them', (2.2, -5.0, -5.0), (0.0, 1.9, 1.8), 62, (-1.6, -4.3, -3.6), (0.0, 1.9, 2.0), 58, ''),
-    # Behind again and tight: the end has started up the tunnel at them.
-    ('worm_end', 'The end is coming', (-1.6, 1.4, -8.5), None, 58, (-0.6, 0.9, -7.0), None, 62, ''),
-    # The last of it: the black eats the tunnel and they go in.
-    ('worm_crash', 'Into it', (0.4, 1.0, -9.0), None, 70, (0.1, 0.8, -7.4), None, 72, ''))
+    # Drift off axis to see the length of the straightening threads. Reverse only on Static.
+    ('worm_end', 'The end is coming', (-1.6, 1.4, -15.5), None, 58, (-8.5, -0.8, -16.0), (0, 0, 0), 65, '/calm'))
 # (Degrees each of those is rolled at its start and by its end.)
-TUNNEL_ROLLS = {'wormhole_deep': (-22.0, 18.0), 'worm_wide': (10.0, -8.0), 'worm_crash': (0.0, 6.0)}
+TUNNEL_ROLLS = {'wormhole_deep': (-22.0, 18.0), 'worm_wide': (10.0, -8.0)}
 
 
 def phrase_keys(values, hold=None):
@@ -1352,7 +1345,7 @@ def phrase_keys(values, hold=None):
 
 
 def wormhole(s, root):
-    place = s.story('The wormhole', root, 'wormhole', True, 0.0, unless='worm_exit', cull=True)
+    place = s.story('The wormhole', root, 'wormhole', True, 0.0, unless='multiverse', cull=True)
     frame = s.entity('Tunnel', place, TUNNEL_AT, (-TUNNEL_TILT, 0, 0))
     # The fall gathers speed (PHRASE): the tunnel is drawn out along its length and closes in,
     # and the rolls stream by at the song's rush_ flags, a kick at the start of every phrase.
@@ -1429,12 +1422,12 @@ def wormhole(s, root):
             ('tunnel-back', 'Custom', in_tunnel(3.5, 0.5, 13), add(BAND, (-1.0, 1.2, 0)), 60)):
         s.camera_spot(tag, cams, eye_, aim, kind, fov, tag)
     for k, (flag, name, eye0, aim0, lens0, eye1, aim1, lens1, tags) in enumerate(TUNNEL_SHOTS):
-        hold = PHRASE if k < len(TUNNEL_SHOTS) - 1 else TUNNEL_SECONDS - PHRASE * k - EXIT_LEAD
+        hold = PHRASE if k < len(TUNNEL_SHOTS) - 1 else TUNNEL_SECONDS - PHRASE * k
         at = lambda p: far_end if p is None else in_tunnel(*p)
         roll0, roll1 = TUNNEL_ROLLS.get(flag, (0.0, 0.0))
         s.camera_spot(name, cams, in_tunnel(*eye0), at(aim0), 'Custom', lens0, f'story/{flag}/{hold:g}' + tags, roll=roll0)
         s.camera_spot(name + ', by its end', cams, in_tunnel(*eye1), at(aim1), 'Custom', lens1, f'story/{flag}/end', roll=roll1)
-    return place
+    return frame
 
 
 def offstage_until(s, root, name, flag, unless=None):
@@ -1456,44 +1449,38 @@ def exit_throat_mesh():
     return mesh
 
 
+# In the band’s frame the exit and every universe follow the inverse of this path.
+def ejection(t):
+    # Carry the launch out along the bore, then drop vertically at increasing speed.
+    launch = 860.0 * (1.0 - math.exp(-t))
+    drop = 560.0 * (t + math.exp(-t) - 1.0) + 23.0 * t * t
+    return add(mul(tunnel_axis(), launch), (0.0, -drop, 0.0))
+
+
 def wormhole_exit(s, root):
-    place = offstage_until(s, root, 'The open wormhole throat', 'worm_exit', unless='floor_rises')
+    place = offstage_until(s, root, 'The open wormhole throat', 'multiverse', unless='floor_rises')
     frame = s.entity('Exit axis', place, TUNNEL_AT, (-TUNNEL_TILT, 0, 0))
-    throat = moved(s, frame, 'The same lip, before and after crossing', 'worm_exit', mode='Clock')
-    keys = ((0, 31.2), (0.36, 24), (0.72, 12), (EXIT_LEAD, -5.9),
-            (EXIT_LEAD + 0.18, -34), (EXIT_LEAD + 0.48, -123),
-            (EXIT_LEAD + 1.0, -391), (EXIT_LEAD + 2.4, -1630), (EXIT_LEAD + 11.0, -9800))
-    sequence(throat, 'The exit passes the band and the lens', EXIT_LEAD + 11.0,
-             [track(throat, 'Position', [(t, (0, 0, z)) for t, z in keys]),
-              track(throat, 'Scale', [(0, (0.68, 0.68, 1)), (0.79, (0.86, 0.86, 1)),
-                                      (EXIT_LEAD, (1, 1, 1))])])
+    throat = moved(s, frame, 'The receding lip', 'multiverse', mode='Clock')
+    axis = tunnel_axis()
+    up = cross(axis, (1.0, 0.0, 0.0))
+    # Start where the approaching ring ended, on the same clock as the fall.
+    keys = []
+    last = 11 * FPS
+    for tick in range(last + 1):
+        if tick > FPS and tick % 8 and tick != last:
+            continue
+        t = tick / FPS
+        offset = ejection(t)
+        keys.append((t, (0, -em.dot(offset, up), END_AT_CUT - em.dot(offset, axis))))
+    sequence(throat, 'The exit recedes', 11.0, [track(throat, 'Position', keys)])
     shaped(s, 'Open bore and rim', throat, 'WormExitThroat.obj',
            cloud(glow=5.2, swirl=1.4, deep=(0.026, 0.023, 0.12), lip=(0.76, 0.72, 1.0),
                  mist=(0.008, 0.01, 0.03), veil=1.5))
     dark_light(s, 'Exit light', throat, (0, 0, -4), 'Point', (0.74, 0.79, 1.0), 16400.0, 115.0)
     dark_light(s, 'Light inside the exit', place, add(BAND, (0, 3, -7)), 'Point', (0.50, 0.48, 0.94), 1400, 28)
-    cams = s.group('Cameras on the actual exit', place)
-    s.camera_spot('Inside the opening', cams, in_tunnel(0.1, 0.8, -7.4),
-                  in_tunnel(0, 0, 40), 'Custom', 71,
-                  f'story/worm_exit/{EXIT_LEAD - EXIT_LOOK_BACK:g}/calm')
-    s.camera_spot('Across the lip', cams, in_tunnel(-6, 1.2, -5.5),
-                  in_tunnel(1, 0, 15), 'Custom', 76, 'story/worm_exit/end')
-    toward = tunnel_axis()
-    up = cross(toward, (1.0, 0.0, 0.0))
-    eye = add(BAND, add((5.0, 0, 0), add(mul(up, 2.0), mul(toward, 29.0))))
-    s.camera_spot('They come out of the open throat', cams, eye, add(BAND, mul(toward, -22.0)),
-                  'Custom', 65, f'story/worm_lip/{EXIT_LOOK_BACK:g}/calm')
-    eye = add(BAND, add((5.0, 0, 0), add(mul(up, 2.0), mul(toward, 14.0))))
-    s.camera_spot('The rim is behind them', cams, eye, add(BAND, mul(toward, -22.0)),
-                  'Custom', 65, 'story/worm_lip/end')
 
 
 # ---- the multiverse ------------------------------------------------------------------------
-def thrown(t):
-    """Metres the void has gone by them, t seconds after they came out into it."""
-    return CRUISE * t + (THROWN - CRUISE) * COAST * (1.0 - math.exp(-t / COAST))
-
-
 def sunk(t):
     """Metres they have fallen toward the void's floor, t seconds after they came out: sinking at
     SINK at first, faster all the way, and FALL of it by tv_off."""
@@ -1514,19 +1501,13 @@ def multiverse(s, root):
     """An uninterrupted flight through open space toward one universe's boundary."""
     place = offstage_until(s, root, 'The multiverse', 'multiverse')
     drift = moved(s, place, 'The flight between universes', 'multiverse', mode='Clock')
-    toward = tunnel_axis()
+    toward = (0.0, -1.0, 0.0)
     up = cross(toward, (1.0, 0.0, 0.0))
     contact_time = T_OFF - T_MULTIVERSE
-    coast = thrown(contact_time)
-
-    # Continuously trade speed for magnification. The last ten metres take
-    # several frames, even at 30 Hz. Subtract the residual to hit the cue exactly.
-    def remaining(u):
-        return math.exp(-1.8 * u - 5.5 * u ** 4)
+    destination = ejection(contact_time)
 
     def travel(t):
-        u = t / contact_time
-        return mul(toward, coast * (remaining(u) - remaining(1)) / (1 - remaining(1)))
+        return sub(destination, ejection(t))
 
     shaped(s, 'Stars between universes', place, 'BetweenStars.obj',
            {'Type': 'ShaderGraphMaterial', 'Graph': 'Assets/ShaderGraphs/Venue/UniverseBoundary.shadergraph',
@@ -1564,11 +1545,11 @@ def multiverse(s, root):
                           rotation, scale, exposure)
 
     spill = s.story('Exit debris', place, 'multiverse', True, 0.0, unless='void_ahead', cull=True)
-    particles(s, spill, 'Last light carried from the wormhole', add(BAND, mul(toward, -8.0)),
-              (pitch + 90.0, yaw, 0.0), Looping=False, Duration=0.2, EmissionRate=0,
+    particles(s, spill, 'Last light carried from the wormhole', add(BAND, mul(tunnel_axis(), -8.0)),
+              (-TUNNEL_TILT + 90.0, 0.0, 0.0), Looping=False, Duration=0.2, EmissionRate=0,
               BurstCount=120, MaxParticles=120, Shape='Cone', ConeAngle=19, ShapeRadius=4.0,
               Lifetime=[1.0, 2.3], Speed=[26.0, 98.0], Size=[0.035, 0.12], EndSize=0.22,
-              StartColor=[0.84, 0.88, 1.0], EndColor=[0.36, 0.43, 0.71], Intensity=3.5,
+              StartColor=[0.84, 0.88, 1.0], StartColor2=[0.62, 0.77, 1.0], EndColor=[0.36, 0.43, 0.71], Intensity=3.5,
               Gravity=0.0, Drag=1.1, Blend='Additive', Alignment='Stretched', StretchFactor=0.054)
     dark_light(s, 'Faint light on the band, left', place, add(BAND, (-6.0, 9.0, -8.0)),
                'Point', (0.70, 0.78, 1.0), 4400.0, 49.0)
@@ -1577,33 +1558,75 @@ def multiverse(s, root):
 
     cams = s.group('Camera positions, multiverse', place)
 
-    def shot(name, tag, offset, target, fov, roll=0.0):
-        # Offsets are across the flight, above it, and along it.
-        x, y, z = offset
-        eye = add(BAND, add((x, 0.0, 0.0), add(mul(up, y), mul(toward, z))))
-        s.camera_spot(name, cams, eye, add(BAND, target), 'Custom', fov, tag, roll=roll)
-
-    shot('The wormhole falls away behind the band', 'story/multiverse/2.4/calm',
-         (5.0, 2.0, 14.0), mul(toward, -22.0), 65)
-    shot('The rim is barely visible', 'story/multiverse/end',
-         (3.8, 3.0, 17.0), mul(toward, -27.0), 63)
-    # Turn around the band from the receding exit. The boundary enters from the edge
-    # of this shot as the camera comes around, like the rest of the geography.
-    shot('Turn from the receding throat', 'story/void_ahead/8.6/calm',
-         (3.8, 3.0, 17.0), mul(toward, -27.0), 63)
-    shot('The plane of the band', 'story/void_ahead/w1',
-         (-21.0, 7.0, 12.0), (0.0, -0.3, -6.0), 69, roll=-3)
-    shot('The boundary enters the frame', 'story/void_ahead/w2',
-         (-35.0, 10.0, -18.0), (0.0, 0.0, 7.0), 73, roll=-8)
-    shot('The band under the edge of the boundary', 'story/void_ahead/w3',
-         (-29.0, 11.0, -43.0), (-3.0, 1.0, 14.0), 72, roll=-11)
-    shot('The band alone in open space', 'story/void_ahead/w4',
-         (-22.0, 11.0, -57.0), (-4.0, 1.0, 15.0), 72, roll=-10)
-    shot('One boundary grows across the distance', 'story/void_ahead/end',
-         (-28.0, 12.0, -54.0), (-4.0, 1.0, 15.0), 69, roll=-5)
-    # Hold through the CRT collapse so the automatic director cannot cut at contact.
-    shot('The band approaches the boundary from the side', 'story/floor_rises/7.45/calm',
-         (-21.0, 8.0, -29.0), mul(toward, 11.0), 66, roll=-5)
-    shot('The band makes contact', 'story/floor_rises/end',
-         (-9.0, 3.5, -5.5), (0.0, 0.0, 0.0), 62)
+    # One spline on the song clock, with equally timed waypoints. The debris
+    # and exit can disappear on their own cues without interrupting the camera.
+    axis = tunnel_axis()
+    start = add((4, 0, 0), add(mul(cross(axis, (1, 0, 0)), 1.5), mul(axis, 16)))
+    path = (
+        ('The wormhole falls away behind the band', start, mul(axis, -12), 65),
+        ('The rim rises behind them', (0, -9, 16), (0, 4, -7), 65),
+        ('The plane of the band', (-17, -6, 15), (0, 1, -3), 68),
+        ('The boundary enters the frame', (-31, 10, 1), (0, -5, 0), 71),
+        ('The band above the boundary', (-30, 33, -15), (0, -10, 0), 72),
+        ('One boundary grows across the distance', (-20, 47, -18), (0, -14, 0), 69),
+        ('The descent', (-12, 35, -12), (0, -10, 0), 67),
+        ('The surface lights up', (-8, 21, -7), (0, -6, 0), 64),
+        ('The band makes contact', (-5, 11, -4), (0, -3, 0), 62))
+    # Keep control through the CRT collapse.
+    hold = contact_time + 0.8
+    for i, (name, offset, target, fov) in enumerate(path):
+        tag = f'{hold:g}/calm/lin' if i == 0 else 'end' if i == len(path) - 1 else f'w{i}'
+        s.camera_spot(name, cams, add(BAND, offset), add(BAND, target), 'Custom', fov, f'story/multiverse/{tag}')
+    # Cross successively smaller copies of the same branching belt. The
+    # different bearings break up the silhouette and give the fall parallax.
+    for i, (height, scale, yaw) in enumerate(((13900, 0.18, 52), (8500, 0.085, 127), (4200, 0.04, 202))):
+        shaped(s, f'Nested universe belt {i + 1}', drift, 'DistantUniverses.obj',
+               {'Type': 'ShaderGraphMaterial', 'Graph': 'Assets/ShaderGraphs/Venue/UniverseBoundary.shadergraph',
+                'Params': {'Exposure': [0.48] * 4}, 'Textures': {}},
+               add(BAND, (0, height, 0)), (0, yaw, 0), scale)
     return place
+
+
+def contact_particles(s, spins, radii, depths, arcs, tunnel, void):
+    """The drive sheds light, the tunnel pulses on phrase changes, then silence until the descent."""
+    # Opposite charge nodes leave their light behind in world space. Pick nodes
+    # away from the spin axis, and stop before the first segment can detach.
+    for k, (spin, radius, depth, count, stop) in enumerate(zip(
+            spins, radii, depths, arcs, ('breaking', 'hall_torn', 'hall_torn', 'rings_taken', 'rings_taken'))):
+        charge = s.story(f'Ion trails on ring {k + 1}', spin, 'fifth_ring_armed', True, 0.0, unless=stop)
+        node = count // 4 if RING_SPIN[k][0] == 'x' else 0
+        angle = math.tau * (node + 0.5) / count
+        for side in (-1, 1):
+            pos = (side * radius * math.cos(angle), side * radius * math.sin(angle), -depth - 0.12)
+            particles(s, charge, 'Charge wake', pos, Shape='Sphere', ShapeRadius=0.19,
+                      Lifetime=[0.38, 0.86], Speed=[0.12, 0.85], Size=[0.07, 0.20], EndSize=0.08,
+                      StartColor=[0.83, 0.98, 1.0], StartColor2=[0.35, 0.85, 1.0], EndColor=[0.25, 0.32, 0.95],
+                      Gravity=0.0, NoiseStrength=0.65, Intensity=3.6, Blend='Additive', EmissionRate=45, MaxParticles=40)
+
+    # Each kick sends a hollow wave down the tunnel. Radius follows the lip
+    # as it closes in. The open centre keeps the close shots clear.
+    # Close each gate at the next cue so seeking cannot trigger all earlier bursts.
+    cues = [shot[0] for shot in TUNNEL_SHOTS] + ['multiverse']
+    for i, (flag, until) in enumerate(zip(cues, cues[1:])):
+        wave = s.story(f'Pressure wave, {flag}', tunnel, flag, True, 0.0, unless=until)
+        speed = TUNNEL_SPEED * RUSH[i] / 100
+        count = 96 + 12 * i
+        particles(s, wave, 'Light stripped from the wall', (0, 0, 14), (-90, 0, 0),
+                  Looping=False, Duration=0.1, EmissionRate=0, BurstCount=count, MaxParticles=count,
+                  Shape='Cone', EmitFromShell=True, ShapeRadius=0.65 * TUNNEL_LIP * NARROW[i], ConeAngle=4,
+                  Speed=[speed * 0.72, speed * 1.2], Lifetime=[36 / speed, 70 / speed],
+                  Size=[0.06, 0.18], EndSize=0.2, Gravity=0.0, Drag=0.0, FadeIn=0.09,
+                  StartColor=[0.55, 0.9, 1.0], StartColor2=[0.86, 0.64, 1.0], EndColor=[0.4, 0.26, 0.93],
+                  Blend='Additive', Intensity=4.2, Alignment='Stretched', StretchFactor=0.045)
+
+    # The band stays at BAND while the universe rises. Two depths of dust
+    # move upward past them, leaving the quiet flight after ejection empty.
+    descent = s.story('Dust above the boundary', void, 'floor_rises', True, 0.0, BAND, unless='tv_off')
+    for radius, speed, rate, colour in (
+            (22, 54, 140, [0.42, 0.78, 1.0]), (7, 36, 48, [1.0, 0.64, 0.32])):
+        particles(s, descent, 'Boundary sparks', (0, -18, 0), Shape='Cone', ShapeRadius=radius,
+                  EmitFromShell=True, ConeAngle=7, Lifetime=[1.1, 1.8], Speed=[speed * 0.75, speed * 1.25],
+                  Size=[0.035, 0.13], EndSize=0.25, StartColor=colour, StartColor2=[0.9, 0.94, 1.0],
+                  EndColor=colour, Gravity=0.0, Drag=0.0, NoiseStrength=3.0, FadeIn=0.18,
+                  Blend='Additive', Intensity=3.2, Alignment='Stretched', StretchFactor=0.018,
+                  EmissionRate=rate, MaxParticles=2 * rate)

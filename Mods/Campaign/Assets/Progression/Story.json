@@ -1604,36 +1604,29 @@
       {
        "Cue": "section:Long Screaming Outro+62|time:352",
        "Flags": [
-        "worm_crash",
         "rush_366.64",
         "ride_140",
         "lens_48",
         "stretch_950",
-        "split_66",
+        "split_36",
         "gather_100",
-        "swirl_300"
+        "swirl_75"
        ]
       },
       {
        "Cue": "section:Long Screaming Outro+63|time:353",
        "Flags": [
-        "rush_430"
+        "rush_430",
+        "swirl_0",
+        "lens_10"
        ]
       },
       {
        "Cue": "section:Static-1.15|time:354.6",
        "Flags": [
-        "worm_exit",
-        "lens_0!",
-        "stretch_220!",
-        "split_18!",
-        "swirl_0!"
-       ]
-      },
-      {
-       "Cue": "section:Static-0.38|time:355.37",
-       "Flags": [
-        "worm_lip"
+        "lens_0",
+        "stretch_1150",
+        "split_4"
        ]
       },
       {
@@ -1650,12 +1643,12 @@
         "band_adrift",
         "far_100000!",
         "haze_0!",
-        "ride_70!",
-        "lens_0!",
+        "ride_70",
+        "lens_0",
         "stretch_350!",
         "split_40!",
         "gather_0!",
-        "swirl_0!"
+        "swirl_0"
        ]
       },
       {

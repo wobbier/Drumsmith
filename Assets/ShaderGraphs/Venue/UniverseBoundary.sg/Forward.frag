@@ -16,7 +16,7 @@ uniform vec4 u_sgParams[16];
 // u_sgParams[2]: Impact (Vector 3)
 // u_sgParams[3]: Flight (Vector 3)
 
-void sgCustom_UniverseBoundary_23911(float Exposure, float Sky, vec3 Impact, vec3 Flight, vec3 Local, vec3 WorldNormal, vec3 WorldPos, vec3 ToCamera, out vec3 Color)
+void sgCustom_UniverseBoundary_68165(float Exposure, float Sky, vec3 Impact, vec3 Flight, vec3 Local, vec3 WorldNormal, vec3 WorldPos, vec3 ToCamera, out vec3 Color)
 {
 // Logarithmic coordinates keep opening up detail around the impact pole.
 float radius = length(Local);
@@ -123,15 +123,31 @@ else if (dot(Flight, Flight) > 0.5)
     // The destination's local +Y faces back along the flight. Recover the
     // gap to its pole from the moving mesh, including after a song seek.
     float gap = dot(WorldPos - Impact, Flight) + Local.y;
-    float approach = 1.0 - smoothstep(4.0, 65.0, gap);
+    // Repeat the three budding arms at each scale, down to the pole.
+    // The sine stays continuous across the atan seam.
+    float radial = max(1.0, length(Local.xz));
+    float stepIndex = log(radial / 9400.0) / log(0.64);
+    float spiral = 3.0 * (atan2(Local.z, Local.x + 0.001) - 0.47 * stepIndex);
+    float arms = 0.5 + 0.5 * cos(spiral);
+    float veins = pow(arms, 8.0) + 0.38 * pow(0.5 + 0.5 * cos(3.0 * spiral), 12.0);
+    veins *= (1.0 - smoothstep(0.06, 0.24, footprint)) * smoothstep(2.0, 12.0, radial);
+    Color += ice * veins * (0.12 + 0.65 * lace + 0.22 * cloud);
+
+    // About five seconds of warning. Keep the hot patch visible as the
+    // viewing distance collapses, with the crest spreading across the surface.
+    float approach = 1.0 - smoothstep(0.0, 3600.0, gap);
     Color *= 1.0 - 0.77 * approach;
-    float pressure = 1.0 - smoothstep(0.0, 19.0, gap);
-    float front = 16.0 * pressure * pressure;
-    float ripple = abs(radius - front + (density - 0.4) * 1.4);
-    float crest = exp(-ripple * 2.7) + 0.24 * exp(-ripple * 0.46);
-    float heat = pressure * exp(-radius * 0.13);
-    Color += pressure * crest * vec3(2.5, 1.4, 0.55) * (1.0 + lace * 3.0)
-           + heat * (fire * (0.32 + 2.0 * lace) + vec3(5.0, 3.7, 2.5) * heat * heat);
+    float pressure = 1.0 - smoothstep(0.0, 6100.0, gap);
+    float front = 80.0 + 1350.0 * pressure * pressure;
+    float ripple = abs(radius - front + (density - 0.4) * 150.0);
+    float crest = exp(-ripple / 32.0) + 0.24 * exp(-ripple / 140.0);
+    // Once the lens crosses the pole it sees the opposite wall for a few
+    // frames during the CRT collapse. Carry the impact light into the interior.
+    float interior = smoothstep(0.0, 12.0, -gap);
+    float heat = pressure * mix(exp(-radius / (360.0 + 520.0 * pressure)), 1.0, interior);
+    Color += pressure * crest * vec3(1.8, 0.62, 0.11) * (1.0 + lace * 3.0)
+           + heat * (fire * (0.26 + 1.25 * lace + 1.05 * veins)
+                     + vec3(0.75, 0.18, 0.025) * heat * heat);
 }
 Color *= Exposure;
 }
@@ -153,7 +169,7 @@ void main()
 
 	// UniverseBoundary #100
 	vec3 n100_Color;
-	sgCustom_UniverseBoundary_23911(u_sgParams[0].x, u_sgParams[1].x, u_sgParams[2].xyz, u_sgParams[3].xyz, sg_PositionObject, sg_NormalWorld, sg_PositionWorld, sg_ViewDirectionWorld, n100_Color);
+	sgCustom_UniverseBoundary_68165(u_sgParams[0].x, u_sgParams[1].x, u_sgParams[2].xyz, u_sgParams[3].xyz, sg_PositionObject, sg_NormalWorld, sg_PositionWorld, sg_ViewDirectionWorld, n100_Color);
 	// Outputs
 	vec3 sgOut_Color = n100_Color;
 	float sgOut_Alpha = 1.0;

@@ -221,7 +221,7 @@ def build():
     for k in range(5):
         adrift = s.story(f'Ring {k+1} adrift', rings, flags[k], False, 1.2, RING_C)
         model(s, f'Ring {k+1} (tilted)', adrift, f'Ring{k+1}.obj', (0, 0, 0), TILTS[k])
-    by.gyro(s, wreck, rings, RING_C, pr.RING_R, pr.RING_ARCS, flags, lit, HOLE)
+    spins = by.gyro(s, wreck, rings, RING_C, pr.RING_R, pr.RING_ARCS, flags, lit, HOLE)
     # (The clamps hold rings two to four still: they let go as the array starts to turn.)
     locked = s.story('Clamps locked', rings, 'third_ring_locked', True, 1.0, RING_C, unless='fifth_ring_armed')
     model(s, 'Lock clamps', locked, 'RingClamps.obj')
@@ -370,9 +370,9 @@ def build():
     by.story_shots(s, cams)
     # Through the horizon: the hole's black takes the sky, and from inside the last of the light closes.
     by.crossing(s, place, cams, HOLE)
-    by.wormhole(s, root)
+    tunnel = by.wormhole(s, root)
     by.wormhole_exit(s, root)
-    by.multiverse(s, root)
+    void = by.multiverse(s, root)
     # Keep each lamp's luminous glass on its original story entity. Append the metalwork
     # after the show is assembled so the new pieces cannot renumber existing cue targets.
     effect_shapes = {'Accretion disk': 'DiskSurface', 'Pulse beam': 'PulseBeam', 'Pulse core': 'PulseCore'}
@@ -398,6 +398,8 @@ def build():
             yaw = math.degrees(math.atan2(x - pr.HALL_C[0], z - pr.HALL_C[2]))
             model(s, entity.name + ' housing', entity.parent, housing + '.obj', transform['Position'], (0, yaw, 0))
     dk.opening_layout(s, desk_cams, marks)
+    # Append emitters last to preserve the IDs of existing shots and sequence targets.
+    by.contact_particles(s, spins, pr.RING_R, pr.RING_D, pr.RING_ARCS, tunnel, void)
     return s
 
 
