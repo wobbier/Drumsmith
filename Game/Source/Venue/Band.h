@@ -360,6 +360,7 @@ private:
         bool Shell = false;
         // The singer's own (their body, not what they play): backlit through Free Bird's plea.
         bool Singer = false;
+        bool Body = false;
     };
     std::vector<GhostedMaterial> m_ghosted;
     // How far the singer is a dark shape against the light (the plea's hand up into it, 0 to 1),
@@ -368,7 +369,7 @@ private:
     // A member's group placed for a story pose (position, euler rotation, scale).
     void StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vector3& outPosition, Vector3& outRotation, float& outScale, bool inBackline = false ) const;
     // Adds the StandardMaterials under inRoot that m_ghosted doesn't have yet; true if any were new.
-    bool GatherGhosted( Transform& inRoot, bool inSinger = false );
+    bool GatherGhosted( Transform& inRoot, bool inSinger = false, Transform* inBody = nullptr );
     float m_ghost = 0.f;
     // SetStoryState has the band (it places the members from then on).
     bool m_storied = false;
@@ -390,6 +391,8 @@ private:
     // How far the band lies on its back where it stands (StoryPose Down), 0 to 1: tipped over
     // about their spots, so nobody is off walking the stage (DivePose).
     float m_down = 0.f;
+    // Visibility during Hidden to Down, before the instruments appear.
+    float m_emergence = 1.f;
     float m_poseSeconds = 0.f;
     // The pull (SetPull): its point in the stage's space and in the world, and how long ago the
     // band was stripped and the kit taken (negative: not).

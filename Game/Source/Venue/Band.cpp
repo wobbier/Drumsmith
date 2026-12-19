@@ -372,6 +372,7 @@ void Band::Clear()
     m_air = 0.f;
     m_aloft = 0.f;
     m_down = 0.f;
+    m_emergence = 1.f;
     m_reach = 0.f;
     m_shield = 0.f;
     m_reachSeconds = 0.f;
@@ -395,13 +396,10 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
     outPosition = member.Spot;
     outRotation = Vector3( 0.f, member.Yaw, 0.f );
     outScale = 1.f;
-    // The gear on the floor doesn't leave it with them: it stays where it stands as they rise or
-    // lie down (only the drummer's kit goes over with them: tipped about the spot, an amp behind
-    // a player goes down through the floor and the wedges in front up into the air), and where
-    // they float there is no floor and no gear (it's back when they play again).
+    // Floor gear stays upright as they rise. Down hides it until the players sit up.
     // (Pulled: the kit and the keys go over with their players; an amp or a stand left on the
     // floor stays there until it is torn off it. Adrift: as floating.)
-    const bool stays = inPose == StoryPose::Rising || inPose == StoryPose::Floating || inPose == StoryPose::Adrift || ( inPose == StoryPose::Down && inIndex != VenueData::Drums )
+    const bool stays = inPose == StoryPose::Rising || inPose == StoryPose::Floating || inPose == StoryPose::Adrift || inPose == StoryPose::Down
         || ( inPose == StoryPose::Pulled && inIndex != VenueData::Drums && inIndex != VenueData::Keys );
     if( inBackline && stays )
     {
@@ -460,9 +458,12 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
         outRotation.z += 6.f * std::sin( t * 0.6f + phase );
         break;
     case StoryPose::Down:
-        // On their backs where they stand, the drummer and kit tipped over with them.
-        outRotation.x += inIndex == VenueData::Drums ? -70.f : -86.f;
-        outPosition.y += 0.18f;
+        // Match CRASH_LYING in make_story_afterlife. Lift clear of the bodies before
+        // turning upright, with the head leading the feet.
+        if( inIndex == VenueData::Drums )
+            outPosition += Vector3( 0.3f, 0.f, 0.6f );
+        outRotation.x = -90.f + 14.f * VenueTiming::Smooth( t / 4.f );
+        outPosition.y += 0.14f + 0.55f * VenueTiming::Smooth( t / 4.f );
         break;
     case StoryPose::Aloft:
         // Lifted off the ground with everything they play, and riding the air there (what
@@ -578,6 +579,9 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     // Hanging in the air without the fall's tumble: the legs float (FloatPose).
     const auto aloft = []( StoryPose inPose ) { return inPose == StoryPose::Aloft || inPose == StoryPose::Reach || inPose == StoryPose::Shield || inPose == StoryPose::Adrift; };
     m_aloft = ( aloft( inTo ) ? u : 0.f ) + ( aloft( inFrom ) ? 1.f - u : 0.f );
+    const float previousDown = m_down;
+    const float previousEmergence = m_emergence;
+    m_emergence = inTo == StoryPose::Down && inFrom == StoryPose::Hidden ? blend : 1.f;
     m_down = ( inTo == StoryPose::Down ? u : 0.f ) + ( inFrom == StoryPose::Down ? 1.f - u : 0.f );
     // The singer's plea: the free hand goes up toward the light over about a second and a half
     // (Reach), then comes across in front of the eyes in about half a second (Shield); whatever
@@ -597,6 +601,36 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
         if( !member.Present || !member.Group )
         {
             continue;
+        }
+        if( m_down > 0.5f )
+        {
+            // Update has solved this frame's playing pose. Ease from the body's
+            // sprawl to those hand and pedal targets before the instruments appear.
+            const float play = VenueTiming::Smooth( 2.f * ( 1.f - m_down ) );
+            Performer::Pose pose = member.Pose;
+            pose.Nod *= play;
+            pose.Lean *= play;
+            pose.Turn *= play;
+            pose.Side *= play;
+            pose.Mouth *= play;
+            pose.HeadTurn = glm::mix( -18.f * ( 1.f - m_emergence ), pose.HeadTurn, play );
+            pose.Crouch *= play;
+            pose.Offset *= play;
+            if( pose.Seated )
+                pose.SeatHeight = glm::mix( 0.94f * member.Body.Height(), pose.SeatHeight, play );
+            for( int side = 0; side < 2; ++side )
+            {
+                const float sign = side == 0 ? -1.f : 1.f;
+                Performer::Arm& arm = pose.Arms[side];
+                const glm::vec3 loose( side == 0 ? -0.58f : 0.31f, side == 0 ? 0.93f : 0.78f, 0.06f );
+                arm.Target = glm::mix( loose, member.Body.Hand( side ), play );
+                arm.Reach = true;
+                arm.Grip *= play;
+                Performer::Leg& leg = pose.Legs[side];
+                leg.Spread = glm::mix( 7.f, leg.Spread, play );
+                leg.Target = glm::mix( glm::vec3( sign * 0.2f, 0.f, 0.f ), leg.Target, play );
+            }
+            member.Body.Apply( pose );
         }
         // The dive pitches a member forward about their hips, each rocking a little in the air.
         float target = DivePitch( index );
@@ -719,7 +753,7 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             {
                 continue;
             }
-            found = GatherGhosted( member.Group->GetComponent<Transform>(), index == static_cast<size_t>( VenueData::Vocals ) ) || found;
+            found = GatherGhosted( member.Group->GetComponent<Transform>(), index == VenueData::Vocals, member.Body.Root() ) || found;
             if( member.Backline )
             {
                 found = GatherGhosted( member.Backline->GetComponent<Transform>() ) || found;
@@ -730,7 +764,8 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
     // own eyes: backlit, they are a dark, nearly solid shape with the light breaking round the
     // fingers, not a pale glow lost in it.
     const float backlit = std::clamp( std::max( m_reach, m_shield ), 0.f, 1.f );
-    if( !found && std::fabs( inGhost - m_ghost ) < 1e-3f && std::fabs( backlit - m_backlit ) < 1e-3f )
+    if( !found && previousDown == m_down && previousEmergence == m_emergence
+        && std::fabs( inGhost - m_ghost ) < 1e-3f && std::fabs( backlit - m_backlit ) < 1e-3f )
     {
         return;
     }
@@ -756,6 +791,17 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             emissive = emissive * ( 1.f - 0.92f * backlit );
             rim *= 1.f - 0.6f * backlit;
         }
+        if( inGhost > 0.f && m_down > 0.f )
+        {
+            // The instruments materialise only as their players take hold of them.
+            if( entry.Body )
+            {
+                opacity *= m_emergence * ( 1.f - 0.17f * m_down );
+                emissive += glow * ( 0.70f * m_down );
+            }
+            else
+                opacity *= VenueTiming::Smooth( 1.f - 2.f * m_down );
+        }
         standard->SetOpacity( opacity );
         standard->SetEmissiveColor( emissive );
         standard->SetRim( rim );
@@ -767,15 +813,17 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
 }
 
 
-bool Band::GatherGhosted( Transform& inRoot, bool inSinger )
+bool Band::GatherGhosted( Transform& inRoot, bool inSinger, Transform* inBody )
 {
     bool found = false;
-    const auto gather = [this, &found, inSinger]( const SharedPtr<Moonlight::Material>& material ) {
+    // Only the performer fades in with the body. The instrument and backline follow.
+    const bool body = &inRoot == inBody;
+    const auto gather = [this, &found, inSinger, body]( const SharedPtr<Moonlight::Material>& material ) {
         StandardMaterial* standard = material ? dynamic_cast<StandardMaterial*>( material.get() ) : nullptr;
         const bool known = std::any_of( m_ghosted.begin(), m_ghosted.end(), [&material]( const GhostedMaterial& entry ) { return entry.Material.lock() == material; } );
         if( standard && !known )
         {
-            m_ghosted.push_back( { material, standard->EmissiveColor, standard->Opacity, material->RenderMode == Moonlight::RenderingMode::Transparent, standard->Rim, standard->Shell, inSinger } );
+            m_ghosted.push_back( { material, standard->EmissiveColor, standard->Opacity, material->RenderMode == Moonlight::RenderingMode::Transparent, standard->Rim, standard->Shell, inSinger, body } );
             found = true;
         }
     };
@@ -802,7 +850,10 @@ bool Band::GatherGhosted( Transform& inRoot, bool inSinger )
         }
         for( Transform* child : at->GetChildren() )
         {
-            open.push_back( child );
+            if( child == inBody )
+                found = GatherGhosted( *child, inSinger, inBody ) || found;
+            else
+                open.push_back( child );
         }
     }
     return found;

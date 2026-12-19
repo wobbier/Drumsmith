@@ -1861,7 +1861,7 @@
        "Flags": [
         "ghost_hand",
         "band_ghost",
-        "band_down",
+        "band_hidden",
         "sky_21.5"
        ]
       },
@@ -1869,6 +1869,13 @@
        "Cue": "section:intro+4|at:0.02",
        "Flags": [
         "crash_survey"
+       ]
+      },
+      {
+       "Cue": "section:intro+10|at:0.03",
+       "Flags": [
+        "souls_rise",
+        "band_down"
        ]
       },
       {

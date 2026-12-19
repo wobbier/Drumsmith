@@ -82,6 +82,8 @@ SHOTS = {}    # venue -> {flag: [eye, target, fov]} for Tools' previews (written
 CRASH_LYING = {'drummer': (DRUMMER[0] + 0.3, DRUMMER[1] + 0.6, 180), 'guitar': (GUITAR[0], GUITAR[1], 172), 'bass': (BASS[0], BASS[1], 188), 'vocals': (VOCALS[0], VOCALS[1], 180)}
 # The cop's cruiser pulled up short of them, angled across the lane: where, and its yaw.
 COP_CAR = ((-7.5, 0.0, -9.0), 24.0)
+# The pursuit pulled up behind it, strung out across the lanes ((x, z, yaw) from the site).
+PULLED_UP = ((-3.5, -19.0, 14), (5.5, -16.0, -20), (-1.0, -28.0, 6), (6.5, -31.0, -12))
 
 
 def band(s, marks, y):
@@ -357,16 +359,42 @@ def burning_wreck(s, parent, venue, o):
     burning."""
     g = s.group('Wreck', parent, o)
     name = 'Wrecked rig'
-    if venue == 'StoryHighway':
+    if venue in ('StoryHighway', 'StoryHell'):
         A.vehicle(s, g, 'BandFlatbedWreck', 'Overturned rig')
         name = 'Crash debris'
     A.model(s, g, name, A.wreck(venue), material=A.mat(venue, 'Palette', rough=0.9))
+    if venue == 'StoryHell':
+        for prop, x, y, z, pitch, yaw in (
+                ('BandGuitarAmp', -4.7, 0.23, 9.1, 90, 40),
+                ('BandBassAmp', -1.9, 0, 11.4, 0, -20),
+                ('FloorMonitor', 0.6, 0, 2.2, 0, 50),
+                ('FlightCaseWide', -3.6, 0, 12.4, 0, 70),
+                ('RoadCase', -1.2, 0, 1.5, 0, 30)):
+            A.model(s, g, 'Scattered ' + prop, f'Assets/Models/Venue/{prop}.obj', (x, y, z), (pitch, yaw, 0))
+        # Runtime exports are in metres about their playing pivots. Turn the
+        # strings face up and rest each piece on its back, shell or rim.
+        for piece, x, y, z, pitch, yaw in (
+                ('Guitar', -3.1, 0.031, 2.6, -90, 38),
+                ('Bass', -2.6, 0.031, 10.1, -90, 145),
+                ('Kick', -0.6, 0.33, 6.6, 0, 30),
+                ('FloorTom', 0.9, 0.225, 4.6, 90, 44),
+                ('Tom1', -2.2, 0.157, 8.9, 0, 97),
+                ('Tom2', -1.2, 0.17, 8.0, 0, 60),
+                ('Snare', -3.4, 0.082, 4.2, 0, 26),
+                ('Ride', -1.5, 0.08, 5.4, 0, 15),
+                ('Crash1', 0.2, 0.056, 9.6, 0, 7),
+                ('Crash2', -3.9, 0.05, 7.2, 0, 86),
+                ('HandMic', -1.5, 0.034, 3.5, 90, 65),
+                ('Drumstick', -2.7, 0.012, 4.7, 90, 24)):
+            A.model(s, g, 'Dropped ' + piece, f'Assets/Models/Instruments/Runtime/{piece}.obj',
+                    (x, y, z), (pitch, yaw, 0))
     fire(s, g, venue, (6.6, 0.4, 14.6), 1.5, 320.0, name='Cab fire')
     fire(s, g, venue, (4.2, 0.0, 6.0), 1.1, 200.0, name='Deck fire')
     fire(s, g, venue, (1.4, 0.0, 9.2), 0.7, 80.0, smoke=False, name='Fuel fire')
     fire(s, g, venue, (2.9, 0.0, 1.0), 0.5, 50.0, smoke=False, name='Tyre fire')
     # Burning fuel across the road.
-    textured(s.box('Fuel', g, (2.6, 0.006, 8.0), (5.5, 0.004, 7.5), (0.02, 0.02, 0.025), rough=0.05, metallic=0.7, shadows=False), venue, 'Asphalt', (1, 1))
+    if venue != 'StoryHell':
+        textured(s.box('Fuel', g, (2.6, 0.006, 8.0), (5.5, 0.004, 7.5), (0.02, 0.02, 0.025), rough=0.05, metallic=0.7, shadows=False), venue, 'Asphalt', (1, 1))
     for i, (x, z) in enumerate(((0.3, 7.6), (1.9, 6.4), (3.2, 10.6), (2.4, 4.2))):
         body = P.looping(s, g, f'Fuel flame {i}', P.clip(venue, 'Flicker1', 19, [P.track('Scale', [(0, (1, 1, 1)), (5, (1.15, 1.3, 0.9)), (11, (0.85, 0.75, 1.15)), (19, (1, 1, 1))], 'SmoothStep')]), (x, 0, z), speed=1.0 + 0.2 * i)
         A.model(s, body, 'Flame', A.flame(venue), (0, 0, 0), (0, i * 70, 0), (0.5, 0.5 + 0.12 * i, 0.5), A.mat(venue, 'Palette', (0, 0, 0), glow=(1.0, 0.5, 0.12), power=FLAME, additive=True, both=True), shadows=False)
@@ -448,7 +476,11 @@ def crash_site(s, parent, venue, o, flags, cop=None, ems=False, burning=True, ly
     hand = (drummer[2][0] + local[0] * math.cos(yaw) + local[2] * math.sin(yaw), local[1], drummer[2][2] - local[0] * math.sin(yaw) + local[2] * math.cos(yaw))
     # The stick lies just beyond the fingers (which point at the feet), out from the body.
     stick = add3(hand, P_rot((0.14, -0.04, 0.34), drummer[3]))
-    s.box('Drumstick', g, stick, (0.03, 0.41, 0.03), (0.85, 0.7, 0.45), rot=(90, drummer[3] + 24, 0), shape='Cylinder')
+    if venue == 'StoryHell':
+        A.model(s, g, 'Drumstick', 'Assets/Models/Instruments/Runtime/Drumstick.obj',
+                (stick[0], 0.01, stick[2]), (90, drummer[3] + 24, 0))
+    else:
+        s.box('Drumstick', g, stick, (0.03, 0.41, 0.03), (0.85, 0.7, 0.45), rot=(90, drummer[3] + 24, 0), shape='Cylinder')
     s.box('Drumstick, snapped', g, add3(hand, P_rot((1.0, -0.04, 0.9), drummer[3])), (0.03, 0.2, 0.03), (0.85, 0.7, 0.45), rot=(90, drummer[3] + 80, 0), shape='Cylinder')
     s.light('Hand fill', g, (hand[0], 0.6, hand[2]), 'Point', (1.0, 0.75, 0.55), 5.0, 2.5)
     if cop:
@@ -535,7 +567,12 @@ def roadside(s, parent, venue, centre, half=60.0, shoulder_x=14.0, torn_z=None, 
         s.slab('Verge L', parent, cx - 120, cx - shoulder_x - 6, -0.3, -0.06, cz - half * 2, cz + half * 2, GRASS)
         if trees:
             A.plant_roadside(s, s.entity('Roadside trees', parent, (cx, cy, cz)), venue, A.roadside_spots(-110, 110, shoulder_x + 12, 75, 70, 5, y=-0.06))
-    s.slab('Shoulder R', parent, cx + shoulder_x, cx + shoulder_x + 6, -0.25, -0.02, cz - half, cz + half, GRAVEL)
+    # The wreck straddles the road edge. Bring the gravel up to the asphalt beneath it.
+    if earth_too:
+        textured(s.slab('Shoulder R', parent, cx + shoulder_x, cx + shoulder_x + 6, -0.3, 0, cz - half, cz + half, GRAVEL),
+                 venue, 'Asphalt', (3, half))
+    else:
+        s.slab('Shoulder R', parent, cx + shoulder_x, cx + shoulder_x + 6, -0.25, -0.02, cz - half, cz + half, GRAVEL)
     s.slab('Shoulder L', parent, cx - shoulder_x - 6, cx - shoulder_x, -0.25, -0.02, cz - half, cz + half, GRAVEL)
     rail = A.guardrail(venue, 48.0, 'Guardrail48')
     for side in (-1, 1):
@@ -730,8 +767,6 @@ def highway():
     W = (-2.5, 0.0, 34.0)
     WRECK_AT = (9.0, 0.0, -1.0)         # (as Free Bird has it: the wreck's gear thrown short of the bodies)
     TORN_Z = W[2] + 8.0
-    # The pursuit pulled up behind it, strung out across the lanes ((x, z, yaw) from the site).
-    PULLED_UP = ((-3.5, -19.0, 14), (5.5, -16.0, -20), (-1.0, -28.0, 6), (6.5, -31.0, -12))
 
     def trees(parent, clearing=False):
         # Forest both sides (MitchTree), the same pattern every 96 m: packed in from the verge
@@ -1372,11 +1407,13 @@ def hell():
     # band's impact, are timed to the song.)
     crash = CIR.clocked(s, P.play(s, crash, 'The Earth sinks away', 'ascent', sink), 'The Earth comes back', 'earth_back', plunge, loop=False)
     road(s, crash, V, -14, 14, -70, 70)
-    roadside(s, crash, V, (0, 0, 0), 70.0, 14.0, torn_z=6.0, sky=False, earth_too=True)
+    roadside(s, crash, V, (0, 0, 0), 70.0, 14.0, torn_z=10.0, sky=False, earth_too=True)
     s.light('Moon', crash, (0, 40, -20), 'Directional', (0.4, 0.5, 0.8), 2.4, 300, rot=(42, 150, 0), shadows=True)
     for x, z in ((-30, -30), (30, 30), (-30, 40), (30, -40)):
         s.light('Night fill', crash, (x, 26, z), 'Point', (0.3, 0.4, 0.75), 2600.0, 90)
     cruiser(s, crash, V, COP_CAR[0], COP_CAR[1], door_open=True)
+    for i, (x, z, yaw) in enumerate(PULLED_UP):
+        cruiser(s, crash, V, (x, 0, z), yaw, name=f'Cruiser {i + 2}', kind='TrailDuster' if i % 2 else None)
     burning_wreck(s, crash, V, (9.0, 0, -1.0))
     hand = crash_site(s, crash, V, (0, 0, 0), {}, burning=False, lying=CRASH_LYING)
     for i, (x, z, yaw) in enumerate(((-9.5, -20, 20), (-3.0, -24, -30), (4.5, -22, 60), (-11.5, 6, 80))):
@@ -1916,10 +1953,9 @@ def hell():
     shot(s, marks, 'ghost_hand', beside_hand(hand, 180, 0.95, 0.6, 0.12), (hand[0], 0.05, hand[2]), 28, 9, focus=True,
          via=[(beside_hand(hand, 180, 1.1, 0.8, 0.3), (hand[0], 0.35, hand[2]), 32)],
          end=(beside_hand(hand, 180, 2.0, 1.8, 1.0), (hand[0] + 0.3, 1.1, hand[2] + 0.2), 42))
-    # (Past the cruiser high and to the outside of it, toward the burning rig: low and aimed at the
-    # band, the move went straight through its light bar, which filled the picture.)
-    shot(s, marks, 'crash_survey', (-11.5, 1.25, -15.5), (-6.5, 1.3, -8.5), 38, 8, hand=True, lead='r',
-         via=[((-11.0, 3.0, -12.5), (10.0, 1.5, 0.0), 42)], end=((-3.5, 2.8, -11.0), (10.5, 2.0, 5.5), 46))
+    # Come down the line of stopped cars and over the open door to the wreck.
+    shot(s, marks, 'crash_survey', (-10, 8, -36), (0, 0.8, -16), 46, 6, calm=True,
+         via=[((-9, 5.5, -19), (0, 1.2, -2), 46)], end=((-3.5, 3.2, -7.0), (11, 1.5, 6), 42))
     # The tease: down past the drummer to the cop as the road drops away; up into the light. Then
     # the last chorus, one of them at a time, close and from below with the light over them
     # (aloft: their heads are about LIFT over the floor's): the singer, the guitarist, the bassist,
@@ -1987,8 +2023,11 @@ def hell():
         eye = (eye_at[0], y + eye_at[1], eye_at[2])
         views.append((eye, (eye[0] + 10 * math.cos(up) * toward[0] / flat, eye[1] + 10 * math.sin(up), eye[2] + 10 * math.cos(up) * toward[1] / flat), 74))
     shot(s, marks, 'crash_returns', *views[0], PLUNGE - RETURNS_AT, hand=True, lin=True, lead='l', via=views[1:-1], end=views[-1])
-    shot(s, marks, 'ghosts_stand', (-6.5, 0.5, -3.5), (0.5, 1.2, 3.4), 40, 11, lead='l',
-         via=[((-2.0, 1.4, -8.5), (0.8, 1.3, 3.4), 44), ((5.0, 3.2, -11.5), (1.5, 1.2, 3.4), 48)],
+    # Hold both silhouettes in frame as the spirits separate from the bodies.
+    shot(s, marks, 'souls_rise', (2.5, 0.85, 6.0), (0.3, 0.35, 6.75), 36, 6, calm=True,
+         end=((5.6, 2.1, 4.6), (0.0, 0.78, 4.9), 46))
+    shot(s, marks, 'ghosts_stand', (5.6, 1.1, -3.5), (0.2, 1.0, 3.4), 40, 11, lead='l',
+         via=[((2.0, 1.4, -8.5), (0.8, 1.3, 3.4), 44), ((-4.0, 3.2, -11.5), (1.5, 1.2, 3.4), 48)],
          end=((-1.0, 7.5, -17.0), (2.5, 1.0, 3.0), 52))
     shot(s, marks, 'cop_runs', (-8.6, 1.0, -1.5), (car_door[0], 1.1, car_door[2]), 40, 3.2, hand=True, end=((-4.4, 1.3, 3.0), (kneel_at[0], 0.8, kneel_at[2]), 44))
     shot(s, marks, 'cop_kneels', (-3.2, 0.55, DRUMMER[1] - 0.6), (0.2, 1.3, DRUMMER[1] + 0.9), 38, 7, hand=True, focus=True, lead='l',

@@ -18,7 +18,8 @@ def wreck(parts):
     # +Y is forward after gather(). Set each half down on its lowest corner.
     hitch = Vector((0, -2.93, 1.2))
     fallen = []
-    for trailer, yaw, roll in ((True, 15, -99), (False, 62, 84)):
+    # Rest the trailer on its side rail. Rolling farther balances it on the truss and lifts the deck.
+    for trailer, yaw, roll in ((True, 15, -90), (False, 62, 84)):
         half = [obj for obj, src in parts if any(c.name.startswith('05 |') for c in src.users_collection) == trailer]
         broken = fleet.copies(half)
         turn = Matrix.Rotation(math.radians(-yaw), 4, 'Z') @ Matrix.Rotation(math.radians(-roll), 4, 'Y')
@@ -43,7 +44,8 @@ def export(source, name):
     origin = Vector((0, 0, 0))
 
     if name == 'BandFlatbed':
-        wreck(parts)
+        # The fit-study rug belongs to the stage. Rolling it with the tractor leaves it upright in the road.
+        wreck([(obj, src) for obj, src in parts if src.name != 'Drum rug'])
 
     # Each export contains both sides of one axle. The four tandem axles
     # share a mesh, including the inner tyres and the outer chrome hardware. (The bead and rim

@@ -1234,7 +1234,7 @@ def wreck(venue):
     """The jackknifed tractor, the flatbed on its side, its truss folded, and the band's gear
     thrown across the road. Around the origin: the flatbed lies along +z at x = 2.5."""
     def build(m):
-        if venue != 'StoryHighway':
+        if venue == 'StoryHeaven':
             t = Mesh('t')
             _tractor(t)
             m.merge(t, (6.8, 1.2, 13.6), (0, 118, 84))
@@ -1242,14 +1242,15 @@ def wreck(venue):
             _flatbed(f, wheels=True)
             _truss(f, bent=0.9)
             m.merge(f, (4.4, 3.0, 2.0), (0, 24, -102))
-        # The kit.
-        _drum(m, (-0.6, 0.3, 6.6), 0.3, 0.45, (74, 30, 0))
-        _drum(m, (0.9, 0.36, 4.6), 0.36, 0.42, (8, 0, 88))
-        _drum(m, (-2.2, 0.21, 8.9), 0.2, 0.3, (0, 0, 97))
-        _drum(m, (1.7, 0.42, 8.2), 0.42, 0.5, (0, 60, 90), 'drum_red')
-        _drum(m, (-3.4, 0.09, 4.2), 0.18, 0.16, (3, 0, 0), 'chrome')
-        for (x, z, r, tilt) in ((-1.5, 5.4, 0.28, 4), (0.2, 9.6, 0.24, 7), (-3.9, 7.2, 0.2, 86), (2.6, 6.2, 0.26, 12)):
-            m.lathe((x, 0.03 + r * math.sin(math.radians(tilt)) * 0.9, z), [(0.0, 0.03), (r * 0.25, 0.03), (r, 0.0)], 'brass', 12)
+        if venue != 'StoryHell':
+            # The kit.
+            _drum(m, (-0.6, 0.3, 6.6), 0.3, 0.45, (74, 30, 0))
+            _drum(m, (0.9, 0.36, 4.6), 0.36, 0.42, (8, 0, 88))
+            _drum(m, (-2.2, 0.21, 8.9), 0.2, 0.3, (0, 0, 97))
+            _drum(m, (1.7, 0.42, 8.2), 0.42, 0.5, (0, 60, 90), 'drum_red')
+            _drum(m, (-3.4, 0.09, 4.2), 0.18, 0.16, (3, 0, 0), 'chrome')
+            for (x, z, r, tilt) in ((-1.5, 5.4, 0.28, 4), (0.2, 9.6, 0.24, 7), (-3.9, 7.2, 0.2, 86), (2.6, 6.2, 0.26, 12)):
+                m.lathe((x, 0.03 + r * math.sin(math.radians(tilt)) * 0.9, z), [(0.0, 0.03), (r * 0.25, 0.03), (r, 0.0)], 'brass', 12)
         rng = random.Random(77)
         for i in range(7):
             x, z, yaw = rng.uniform(-5, 2.5), rng.uniform(3, 11), rng.uniform(0, 180)
@@ -1258,28 +1259,30 @@ def wreck(venue):
             b = add(a, rot((0, rng.uniform(0, 0.25), L), (0, yaw, 0)))
             m.tube([a, b], 0.018, 'chrome', 5)
             m.tube([b, add(b, rot((0.3, 0.02, 0.2), (0, yaw, 0)))], 0.012, 'chrome', 4)
-        # Amps, wedges, cases.
-        m.box((-4.6, 0.38, 9.6), (0.8, 1.5, 0.45), 'amp', euler=(86, 40, 0))
-        m.box((-4.42, 0.63, 9.75), (0.7, 1.35, 0.03), 'grille', euler=(86, 40, 0))
-        m.box((-1.9, 0.75, 11.4), (0.8, 1.5, 0.45), 'amp', euler=(0, -20, 14))
-        m.box((-2.0, 0.75, 11.15), (0.7, 1.35, 0.03), 'grille', euler=(0, -20, 14))
-        m.box((0.6, 0.22, 2.2), (0.7, 0.45, 0.55), 'amp', euler=(170, 50, 0))
-        m.box((-5.6, 0.3, 5.9), (1.1, 0.6, 0.6), 'steel_dark', euler=(0, 70, 0))
-        m.box((-5.6, 0.62, 5.9), (1.14, 0.05, 0.64), 'chrome', euler=(0, 70, 0))
-        m.box((-6.3, 0.2, 7.5), (1.1, 0.06, 0.62), 'steel_dark', euler=(14, 30, 0))
-        # A guitar, the mic stand, sticks, set lists.
-        g = Mesh('g')
-        g.box((0, 0, 0), (0.34, 0.05, 0.42), 'cab_red')
-        g.box((0, 0, 0.16), (0.26, 0.05, 0.2), 'cab_red')
-        g.box((0, 0.01, 0.62), (0.05, 0.03, 0.75), 'wood')
-        g.box((0, 0.01, 1.03), (0.08, 0.03, 0.16), 'black')
-        m.merge(g, (-2.9, 0.04, 2.6), (0, 125, 0))
-        m.merge(g, (2.3, 0.3, 10.4), (-50, 20, 30))
-        m.tube([(-0.8, 0.03, 2.9), (0.5, 0.05, 3.5)], 0.015, 'chrome', 5)
-        m.lathe((-0.8, 0.02, 2.9), [(0.0, 0.02), (0.16, 0.0)], 'steel_dark', 8)
-        for i in range(5):
-            x, z, yaw = rng.uniform(-5, 1), rng.uniform(2.5, 10), rng.uniform(0, 180)
-            m.tube([(x, 0.015, z), add((x, 0.015, z), rot((0, 0, 0.2 if i % 2 else 0.4), (0, yaw, 0)))], 0.008, 'wood', 4)
+        if venue != 'StoryHell':
+            # Amps, wedges, cases.
+            m.box((-4.6, 0.38, 9.6), (0.8, 1.5, 0.45), 'amp', euler=(86, 40, 0))
+            m.box((-4.42, 0.63, 9.75), (0.7, 1.35, 0.03), 'grille', euler=(86, 40, 0))
+            m.box((-1.9, 0.75, 11.4), (0.8, 1.5, 0.45), 'amp', euler=(0, -20, 14))
+            m.box((-2.0, 0.75, 11.15), (0.7, 1.35, 0.03), 'grille', euler=(0, -20, 14))
+            m.box((0.6, 0.22, 2.2), (0.7, 0.45, 0.55), 'amp', euler=(170, 50, 0))
+            m.box((-5.6, 0.3, 5.9), (1.1, 0.6, 0.6), 'steel_dark', euler=(0, 70, 0))
+            m.box((-5.6, 0.62, 5.9), (1.14, 0.05, 0.64), 'chrome', euler=(0, 70, 0))
+            m.box((-6.3, 0.2, 7.5), (1.1, 0.06, 0.62), 'steel_dark', euler=(14, 30, 0))
+            # A guitar, the mic stand and sticks.
+            g = Mesh('g')
+            g.box((0, 0, 0), (0.34, 0.05, 0.42), 'cab_red')
+            g.box((0, 0, 0.16), (0.26, 0.05, 0.2), 'cab_red')
+            g.box((0, 0.01, 0.62), (0.05, 0.03, 0.75), 'wood')
+            g.box((0, 0.01, 1.03), (0.08, 0.03, 0.16), 'black')
+            m.merge(g, (-2.9, 0.04, 2.6), (0, 125, 0))
+            m.merge(g, (2.3, 0.3, 10.4), (-50, 20, 30))
+            m.tube([(-0.8, 0.03, 2.9), (0.5, 0.05, 3.5)], 0.015, 'chrome', 5)
+            m.lathe((-0.8, 0.02, 2.9), [(0.0, 0.02), (0.16, 0.0)], 'steel_dark', 8)
+            for i in range(5):
+                x, z, yaw = rng.uniform(-5, 1), rng.uniform(2.5, 10), rng.uniform(0, 180)
+                m.tube([(x, 0.015, z), add((x, 0.015, z), rot((0, 0, 0.2 if i % 2 else 0.4), (0, yaw, 0)))], 0.008, 'wood', 4)
+        # Set lists.
         for i in range(12):
             x, z, yaw = rng.uniform(-7, 3), rng.uniform(0, 13), rng.uniform(0, 180)
             c = (x, 0.012 + 0.001 * i, z)
@@ -1302,6 +1305,18 @@ def wreck(venue):
                     side = (d[2] * 0.22, 0, -d[0] * 0.22)
                     m.face([sub(prev, side), add(prev, side), add(p, side), sub(p, side)], 'black', outward=(0, 1, 0))
                 prev = p
+        if venue == 'StoryHell':
+            # A continuous burn scar under the overturned trailer and cab. Keep the
+            # edge irregular and triangulate from the centre to avoid crossing faces.
+            for x, z, rx, rz, y in ((3, 6, 3.8, 8, 0.014), (7, 12, 5, 3, 0.016)):
+                edge = []
+                for i in range(32):
+                    angle = i * math.pi / 16
+                    r = rng.uniform(0.82, 1.1)
+                    edge.append((x + rx * r * math.cos(angle), y, z + rz * r * math.sin(angle)))
+                for i, point in enumerate(edge):
+                    m.tri((x, y, z), point, edge[i - 1], 'soot')
+            return
         for i in range(8):
             x, z, r = rng.uniform(-2, 5), rng.uniform(2, 11), rng.uniform(0.8, 2.2)
             m.face([(x + r * math.cos(k * math.pi / 4) * rng.uniform(0.7, 1.1), 0.009, z + r * math.sin(k * math.pi / 4) * rng.uniform(0.7, 1.1)) for k in range(8)],
