@@ -5,7 +5,7 @@
 Windows test builds
 -----------------------
 
-Open a push in [Windows Actions](https://github.com/wobbier/Drumsmith/actions/workflows/Win64.yml?query=branch%3Aoverhaul) and sign in to download its artifacts. Extract the whole ZIP to a writable folder. Use the x64 .NET 8 runtime and the Visual C++ x64 redistributable.
+Open a push in [Windows Actions](https://github.com/wobbier/Drumsmith/actions/workflows/Win64.yml?query=branch%3Aoverhaul) and sign in to download its artifacts. Extract the whole ZIP to a writable folder. Use the x64 .NET 8 runtime and the Visual C++ x64 redistributable. Builds with Optick also need the Vulkan loader supplied by current graphics drivers.
 
 | Artifact | What to run |
 | --- | --- |

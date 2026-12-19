@@ -119,12 +119,31 @@ jobs:
         run: |
           msbuild Drumsmith.sln /restore /m:2 /p:Platform=x64 "/p:Configuration=$env:CONFIG" /v:minimal /fl "/flp:logfile=build-errors.log;errorsonly"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Supply the Vulkan loader imported by Optick
+        if: matrix.config == 'Game_Win64_Release'
+        run: |
+          if (Test-Path "$env:SystemRoot/System32/vulkan-1.dll") { exit 0 }
+          $zip = Join-Path $env:RUNNER_TEMP 'vulkan.zip'
+          curl.exe -fsSL --retry 3 https://sdk.lunarg.com/sdk/download/1.4.370.0/windows/VulkanRT-X64-1.4.370.0-Components.zip -o $zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ((Get-FileHash $zip).Hash -ne 'c6da9e9a9cd77302e93fa4d1c5e1bbe7587abad80108d5dbebebe0d9ee9dd82f') {
+            throw 'Vulkan runtime checksum mismatch'
+          }
+          Expand-Archive $zip "$env:RUNNER_TEMP/vulkan"
+          Copy-Item "$env:RUNNER_TEMP/vulkan/VulkanRT-X64-1.4.370.0-Components/x64/vulkan-1.dll" ".build/$env:CONFIG/"
       - name: Test game and resource loading
         if: matrix.config == 'Game_Win64_Release'
         run: |
-          & ".build/$env:CONFIG/MitchEngine_Tests.exe" '--test-case=Resources:*,BandFunds:*,BandNames:*,HighwayWreck:*' --reporters=junit --out=tests.xml
+          & ".build/$env:CONFIG/MitchEngine_Tests.exe" '--test-case=Resources:*,BandFunds:*,BandNames:*,HighwayWreck:*,Standard material stretch:*,Scripts:*' --reporters=junit --out=tests.xml
           $result = $LASTEXITCODE
+          if (!(Test-Path tests.xml)) {
+            Get-ChildItem ".build/$env:CONFIG/*.dll" -Name
+            throw ('Test runner produced no report (exit 0x{0:X8})' -f $result)
+          }
           [xml]$report = Get-Content tests.xml -Raw
+          foreach ($failure in $report.SelectNodes('//testcase[failure or error]')) {
+            Write-Output "::error::Test failed: $($failure.name)"
+          }
           $count = @($report.SelectNodes('//testcase')).Count
           if (!$count) { throw 'No tests ran' }
           "Ran $count tests. Failures: $($report.testsuites.testsuite.failures). Errors: $($report.testsuites.testsuite.errors)." >> $env:GITHUB_STEP_SUMMARY
