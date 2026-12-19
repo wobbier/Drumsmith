@@ -1,165 +1,165 @@
 name: Windows
+run-name: Win64 · ${{ github.ref_name }} · ${{ github.event_name }} · ${{ github.run_number }}
 
 on:
   push:
     branches: [main, CDLC, overhaul]
   pull_request:
-    branches: [main]
-
+    branches: [main, overhaul]
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [windows-2022]
-        buildconfig: [Game_Win64, Editor]
-        configuration:
-          - Debug
-          - Release
-          - Retail
-        include:
-          - os: windows-2022
-            shell: cmd
-            compiler: cl
-            target: Windows
+permissions:
+  contents: read
 
+concurrency:
+  group: win64-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Workflow and Engine revision
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Add MSBuild to PATH
-        uses: microsoft/setup-msbuild@v2
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          msbuild-architecture: x64
-        
-      - name: Check out repo
-        uses: actions/checkout@v5
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Lint Windows workflow
+        run: |
+          curl -fsSL --retry 3 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/lint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/lint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/lint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" .github/workflows/Win64.yml
+      - name: Check the pinned Engine commit before starting Windows runners
+        run: |
+          engine=$(git rev-parse HEAD:Engine)
+          git init -q "$RUNNER_TEMP/engine"
+          git -C "$RUNNER_TEMP/engine" fetch --depth=1 --filter=blob:none https://github.com/wobbier/MitchEngine "$engine" || {
+            echo "::error::Cannot fetch MitchEngine $engine. Push the Engine commit before updating Drumsmith."
+            exit 1
+          }
+          echo "Engine [$engine](https://github.com/wobbier/MitchEngine/commit/$engine)" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Win64 / ${{ matrix.config }}
+    needs: check
+    runs-on: windows-2022
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        config: [Game_Win64_Debug, Game_Win64_Release, Game_Win64_Profile, Game_Win64_Retail, Editor_Debug, Editor_Release, Editor_Retail]
+    env:
+      CONFIG: ${{ matrix.config }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           submodules: recursive
-
-      # The engine's script module and Sharpmake build against .NET 8 (Engine/.github/workflows/Windows.yml).
-      - name: Setup dotnet
-        id: setup-dotnet
-        uses: actions/setup-dotnet@v5
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
-          dotnet-version: "8.0.x"
-
-      - name: Pin dotnet SDK
-        shell: pwsh
+          msbuild-architecture: x64
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        id: sdk
+        with:
+          dotnet-version: 8.0.x
+      - name: Select .NET 8 and its native host pack
+        env:
+          SDK: ${{ steps.sdk.outputs.dotnet-version }}
         run: |
-          '{"sdk":{"version":"${{ steps.setup-dotnet.outputs.dotnet-version }}","rollForward":"latestPatch"}}' |
-            Set-Content -Encoding utf8 global.json
-
-          Write-Host "Selected SDK:"
+          @{ sdk = @{ version = $env:SDK; rollForward = 'latestPatch' } } | ConvertTo-Json | Set-Content global.json
           dotnet --version
+          $packs = Join-Path (Split-Path (Get-Command dotnet).Source) 'packs/Microsoft.NETCore.App.Host.win-x64'
+          $pack = Get-ChildItem $packs -Directory -Filter '8.0.*' | Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          $native = Join-Path $pack.FullName 'runtimes/win-x64/native'
+          Get-Item "$native/nethost.lib", "$native/nethost.dll"
+          "DOTNET_WIN64_NATIVE_DIR=$native" >> $env:GITHUB_ENV
 
-      - name: Download FMOD from Private URL
-        run: curl -L -o file.zip ${{ secrets.FMOD_WIN64 }}
-
-      - name: Create target directory
-        run: mkdir -p Engine/ThirdParty/FMOD
-
-      - name: Unzip FMOD to ThirdParty folder
-        run: unzip file.zip -d Engine/ThirdParty/FMOD
-        
-      - name: Generate third party solutions
-        shell: cmd
+      - name: Install FMOD for trusted builds
+        if: github.event_name != 'pull_request' && contains(fromJSON('["main","overhaul","CDLC"]'), github.ref_name) && github.ref_type == 'branch'
+        env:
+          FMOD_URL: ${{ secrets.FMOD_WIN64 }}
+          FMOD_SHA256: ${{ vars.FMOD_WIN64_SHA256 }}
         run: |
-          cd Engine/ThirdParty
+          if (!$env:FMOD_URL) {
+            Write-Output '::warning::FMOD_WIN64 is unset. Building without audio.'
+            exit 0
+          }
+          $zip = Join-Path $env:RUNNER_TEMP 'fmod.zip'
+          curl.exe --fail --silent --location --proto '=https' --retry 3 --output $zip -- $env:FMOD_URL
+          if ($LASTEXITCODE) { throw 'FMOD download failed' }
+          if ($env:FMOD_SHA256 -and (Get-FileHash $zip).Hash -ne $env:FMOD_SHA256) { throw 'FMOD checksum mismatch' }
+          Expand-Archive $zip "$env:RUNNER_TEMP/fmod"
+          $header = Get-ChildItem "$env:RUNNER_TEMP/fmod" -Recurse -Filter fmod.hpp | Where-Object FullName -like '*\api\core\inc\fmod.hpp' | Select-Object -First 1
+          if (!$header) { throw 'FMOD archive lacks api/core/inc/fmod.hpp' }
+          $api = $header.Directory.Parent.Parent.FullName
+          Get-Item "$api/core/lib/x64/fmod_vc.lib", "$api/core/lib/x64/fmodL_vc.lib"
+          New-Item Engine/ThirdParty/FMOD -ItemType Directory -Force
+          Copy-Item $api Engine/ThirdParty/FMOD -Recurse
+
+      - name: Generate Assimp headers
+        shell: cmd
+        working-directory: Engine/ThirdParty
+        run: |
           call GenerateSolutions.bat
-          cd ../../
-          
-      - name: Generate a new project
-        shell: cmd
-        run: dir && cd Project && dir && call GenerateSolution.bat && cd .. && dir
-
-      - name: Compile Tools
-        if: ${{ matrix.buildconfig == 'Game_Win64' }}
-        shell: cmd
-        run: msbuild Drumsmith.sln /restore /m /property:Configuration="Editor_Release"
-
-      - name: Compile Project
-        shell: cmd
-        run: msbuild Drumsmith.sln /restore /m /property:Configuration="${{matrix.buildconfig}}_${{matrix.configuration}}"
-
-      - name: Copy Assets
-        shell: cmd
-        run: call CopyAssets.bat
-
-      - name: Copy Editor Assets
-        shell: pwsh
-        continue-on-error: true
+          if not exist Assimp\include\assimp\config.h exit /b 1
+          if not exist Assimp\include\assimp\revision.h exit /b 1
+      - name: Generate Drumsmith.sln
+        working-directory: Project
         run: |
-          robocopy ".build/Release/Assets" ".build\\Editor_Release\\Assets" *.* /w:0 /r:1 /v /E ; if ($lastexitcode -lt 8) { $global:LASTEXITCODE = $null }
-          robocopy "Engine/Tools" ".build\\Editor_Release\\Engine\\Tools" *.* /w:0 /r:1 /v /E ; if ($lastexitcode -lt 8) { $global:LASTEXITCODE = $null }
+          & ../Engine/Tools/Sharpmake/Sharpmake.Application.exe "/sources('../Game.sharpmake.cs')"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-Item ../Drumsmith.sln
 
-      - name: Archive Editor
-        if: ${{ matrix.buildconfig == 'Editor' }}
-        uses: actions/upload-artifact@v4
+      - name: Compile ${{ matrix.config }}
+        run: |
+          msbuild Drumsmith.sln /restore /m:2 /p:Platform=x64 "/p:Configuration=$env:CONFIG" /v:minimal /fl "/flp:logfile=build-errors.log;errorsonly"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Test game and resource loading
+        if: matrix.config == 'Game_Win64_Release'
+        run: |
+          & ".build/$env:CONFIG/MitchEngine_Tests.exe" '--test-case=Resources:*,BandFunds:*,BandNames:*,HighwayWreck:*' --reporters=junit --out=tests.xml
+          $result = $LASTEXITCODE
+          [xml]$report = Get-Content tests.xml -Raw
+          $count = @($report.SelectNodes('//testcase')).Count
+          if (!$count) { throw 'No tests ran' }
+          "Ran $count tests. Failures: $($report.testsuites.testsuite.failures). Errors: $($report.testsuites.testsuite.errors)." >> $env:GITHUB_STEP_SUMMARY
+          exit $result
+
+      - name: Stage Windows build
+        if: github.event_name != 'pull_request'
+        run: ./Project/StageWindows.ps1 -Configuration $env:CONFIG -Destination "$env:RUNNER_TEMP/package"
+      - name: Upload build
+        id: artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Drumsmith v${{github.run_number}} - Editor ${{matrix.configuration}}
-          path: |
-            .build/${{matrix.buildconfig}}_${{matrix.configuration}}
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/AppX
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/Tools/**/*.*
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.lib
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.pdb
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.exp
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.log
-            .build/${{matrix.buildconfig}}_${{matrix.configuration}}/Tools/Optick.exe
-            .build/${{matrix.buildconfig}}_${{matrix.configuration}}/Tools/Win64/*.*
-
-      - name: Cook Assets
-        if: ${{ matrix.buildconfig == 'Game_Win64' }}
-        shell: cmd
+          name: Drumsmith-${{ matrix.config }}-${{ github.run_number }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/package/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 1
+      - name: Download link and checksum
+        if: steps.artifact.outcome == 'success'
+        env:
+          URL: ${{ steps.artifact.outputs.artifact-url }}
+          SHA: ${{ steps.artifact.outputs.artifact-digest }}
         run: |
-          cd ".build/Editor_Release/"
-          dir
-          call Havana.exe -CompileAssets
-          cd ../../
-
-      - name: Copy Cooked Assets
-        if: ${{ matrix.buildconfig == 'Game_Win64' }}
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          robocopy ".build/Editor_Release/Assets" ".build\\Game_Win64_${{matrix.configuration}}\\Assets" *.* /w:0 /r:1 /v /E ; if ($lastexitcode -lt 8) { $global:LASTEXITCODE = $null }
-
-      - name: Archive Build
-        if: ${{ matrix.buildconfig == 'Game_Win64' }}
-        uses: actions/upload-artifact@v4
+          $kind = if ($env:CONFIG.EndsWith('_Release')) { 'with project assets' } else { 'binaries only' }
+          $audio = if (Test-Path Engine/ThirdParty/FMOD/api) { 'FMOD' } else { 'no audio' }
+          "### [$env:CONFIG]($env:URL) ($kind, $audio)" >> $env:GITHUB_STEP_SUMMARY
+          "Archive SHA-256: $env:SHA" >> $env:GITHUB_STEP_SUMMARY
+      - name: Upload test results and compiler errors
+        if: "!cancelled() && (failure() || matrix.config == 'Game_Win64_Release')"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: Drumsmith v${{github.run_number}} - ${{matrix.buildconfig}}_${{matrix.configuration}}
+          name: Reports-${{ matrix.config }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            .build/${{matrix.buildconfig}}_${{matrix.configuration}}
-            .build/${{matrix.buildconfig}}_${{matrix.configuration}}/Assets
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/Assets/Havana
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/Assets/UI/**/*.dds
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/AppX
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.lib
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.pdb
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.exp
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.log
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/*.map
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.frag
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.vert
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.var
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.sh
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.blend
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.blend1
-            !.build/${{matrix.buildconfig}}_${{matrix.configuration}}/**/*.mtl
-
-      - name: Copy Tools Assets
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          robocopy "Engine/Tools/HUB/Assets" ".build\\Editor_Release\\Assets" *.* /w:0 /r:1 /v /E ; if ($lastexitcode -lt 8) { $global:LASTEXITCODE = $null }
-          robocopy "Engine/Tools/HUB" ".build\\Editor_Release" *.exe /w:0 /r:1 /v /E ; if ($lastexitcode -lt 8) { $global:LASTEXITCODE = $null }
-
-      - name: Full Archive Editor Folder
-        if: ${{ matrix.buildconfig == 'Game_Win64' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{matrix.buildconfig}}_${{matrix.configuration}} Release Editor v${{github.run_number}}
-          path: |
-            .build/Editor_Release/**/*.*
-            .build/Editor_Release/*.*
+            build-errors.log
+            tests.xml
+          if-no-files-found: ignore
+          retention-days: 7
