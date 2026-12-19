@@ -118,7 +118,8 @@ LegacySongMetaData ConvertFromLegacy( const std::string& inTrackDirectory, Track
     outNewTrack.m_icon = metadata.m_icon;
     // The source tag is song.ini's icon (FilterForSource); without it the song saved an empty DLCSource.
     outNewTrack.m_dlcSource = StringUtils::TrimLeadingSpaces( metadata.m_icon );
-    if( metadata.m_previewStartTime > 0 )
+    // A song.ini with no song_length leaves the preview at the start (no division by zero).
+    if( metadata.m_previewStartTime > 0 && metadata.m_songLength > 0 )
     {
         outNewTrack.m_previewPercent = ( metadata.m_previewStartTime / (float)metadata.m_songLength );
     }
@@ -339,7 +340,18 @@ TrackDatabase::RescanResult TrackDatabase::Rescan()
 void TrackDatabase::LoadSongFolder( const std::string& inFolder )
 {
     m_trackList.m_tracks.emplace_back( TrackData( Path( inFolder + "/TrackData.txt" ) ) );
-    m_trackList.m_tracks.back().Load();
+    try
+    {
+        m_trackList.m_tracks.back().Load();
+    }
+    catch( const std::exception& e )
+    {
+        // A TrackData.txt that is not JSON (a half-written or hand-broken file) costs that one
+        // song, not the library: the game starts without it.
+        YIKES_FMT( "Couldn't load the song in %s: %s", inFolder.c_str(), e.what() );
+        m_trackList.m_tracks.pop_back();
+        return;
+    }
 
     Path trackPath( m_trackList.m_tracks.back().m_trackSourcePath );
     if( !trackPath.Exists )
@@ -366,7 +378,16 @@ bool TrackDatabase::RegisterNewTrack( const std::string& inDirectory )
     }
 
     m_trackList.m_tracks.emplace_back( TrackData( Path( "Assets/DLC/" + inDirectory + "/TrackData.txt" ) ) );
-    m_trackList.m_tracks.back().Load();
+    try
+    {
+        m_trackList.m_tracks.back().Load();
+    }
+    catch( const std::exception& e )
+    {
+        YIKES_FMT( "Couldn't load the song in %s: %s", inDirectory.c_str(), e.what() );
+        m_trackList.m_tracks.pop_back();
+        return false;
+    }
 
     Path trackPath( m_trackList.m_tracks.back().m_trackSourcePath );
     if( !trackPath.Exists )
@@ -382,7 +403,7 @@ bool TrackDatabase::RegisterNewTrack( const std::string& inDirectory )
 void TrackDatabase::ExportMidiTrackMetaData( bool inForce )
 {
     // One chart folder: a song folder, or (inIsVersion) one of its Versions/.
-    const auto convert = [this, inForce]( const fs::path& inFolder, bool inIsVersion )
+    const auto convertFolder = [this, inForce]( const fs::path& inFolder, bool inIsVersion )
     {
         // #TODO: Support MIDI DLC files
         if( !fileExistsInDirectory( inFolder, "notes.mid" ) )
@@ -440,6 +461,20 @@ void TrackDatabase::ExportMidiTrackMetaData( bool inForce )
         }
     };
 
+    // One bad folder (an unreadable song.ini, broken JSON in its TrackData.txt ...) is logged and
+    // skipped: the rest of the library still converts.
+    const auto convert = [&convertFolder]( const fs::path& inFolder, bool inIsVersion )
+    {
+        try
+        {
+            convertFolder( inFolder, inIsVersion );
+        }
+        catch( const std::exception& e )
+        {
+            YIKES_FMT( "Couldn't convert %s: %s", inFolder.filename().string().c_str(), e.what() );
+        }
+    };
+
     fs::path rootPath = Path( "Assets/DLC" ).FullPath;
     try
     {
@@ -466,9 +501,9 @@ void TrackDatabase::ExportMidiTrackMetaData( bool inForce )
             }
         }
     }
-    catch( fs::filesystem_error& e )
+    catch( const std::exception& e )
     {
-        std::cout << e.what() << std::endl;
+        YIKES_FMT( "Custom DLC conversion stopped: %s", e.what() );
     }
     RefreshVersions();
 }
@@ -1815,6 +1850,7 @@ void VenueData::Save( json& outJson ) const
             hits.push_back( json::array( { hit.m_time, static_cast<int>( hit.m_limb ), static_cast<int>( hit.m_piece ), hit.m_soft ? 1 : 0 } ) );
         }
     }
+    if( !m_hiHatOpen.empty() ) saveSpans( m_hiHatOpen, outJson["HiHatOpen"], false );
     if( !m_guitarStrums.empty() ) outJson["GuitarStrums"] = m_guitarStrums;
     if( !m_bassStrums.empty() ) outJson["BassStrums"] = m_bassStrums;
     if( !m_keysStrums.empty() ) outJson["KeysStrums"] = m_keysStrums;
@@ -1925,6 +1961,7 @@ void VenueData::Load( const json& inJson )
     loadSpans( "Singalong", m_singalong );
     loadSpans( "VocalNotes", m_vocalNotes );
     loadSpans( "GuitarSolos", m_guitarSolos );
+    loadSpans( "HiHatOpen", m_hiHatOpen );
     if( inJson.contains( "Band" ) && inJson["Band"].is_object() )
     {
         for( int member = 0; member < MemberCount; ++member )

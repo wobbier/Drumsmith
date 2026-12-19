@@ -360,6 +360,126 @@ TEST_CASE( "song.ini: Windows line endings and blank numbers read the same on ev
 }
 
 
+TEST_CASE( "song.ini: the section in any case, trailing spaces, and pro_drums as True or 1 (ME-357)" )
+{
+    const std::filesystem::path folder = std::filesystem::temp_directory_path() / "drumsmith_song_ini_flags_test";
+    std::filesystem::create_directories( folder );
+    const std::filesystem::path ini = folder / "song.ini";
+    const auto read = [&ini]( const std::string& inText ) {
+        {
+            std::ofstream file( ini, std::ios::binary );
+            file << inText;
+        }
+        return CustomTrackDefineTest::GetInstance().readSongMetaData( ini.string() );
+    };
+    // Three bundled charts say "1"; a hand-edited file may shout its section or trail spaces.
+    CHECK( read( "[Song]  \r\nname = A\r\npro_drums = 1\r\n" ).m_proDrums );
+    CHECK( read( "[SONG]\nname = A\npro_drums = true  \n" ).m_proDrums );
+    CHECK( read( "[song]\npro_drums=True\n" ).m_proDrums );
+    CHECK_FALSE( read( "[song]\npro_drums = False\n" ).m_proDrums );
+    CHECK_FALSE( read( "[song]\npro_drums = 0\n" ).m_proDrums );
+    CHECK_FALSE( read( "[song]\nname = A\n" ).m_proDrums );
+    const LegacySongMetaData padded = read( "[SONG]\r\nname = Everlong   \r\nyear = 1997 (remaster)\r\nsong_length = soon\r\n" );
+    CHECK( padded.m_name == " Everlong" );
+    CHECK( padded.m_year == " 1997 (remaster)" );
+    CHECK( padded.m_songLength == 0 );
+    std::filesystem::remove_all( folder );
+}
+
+
+TEST_CASE( "MIDI import: a disco flip swaps red and yellow for the difficulty whose mix says so (ME-350)" )
+{
+    ImportMidi midi;
+    const int drums = midi.AddPart( "PART DRUMS" );
+    // Expert flips over 1.0-2.0 s; Easy's mix at the same tick does not. A yellow tom marker
+    // lies over the flip's second half.
+    midi.Midi.addText( drums, 0, "[mix 3 drums2]" );
+    midi.Midi.addText( drums, 960, "[mix 3 drums2d]" );
+    midi.Midi.addText( drums, 960, "[mix 0 drums2easy]" );
+    midi.Midi.addText( drums, 1920, "[mix 3 drums2]" );
+    midi.Hold( drums, 110, 1440, 1920 );
+    for( int tick : { 480, 960, 1440, 1920 } )
+    {
+        midi.Hit( drums, 97, tick );      // Expert red
+        midi.Hit( drums, 98, tick + 120 ); // Expert yellow
+    }
+    midi.Hit( drums, 61, 960 );           // Easy red
+    midi.Hit( drums, 62, 1080 );          // Easy yellow
+    // An open hi-hat phrase over one flipped red gem.
+    midi.Sysex( drums, 1440, 3, 5, 1 );
+    midi.Sysex( drums, 1500, 3, 5, 0 );
+    smf::MidiFile read;
+    midi.Read( read );
+
+    const auto expert = Pads( CustomTrackDefineTest::ReadMidiDrumChart( read, drums, true, ChartDifficulty::Expert ) );
+    REQUIRE( expert.size() == 8 );
+    CHECK( expert[0].second == PadId::Snare );         // 0.5 s, before the flip
+    CHECK( expert[1].second == PadId::ClosedHiHat );
+    CHECK( expert[2].second == PadId::ClosedHiHat );   // 1.0 s, flipped: red is the hi-hat
+    CHECK( expert[3].second == PadId::Snare );         // and yellow the snare
+    CHECK( expert[4].second == PadId::OpenHiHat );     // 1.5 s, flipped red under the open phrase
+    CHECK( expert[5].second == PadId::Snare );         // flipped yellow, tom marker or not
+    CHECK( expert[6].second == PadId::Snare );         // 2.0 s, the flip is over
+    CHECK( expert[7].second == PadId::ClosedHiHat );
+
+    const auto easy = Pads( CustomTrackDefineTest::ReadMidiDrumChart( read, drums, true, ChartDifficulty::Easy ) );
+    REQUIRE( easy.size() == 2 );
+    CHECK( easy[0].second == PadId::Snare );
+    CHECK( easy[1].second == PadId::ClosedHiHat );
+
+    SUBCASE( "dnoflip is a mix without the swap" )
+    {
+        ImportMidi plain;
+        const int part = plain.AddPart( "PART DRUMS" );
+        plain.Midi.addText( part, 0, "[mix 3 drums3dnoflip]" );
+        plain.Hit( part, 97, 480 );
+        plain.Hit( part, 98, 600 );
+        smf::MidiFile plainRead;
+        plain.Read( plainRead );
+        const auto notes = Pads( CustomTrackDefineTest::ReadMidiDrumChart( plainRead, part, true, ChartDifficulty::Expert ) );
+        REQUIRE( notes.size() == 2 );
+        CHECK( notes[0].second == PadId::Snare );
+        CHECK( notes[1].second == PadId::ClosedHiHat );
+    }
+}
+
+
+TEST_CASE( "MIDI import: the stage drummer's open hi-hat spans, crash chokes and percussion note (ME-359)" )
+{
+    ImportMidi midi;
+    const int drums = midi.AddPart( "PART DRUMS" );
+    midi.Hit( drums, 96, 480 );
+    midi.Hold( drums, 25, 480, 1440 );   // the pedal up from 0.5 s to 1.5 s
+    midi.Hit( drums, 31, 960 );          // right hand on the hi-hat, inside it
+    midi.Hit( drums, 32, 1200 );         // percussion: the kit has none
+    midi.Hit( drums, 40, 1920 );         // crash 1 choke
+    midi.Hit( drums, 41, 2400 );         // crash 2 choke
+    smf::MidiFile read;
+    midi.Read( read );
+
+    const VenueData venue = CustomTrackDefineTest::ReadMidiVenue( read );
+    REQUIRE( venue.m_hiHatOpen.size() == 1 );
+    CHECK( venue.m_hiHatOpen[0].m_start == doctest::Approx( 0.5f ) );
+    CHECK( venue.m_hiHatOpen[0].m_end == doctest::Approx( 1.5f ) );
+    REQUIRE( venue.m_drumHits.size() == 3 );
+    CHECK( venue.m_drumHits[0].m_piece == VenueData::DrumPiece::HiHat );
+    CHECK( venue.m_drumHits[1].m_piece == VenueData::DrumPiece::Crash1 );
+    CHECK( venue.m_drumHits[1].m_limb == VenueData::Limb::RightHand );
+    CHECK_FALSE( venue.m_drumHits[1].m_soft );
+    CHECK( venue.m_drumHits[2].m_piece == VenueData::DrumPiece::Crash2 );
+    CHECK( venue.m_drumHits[2].m_limb == VenueData::Limb::RightHand );
+    CHECK_FALSE( venue.m_drumHits[2].m_soft );
+
+    // The spans survive NoteData.txt.
+    json saved;
+    venue.Save( saved );
+    VenueData loaded;
+    loaded.Load( saved );
+    REQUIRE( loaded.m_hiHatOpen.size() == 1 );
+    CHECK( loaded.m_hiHatOpen[0].m_end == doctest::Approx( 1.5f ) );
+}
+
+
 TEST_CASE( "Track data: a song made of stems alone plays its bass as the main track" )
 {
     const std::filesystem::path folder = std::filesystem::temp_directory_path() / "drumsmith_main_track_test";
@@ -585,6 +705,9 @@ TEST_CASE( "MIDI import: Beatles member tracks stand in for the PART tracks' ani
     CHECK( venue.m_drumHits[0].m_limb == VenueData::Limb::RightFoot );
     CHECK( venue.m_drumHits[1].m_piece == VenueData::DrumPiece::Snare );
     CHECK( venue.m_drumHits[1].m_limb == VenueData::Limb::RightHand );
+    REQUIRE( venue.m_hiHatOpen.size() == 1 );
+    CHECK( venue.m_hiHatOpen[0].m_start == doctest::Approx( 0.5f ) );
+    CHECK( venue.m_hiHatOpen[0].m_end == doctest::Approx( 1.5f ) );
     REQUIRE( venue.m_bassFrets.size() == 2 );
     CHECK( venue.m_bassFrets[0].m_member == 3 );
     CHECK( venue.m_bassFrets[1].m_start == doctest::Approx( 1.f ) );

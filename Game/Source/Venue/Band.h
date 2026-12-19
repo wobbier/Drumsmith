@@ -162,6 +162,8 @@ private:
         float Time = 0.f;
         Piece Target = Piece::Snare;
         bool Soft = false;
+        // A hi-hat stroke with the pedal up (the chart's open hi-hat spans, or an open hi-hat gem).
+        bool Open = false;
     };
 
     struct KitPiece
@@ -170,6 +172,7 @@ private:
         Vector3 Rest;          // its rotation (euler degrees) at rest
         float HitTime = 0.f;
         float Wobble = 0.f;    // cymbals swing after a hit, drums squash
+        float Loose = 0.f;     // the hi-hat struck open (1) rocks further than struck closed (0)
         bool Cymbal = false;
         Vector3 Scale;
         Vector3 At;            // where it stands, in the kit's space

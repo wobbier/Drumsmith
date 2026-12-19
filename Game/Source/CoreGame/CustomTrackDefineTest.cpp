@@ -3,6 +3,7 @@
 //#include "MidiFile.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
@@ -36,6 +37,30 @@ namespace
         const long number = std::strtol( inValue.c_str(), &end, 10 );
         return end == inValue.c_str() ? inFallback : static_cast<int>( number );
     }
+
+
+    // Drops trailing whitespace, the carriage return of a Windows (CRLF) line among it.
+    void TrimTrailing( std::string& ioText )
+    {
+        while( !ioText.empty() && isspace( static_cast<unsigned char>( ioText.back() ) ) )
+        {
+            ioText.pop_back();
+        }
+    }
+
+
+    std::string TrimmedLower( std::string inText )
+    {
+        TrimTrailing( inText );
+        size_t start = 0;
+        while( start < inText.size() && isspace( static_cast<unsigned char>( inText[start] ) ) )
+        {
+            ++start;
+        }
+        inText.erase( 0, start );
+        std::transform( inText.begin(), inText.end(), inText.begin(), []( unsigned char c ) { return static_cast<char>( tolower( c ) ); } );
+        return inText;
+    }
 }
 
 
@@ -57,19 +82,16 @@ LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& f
     while( getline( file, line ) ) {
         // Most song.ini files are written on Windows. Off Windows the stream keeps each line's
         // carriage return, which would leave "[song]\r" matching no section and every value unread.
-        if( !line.empty() && line.back() == '\r' )
-        {
-            line.pop_back();
-        }
+        TrimTrailing( line );
         if( line.empty() || line[0] == '/' ) continue; // Skip empty lines and comments
 
         if( line[0] == '[' ) {
-            currentSection = line;
+            currentSection = TrimmedLower( line );
             continue;
         }
 
         std::istringstream iss( line );
-        if( currentSection == "[Song]" || currentSection == "[song]" ) {
+        if( currentSection == "[song]" ) {
             std::string key;
             std::string value;
             getline( iss, key, '=' );
@@ -108,7 +130,8 @@ LegacySongMetaData CustomTrackDefineTest::readSongMetaData( const std::string& f
             }
             else if( key == "pro_drums" )
             {
-                metadata.m_proDrums = (value == " True");
+                const std::string flag = TrimmedLower( value );
+                metadata.m_proDrums = flag == "true" || flag == "1";
             }
             else if( key == "song_length" )
             {
@@ -491,14 +514,33 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
     static constexpr int kStrokeCrossStick = 5;
     std::map<int, std::vector<Span>> strokes;   // keyed by gem * 256 + code
     std::map<int, int> openStroke;
+    // "[mix <difficulty> drums<N><suffix>]" sets a difficulty's drum mix from there on (0 Easy to
+    // 3 Expert): N picks the stems, which the game doesn't use, and the suffix "d" starts a disco
+    // flip, where the red gems are the hi-hat and the yellow gems the snare. The next mix of that
+    // difficulty without it ("drums2", "drums2dnoflip", "drums2easy" ...) ends the flip.
+    struct Flip { int Tick; bool Flipped; };
+    std::vector<Flip> discoFlips;
     bool dynamics = false;
     for( int event = 0; event < drumTrack.size(); ++event )
     {
         const smf::MidiEvent& message = drumTrack[event];
-        // The pinned midifile declares getMetaContent() non-const, so read it from a copy.
-        if( message.isMetaMessage() && smf::MidiEvent( message ).getMetaContent().find( "ENABLE_CHART_DYNAMICS" ) != std::string::npos )
+        if( message.isMetaMessage() )
         {
-            dynamics = true;
+            // The pinned midifile declares getMetaContent() non-const, so read it from a copy.
+            const std::string text = smf::MidiEvent( message ).getMetaContent();
+            if( text.find( "ENABLE_CHART_DYNAMICS" ) != std::string::npos )
+            {
+                dynamics = true;
+            }
+            const size_t mix = text.find( "[mix " );
+            int mixDifficulty = -1;
+            int stems = 0;
+            char suffix[16] = { 0 };
+            if( mix != std::string::npos && std::sscanf( text.c_str() + mix, "[mix %d drums%d%15[a-z]", &mixDifficulty, &stems, suffix ) >= 2
+                && mixDifficulty == difficultyIndex )
+            {
+                discoFlips.push_back( { message.tick, std::strcmp( suffix, "d" ) == 0 } );
+            }
         }
         if( message.size() == 9 && message[0] == 0xF0 && message[1] == 'P' && message[2] == 'S' && message[3] == 0 && message[4] == 0
             && ( message[5] == difficultyIndex || message[5] == 0xFF ) )
@@ -557,6 +599,20 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
         return false;
     };
 
+    std::stable_sort( discoFlips.begin(), discoFlips.end(), []( const Flip& a, const Flip& b ) { return a.Tick < b.Tick; } );
+    const auto discoFlipped = [&discoFlips]( int inTick ) {
+        bool flipped = false;
+        for( const Flip& flip : discoFlips )
+        {
+            if( flip.Tick > inTick )
+            {
+                break;
+            }
+            flipped = flip.Flipped;
+        }
+        return flipped;
+    };
+
     const auto underTechnique = [&techniques]( int inCode, int inTick ) {
         for( const Span& span : techniques[inCode] )
         {
@@ -602,18 +658,37 @@ std::vector<NoteData> CustomTrackDefineTest::ReadMidiDrumChart( smf::MidiFile& i
         const int key = message.getKeyNumber();
         const int gem = key == 95 && expert ? 0 : key == 102 && expert ? 6 : key >= baseKey && key <= baseKey + 4 ? key - baseKey : -1;
         PadId pad = PadId::Invalid;
+        // In a disco flip the red gem is the hi-hat and the yellow gem the snare, tom marker or not.
+        const bool flipped = ( gem == 1 || gem == 2 ) && discoFlipped( message.tick );
         // A cymbal gem a stroke phrase names as another cymbal (only where the gem is a cymbal:
         // a pro chart, no tom marker).
-        const bool cymbal = gem >= 2 && gem <= 4 && pro && !underTomMarker( 108 + gem, message.tick );
+        const bool cymbal = !flipped && gem >= 2 && gem <= 4 && pro && !underTomMarker( 108 + gem, message.tick );
         const PadId named = cymbal ? otherCymbal( gem, message.tick ) : PadId::Invalid;
         switch( gem )
         {
         case 0: pad = PadId::Bass; break;
-        case 1: pad = PadId::Snare; break;
+        case 1:
+            if( !flipped )
+            {
+                pad = PadId::Snare;
+            }
+            else if( underTechnique( kHiHatPedal, message.tick ) )
+            {
+                pad = PadId::HiHatPedal;
+            }
+            else
+            {
+                pad = underTechnique( kHiHatOpen, message.tick ) || underTechnique( kHiHatSizzle, message.tick ) ? PadId::OpenHiHat : PadId::ClosedHiHat;
+            }
+            break;
         case 2:
             // A stroke phrase naming another cymbal comes first; a hi-hat technique makes the
             // yellow gem the hi-hat, pro chart or not.
-            if( named != PadId::Invalid )
+            if( flipped )
+            {
+                pad = PadId::Snare;
+            }
+            else if( named != PadId::Invalid )
             {
                 pad = named;
             }
@@ -827,8 +902,10 @@ void CustomTrackDefineTest::ReadMidiDrumPhrases( smf::MidiFile& inMidi, int inDr
 namespace
 {
     // A drummer's animation note (Rock Band's PART DRUMS 24-51, the same on Beatles: Rock Band's
-    // RINGO track) as the stroke it plays. False for the notes that are not strokes (25, the
-    // held-open hi-hat, among them).
+    // RINGO track) as the stroke it plays, after the Rock Band Network drum authoring guide. False
+    // for the notes that are not strokes: 25, the held-open hi-hat, and 32, percussion with the
+    // right hand (a cowbell or other mounted piece, which the kit doesn't have). 40 and 41 are
+    // crash chokes: struck with the right hand (the left hand's choke isn't animated).
     bool DrumStroke( int inKey, float inTime, VenueData::DrumHitData& outHit )
     {
         using Limb = VenueData::Limb;
@@ -839,11 +916,10 @@ namespace
             { 26, { Limb::LeftHand, Piece::Snare, false } }, { 27, { Limb::RightHand, Piece::Snare, false } },
             { 28, { Limb::LeftHand, Piece::Snare, true } }, { 29, { Limb::RightHand, Piece::Snare, true } },
             { 30, { Limb::LeftHand, Piece::HiHat, false } }, { 31, { Limb::RightHand, Piece::HiHat, false } },
-            { 32, { Limb::RightHand, Piece::HiHat, true } },
             { 34, { Limb::LeftHand, Piece::Crash1, false } }, { 35, { Limb::LeftHand, Piece::Crash1, true } },
             { 36, { Limb::RightHand, Piece::Crash1, false } }, { 37, { Limb::RightHand, Piece::Crash1, true } },
             { 38, { Limb::RightHand, Piece::Crash2, false } }, { 39, { Limb::RightHand, Piece::Crash2, true } },
-            { 40, { Limb::LeftHand, Piece::Crash1, true } }, { 41, { Limb::LeftHand, Piece::Crash2, true } },
+            { 40, { Limb::RightHand, Piece::Crash1, false } }, { 41, { Limb::RightHand, Piece::Crash2, false } },
             { 42, { Limb::RightHand, Piece::Ride, false } }, { 43, { Limb::LeftHand, Piece::Ride, false } },
             { 44, { Limb::LeftHand, Piece::Crash2, false } }, { 45, { Limb::LeftHand, Piece::Crash2, true } },
             { 46, { Limb::LeftHand, Piece::Tom1, false } }, { 47, { Limb::RightHand, Piece::Tom1, false } },
@@ -869,7 +945,8 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
     //   (RB2 notes 96-110, RB3 "[x.pp]") and singalongs (85-87). MV VENUE is the music video's cut.
     //   EVENTS: sections and crowd states.
     //   PART DRUMS / GUITAR / BASS / VOCALS / KEYS: the band's animation states ("[idle]", "[play]"
-    //   ...), the drummer's limb notes (24-51), expert strums and sung notes.
+    //   ...), the drummer's limb notes (24-51) and open hi-hat spans (25), expert strums and sung
+    //   notes.
     VenueData venue;
     const auto strip = []( std::string inText ) {
         while( !inText.empty() && ( inText.back() == ' ' || inText.back() == '\t' ) ) inText.pop_back();
@@ -1065,6 +1142,11 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
                         venue.m_guitarSolos.push_back( { held[key], time, VenueData::Guitar } );
                         held.erase( key );
                     }
+                    else if( member == VenueData::Drums && key == 25 && held.count( key ) )
+                    {
+                        venue.m_hiHatOpen.push_back( { held[key], time, VenueData::Drums } );
+                        held.erase( key );
+                    }
                     continue;
                 }
                 if( member == VenueData::Guitar && key == 103 )
@@ -1077,6 +1159,11 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
                 {
                     if( ( key >= 36 && key <= 84 ) || key == 105 || key == 106 ) held[key] = time;
                     else if( key == 96 || key == 97 ) venue.m_vocalPercussion.push_back( time );
+                }
+                else if( member == VenueData::Drums && key == 25 )
+                {
+                    // Hi-hat pedal up: the hat is open for as long as the note is held.
+                    held[key] = time;
                 }
                 else if( member == VenueData::Drums )
                 {
@@ -1178,6 +1265,7 @@ VenueData CustomTrackDefineTest::ReadMidiVenue( smf::MidiFile& inMidi )
     std::stable_sort( venue.m_guitarFrets.begin(), venue.m_guitarFrets.end(), byStart );
     std::stable_sort( venue.m_bassFrets.begin(), venue.m_bassFrets.end(), byStart );
     std::sort( venue.m_guitarSolos.begin(), venue.m_guitarSolos.end(), byStart );
+    std::sort( venue.m_hiHatOpen.begin(), venue.m_hiHatOpen.end(), byStart );
     std::stable_sort( venue.m_lyrics.begin(), venue.m_lyrics.end(), byTime );
     // Phrases: 105 and 106 (RB1's second player) often mark the same lines; keep one of each.
     std::sort( venue.m_vocalPhrases.begin(), venue.m_vocalPhrases.end(), byStart );
@@ -1389,8 +1477,23 @@ void CustomTrackDefineTest::ReadMidiMemberTracks( smf::MidiFile& inMidi, VenueDa
         readRingo = readRingo || ringo;
         readPaul = readPaul || paul;
         readGeorge = readGeorge || george;
+        float hatOpened = -1.f;
         for( const smf::MidiEvent* event : SortedNotes( inMidi, track, ringo ? 24 : 40, ringo ? 51 : 59 ) )
         {
+            if( ringo && event->getKeyNumber() == 25 )
+            {
+                // The hi-hat pedal up: open for as long as the note is held, as on PART DRUMS.
+                if( event->isNoteOn() )
+                {
+                    hatOpened = static_cast<float>( event->seconds );
+                }
+                else if( hatOpened >= 0.f )
+                {
+                    ioVenue.m_hiHatOpen.push_back( { hatOpened, static_cast<float>( event->seconds ), VenueData::Drums } );
+                    hatOpened = -1.f;
+                }
+                continue;
+            }
             if( !event->isNoteOn() )
             {
                 continue;

@@ -938,6 +938,32 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
             }
         }
     }
+    // Open hi-hats: a hand's hi-hat stroke inside one of the chart's pedal-up spans (animation
+    // note 25), or on an open hi-hat gem.
+    std::vector<float> openGems;
+    for( const NoteData& note : inNotes )
+    {
+        if( note.m_editorLane == PadId::OpenHiHat ) openGems.push_back( note.m_triggerTime );
+    }
+    std::sort( openGems.begin(), openGems.end() );
+    const auto hatOpenAt = [&inVenue, &openGems]( float inTime ) {
+        auto span = std::upper_bound( inVenue.m_hiHatOpen.begin(), inVenue.m_hiHatOpen.end(), inTime, []( float t, const VenueData::SpanData& s ) { return t < s.m_start; } );
+        if( span != inVenue.m_hiHatOpen.begin() && inTime < ( span - 1 )->m_end )
+        {
+            return true;
+        }
+        const auto gem = std::lower_bound( openGems.begin(), openGems.end(), inTime - 0.015f );
+        return gem != openGems.end() && *gem <= inTime + 0.015f;
+    };
+    int openHats = 0;
+    for( int hand = 0; hand < 2; ++hand )
+    {
+        for( Stroke& stroke : m_strokes[hand] )
+        {
+            stroke.Open = stroke.Target == Piece::HiHat && hatOpenAt( stroke.Time );
+            openHats += stroke.Open ? 1 : 0;
+        }
+    }
     int crashes[2] = { 0, 0 };
     for( auto& strokes : m_strokes )
     {
@@ -950,8 +976,8 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
     }
     if( CommandLine::Has( "--band-debug" ) )
     {
-        BRUH_FMT( "Drummer strokes: %s, left hand %d, right hand %d, crashes left %d right %d", inVenue.m_drumHits.empty() ? "from the gems" : "animation notes",
-            static_cast<int>( m_strokes[0].size() ), static_cast<int>( m_strokes[1].size() ), crashes[0], crashes[1] );
+        BRUH_FMT( "Drummer strokes: %s, left hand %d, right hand %d, crashes left %d right %d, open hi-hats %d", inVenue.m_drumHits.empty() ? "from the gems" : "animation notes",
+            static_cast<int>( m_strokes[0].size() ), static_cast<int>( m_strokes[1].size() ), crashes[0], crashes[1], openHats );
     }
     DeriveFallbacks( inNotes );
     // When each piece of the kit is played for the last time (KitGone): the pedal is the hi-hat's.
@@ -1822,6 +1848,8 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
                 }
                 piece.HitTime = strokes[cursor].Time;
                 piece.Wobble = std::max( piece.Wobble, strokes[cursor].Soft ? 0.45f : 1.f );
+                // The pedal (a foot stroke on the hi-hat) closes it again.
+                piece.Loose = strokes[cursor].Open ? 1.f : 0.f;
             }
             ++cursor;
         }
@@ -2167,7 +2195,9 @@ void Band::UpdateKit( double inSeconds, float inDeltaTime )
         {
             // A struck cymbal rocks on its stand.
             piece.Wobble *= std::exp( -inDeltaTime * 2.2f );
-            const float swing = piece.Wobble * ( i == static_cast<int>( Piece::HiHat ) ? 1.5f : 7.f ) * std::sin( static_cast<float>( inSeconds - piece.HitTime ) * 16.f );
+            // The hi-hat's cymbals are clamped together: struck closed they barely move, struck open
+            // the top one rocks, though less than a crash on its stand.
+            const float swing = piece.Wobble * ( i == static_cast<int>( Piece::HiHat ) ? 1.5f + 3.f * piece.Loose : 7.f ) * std::sin( static_cast<float>( inSeconds - piece.HitTime ) * 16.f );
             transform.SetRotation( piece.Rest + Vector3( swing, 0.f, swing * 0.6f ) );
         }
         else if( i != static_cast<int>( Piece::Kick ) )

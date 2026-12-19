@@ -95,6 +95,8 @@ struct VenueData
     // A held span, of one member where it matters (singalong notes 85-87, sung vocal notes).
     struct SpanData { float m_start = 0.f; float m_end = 0.f; int m_member = 0; };
     // A drummer's stroke from PART DRUMS animation notes 24-51: which limb hits which piece.
+    // Note 32 (mounted percussion: the kit has none) isn't a stroke; 40 and 41 (crash chokes)
+    // are plain right-hand crash hits.
     enum class Limb : int { LeftHand = 0, RightHand, LeftFoot, RightFoot };
     enum class DrumPiece : int { Kick = 0, HiHat, Snare, Tom1, Tom2, FloorTom, Crash1, Crash2, Ride, HiHatPedal };
     struct DrumHitData { float m_time = 0.f; Limb m_limb = Limb::RightHand; DrumPiece m_piece = DrumPiece::Snare; bool m_soft = false; };
@@ -112,6 +114,9 @@ struct VenueData
     // "idle_realtime", "idle_intense", "play_solo".
     std::array<std::vector<TimedCueData>, MemberCount> m_bandStates;
     std::vector<DrumHitData> m_drumHits;
+    // PART DRUMS animation note 25: the hi-hat pedal is up, so hi-hat hits inside a span are
+    // open ones. The only place a Rock Band chart says "open hi-hat".
+    std::vector<SpanData> m_hiHatOpen;
     // Expert gem times (a chord is one strum) for the guitarist, bassist and keyboardist.
     std::vector<float> m_guitarStrums;
     std::vector<float> m_bassStrums;
@@ -158,7 +163,7 @@ struct VenueData
         bool bandEmpty = true;
         for( const auto& states : m_bandStates ) bandEmpty = bandEmpty && states.empty();
         return m_lighting.empty() && m_keyframes.empty() && m_fog.empty() && m_bonusFx.empty() && m_spotlights.empty() && m_sections.empty() && m_crowd.empty()
-            && m_cameras.empty() && m_mvCameras.empty() && m_postFx.empty() && m_mvPostFx.empty() && m_singalong.empty() && bandEmpty && m_drumHits.empty()
+            && m_cameras.empty() && m_mvCameras.empty() && m_postFx.empty() && m_mvPostFx.empty() && m_singalong.empty() && bandEmpty && m_drumHits.empty() && m_hiHatOpen.empty()
             && m_guitarStrums.empty() && m_bassStrums.empty() && m_keysStrums.empty() && m_vocalNotes.empty()
             && m_guitarFrets.empty() && m_bassFrets.empty() && m_guitarSolos.empty() && m_songEvents.empty()
             && m_guitarOpenNotes.empty() && m_bassOpenNotes.empty() && m_keysLeftHand.empty() && m_keysRightHand.empty()
