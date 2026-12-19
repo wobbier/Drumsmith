@@ -27,19 +27,24 @@ function Export-TrackedFiles([string]$Repository, [string]$Target, [string[]]$Pa
 }
 
 Copy-Item -LiteralPath "$build/$exe" -Destination $package
-Copy-Item -Path "$build/*.dll" -Destination $package
 Copy-Item "$root/Engine/Source/Scripting/ScriptCore.runtimeconfig.json" $package
 $required = @('rtmidi.dll', 'ScriptCore.dll', 'Game.Script.dll', 'nethost.dll')
 $required += if ($Configuration.EndsWith('_Debug')) { 'SDL2d.dll' } else { 'SDL2.dll' }
-if (Test-Path "$root/Engine/ThirdParty/FMOD/api") {
-    $required += if ($Configuration -match '_(Retail|Profile)$') { 'fmod.dll' } else { 'fmodL.dll' }
+if (!$Configuration.EndsWith('_Retail')) { $required += 'OptickCore.dll' }
+$fmod = if ($Configuration -match '_(Retail|Profile)$') { 'fmod.dll' } else { 'fmodL.dll' }
+if ((Test-Path "$root/Engine/ThirdParty/FMOD/api") -or (Test-Path "$build/$fmod")) {
+    $required += $fmod
+}
+foreach ($dll in $required) {
+    Copy-Item -LiteralPath "$build/$dll" -Destination $package
 }
 
 if ($Configuration.EndsWith('_Release')) {
-    Export-TrackedFiles $root $package @('Assets', 'Mods/Campaign', 'Settings.json')
+    Export-TrackedFiles $root $package @('Assets', 'Mods/Campaign', 'Settings.json', 'Project/Game.meproj',
+        'Project/Background.png', 'Project/Background.png.meta', 'Project/Title.png', 'Project/Title.png.meta')
     $engine = (New-Item -ItemType Directory -Path "$package/Engine").FullName
     Export-TrackedFiles "$root/Engine" $engine @('Assets', 'Tools/Win64/shaderc.exe', 'Tools/Win64/texturec.exe')
-    $required += 'Assets/MainMenu.lvl', 'Assets/Example.lvl', 'Assets/Config/ProjectSettings.json',
+    $required += 'Project/Game.meproj', 'Assets/MainMenu.lvl', 'Assets/Example.lvl', 'Assets/Config/ProjectSettings.json',
         'Mods/Campaign/mod.json', 'Engine/Tools/Win64/shaderc.exe', 'Engine/Tools/Win64/texturec.exe'
 }
 foreach ($file in $required) {
