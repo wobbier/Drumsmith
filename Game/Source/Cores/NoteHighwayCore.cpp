@@ -19,6 +19,7 @@
 #include "CoreGame/Progression.h"
 #include "CoreGame/GigSession.h"
 #include "CoreGame/Practice.h"
+#include "Input/TouchBar.h"
 #include "CoreGame/Calibration.h"
 #include "CoreGame/ClickTrack.h"
 #include "CoreGame/HighwayWreck.h"
@@ -3181,6 +3182,36 @@ void NoteHighwayCore::BeginPractice( const PracticeRequest& inRequest )
 }
 
 
+void NoteHighwayCore::UpdatePracticeTouchBar()
+{
+    if( !m_songPractice.IsActive() || m_practiceDone || m_practiceStartPending ||
+        ( m_songState != SongState::LeadIn && m_songState != SongState::Playing ) ||
+        !TouchBar::Begin( "drumsmith.practice", 10 ) ) return;
+
+    const auto& practice = m_songPractice;
+    const bool loop = practice.IsLooping();
+    const int count = static_cast<int>( practice.Sections().size() );
+    const int first = practice.FirstSection();
+    const int last = practice.LastSection();
+    if( TouchBar::Button( "prev", "Previous", first > 0 ) ) SetPracticeLoop( first - 1, first - 1 );
+    TouchBar::Label( "span", loop ? practice.SpanTitle() : "Whole song" );
+    if( TouchBar::Button( "next", loop ? "Next" : "Loop first", last + 1 < count ) ) SetPracticeLoop( last + 1, last + 1 );
+    if( TouchBar::Button( "all", "All", loop ) ) SetPracticeLoop( -1, -1 );
+
+    const int speed = practice.SpeedPercent();
+    if( TouchBar::Button( "slower", "-5%", speed > PracticeSession::kMinSpeedPercent ) ) SetPracticeSpeed( PracticeSession::StepSpeed( speed, -1 ) );
+    TouchBar::Label( "speed", std::to_string( speed ) + "%" );
+    if( TouchBar::Button( "faster", "+5%", speed < PracticeSession::kMaxSpeedPercent ) ) SetPracticeSpeed( PracticeSession::StepSpeed( speed, 1 ) );
+    if( TouchBar::Button( "restart", "Restart" ) )
+    {
+        if( loop ) StartPracticePass();
+        else ScrubTo( 0.0 );
+    }
+    const double accuracy = practice.LastAccuracy();
+    TouchBar::Label( "last", accuracy < 0 ? "Last --" : "Last " + std::to_string( std::lround( accuracy ) ) + "%" );
+}
+
+
 void NoteHighwayCore::ApplyPracticeSpeed()
 {
     m_currentTrackPack.SetPlaybackSpeed( static_cast<float>( m_songPractice.Speed() ), m_songPractice.KeepPitch() );
@@ -4651,6 +4682,7 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         pauseAtStage = 2;
         Resume();
     }
+    if( !m_isPaused ) UpdatePracticeTouchBar();
     if( m_isPaused || m_songState == SongState::Idle || m_songState == SongState::Finished )
     {
         // Keep the MIDI queue empty so nothing stale is judged on resume.

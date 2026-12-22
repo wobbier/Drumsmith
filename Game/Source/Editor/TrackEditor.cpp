@@ -20,6 +20,7 @@
 #if USING(ME_EDITOR)
 #include <Editor/AutomationCommands.h>
 #include <Editor/EditorActions.h>
+#include "Input/TouchBar.h"
 #include <Utils/EditorIcons.h>
 
 namespace
@@ -848,6 +849,34 @@ void TrackEditor::HandleKeys()
     if( !m_focused || io.WantTextInput || ImGui::IsPopupOpen( "", ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel ) )
     {
         return;
+    }
+    if( TouchBar::Begin( "drumsmith.track", 20 ) )
+    {
+        const bool playing = m_transport.IsPlaying() || m_playPending;
+        if( TouchBar::Button( "play", playing ? "Pause" : "Play", true, playing ) ) TogglePlay();
+        if( TouchBar::Button( "stop", "Stop" ) )
+        {
+            m_playPending = false;
+            m_transport.Stop();
+        }
+        if( TouchBar::Button( "loop", "Loop", true, m_transport.IsLooping() ) ) ToggleLoop();
+
+        double seconds = m_transport.Seconds();
+        const std::string clock = ClockText( seconds );
+        if( TouchBar::Slider( "seek", clock.substr( 0, clock.size() - 4 ), seconds, 0.0, m_transport.Length() ) )
+        {
+            m_transport.Seek( seconds );
+            m_timeline.Reveal( seconds );
+        }
+        double speed = m_transport.Speed();
+        if( TouchBar::Slider( "speed", std::to_string( std::lround( speed * 100 ) ) + "%", speed, 0.25, 1.5 ) )
+        {
+            m_transport.SetSpeed( static_cast<float>( std::round( speed * 100 ) / 100 ) );
+        }
+        if( TouchBar::Button( "drums", "Drums only", m_transport.HasDrumStems(), m_transport.DrumsOnly() ) )
+        {
+            m_transport.SetDrumsOnly( !m_transport.DrumsOnly() );
+        }
     }
     if( ImGui::IsKeyPressed( ImGuiKey_Space, false ) )
     {

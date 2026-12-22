@@ -399,6 +399,7 @@ private:
 	// the stems, starts a pass (the clock and the stems to the loop's count-in, the score and
 	// the loop's notes fresh), and closes one at the loop's end.
 	void BeginPractice( const PracticeRequest& inRequest );
+	void UpdatePracticeTouchBar();
 	void ApplyPracticeSpeed();
 	void StartPracticePass();
 	void EndPracticePass();
