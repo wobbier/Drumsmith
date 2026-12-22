@@ -4,7 +4,7 @@
 
 `BodyType1_Fursuit_01.blend` and `BodyType1_Fursuit_01.fbx` contain the same T-posed
 character. The suit is original geometry on the shared `BodyType1` armature from
-`BodyType1_Variants.blend`. It has 6,678 triangles and stands 2.04 m to the ear tips.
+`BodyType1_Variants.blend`. It has 6,898 triangles and stands 2.04 m to the ear tips.
 
 The [leg profile](../../../../Art/People/Fursuit_01/Comparison.jpg) uses
 digitigrade padding over the original human rig. The rounded thigh projects
@@ -15,14 +15,22 @@ The pads sit level with the pedals. The torso, shoulders and legs share
 vertices. The lower bib ends in short tufts.
 The hand pads follow the palm and individual finger joints.
 
-The mask has a fixed smile and [recessed eyes](../../../../Art/People/Fursuit_01/Eyes.jpg).
+The mask has [recessed eyes](../../../../Art/People/Fursuit_01/Eyes.jpg).
 The socket centers are 160 mm apart and turn 33° toward the temples. Each
 white eye cup is 26 mm deep at the outer rim. The liner tapers at the
 bridge and disappears behind the muzzle when seen head-on. The iris sits
 at the back of the cup, so the view through the opening gives the follow-me
 effect without a camera target.
 
-Eight extra joints drive the suit. The [motion preview](../../../../Art/People/Fursuit_01/Motion.gif)
+Nine extra joints drive the suit. The [singing preview](../../../../Art/People/Fursuit_01/Singing.gif)
+shows how `FoxJaw` swings the chin and tongue up to 22° from a resting smile.
+The palate, upper fangs and microphone target stay with the muzzle.
+The lining stretches between the head and jaw at the corners of the mouth.
+The [singer on stage](../../../../Art/People/Fursuit_01/Vocals.jpg) follows
+vocal notes or timed lyrics. Other members can sing their backing parts in
+the suit.
+
+The [motion preview](../../../../Art/People/Fursuit_01/Motion.gif)
 shows a sample wave with the same springs as the game.
 `Performer::UpdateFur` runs after posing.
 Damped springs flex both ears and the forelock, and the tail tip trails its

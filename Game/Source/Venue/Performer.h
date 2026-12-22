@@ -206,7 +206,8 @@ private:
     };
     struct FurRig
     {
-        FurJoint Tail, Tip, LeftEar, RightEar, Crest;
+        FurJoint Tail, Tip, LeftEar, RightEar, Crest, Jaw;
+        Fursuit::JawMotion Voice;
         Fursuit::Spring Hips, Brush, Head, Tuft;
         float Phase = 0.f;
     };

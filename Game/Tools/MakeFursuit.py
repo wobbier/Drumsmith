@@ -91,6 +91,7 @@ def palette(letter, colors):
 
 
 HIPS, WAIST, CHEST, RIBS, NECK, THROAT, HEAD = ["spine"] + ["spine.%03d" % i for i in range(1, 7)]
+JAW = "FoxJaw"
 
 
 def vert(point, bones):
@@ -210,7 +211,9 @@ def body():
             hole = (2, 3, 4, 5, 10, 11, 12, 13) if z in (1375, 1468) else ()
             span(rows[-1], row, colors, hole)
         rows.append(row)
-    collar = [vert(p, NECK) for p in ellipse(0, 9, 1580, 105, 96, 16)]
+    # The collar follows the neck through its parent and the head. Share
+    # their weights to keep the jaw within the 48 weighted joint budget.
+    collar = [vert(p, mix(RIBS, HEAD, .20)) for p in ellipse(0, 9, 1580, 105, 96, 16)]
     span(rows[-1], collar, "cream")
     face(collar, "cream")
 
@@ -388,6 +391,52 @@ def arm(s, side, rim):
            for z, r in ((1328, .87), (1306, 1.), (1291, .87), (1287, .62))], "ear", hand)
 
 
+def mouth():
+    # The lower lip rolls in to a shallow floor. Its back corners are tucked
+    # inside the cheeks at the hinge, even when the singer opens wide.
+    jaw = []
+    for y, w, lip, chin in [(-99, 108, 1604, 1523), (-141, 104, 1581, 1511),
+                            (-182, 88, 1558, 1509), (-218, 72, 1550, 1510),
+                            (-246, 61, 1549, 1515), (-259, 47, 1548, 1524)]:
+        side = [(w, y, lip-5), (.92*w, y, chin+11), (.60*w, y, chin+1)]
+        jaw.append([(0, y, lip-7), (.72*w, y, lip-4), (.92*w, y, lip)] +
+                   side + [(0, y, chin-2)] + [(-x, y, z) for x, y, z in reversed(side)] +
+                   [(-.92*w, y, lip), (-.72*w, y, lip-4)])
+    # Close the chin with a rounded front, leaving the upper surface dark.
+    rows = [[vert(p, JAW) for p in ring] for ring in jaw]
+    face(rows[0], "cream")
+    for a, b in zip(rows, rows[1:]):
+        span(a, b, ["mouth", "mouth", "ink"] + ["cream"]*6 + ["ink", "mouth", "mouth"])
+    face(rows[-1], "cream")
+
+    # A curved palate below the snout and a recessed throat. The two rims
+    # of the throat are skinned separately so the corners stretch with the
+    # lower lip. The space between the teeth and the tongue stays hollow.
+    roof = []
+    for y, w, z in [(-116, 100, 1599), (-158, 93, 1580), (-207, 73, 1565),
+                    (-250, 60, 1567), (-266, 46, 1576)]:
+        roof.append([(-w, y, z+10), (0, y, z+17), (w, y, z+10),
+                     (.88*w, y, z), (0, y, z+3), (-.88*w, y, z)])
+    shell(roof, "mouth", HEAD)
+    # From the left cheek around the back of the mouth to the right cheek.
+    arc = [(0, -180, 1593, 1542), (38, -181, 1590, 1541), (61, -193, 1581, 1541),
+           (65, -213, 1575, 1542), (72, -210, 1574, 1544), (89, -168, 1587, 1559),
+           (99, -130, 1603, 1564)]
+    arc += [(0, -113, 1618, 1568)] + [(-x, y, top, low) for x, y, top, low in arc[:0:-1]]
+    shell([[(x, y, top) for x, y, top, low in arc],
+           [(x, y, low) for x, y, top, low in arc]], "mouth", [HEAD, JAW])
+
+    # A plush tongue seated in the jaw, with two lobes and a central crease.
+    tongue = []
+    for y, w, z, h in [(-162, 21, 1559, 6), (-187, 32, 1554, 8),
+                        (-223, 37, 1550, 9), (-249, 34, 1550, 10),
+                        (-260, 27, 1548, 10), (-265, 16, 1547, 7)]:
+        tongue.append([(0, y, z+h*.66), (.47*w, y, z+h), (.86*w, y, z+h*.62),
+                       (w, y, z), (.80*w, y, z-h), (0, y, z-h*1.35),
+                       (-.80*w, y, z-h), (-w, y, z), (-.86*w, y, z+h*.62), (-.47*w, y, z+h)])
+    shell(tongue, "tongue", JAW)
+
+
 def mask():
     # The eye wells fill two openings in the front of the head.
     rings = []
@@ -409,26 +458,15 @@ def mask():
         span(rows[i], rows[i+1], color, (0, 11) if i == 3 else ())
     face(rows[-1], "fur")
 
-    # Jaw, dark mouth lining and snout share the path of the smile. Set
-    # the lining slightly back, between the two lips, to leave room for teeth.
-    snout, lining, jaw = [], [], []
-    for y, w, bottom, top, lip in [(-108, 127, 1606, 1692, 1600), (-158, 115, 1584, 1681, 1564),
-                                    (-207, 90, 1568, 1663, 1538), (-250, 76, 1570, 1640, 1532),
-                                    (-269, 61, 1581, 1634, 1530)]:
+    mouth()
+    snout = []
+    for y, w, bottom, top in [(-108, 127, 1606, 1692), (-158, 115, 1584, 1681),
+                               (-207, 90, 1568, 1663), (-250, 76, 1570, 1640),
+                               (-269, 61, 1581, 1634)]:
         snout.append([(0, y, top), (.58*w, y, top-17), (.93*w, y, top-30), (w, y, bottom+14),
                       (.82*w, y, bottom+2), (.40*w, y, bottom), (0, y, bottom+8),
                       (-.40*w, y, bottom), (-.82*w, y, bottom+2), (-w, y, bottom+14),
                       (-.93*w, y, top-30), (-.58*w, y, top-17)])
-        if y > -269:
-            lining.append([(sign*w*.77, y+6, h) for sign, h in
-                           [(1, lip-6), (1, bottom+11), (-1, bottom+11), (-1, lip-6)]])
-            chin = min(lip - 31, 1503) if y < -108 else 1512
-            jaw.append([(.87*w, y, lip+3), (.78*w, y, (lip+chin)/2), (.45*w, y, chin),
-                        (-.45*w, y, chin), (-.78*w, y, (lip+chin)/2), (-.87*w, y, lip+3)])
-    jaw.append([(48, -256, 1532), (42, -256, 1520), (29, -256, 1511),
-                (-29, -256, 1511), (-42, -256, 1520), (-48, -256, 1532)])
-    shell(jaw, "cream", HEAD)
-    shell(lining, "mouth", HEAD)
     bridge = ["fur"] + ["cream"]*10 + ["fur"]
     shell(snout, [bridge, bridge, bridge, "cream"], HEAD)
     nose = [(-49, 1638), (-30, 1652), (30, 1652), (49, 1638), (42, 1615),
@@ -436,8 +474,6 @@ def mask():
     shell([[(x, -235, z) for x, z in nose], [(x, -281, z) for x, z in nose],
            [(x*.74, -296, 1626+(z-1626)*.70) for x, z in nose]], ["nose", "ink"], HEAD)
     patch([(-23, -297, 1636), (12, -297, 1636), (18, -297, 1640), (-18, -297, 1640)], "sock", HEAD)
-    loft([(0, -255, 1517, 15, 9), (0, -258, 1526, 25, 13),
-          (0, -252, 1551, 29, 17), (0, -210, 1563, 28, 30)], "tongue", HEAD)
 
     for s in (1, -1):
         # Two swept tufts per cheek.
@@ -572,6 +608,7 @@ def fur_bones():
     bpy.ops.object.mode_set(mode="EDIT")
     bones = rig.data.edit_bones
     for name, parent, head, tail in [
+            (JAW, HEAD, (0, -110, 1593), (0, -253, 1547)),
             ("FoxTail", HIPS, (0, 124, 908), (160, 444, 605)),
             ("FoxTip", "FoxTail", (160, 444, 605), (571, 452, 901)),
             ("FoxEar.L", HEAD, (110, 0, 1807), (182, 20, 2040)),

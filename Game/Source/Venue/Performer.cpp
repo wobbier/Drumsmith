@@ -174,7 +174,7 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
     Transform& root = m_root->GetComponent<Transform>();
     root.SetRotation( Vector3( 0.f, inYawDegrees, 0.f ) );
     root.SetScale( Vector3( inLook.Height, inLook.Height, inLook.Height ) );
-    // The fox mask already has a smile. Its muzzle still guides the singer's microphone.
+    // The fox uses a hinged jaw. Keep the microphone target on the upper muzzle.
     m_mouth = {};
     m_mouthShaped = false;
     m_mouthTilt = kIdentity;
@@ -365,6 +365,7 @@ bool Performer::Bind( Model& inModel )
         joint( fur.LeftEar, "FoxEar.L" );
         joint( fur.RightEar, "FoxEar.R" );
         joint( fur.Crest, "FoxCrest" );
+        joint( fur.Jaw, "FoxJaw" );
         // These rigid pieces have their own pivots buried inside the chest and ear.
         const auto hide = [&]( const char* name ) {
             if( Transform* node = inModel.GetNodeTransform( inModel.FindNode( name ) ) ) node->SetScale( 0.0001f );
@@ -414,6 +415,8 @@ void Performer::UpdateFur( float inDeltaTime, bool inReset )
             node->SetRotation( Quaternion( glm::normalize( bone.Rest * glm::conjugate( bone.BindWorld ) * turn * bone.BindWorld ) ) );
         }
     };
+
+    bend( fur.Jaw, fur.Voice.Pitch( inDeltaTime, inReset ), 0.f, 0.f );
 
     // Lag behind the moving crown. The ears splay on a downbeat and the front
     // lock follows a little later. The face and the head's IK stay untouched.
@@ -845,6 +848,9 @@ void Performer::Apply( const Pose& inPose )
         }
         PoseArm( side, arm, invScale );
     }
+    // Mouth can change on a held stance. Take the final pose's value and
+    // advance the jaw just once in UpdateFur, after all the instrument passes.
+    if( m_fur ) m_fur->Voice.Target = inPose.Mouth;
     if( m_mouth )
     {
         // Hidden (shrunk) while shut: the face has its own closed mouth.

@@ -6,6 +6,30 @@
 
 namespace Fursuit
 {
+    // The padded chin swings about a hinge just behind the smile. Follow the
+    // vocal note's attack quickly and let the jaw close a little more slowly.
+    struct JawMotion
+    {
+        float Target = 0.f;
+        float Open = -1.f;
+
+        float Pitch( float inSeconds, bool inReset )
+        {
+            const float goal = std::clamp( Target, 0.f, 1.f );
+            if( Open < 0.f || inReset || inSeconds > 0.2f )
+            {
+                Open = goal;
+            }
+            else if( inSeconds > 0.f )
+            {
+                const float rate = goal > Open ? 48.f : 30.f;
+                Open += ( goal - Open ) * ( 1.f - std::exp( -rate * inSeconds ) );
+                if( std::fabs( goal - Open ) < 0.001f ) Open = goal;
+            }
+            return 22.f * Open;
+        }
+    };
+
     // Follow an animated point in performer space. Substeps interpolate the input too,
     // so a slow frame doesn't look like one sudden kick followed by a stationary pose.
     struct Spring

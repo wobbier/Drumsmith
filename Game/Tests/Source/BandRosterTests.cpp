@@ -232,6 +232,38 @@ TEST_CASE( "Fursuit: removing both accessories and restoring the preset" )
 }
 
 
+TEST_CASE( "Fursuit: the jaw follows vocal attacks and closes between notes" )
+{
+    Fursuit::JawMotion jaw;
+    constexpr float frame = 1.f / 60.f;
+    CHECK( jaw.Pitch( frame, false ) == 0.f );
+    jaw.Target = 1.f;
+    const float first = jaw.Pitch( frame, false );
+    CHECK( first > 0.f );
+    CHECK( first < 22.f );
+    CHECK( jaw.Pitch( 0.f, false ) == first );
+    const float second = jaw.Pitch( frame, false );
+    CHECK( second > first );
+    Fursuit::JawMotion slower;
+    slower.Pitch( 0.f, false );
+    slower.Target = 1.f;
+    CHECK( slower.Pitch( 2.f * frame, false ) == doctest::Approx( second ) );
+
+    jaw.Target = 0.5f;
+    CHECK( jaw.Pitch( frame, true ) == 11.f );
+    jaw.Target = 0.f;
+    const float closing = jaw.Pitch( frame, false );
+    CHECK( closing < 11.f );
+    CHECK( closing > 0.f );
+    for( int i = 0; i < 15; ++i ) jaw.Pitch( frame, false );
+    CHECK( jaw.Pitch( frame, false ) == 0.f );
+    jaw.Target = 1.2f;
+    CHECK( jaw.Pitch( 0.5f, false ) == 22.f );
+    jaw.Target = -1.f;
+    CHECK( jaw.Pitch( frame, true ) == 0.f );
+}
+
+
 TEST_CASE( "Fursuit: spring trails, overshoots and settles, and resets on seeks or teleports" )
 {
     Fursuit::Spring spring;
