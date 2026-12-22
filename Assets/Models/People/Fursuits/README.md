@@ -11,6 +11,8 @@ digitigrade padding over the original human rig. The rounded thigh projects
 forward above the wearer's knee. The color band curves up the outer thigh
 and the calf sweeps back into a raised hock. Each foot has four rounded toes
 and a [triangular sole pad](../../../../Art/People/Fursuit_01/Soles.jpg).
+In a [deep crouch](../../../../Art/People/Fursuit_01/Crouch.jpg), the inside
+seam stays close to the pelvis while the front padding wraps over the knee.
 The pads sit level with the pedals. The torso, shoulders and legs share
 vertices. The lower bib ends in short tufts.
 The hand pads follow the palm and individual finger joints.
@@ -25,7 +27,8 @@ effect without a camera target.
 Nine extra joints drive the suit. The [singing preview](../../../../Art/People/Fursuit_01/Singing.gif)
 shows how `FoxJaw` swings the chin and tongue up to 22° from a resting smile.
 The palate, upper fangs and microphone target stay with the muzzle.
-The lining stretches between the head and jaw at the corners of the mouth.
+The cheek lining stretches between the head and jaw behind the fangs,
+leaving the tongue visible from the side.
 The [singer on stage](../../../../Art/People/Fursuit_01/Vocals.jpg) follows
 vocal notes or timed lyrics. Other members can sing their backing parts in
 the suit.

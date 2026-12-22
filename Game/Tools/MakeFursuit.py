@@ -189,13 +189,14 @@ def body():
         for j, a in enumerate(angles + [360-a for a in reversed(angles[1:-1])]):
             x, y = w*sin(a*pi/180), 9 - d*cos(a*pi/180)
             h, joint = z, bones
+            # Set the lower bib back so the pads can roll up past the waist.
+            if z == 922 and j in (0, 1, 15):
+                y += 14
             if z == 815:
-                # Recess the seam behind the bib. With both thighs raised the
-                # inner panels need room to swing past the front of the hips.
                 if j == 0:
-                    y, h = -110, 810
+                    y, h = -94, 819
                 elif j in (1, 15):
-                    y += 23
+                    y += 34
                 elif j == 8:
                     h -= 32
                 if abs(x) > 1:
@@ -218,7 +219,7 @@ def body():
     face(collar, "cream")
 
     # The inner seam runs from back to front and belongs to both legs.
-    seam = [vert((0, y, z), HIPS) for y, z in [(84, 737), (12, 719), (-39, 760)]]
+    seam = [vert((0, y, z), HIPS) for y, z in [(84, 724), (12, 709), (-26, 767)]]
     for s, side in ((1, ".L"), (-1, ".R")):
         leg(s, side, [rows[0][s*i] for i in range(9)] + seam)
         top, mid, low = rows[6], rows[5], rows[4]
@@ -238,16 +239,29 @@ def body():
 
 def leg(s, side, rim):
     thigh, shin, foot, toe = [part + side for part in ("thigh", "shin", "foot", "toe")]
+    # Across the hip crease, keep the inner seam close to the pelvis and
+    # let the front and outside swing up with the thigh in a wide crouch.
+    upper = [mix(HIPS, thigh, t) for t in (.49, .54, .61, .59, .50, .46, .45, .45, .45, .44, .33, .37)]
+    lower = [mix(HIPS, thigh, t) for t in (.71, .83, .86, .83, .74, .71, .68, .67, .65, .62, .56, .58)]
+
+    # At each section, sweep the outer pad forward, drop its inner edge
+    # and transfer a little of the front from the thigh to the shin. This
+    # keeps the fabric spread over the bent knee as the thigh comes up.
+    # Height: sweep (mm), drop (mm), extra shin weight.
+    padding = {
+        662: (6, 0, 0), 623: (24, 24, .04), 579: (28, 36, .115), 537: (24, 43, .19),
+        500: (16, 35, .21), 468: (5, 22, .18), 440: (0, 12, .10),
+    }
     # The padded knee is well above the rig's knee. Trace the two contours
     # separately so the hollow behind it leads into a high, rounded hock.
     # Each section gives height at the front, rise at the back, centre across,
     # half-width, front and back edges, skinning and the colour above it.
     for z, rise, x, w, front, back, bone, color in [
-            (735, 24, 136, 133, -200, 184, mix(HIPS, thigh, .46), "fur"),
-            (673, 69, 146, 142, -243, 171, mix(HIPS, thigh, .72), "fur"),
-            (623, 98, 152, 148, -264, 156, mix(HIPS, thigh, .90), "fur"),
+            (724, 35, 136, 133, -210, 184, upper, "fur"),
+            (662, 80, 146, 142, -243, 171, lower, "fur"),
+            (623, 98, 152, 148, -264, 156, mix(HIPS, thigh, .92), "fur"),
             (579, 120, 155, 150, -269, 146, mix(HIPS, thigh, .98), "fur"),
-            (537, 113, 153, 147, -258, 129, thigh, "rust"),
+            (537, 113, 153, 147, -258, 129, {thigh: 1.}, "rust"),
             (500, 88, 146, 139, -237, 108, mix(thigh, shin, .06), "sock"),
             (468, 62, 139, 130, -209, 95, mix(thigh, shin, .20), "sock"),
             (440, 43, 133, 122, -179, 100, mix(thigh, shin, .44), "sock"),
@@ -270,34 +284,33 @@ def leg(s, side, rim):
             u, v = sin(a), (1-cos(a))*.5
             y = front + (back-front)*v
             h = z + rise*v
-            joint = bone
-            if z == 735:
-                h += 29*u
-                # Hold the inner seam back while the thigh swings up to sit.
+            joint = bone[j] if isinstance(bone, list) else bone
+            if z in (724, 662):
+                h += (34 if z == 724 else 36)*u
                 if j in (9, 10, 11):
-                    y += 26
-                    joint = mix(HIPS, thigh, (.49, .39, .44)[j-9])
-            elif z == 673:
-                h += 29*u
-                if j in (9, 10, 11):
-                    y += 32
-                if j in (11, 0):
-                    joint = mix(HIPS, thigh, .60)
+                    y += 33 if z == 724 else 27
             elif z in (623, 579, 537):
                 # Turn the band up around the outer thigh.
-                h += 25*u + 8*u*u
-                if z == 623 and j == 10:
-                    joint = mix(HIPS, thigh, .81)
+                h += 30*u + 4*u*u
             elif z in (500, 468):
-                h += 13*u
+                h += 16*u
+            if z in padding:
+                sweep, drop, follow = padding[z]
+                y -= sweep*u**3
+                h -= drop*(1-v)*(.65-.35*u) + .45*sweep*max(-u, 0)
+                transfer = follow*(1-v)*(.85-.35*u)
+                if transfer > 0:
+                    joint = joint.copy()
+                    joint[thigh] -= transfer
+                    joint[shin] = joint.get(shin, 0) + transfer
             row.append(vert((s*(x+w*u), y, h), joint))
-        if z == 735:
-            span(rim, row, color, (1, 10, 11))
+        if z == 724:
+            span(rim, row, color, (0, 1, 10, 11))
             face([rim[1], rim[2], row[1]], "rust")
             face([rim[2], row[2], row[1]], color)
             # Lock the inner folds to the diagonal that clears the hip when
             # seated. The shortest diagonal in the T-pose cuts across it.
-            for j, k in ((10, 11), (11, 0)):
+            for j, k in ((10, 11), (11, 0), (0, 1)):
                 face([rim[j], row[j], rim[k]], color)
                 face([row[j], row[k], rim[k]], color)
         else:
@@ -418,10 +431,11 @@ def mouth():
         roof.append([(-w, y, z+10), (0, y, z+17), (w, y, z+10),
                      (.88*w, y, z), (0, y, z+3), (-.88*w, y, z)])
     shell(roof, "mouth", HEAD)
-    # From the left cheek around the back of the mouth to the right cheek.
-    arc = [(0, -180, 1593, 1542), (38, -181, 1590, 1541), (61, -193, 1581, 1541),
-           (65, -213, 1575, 1542), (72, -210, 1574, 1544), (89, -168, 1587, 1559),
-           (99, -130, 1603, 1564)]
+    # Wrap behind the tongue. Tuck the corners into the lips well behind
+    # the canines so the gap stays open in profile at full jaw extension.
+    arc = [(0, -164, 1591, 1547), (38, -166, 1590, 1546), (65, -171, 1585, 1547),
+           (79, -176, 1582, 1549), (85, -169, 1584, 1553), (91, -151, 1594, 1560),
+           (98, -128, 1604, 1565)]
     arc += [(0, -113, 1618, 1568)] + [(-x, y, top, low) for x, y, top, low in arc[:0:-1]]
     shell([[(x, y, top) for x, y, top, low in arc],
            [(x, y, low) for x, y, top, low in arc]], "mouth", [HEAD, JAW])
