@@ -1,9 +1,10 @@
-"""The party extras: a beach ball left floating in the pool, a friend on the trampoline, the paper
+"""The party extras: a beach ball volley, a friend on the trampoline, the paper
 crates. Stage coordinates are metres and the performance is keyed in song beats."""
 import json
 import math
 
 from backyard_guests import quat
+from backyard_social import figure
 from backyard_meshes import MODELS, geo, mesh_file, save
 
 
@@ -45,13 +46,76 @@ def paper_crate():
     mesh_file(m,False)
 
 
+# A ring of friends just outside the dance floor. The ball meets their
+# palms on beats 2, 5, 8, 11 and 14. The spare beats are for the serve and catch.
+PLAYERS = [
+    ('Pool rail', 'Son_01', 3.88, -11.40, -61),
+    ('Left sideline', 'Mother_02', -7.34, -10.22, 56),
+    ('By the speaker', 'Daughter_01', -6.55, -3.22, 118),
+    ('Shallow end', 'Rigged', 3.78, -4.40, -129),
+]
+
+
+def contact(player, pitch):
+    # Shoulder pivot, 67 cm to the hand, 55 cm ball radius. The wrists
+    # spread to either side as the arms scoop the ball up from chest high.
+    _, _, x, z, yaw = player
+    angle, facing = map(math.radians, (pitch, yaw))
+    reach = .67 * math.sin(angle)
+    spread = .191 + reach * math.sin(math.radians(17))
+    forward = reach * math.cos(math.radians(17)) - .0484
+    y = 1.3904 - .67 * math.cos(angle) + math.sqrt(.55**2 - spread**2)
+    return x + forward*math.sin(facing), y, z + forward*math.cos(facing)
+
+
+def serve(t):
+    u = min(1, max(0, min(t, BEATS-t) - 1))
+    return 78 + 74*u*u*(3-2*u)
+
+
+def flight(t):
+    if t <= 2 or t >= 14:
+        return contact(PLAYERS[0], serve(t))
+    leg = int((t-2)//3)
+    u = (t-2)/3 - leg
+    a, b = [contact(PLAYERS[i % 4], 152) for i in (leg, leg+1)]
+    # Sample a parabola per three-beat flight. Vary the height slightly
+    # with the force of the pass. The last two passes clear the bunting.
+    lift = (2.99, 2.47, 3.27, 2.68)[leg] * 4*u*(1-u)
+    return (a[0]+(b[0]-a[0])*u, a[1]+lift, a[2]+(b[2]-a[2])*u)
+
+
+def volley(s, show, track, bindings, times):
+    for i, (name, look, x, z, yaw) in enumerate(PLAYERS):
+        _, head, left, right = figure(s, show, name, look, (x,0,z), yaw)
+        poses = []
+        for t in [j/4 for j in range(BEATS*4+1)]:
+            gap = abs(t-(2+i*3)) if i else min(abs(t-2),abs(t-14))
+            u = min(1, max(0, 1-gap/1.65))
+            pitch = serve(t) if not i and (t <= 2 or t >= 14) else 13+139*u*u*(3-2*u)
+            poses.append((t,pitch))
+        for side, part, label in [(-1,left,'Left'),(1,right,'Right'),(0,head,'Head')]:
+            def angle(p):
+                return (-p,side*17,0) if side else (-p*.27,0,0)
+            slot = f'Player{i}{label}'
+            bindings[slot] = part.guid
+            part.components[0]['Rotation'] = list(angle(poses[0][1]))
+            track(slot,'Transform','Rotation',[(t,quat(angle(p))) for t,p in poses],'Linear')
+    ball = s.prop('Over the crowd',show,LOCAL+'RallyBall.obj',flight(0))
+    bindings['BeachBall'] = ball.guid
+    track('BeachBall','Transform','Position',[(t,(*flight(t),0)) for t in times],'Linear')
+    track('BeachBall','Transform','Rotation',[(t,quat((0,0,60*min(12,max(0,t-2)))))
+                                              for t in range(BEATS+1)],'Linear')
+
+
 def stage_drop(s,root,marks):
     beach_ball()
     paper_crate()
     show = s.group('Party extras',root)
-    # Just a ball someone left in the pool: set dressing, nobody plays with it.
-    ball = s.entity('Pool ball',show,(6.9,.22,-5.3),(0,25,8))
-    ball.add({'Type':'Model','ModelPath':LOCAL+'RallyBall.obj'})
+    s.fx('Over the rooftops', marks, (9.8,12.3,17.5), 'Fireworks', 'Peak', size=.68,
+         spread=4.2, colors=((1,.081,.25),(1,.60,.13)))
+    s.fx('Behind the chimney', marks, (-11.4,13.7,16.45), 'Fireworks', 'Peak', size=.57,
+         spread=3.6, colors=((.10,.68,1),(.92,.25,.92)))
     bindings,tracks = {},[]
 
     def track(slot,component,field,keys,interp='SmoothStep'):
@@ -60,6 +124,8 @@ def stage_drop(s,root,marks):
             for beat,value in keys]})
 
     times = [i/8 for i in range(BEATS*8+1)]
+
+    volley(s, show, track, bindings, times)
 
     def piece(name,parent,offset,person,rotation=(0,0,0)):
         n=s.entity(name,parent,offset,rotation)

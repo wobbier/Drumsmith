@@ -1,0 +1,396 @@
+{
+ "Version": 1,
+ "Name": "HandsUp",
+ "FrameRate": 30,
+ "DurationFrames": 56,
+ "Tracks": [
+  {
+   "Binding": "Spine",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.0350533,
+      -0.1075106,
+      -0.0734096,
+      0.9908702
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 7,
+     "Value": [
+      -0.051518,
+      0.0444655,
+      -0.0151294,
+      0.997567
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 14,
+     "Value": [
+      0.0231001,
+      0.132966,
+      0.0818195,
+      0.9874675
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 21,
+     "Value": [
+      0.0831874,
+      0.0739461,
+      0.0459385,
+      0.9927243
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 28,
+     "Value": [
+      0.0193094,
+      -0.0973971,
+      -0.0669087,
+      0.9928062
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 35,
+     "Value": [
+      -0.0791314,
+      -0.0421103,
+      -0.0208039,
+      0.9957571
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 42,
+     "Value": [
+      0.0163433,
+      0.1234905,
+      0.0746673,
+      0.9893977
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 49,
+     "Value": [
+      0.0940435,
+      0.0632509,
+      0.0201586,
+      0.9933523
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 56,
+     "Value": [
+      0.0350533,
+      -0.1075106,
+      -0.0734096,
+      0.9908702
+     ],
+     "Interpolation": "SmoothStep"
+    }
+   ]
+  },
+  {
+   "Binding": "Head",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.0567122,
+      0.1972293,
+      0.087403,
+      0.9748051
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 7,
+     "Value": [
+      -0.1165129,
+      -0.085146,
+      0.0508628,
+      0.9882246
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 14,
+     "Value": [
+      0.0829295,
+      -0.122019,
+      -0.0925878,
+      0.984714
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 21,
+     "Value": [
+      0.0159031,
+      -0.0441947,
+      -0.0341002,
+      0.9983141
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 28,
+     "Value": [
+      0.0594846,
+      0.1266299,
+      0.0692096,
+      0.9877431
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 35,
+     "Value": [
+      -0.1057119,
+      0.0492989,
+      0.0314666,
+      0.9926754
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 42,
+     "Value": [
+      0.0572656,
+      -0.1276488,
+      -0.0864376,
+      0.9863848
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 49,
+     "Value": [
+      -0.0174418,
+      -0.0348942,
+      -0.0006091,
+      0.9992386
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 56,
+     "Value": [
+      0.0567122,
+      0.1972293,
+      0.087403,
+      0.9748051
+     ],
+     "Interpolation": "SmoothStep"
+    }
+   ]
+  },
+  {
+   "Binding": "Left",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      -0.9341128,
+      -0.2691782,
+      0.1306078,
+      0.1947256
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 7,
+     "Value": [
+      -0.9817873,
+      -0.149961,
+      0.0677379,
+      0.0949578
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 14,
+     "Value": [
+      -0.5953066,
+      0.209585,
+      -0.0963482,
+      0.769676
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 21,
+     "Value": [
+      -0.2919393,
+      0.0286483,
+      -0.1817382,
+      0.9385744
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 28,
+     "Value": [
+      -0.8826437,
+      -0.2704591,
+      0.0666435,
+      0.3786167
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 35,
+     "Value": [
+      -0.9851977,
+      -0.1637079,
+      0.0473228,
+      0.0185966
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 42,
+     "Value": [
+      -0.9121097,
+      -0.2318029,
+      0.1444935,
+      0.3056877
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 49,
+     "Value": [
+      -0.6453454,
+      0.1782519,
+      -0.0956347,
+      0.7366204
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 56,
+     "Value": [
+      -0.9341128,
+      -0.2691782,
+      0.1306078,
+      0.1947256
+     ],
+     "Interpolation": "SmoothStep"
+    }
+   ]
+  },
+  {
+   "Binding": "Right",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      -0.4345979,
+      -0.2251761,
+      0.111722,
+      0.8648345
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 7,
+     "Value": [
+      -0.8244344,
+      0.0844803,
+      -0.2296116,
+      0.5103425
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 14,
+     "Value": [
+      -0.9397228,
+      0.2651207,
+      -0.1161954,
+      0.1820182
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 21,
+     "Value": [
+      -0.8008336,
+      0.1443266,
+      -0.1553552,
+      0.5600894
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 28,
+     "Value": [
+      -0.9692443,
+      0.1897927,
+      -0.0213872,
+      0.1551991
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 35,
+     "Value": [
+      -0.9657186,
+      0.2356109,
+      -0.073703,
+      0.0802683
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 42,
+     "Value": [
+      -0.926948,
+      0.2991844,
+      0.0020005,
+      0.2263894
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 49,
+     "Value": [
+      -0.5189413,
+      -0.1727292,
+      0.1248146,
+      0.8278199
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 56,
+     "Value": [
+      -0.4345979,
+      -0.2251761,
+      0.111722,
+      0.8648345
+     ],
+     "Interpolation": "SmoothStep"
+    }
+   ]
+  }
+ ]
+}

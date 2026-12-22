@@ -1,19 +1,53 @@
-# Last House Awake
+# Backyard Party · Last House Awake
 
-[Watch the chorus rally](Previews/InGame/Chorus.mp4) · [Watch the gate walk and crash zoom](Previews/InGame/Arrival.mp4) · [Watch the sofa conversation](Previews/InGame/Sofa.mp4) · [Full-size stills](Previews/InGame)
+![The band on the back porch, a beach ball above the crowd and fireworks over the roof](Previews/Party/Chorus.jpg)
 
-![Six in-game camera views of the backyard party](Previews/InGame/YardContactSheet.jpg)
+[Automatic pool cutaway](Previews/Party/SwimUp.jpg) · [Poolside](Previews/Party/Pool.jpg) · [Drummer](Previews/Party/Drums.jpg) · [Cup game](Previews/Party/Pong.jpg) · [Note highway](Previews/Party/Highway.jpg)
 
-The playable venue is **Backyard Party**. The gate opens onto a conversation already in progress. Past the sofa, one crowd presses toward the patio drummer and another hangs out at the pirate-radio decks beside the pool. The crooked AFTERS drop, paper cups, stitched awning and cords between borrowed lamps belong to the people throwing the party. The house gives them somewhere to plug everything in.
+Walk under the cassette marquee, past the sofa and towards the pool. The band has taken over the back porch. Someone is filming from the garage roof, a DJ has balanced two turntables on a door and the next game at the folding table already has an audience.
 
-The [scene](../../../Assets/Venues/Backyard/Backyard.lvl) has five band spots and ten crowd areas with a total authored head count of 175. Thirteen additional guests have individually staged poses: a story interrupted by a sip, a laugh on the sofa, a pair sitting on the coping, someone filming, a rooftop conversation, dancers and the crate DJ. Seven looping performances drive their joints; a separate loop moves four pool floats. The opening uses six camera marks and hands back to the normal cut list after the operator zooms in. Ten regular camera positions cover the yard, including both sides of the kit.
+The [playable level](../../../Assets/Venues/Backyard/Backyard.lvl) has five band positions, 204 people in 13 crowd areas, 27 individually staged guests and ten silhouettes dancing behind the windows. On a big musical cue, four friends volley a ball across the crowd. The trampoline jumper, paper toss and fireworks join in. The cameras follow the serve and the return over 16 beats.
 
-On a chorus, the 85 people on the dance floor jump on alternating sides. Every fourth bar both sides go together. Four more guests take turns batting a striped pool ball through the aisles. Two milk crates send paper over the patio, and a fifth guest bounces on the trampoline. The pool-rail camera catches the first serve and the speaker-side camera picks up the return. The rally lasts 16 chart beats. The crates throw twice as much paper on a major peak. Gentle and disabled stage lighting hold the extra hand lamps at their resting level.
+## Watch the edit
 
-**Runtime check.** The venue checker passed. The chorus reel uses the chart for Journey’s “Any Way You Want It,” beginning at 38.8 seconds. The chart triggered the rally and both cuts automatically. It plays at 25 fps using the fixed-step venue capture clock. These images and silent clips were captured in the Linux debug game at 960 × 540 on software Vulkan. The arrival clip runs through the handoff to the next shot; the [directed still](Previews/InGame/Directed.jpg) is from ordinary song direction. A Linux venue asset cook finished with no warnings or errors. Audio mixing and frame rate on a physical GPU were not measured.
+Start a track with `--venue Backyard` from the beginning to see the entrance. The default Broadcast edit uses 19 regular positions, eight entrance marks, four party cutaways and four cameras for the volley. The automatic director visits the pool, cup game, DJ and rooftop between band shots when the song leaves room. For a guest's view, use `--venue-footage mixed` in live mode to switch to 13 phone and camcorder angles.
 
-**Art budget.** Counting placed meshes, including the 28 cubes, the set and props use 97,806 triangles. The eighteen individually staged actors and their handheld props add 33,486. These counts exclude the game's band, kit and procedural audience. The festoons and wicks share one 48-triangle glass mesh. The scene has 39 lights. The moon casts the sole shadow.
+For a fixed view, add `--venue-only --no-ui --venue-time 60 --venue-shot spot:sticks`. Other useful tags include `back-gate`, `drum-stool`, `tournament`, `sofa`, `pool-lip` and `cutaway/rail`. See [all camera positions](../../../Tools/Venues/backyard_cameras.py). The stills above come from the Linux editor on software Vulkan. The highway view uses a forced big moment.
 
-**Reproduce.** From the repository root, run `python3 -B Tools/Venues/make_backyard.py` and `python3 -B Tools/Venues/check_venue.py Assets/Venues/Backyard`. Start a track with `--venue Backyard` to see the entrance. For stills, `--venue-only --no-ui --venue-time 60 --venue-shot spot:sofa` holds the conversation; substitute `pool-lip`, `crate-radio`, `sticks`, `drum-stool` or `roofline`. To capture the same chorus, run that chart with `--venue-only --venue Backyard --no-ui --venue-capture-from 38.8 --frame-time .04`. The [model credits](../../../Assets/Venues/Backyard/Models/README.md) link the original art, sources and runtime changes.
+## Work in Blender
 
-**Preproduction archive.** The [design](DESIGN.md), [offline scene study](Previews/SceneStudy.png), [first floor plan](Previews/TopDown.svg), [layout input](layout.json) and [initial art validation](VALIDATION.md) record the earlier pitch. Their audience counts, fixture positions and proposed effects describe that study; the runtime generator and playable scene above are authoritative.
+Open [Backyard.blend](Backyard.blend) in Blender 5.3 and play the timeline in camera view. The rehearsal runs at 30 fps and 120 BPM. In the game, the chart and player performance determine the timing.
+
+[![Blender shot sheet with four arrival frames, four chorus angles and the four party cutaways](Previews/Party/ShotSheet.jpg)](Previews/Party/ShotSheet.jpg)
+
+The first two rows follow the timeline. The third row shows the individual `cutaway/` cameras from the Cameras collection at the indicated frames.
+
+| Frames | Shot |
+| --- | --- |
+| 0 | Back gate overview |
+| 1–289 | Walk past the sofa, turn towards the pool and crash zoom onto the band |
+| 290–349 | First serve from the pool rail |
+| 350–409 | Pass down the sideline |
+| 410–469 | Return over the crowd |
+| 470–529 | High wide shot of the catch |
+
+The file contains the level meshes, packed textures, lights, cameras and keyed guest performances. The audience and band are stand-ins. Use the game to judge reactive lighting, live screens, particles and actual player animation.
+
+[PartyProps.blend](PartyProps.blend) contains the editable fan palm, wrapped lights, cassette arch, reels and stars. Keep each collection's origin empty and use the existing palette materials on faces. After changing those models, run the exporter from the repository root.
+
+```sh
+blender -b --factory-startup Art/Venues/Backyard/PartyProps.blend --python-exit-code 1 -P Art/Venues/Backyard/export_props.py
+```
+
+## Rebuild the set
+
+The level generator uses the exported props, [layout input](layout.json), [model sources](../../../Assets/Venues/Backyard/Models/README.md) and camera positions. Apply placement and timing changes in those sources so they survive regeneration. The Blender assembly script writes to a new file and refuses to overwrite an existing one.
+
+```sh
+python3 -B Tools/Venues/make_backyard.py
+python3 -B Tools/Venues/check_venue.py Assets/Venues/Backyard
+python3 -B Tools/Venues/test_backyard.py
+blender -b --factory-startup --python-exit-code 1 -P Art/Venues/Backyard/build_layout.py -- /tmp/Backyard-review.blend
+```
+
+The [design studies](DESIGN.md) and [earlier in-game reels](Previews/InGame) document previous layouts. Use the v3 level and generator for current placements and budgets. The existing licences on the project's Town atlas, crowd models and other game assets also apply to the packed Blender scene.

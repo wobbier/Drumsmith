@@ -1,6 +1,6 @@
 # Art proofs
 
-The [current contact sheet](InGame/YardContactSheet.jpg), [opening clip](InGame/Arrival.mp4) and [sofa clip](InGame/Sofa.mp4) come from the playable venue. The following files are the earlier preproduction studies.
+The [Party gallery](Party) shows the v3 venue running in Havana. Open [Backyard.blend](../Backyard.blend) for the current entrance and chorus rehearsal. The [contact sheet](InGame/YardContactSheet.jpg), [opening clip](InGame/Arrival.mp4) and [sofa clip](InGame/Sofa.mp4) in InGame show the previous version. The following files are earlier preproduction studies.
 
 - [SceneStudy.png](SceneStudy.png): elevated composition using the actual prepared meshes and placements. The 236 audience figures, five band figures and kit are deliberately simple scale stand-ins. Colours approximate warm patio / cyan pool / pink castle with a software light model. This is **not a game screenshot**, a preview of final animation, or proof of runtime lighting. [SceneStudy.svg](SceneStudy.svg) adds labels and keeps the PNG as a relative image reference.
 - [TopDown.svg](TopDown.svg): vector plan with major footprints, band marks, crowd zones and festoon runs. Open directly in a browser. Numeric data in `../layout.json` and `../DESIGN.md` governs placement; the drawn crowd dots are schematic.

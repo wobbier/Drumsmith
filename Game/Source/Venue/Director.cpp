@@ -1070,6 +1070,7 @@ void Director::AddSpotCuts()
     // to any, on whoever its aim lands nearest.
     std::vector<int> extras;
     std::vector<int> aimedAt;
+    std::vector<int> cutaways;
     for( size_t i = 0; i < m_plan.Cameras.size(); ++i )
     {
         const VenuePlan::CameraSpot& spot = m_plan.Cameras[i];
@@ -1077,6 +1078,11 @@ void Director::AddSpotCuts()
         if( spot.Shot == VenuePlan::CameraSpot::Kind::Custom && ( StartsWith( spot.Tag, "peak/" ) || StartsWith( spot.Tag, "story/" ) ) ) continue;
         // A guest's spot is only for the footage the guests shoot (BuildGuestCuts).
         if( StartsWith( spot.Tag, "guest/" ) ) continue;
+        if( spot.Shot == VenuePlan::CameraSpot::Kind::Custom && StartsWith( spot.Tag, "cutaway/" ) )
+        {
+            cutaways.push_back( static_cast<int>( i ) );
+            continue;
+        }
         int nearest = -1;
         float best = 0.35f;
         for( int member = 0; member < VenueData::MemberCount; ++member )
@@ -1095,14 +1101,37 @@ void Director::AddSpotCuts()
         extras.push_back( static_cast<int>( i ) );
         aimedAt.push_back( nearest );
     }
-    if( extras.empty() )
+    if( extras.empty() && cutaways.empty() )
     {
         return;
     }
     size_t turn = 0;
+    size_t nextCutaway = 0;
+    float cutawayAfter = 15.f;
     for( size_t i = 0; i < m_cuts.size(); ++i )
     {
-        Plan& shot = m_cuts[i].Shot;
+        Cut& cut = m_cuts[i];
+        Plan& shot = cut.Shot;
+        // A brief look around the venue on an automatic group shot. Keep
+        // chart direction, individual performances and crane shots intact.
+        if( !cutaways.empty() && cut.Time >= cutawayAfter && i + 1 < m_cuts.size()
+            && StartsWith( cut.Name, "fallback_" ) && shot.Subjects.empty()
+            && ( shot.Frame == Framing::LongLens || shot.Frame == Framing::Dolly || shot.Frame == Framing::Orbit
+                || shot.Frame == Framing::Crowd || shot.Frame == Framing::CrowdPov || shot.Frame == Framing::Near
+                || shot.Frame == Framing::Behind || shot.Frame == Framing::Profile ) )
+        {
+            const float duration = m_cuts[i + 1].Time - cut.Time;
+            if( duration >= 1.25f && duration <= 5.f )
+            {
+                cut.Plain = shot;
+                cut.HasPlain = true;
+                shot = Plan();
+                shot.Frame = Framing::Spot;
+                shot.Variant = cutaways[nextCutaway++ % cutaways.size()];
+                cutawayAfter = cut.Time + 20.f;
+                continue;
+            }
+        }
         if( shot.Frame == Framing::Neck || shot.Frame == Framing::Surfer || shot.Frame == Framing::Wall || shot.Frame == Framing::Push
             || VenueTiming::Noise( static_cast<uint32_t>( i ), 131u ) >= 0.25f )
         {
