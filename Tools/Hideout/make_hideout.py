@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Writes the hideout's rooms, Assets/Hideout/{Basement,Garage,Rehearsal,Studio}.lvl, with the hideout
-markers (Game/Source/Components/Hideout/HideoutMarkers.h). The basement is dressed in full
-(Tools/Hideout/basement.py); the garage, rehearsal space and studio are still greyboxes of
-primitives. Textures come from Tools/Hideout/make_textures.py.
+markers (Game/Source/Components/Hideout/HideoutMarkers.h). Each room has a dedicated builder.
+Textures come from Tools/Hideout/make_textures.py and models from make_props.py.
 
     python3 Tools/Hideout/make_hideout.py
 

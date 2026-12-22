@@ -1,5 +1,6 @@
 """Garage-specific meshes in scene metres, using the shared hideout palette."""
 import math
+import random
 
 from story_afterlife_mesh import Mesh
 
@@ -143,3 +144,156 @@ def bench_vise():
     for y in (0.008, 0.14):
         mesh.blob((0.174, y, 0), 0.010, "steel", detail=1)
     return mesh
+
+
+def oil_and_drips():
+    """Older dry stain round a smaller spill. Keep the slab through the gaps."""
+    m = Mesh("OilAndDrips")
+    rand = random.Random(469)
+    for x, z, r, y, ink in ((0, 0, .38, .001, "stone"), (-.05, .02, .26, .002, "iron"),
+                            (.18, -.10, .09, .003, "soot"), (-.12, .05, .11, .004, "soot")):
+        points = []
+        for i in range(32):
+            t = math.tau * i / 32
+            radius = r * (rand.uniform(.92, 1.06) + .13 * math.cos(3*t) + .05 * math.sin(7*t))
+            points.append((x + radius*math.sin(t), y, z + .72*radius*math.cos(t)))
+        for i, p in enumerate(points):
+            m.tri((x, y, z), points[i-1], p, ink)
+    for i in range(19):
+        t, r = rand.uniform(0, math.tau), rand.uniform(.42, .58)
+        x, z = math.cos(t)*r, .72*math.sin(t)*r
+        m.lathe((x, 0, z), [(rand.uniform(.008, .03), .001), (.003, .0018)], "iron", sides=6)
+    return m
+
+
+def floor_grate():
+    m = Mesh("SlotDrain")
+    m.lathe((0, 0, 0), [(.115, 0), (.11, .003)], "post", sides=24)
+    m.lathe((0, 0, 0), [(.094, .003), (.094, .004)], "black", sides=24)
+    for k in range(-4, 5):
+        x = k * .021
+        m.box((x, .004, 0), (.009, .004, 2*math.sqrt(.096**2-x*x)), "rail")
+    for z in (-.102, .102):
+        m.lathe((0, .003, z), [(.005, 0), (.005, .001)], "chrome", sides=6)
+    return m
+
+
+def legion_umbrella():
+    """A wet umbrella put away in a hurry. Its lower folds still flare out."""
+    m = Mesh("LegionUmbrella")
+    m.lathe((0, 0, 0), [(.007, 0), (.01, .09), (.007, .82)], "rail")
+    m.tube([(0, .79, 0)] + [(.059-.059*math.cos(a), .88+.059*math.sin(a), 0)
+                           for a in (i*math.pi/12 for i in range(13))] + [(.118, .842, 0)], .014, "wood")
+    for i in range(10):
+        folds = []
+        for y, r, twist in ((.07, .012, .42), (.38, .052, .24), (.53, .041, 0), (.73, .092, -.17)):
+            folds.append([(r*f*math.cos(a), y + (.015*f if y > .6 else 0), r*f*math.sin(a))
+                          for a, f in ((i*math.tau/10+twist, 1), ((i+.55)*math.tau/10+twist, .59),
+                                       ((i+1)*math.tau/10+twist, 1))])
+        m.loft(folds, "navy" if i % 4 == 0 else "amp", closed=False, inward=True)
+        m.loft(folds[-2:], "black", closed=False)
+    m.lathe((0, 0, 0), [(.047, .504), (.045, .54)], "rubber", sides=16)
+    m.lathe((0, .52, -.045), [(.008, -.003), (.008, .003)], "brass", axis="z")
+    return m
+
+
+def orange_rental():
+    """Quad skate, toe to -x. A leather boot on a cast plate with cream laces and a toe stop."""
+    m = Mesh("OrangeRental")
+    for x in (-.089, .087):
+        m.tube([(x, .034, -.064), (x, .034, .064)], .008, "steel")
+        m.box((x, .055, 0), (.033, .035, .039), "steel", taper=1.34)
+        for side in (-1, 1):
+            m.lathe((x, .034, side*.046), [(.029, -.014), (.034, -.01), (.034, .01), (.029, .014)],
+                    "paper", sides=14, axis="z")
+            m.lathe((x, .034, side*.06), [(.017, -.002), (.017, .002)], "navy", axis="z")
+            m.lathe((x, .034, side*.064), [(.008, -.003), (.008, .003)], "steel", sides=6, axis="z")
+    m.box((0, .072, 0), (.244, .009, .056), "chrome")
+    m.tube([(-.11, .075, 0), (-.137, .033, 0)], [.014, .023], "cab_red")
+    # Each outline has its own centre, so the toe can curve back into a high ankle.
+    angles = [i*math.tau/16 for i in range(16)]
+    rings = [[(x + rx*math.cos(t), y, -rz*math.sin(t)) for t in angles]
+             for x, y, rx, rz in ((0, .076, .147, .061), (0, .091, .152, .065), (0, .12, .146, .062),
+                                  (.013, .15, .121, .061), (.073, .194, .07, .056), (.072, .255, .066, .054),
+                                  (.072, .278, .07, .057))]
+    m.loft(rings[:2], "paper", cap_start=True)
+    m.loft(rings[1:-1], "cone")
+    m.loft(rings[-2:], "gold", cap_end=True)
+    m.lathe((.072, .278, 0), [(.047, 0), (.047, .001)], "deck_dark")
+    for side in (-1, 1):
+        m.tube([(-.034, .127, side*.061), (.012, .123, side*.065),
+                (.078, .16, side*.055), (.107, .19, side*.05)], .007, "paper", sides=5)
+    for x, y in ((-.083, .148), (-.043, .163), (-.014, .183), (.005, .204), (.006, .229), (.005, .25)):
+        m.tube([(x+.015, y-.007, -.035), (x-.007, y+.003, 0), (x+.015, y-.007, .035)], .004, "white", sides=5)
+    return m
+
+
+def instrument_rest():
+    """Folding A-frame. The padded hooks catch the bottom of either instrument."""
+    m = Mesh("InstrumentRest")
+    for side in (-1, 1):
+        x = side * .14
+        m.tube([(x, .016, -.11), (x, .016, .17)], .015, "rubber")
+        m.tube([(x, .023, .08), (side*.037, .48, .119)], .013, "steel_dark")
+        m.tube([(side*.064, .24, .1), (side*.064, .072, .048),
+                (side*.064, .072, -.11), (side*.064, .12, -.14)], .014, "rubber")
+        m.tube([(side*.064, .096, -.129), (side*.064, .124, -.143)], .015, "cone")
+    m.tube([(-.053, .472, .111), (.053, .472, .111)], .026, "rubber")
+    m.tube([(-.103, .203, .097), (.103, .203, .097)], .012, "rail")
+    return m
+
+
+def birthday_flags():
+    """Folded paper triangles on salvaged cord. The knots are 3.6 m apart."""
+    m = Mesh("BirthdayFlags")
+    def point(t):
+        return (3.6*t, -1.0*t*(1-t), 0)
+
+    m.tube([point(i/24) for i in range(25)], .006, "bone", sides=5)
+    for i, ink in enumerate(("cab_red", "paper", "iris", "gold", "sign_green", "amb_red", "gold", "iris", "paper", "cab_red")):
+        t = (i + .5)/10
+        x, y, _ = point(t)
+        tip = (x + .04*math.sin(4*i), y - .25 - .05*(i%3), .04*math.cos(i))
+        crease = (x, y, .018)
+        m.face([point(t-.043), crease, tip], ink, both=True)
+        m.face([crease, point(t+.043), tip], ink, both=True)
+    return m
+
+
+def shift_apron():
+    """Jules' café apron, strap folded over the amp. Origin at the top front edge."""
+    m = Mesh("ShiftApron")
+    m.tube([(-.048, .01, 0), (-.073, .01, .143), (0, .01, .158), (.068, .01, .131),
+            (.043, .01, 0)], .011, "bone", squash=.3)
+    rings = []
+    for y, half in ((.011, .07), (-.08, .076), (-.16, .122), (-.49, .15)):
+        rings.append([(i*half/5, y - .01*math.cos(i) if y < -.2 else y, -.026 + .011*math.sin(i*2.2))
+                      for i in range(-5, 6)])
+    m.loft(rings, "sign_green", closed=False)
+    for side in (-1, 1):
+        m.tube([(side*.12, -.16, -.037), (side*.137, -.255, -.044), (side*.15, -.37, -.032)],
+               .007, "paper", squash=.4)
+    m.box((0, -.284, -.042), (.135, .102, .005), "pine")
+    m.box((0, -.231, -.045), (.135, .012, .007), "bone")
+    return m
+
+
+def frayed_strap():
+    """Rory's webbing, one end still on the upper horn, the other trailing down to the floor."""
+    m = Mesh("FrayedStrap")
+    path = [(-.083, .508, .007), (-.139, .476, -.018), (-.18, .355, -.037), (-.19, .108, -.083),
+            (-.183, .02, -.091), (-.18, .006, -.127), (-.155, .005, -.206), (-.197, .004, -.314)]
+    for offset, width, ink in ((0, .018, "cab_dark"), (-.021, .003, "bone"), (.021, .003, "bone")):
+        strip = [[(x+offset+dx, y, z) for dx in (-width, width)] for x, y, z in path]
+        for a, b in zip(strip, strip[1:]):
+            m.face([*a, *reversed(b)], ink, both=True)
+    for i in range(-3, 4):
+        m.tube([(-.197+.006*i, .004, -.314), (-.209+.005*i, .002, -.347+.013*math.sin(i))], .002, "bone", sides=4)
+    m.box((-.185, .232, -.061), (.054, .02, .017), "brass")
+    m.lathe(path[0], [(.009, -.004), (.009, .009)], "chrome", axis="z")
+    return m
+
+
+def garage_details():
+    return (oil_and_drips(), floor_grate(), legion_umbrella(), orange_rental(), instrument_rest(),
+            birthday_flags(), shift_apron(), frayed_strap())

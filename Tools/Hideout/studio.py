@@ -23,10 +23,12 @@ from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHR
                         clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import laptop_page, later, menu_only, records, records_station  # noqa: E402
-from hideoutgen import slot_machine, zone  # noqa: E402
+from hideoutgen import journey, slot_machine, zone  # noqa: E402
 from records_dress import (framed_wall, picture_light, record_face_out, record_row, tape_pile, tape_run, turntable_record,  # noqa: E402
                            walnut_cubes)
+from tour_passes import tour_passes
 from story_items import place_all  # noqa: E402
+from studio_props import CANOPIES
 
 H = 4.6        # half the width
 D = 8.2        # the back wall's face
@@ -44,6 +46,11 @@ WISHLIST_YAW = 45.0               # turned to the overview
 MIC = (-1.75, 0.0, 4.95)           # the vocal test's mic stand (MicStand.obj; its mic 1.5 m up, 0.17 m out), by the slot cabinet
 SLOTS = (-2.45, 0.0, 5.7)         # the slot cabinet's foot, against the vocal booth's front
 XF = H - 0.38                     # the record wall's cubes' front edge, on the right wall (walnut_cubes' depth)
+TOUR_CASE = (-1.37, 0.0, 2.35)
+TOUR_YAW = -13.0
+ORGAN = (3.46, 0.0, D - 0.64)
+CENTER_DROP = 0.48       # leave the view of the band's sign open below the chandelier
+BASS_STOOL = (-4.11, 0.0, 4.19)
 
 WALNUT = (0.32, 0.2, 0.12)
 INK = (0.12, 0.16, 0.42)
@@ -53,7 +60,7 @@ PLATINUM = (0.86, 0.87, 0.9)
 def shell(s, geo):
     textured(s.slab("Floor", geo, -H, H, -0.1, 0.0, -1.6, D, (1, 1, 1), rough=0.45), "OakFloor", (3.85, 4.1))
     textured(s.slab("Back Wall", geo, -H, H, 0.0, TOP, D, D + 0.12, (1, 1, 1), rough=0.7), "WoodSlats", (11.5, 4.5))
-    side = (0.2, 0.19, 0.18)
+    side = (0.09, 0.155, 0.18)
     z0, z1, y0, y1 = WIN
     # The left wall, round the control room window.
     s.slab("Left Wall Front", geo, -H - 0.3, -H, 0.0, TOP, -1.6, z0, side, rough=0.9)
@@ -74,7 +81,7 @@ def shell(s, geo):
     s.slab("Front Wall", geo, -H, H, 0.0, TOP, -1.72, -1.6, side, rough=0.9)
     # The ceiling (it casts shadows: the engine's sun stays out), and the wooden clouds under it.
     s.slab("Ceiling", geo, -H - CR - 0.3, H + 0.15, TOP, TOP + 0.1, -1.72, D + 0.12, (0.07, 0.07, 0.075), rough=0.95)
-    for i, (x, z, w, d) in enumerate(((-1.6, 2.4, 2.2, 1.6), (1.8, 2.6, 2.2, 1.6), (0.3, 5.6, 3.2, 2.0))):
+    for i, (x, z, w, d) in enumerate(CANOPIES):
         textured(s.box(f"Cloud {i}", geo, (x, TOP - 0.45, z), (w, 0.06, d), (1, 1, 1), rough=0.7), "WoodSlats", (w / 0.8, d / 0.8))
         for dx in (-w / 2 + 0.1, w / 2 - 0.1):
             for dz in (-d / 2 + 0.1, d / 2 - 0.1):
@@ -113,10 +120,11 @@ def side_walls(s, geo, items, lights):
                         s.box(f"{name} {row}{col} {i}{j}", geo, (x + sign * d / 2, y, zz), (d, 0.096, 0.096), (0.62, 0.45, 0.3) if (i + j) % 2 else (0.55, 0.4, 0.26),
                               rough=0.7, shadows=False)
     # Uplights on the floor, washing the slat wall and the sides.
-    for i, x in enumerate((-3.6, -1.8, 1.8, 3.6)):
-        at = (x, 0.06, D - 0.35)
+    for i, x in enumerate((-3.6, -1.8, 0.65, 2.41)):
+        at = (x, 0.06, D - 0.53)
+        colour = (1.0, 0.41, 0.14) if i != 2 else (0.14, 0.53, 1.0)
         s.box(f"Uplight {i}", items, at, (0.12, 0.1, 0.12), BLACK, shape="Cylinder", metallic=0.6)
-        light(s, lights, f"Uplight Beam {i}", (at[0], 0.12, at[2]), kind="Spot", color=(1.0, 0.62, 0.3), intensity=9.0, range_=4.5,
+        light(s, lights, f"Uplight Beam {i}", (at[0], 0.12, at[2]), kind="Spot", color=colour, intensity=15.0, range_=4.5,
               rot=look_rotation((at[0], 0.12, at[2]), (x, 3.0, D)), inner=18.0, outer=34.0, volumetric=0.6)
 
 
@@ -128,7 +136,7 @@ def kit(s, geo, items, stations, lights):
     textured(s.box("Persian Rug", rug, (kx, 0.006, 6.0), (3.4, 0.01, 2.9), (1, 1, 1), rot=(0, 90, 0), rough=1.0, shadows=False), "RugRed")
     # A kit that has been on records: natural maple under satin.
     drummer(s, items, (kx, 0.0, throne), yaw=180.0, finish=(0.5, 0.29, 0.12), metallic=0.0, roughness=0.35)
-    station(s, stations, "Kit", "Kit", (kx, 1.15, 5.35), (0.3, 0.8, -2.4), 42)
+    station(s, stations, "Kit", "Kit", (kx, 1.15, 5.35), (0.3, 0.8, -2.4), 42, label_at=(kx, 0.32, 5.35))
     kz = throne - 1.152
     kick_logo(s, items, (kx, 0.31, kz))
     # Overheads on booms, a kick mic, a pair of room mics out front.
@@ -142,31 +150,33 @@ def kit(s, geo, items, stations, lights):
         base = (kx + side * 1.0, 0.0, 4.3)
         rod(s, items, f"Room Mic Stand {side}", base, (base[0], 1.55, base[2]), 0.02, BLACK, metallic=0.5)
         s.box(f"Room Mic {side}", items, (base[0], 1.62, base[2]), (0.06, 0.18, 0.06), (0.2, 0.2, 0.22), shape="Capsule", metallic=0.7)
-    s.box("Kick Mic", items, (kx + 0.05, 0.25, kz - 0.18), (0.07, 0.07, 0.16), BLACK, rot=(90, 0, 0), shape="Capsule", metallic=0.6)
+    s.box("Kick Mic", items, (kx + 0.05, 0.25, kz - 0.18), (0.07, 0.16, 0.07), BLACK, rot=(90, 0, 0), shape="Capsule", metallic=0.6)
     for k in range(3):
         a = math.radians(120 * k)
         rod(s, items, f"Headphone Stand Leg {k}", (-1.4 + 0.2 * math.cos(a), 0.0, 6.9 + 0.2 * math.sin(a)), (-1.4, 0.3, 6.9), 0.015, BLACK)
     rod(s, items, "Headphone Stand", (-1.4, 0.3, 6.9), (-1.4, 1.2, 6.9), 0.02, BLACK)
     s.prop("Headphones", items, "Assets/Hideout/Models/Headphones.obj", (-1.4, 1.2, 6.9), yaw=24.0)
     # Gobos either side, on wheels.
-    for side, yaw in ((-1, 25.0), (1, -25.0)):
+    for side, yaw in ((-1, -25.0), (1, 25.0)):
         g = s.group(f"Gobo {side}", items, (kx + side * 2.0, 0.0, 6.4))
         g.components[0]["Rotation"] = [0.0, yaw, 0.0]
-        textured(s.box("Gobo Panel", g, (0.0, 1.0, 0.0), (1.1, 1.6, 0.1), (1, 1, 1), rough=1.0), "FabricTeal")
-        s.box("Gobo Frame", g, (0.0, 1.0, 0.0), (1.15, 1.65, 0.08), WALNUT, rough=0.6)
+        textured(s.box("Gobo Panel", g, (0.0, 0.955, 0.0), (1.05, 1.58, 0.1), (1, 1, 1), rough=1.0), "FabricTeal")
+        textured(s.box("Gobo Frame", g, (0.0, 0.955, 0.0), (1.15, 1.68, 0.08), WHITE, rough=0.6), "WoodDark")
         for dx in (-0.45, 0.45):
             s.box(f"Gobo Wheel {dx}", g, (dx, 0.06, 0.0), (0.1, 0.04, 0.1), BLACK, rot=(0, 0, 90), shape="Cylinder")
     # The Edison bulbs on their cords, swaying a little.
-    for i, (x, z, drop) in enumerate(((kx - 0.9, 5.6, 1.1), (kx + 0.15, 6.0, 1.35), (kx + 1.0, 5.4, 0.95))):
+    pendants = []
+    for i, (x, z, drop) in enumerate(((kx - 1.3, 5.6, 1.1), (0.26, 3.75, CENTER_DROP), (kx + 1.35, 5.4, 1.2))):
         pivot = s.entity(f"Pendant {i}", lights, (x, TOP, z))
+        pendants.append(pivot)
         motion(pivot, "Sway", amount=1.5, speed=0.2 + 0.03 * i, axis=(1, 0, 0.4), phase=0.3 * i)
         rod(s, pivot, "Cord", (0.0, 0.0, 0.0), (0.0, -drop, 0.0), 0.01, BLACK, shadows=False)
         s.box("Socket", pivot, (0.0, -drop - 0.03, 0.0), (0.05, 0.07, 0.05), BRASS, shape="Cylinder", metallic=0.8)
         bulb = s.box("Edison Bulb", pivot, (0.0, -drop - 0.13, 0.0), (0.1, 0.15, 0.1), (1.0, 0.7, 0.35), shape="Capsule", emissive=(1.0, 0.62, 0.28),
                      emissive_intensity=9.0, shadows=False)
-        glow_light(bulb, color=(1.0, 0.66, 0.34), intensity=5.0, range_=5.0, shadows=i == 1, volumetric=0.6)
+        glow_light(bulb, color=(1.0, 0.57, 0.31), intensity=3.5, range_=4.6, shadows=i == 1, volumetric=0.45)
     # A key light from the front, soft, on the drummer.
-    key = (kx - 1.2, TOP - 0.3, 3.2)
+    key = (kx - 1.2, TOP - 0.56, 3.71)
     light(s, lights, "Key Light", key, kind="Spot", color=(1.0, 0.88, 0.74), intensity=26.0, range_=9.0, rot=look_rotation(key, (kx, 1.0, throne)),
           inner=18.0, outer=36.0, shadows=True, volumetric=1.0)
     # The setlist (taped to the rug's edge), the stick bag, the spare cymbal.
@@ -182,9 +192,10 @@ def kit(s, geo, items, stations, lights):
     sign = slot(s, items, "Neon Sign", "Neon")
     neon_text = scrawl(s, sign, "Neon Name", (kx, 2.75, D - 0.03), "", 0.36, (1.0, 0.3, 0.8), facing="-z", font=MARKER, lit=False)
     readout(neon_text, "BandName", max_letters=18)
-    glow = light(s, lights, "Neon Glow", (kx, 2.7, D - 0.5), color=(1.0, 0.25, 0.7), intensity=4.0, range_=4.0)
+    glow = light(s, sign, "Neon Glow", (kx, 2.7, D - 0.5), color=(1.0, 0.25, 0.7), intensity=4.0, range_=4.0)
     motion(glow, "Pulse", amount=0.25, speed=0.2, music=True)
     s.box("Neon Backer", sign, (kx, 2.75, D - 0.015), (2.6, 0.5, 0.01), (0.03, 0.02, 0.04), rough=0.2)
+    return pendants[1]
 
 
 def control_room(s, geo, items, stations, lights):
@@ -211,9 +222,9 @@ def control_room(s, geo, items, stations, lights):
         for k in range(4):
             s.box(f"Knob {i} {k}", desk, (cx - 0.05 + k * 0.09, 0.96 - k * 0.012, z), (0.018, 0.022, 0.018),
                   [(0.9, 0.2, 0.2), (0.2, 0.6, 0.95), (0.95, 0.8, 0.2), (0.85, 0.85, 0.85)][k], shape="Cylinder")
-        meter = s.box(f"Meter {i}", desk, (cx + 0.45, 1.12, z), (0.01, 0.12, 0.04), (0.2, 1.0, 0.35), emissive=(0.2, 1.0, 0.35),
-                      emissive_intensity=4.0, shadows=False)
-        motion(meter, "Pulse", amount=0.9, speed=0.5, phase=((i % 4) + 0.5) / 4.0, music=True)
+        meter = s.box(f"Meter {i}", desk, (cx + 0.55, 1.12, z), (0.01, rnd.uniform(0.05, 0.114), 0.024), (0.2, 1.0, 0.35), emissive=(0.2, 1.0, 0.35),
+                      emissive_intensity=2.2, shadows=False)
+        motion(meter, "Pulse", amount=0.53, speed=0.5, phase=((i % 4) + 0.5) / 4.0, music=True)
     s.box("Meter Bridge", desk, (cx + 0.5, 1.12, (cz0 + cz1) / 2), (0.08, 0.2, cz1 - cz0), (0.1, 0.1, 0.11), metallic=0.4)
     empty = stand_in(s, items, "Empty Desk", "Desk")
     s.box("Plain Desk", empty, (cx, 0.75, (cz0 + cz1) / 2), (1.0, 0.05, cz1 - cz0), WALNUT, rough=0.6)
@@ -292,6 +303,7 @@ def booth(s, geo, items, stations, lights):
         card = stand_in(s, items, f"{slot_name} Card", slot_name)
         s.box("Index Card", card, (gx + dx, y, bz0 - 0.158), (0.16, 0.11, 0.003), (0.97, 0.96, 0.9), rot=(0, 0, tilt), shadows=False)
         scrawl(s, card, "Card Text", (gx + dx, y, bz0 - 0.161), "TBA", 0.04, INK, font=MARKER, tilt=tilt)
+    return (gx, 1.206, bz0 - .15)
 
 
 def lounge(s, geo, items, stations, lights):
@@ -408,7 +420,7 @@ def right_wall(s, geo, items, stations, lights):
         s.box(f"Plat Mat {i}", items, (H - 0.052, y, z), (0.004, 0.44, 0.36), (0.92, 0.9, 0.86))
         s.box(f"Plat Record {i}", items, (H - 0.058, y + 0.04, z), (0.28, 0.006, 0.28), PLATINUM, rot=(0, 0, 90), shape="Cylinder", metallic=0.75, rough=0.35, emissive=(0.5, 0.5, 0.55), emissive_intensity=0.25)
         s.box(f"Plat Plate {i}", items, (H - 0.058, y - 0.18, z), (0.004, 0.04, 0.16), GOLD, metallic=0.9, rough=0.25)
-    rec = slot(s, items, "Gold Record", "GoldRecord")
+    rec = slot(s, items, "Gold Record", "GoldRecord", view=(-1.14, -0.06, -0.2))
     s.box("Gold Frame", rec, (H - 0.03, 2.45, tz), (0.04, 0.56, 0.46), BLACK, rough=0.4)
     s.box("Gold Mat", rec, (H - 0.052, 2.45, tz), (0.004, 0.5, 0.4), (0.92, 0.9, 0.86))
     s.box("Gold Disc", rec, (H - 0.058, 2.49, tz), (0.32, 0.006, 0.32), GOLD, rot=(0, 0, 90), shape="Cylinder", metallic=0.8, rough=0.3, emissive=(0.6, 0.45, 0.15), emissive_intensity=0.3)
@@ -417,19 +429,21 @@ def right_wall(s, geo, items, stations, lights):
     s.box("Empty Frame", gold_slot, (H - 0.03, 2.45, tz), (0.04, 0.56, 0.46), BLACK, rough=0.4)
     s.box("Empty Mat", gold_slot, (H - 0.052, 2.45, tz), (0.004, 0.5, 0.4), (0.92, 0.9, 0.86))
     scrawl(s, gold_slot, "Empty Note", (H - 0.056, 2.45, tz), "reserved:\nYOUR\nFIRST GOLD", 0.045, (0.3, 0.3, 0.32), facing="-x")
+    plaques = {}
     for slot_name, z in (("PlaqueA", tz - 0.55), ("PlaqueB", tz + 0.55)):
-        p = slot(s, items, slot_name, slot_name)
+        p = slot(s, items, slot_name, slot_name, view=(-0.82, 0.05, -0.14))
+        plaques[slot_name] = p
         s.box("Plaque", p, (H - 0.03, 1.7, z), (0.03, 0.32, 0.26), WALNUT, rough=0.5)
         s.box("Plate", p, (H - 0.05, 1.7, z), (0.01, 0.18, 0.18), GOLD, metallic=0.9, rough=0.25)
-    head = slot(s, items, "Signed Snare Head", "WallLeft")
+    head = slot(s, items, "Signed Snare Head", "WallLeft", view=(-0.86, 0.04, 0.07))
     s.box("Signed Head", head, (H - 0.03, 1.72, tz), (0.36, 0.01, 0.36), WHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.6)
     scrawl(s, head, "Signature", (H - 0.04, 1.72, tz), "rock on!\n- T.", 0.045, (0.1, 0.1, 0.12), facing="-x", font=MARKER, tilt=12.0)
-    # The front of the wall: the band poster by the teal absorber, the guitars under the diffuser;
-    # the certificate over the lounge window. The back of it is the record collection's.
+    # The front of the wall: the band poster by the teal absorber, the guitars under the diffuser.
+    # The back of it is the record collection's.
     band = slot(s, items, "Band Poster", "PosterA")
     s.box("Poster Frame", band, (H - 0.03, 1.85, 0.2), (0.03, 0.66, 0.46), BLACK)
     poster(s, band, "Poster", "PosterGhostNotes", (H - 0.05, 1.85, 0.2), 0.4, 0.6, "-x")
-    poster(s, items, "Certificate", "Certificate", (H - 0.012, 2.88, 2.4), 0.4, 0.3, "-x", tilt=0.0)
+    poster(s, plaques["PlaqueB"], "Certificate", "Certificate", (H - 0.059, 1.71, tz + 0.55), 0.23, 0.165, "-x")
     tally(s, items, (H - 0.012, 1.15, tz + 0.6), "-x")
     # The guitars, on stands along the wall.
     for i, (z, model) in enumerate(((-1.3, "Guitar"), (-0.85, "Guitar"), (-0.4, "Bass"), (0.05, "Guitar"))):
@@ -437,8 +451,7 @@ def right_wall(s, geo, items, stations, lights):
         g.add({"Type": "Model", "ModelPath": f"Assets/Models/Instruments/Runtime/{model}.obj"})
         rod(s, items, f"Guitar Stand {i}", (H - 0.35, 0.0, z), (H - 0.32, 0.5, z), 0.02, BLACK)
     # The Hammond in the back right corner, its Leslie beside it toward the kit.
-    hx, hz = 2.75, D - 0.45
-    s.prop("Hammond", items, "Assets/Hideout/Models/TonewheelOrgan.obj", (hx, 0, hz))
+    s.prop("Hammond", items, "Assets/Hideout/Models/TonewheelOrgan.obj", ORGAN)
     # The Leslie on the Hammond's other side, so the corner is the record wall's.
     lx, lz = 1.4, D - 0.5
     s.prop("Leslie", items, "Assets/Hideout/Models/RotaryCabinet.obj", (lx, 0, lz))
@@ -495,25 +508,23 @@ def moving_in(s, items):
     for i, (x, z, y, yaw) in enumerate(((-1.4, 0.4, 0.0, 10.0), (-1.3, 0.45, 0.62, -6.0), (1.3, 0.6, 0.0, -14.0))):
         g = s.group(f"Case {i}", cases, (x, y, z))
         g.components[0]["Rotation"] = [0.0, yaw, 0.0]
-        s.box("Body", g, (0.0, 0.31, 0.0), (0.9, 0.62, 0.55), (0.06, 0.06, 0.065), rough=0.6)
+        s.prop("Body", g, "Assets/Hideout/Models/TourRoadCase.obj", (0, 0, 0))
         for yy in (0.02, 0.6):
-            s.box(f"Edge {yy}", g, (0.0, yy, -0.28), (0.91, 0.03, 0.012), (0.7, 0.72, 0.74), metallic=0.8)
-        scrawl(s, g, "Stencil", (0.0, 0.35, -0.282), "FRAGILE", 0.09, (0.95, 0.95, 0.92), font=MARKER)
+            s.box(f"Edge {yy}", g, (0.0, yy, -0.288), (0.33, 0.023, 0.003), ((0.31, 0.66, 0.8), GOLD, OFFWHITE)[i], rough=0.65)
+        scrawl(s, g, "Stencil", (0.0, 0.25, -0.29), ("STANDS", "RIBBON MICS", "TAPES")[i], 0.08, WHITE, font=MARKER)
 
 
 def band(s, items):
-    """Where the band hangs out once it's hired (HideoutMember): all of them in the lounge (BAND's
-    part of the room), the bassist, the singer and the keys player on the couch, the guitarist on
-    the rug in front of its near end."""
+    """The bassist listens from by the control room. Keys and vocals share the couch, the
+    guitarist has the far end of its rug beside the old four-track."""
     drummer_head = (0.4, 1.15, 6.45)
     wz = (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2
     pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.55, back=0.02)
     member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
-    pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, -0.55, back=0.02)
-    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
+    member(s, items, "bass", BASS_STOOL, 73.0, "Perch", seat_height=0.64, look_at=drummer_head)
     pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.0, back=0.02)
     member(s, items, "vocals", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
-    member(s, items, "guitar", (3.3, 0.0, 1.2), -30.0, "Floor", seat_height=0.1, look_at=drummer_head)
+    member(s, items, "guitar", (2.46, 0.011, 3.29), -76.0, "Floor", seat_height=0.1, look_at=drummer_head)
 
 
 # ---- the record collection (DRU-103; moved to the right wall for DRU-120) ----------------------
@@ -751,10 +762,11 @@ def front_end_menu(s, items, stations, marks):
     s.prop("Vocal Test Mic", items, "Assets/Models/Instruments/Runtime/MicStand.obj", MIC, yaw=180.0)
     mic = (MIC[0], 1.52, MIC[2] - 0.17)
     station(s, stations, "Vocal Test", "VocalTest", mic, (0.55, 0.1, -1.4), 40, label_at=(MIC[0], 1.85, MIC[2]))
-    # The band: the lounge (picked, the band panel opens over the overview); its name: the kick.
+    # The name tag hangs over the neon, leaving the player clear. The close-up
+    # still frames the kick, where the name appears even before earning the neon.
     wz = (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2
     station(s, stations, "The Band", "Band", (H - 0.75, 1.15, wz), (-2.2, 0.4, -1.3), 50, label_at=(H - 0.75, 1.5, 3.0))
-    station(s, stations, "Band Name", "BandName", (0.4, 0.31, 5.37), (0.1, 0.4, -2.2), 40, label_at=(0.7, 0.85, 5.3))
+    station(s, stations, "Band Name", "BandName", (0.4, 0.31, 5.37), (0.1, 0.4, -2.2), 40, label_at=(1.45, 2.97, D - 0.03))
     # The views, one per category (FrontEnd.json's zones). The overview's eye is (0.1, 1.75, -1.35).
     zone(s, marks, "play", (-0.3, 1.75, -1.35), (-3.54, 1.02, 3.64), 62.0)
     zone(s, marks, "collection", (-0.4, 2.25, -1.35), (2.08, 1.73, 4.09), 36.0)
@@ -792,6 +804,118 @@ def console_light(s, items):
     glow_light(screen, color=(0.55, 0.7, 1.0), intensity=1.5, range_=1.8)
 
 
+def live_room(s, items):
+    """The woodwork, ceiling coves and patched mics belong to the room, whoever books it."""
+    rig = s.group("Live Room Fitout", items)
+    s.prop("Oak Clouds", rig, "Assets/Hideout/Models/StudioCanopy.obj", (0, 0, 0))
+    s.prop("Mic Loom", rig, "Assets/Hideout/Models/StudioLoom.obj", (0, 0, 0))
+    s.prop("Velvet Absorbers", rig, "Assets/Hideout/Models/StudioDrape.obj", (0.4, 0, D - 0.17))
+    for side in (-1, 1):
+        x = 0.4 + side * 2.18
+        s.box("Cove Light", rig, (side * 4.39, 3.263, 3.3), (0.07, 0.013, 9.72), OFFWHITE, shadows=False,
+              emissive=(1, 0.55, 0.24), emissive_intensity=2.7)
+        light(s, rig, "Curtain Wash", (x, 2.99, D - 0.63), kind="Spot", color=(1.0, 0.62, 0.35),
+              intensity=6.0, range_=3.5, inner=16, outer=39, rot=look_rotation((x, 2.99, D - 0.63), (x, 1.7, D)))
+    # The rolling baffles and the sound lock are two different structures. Give the booth
+    # its own fascia, with a lit reveal so it still reads against the dark control room.
+    for x in (-4.51, -2.69):
+        textured(s.box("Booth Return", rig, (x, 1.33, 6.05), (0.086, 2.66, 0.09), WHITE), "WoodDark")
+    textured(s.box("Sound Lock Fascia", rig, (-3.54, 2.53, 6.0), (2.11, 0.25, 0.17), WHITE), "WoodDark")
+    s.box("Booking Light", rig, (-3.6, 2.4, 5.96), (1.59, 0.014, 0.027), WHITE, shadows=False,
+          emissive=(1.0, 0.58, 0.3), emissive_intensity=3.0)
+    light(s, rig, "Booking Spill", (-3.6, 2.32, 5.7), kind="Spot", color=(1, 0.75, 0.5), intensity=2.4,
+          rot=look_rotation((-3.6, 2.32, 5.7), (-3.6, 1.44, 6.05)), inner=18, outer=51, range_=1.9)
+    light(s, rig, "Control Room Spill", (-4.17, 1.83, 4.52), color=(0.18, 0.55, 1.0), intensity=4.5, range_=4.8)
+    light(s, rig, "Lounge Bounce", (2.91, 2.37, 4.65), color=(0.18, 0.48, 0.84), intensity=5.4, range_=5.6)
+    light(s, rig, "Cloud Bounce", (-1.35, 2.48, 3.36), color=(0.44, 0.69, 0.9), intensity=5.8, range_=5.4)
+    journey(s.prop("Listening Stool", rig, "Assets/Models/Venue/Stool.obj", BASS_STOOL, scale=0.8), seat="bass")
+    rod(s, rig, "Lamp Arm", (-5.95, 1.31, 6.1), (-5.95, 1.18, 5.88), 0.018, BRASS, metallic=0.63)
+    # The optional keys player brings their own rig into the old house organ corner.
+    otto = journey(s.group("Otto's Bench", rig, ORGAN), seat="keys", candidate="otto")
+    s.prop("Otto's Scarf", otto, "Assets/Hideout/Models/OttoScarf.obj", (0, 0, 0))
+    s.prop("Spare Cans", otto, "Assets/Hideout/Models/Headphones.obj", (0.646, 1.1, -0.017), yaw=90)
+    dee = journey(s.group("Dee's Overdubs", rig, (ORGAN[0], 1.125, ORGAN[2] + 0.09)), seat="keys", candidate="dee")
+    s.prop("Dee's Keys", dee, "Assets/Hideout/Models/MiniKeys.obj", (0, 0, 0))
+    s.prop("Gooseneck", dee, "Assets/Hideout/Models/DeeLamp.obj", (0, 0, 0))
+    s.box("Lens", dee, (-0.115, 0.303, -0.016), (0.073, 0.008, 0.073), WHITE, shape="Cylinder", shadows=False,
+          emissive=(0.3, 0.68, 1.0), emissive_intensity=4.0)
+    light(s, dee, "Dee's Blue Lamp", (-0.115, 0.284, -0.016), color=(0.09, 0.4, 1), intensity=0.55, range_=1.8)
+    # A separate celebration for the side gig. The house platinum stays on either side.
+    gold = journey(s.group("Arena Master", rig), gig="arena-headline")
+    picture_light(s, gold, "Master Light", (H, 2.8, 3.95), "-x", width=0.41, intensity=0.85, reach=0.46)
+    for side in (-1, 1):
+        s.box("Frame Fillet", gold, (H - 0.055, 2.45, 3.95 + 0.204 * side), (0.01, 0.51, 0.01), GOLD,
+              metallic=0.7, rough=0.28)
+
+
+def demos(s, items):
+    """Back on the garage four-track between takes, right across from the touring case."""
+    deck = when(s.entity("Demo Rig", items, (1.61, 0, 2.59), (0, 22, 0)), "Settled")
+    s.prop("Master Case", deck, "Assets/Models/Venue/FlightCaseWide.obj", (0, 0, 0))
+    s.prop("Old Four Track", deck, "Assets/Hideout/Models/Portastudio.obj", (-0.16, 0.6, 0))
+    s.prop("Tape Stock", deck, "Assets/Hideout/Models/DemoTapes.obj", (0.371, 0.6, 0.136), yaw=7)
+    s.prop("Click", deck, "Assets/Hideout/Models/Headphones.obj", (0.608, 0.596, -0.12), yaw=90)
+    # Festival load-in. The crew's routing label is still stuck to the old case.
+    tag = journey(s.entity("Festival Freight", deck, (0.33, 0.32, -0.334), (0, 0, -6)), gig="festival-slot")
+    s.box("Stage Label", tag, (0, 0, 0), (0.298, 0.178, 0.003), (1, 0.53, 0.11), shadows=False)
+    scrawl(s, tag, "Second Stage", (0, 0.032, -0.003), "STAGE 02", 0.052, BLACK)
+    scrawl(s, tag, "Load In", (0, -0.035, -0.003), "3:15 / ARTIST", 0.032, INK, font=MARKER)
+    master = journey(s.group("Arena Mix", deck), gig="arena-headline")
+    s.box("Reel Box", master, (0.375, 0.614, -0.103), (0.253, 0.028, 0.253), OFFWHITE, rot=(0, -4, 0))
+    reel = s.prop("Reference Reel", master, "Assets/Hideout/Models/PledgeTapeReel.obj", (0.375, 0.642, -0.138), scale=1.72)
+    reel.components[0]["Rotation"] = [90, 0, 0]
+    readout(scrawl(s, master, "Master Label", (0.375, 0.63, -0.016), "", 0.016, INK, facing="up", spin=-4),
+            "BandName", max_letters=16)
+    # Little traces of the auditions that made it this far, even while the players are on the couch.
+    journey(s.prop("Jules' Apron", deck, "Assets/Hideout/Models/ShiftApron.obj", (-0.21, 0.605, -0.308)),
+            seat="bass", candidate="jules")
+    journey(s.box("Ness' Kick Mark", items, (0.4, 0.014, 5.32), (0.7, 0.003, 0.042), OFFWHITE, shadows=False),
+            seat="bass", candidate="ness")
+    journey(s.prop("Rory's Strap", deck, "Assets/Hideout/Models/FrayedStrap.obj", (-0.36, 0.0, -0.31), scale=1.18),
+            seat="guitar", candidate="rory")
+    journey(s.prop("Bea's Lead", deck, "Assets/Models/Venue/CableCoil.obj", (-0.51, 0, 0.47), scale=0.76),
+            seat="guitar", candidate="bea")
+    for singer, colour in (("kit", (0.89, 0.1, 0.09)), ("sol", (0.98, 0.57, 0.1))):
+        grip = journey(s.entity("Mic Sleeve", items, MIC, (0, 180, 0)), seat="vocals", candidate=singer)
+        rod(s, grip, "Grip Tape", (0, 1.486, -0.001), (0, 1.513, -0.075), 0.054, colour)
+        rod(s, grip, "Stand Tape", (0, 0.885, 0), (0, 1.013, 0), 0.025, colour)
+
+
+def hometown(s, items, pendant):
+    """The stadium's five cues come home, followed by the Hall's invitation and induction."""
+    home = s.group("Hometown Tapes", items)
+    # The commuter who clapped along in the subway, on the big screen this time.
+    scarf = s.prop("Front Row", home, "Assets/Hideout/Models/StadiumScarf.obj",
+                   (TOUR_CASE[0], 0.626, TOUR_CASE[2]), yaw=TOUR_YAW)
+    journey(scarf, story="s12-stadium", songs=1)
+    # The two banks play back the two sides of the stadium. The strips above them
+    # recall the phone lights running down the aisles during the second song.
+    aisles = journey(s.group("Upper Deck", home), story="s12-stadium", songs=2)
+    stereo = journey(s.group("The Stands Answer", home), story="s12-stadium", songs=3)
+    for side, (x, z, w, d) in zip((-1, 1), CANOPIES[:2]):
+        for dx in (-w / 2, w / 2):
+            s.box("Aisle", aisles, (x + dx, 3.035, z), (0.026, 0.012, d - 0.05), WHITE, shadows=False,
+                  emissive=(0.33, 0.69, 1.0), emissive_intensity=3.8)
+        fill = light(s, aisles, "Phone Lights", (x, 2.87, z), color=(0.15, 0.47, 1.0), intensity=2.4, range_=3.9)
+        motion(fill, "Pulse", amount=0.44, phase=0.125 if side < 0 else 0.625, music=True, speed=0.2)
+        s.prop("Stage Wedge", stereo, "Assets/Models/Venue/FloorMonitor.obj", (0.4 + side * 2.05, 0, 5.74), yaw=side * 23)
+    tip = journey(s.group("First Tip Spotlight", home), story="s12-stadium", songs=4)
+    picture_light(s, tip, "First Tip Light", (H, 2.14, 5.26), "-x", width=0.24, intensity=0.6, reach=0.28)
+    # The story's next booking is a sealed invitation tacked above the gig flyers.
+    letter = journey(s.entity("Invitation", home, (-3.66, 1.876, 6.03), (0, 0, -4)), story="s12-stadium")
+    s.box("Envelope", letter, (0, 0, 0), (0.41, 0.17, 0.004), (0.045, 0.08, 0.16), shadows=False)
+    scrawl(s, letter, "Induction", (0.037, 0.025, -0.004), "DRUMMER HALL OF FAME", 0.024, GOLD)
+    readout(scrawl(s, letter, "Invitee", (0.037, -0.022, -0.004), "", 0.023, WHITE, font=MARKER), "BandName", max_letters=16)
+    s.box("Seal", letter, (-0.151, 0, -0.004), (0.074, 0.01, 0.074), GOLD, rot=(90, 0, 0), shape="Cylinder", metallic=0.45)
+    # A little working model of the orbital Hall, on the middle pendant's spindle.
+    # The five hoops rotate independently but sway with the lamp as a unit.
+    mobile = journey(s.group("Five Rings", pendant, (0, -CENTER_DROP - 0.13, 0)), story="s13-event-horizon")
+    for index, rate in enumerate((4, -6, 9, -12, 15)):
+        ring = s.prop("Contact Ring", mobile, "Assets/Hideout/Models/InductionRing.obj", (0, 0, 0), scale=0.78 - 0.112 * index)
+        motion(ring, "Spin", axis=(0, 1, 0), speed=rate, phase=0.072 * index)
+    rod(s, mobile, "Spindle", (0, -0.412, 0), (0, -0.071, 0), 0.017, BRASS, metallic=0.75)
+
+
 def build_studio():
     s = Scene(seed=2104)
     root = s.group("Hideout Studio")
@@ -802,9 +926,9 @@ def build_studio():
     marks = s.group("Markers", root)
     shell(s, geo)
     side_walls(s, geo, items, lights)
-    kit(s, geo, items, stations, lights)
+    pendant = kit(s, geo, items, stations, lights)
     control_room(s, geo, items, stations, lights)
-    booth(s, geo, items, stations, lights)
+    pass_row = booth(s, geo, items, stations, lights)
     lounge(s, geo, items, stations, lights)
     right_wall(s, geo, items, stations, lights)
     practice_corner(s, items, stations)
@@ -845,18 +969,18 @@ def build_studio():
     # rafter banner over the console (seen through the glass), the headline ticket framed beside
     # the first tip, the Hall of Fame stand by the kit.
     later(s, lambda: place_all(s, items, {
-        "milk-crate": ((-3.9, 0.0, 0.6), -90.0),
-        "drilled-loonie": ((H - 0.001, 1.95, 5.32), 90.0),
+        "milk-crate": ((-1.0, 0.0, 5.0), -8.0),
+        "drilled-loonie": ((H - 0.001, 1.95, 5.32), 90.0, {"view": (-0.67, 0.07, -0.08)}),
         "espresso-tin": ((3.2, 0.425, 2.8), 30.0),
         "bar-rug": ((3.4, 0.0, 0.1), 0.0, {"rolled": True}),
-        "family-photo": ((1.6, 1.55, D - 0.002), 0.0),
+        "family-photo": ((-1.576, 1.38, 6.35), -25.0),
         "mirror-ball": ((3.3, TOP, 1.3), 0.0),
         "on-air-lamp": ((-H, 2.62, 4.6), -90.0),
-        "signed-kick-head": ((2.6, 2.05, D - 0.001), 0.0),
+        "signed-kick-head": ((2.377, 1.25, 6.35), 25.0),
         "amber-lamp": ((2.3, 0.0, 4.9), -20.0),
-        "stencilled-case": ((2.2, 0.0, -0.9), 180.0, {"view": (-0.6, 1.0, 1.6)}),
+        "stencilled-case": (TOUR_CASE, TOUR_YAW, {"view": (0.45, 0.91, -1.4)}),
         "gardens-banner": ((-6.4, 2.3, 4.6), -90.0, {"view": (2.9, -0.1, -0.6)}),
-        "headline-ticket": ((H - 0.001, 1.95, 4.88), 90.0),
+        "headline-ticket": ((H - 0.001, 1.95, 4.88), 90.0, {"view": (-0.94, 0.03, 0.21)}),
         "hall-of-fame-stand": ((-1.6, 0.0, 4.4), 20.0),
     }))
     # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
@@ -871,4 +995,8 @@ def build_studio():
     later(s, lambda: front_end_menu(s, items, stations, marks))
     # The console lit so it reads through the glass from SETTINGS' view.
     later(s, lambda: console_light(s, items))
+    later(s, lambda: live_room(s, items))
+    later(s, lambda: hometown(s, items, pendant))
+    later(s, lambda: demos(s, items))
+    later(s, lambda: tour_passes(s, items, pass_row, 0))
     return s

@@ -16,7 +16,7 @@ Room space: x across (+x the couch side), y up, z from the stairs (the camera) t
 import math
 import random
 
-from hideoutgen import lava_lamp
+from hideoutgen import journey, lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
                         boombox_display, clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
@@ -27,6 +27,7 @@ from hideoutgen import records_station  # noqa: E402
 from hideoutgen import zone  # noqa: E402
 from laundry import SHIRTS, SPAN, line_height
 from records_dress import record_milk_crate, shoebox, tape_pile, taped_wall  # noqa: E402
+from tour_passes import tour_passes
 from story_items import place_all  # noqa: E402
 
 H = 3.2        # half the width
@@ -120,10 +121,11 @@ def stairs(s, geo, items):
     s.slab("Stairwell Left Wall", geo, -H - 0.12, -H, TOP, 4.5, -1.72, STAIR_END, plaster)
     s.slab("Stairwell Right Wall", geo, STAIR_EDGE, STAIR_EDGE + 0.1, TOP + 0.04, 4.5, -1.72, STAIR_END, plaster)
     s.slab("Stairwell End Wall", geo, -H, STAIR_EDGE, TOP, 4.5, STAIR_END, STAIR_END + 0.1, plaster)
-    s.slab("Landing Wall", geo, -H, STAIR_EDGE, TOP, 4.5, -1.82, -1.72, plaster)
+    s.slab("Landing Wall", geo, -H, STAIR_EDGE, 4.38, 4.5, -1.82, -1.72, plaster)
     s.slab("Stairwell Ceiling", geo, -H, STAIR_EDGE, 4.5, 4.55, -1.72, STAIR_END, plaster)
-    s.slab("Kitchen Door", geo, -3.1, -2.28, TOP + 0.04, 4.38, -1.72, -1.68, OFFWHITE)
-    s.box("Kitchen Door Knob", geo, (-2.38, 3.36, -1.65), (0.055, 0.055, 0.07), BRASS, shape="Sphere", metallic=0.7)
+    door = s.slab("Kitchen Door", geo, -3.1, -2.28, TOP + 0.04, 4.38, -1.72, -1.68, OFFWHITE)
+    knob = s.box("Kitchen Door Knob", geo, (-2.38, 3.36, -1.65), (0.055, 0.055, 0.07), BRASS, shape="Sphere", metallic=0.7)
+    return door, knob
 
 
 def back_wall(s, geo, items, lights):
@@ -155,13 +157,13 @@ def back_wall(s, geo, items, lights):
     for i in range(count):
         t = i / (count - 1)
         x = -3.0 + 6.0 * t
-        y = 2.08 - 0.2 * (1.0 - (2.0 * t - 1.0) ** 2) + (0.03 if i % 2 else 0.0)
-        p = (x, y, D - 0.05)
+        y = 2.10 - 0.093 * (1.0 - (2.0 * t - 1.0) ** 2) + (0.03 if i % 2 else 0.0)
+        p = (x, y, D - 0.125)
         colour = BULB_COLOURS[i % len(BULB_COLOURS)]
-        bulb = s.box(f"Bulb {i}", string, p, (0.05, 0.068, 0.05), colour, shape="Sphere", emissive=colour, emissive_intensity=10.0,
+        bulb = s.box(f"Bulb {i}", string, p, (0.033, 0.05, 0.033), colour, shape="Sphere", emissive=colour, emissive_intensity=5.2,
                      shadows=False)
         if i % 3 == 0:
-            glow_light(bulb, color=colour, intensity=1.6, range_=2.4)
+            glow_light(bulb, color=colour, intensity=0.62, range_=1.55)
         motion(bulb, "Pulse", amount=0.85, speed=0.25, phase=((i % 4) + 0.5) / 4.0, music=True)
         if prev:
             rod(s, string, f"Wire {i}", prev, (p[0], p[1] + 0.02, p[2]), 0.006, (0.05, 0.18, 0.06), shadows=False)
@@ -176,8 +178,8 @@ def back_wall(s, geo, items, lights):
              "WindowNight", emissive=True, emissive_intensity=1.6)
     eye = (wx, wy - 0.05, D - 0.18)
     target = (0.3, 0.0, 3.9)
-    light(s, night, "Streetlight Through The Window", eye, kind="Spot", color=(0.6, 0.72, 1.0), intensity=40.0, range_=8.0,
-          rot=look_rotation(eye, target), inner=12.0, outer=24.0, shadows=True, volumetric=7.0)
+    light(s, night, "Streetlight Through The Window", eye, kind="Spot", color=(0.6, 0.72, 1.0), intensity=23.0, range_=8.0,
+          rot=look_rotation(eye, target), inner=12.0, outer=24.0, shadows=True, volumetric=4.2)
     # Now and then a car goes by up on the street: its headlights sweep the ceiling through the glass.
     car = (wx, wy + 0.05, D - 0.25)
     sweep = light(s, night, "Passing Car", car, kind="Spot", color=(1.0, 0.95, 0.82), intensity=26.0, range_=7.0,
@@ -187,8 +189,8 @@ def back_wall(s, geo, items, lights):
     textured(s.box("Window Glass Day", day, (wx, wy, D - 0.064), (0.86, 0.32, 0.01), (1, 1, 1), rough=0.15, shadows=False),
              "WindowDay", emissive=True, emissive_intensity=2.6)
     sun = (wx + 0.1, wy + 0.08, D - 0.12)
-    light(s, day, "Sun Down The Window Well", sun, kind="Spot", color=(1.0, 0.9, 0.72), intensity=90.0, range_=9.0,
-          rot=look_rotation(sun, (1.05, 0.0, 3.85)), inner=10.0, outer=18.0, shadows=True, volumetric=12.0)
+    light(s, day, "Sun Down The Window Well", sun, kind="Spot", color=(1.0, 0.9, 0.72), intensity=52.0, range_=9.0,
+          rot=look_rotation(sun, (1.05, 0.0, 3.85)), inner=10.0, outer=18.0, shadows=True, volumetric=6.5)
     light(s, day, "Sky Through The Glass", (wx, wy - 0.2, D - 0.5), color=(0.7, 0.82, 1.0), intensity=2.2, range_=4.5)
     dust(s, lights, "Dust", (0.9, 1.15, 4.4), (2.6, 2.1, 2.6), count=260, rate=36.0)
     # The power strip that powers everything (and one more strip plugged into it).
@@ -227,8 +229,8 @@ def kit_corner(s, geo, items, stations, lights):
         s.box(f"Fan Grille Bar {i}", fan, (0.08, 0.6, i * 0.065), (0.007, 0.46, 0.008), STEEL, shadows=False)
     # Bucket drums: where it started.
     # The scuffed pail and sticks are the same ones that turn up on the stadium stage.
-    s.prop("First Bucket", items, "Assets/Hideout/Models/FromVenues/Bucket.obj", (-1.0, 0.0, 3.75), yaw=23)
-    s.prop("First Sticks", items, "Assets/Hideout/Models/FromVenues/Sticks.obj", (-1.0, 0.367, 3.75), yaw=-18)
+    bucket = s.prop("First Bucket", items, "Assets/Hideout/Models/FromVenues/Bucket.obj", (-1.0, 0.0, 3.75), yaw=23)
+    sticks = s.prop("First Sticks", items, "Assets/Hideout/Models/FromVenues/Sticks.obj", (-1.0, 0.367, 3.75), yaw=-18)
     for i, (x, z) in enumerate(((-0.62, 3.52), (-1.28, 3.38)), start=1):
         s.prop(f"Bucket {i}", items, "Assets/Hideout/Models/PracticePail.obj", (x, 0, z), yaw=25 if i == 1 else -32)
     # The setlist, taped to the floor: the last songs played (the radio's, before there are any).
@@ -248,6 +250,7 @@ def kit_corner(s, geo, items, stations, lights):
                  emissive=(1.0, 0.78, 0.45), emissive_intensity=14.0, shadows=False)
     glow_light(bulb, color=(1.0, 0.72, 0.42), intensity=10.0, range_=6.5, shadows=True, volumetric=1.0)
     rod(s, pivot, "Pull Chain", (0.03, -0.42, 0.0), (0.03, -0.75, 0.0), 0.004, BRASS, metallic=0.9, shadows=False)
+    return bucket, sticks
 
 
 def camcorder(s, items, lights):
@@ -257,9 +260,9 @@ def camcorder(s, items, lights):
     # CameraTripod includes the camera. Its lens projects 34 cm along imported -Z.
     yaw = look_rotation(base, target)[1]
     tripod = s.prop("Tripod", items, "Assets/Models/Venue/CameraTripod.obj", base, yaw=yaw + 180.0, scale=0.82)
-    rec = s.box("Rec Light", tripod, (0.055, 1.32, -0.13), (0.012, 0.012, 0.012), (1, 0.05, 0.05), shape="Sphere",
+    rec = s.box("Rec Light", tripod, (0.055, 1.32, -0.13), (0.029, 0.029, 0.029), (1, 0.05, 0.05), shape="Sphere",
                 emissive=(1.0, 0.05, 0.05), emissive_intensity=10.0, shadows=False)
-    motion(rec, "Blink", amount=0.5, speed=1.0)
+    journey(motion(rec, "Blink", amount=0.75, speed=1.0), story="s01-basement", songs=1)
     lens = (base[0] + 0.29 * math.sin(math.radians(yaw)), 1.02, base[2] + 0.29 * math.cos(math.radians(yaw)))
     eye = s.entity("Camcorder View", lights, lens, look_rotation(lens, target))
     eye.add({"Type": "Camera", "IsCurrent": False, "TargetTexture": "Assets/Hideout/Camcorder.rendertexture", "UpdateInterval": 4,
@@ -271,16 +274,16 @@ def couch_corner(s, geo, items, stations, lights):
     # The couch, against the wall, facing the room; the cat asleep at the near end.
     s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (2.74, 0.0, 2.15), yaw=90.0)
     cat = s.group("Cat", items, (2.57, 0.60, 1.72))
-    body = s.box("Cat Body", cat, (0.0, 0.08, 0.0), (0.3, 0.17, 0.44), (0.85, 0.48, 0.2), shape="Sphere", rough=0.95)
-    motion(body, "Breathe", amount=0.07, speed=0.22, axis=(0.3, 1.0, 0.0))
-    s.box("Cat Head", cat, (0.02, 0.1, -0.24), (0.17, 0.14, 0.15), (0.85, 0.48, 0.2), shape="Sphere", rough=0.95)
-    for side in (-1, 1):
-        s.box(f"Cat Ear {side}", cat, (0.02 + side * 0.05, 0.18, -0.25), (0.05, 0.05, 0.02), (0.8, 0.42, 0.18), rot=(0, 0, 45),
-              rough=0.95)
-    tail = s.entity("Cat Tail Root", cat, (-0.05, 0.03, 0.2))
-    motion(tail, "Sway", amount=14.0, speed=0.13, axis=(0, 1, 0))
-    rod(s, tail, "Cat Tail", (0.0, 0.0, 0.0), (0.17, -0.01, 0.12), 0.04, (0.8, 0.44, 0.18))
-    s.box("Cat Stripes", cat, (0.0, 0.15, 0.05), (0.2, 0.04, 0.3), (0.6, 0.3, 0.1), shape="Sphere", rough=0.95, shadows=False)
+    body = s.prop("Sleeping Tabby", cat, "Assets/Hideout/Models/SleepingTabby.obj", (0, 0, 0), yaw=186)
+    motion(body, "Breathe", amount=0.05, speed=0.22, axis=(0.3, 1.0, 0.0))
+    # Its tail hangs down over the seam of the cushion.
+    tail = s.entity("Cat Tail Root", body, (0.11, 0.055, -0.122))
+    motion(tail, "Sway", amount=7.0, speed=0.13, axis=(0, 1, 0))
+    last = (0, 0, 0)
+    for i, point in enumerate(((.054, -.016, .04), (.088, -.026, .103), (.09, -.026, .172),
+                               (.08, -.025, .221), (.065, -.022, .242))):
+        rod(s, tail, f"Tail Band {i}", last, point, .039-.002*i, (0.72, .25, .038) if i%2 == 0 else (.41, .17, .037))
+        last = point
     s.prop("Blanket", items, "Assets/Venues/Backyard/Models/BeachTowel.obj", (2.58, 0.39, 1.23), yaw=3.0, scale=0.68)
     # The boombox on its shelf over the couch, speakers pumping.
     shelf_x = H - 0.18
@@ -305,11 +308,21 @@ def couch_corner(s, geo, items, stations, lights):
     # Posters over the couch.
     poster(s, items, "Poster Death Squad", "PosterDeathSquad", (H - 0.012, 1.78, 1.55), 0.46, 0.69, "-x", tilt=3.0)
     poster(s, items, "Poster Magazine", "PosterMagazine", (H - 0.012, 1.86, 3.48), 0.3, 0.41, "-x", tilt=-4.0)
-    # The CRT on a milk crate, static on, rabbit ears up; the console under it.
-    tv = s.group("TV", items, (2.15, 0.0, 3.82))
+    tv = television(s, items, (2.15, 0.0, 3.82), (-0.6, -0.8))
+    # The space heater by the couch, glowing.
+    s.prop("Heater", items, "Assets/Hideout/Models/FloorHeater.obj", (1.75, 0, 1.9), yaw=-25)
+    coils = s.box("Heater Coils", items, (1.782, 0.17, 1.832), (0.2, 0.24, 0.01), (1.0, 0.4, 0.1), rot=(0, -25, 0),
+                  emissive=(1.0, 0.32, 0.06), emissive_intensity=3.0, shadows=False)
+    glow_light(coils, color=(1.0, 0.42, 0.12), intensity=1.6, range_=2.2)
+    motion(coils, "Pulse", amount=0.25, speed=0.12)
+    return tv
+
+
+def television(s, items, base, screen_dir):
+    # Rabbit ears up, console under the glass, the whole thing on a milk crate.
+    tv = s.group("TV", items, base)
     milk_crate(s, tv, "TV Crate", (0.0, 0.16, 0.0), (0.46, 0.32, 0.36), "CrateRed", inverted=True)
     s.box("Console", tv, (0.0, 0.345, 0.0), (0.3, 0.05, 0.22), (0.16, 0.16, 0.18), rough=0.4)
-    screen_dir = (-0.6, -0.8)
     yaw = math.degrees(math.atan2(screen_dir[0], screen_dir[1]))
     body = s.group("TV Body", tv, (0.0, 0.0, 0.0))
     body.components[0]["Rotation"] = [0.0, round(yaw, 4), 0.0]
@@ -331,12 +344,7 @@ def couch_corner(s, geo, items, stations, lights):
     tvlight.add({"Type": "Light", "LightType": "Point", "Color": [0.55, 0.7, 1.0], "Intensity": 2.6, "Range": 3.0,
                  "VolumetricMultiplier": 0.0})
     motion(tvlight, "Flicker", amount=0.4, speed=3.0)
-    # The space heater by the couch, glowing.
-    s.prop("Heater", items, "Assets/Hideout/Models/FloorHeater.obj", (1.75, 0, 1.9), yaw=-25)
-    coils = s.box("Heater Coils", items, (1.782, 0.17, 1.832), (0.2, 0.24, 0.01), (1.0, 0.4, 0.1), rot=(0, -25, 0),
-                  emissive=(1.0, 0.32, 0.06), emissive_intensity=3.0, shadows=False)
-    glow_light(coils, color=(1.0, 0.42, 0.12), intensity=1.6, range_=2.2)
-    motion(coils, "Pulse", amount=0.25, speed=0.12)
+    return tv
 
 
 def utilities(s, geo, items, lights):
@@ -441,6 +449,7 @@ def gig_board(s, geo, items, stations):
         poster(s, f, "Flyer", texture, (-H + 0.038, y, gz + dz), 0.27, 0.36, "+x", tilt=tilt)
         flyer_name(s, f, (-H + 0.038, y, gz + dz), "+x", tilt)
         s.box("Pin", f, (-H + 0.046, y + 0.16, gz + dz), (0.018, 0.018, 0.018), (0.85, 0.12, 0.1), shape="Sphere", shadows=False)
+    return (-H + .03, 1.206, gz)
 
 
 def trophies(s, items, stations):
@@ -521,9 +530,10 @@ def front(s, geo, items, stations):
               rot=(-k * 30, 0, 0), shadows=False)
     clock_hands(s, geo, (-H + 0.036, 1.95, clock_z), "+x", 0.14)
     # A carpet offcut where the laptop lives.
-    s.box("Offcut", items, (-1.05, 0.006, 1.6), (1.5, 0.012, 1.1), (0.3, 0.32, 0.26), rot=(0, 9, 0), rough=1.0, shadows=False)
+    textured(s.box("Offcut", items, (-1.05, 0.006, 1.6), (1.5, 0.012, 1.1), WHITE, rot=(0, 9, 0),
+                   rough=1.0, shadows=False), "RugBlue", tint=(.68, .78, .8))
     # A dim fill from the stairs side, so the near things read.
-    light(s, geo, "Fill", (-1.25, 1.65, 1.2), color=(1.0, 0.82, 0.62), intensity=2.0, range_=4.0)
+    light(s, geo, "Fill", (-1.25, 1.65, 1.2), color=(0.54, 0.73, 1.0), intensity=4.2, range_=5.0)
 
 
 def wishlist(s, items, stations):
@@ -734,6 +744,109 @@ def arcade_and_band(s, items, stations, marks):
     zone(s, marks, "settings", (0.15, 1.5, -1.3), (-0.0, 0.3, 4.58), 40.0)
 
 
+def kitchen_light(s, room, door):
+    """Someone upstairs starts listening. The landing is also visible in the crate tour."""
+    for part in door:
+        journey(part, story="s01-basement", songs=3, invert=True)
+    warm = (1.0, .65, .31)
+    for x in (-3.15, -2.23):
+        s.box("Door Jamb", room, (x, 3.38, -1.76), (.10, 2.00, .10), OFFWHITE)
+    s.box("Kitchen Floor", room, (-2.69, 2.37, -2.61), (1.5, .04, 1.8), WOOD)
+    s.box("Pantry", room, (-2.69, 3.50, -3.5), (3, 2.3, .10), warm, emissive=warm, emissive_intensity=.8)
+    for x in (-3.43, -1.95):
+        s.box("Kitchen Wall", room, (x, 3.49, -2.6), (.1, 2.25, 1.8), OFFWHITE)
+    s.box("Kitchen Ceiling", room, (-2.69, 4.52, -2.61), (1.5, .05, 1.8), OFFWHITE)
+    light(s, room, "Kitchen Pendant", (-2.69, 4.05, -2.64), color=warm, intensity=3.0, range_=2.2)
+    for song, angle in ((3, 16), (4, 78)):
+        state = journey(s.group("Listening Upstairs", room), story="s01-basement", songs=song)
+        if song == 3:
+            state = journey(s.group("A Crack", state), story="s01-basement", songs=4, invert=True)
+        else:
+            s.prop("Doorstop", state, "Assets/Models/Venue/LaundryBasket.obj", (-2.92, 2.39, -2.12))
+        leaf = s.entity("Hinge", state, (-3.1, 2.39, -1.72), (0, angle, 0))
+        textured(s.box("Kitchen Door", leaf, (.41, .995, 0), (.82, 1.99, .04), WHITE), "Wood")
+        s.box("Kitchen Door Knob", leaf, (.72, .97, .05), (.055, .055, .07), BRASS, shape="Sphere", metallic=.7)
+        eye = (-2.63, 3.68, -1.53)
+        light(s, state, "Kitchen Down The Stairs", eye, kind="Spot", color=warm, range_=7.0,
+              intensity=42 if song == 3 else 92, rot=look_rotation(eye, (-2.56, .05, 2.10)),
+              inner=4 if song == 3 else 10, outer=9 if song == 3 else 19, shadows=True, volumetric=1.6)
+
+
+def first_takes(s, parent, pail, tv, door):
+    room = s.group("After School", parent)
+    s.prop("Duct Straps and Stopcocks", room, "Assets/Hideout/Models/CellarServices.obj", (0, 0, 0))
+    s.prop("Patched In", room, "Assets/Hideout/Models/PracticeLeads.obj", (0, 0, 0))
+    # A clamp and a salvaged shop reflector make a key for the camcorder. The shade
+    # points out of the frame, away from the camera and down into the drum shells.
+    eye = (-1.05, 2.01, 3.38)
+    aim = look_rotation(eye, (0.05, .78, 5.04))
+    clamp = s.prop("Video Light", room, "Assets/Models/Venue/ClampLamp.obj", eye, scale=.8)
+    clamp.components[0]["Rotation"] = aim
+    light(s, room, "Sunday Matinee", eye, kind="Spot", color=(1, .68, .43), intensity=16,
+          range_=5.2, rot=aim, inner=17, outer=36, shadows=True, volumetric=.45)
+    # Frame the face of the hopper window with a timber sill, a latch and a pair of stays.
+    textured(s.box("Sill", room, (1.9, 1.77, 5.92), (1.07, .04, .16), WHITE), "WoodDark")
+    for x in (1.47, 2.33):
+        rod(s, room, "Window Stay", (x, 1.8, 5.89), (x, 2.1, 5.94), .014, STEEL, metallic=.75)
+    s.box("Sash Latch", room, (1.9, 2.13, 5.912), (.09, .042, .025), BRASS, metallic=.7)
+    # Brass spring clips keep the banner on its cord. The knots sit above the lettering.
+    rod(s, room, "Banner Line", (-1.34, 2.134, 5.94), (1.32, 2.13, 5.94), .007, WOOD)
+    for x in (-1.04, -.53, .58, 1.06):
+        s.box("Clothes Peg", room, (x, 2.123, 5.957), (.022, .094, .058), BRASS, rot=(0, 0, x*10))
+    # Only the hand-me-down pail leaves the kit. Its sticks travel with it.
+    for part in pail:
+        journey(part, story="s01-basement", invert=True)
+    kitchen_light(s, room, door)
+    # The first take gets its own cassette by the radio. The following song
+    # turns the monitor so the drummer can watch, trailing coax across the slab.
+    tape = journey(s.entity("Mum's Copy", room, (2.98, 1.38, 3.231), (0, 92, 0)),
+                   story="s01-basement", songs=1)
+    s.prop("Home Video", tape, "Assets/Hideout/Models/HomeVideo.obj", (0, 0, 0))
+    scrawl(s, tape, "Spine", (0, .045, -.054), "DO NOT TAPE OVER", .012, (.09, .12, .31))
+    journey(tv, story="s01-basement", songs=2, invert=True)
+    facing = journey(s.group("Playback", room), story="s01-basement", songs=2)
+    television(s, facing, (1.83, 0, 3.09), (-1.83, 2.16))
+    for dx in (-.18, .18):
+        s.box("Crate Scuff", facing, (1.99+dx, .001, 3.45), (.019, .002, .72), (.14, .13, .12),
+              rot=(0, 24, 0), shadows=False)
+    for target, end in ((journey(s.group("Original Coax", room), story="s01-basement", songs=2, invert=True),
+                         (2.28, .52, 3.95)), (facing, (1.99, .52, 2.95))):
+        floor = (end[0]+.06, .012, end[2])
+        rod(s, target, "Coax", (1.36, .009, 3.4), floor, .014, BLACK, shadows=False)
+        rod(s, target, "Coax Jack", floor, end, .014, BLACK, shadows=False)
+
+    # The family at the busking pitch leaves a drawing. It goes straight on the fridge.
+    card = journey(s.entity("First Fan Mail", room, (-H+.526, .39, 2.67), (0, -90, -5)),
+                   story="s02-busking", songs=3)
+    textured(s.box("Page", card, (0, 0, 0), (.218, .24, .002), WHITE, shadows=False), "Notebook")
+    s.box("Magnet", card, (0, .104, -.005), (.06, .022, .008), PLASTIC_BLUE)
+    scrawl(s, card, "Thanks", (0, -.064, -.003), "play it again!", .03, (.65, .03, .04), tilt=4)
+    for x, height, ink in ((-.061, .046, PLASTIC_BLUE), (0, .08, (.15, .44, .23)), (.06, .045, PLASTIC_RED)):
+        rod(s, card, "Head", (x, height, -.004), (x, height, -.006), .024, ink, shadows=False)
+        rod(s, card, "Body", (x, height-.012, -.004), (x, 0, -.004), .005, ink, shadows=False)
+        for side in (-1, 1):
+            rod(s, card, "Hands Up", (x, .019, -.004), (x+side*.023, height+.008, -.004), .004, ink, shadows=False)
+            rod(s, card, "Feet", (x, 0, -.004), (x+side*.016, -.032, -.004), .004, ink, shadows=False)
+
+    # Paid in breakfast. The coffee and foil sit clear of the repair supplies.
+    journey(s.prop("Breakfast To Go", room, "Assets/Hideout/Models/EarlyShift.obj",
+                   (-H+.32, .84, 2.86), yaw=83), story="s03-coffee-shop", songs=1)
+    # Two callers, one seat. Cover the missing tabs until the audition comes up.
+    tabs = journey(s.entity("Before The Calls", room, (-H+.038, 1.52, 4.62), (0, -90, 2.5)),
+                   story="s03-coffee-shop", invert=True)
+    for x in (-.047, .047):
+        s.box("Tear Off", tabs, (x, -.134, 0), (.033, .094, .002), WHITE, shadows=False)
+        scrawl(s, tabs, "Phone Number", (x, -.136, -.002), "555-0142", .014, BLACK, tilt=-90)
+    hired = journey(s.entity("Answer To The Ad", room, (-H+.046, 1.5, 4.62), (0, -90, -8)), seat="bass")
+    s.box("Masking Tape", hired, (0, 0, 0), (.32, .063, .002), (.98, .78, .34), shadows=False)
+    scrawl(s, hired, "Found One", (0, 0, -.002), "FOUND ONE!", .044, (.55, .026, .023), font=MARKER)
+    journey(s.prop("Jules's Apron", room, "Assets/Hideout/Models/ShiftApron.obj", (1.335, .635, 4.47)),
+            seat="bass", candidate="jules")
+    ness = journey(s.group("Ness Was Here", room), seat="bass", candidate="ness")
+    s.box("Kick Mark", ness, (0, .014, 4.113), (.69, .003, .051), OFFWHITE, rot=(0, -1, 0), shadows=False)
+    s.prop("White Tape", ness, "Assets/Hideout/Models/GafferRoll.obj", (-.51, .009, 4.15), yaw=22)
+
+
 def build_basement():
     s = Scene(seed=2101)
     root = s.group("Hideout Basement")
@@ -743,14 +856,14 @@ def build_basement():
     lights = s.group("Lights", root)
     marks = s.group("Markers", root)
     shell(s, geo)
-    stairs(s, geo, items)
+    door = stairs(s, geo, items)
     cartons = back_wall(s, geo, items, lights)
-    kit_corner(s, geo, items, stations, lights)
-    couch_corner(s, geo, items, stations, lights)
+    pail = kit_corner(s, geo, items, stations, lights)
+    tv = couch_corner(s, geo, items, stations, lights)
     camcorder(s, items, lights)
     utilities(s, geo, items, lights)
     workbench(s, geo, items, stations, lights)
-    gig_board(s, geo, items, stations)
+    pass_row = gig_board(s, geo, items, stations)
     trophies(s, items, stations)
     front(s, geo, items, stations)
     desk, neon = unlocked_extras(s, items)
@@ -773,7 +886,7 @@ def build_basement():
     # The story's keepsakes (Tools/Hideout/story_items.py): the busking crate under the stairs, the
     # café transfer and the first tip over the BASSIST WANTED ad, the brushes on the magazines.
     later(s, lambda: place_all(s, items, {
-        "milk-crate": ((-2.72, 0.0, 0.95), -30.0),
+        "milk-crate": ((-2.53, 0.0, 2.07), 23.0, {"view": (1.1, 0.65, 0.72)}),
         "drilled-loonie": ((-H + 0.031, 1.875, 4.56), -90.0),
         "espresso-tin": ((-H + 0.45, 0.915, 4.32), 20.0),
     }))
@@ -788,4 +901,6 @@ def build_basement():
     # The front-end menu's parts of the room (DRU-117): the mic stand for VOCAL TEST, the band's
     # stations and a view for each category.
     later(s, lambda: arcade_and_band(s, items, stations, marks))
+    later(s, lambda: first_takes(s, items, pail, tv, door))
+    later(s, lambda: tour_passes(s, items, pass_row, -90))
     return s

@@ -503,6 +503,26 @@ def when(e, show):
     return e
 
 
+def journey(e, *, seat="", candidate="", story="", songs=0, gig="", invert=False):
+    """Dress a room from saved progress. Nest groups to combine conditions.
+
+    A story with no count needs the whole set. A seat can name a particular hire.
+    Invert shows the earlier state, including in a game without the campaign.
+    """
+    if sum(bool(key) for key in (seat, story, gig)) != 1 or (candidate and not seat) or songs < 0 or (songs and not story):
+        raise ValueError("Choose one seat (optional candidate), story (optional song count) or gig")
+    when(e, "Member" if seat else "Story" if story else "Gig")
+    marker = e.components[-1]
+    marker["Id"] = seat or story or gig
+    if songs:
+        marker["Songs"] = songs
+    if candidate:
+        marker["Candidate"] = candidate
+    if invert:
+        marker["Invert"] = True
+    return e
+
+
 def stand_in(s, parent, name, slot_name, pos=(0, 0, 0)):
     """What's there until a slot's item is unlocked (an outline in tape, a note): the slot's
     WhenLocked side."""

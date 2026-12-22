@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "Components/Hideout/HideoutMarkers.h"
 #include "Config/PlayerProfile.h"
 #include "CoreGame/AudioPack.h"
 #include "CoreGame/CrowdMeter.h"
@@ -895,6 +896,56 @@ namespace
         track.m_trackName = inTitle;
         return track;
     }
+}
+
+
+TEST_CASE( "Hideout: a room remembers beaten songs, completed gigs and who actually joined" )
+{
+    Progression progression( Journey() );
+    PlayerProfile profile( "" );
+    HideoutWhen prop;
+    prop.Show = HideoutWhen::When::Story;
+    prop.Id = "s1";
+    prop.Songs = 1;
+    profile.Story["s1"].Banked = { 99.0, 95.0 };
+    profile.Story["s1"].Beaten = { true, false };
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) ); // Campaign absent
+    progression.LoadStory( Story() );
+    progression.UnlockAll = true;
+    CHECK( prop.MatchesProgress( progression, profile ) );
+    prop.Songs = 2;
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) ); // An open song or a score alone is insufficient.
+    prop.Invert = true;
+    CHECK( prop.MatchesProgress( progression, profile ) );
+    prop.Invert = false;
+    prop.Songs = 0;
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) );
+    profile.Story["s1"].Beaten = { true, true };
+    CHECK( prop.MatchesProgress( progression, profile ) );
+    profile.Story["s1"].Beaten.clear();
+    profile.Story["s1"].Passed = true;
+    prop.Songs = 2;
+    CHECK( prop.MatchesProgress( progression, profile ) ); // Older save with a whole-set pass
+    prop.Songs = 3;
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) );
+
+    prop.Show = HideoutWhen::When::Gig;
+    prop.Id = "backyard";
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) );
+    profile.CompletedGigs.insert( "backyard" );
+    CHECK( prop.MatchesProgress( progression, profile ) );
+
+    prop.Show = HideoutWhen::When::Member;
+    prop.Id = "bass";
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) );
+    profile.BandMembers["bass"] = "jules";
+    CHECK( prop.MatchesProgress( progression, profile ) );
+    prop.Candidate = "ness";
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) );
+    profile.BandMembers["bass"] = "ness";
+    CHECK( prop.MatchesProgress( progression, profile ) );
+    progression.LoadStory( json::object() );
+    CHECK_FALSE( prop.MatchesProgress( progression, profile ) );
 }
 
 

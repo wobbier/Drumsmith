@@ -383,6 +383,12 @@ void Hideout::BuildMembers( World& inWorld, const std::vector<Entity*>& inEntiti
     m_memberGroup = EntityHandle();
     const PlayerProfile& profile = PlayerProfile::GetInstance();
     const Progression& progression = Progression::GetInstance();
+    // An audition can fill a seat without leaving the room. Keep both versions
+    // of its props around and change them at the same time as the people.
+    for( const EntityHandle& prop : m_memberProps )
+    {
+        if( prop ) prop->SetActive( prop->GetComponent<HideoutWhen>().MatchesProgress( progression, profile ) );
+    }
     struct Spot
     {
         const HideoutMember* Marker;
@@ -1255,7 +1261,7 @@ bool Hideout::Load( bool inEvaluate )
         {
             bool named = false;
             const bool in = unlocked( slot->Slot, named );
-            remove = named && ( slot->WhenLocked ? in : !in );
+            remove = named ? ( slot->WhenLocked ? in : !in ) : slot->RequireDefinition;
             hidden += remove && !slot->WhenLocked ? 1 : 0;
         }
         if( HideoutWhen* when = entity->TryGetComponent<HideoutWhen>() )
@@ -1266,6 +1272,9 @@ bool Hideout::Load( bool inEvaluate )
             case HideoutWhen::When::Night: remove = remove || day; break;
             case HideoutWhen::When::MovingIn: remove = remove || !m_movingIn; break;
             case HideoutWhen::When::Settled: remove = remove || m_movingIn; break;
+            case HideoutWhen::When::Story:
+            case HideoutWhen::When::Gig: remove = remove || !when->MatchesProgress( progression, profile ); break;
+            case HideoutWhen::When::Member: break; // BuildMembers also handles changes while here.
             // The stand-in sleeves: the library's shelf takes their place, below.
             case HideoutWhen::When::Menu: break;
             }
@@ -1584,8 +1593,14 @@ bool Hideout::Load( bool inEvaluate )
     // The band members the player has hired, each at their seat's HideoutMember.
     std::vector<Entity*> hangouts;
     m_hangouts.clear();
+    m_memberProps.clear();
     for( Entity* entity : entities )
     {
+        const HideoutWhen* when = entity->TryGetComponent<HideoutWhen>();
+        if( when && when->Show == HideoutWhen::When::Member && !gone( &entity->GetComponent<Transform>() ) )
+        {
+            m_memberProps.push_back( entity->GetComponent<Transform>().Parent );
+        }
         if( entity->TryGetComponent<HideoutMember>() && !gone( &entity->GetComponent<Transform>() ) )
         {
             hangouts.push_back( entity );
@@ -1872,6 +1887,7 @@ void Hideout::Clear()
     m_memberKit.Clear();
     m_memberGroup = EntityHandle();
     m_hangouts.clear();
+    m_memberProps.clear();
     ClearShelf();
     ClearRecords();
     m_rosterOpen = false;
@@ -2808,7 +2824,9 @@ void Hideout::UpdateLabels( RmlUiCore& inUi, const char* inModel )
                 height = size.y;
             }
         }
-        const float dp = GetEngine().RmlUi ? GetEngine().RmlUi->GetTextScale() : 1.f;
+        // The overview switches to viewport units below 1536dp (MainMenu.rcss).
+        // Scale its exclusion area with it, so the tags still sit by their props.
+        const float dp = std::min( inUi.GetTextScale(), width / 1536.f );
         const float headerRight = ( 0.03f * width + ( 560.f + 102.f ) * dp ) / width * 100.f;
         const float headerBottom = ( 0.04f * height + ( 300.f + 70.f ) * dp ) / height * 100.f;
         for( int i = 0; i < static_cast<int>( spots.size() ); ++i )

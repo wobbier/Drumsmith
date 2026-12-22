@@ -3770,7 +3770,7 @@
      "Type": "Transform",
      "Position": [
       -2.69,
-      3.425,
+      4.44,
       -1.77
      ],
      "Rotation": [
@@ -3780,7 +3780,7 @@
      ],
      "Scale": [
       0.51,
-      1.075,
+      0.06,
       0.05
      ]
     },
@@ -3880,6 +3880,13 @@
       "Metallic": 0.0,
       "Roughness": 0.9
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 3,
+     "Invert": true
     }
    ]
   },
@@ -3921,6 +3928,13 @@
       "Metallic": 0.7,
       "Roughness": 0.9
      }
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 3,
+     "Invert": true
     }
    ]
   },
@@ -6045,8 +6059,8 @@
      "Type": "Transform",
      "Position": [
       -3.0,
-      2.08,
-      5.95
+      2.1,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6054,9 +6068,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6077,7 +6091,7 @@
        0.12,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6088,8 +6102,8 @@
       0.12,
       0.08
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -6117,8 +6131,8 @@
      "Type": "Transform",
      "Position": [
       -2.7778,
-      2.0815,
-      5.95
+      2.1167,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6126,9 +6140,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6149,7 +6163,7 @@
        0.9,
        0.2
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6177,17 +6191,17 @@
      "Type": "Transform",
      "Position": [
       -2.8889,
-      2.1007,
-      5.95
+      2.1284,
+      5.875
      ],
      "Rotation": [
-      89.6216,
+      85.694,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1111,
+      0.1114,
       0.003
      ]
     },
@@ -6218,8 +6232,8 @@
      "Type": "Transform",
      "Position": [
       -2.5556,
-      2.0251,
-      5.95
+      2.0745,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6227,9 +6241,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6250,7 +6264,7 @@
        0.35,
        1.0
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6278,17 +6292,17 @@
      "Type": "Transform",
      "Position": [
       -2.6667,
-      2.0733,
-      5.95
+      2.1156,
+      5.875
      ],
      "Rotation": [
-      104.2258,
+      100.7641,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1146,
+      0.1131,
       0.003
      ]
     },
@@ -6319,8 +6333,8 @@
      "Type": "Transform",
      "Position": [
       -2.3333,
-      2.031,
-      5.95
+      2.0933,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6328,9 +6342,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6351,7 +6365,7 @@
        0.65,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6362,8 +6376,8 @@
       0.65,
       0.08
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -6391,17 +6405,17 @@
      "Type": "Transform",
      "Position": [
       -2.4444,
-      2.0481,
-      5.95
+      2.1039,
+      5.875
      ],
      "Rotation": [
-      88.4901,
+      85.171,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1111,
+      0.1115,
       0.003
      ]
     },
@@ -6432,8 +6446,8 @@
      "Type": "Transform",
      "Position": [
       -2.1111,
-      1.979,
-      5.95
+      2.0531,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6441,9 +6455,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6464,7 +6478,7 @@
        0.25,
        0.7
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6492,17 +6506,17 @@
      "Type": "Transform",
      "Position": [
       -2.2222,
-      2.025,
-      5.95
+      2.0932,
+      5.875
      ],
      "Rotation": [
-      103.1575,
+      100.2554,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1141,
+      0.1129,
       0.003
      ]
     },
@@ -6533,8 +6547,8 @@
      "Type": "Transform",
      "Position": [
       -1.8889,
-      1.9893,
-      5.95
+      2.0739,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6542,9 +6556,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6565,7 +6579,7 @@
        0.12,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6593,17 +6607,17 @@
      "Type": "Transform",
      "Position": [
       -2.0,
-      2.0042,
-      5.95
+      2.0835,
+      5.875
      ],
      "Rotation": [
-      87.3599,
+      84.6489,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1112,
+      0.1116,
       0.003
      ]
     },
@@ -6634,8 +6648,8 @@
      "Type": "Transform",
      "Position": [
       -1.6667,
-      1.9417,
-      5.95
+      2.0357,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6643,9 +6657,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6666,7 +6680,7 @@
        0.9,
        0.2
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6677,8 +6691,8 @@
       0.9,
       0.2
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -6706,17 +6720,17 @@
      "Type": "Transform",
      "Position": [
       -1.7778,
-      1.9855,
-      5.95
+      2.0748,
+      5.875
      ],
      "Rotation": [
-      102.0798,
+      99.745,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1136,
+      0.1127,
       0.003
      ]
     },
@@ -6747,8 +6761,8 @@
      "Type": "Transform",
      "Position": [
       -1.4444,
-      1.9564,
-      5.95
+      2.0586,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6756,9 +6770,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6779,7 +6793,7 @@
        0.35,
        1.0
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6807,17 +6821,17 @@
      "Type": "Transform",
      "Position": [
       -1.5556,
-      1.969,
-      5.95
+      2.0671,
+      5.875
      ],
      "Rotation": [
-      86.2317,
+      84.1277,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1114,
+      0.1117,
       0.003
      ]
     },
@@ -6848,8 +6862,8 @@
      "Type": "Transform",
      "Position": [
       -1.2222,
-      1.9132,
-      5.95
+      2.0224,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6857,9 +6871,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6880,7 +6894,7 @@
        0.65,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6908,17 +6922,17 @@
      "Type": "Transform",
      "Position": [
       -1.3333,
-      1.9548,
-      5.95
+      2.0605,
+      5.875
      ],
      "Rotation": [
-      100.9933,
+      99.233,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1132,
+      0.1126,
       0.003
      ]
     },
@@ -6949,8 +6963,8 @@
      "Type": "Transform",
      "Position": [
       -1.0,
-      1.9322,
-      5.95
+      2.0473,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -6958,9 +6972,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -6981,7 +6995,7 @@
        0.25,
        0.7
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -6992,8 +7006,8 @@
       0.25,
       0.7
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -7021,17 +7035,17 @@
      "Type": "Transform",
      "Position": [
       -1.1111,
-      1.9427,
-      5.95
+      2.0549,
+      5.875
      ],
      "Rotation": [
-      85.1064,
+      83.6074,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1115,
+      0.1118,
       0.003
      ]
     },
@@ -7062,8 +7076,8 @@
      "Type": "Transform",
      "Position": [
       -0.7778,
-      1.8934,
-      5.95
+      2.0133,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7071,9 +7085,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7094,7 +7108,7 @@
        0.12,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7122,17 +7136,17 @@
      "Type": "Transform",
      "Position": [
       -0.8889,
-      1.9328,
-      5.95
+      2.0503,
+      5.875
      ],
      "Rotation": [
-      99.8988,
+      98.7195,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1128,
+      0.1124,
       0.003
      ]
     },
@@ -7163,8 +7177,8 @@
      "Type": "Transform",
      "Position": [
       -0.5556,
-      1.9169,
-      5.95
+      2.0402,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7172,9 +7186,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7195,7 +7209,7 @@
        0.9,
        0.2
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7223,17 +7237,17 @@
      "Type": "Transform",
      "Position": [
       -0.6667,
-      1.9252,
-      5.95
+      2.0467,
+      5.875
      ],
      "Rotation": [
-      83.9849,
+      83.0882,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1117,
+      0.1119,
       0.003
      ]
     },
@@ -7264,8 +7278,8 @@
      "Type": "Transform",
      "Position": [
       -0.3333,
-      1.8825,
-      5.95
+      2.0081,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7273,9 +7287,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7296,7 +7310,7 @@
        0.35,
        1.0
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7307,8 +7321,8 @@
       0.35,
       1.0
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -7336,17 +7350,17 @@
      "Type": "Transform",
      "Position": [
       -0.4444,
-      1.9197,
-      5.95
+      2.0442,
+      5.875
      ],
      "Rotation": [
-      98.7969,
+      98.2047,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1124,
+      0.1123,
       0.003
      ]
     },
@@ -7377,8 +7391,8 @@
      "Type": "Transform",
      "Position": [
       -0.1111,
-      1.9103,
-      5.95
+      2.0371,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7386,9 +7400,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7409,7 +7423,7 @@
        0.65,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7437,17 +7451,17 @@
      "Type": "Transform",
      "Position": [
       -0.2222,
-      1.9164,
-      5.95
+      2.0426,
+      5.875
      ],
      "Rotation": [
-      82.868,
+      82.5701,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.112,
+      0.1121,
       0.003
      ]
     },
@@ -7478,8 +7492,8 @@
      "Type": "Transform",
      "Position": [
       0.1111,
-      1.8803,
-      5.95
+      2.0071,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7487,9 +7501,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7510,7 +7524,7 @@
        0.25,
        0.7
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7538,8 +7552,8 @@
      "Type": "Transform",
      "Position": [
       0.0,
-      1.9153,
-      5.95
+      2.0421,
+      5.875
      ],
      "Rotation": [
       97.6884,
@@ -7579,8 +7593,8 @@
      "Type": "Transform",
      "Position": [
       0.3333,
-      1.9125,
-      5.95
+      2.0381,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7588,9 +7602,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7611,7 +7625,7 @@
        0.12,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7622,8 +7636,8 @@
       0.12,
       0.08
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -7651,17 +7665,17 @@
      "Type": "Transform",
      "Position": [
       0.2222,
-      1.9164,
-      5.95
+      2.0426,
+      5.875
      ],
      "Rotation": [
-      81.7565,
+      82.0533,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1123,
+      0.1122,
       0.003
      ]
     },
@@ -7692,8 +7706,8 @@
      "Type": "Transform",
      "Position": [
       0.5556,
-      1.8869,
-      5.95
+      2.0102,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7701,9 +7715,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7724,7 +7738,7 @@
        0.9,
        0.2
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7752,17 +7766,17 @@
      "Type": "Transform",
      "Position": [
       0.4444,
-      1.9197,
-      5.95
+      2.0442,
+      5.875
      ],
      "Rotation": [
-      96.5742,
+      97.171,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1118,
+      0.112,
       0.003
      ]
     },
@@ -7793,8 +7807,8 @@
      "Type": "Transform",
      "Position": [
       0.7778,
-      1.9234,
-      5.95
+      2.0433,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7802,9 +7816,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7825,7 +7839,7 @@
        0.35,
        1.0
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7853,17 +7867,17 @@
      "Type": "Transform",
      "Position": [
       0.6667,
-      1.9252,
-      5.95
+      2.0467,
+      5.875
      ],
      "Rotation": [
-      80.6513,
+      81.5377,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1126,
+      0.1123,
       0.003
      ]
     },
@@ -7894,8 +7908,8 @@
      "Type": "Transform",
      "Position": [
       1.0,
-      1.9022,
-      5.95
+      2.0173,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -7903,9 +7917,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -7926,7 +7940,7 @@
        0.65,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -7937,8 +7951,8 @@
       0.65,
       0.08
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -7966,17 +7980,17 @@
      "Type": "Transform",
      "Position": [
       0.8889,
-      1.9328,
-      5.95
+      2.0503,
+      5.875
      ],
      "Rotation": [
-      95.4549,
+      96.6523,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1116,
+      0.1119,
       0.003
      ]
     },
@@ -8007,8 +8021,8 @@
      "Type": "Transform",
      "Position": [
       1.2222,
-      1.9432,
-      5.95
+      2.0524,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8016,9 +8030,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8039,7 +8053,7 @@
        0.25,
        0.7
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8067,17 +8081,17 @@
      "Type": "Transform",
      "Position": [
       1.1111,
-      1.9427,
-      5.95
+      2.0549,
+      5.875
      ],
      "Rotation": [
-      79.553,
+      81.0236,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.113,
+      0.1125,
       0.003
      ]
     },
@@ -8108,8 +8122,8 @@
      "Type": "Transform",
      "Position": [
       1.4444,
-      1.9264,
-      5.95
+      2.0286,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8117,9 +8131,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8140,7 +8154,7 @@
        0.12,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8168,17 +8182,17 @@
      "Type": "Transform",
      "Position": [
       1.3333,
-      1.9548,
-      5.95
+      2.0605,
+      5.875
      ],
      "Rotation": [
-      94.3314,
+      96.1326,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1114,
+      0.1118,
       0.003
      ]
     },
@@ -8209,8 +8223,8 @@
      "Type": "Transform",
      "Position": [
       1.6667,
-      1.9717,
-      5.95
+      2.0657,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8218,9 +8232,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8241,7 +8255,7 @@
        0.9,
        0.2
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8252,8 +8266,8 @@
       0.9,
       0.2
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -8281,17 +8295,17 @@
      "Type": "Transform",
      "Position": [
       1.5556,
-      1.969,
-      5.95
+      2.0671,
+      5.875
      ],
      "Rotation": [
-      78.4624,
+      80.5108,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1134,
+      0.1127,
       0.003
      ]
     },
@@ -8322,8 +8336,8 @@
      "Type": "Transform",
      "Position": [
       1.8889,
-      1.9593,
-      5.95
+      2.0439,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8331,9 +8345,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8354,7 +8368,7 @@
        0.35,
        1.0
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8382,17 +8396,17 @@
      "Type": "Transform",
      "Position": [
       1.7778,
-      1.9855,
-      5.95
+      2.0748,
+      5.875
      ],
      "Rotation": [
-      93.2045,
+      95.6118,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1113,
+      0.1116,
       0.003
      ]
     },
@@ -8423,8 +8437,8 @@
      "Type": "Transform",
      "Position": [
       2.1111,
-      2.009,
-      5.95
+      2.0831,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8432,9 +8446,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8455,7 +8469,7 @@
        0.65,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8483,17 +8497,17 @@
      "Type": "Transform",
      "Position": [
       2.0,
-      2.0042,
-      5.95
+      2.0835,
+      5.875
      ],
      "Rotation": [
-      77.3802,
+      79.9996,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1139,
+      0.1128,
       0.003
      ]
     },
@@ -8524,8 +8538,8 @@
      "Type": "Transform",
      "Position": [
       2.3333,
-      2.001,
-      5.95
+      2.0633,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8533,9 +8547,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8556,7 +8570,7 @@
        0.25,
        0.7
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8567,8 +8581,8 @@
       0.25,
       0.7
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -8596,17 +8610,17 @@
      "Type": "Transform",
      "Position": [
       2.2222,
-      2.025,
-      5.95
+      2.0932,
+      5.875
      ],
      "Rotation": [
-      92.0752,
+      95.0901,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1112,
+      0.1116,
       0.003
      ]
     },
@@ -8637,8 +8651,8 @@
      "Type": "Transform",
      "Position": [
       2.5556,
-      2.0551,
-      5.95
+      2.1045,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8646,9 +8660,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8669,7 +8683,7 @@
        0.12,
        0.08
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8697,17 +8711,17 @@
      "Type": "Transform",
      "Position": [
       2.4444,
-      2.0481,
-      5.95
+      2.1039,
+      5.875
      ],
      "Rotation": [
-      76.3071,
+      79.4901,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1144,
+      0.113,
       0.003
      ]
     },
@@ -8738,8 +8752,8 @@
      "Type": "Transform",
      "Position": [
       2.7778,
-      2.0515,
-      5.95
+      2.0867,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8747,9 +8761,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8770,7 +8784,7 @@
        0.9,
        0.2
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8798,17 +8812,17 @@
      "Type": "Transform",
      "Position": [
       2.6667,
-      2.0733,
-      5.95
+      2.1156,
+      5.875
      ],
      "Rotation": [
-      90.9442,
+      94.5676,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1111,
+      0.1115,
       0.003
      ]
     },
@@ -8839,8 +8853,8 @@
      "Type": "Transform",
      "Position": [
       3.0,
-      2.11,
-      5.95
+      2.13,
+      5.875
      ],
      "Rotation": [
       0.0,
@@ -8848,9 +8862,9 @@
       0.0
      ],
      "Scale": [
+      0.0165,
       0.025,
-      0.034,
-      0.025
+      0.0165
      ]
     },
     {
@@ -8871,7 +8885,7 @@
        0.35,
        1.0
       ],
-      "EmissiveIntensity": 10.0
+      "EmissiveIntensity": 5.2
      }
     },
     {
@@ -8882,8 +8896,8 @@
       0.35,
       1.0
      ],
-     "Intensity": 1.6,
-     "Range": 2.4,
+     "Intensity": 0.62,
+     "Range": 1.55,
      "VolumetricMultiplier": 0.0
     },
     {
@@ -8911,17 +8925,17 @@
      "Type": "Transform",
      "Position": [
       2.8889,
-      2.1007,
-      5.95
+      2.1284,
+      5.875
      ],
      "Rotation": [
-      75.2437,
+      78.9821,
       90.0,
       0.0
      ],
      "Scale": [
       0.003,
-      0.1149,
+      0.1132,
       0.003
      ]
     },
@@ -9149,12 +9163,12 @@
       0.72,
       1.0
      ],
-     "Intensity": 40.0,
+     "Intensity": 23.0,
      "Range": 8.0,
      "InnerConeAngle": 12.0,
      "OuterConeAngle": 24.0,
      "CastShadows": true,
-     "VolumetricMultiplier": 7.0
+     "VolumetricMultiplier": 4.2
     }
    ]
   },
@@ -9336,12 +9350,12 @@
       0.9,
       0.72
      ],
-     "Intensity": 90.0,
+     "Intensity": 52.0,
      "Range": 9.0,
      "InnerConeAngle": 10.0,
      "OuterConeAngle": 18.0,
      "CastShadows": true,
-     "VolumetricMultiplier": 12.0
+     "VolumetricMultiplier": 6.5
     }
    ]
   },
@@ -9893,7 +9907,7 @@
      "Scale": [
       0.28,
       0.28,
-      0.00005
+      0.0001
      ]
     },
     {
@@ -9966,7 +9980,7 @@
      "Scale": [
       0.28,
       0.28,
-      0.00005
+      0.0001
      ]
     },
     {
@@ -10737,6 +10751,12 @@
     {
      "Type": "Model",
      "ModelPath": "Assets/Hideout/Models/FromVenues/Bucket.obj"
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Invert": true
     }
    ]
   },
@@ -10767,6 +10787,12 @@
     {
      "Type": "Model",
      "ModelPath": "Assets/Hideout/Models/FromVenues/Sticks.obj"
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Invert": true
     }
    ]
   },
@@ -11761,8 +11787,8 @@
    ]
   },
   {
-   "GUID": "7194b00e916cbe7b",
-   "Name": "Cat Body",
+   "GUID": "067dbfd6e09d16c9",
+   "Name": "Sleeping Tabby",
    "DestroyOnLoad": true,
    "Parent": "676c1716288f8697",
    "Components": [
@@ -11770,39 +11796,28 @@
      "Type": "Transform",
      "Position": [
       0.0,
-      0.08,
+      0.0,
       0.0
      ],
      "Rotation": [
       0.0,
-      0.0,
+      186.0,
       0.0
      ],
      "Scale": [
-      0.15,
-      0.085,
-      0.22
+      1.0,
+      1.0,
+      1.0
      ]
     },
     {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.85,
-       0.48,
-       0.2
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.95
-     }
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/SleepingTabby.obj"
     },
     {
      "Type": "HideoutMotion",
      "Motion": "Breathe",
-     "Amount": 0.07,
+     "Amount": 0.05,
      "Speed": 0.22,
      "Axis": [
       0.3,
@@ -11815,140 +11830,17 @@
    ]
   },
   {
-   "GUID": "692101b69eb8a40f",
-   "Name": "Cat Head",
-   "DestroyOnLoad": true,
-   "Parent": "676c1716288f8697",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.02,
-      0.1,
-      -0.24
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.085,
-      0.07,
-      0.075
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.85,
-       0.48,
-       0.2
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.95
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "655e787326da7fef",
-   "Name": "Cat Ear -1",
-   "DestroyOnLoad": true,
-   "Parent": "676c1716288f8697",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.03,
-      0.18,
-      -0.25
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      45.0
-     ],
-     "Scale": [
-      0.025,
-      0.025,
-      0.01
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.8,
-       0.42,
-       0.18
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.95
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "4be6601f3a34df30",
-   "Name": "Cat Ear 1",
-   "DestroyOnLoad": true,
-   "Parent": "676c1716288f8697",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.07,
-      0.18,
-      -0.25
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      45.0
-     ],
-     "Scale": [
-      0.025,
-      0.025,
-      0.01
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.8,
-       0.42,
-       0.18
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.95
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "1f400551df537ef2",
+   "GUID": "323111fb7d4fa368",
    "Name": "Cat Tail Root",
    "DestroyOnLoad": true,
-   "Parent": "676c1716288f8697",
+   "Parent": "067dbfd6e09d16c9",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -0.05,
-      0.03,
-      0.2
+      0.11,
+      0.055,
+      -0.122
      ],
      "Rotation": [
       0.0,
@@ -11964,7 +11856,7 @@
     {
      "Type": "HideoutMotion",
      "Motion": "Sway",
-     "Amount": 14.0,
+     "Amount": 7.0,
      "Speed": 0.13,
      "Axis": [
       0.0,
@@ -11977,27 +11869,27 @@
    ]
   },
   {
-   "GUID": "6711feb4552f53fb",
-   "Name": "Cat Tail",
+   "GUID": "72f22bac7f3c2157",
+   "Name": "Tail Band 0",
    "DestroyOnLoad": true,
-   "Parent": "1f400551df537ef2",
+   "Parent": "323111fb7d4fa368",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.085,
-      -0.005,
-      0.06
+      0.027,
+      -0.008,
+      0.02
      ],
      "Rotation": [
-      92.7513,
-      54.7824,
+      103.3923,
+      53.4711,
       0.0
      ],
      "Scale": [
-      0.02,
-      0.1042,
-      0.02
+      0.0195,
+      0.0345,
+      0.0195
      ]
     },
     {
@@ -12007,9 +11899,9 @@
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       0.8,
-       0.44,
-       0.18
+       0.72,
+       0.25,
+       0.038
       ],
       "Metallic": 0.0,
       "Roughness": 0.6
@@ -12018,42 +11910,165 @@
    ]
   },
   {
-   "GUID": "40cb79dc879a46d2",
-   "Name": "Cat Stripes",
+   "GUID": "0850ed92efb12d1f",
+   "Name": "Tail Band 1",
    "DestroyOnLoad": true,
-   "Parent": "676c1716288f8697",
+   "Parent": "323111fb7d4fa368",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      0.15,
-      0.05
+      0.071,
+      -0.021,
+      0.0715
      ],
      "Rotation": [
-      0.0,
-      0.0,
+      97.952,
+      28.355,
       0.0
      ],
      "Scale": [
-      0.1,
-      0.02,
-      0.15
+      0.0185,
+      0.0361,
+      0.0185
      ]
     },
     {
      "Type": "Mesh",
-     "MeshType": "Sphere",
-     "CastShadows": false,
+     "MeshType": "Cylinder",
+     "CastShadows": true,
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       0.6,
-       0.3,
-       0.1
+       0.41,
+       0.17,
+       0.037
       ],
       "Metallic": 0.0,
-      "Roughness": 0.95
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5009befa8edcc58c",
+   "Name": "Tail Band 2",
+   "DestroyOnLoad": true,
+   "Parent": "323111fb7d4fa368",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.089,
+      -0.026,
+      0.1375
+     ],
+     "Rotation": [
+      90.0,
+      1.6603,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      0.0345,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.72,
+       0.25,
+       0.038
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "02ddf335668c58c0",
+   "Name": "Tail Band 3",
+   "DestroyOnLoad": true,
+   "Parent": "323111fb7d4fa368",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.085,
+      -0.0255,
+      0.1965
+     ],
+     "Rotation": [
+      88.8545,
+      -11.5346,
+      0.0
+     ],
+     "Scale": [
+      0.0165,
+      0.025,
+      0.0165
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.41,
+       0.17,
+       0.037
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "449b7d57e9c61d33",
+   "Name": "Tail Band 4",
+   "DestroyOnLoad": true,
+   "Parent": "323111fb7d4fa368",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0725,
+      -0.0235,
+      0.2315
+     ],
+     "Rotation": [
+      83.3693,
+      -35.5377,
+      0.0
+     ],
+     "Scale": [
+      0.0155,
+      0.013,
+      0.0155
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.72,
+       0.25,
+       0.038
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
      }
     }
    ]
@@ -12909,6 +12924,13 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 2,
+     "Invert": true
     }
    ]
   },
@@ -13399,9 +13421,9 @@
       0.0
      ],
      "Scale": [
-      0.006,
-      0.006,
-      0.006
+      0.0145,
+      0.0145,
+      0.0145
      ]
     },
     {
@@ -13428,7 +13450,7 @@
     {
      "Type": "HideoutMotion",
      "Motion": "Blink",
-     "Amount": 0.5,
+     "Amount": 0.75,
      "Speed": 1.0,
      "Axis": [
       0.0,
@@ -13437,6 +13459,12 @@
      ],
      "Phase": 0.0,
      "Music": false
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 1
     }
    ]
   },
@@ -20272,12 +20300,25 @@
      "Material": {
       "Type": "StandardMaterial",
       "DiffuseColor": [
-       0.3,
-       0.32,
-       0.26
+       0.68,
+       0.78,
+       0.8
       ],
       "Metallic": 0.0,
-      "Roughness": 1.0
+      "Roughness": 1.0,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/RugBlue.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
      }
     }
    ]
@@ -20310,12 +20351,12 @@
      "Type": "Light",
      "LightType": "Point",
      "Color": [
-      1.0,
-      0.82,
-      0.62
+      0.54,
+      0.73,
+      1.0
      ],
-     "Intensity": 2.0,
-     "Range": 4.0,
+     "Intensity": 4.2,
+     "Range": 5.0,
      "VolumetricMultiplier": 0.0
     }
    ]
@@ -26336,13 +26377,13 @@
     {
      "Type": "Transform",
      "Position": [
-      -2.72,
+      -2.53,
       0.0,
-      0.95
+      2.07
      ],
      "Rotation": [
       0.0,
-      -30.0,
+      23.0,
       0.0
      ],
      "Scale": [
@@ -26353,7 +26394,13 @@
     },
     {
      "Type": "HideoutItemSlot",
-     "Slot": "milk-crate"
+     "Slot": "milk-crate",
+     "ViewOffset": [
+      1.1,
+      0.65,
+      0.72
+     ],
+     "RequireDefinition": true
     }
    ]
   },
@@ -26697,7 +26744,8 @@
     },
     {
      "Type": "HideoutItemSlot",
-     "Slot": "drilled-loonie"
+     "Slot": "drilled-loonie",
+     "RequireDefinition": true
     }
    ]
   },
@@ -27074,7 +27122,8 @@
     },
     {
      "Type": "HideoutItemSlot",
-     "Slot": "espresso-tin"
+     "Slot": "espresso-tin",
+     "RequireDefinition": true
     }
    ]
   },
@@ -30869,6 +30918,5274 @@
      "Type": "HideoutZone",
      "Zone": "settings",
      "FieldOfView": 40.0
+    }
+   ]
+  },
+  {
+   "GUID": "79ec6ee40310bf52",
+   "Name": "After School",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "226bae4ab8a05bce",
+   "Name": "Duct Straps and Stopcocks",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CellarServices.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "480add79a0286424",
+   "Name": "Patched In",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/PracticeLeads.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "68ddba21ddc0cfc9",
+   "Name": "Video Light",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.05,
+      2.01,
+      3.38
+     ],
+     "Rotation": [
+      31.702036071742203,
+      33.5304696671331,
+      0.0
+     ],
+     "Scale": [
+      0.8,
+      0.8,
+      0.8
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/ClampLamp.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "6d0a9c5cbd6d3790",
+   "Name": "Sunday Matinee",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.05,
+      2.01,
+      3.38
+     ],
+     "Rotation": [
+      31.702,
+      33.5305,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.68,
+      0.43
+     ],
+     "Intensity": 16.0,
+     "Range": 5.2,
+     "InnerConeAngle": 17.0,
+     "OuterConeAngle": 36.0,
+     "CastShadows": true,
+     "VolumetricMultiplier": 0.45
+    }
+   ]
+  },
+  {
+   "GUID": "1c5ae9aacc00a59c",
+   "Name": "Sill",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.9,
+      1.77,
+      5.92
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.535,
+      0.02,
+      0.08
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/WoodDark.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5b81c910d568b7ef",
+   "Name": "Window Stay",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.47,
+      1.95,
+      5.915
+     ],
+     "Rotation": [
+      9.4623,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.1521,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.42,
+       0.43,
+       0.45
+      ],
+      "Metallic": 0.75,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1f4927a997a31760",
+   "Name": "Window Stay",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.33,
+      1.95,
+      5.915
+     ],
+     "Rotation": [
+      9.4623,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.1521,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.42,
+       0.43,
+       0.45
+      ],
+      "Metallic": 0.75,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7ddf9a0eccfe9e10",
+   "Name": "Sash Latch",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.9,
+      2.13,
+      5.912
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.045,
+      0.021,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "03803f205f054609",
+   "Name": "Banner Line",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.01,
+      2.132,
+      5.94
+     ],
+     "Rotation": [
+      90.0862,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.0035,
+      1.33,
+      0.0035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "38098db6b3a8cde5",
+   "Name": "Clothes Peg",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.04,
+      2.123,
+      5.957
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -10.4
+     ],
+     "Scale": [
+      0.011,
+      0.047,
+      0.029
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6ebb311b92e41b2a",
+   "Name": "Clothes Peg",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.53,
+      2.123,
+      5.957
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -5.3
+     ],
+     "Scale": [
+      0.011,
+      0.047,
+      0.029
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7e15960e4c209619",
+   "Name": "Clothes Peg",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.58,
+      2.123,
+      5.957
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      5.8
+     ],
+     "Scale": [
+      0.011,
+      0.047,
+      0.029
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "001700fea70d4477",
+   "Name": "Clothes Peg",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.06,
+      2.123,
+      5.957
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      10.6
+     ],
+     "Scale": [
+      0.011,
+      0.047,
+      0.029
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "16f9a58f6fddf704",
+   "Name": "Door Jamb",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.15,
+      3.38,
+      -1.76
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      1.0,
+      0.05
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4c095b5a803a754b",
+   "Name": "Door Jamb",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.23,
+      3.38,
+      -1.76
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      1.0,
+      0.05
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0c4443b74fceba61",
+   "Name": "Kitchen Floor",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.69,
+      2.37,
+      -2.61
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.75,
+      0.02,
+      0.9
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "643e22eb5ccd9fc0",
+   "Name": "Pantry",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.69,
+      3.5,
+      -3.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.5,
+      1.15,
+      0.05
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.65,
+       0.31
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.65,
+       0.31
+      ],
+      "EmissiveIntensity": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73884d576db2b5e3",
+   "Name": "Kitchen Wall",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.43,
+      3.49,
+      -2.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      1.125,
+      0.9
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7941d0d609d19fa4",
+   "Name": "Kitchen Wall",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.95,
+      3.49,
+      -2.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      1.125,
+      0.9
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0e2cc65a46920908",
+   "Name": "Kitchen Ceiling",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.69,
+      4.52,
+      -2.61
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.75,
+      0.025,
+      0.9
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "044fd8d42099cd9a",
+   "Name": "Kitchen Pendant",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.69,
+      4.05,
+      -2.64
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.65,
+      0.31
+     ],
+     "Intensity": 3.0,
+     "Range": 2.2,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "6a69ecadfad96945",
+   "Name": "Listening Upstairs",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 3
+    }
+   ]
+  },
+  {
+   "GUID": "084b2631cd206274",
+   "Name": "A Crack",
+   "DestroyOnLoad": true,
+   "Parent": "6a69ecadfad96945",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 4,
+     "Invert": true
+    }
+   ]
+  },
+  {
+   "GUID": "7097da77b762bdc2",
+   "Name": "Hinge",
+   "DestroyOnLoad": true,
+   "Parent": "084b2631cd206274",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.1,
+      2.39,
+      -1.72
+     ],
+     "Rotation": [
+      0.0,
+      16.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6f2a201919d3b4c4",
+   "Name": "Kitchen Door",
+   "DestroyOnLoad": true,
+   "Parent": "7097da77b762bdc2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.41,
+      0.995,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.41,
+      0.995,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/Wood.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3cd0c8a7e019a9e1",
+   "Name": "Kitchen Door Knob",
+   "DestroyOnLoad": true,
+   "Parent": "7097da77b762bdc2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.72,
+      0.97,
+      0.05
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0275,
+      0.0275,
+      0.035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "57c03ca6808c3d6f",
+   "Name": "Kitchen Down The Stairs",
+   "DestroyOnLoad": true,
+   "Parent": "084b2631cd206274",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.63,
+      3.68,
+      -1.53
+     ],
+     "Rotation": [
+      44.9947,
+      1.1047,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.65,
+      0.31
+     ],
+     "Intensity": 42.0,
+     "Range": 7.0,
+     "InnerConeAngle": 4.0,
+     "OuterConeAngle": 9.0,
+     "CastShadows": true,
+     "VolumetricMultiplier": 1.6
+    }
+   ]
+  },
+  {
+   "GUID": "5e894ab948cd8a4e",
+   "Name": "Listening Upstairs",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 4
+    }
+   ]
+  },
+  {
+   "GUID": "1e79d15c47ca449f",
+   "Name": "Doorstop",
+   "DestroyOnLoad": true,
+   "Parent": "5e894ab948cd8a4e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.92,
+      2.39,
+      -2.12
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/LaundryBasket.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "0719bc74186476d5",
+   "Name": "Hinge",
+   "DestroyOnLoad": true,
+   "Parent": "5e894ab948cd8a4e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.1,
+      2.39,
+      -1.72
+     ],
+     "Rotation": [
+      0.0,
+      78.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "41f761eb72f6db33",
+   "Name": "Kitchen Door",
+   "DestroyOnLoad": true,
+   "Parent": "0719bc74186476d5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.41,
+      0.995,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.41,
+      0.995,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/Wood.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "01793a129481c656",
+   "Name": "Kitchen Door Knob",
+   "DestroyOnLoad": true,
+   "Parent": "0719bc74186476d5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.72,
+      0.97,
+      0.05
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0275,
+      0.0275,
+      0.035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.78,
+       0.6,
+       0.25
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1a0e2e259a79a4b9",
+   "Name": "Kitchen Down The Stairs",
+   "DestroyOnLoad": true,
+   "Parent": "5e894ab948cd8a4e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.63,
+      3.68,
+      -1.53
+     ],
+     "Rotation": [
+      44.9947,
+      1.1047,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.65,
+      0.31
+     ],
+     "Intensity": 92.0,
+     "Range": 7.0,
+     "InnerConeAngle": 10.0,
+     "OuterConeAngle": 19.0,
+     "CastShadows": true,
+     "VolumetricMultiplier": 1.6
+    }
+   ]
+  },
+  {
+   "GUID": "045b5ee4d7b52c73",
+   "Name": "Mum's Copy",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.98,
+      1.38,
+      3.231
+     ],
+     "Rotation": [
+      0.0,
+      92.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 1
+    }
+   ]
+  },
+  {
+   "GUID": "7b73752e20008656",
+   "Name": "Home Video",
+   "DestroyOnLoad": true,
+   "Parent": "045b5ee4d7b52c73",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/HomeVideo.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "1994c18ac086dc6e",
+   "Name": "Spine",
+   "DestroyOnLoad": true,
+   "Parent": "045b5ee4d7b52c73",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.045,
+      -0.054
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "DO NOT TAPE OVER",
+     "Size": 0.012,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.09,
+      0.12,
+      0.31
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "3170c71a2173b262",
+   "Name": "Playback",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 2
+    }
+   ]
+  },
+  {
+   "GUID": "0382c34b918b2bde",
+   "Name": "TV",
+   "DestroyOnLoad": true,
+   "Parent": "3170c71a2173b262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.83,
+      0.0,
+      3.09
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3906a3c989b8f6ec",
+   "Name": "TV Crate",
+   "DestroyOnLoad": true,
+   "Parent": "0382c34b918b2bde",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.16,
+      0.0
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.3529,
+      0.9697,
+      1.0588
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CrateRed.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4a35713b089a6abc",
+   "Name": "Console",
+   "DestroyOnLoad": true,
+   "Parent": "0382c34b918b2bde",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.345,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.025,
+      0.11
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.16,
+       0.16,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1da079fcf894a3c6",
+   "Name": "TV Body",
+   "DestroyOnLoad": true,
+   "Parent": "0382c34b918b2bde",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      -40.272,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "48254a2465a4e90b",
+   "Name": "TV Housing",
+   "DestroyOnLoad": true,
+   "Parent": "1da079fcf894a3c6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.59,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/PortableCRT.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "2915c5b7889833c0",
+   "Name": "Screen",
+   "DestroyOnLoad": true,
+   "Parent": "1da079fcf894a3c6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.602,
+      0.244
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.21,
+      0.16,
+      0.005
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.1,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Camcorder.rendertexture"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Camcorder.rendertexture"
+       }
+      },
+      "EmissiveColor": [
+       0.85,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 1.3,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Flicker",
+     "Amount": 0.35,
+     "Speed": 3.0,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "5abe71b013f59094",
+   "Name": "Rabbit Ear -1",
+   "DestroyOnLoad": true,
+   "Parent": "1da079fcf894a3c6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.11,
+      0.99,
+      -0.065
+     ],
+     "Rotation": [
+      30.298,
+      -97.7652,
+      0.0
+     ],
+     "Scale": [
+      0.004,
+      0.2201,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7aca3e30017dfd10",
+   "Name": "Rabbit Ear 1",
+   "DestroyOnLoad": true,
+   "Parent": "1da079fcf894a3c6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.11,
+      0.99,
+      -0.065
+     ],
+     "Rotation": [
+      30.298,
+      97.7652,
+      0.0
+     ],
+     "Scale": [
+      0.004,
+      0.2201,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4b637f1dfaee0ee3",
+   "Name": "TV Glow",
+   "DestroyOnLoad": true,
+   "Parent": "1da079fcf894a3c6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.65,
+      0.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.55,
+      0.7,
+      1.0
+     ],
+     "Intensity": 2.6,
+     "Range": 3.0,
+     "VolumetricMultiplier": 0.0
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Flicker",
+     "Amount": 0.4,
+     "Speed": 3.0,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "62d3b43a71735ceb",
+   "Name": "Crate Scuff",
+   "DestroyOnLoad": true,
+   "Parent": "3170c71a2173b262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.81,
+      0.001,
+      3.45
+     ],
+     "Rotation": [
+      0.0,
+      24.0,
+      0.0
+     ],
+     "Scale": [
+      0.0095,
+      0.001,
+      0.36
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.14,
+       0.13,
+       0.12
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1048856737f38bef",
+   "Name": "Crate Scuff",
+   "DestroyOnLoad": true,
+   "Parent": "3170c71a2173b262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.17,
+      0.001,
+      3.45
+     ],
+     "Rotation": [
+      0.0,
+      24.0,
+      0.0
+     ],
+     "Scale": [
+      0.0095,
+      0.001,
+      0.36
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.14,
+       0.13,
+       0.12
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0a3a5cf289c96183",
+   "Name": "Original Coax",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement",
+     "Songs": 2,
+     "Invert": true
+    }
+   ]
+  },
+  {
+   "GUID": "65317dbad28d9262",
+   "Name": "Coax",
+   "DestroyOnLoad": true,
+   "Parent": "0a3a5cf289c96183",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.85,
+      0.0105,
+      3.675
+     ],
+     "Rotation": [
+      89.847,
+      60.6978,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.5619,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "25c01ede3ff591c3",
+   "Name": "Coax Jack",
+   "DestroyOnLoad": true,
+   "Parent": "0a3a5cf289c96183",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.31,
+      0.266,
+      3.95
+     ],
+     "Rotation": [
+      6.736,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.2558,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0de35a2d874fb457",
+   "Name": "Coax",
+   "DestroyOnLoad": true,
+   "Parent": "3170c71a2173b262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.705,
+      0.0105,
+      3.175
+     ],
+     "Rotation": [
+      89.7913,
+      123.1113,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.4119,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "53b57655d766085f",
+   "Name": "Coax Jack",
+   "DestroyOnLoad": true,
+   "Parent": "3170c71a2173b262",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.02,
+      0.266,
+      2.95
+     ],
+     "Rotation": [
+      6.736,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.007,
+      0.2558,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "246976752a1a73ae",
+   "Name": "First Fan Mail",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.674,
+      0.39,
+      2.67
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      -5.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s02-busking",
+     "Songs": 3
+    }
+   ]
+  },
+  {
+   "GUID": "74b5bc4b7c3b7a19",
+   "Name": "Page",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.109,
+      0.12,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/Notebook.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "10571adac10f1c61",
+   "Name": "Magnet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.104,
+      -0.005
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      0.011,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7884ce591630278c",
+   "Name": "Thanks",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.064,
+      -0.003
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "play it again!",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.65,
+      0.03,
+      0.04
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "11765785416e1046",
+   "Name": "Head",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.061,
+      0.046,
+      -0.005
+     ],
+     "Rotation": [
+      90.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.012,
+      0.001,
+      0.012
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "454ee95c1d1dde5b",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.061,
+      0.017,
+      -0.004
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.017,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "368702bb96a9c072",
+   "Name": "Hands Up",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0725,
+      0.0365,
+      -0.004
+     ],
+     "Rotation": [
+      33.3106,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0209,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6db2d08f4a33f92d",
+   "Name": "Feet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.069,
+      -0.016,
+      -0.004
+     ],
+     "Rotation": [
+      153.4349,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0179,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0d2461d0b0ec7f1a",
+   "Name": "Hands Up",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0495,
+      0.0365,
+      -0.004
+     ],
+     "Rotation": [
+      33.3106,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0209,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2b4ee894428a2c90",
+   "Name": "Feet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.053,
+      -0.016,
+      -0.004
+     ],
+     "Rotation": [
+      153.4349,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0179,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.2,
+       0.55
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "405979cf3e60491c",
+   "Name": "Head",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.08,
+      -0.005
+     ],
+     "Rotation": [
+      90.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.012,
+      0.001,
+      0.012
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.44,
+       0.23
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6d4ad69fdca9860b",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.034,
+      -0.004
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.034,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.44,
+       0.23
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "32432407578c628d",
+   "Name": "Hands Up",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0115,
+      0.0535,
+      -0.004
+     ],
+     "Rotation": [
+      18.4349,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0364,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.44,
+       0.23
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "48acabdca4f73643",
+   "Name": "Feet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.008,
+      -0.016,
+      -0.004
+     ],
+     "Rotation": [
+      153.4349,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0179,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.44,
+       0.23
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "447fac8e3db34dd7",
+   "Name": "Hands Up",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0115,
+      0.0535,
+      -0.004
+     ],
+     "Rotation": [
+      18.4349,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0364,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.44,
+       0.23
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3eddcb0eeedd3284",
+   "Name": "Feet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.008,
+      -0.016,
+      -0.004
+     ],
+     "Rotation": [
+      153.4349,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0179,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.15,
+       0.44,
+       0.23
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1785ab6b2bf527d4",
+   "Name": "Head",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.06,
+      0.045,
+      -0.005
+     ],
+     "Rotation": [
+      90.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.012,
+      0.001,
+      0.012
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.08,
+       0.07
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "493158ec479dddc3",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.06,
+      0.0165,
+      -0.004
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.0165,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.08,
+       0.07
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "15dfcb0bed471587",
+   "Name": "Hands Up",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0485,
+      0.036,
+      -0.004
+     ],
+     "Rotation": [
+      34.0772,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0205,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.08,
+       0.07
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "31d61c5d6be55f5b",
+   "Name": "Feet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.052,
+      -0.016,
+      -0.004
+     ],
+     "Rotation": [
+      153.4349,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0179,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.08,
+       0.07
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "369cc8d83f7a6061",
+   "Name": "Hands Up",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0715,
+      0.036,
+      -0.004
+     ],
+     "Rotation": [
+      34.0772,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0205,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.08,
+       0.07
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3b8403c1c04fb7b0",
+   "Name": "Feet",
+   "DestroyOnLoad": true,
+   "Parent": "246976752a1a73ae",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.068,
+      -0.016,
+      -0.004
+     ],
+     "Rotation": [
+      153.4349,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.0179,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.62,
+       0.08,
+       0.07
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "08f0321d0d9713d1",
+   "Name": "Breakfast To Go",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.88,
+      0.84,
+      2.86
+     ],
+     "Rotation": [
+      0.0,
+      83.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/EarlyShift.obj"
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s03-coffee-shop",
+     "Songs": 1
+    }
+   ]
+  },
+  {
+   "GUID": "28b1f7e75645d45f",
+   "Name": "Before The Calls",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.162,
+      1.52,
+      4.62
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      2.5
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s03-coffee-shop",
+     "Invert": true
+    }
+   ]
+  },
+  {
+   "GUID": "6a019edad39f79a2",
+   "Name": "Tear Off",
+   "DestroyOnLoad": true,
+   "Parent": "28b1f7e75645d45f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.047,
+      -0.134,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0165,
+      0.047,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.9,
+       0.9,
+       0.88
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "04f2ad10c49e0b8f",
+   "Name": "Phone Number",
+   "DestroyOnLoad": true,
+   "Parent": "28b1f7e75645d45f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.047,
+      -0.136,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -90.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "555-0142",
+     "Size": 0.014,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.04,
+      0.04,
+      0.045
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "6ac1aaad95ffff9d",
+   "Name": "Tear Off",
+   "DestroyOnLoad": true,
+   "Parent": "28b1f7e75645d45f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.047,
+      -0.134,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0165,
+      0.047,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.9,
+       0.9,
+       0.88
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "314a04108792a923",
+   "Name": "Phone Number",
+   "DestroyOnLoad": true,
+   "Parent": "28b1f7e75645d45f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.047,
+      -0.136,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -90.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "555-0142",
+     "Size": 0.014,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.04,
+      0.04,
+      0.045
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "150cd93250cd31bf",
+   "Name": "Answer To The Ad",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.154,
+      1.5,
+      4.62
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      -8.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Member",
+     "Id": "bass"
+    }
+   ]
+  },
+  {
+   "GUID": "79cd516b9c27fe00",
+   "Name": "Masking Tape",
+   "DestroyOnLoad": true,
+   "Parent": "150cd93250cd31bf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.16,
+      0.0315,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.98,
+       0.78,
+       0.34
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "299333e3274cd911",
+   "Name": "Found One",
+   "DestroyOnLoad": true,
+   "Parent": "150cd93250cd31bf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "FOUND ONE!",
+     "Size": 0.044,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.55,
+      0.026,
+      0.023
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "689e2df3ca752b58",
+   "Name": "Jules's Apron",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.335,
+      0.635,
+      4.47
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/ShiftApron.obj"
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Member",
+     "Id": "bass",
+     "Candidate": "jules"
+    }
+   ]
+  },
+  {
+   "GUID": "1e8bb918725217e7",
+   "Name": "Ness Was Here",
+   "DestroyOnLoad": true,
+   "Parent": "79ec6ee40310bf52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Member",
+     "Id": "bass",
+     "Candidate": "ness"
+    }
+   ]
+  },
+  {
+   "GUID": "465fd189b6b16072",
+   "Name": "Kick Mark",
+   "DestroyOnLoad": true,
+   "Parent": "1e8bb918725217e7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.014,
+      4.113
+     ],
+     "Rotation": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.0015,
+      0.0255
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "15bcaee398485a6a",
+   "Name": "White Tape",
+   "DestroyOnLoad": true,
+   "Parent": "1e8bb918725217e7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.51,
+      0.009,
+      4.15
+     ],
+     "Rotation": [
+      0.0,
+      22.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/GafferRoll.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "3cd2dfa164449641",
+   "Name": "Tour Passes",
+   "DestroyOnLoad": true,
+   "Parent": "28cd3980cb877d4b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.17,
+      1.206,
+      5.1
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "06238a93f1dd27da",
+   "Name": "Basement Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.6,
+      -0.0017,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      2.4997
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement"
+    }
+   ]
+  },
+  {
+   "GUID": "5860eaa03815b02a",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "06238a93f1dd27da",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.0078125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3aa01c1b3acc27cb",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "06238a93f1dd27da",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1d38f2bed8d7b921",
+   "Name": "Last Train Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.5,
+      -0.0001,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      2.8568
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s02-busking"
+    }
+   ]
+  },
+  {
+   "GUID": "582b4b6edc39741b",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "1d38f2bed8d7b921",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.1328125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7381184788f7d813",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "1d38f2bed8d7b921",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "44a70595fefaac52",
+   "Name": "Coffee Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.4,
+      -0.0019,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -1.6567
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s03-coffee-shop"
+    }
+   ]
+  },
+  {
+   "GUID": "633697ac98fe304b",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "44a70595fefaac52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.2578125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4d06ca5b7199ead2",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "44a70595fefaac52",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "37222cc129fc4bf2",
+   "Name": "Dead End Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.3,
+      -0.0015,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.4004
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s04-dive-bar"
+    }
+   ]
+  },
+  {
+   "GUID": "381a93be38369af0",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "37222cc129fc4bf2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.3828125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "13ea8ef791b9fdd5",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "37222cc129fc4bf2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f782ef5e245aef0",
+   "Name": "Legion Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.2,
+      0.0022,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -1.7596
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s05-legion"
+    }
+   ]
+  },
+  {
+   "GUID": "6171f0497b8ec3e6",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "3f782ef5e245aef0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.5078125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3e2f2ef072904f2d",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "3f782ef5e245aef0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "176c39efd816a1b2",
+   "Name": "All Skate Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      -0.0026,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.8743
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s06-roller-rink"
+    }
+   ]
+  },
+  {
+   "GUID": "234afb027c307dd5",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "176c39efd816a1b2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.6328125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6a27ec03ebf5cf63",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "176c39efd816a1b2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "50bc7040c5688d22",
+   "Name": "Night Shift Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.0012,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.7191
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s07-pledge-drive"
+    }
+   ]
+  },
+  {
+   "GUID": "6b8e5f756d90c170",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "50bc7040c5688d22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.7578125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3504663788731643",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "50bc7040c5688d22",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2ebee62bb3c2de8f",
+   "Name": "Food Court Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      -0.0002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.7444
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s08-food-court"
+    }
+   ]
+  },
+  {
+   "GUID": "53d6775d4ea51e48",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "2ebee62bb3c2de8f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.8828125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "67e30bbce01651e0",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "2ebee62bb3c2de8f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "755202c060e7be0d",
+   "Name": "Drive In Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.2,
+      0.0004,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -0.4561
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s09-drive-in"
+    }
+   ]
+  },
+  {
+   "GUID": "7cbcf4497091c98a",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "755202c060e7be0d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.0078125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6214a770a0150ec8",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "755202c060e7be0d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4fc58c4c54cb2f6a",
+   "Name": "Steel Mill Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.3,
+      -0.0014,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.3767
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s10-steel-mill"
+    }
+   ]
+  },
+  {
+   "GUID": "338a933fe4e0e10a",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "4fc58c4c54cb2f6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.1328125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "04eb3c4964a689f4",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "4fc58c4c54cb2f6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2c3e7394029a42a4",
+   "Name": "Gardens Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.4,
+      0.0002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.7808
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s11-gardens"
+    }
+   ]
+  },
+  {
+   "GUID": "51f46ebb929768e6",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "2c3e7394029a42a4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.2578125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5a8589b340732d01",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "2c3e7394029a42a4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "772403095324bb56",
+   "Name": "Stadium Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.5,
+      0.0027,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -1.3397
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s12-stadium"
+    }
+   ]
+  },
+  {
+   "GUID": "22b9777d6680b192",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "772403095324bb56",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.3828125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7ad613d27b51f968",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "772403095324bb56",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4595ba5e76a516b6",
+   "Name": "Horizon Pass",
+   "DestroyOnLoad": true,
+   "Parent": "3cd2dfa164449641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.6,
+      -0.002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.6023
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s13-event-horizon"
+    }
+   ]
+  },
+  {
+   "GUID": "5affb532ae17798d",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "4595ba5e76a516b6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.5078125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1719c57c27b81e44",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "4595ba5e76a516b6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
     }
    ]
   }

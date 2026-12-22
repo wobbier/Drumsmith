@@ -573,6 +573,7 @@ private:
     void DressMember( Member& ioMember, const BandRoster::Member& inLook );
     void UpdateMembers( float inDeltaTime );
     std::vector<EntityHandle> m_hangouts;   // the room's HideoutMember markers
+    std::vector<EntityHandle> m_memberProps; // props that change at an audition
 
     // The song library is up over the room (SetLibraryMode).
     bool m_library = false;

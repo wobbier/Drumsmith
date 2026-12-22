@@ -6,9 +6,10 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Venues"))
 from set_pieces import cabinet, door_panel, opener, organ, pa_top, pail, rotary_cabinet
 from laundry import SHIRTS, clothesline, hanging_shirt
-from basement_props import floor_heater, furnace, mini_fridge, water_heater
-from garage_props import bench_vise, portable_tv, portastudio, push_mower, sleeping_tabby, ten_speed
-from rehearsal_props import count_in_lamp, signed_head_hoop, tape_reel, tour_road_case
+from basement_props import cafe_breakfast, floor_heater, furnace, home_video, mini_fridge, practice_leads, service_runs, water_heater
+from garage_props import bench_vise, garage_details, portable_tv, portastudio, push_mower, sleeping_tabby, ten_speed
+from rehearsal_props import count_in_lamp, room_14_props, signed_head_hoop, tape_reel, tour_road_case
+from studio_props import canopy, curtain, induction_ring, mic_loom, scarf_and_mug
 from story_afterlife_mesh import Mesh, palette_png, write_mtl
 
 FOLDER = Path(__file__).resolve().parents[2] / "Assets/Hideout/Models"
@@ -421,6 +422,9 @@ if __name__ == "__main__":
                  busking_bucket(), espresso_brush_tin(), first_tip_coin(),
                  clothesline(), *(hanging_shirt(*shirt) for shirt in SHIRTS),
                  floor_heater(), furnace(), mini_fridge(), water_heater(),
+                 service_runs(), practice_leads(), home_video(), cafe_breakfast(),
+                 *garage_details(), *room_14_props(),
+                 canopy(), curtain(), induction_ring(), mic_loom(), scarf_and_mug(),
                  tape_reel(), signed_head_hoop(), count_in_lamp(), tour_road_case(),
                  egg_shaker(), booth_mic(), lava_lamp_housing(), ten_speed(), push_mower(), portastudio(), portable_tv(), sleeping_tabby(), bench_vise()):
         prop.write(FOLDER, "HideoutProps")

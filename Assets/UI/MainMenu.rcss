@@ -328,6 +328,33 @@ body.studio #hideout-reveal span { color: #f3e3bf; letter-spacing: 2dp; }
 body.studio #hideout-focus { background-color: #160f0ae8; border-right: 3dp #c9a55a; }
 body.studio #hideout-focus h1 { letter-spacing: 3dp; color: #f3e3bf; }
 body.studio #hideout-corner .corner-link { decorator: vertical-gradient( #e2c27ce0 #a8823ee0 ); background-color: transparent; color: #2a1d0a; letter-spacing: 1dp; }
+
+/* The projected stations have a 14.5% by 6.6% spacing budget at 16:9.
+   Keep the signs and the header inside it even in a small game view. */
+@media (max-width: 1536dp) {
+    #room-menu .station-label { box-sizing: border-box; width: 12.6vw; margin-left: -6.3vw; margin-top: -3.5vw; padding: 0.2vw 0.25vw; }
+    #room-menu .station-label .station-name { font-size: 1.72vw; white-space: nowrap; }
+    body.studio #room-menu .station-name { font-size: 1.51vw; letter-spacing: 0.09vw; }
+    #hideout #hideout-header { width: 31vw; padding: 0.85vw 1.1vw; }
+    #hideout-header .hideout-logo { width: 15vw; }
+    #hideout #hideout-header .hideout-room { font-size: 2vw; margin: 0.45vw 0 0; }
+    #hideout #hideout-header .hideout-goal { font-size: 1.42vw; margin-top: 0.25vw; }
+    #hideout #hideout-header .hideout-funds { font-size: 1.36vw; margin-top: 0.25vw; }
+    #hideout #hideout-header .band-link { font-size: 1.32vw; margin-top: 0.36vw; }
+    #room-menu #hideout-corner .corner-link { margin-right: 0.7vw; padding: 0.38vw 0.75vw; font-size: 1.46vw; }
+    #menu-foot { left: 37%; width: 34vw; margin-left: -17vw; }
+    #menu-foot #menu-legend span { padding: 0.18vw 0.38vw; margin: 0 0.28vw; letter-spacing: 0; font-size: 1.04vw; }
+    body.hideout #menu-foot #menu-hint { padding: 0.35vw 0.6vw; font-size: 1.5vw; }
+}
+@media (max-width: 1200dp) {
+    body.hideout #track-radio { height: 112dp; }
+    body.hideout .radio-art { width: 112dp; height: 112dp; }
+    body.hideout .radio-caption { display: none; }
+    body.hideout #radio-title { font-size: 17dp; margin-bottom: 2dp; }
+    body.hideout #radio-artist { font-size: 14dp; }
+    body.hideout .radio-controls { gap: 5dp; margin-top: 4dp; }
+    body.hideout #radio-skip, body.hideout #radio-play, body.hideout #radio-pause { padding: 6dp; font-size: 14dp; }
+}
 /* The wishlist's SHOW ME, and the second line of a shown item (how to get it). */
 .wish-row .wish-name { display: block; flex: 1; }
 .wish-row .wish-show { display: block; width: auto; padding: 3dp 9dp; font-size: 13dp; font-weight: bold; letter-spacing: 1dp; color: #1a1408; background-color: #ffd166; }

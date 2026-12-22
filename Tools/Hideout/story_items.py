@@ -270,6 +270,9 @@ def place(s, parent, item, pos, yaw=0.0, view=None, key=None, key_yaw=0.0, **opt
     its own, after the rug's, so the tour still frames the rug."""
     name, build = BUILDERS[item]
     e = slot(s, parent, name, item, pos, view)
+    # Without the campaign there is no item definition. An unclaimed slot would
+    # otherwise put every souvenir in a new player's room.
+    e.components[-1]["RequireDefinition"] = True
     e.components[0]["Rotation"] = [0.0, round(yaw, 4), 0.0]
     if item in PREFABS and not options:
         prefab(s, e, PREFABS[item])
@@ -277,6 +280,7 @@ def place(s, parent, item, pos, yaw=0.0, view=None, key=None, key_yaw=0.0, **opt
         build(s, e, **options)
     if key is not None:
         k = slot(s, parent, "Garage Key", item, key)
+        k.components[-1]["RequireDefinition"] = True
         k.components[0]["Rotation"] = [0.0, round(key_yaw, 4), 0.0]
         garage_key(s, k)
     return e

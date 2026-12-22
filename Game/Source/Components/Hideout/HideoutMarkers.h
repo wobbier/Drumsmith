@@ -4,6 +4,9 @@
 #include "Math/Vector3.h"
 #include <string>
 
+class PlayerProfile;
+class Progression;
+
 // Markers placed in a hideout room scene (Assets/Hideout/*.lvl; Docs/Hideout-and-Progression.md),
 // read by the main menu's Hideout. Plain data, like the venue markers.
 
@@ -36,7 +39,7 @@ ME_REGISTER_COMPONENT_FOLDER( HideoutStation, "Hideout" )
 
 // Where an unlockable item stands (CoreGame/Progression.h: an item's Slot). The entity and its
 // children are the item: they are taken out of the room until the item is unlocked. A slot that
-// no item names stays. WhenLocked turns it around: a stand-in for the item (an outline in tape on
+// no item names stays unless it needs a mod's definition. WhenLocked turns it around: a stand-in for the item (an outline in tape on
 // the bench, a note saying what goes there) shown only until the item is unlocked.
 class HideoutItemSlot
     : public Component<HideoutItemSlot>
@@ -49,6 +52,7 @@ public:
 
     std::string Slot;
     bool WhenLocked = false;
+    bool RequireDefinition = false;
     // Where the new items' tour stands to show it, from the middle of its pieces. All zero: back
     // from it toward the doorway, as far as its size needs.
     Vector3 ViewOffset{ 0.f, 0.f, 0.f };
@@ -252,13 +256,20 @@ class HideoutWhen
 {
     ME_REFLECTABLE( HideoutWhen )
 public:
-    enum class When : int { Day = 0, Night, MovingIn, Settled, Menu };
+    enum class When : int { Day = 0, Night, MovingIn, Settled, Menu, Story, Gig, Member };
 
     HideoutWhen();
 
     virtual void Init() final;
 
     When Show = When::Night;
+    // Progression dressing reads the record, independent of what is open to play.
+    std::string Id;         // Story set, side gig or band seat
+    int Songs = 0;          // Story: songs beaten, or the whole set when zero
+    std::string Candidate;  // Member: only this hire, or anyone when empty
+    bool Invert = false;    // Show the earlier version of the prop
+
+    bool MatchesProgress( const Progression& inProgression, const PlayerProfile& inProfile ) const;
 };
 ME_REGISTER_COMPONENT_FOLDER( HideoutWhen, "Hideout" )
 

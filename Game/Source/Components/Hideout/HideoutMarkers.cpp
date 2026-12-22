@@ -1,5 +1,7 @@
 #include "PCH.h"
 #include "HideoutMarkers.h"
+#include "CoreGame/BandRoster.h"
+#include "CoreGame/Progression.h"
 
 ME_REFLECT_ENUM( HideoutStation::Kind, { { "Kit", HideoutStation::Kind::Kit }, { "PracticePad", HideoutStation::Kind::PracticePad }, { "Radio", HideoutStation::Kind::Radio }, { "Laptop", HideoutStation::Kind::Laptop }, { "TrophyWall", HideoutStation::Kind::TrophyWall }, { "Mixer", HideoutStation::Kind::Mixer }, { "GigBoard", HideoutStation::Kind::GigBoard }, { "Door", HideoutStation::Kind::Door }, { "Wishlist", HideoutStation::Kind::Wishlist }, { "Records", HideoutStation::Kind::Records }, { "Slots", HideoutStation::Kind::Slots }, { "Band", HideoutStation::Kind::Band }, { "BandName", HideoutStation::Kind::BandName }, { "VocalTest", HideoutStation::Kind::VocalTest } } )
 
@@ -14,6 +16,7 @@ ME_REFLECT_END()
 ME_REFLECT_BEGIN( HideoutItemSlot )
     ME_FIELD( Slot ).Tooltip( "The slot an item names (Assets/Progression/Progression.json). This entity and its children are hidden until that item is unlocked" );
     ME_FIELD( WhenLocked ).Tooltip( "A stand-in instead: shown only until the slot's item is unlocked" );
+    ME_FIELD( RequireDefinition ).Tooltip( "Keep this slot out of the room if the item is missing, for example when its mod is disabled" );
     ME_FIELD( ViewOffset ).Unit( Reflection::Unit::Meters ).Tooltip( "Where the new items' tour camera stands, from the middle of the item's pieces; all zero picks a spot toward the doorway" );
 ME_REFLECT_END()
 
@@ -64,10 +67,14 @@ ME_REFLECT_BEGIN( HideoutBandName )
     ME_FIELD( FitLetters ).Range( 1, 64 ).Tooltip( "A longer name shrinks the text to keep it this wide" );
 ME_REFLECT_END()
 
-ME_REFLECT_ENUM( HideoutWhen::When, { { "Day", HideoutWhen::When::Day }, { "Night", HideoutWhen::When::Night }, { "MovingIn", HideoutWhen::When::MovingIn }, { "Settled", HideoutWhen::When::Settled }, { "Menu", HideoutWhen::When::Menu } } )
+ME_REFLECT_ENUM( HideoutWhen::When, { { "Day", HideoutWhen::When::Day }, { "Night", HideoutWhen::When::Night }, { "MovingIn", HideoutWhen::When::MovingIn }, { "Settled", HideoutWhen::When::Settled }, { "Menu", HideoutWhen::When::Menu }, { "Story", HideoutWhen::When::Story }, { "Gig", HideoutWhen::When::Gig }, { "Member", HideoutWhen::When::Member } } )
 
 ME_REFLECT_BEGIN( HideoutWhen )
     ME_FIELD( Show ).Tooltip( "Day or Night: by the player's clock. MovingIn: only the first visit after moving into the room. Settled: every visit after. Menu: in the hideout's menu, not behind the song library (whose shelf takes its place)" );
+    ME_FIELD( Id ).Tooltip( "Story set id, completed Gig id or Member seat" );
+    ME_FIELD( Songs ).Range( 0, 100 ).Tooltip( "Story songs beaten in this set. Zero requires a passed set" );
+    ME_FIELD( Candidate ).Tooltip( "Member only. Leave empty for any hire in this seat" );
+    ME_FIELD( Invert ).Tooltip( "Show before the Story, Gig or Member condition is met" );
 ME_REFLECT_END()
 
 ME_REFLECT_ENUM( HideoutRecords::Kind, { { "Shelf", HideoutRecords::Kind::Shelf }, { "Crate", HideoutRecords::Kind::Crate }, { "Wall", HideoutRecords::Kind::Wall }, { "Tapes", HideoutRecords::Kind::Tapes }, { "Turntable", HideoutRecords::Kind::Turntable } } )
@@ -228,6 +235,42 @@ HideoutWhen::HideoutWhen()
 
 void HideoutWhen::Init()
 {
+}
+
+
+bool HideoutWhen::MatchesProgress( const Progression& inProgression, const PlayerProfile& inProfile ) const
+{
+    bool reached = false;
+    if( Show == When::Member )
+    {
+        BandRoster::Member member;
+        reached = BandRoster::Find( Id, inProgression, inProfile, member )
+            && ( Candidate.empty() || ( member.Candidate && member.Candidate->Id == Candidate ) );
+    }
+    else if( Show == When::Gig )
+    {
+        reached = inProfile.CompletedGigs.count( Id ) != 0;
+    }
+    else if( Show == When::Story )
+    {
+        if( const ProgressionStorySet* set = inProgression.FindStorySet( Id ) )
+        {
+            if( Songs <= 0 )
+            {
+                reached = inProgression.StoryPassed( *set, inProfile );
+            }
+            else
+            {
+                int beaten = 0;
+                for( int song = 0; song < static_cast<int>( set->Songs.size() ); ++song )
+                {
+                    if( Progression::StorySongBeaten( *set, song, inProfile ) ) ++beaten;
+                }
+                reached = beaten >= Songs;
+            }
+        }
+    }
+    return reached != Invert;
 }
 
 
