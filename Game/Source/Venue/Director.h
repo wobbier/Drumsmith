@@ -106,6 +106,13 @@ public:
     float ShotSky() const { return m_shotSky; }
     // How much of a day the scene is under (0 a night, 1 broad daylight): daylight takes less bloom.
     void SetDaylight( float inDay ) { m_daylight = inDay; }
+    // The glow on a close subject (ApplyCloseGlow). FramedHeight: how many metres tall the
+    // picture is at a point, for a camera at inEye aimed at inTarget (a vertical field of view in
+    // degrees), or -1 when the point is out of it. CloseGlowFor: how far a member framed that
+    // tall takes the glow down (0 not at all, 1 all the way), given the stops the lens is
+    // already down for them.
+    static float FramedHeight( const Vector3& inEye, const Vector3& inTarget, float inFov, float inAspect, const Vector3& inPoint );
+    static float CloseGlowFor( float inFramedHeight, float inStops );
     // How much of the note highway is over the picture (0 none, 1 all of it): a story shot tagged
     // leadl / leadr turns its subject clear of it only as far as it is there.
     void SetHighwayShown( float inShown ) { m_highwayShown = inShown < 0.f ? 0.f : inShown > 1.f ? 1.f : inShown; }
@@ -320,6 +327,8 @@ private:
     // small cameras, the one bolted to the guitar, the one run down the pit and the one held up in the crowd.
     static float LensFor( const Plan& inPlan );
     void ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vector3& inSubject, float inFov, bool inCut, float inDeltaTime );
+    // Takes the glow down as the nearest member fills more of the frame (m_closeGlow, ApplyGrade).
+    void ApplyCloseGlow( const Vector3& inEye, const Vector3& inTarget, float inFov, bool inCut, float inDeltaTime );
     // The director's own framing of the band's front line, the drummer not among them: near, far,
     // behind, the close-ups, the neck camera, the hero angle and the long lens on a member (or a
     // duo) out front. Not the venue's camera spots or story shots.
@@ -409,6 +418,7 @@ private:
     Vector3 m_target;
     Vector3 m_up = Vector3::Up;     // rolled only by the neck camera
     float m_closeExposure = 0.f;   // stops taken off for a close subject (ApplyFocus)
+    float m_closeGlow = 0.f;       // how far a member filling the frame takes the glow down (ApplyCloseGlow)
     float m_fov = 45.f;
     int m_framedCut = -2;
     std::string m_framedShot;

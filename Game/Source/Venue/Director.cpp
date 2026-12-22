@@ -39,6 +39,16 @@ namespace
     constexpr double kStoryCutGuard = 1.2;
     // A cut's name while its camera spot isn't on show and its plain shot is taken instead.
     constexpr const char* kHiddenSpotSuffix = " (spot hidden)";
+    // The lens's stops for a close subject, at their most (Director::ApplyFocus).
+    constexpr float kCloseStops = 1.1f;
+    // The glow on a close subject (Director::CloseGlowFor): the picture's height at the nearest
+    // member, in metres, where the glow starts to come down (they stand a fifth of the frame tall)
+    // and where it is all the way down (they fill it); then how much of the glow that takes off,
+    // and how far it raises the glow's threshold.
+    constexpr float kCloseGlowFrom = 10.f;
+    constexpr float kCloseGlowFull = 2.f;
+    constexpr float kCloseGlowCut = 0.7f;
+    constexpr float kCloseGlowLift = 0.8f;
 
     bool StartsWith( const std::string& inText, const char* inPrefix )
     {
@@ -143,6 +153,7 @@ void Director::Clear()
     m_bigEnd = -1000.0;
     m_focus = 8.f;
     m_blur = 0.f;
+    m_closeGlow = 0.f;
     m_footage = 0;
     m_spotDevice.clear();
     m_whiteBalance = 0.f;
@@ -2338,9 +2349,11 @@ void Director::ApplyGrade( float inDeltaTime )
     post.Temperature = m_grade.Temperature + m_whiteBalance;
     post.Tint = m_grade.Tint;
     // (In daylight most of the picture is past a night's threshold: only what is really bright
-    // glows, and less.)
-    post.BloomIntensity = 0.12f * m_grade.Bloom * ( 1.f - 0.6f * m_daylight );
-    post.BloomThreshold = m_grade.BloomThreshold + 0.6f * m_daylight;
+    // glows, and less. So it is when a member fills the frame: ApplyCloseGlow.)
+    // --venue-bloom <scale> scales the glow (0: none), to tell a burnt-out light from a glow.
+    static const float kBloomScale = std::max( CommandLine::GetFloat( "--venue-bloom", 1.f ), 0.f );
+    post.BloomIntensity = 0.12f * m_grade.Bloom * ( 1.f - 0.6f * m_daylight ) * ( 1.f - kCloseGlowCut * m_closeGlow ) * kBloomScale;
+    post.BloomThreshold = m_grade.BloomThreshold + 0.6f * m_daylight + kCloseGlowLift * m_closeGlow;
     post.VignetteIntensity = m_grade.Vignette;
     post.ExposureCompensation = m_grade.Exposure + m_closeExposure + m_hunt + m_plan.Exposure;
     // A home video's standard definition: the venue renders that many lines tall and is scaled up
@@ -2662,7 +2675,7 @@ void Director::ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vecto
     // framings of them aren't. (The drummer's shots, the venue's own camera spots and story
     // shots keep it: they were framed and lit with it, and the Backyard's kit has a worklight of
     // its own that would burn out.)
-    m_closeExposure = m_plan.BuildRig || !OfFrontLine( inPlan ) ? -1.1f * ( 1.f - VenueTiming::Smooth( ( m_focus - 1.5f ) / 10.f ) ) : 0.f;
+    m_closeExposure = m_plan.BuildRig || !OfFrontLine( inPlan ) ? -kCloseStops * ( 1.f - VenueTiming::Smooth( ( m_focus - 1.5f ) / 10.f ) ) : 0.f;
     PostProcess& post = m_main->GetComponent<PostProcess>();
     // Ghosts are see-through, and what is see-through takes the blur of whatever is behind it
     // (Engine/Docs/Depth-of-Field.md): a lens focused on a ghost leaves the ghost soft. So the
@@ -2682,6 +2695,73 @@ void Director::ApplyFocus( const Plan& inPlan, const Vector3& inEye, const Vecto
     post.DoFFocusDistance = m_focus;
     post.DoFAperture = std::clamp( focal * focal * 1080.f / ( 2.f * m_blur * reach * sensor ), 0.7f, 22.f );
     post.DoFMaxBlurRadius = 20.f;
+}
+
+
+float Director::FramedHeight( const Vector3& inEye, const Vector3& inTarget, float inFov, float inAspect, const Vector3& inPoint )
+{
+    const Vector3 aim = inTarget - inEye;
+    if( aim.Length() < 1e-3f )
+    {
+        return -1.f;
+    }
+    const Vector3 forward = aim.Normalized();
+    const Vector3 side = forward.Cross( Vector3::Up );
+    const Vector3 right = side.Length() > 1e-3f ? side.Normalized() : Vector3( 1.f, 0.f, 0.f );
+    const Vector3 up = right.Cross( forward );
+    const float half = std::tan( std::clamp( inFov, 2.f, 120.f ) * 0.5f * kPi / 180.f );
+    const Vector3 to = inPoint - inEye;
+    const float depth = to.Dot( forward );
+    // In the picture, with a figure's own height and width to spare: the point is a chest, and
+    // a member half out of the frame's edge is still most of what is in it.
+    if( depth < 0.2f || std::fabs( to.Dot( up ) ) > depth * half + 0.9f || std::fabs( to.Dot( right ) ) > depth * half * std::max( inAspect, 0.1f ) + 0.4f )
+    {
+        return -1.f;
+    }
+    return 2.f * depth * half;
+}
+
+
+float Director::CloseGlowFor( float inFramedHeight, float inStops )
+{
+    if( inFramedHeight < 0.f )
+    {
+        return 0.f;
+    }
+    // Where the lens is stopped down for a close subject (ApplyFocus) the stop has taken the glow
+    // down with the rest of the picture, and the rooms' close-ups are balanced with that: only
+    // the stops not taken are made up here.
+    const float open = std::clamp( 1.f - inStops / kCloseStops, 0.f, 1.f );
+    return ( 1.f - VenueTiming::Smooth( ( inFramedHeight - kCloseGlowFull ) / ( kCloseGlowFrom - kCloseGlowFull ) ) ) * open;
+}
+
+
+void Director::ApplyCloseGlow( const Vector3& inEye, const Vector3& inTarget, float inFov, bool inCut, float inDeltaTime )
+{
+    // The glow is balanced for the wide picture, as the rig is (ApplyFocus). Its threshold sits
+    // under a lit white: on a figure a tenth of the frame tall that is a soft halo, and on one
+    // that fills the frame it is most of the picture glowing at once, every level of the blur
+    // adding to the next. Kickstart My Heart's roof guitarist, white fur under their key, was a
+    // featureless white shape through the solo's black and white (the concert look has the most
+    // glow of any) and lost their face in colour, with nothing burnt out underneath. So the more
+    // of the frame the nearest member takes, the less glow there is and the brighter a thing has
+    // to be to have any: the lamps behind them keep theirs. How much of the frame they take is
+    // measured from where they are, not read off the shot's kind or its focus: a story shot is
+    // focused wherever its author aimed it.
+    float close = 0.f;
+    if( m_band && m_main && m_main->HasComponent<Camera>() )
+    {
+        const float aspect = m_main->GetComponent<Camera>().GetAspectRatio();
+        for( int member = 0; member < VenueData::MemberCount; ++member )
+        {
+            if( m_band->HasMember( member ) )
+            {
+                close = std::max( close, CloseGlowFor( FramedHeight( inEye, inTarget, inFov, aspect, m_band->ChestOf( member ) ), -m_closeExposure ) );
+            }
+        }
+    }
+    // Eased as the focus is, so a member walking into the picture doesn't step the glow; snapped on a cut.
+    m_closeGlow = inCut ? close : m_closeGlow + ( close - m_closeGlow ) * ( 1.f - std::exp( -std::clamp( inDeltaTime, 0.f, 0.1f ) * 5.f ) );
 }
 
 
@@ -3019,6 +3099,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
     if( spotRoll != 0.f ) up = VenuePlan::CameraSpot::RolledUp( target - eye, spotRoll );
     fov = m_fov;
     ApplyFocus( plan, eye, subject, fov, cut, dt );
+    ApplyCloseGlow( eye, target, fov, cut, dt );
     const bool bolted = plan.Frame == Framing::Neck;
     const float t = static_cast<float>( inSeconds );
     // Handheld shots sway on top of the eased framing, so the easing doesn't damp the sway: a
