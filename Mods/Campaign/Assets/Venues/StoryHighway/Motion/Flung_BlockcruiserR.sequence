@@ -14,7 +14,7 @@
      "Value": [
       0.0,
       0.0,
-      0.0,
+      -0.0,
       0
      ],
      "Interpolation": "Linear"
@@ -24,7 +24,7 @@
      "Value": [
       0.0,
       0.0,
-      0.0,
+      -0.0,
       0
      ],
      "Interpolation": "Linear"
@@ -32,9 +32,9 @@
     {
      "Frame": 123,
      "Value": [
-      3.15,
+      8.47402,
       1.6,
-      9.0,
+      -4.3719,
       0
      ],
      "Interpolation": "Linear"
@@ -42,9 +42,9 @@
     {
      "Frame": 137,
      "Value": [
-      5.95,
+      16.00648,
       0.4,
-      17.0,
+      -8.25804,
       0
      ],
      "Interpolation": "Linear"
@@ -52,9 +52,9 @@
     {
      "Frame": 165,
      "Value": [
-      7.0,
+      18.83115,
       0.0,
-      20.0,
+      -9.71534,
       0
      ],
      "Interpolation": "Linear"
@@ -62,9 +62,9 @@
     {
      "Frame": 400,
      "Value": [
-      7.0,
+      18.83115,
       0.0,
-      20.0,
+      -9.71534,
       0
      ],
      "Interpolation": "Linear"

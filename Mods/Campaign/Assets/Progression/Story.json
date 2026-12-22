@@ -1729,13 +1729,13 @@
        ]
       },
       {
-       "Cue": "section:intro",
+       "Cue": "section:intro|at:0.05",
        "Flags": [
         "cop_watching"
        ]
       },
       {
-       "Cue": "section:verse_1",
+       "Cue": "section:verse_1|at:0.145",
        "Flags": [
         "heli_chase"
        ]
@@ -1747,19 +1747,19 @@
        ]
       },
       {
-       "Cue": "section:chorus_1",
+       "Cue": "section:chorus_1|at:0.24",
        "Flags": [
         "foot_on_monitor"
        ]
       },
       {
-       "Cue": "section:verse_2",
+       "Cue": "section:verse_2|at:0.36",
        "Flags": [
         "cop_radio"
        ]
       },
       {
-       "Cue": "section:chorus_2",
+       "Cue": "section:chorus_2|at:0.455",
        "Flags": [
         "cop_nods"
        ]
@@ -1771,33 +1771,117 @@
        ]
       },
       {
-       "Cue": "section:gtr_solo",
+       "Cue": "section:gtr_solo|at:0.735",
        "Flags": [
         "heli_again"
        ]
       },
       {
-       "Cue": "section:gtr_solo_a|at:0.79",
+       "Cue": "section:gtr_solo+2.678|at:0.735+2.678",
+       "Flags": [
+        "solo_echo"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo+8|at:0.735+8",
+       "Flags": [
+        "solo_lead"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_a|at:0.776",
+       "Flags": [
+        "solo_call"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_a+1.339|at:0.776+1.339",
        "Flags": [
         "roof_solo"
        ]
       },
       {
-       "Cue": "section:gtr_solo_c",
+       "Cue": "section:gtr_solo_a+6.444|at:0.776+6.444",
+       "Flags": [
+        "solo_flash"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b|at:0.814",
+       "Flags": [
+        "solo_kit"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+0.67|at:0.814+0.67",
+       "Flags": [
+        "solo_answer"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+1.339|at:0.814+1.339",
+       "Flags": [
+        "solo_band"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+2.008|at:0.814+2.008",
+       "Flags": [
+        "solo_bend"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+5.356|at:0.814+5.356",
+       "Flags": [
+        "solo_fill"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+6.025|at:0.814+6.025",
+       "Flags": [
+        "solo_response"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+6.695|at:0.814+6.695",
+       "Flags": [
+        "solo_wide"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+7.364|at:0.814+7.364",
+       "Flags": [
+        "solo_throw"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_b+8.201|at:0.814+8.201",
+       "Flags": [
+        "last_driver"
+       ]
+      },
+      {
+       "Cue": "section:gtr_solo_c|at:0.852",
        "Flags": [
         "pedal_jammed"
        ]
       },
       {
-       "Cue": "section:ending",
+       "Cue": "section:ending|at:0.89",
        "Flags": [
         "hood_surf"
        ]
       },
       {
-       "Cue": "section:big_rock_ending",
+       "Cue": "section:big_rock_ending|at:0.923",
        "Flags": [
         "hood_wind"
+       ]
+      },
+      {
+       "Cue": "last_note-11.75",
+       "Flags": [
+        "closing_chase"
        ]
       },
       {
@@ -1814,31 +1898,31 @@
        ]
       },
       {
-       "Cue": "at:0.3",
+       "Cue": "section:postchorus_1|at:0.3",
        "Flags": [
         "cruiser_flips"
        ]
       },
       {
-       "Cue": "at:0.47",
+       "Cue": "section:postchorus_2-3.833|at:0.47",
        "Flags": [
         "roadblock"
        ]
       },
       {
-       "Cue": "at:0.68-6",
+       "Cue": "section:chorus_3-8.68|at:0.68-6",
        "Flags": [
         "ramp_ahead"
        ]
       },
       {
-       "Cue": "at:0.68",
+       "Cue": "section:chorus_3-2.68|at:0.68",
        "Flags": [
         "big_air"
        ]
       },
       {
-       "Cue": "at:0.68+4.0",
+       "Cue": "section:chorus_3+1.32|at:0.68+4.0",
        "Flags": [
         "jump_clear"
        ]

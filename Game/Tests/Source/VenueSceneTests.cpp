@@ -8,6 +8,8 @@
 #include "Venue/VenueScene.h"
 #include "Venue/VenueRegistry.h"
 #include "Venue/Band.h"
+#include "Venue/Director.h"
+#include "Venue/VenueLayout.h"
 #include "ECS/ComponentDetail.h"
 #include "Engine/World.h"
 #include "World/SceneSerializer.h"
@@ -684,4 +686,35 @@ TEST_CASE( "Band: spoken lines are mouthed a syllable at a time" )
     // The last is as long as a syllable is.
     CHECK( notes[3].m_end - notes[3].m_start == doctest::Approx( 0.32f ) );
     CHECK( Band::NotesFromLyrics( {} ).empty() );
+}
+
+
+TEST_CASE( "Venue cameras: authored wide spots keep rapid chart cuts and big moments on the rig" )
+{
+    auto world = MakeVenueWorld();
+    VenuePlan plan;
+    VenuePlan::CameraSpot spot;
+    spot.Tag = "own/cab";
+    spot.Eye = Vector3( -2.f, 3.f, -6.f );
+    plan.Cameras.push_back( spot );
+    spot.Tag = "own/trailer";
+    spot.Eye = Vector3( 4.f, 2.f, -7.f );
+    plan.Cameras.push_back( spot );
+    VenueData venue;
+    venue.m_cameras = { { 0.f, "directed_all" }, { 0.5f, "directed_guitar_cls" }, { 2.f, "directed_all_lt" } };
+    Director director;
+    director.Build( *world, plan, venue, {}, 120.f, 4.f, false, nullptr );
+    REQUIRE( director.CutCount() == 2 );
+    director.OnBigMoment( 0.0, 3.f );
+    for( size_t i = 0; i < plan.Cameras.size(); ++i )
+    {
+        director.Update( i * 2.0, 1.f / 30.f );
+        const Vector3 eye = director.MainCamera()->GetComponent<Transform>().GetPosition() - VenueLayout::kVenueOrigin;
+        CHECK( ( eye - plan.Cameras[i].Eye ).Length() < 0.01f );
+    }
+
+    // An ordinary venue still follows the original chart, even on the same director.
+    plan.Cameras.clear();
+    director.Build( *world, plan, venue, {}, 120.f, 4.f, false, nullptr );
+    CHECK( director.CutCount() == 3 );
 }

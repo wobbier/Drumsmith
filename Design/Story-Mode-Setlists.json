@@ -3720,7 +3720,7 @@
               "Do": "Low on a trailer wheel against the lane markings, rising past the flatbed's edge to the kick pedal."
             },
             {
-              "On": "section:intro",
+              "On": "section:intro|at:0.05",
               "StateAfter": [
                 "cop_watching"
               ],
@@ -3728,12 +3728,12 @@
               "Do": "Head-on through the cruiser's windshield: the cop's eyes on the trailer."
             },
             {
-              "On": "section:verse_1",
+              "On": "section:verse_1|at:0.145",
               "StateAfter": [
                 "heli_chase"
               ],
               "Shot": "story/heli_chase",
-              "Do": "The helicopter: wide on both vehicles, then the operator zooms past the trailer and corrects back onto the drummer."
+              "Do": "From high above the pursuit, zoom past the cab, correct back to the truss and settle on the drummer."
             },
             {
               "On": "section:verse_1a|at:0.19",
@@ -3744,7 +3744,7 @@
               "Do": "Track alongside the driver window as the singer works the wheel."
             },
             {
-              "On": "section:chorus_1",
+              "On": "section:chorus_1|at:0.24",
               "StateAfter": [
                 "foot_on_monitor"
               ],
@@ -3752,7 +3752,7 @@
               "Do": "Ride up the passenger door to the bassist, then pull back over the roof guitarist."
             },
             {
-              "On": "section:verse_2",
+              "On": "section:verse_2|at:0.36",
               "StateAfter": [
                 "cop_radio"
               ],
@@ -3760,7 +3760,7 @@
               "Do": "The cop checks his radio."
             },
             {
-              "On": "section:chorus_2",
+              "On": "section:chorus_2|at:0.455",
               "StateAfter": [
                 "cop_nods"
               ],
@@ -3773,47 +3773,159 @@
                 "freight_pass"
               ],
               "Shot": "story/freight_pass",
-              "Do": "Look forward past the driver mirror as a Pacific Freight cabover bears down. Swing with its trailer as it flashes past."
+              "Do": "Pan from the oncoming Pacific Freight truck back to the driver’s window. Stay with the singer for one more phrase."
             },
             {
-              "On": "section:gtr_solo",
+              "On": "section:gtr_solo|at:0.735",
               "StateAfter": [
                 "heli_again"
               ],
               "Shot": "story/heli_again",
-              "Do": "The helicopter again, both vehicles in frame."
+              "Do": "Follow the rig and pursuit from the police helicopter above the passenger side."
             },
             {
-              "On": "section:gtr_solo_a|at:0.79",
+              "On": "section:gtr_solo+2.678|at:0.735+2.678",
+              "StateAfter": [
+                "solo_echo"
+              ],
+              "Shot": "story/solo_echo",
+              "Do": "Cut to the roof for the answer, then pick up the helicopter pass in progress."
+            },
+            {
+              "On": "section:gtr_solo+8|at:0.735+8",
+              "StateAfter": [
+                "solo_lead"
+              ],
+              "Shot": "story/solo_lead",
+              "Do": "Move in from the driver side for the bend and head throw."
+            },
+            {
+              "On": "section:gtr_solo_a|at:0.776",
+              "StateAfter": [
+                "solo_call"
+              ],
+              "Shot": "story/solo_call",
+              "Do": "Catch the whole band on the call."
+            },
+            {
+              "On": "section:gtr_solo_a+1.339|at:0.776+1.339",
               "StateAfter": [
                 "roof_solo"
               ],
               "Shot": "story/roof_solo",
-              "Do": "Climb past the stacks and arc above the guitarist sitting on the cab roof."
+              "Do": "Cut to the answer and arc above the stacks around the roof guitarist."
             },
             {
-              "On": "section:gtr_solo_c",
+              "On": "section:gtr_solo_a+6.444|at:0.776+6.444",
+              "StateAfter": [
+                "solo_flash"
+              ],
+              "Shot": "story/solo_flash",
+              "Do": "Flash back to the band for two beats in the middle of the riff."
+            },
+            {
+              "On": "section:gtr_solo_b|at:0.814",
+              "StateAfter": [
+                "solo_kit"
+              ],
+              "Shot": "story/solo_kit",
+              "Do": "Start the next call on the kit."
+            },
+            {
+              "On": "section:gtr_solo_b+0.67|at:0.814+0.67",
+              "StateAfter": [
+                "solo_answer"
+              ],
+              "Shot": "story/solo_answer",
+              "Do": "Cut to the guitarist on the roof."
+            },
+            {
+              "On": "section:gtr_solo_b+1.339|at:0.814+1.339",
+              "StateAfter": [
+                "solo_band"
+              ],
+              "Shot": "story/solo_band",
+              "Do": "See the band from the passing lane."
+            },
+            {
+              "On": "section:gtr_solo_b+2.008|at:0.814+2.008",
+              "StateAfter": [
+                "solo_bend"
+              ],
+              "Shot": "story/solo_bend",
+              "Do": "Catch the bend and hold it through the next line."
+            },
+            {
+              "On": "section:gtr_solo_b+5.356|at:0.814+5.356",
+              "StateAfter": [
+                "solo_fill"
+              ],
+              "Shot": "story/solo_fill",
+              "Do": "Cut back to the drummer for the last call."
+            },
+            {
+              "On": "section:gtr_solo_b+6.025|at:0.814+6.025",
+              "StateAfter": [
+                "solo_response"
+              ],
+              "Shot": "story/solo_response",
+              "Do": "The guitarist answers from above the stacks."
+            },
+            {
+              "On": "section:gtr_solo_b+6.695|at:0.814+6.695",
+              "StateAfter": [
+                "solo_wide"
+              ],
+              "Shot": "story/solo_wide",
+              "Do": "The whole band from the passenger side."
+            },
+            {
+              "On": "section:gtr_solo_b+7.364|at:0.814+7.364",
+              "StateAfter": [
+                "solo_throw"
+              ],
+              "Shot": "story/solo_throw",
+              "Do": "Punch in on the last head throw."
+            },
+            {
+              "On": "section:gtr_solo_b+8.201|at:0.814+8.201",
+              "StateAfter": [
+                "last_driver"
+              ],
+              "Shot": "story/last_driver",
+              "Do": "Hold the singer at the wheel before the footwell reveal."
+            },
+            {
+              "On": "section:gtr_solo_c|at:0.852",
               "StateAfter": [
                 "pedal_jammed"
               ],
               "Shot": "story/pedal_jammed",
-              "Do": "Down in the footwell: a mic stand jammed onto the gas pedal, wedged against the seat back. Rise up it to the empty seat and the wheel nobody is holding, and out through the windscreen to the singer climbing out onto the bonnet. This is what kills them."
+              "Do": "Follow the mic stand from the gas pedal to the empty seat and wheel. Rise to reveal the singer through the windshield in a single unbroken move."
             },
             {
-              "On": "section:ending",
+              "On": "section:ending|at:0.89",
               "StateAfter": [
                 "hood_surf"
               ],
               "Shot": "story/hood_surf",
-              "Do": "Beside the bonnet, low: the singer on it, one foot on the bonnet and the other at the foot of the windscreen, leaning into the wind with a mic stand in both hands. Swing round ahead of the nose onto their face."
+              "Do": "Beside the hood, the singer leans into the wind. Swing around the nose for a close view of their face."
             },
             {
-              "On": "section:big_rock_ending",
+              "On": "section:big_rock_ending|at:0.923",
               "StateAfter": [
                 "hood_wind"
               ],
               "Shot": "story/hood_wind",
               "Do": "Low ahead of the grille looking back up at the singer, rise up the side and settle behind their shoulder over the cab, the road and the oncoming lights ahead."
+            },
+            {
+              "On": "last_note-11.75",
+              "StateAfter": [
+                "closing_chase"
+              ],
+              "Shot": "story/closing_chase",
+              "Do": "The cruisers close in behind the kit before the trailer breaks loose."
             },
             {
               "On": "last_note-5",
@@ -3833,7 +3945,7 @@
               "Do": "Road level, once the helicopter has had its look: the band lies on the asphalt, one drumstick just beyond the drummer's fingers. Held through the rest of the outro, the fire and the sirens, into Free Bird."
             },
             {
-              "On": "at:0.3",
+              "On": "section:postchorus_1|at:0.3",
               "StateAfter": [
                 "cruiser_flips"
               ],
@@ -3841,15 +3953,15 @@
               "Do": "The cruiser on the left quarter clips the oncoming lane and goes over and over, left behind burning."
             },
             {
-              "On": "at:0.47",
+              "On": "section:postchorus_2-3.833|at:0.47",
               "StateAfter": [
                 "roadblock"
               ],
               "Shot": "story/roadblock",
-              "Do": "Two cruisers nose to nose across the road, barrels and trestles: seen from over the cab, the rig goes straight through."
+              "Do": "Swing from over the cab to the right as the rig splits the two cruisers and smashes through the barriers."
             },
             {
-              "On": "at:0.68-6",
+              "On": "section:chorus_3-8.68|at:0.68-6",
               "StateAfter": [
                 "ramp_ahead"
               ],
@@ -3857,15 +3969,15 @@
               "Do": "Over the cab: road works coming up the middle lanes. ROAD WORK AHEAD signs, barrels with flashing lamps, and under the lighting masts a ramp of spoil and steel plates."
             },
             {
-              "On": "at:0.68",
+              "On": "section:chorus_3-2.68|at:0.68",
               "StateAfter": [
                 "big_air"
               ],
               "Shot": "story/big_air",
-              "Do": "From the verge, low: the rig goes up the ramp, the whole of it leaves the road and comes down in sparks. The cruiser behind takes the ramp after it."
+              "Do": "Track alongside the rig as it takes the ramp, clears the road and lands in sparks. The cruiser follows."
             },
             {
-              "On": "at:0.68+4.0",
+              "On": "section:chorus_3+1.32|at:0.68+4.0",
               "StateAfter": [
                 "jump_clear"
               ],

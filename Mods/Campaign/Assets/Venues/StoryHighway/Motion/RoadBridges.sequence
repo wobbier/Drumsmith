@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "RoadBridges",
  "FrameRate": 30,
- "DurationFrames": 120,
+ "DurationFrames": 240,
  "Tracks": [
   {
    "Binding": "Body",
@@ -20,11 +20,11 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 120,
+     "Frame": 240,
      "Value": [
       0,
       0,
-      -192.0,
+      -384.0,
       0
      ],
      "Interpolation": "Linear"

@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "Jump",
  "FrameRate": 30,
- "DurationFrames": 86,
+ "DurationFrames": 110,
  "Tracks": [
   {
    "Binding": "Body",
@@ -20,120 +20,20 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 2,
-     "Value": [
-      0,
-      -0.0764,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 4,
-     "Value": [
-      0,
-      -0.1991,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 6,
-     "Value": [
-      0,
-      -0.368,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 8,
-     "Value": [
-      0,
-      -0.5831,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 10,
-     "Value": [
-      0,
-      -0.8444,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 12,
-     "Value": [
-      0,
-      -1.152,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 14,
-     "Value": [
-      0,
-      -1.5058,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 16,
-     "Value": [
-      0,
-      -1.8947,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 18,
-     "Value": [
-      0,
-      -2.2526,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 20,
-     "Value": [
-      0,
-      -2.5684,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 22,
-     "Value": [
-      0,
-      -2.8421,
-      0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
      "Frame": 24,
      "Value": [
       0,
-      -3.0737,
+      -0.0,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 25,
+     "Value": [
+      0,
+      -0.0,
       0,
       0
      ],
@@ -143,7 +43,17 @@
      "Frame": 26,
      "Value": [
       0,
-      -3.2632,
+      -0.0,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 27,
+     "Value": [
+      0,
+      -0.0,
       0,
       0
      ],
@@ -153,7 +63,17 @@
      "Frame": 28,
      "Value": [
       0,
-      -3.4105,
+      -0.02479,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 29,
+     "Value": [
+      0,
+      -0.25146,
       0,
       0
      ],
@@ -163,7 +83,17 @@
      "Frame": 30,
      "Value": [
       0,
-      -3.5158,
+      -0.47813,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 31,
+     "Value": [
+      0,
+      -0.70479,
       0,
       0
      ],
@@ -173,7 +103,17 @@
      "Frame": 32,
      "Value": [
       0,
-      -3.5789,
+      -0.93146,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 33,
+     "Value": [
+      0,
+      -1.15813,
       0,
       0
      ],
@@ -183,7 +123,17 @@
      "Frame": 34,
      "Value": [
       0,
-      -3.6,
+      -1.38479,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 35,
+     "Value": [
+      0,
+      -1.61146,
       0,
       0
      ],
@@ -193,7 +143,17 @@
      "Frame": 36,
      "Value": [
       0,
-      -3.5789,
+      -1.82623,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 37,
+     "Value": [
+      0,
+      -2.0246,
       0,
       0
      ],
@@ -203,7 +163,17 @@
      "Frame": 38,
      "Value": [
       0,
-      -3.5158,
+      -2.21207,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 39,
+     "Value": [
+      0,
+      -2.38865,
       0,
       0
      ],
@@ -213,7 +183,7 @@
      "Frame": 40,
      "Value": [
       0,
-      -3.4105,
+      -2.55432,
       0,
       0
      ],
@@ -223,7 +193,7 @@
      "Frame": 42,
      "Value": [
       0,
-      -3.2632,
+      -2.85297,
       0,
       0
      ],
@@ -233,7 +203,7 @@
      "Frame": 44,
      "Value": [
       0,
-      -3.0737,
+      -3.10801,
       0,
       0
      ],
@@ -243,7 +213,7 @@
      "Frame": 46,
      "Value": [
       0,
-      -2.8421,
+      -3.31946,
       0,
       0
      ],
@@ -253,7 +223,7 @@
      "Frame": 48,
      "Value": [
       0,
-      -2.5684,
+      -3.48731,
       0,
       0
      ],
@@ -263,7 +233,7 @@
      "Frame": 50,
      "Value": [
       0,
-      -2.2526,
+      -3.61155,
       0,
       0
      ],
@@ -273,7 +243,7 @@
      "Frame": 52,
      "Value": [
       0,
-      -1.8947,
+      -3.6922,
       0,
       0
      ],
@@ -283,7 +253,7 @@
      "Frame": 54,
      "Value": [
       0,
-      -1.4947,
+      -3.72925,
       0,
       0
      ],
@@ -293,7 +263,7 @@
      "Frame": 56,
      "Value": [
       0,
-      -1.0526,
+      -3.72269,
       0,
       0
      ],
@@ -303,7 +273,7 @@
      "Frame": 58,
      "Value": [
       0,
-      -0.5684,
+      -3.67254,
       0,
       0
      ],
@@ -313,7 +283,7 @@
      "Frame": 60,
      "Value": [
       0,
-      -0.0421,
+      -3.57879,
       0,
       0
      ],
@@ -323,7 +293,7 @@
      "Frame": 62,
      "Value": [
       0,
-      0.1325,
+      -3.44143,
       0,
       0
      ],
@@ -333,7 +303,7 @@
      "Frame": 64,
      "Value": [
       0,
-      0.119,
+      -3.26048,
       0,
       0
      ],
@@ -343,7 +313,7 @@
      "Frame": 66,
      "Value": [
       0,
-      0.04,
+      -3.03592,
       0,
       0
      ],
@@ -353,7 +323,7 @@
      "Frame": 68,
      "Value": [
       0,
-      -0.0201,
+      -2.76777,
       0,
       0
      ],
@@ -363,7 +333,7 @@
      "Frame": 70,
      "Value": [
       0,
-      -0.0347,
+      -2.45602,
       0,
       0
      ],
@@ -373,7 +343,7 @@
      "Frame": 72,
      "Value": [
       0,
-      -0.02,
+      -2.10066,
       0,
       0
      ],
@@ -383,7 +353,7 @@
      "Frame": 74,
      "Value": [
       0,
-      -0.0011,
+      -1.70171,
       0,
       0
      ],
@@ -393,7 +363,7 @@
      "Frame": 76,
      "Value": [
       0,
-      0.0081,
+      -1.25916,
       0,
       0
      ],
@@ -403,7 +373,7 @@
      "Frame": 78,
      "Value": [
       0,
-      0.0072,
+      -0.773,
       0,
       0
      ],
@@ -413,7 +383,17 @@
      "Frame": 80,
      "Value": [
       0,
-      0.0024,
+      -0.24325,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 81,
+     "Value": [
+      0,
+      0,
       0,
       0
      ],
@@ -423,108 +403,21 @@
      "Frame": 82,
      "Value": [
       0,
-      -0.0,
+      0,
       0,
       0
      ],
      "Interpolation": "Linear"
     },
     {
-     "Frame": 84,
+     "Frame": 110,
      "Value": [
       0,
-      -0.0,
       0,
-      0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 86,
-     "Value": [
-      0,
-      -0.0,
       0,
       0
      ],
      "Interpolation": "Linear"
-    }
-   ]
-  },
-  {
-   "Binding": "Body",
-   "Component": "Transform",
-   "Property": "Rotation",
-   "Keys": [
-    {
-     "Frame": 0,
-     "Value": [
-      0.0,
-      0.0,
-      0.0,
-      1.0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 6,
-     "Value": [
-      0.0305385,
-      0.0,
-      0.0,
-      0.9995336
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 15,
-     "Value": [
-      0.0479781,
-      0.0,
-      0.0,
-      0.9988484
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 34,
-     "Value": [
-      0.0130893,
-      9.14e-05,
-      0.0069807,
-      0.99989
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 60,
-     "Value": [
-      -0.0305385,
-      0.0,
-      0.0,
-      0.9995336
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 67,
-     "Value": [
-      0.0078539,
-      0.0,
-      0.0,
-      0.9999692
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 86,
-     "Value": [
-      0.0,
-      0.0,
-      0.0,
-      1.0
-     ],
-     "Interpolation": "SmoothStep"
     }
    ]
   }

@@ -911,6 +911,17 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
         {
             m_endTime = std::min( m_endTime, event.m_time );
         }
+        // Kickstart's play_solo lasts well into the freestyle ending. When
+        // the solo marker releases at the coda, rejoin the band on that beat.
+        if( event.m_name == "coda" && std::any_of( inVenue.m_guitarSolos.begin(), inVenue.m_guitarSolos.end(),
+            [&]( const auto& solo ) { return std::abs( solo.m_end - event.m_time ) < 0.015f; } ) )
+        {
+            auto& states = m_members[VenueData::Guitar].States;
+            size_t i = 0;
+            const auto* state = VenueTiming::CueAt( states, event.m_time, &i );
+            if( state && state->m_name == "play_solo" && state->m_time < event.m_time )
+                states.insert( states.begin() + i + 1, { event.m_time, "intense" } );
+        }
     }
     const bool keys = !inVenue.m_keysStrums.empty() || !inVenue.m_bandStates[VenueData::Keys].empty();
 
@@ -1651,14 +1662,24 @@ std::string Band::StateOf( int inMember, double inSeconds ) const
 }
 
 
+const std::vector<VenueData::SpanData>& Band::MicLines( int inMember ) const
+{
+    // A backing line still moves the mouth (Singing), but only a physical
+    // stand calls for a step or a lean. The truck roof and cab have neither.
+    static const std::vector<VenueData::SpanData> noStand;
+    return HasMember( inMember ) && m_members[inMember].MicStand && m_stripped < 0.f ? m_singalong : noStand;
+}
+
+
 float Band::AtSingalong( int inMember, double inSeconds ) const
 {
     // 1 through a member's singalong span, easing from and back to 0 over the 0.4 s around it.
     constexpr float kEase = 0.4f;
     const float t = static_cast<float>( inSeconds );
-    auto it = std::upper_bound( m_singalong.begin(), m_singalong.end(), t + kEase, []( float time, const VenueData::SpanData& s ) { return time < s.m_start; } );
+    const auto& lines = MicLines( inMember );
+    auto it = std::upper_bound( lines.begin(), lines.end(), t + kEase, []( float time, const VenueData::SpanData& s ) { return time < s.m_start; } );
     float nearest = kEase;
-    while( it != m_singalong.begin() )
+    while( it != lines.begin() )
     {
         --it;
         if( t - it->m_start > 30.f )
@@ -1670,7 +1691,7 @@ float Band::AtSingalong( int inMember, double inSeconds ) const
             nearest = std::min( nearest, std::max( { 0.f, it->m_start - t, t - it->m_end } ) );
         }
     }
-    return 1.f - VenueTiming::Smooth( nearest / kEase );
+    return ( 1.f - m_air ) * ( 1.f - VenueTiming::Smooth( nearest / kEase ) );
 }
 
 
@@ -1830,17 +1851,11 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
     const std::string state = StateOf( VenueData::Drums, inSeconds );
     const bool intense = VenueTiming::Contains( state, "intense" );
     const bool idle = state == "idle" || state == "idle_realtime";
-    const float pulse = Pulse( inBeat );
+    const float pulse = SoftPulse( inBeat );
     pose.Lean = 12.f + ( intense ? 8.f * pulse : 2.f * pulse );
     pose.Nod = idle ? 4.f * std::sin( static_cast<float>( inSeconds ) * 0.7f + ioMember.Phase ) : ( intense ? 26.f : 9.f ) * pulse - 4.f;
     pose.HeadTurn = idle ? 20.f * std::sin( static_cast<float>( inSeconds ) * 0.31f + ioMember.Phase ) : 0.f;
-    float open = 0.f;
-    if( Singing( VenueData::Drums, inSeconds, &open ) )
-    {
-        pose.Mouth = open;
-        pose.HeadTurn = -35.f;    // toward the mic, on their left
-        pose.Nod = -4.f;
-    }
+    Singing( VenueData::Drums, inSeconds, &pose.Mouth );
 
     // Kit reactions as strokes land.
     const Stroke* contact[2] = {};
@@ -1928,11 +1943,12 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
     pose.Lean = std::min( pose.Lean + stretch.z * 38.f, 25.f );
     // Leaning in, the head stays up: they're looking at what they're reaching for.
     pose.Nod *= 1.f - std::clamp( glm::length( stretch ) / 0.2f, 0.f, 0.7f );
-    if( !idle && pose.Mouth <= 0.f )
-    {
-        // Eyes on the kit, toward the hands (unless they're at the mic).
-        pose.HeadTurn = std::clamp( reach.x * 30.f, -25.f, 25.f );
-    }
+    // Turn from the hands toward the mic on the left over the whole line.
+    // Keep a smaller nod while singing and ease back to the full stroke.
+    if( !idle ) pose.HeadTurn = std::clamp( reach.x * 30.f, -25.f, 25.f );
+    const float atMic = AtSingalong( VenueData::Drums, inSeconds );
+    pose.HeadTurn = glm::mix( pose.HeadTurn, -35.f, atMic );
+    pose.Nod = glm::mix( pose.Nod, -4.f + 7.f * pulse, atMic );
     // A kick rocks the shoulders.
     {
         const auto& kicks = m_strokes[static_cast<int>( Limb::RightFoot )];
@@ -2280,7 +2296,7 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
 {
     Performer::Pose& pose = ioMember.Pose;
     pose = Performer::Pose();
-    const StringMotion::Chart chart{ ioMember.States, m_drumTimes, ioMember.Strums, m_beats, m_singalong, m_bpm, m_endTime,
+    const StringMotion::Chart chart{ ioMember.States, m_drumTimes, ioMember.Strums, m_beats, MicLines( inIndex ), m_bpm, m_endTime,
         inIndex == VenueData::Bass, ioMember.GeneratedStrums };
     StringMotion::Cue cue = StringMotion::Sample( chart, static_cast<float>( inSeconds ), inBeat, inEnergy );
     cue.Planted = ioMember.Carried || ioMember.Station || m_air > 0.f || m_down > 0.f || m_stripped >= 0.f;
@@ -2707,6 +2723,13 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
         const float pulse = SoftPulse( inBeat );
         pose.Lean = stationed ? 5.f + 2.f * pulse : 8.f;
         pose.Nod = singing ? -5.f + 3.f * pose.Mouth : ( stationed ? 13.f : -3.f ) + 4.f * pulse;
+        if( seated )
+        {
+            // The handheld mic follows the face. Keep time through held
+            // syllables without moving the hand on the steering wheel.
+            pose.Lean += 2.f * pulse;
+            pose.Nod = -4.f + 8.f * pulse + 1.5f * pose.Mouth;
+        }
         pose.Side = ( stationed ? 2.f : 4.f ) * std::sin( static_cast<float>( inBeat ) * kPi * 0.5f );
         for( auto& arm : pose.Arms )
         {

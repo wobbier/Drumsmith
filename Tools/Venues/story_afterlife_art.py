@@ -31,6 +31,10 @@ SUN_U, SUN_V = 0.68, 0.6     # where the heaven sky's sun sits (sky_dome's u, v)
 
 def _draw(name, path):
     S = 256
+    if name == 'HighwaySigns':
+        with open(os.path.join(ROOT, 'Art', 'Venues', 'StoryHighway', 'Signs.png'), 'rb') as src:
+            save_bytes(path, src.read())
+        return
     if name == 'Asphalt':
         n, fine, cr = Tile(S, 11, 4, 5), Tile(S, 12, 64, 2), cells(S, 13, 5)
 
@@ -221,25 +225,14 @@ def _draw(name, path):
             if y > 236 and (x // 16) % 2:
                 c = (0.95, 0.7, 0.2)
             return c
-    elif name in ('Billboard', 'BillboardHell', 'RoadWork', 'MileMarker', 'Emergency'):
+    elif name in ('MileMarker', 'Emergency'):
         if name == 'Emergency':
-            lit, bg, fg, small = text_mask(['EMERGENCY'], S, S, 4), (0.6, 0.03, 0.03), (0.95, 0.95, 0.95), set()
-        elif name == 'BillboardHell':
-            lit, bg, fg, small = text_mask(['HELL', 'IS REAL'], S, S, 5), (0.012, 0.012, 0.012), (0.95, 0.95, 0.95), set()
-        elif name == 'RoadWork':
-            lit, bg, fg, small = text_mask(['ROAD', 'WORK', 'AHEAD'], S, S, 6), (0.95, 0.42, 0.04), (0.02, 0.02, 0.02), set()
-        elif name == 'Billboard':
-            lit, bg, fg = text_mask(['PREPARE', 'TO MEET GOD'], S, S, 3), (0.02, 0.03, 0.12), (0.95, 0.93, 0.8)
-            small = text_mask(['', '', '', '', '', 'NEXT EXIT'], S, S, 2)
+            lit, bg, fg = text_mask(['EMERGENCY'], S, S, 4), (0.6, 0.03, 0.03), (0.95, 0.95, 0.95)
         else:
-            lit, bg, fg, small = text_mask(['MILE', '66'], S, S, 7), (0.03, 0.22, 0.09), (0.92, 0.92, 0.9), set()
+            lit, bg, fg = text_mask(['MILE', '66'], S, S, 7), (0.03, 0.22, 0.09), (0.92, 0.92, 0.9)
 
         def f(x, y):
-            if (x, y) in lit:
-                return fg
-            if (x, y) in small:
-                return (0.95, 0.75, 0.2)
-            if min(x, y, S - 1 - x, S - 1 - y) in (6, 7, 8):
+            if (x, y) in lit or min(x, y, S - 1 - x, S - 1 - y) in (6, 7, 8):
                 return fg
             return bg
     elif name == 'Innocent':
@@ -680,20 +673,6 @@ def semi(venue):
     return prop(venue, 'Semi', build)
 
 
-def overpass(venue, half=22.0):
-    """A road bridge across the highway at z = 0: deck from y = 7.2, piers outside the shoulders."""
-    def build(m):
-        m.box((0, 7.9, 0), (half * 2, 1.4, 9.0), 'steel_dark')
-        m.box((0, 7.15, 0), (half * 2, 0.12, 8.0), 'soot')
-        for z in (-4.4, 4.4):
-            m.box((0, 9.0, z), (half * 2, 0.9, 0.3), 'post')
-        for x in (-13.6, 13.6, -half + 0.8, half - 0.8):
-            m.box((x, 3.6, 0), (1.4, 7.2, 5.0), 'post', taper=0.85)
-        for x in (-7.0, 0.0, 7.0):
-            m.box((x, 7.06, 0), (0.5, 0.06, 6.0), 'lamp')
-        m.box((6.5, 8.2, -4.56), (7.0, 1.6, 0.06), 'sign_green')
-    return prop(venue, 'Overpass', build)
-
 def work_zone(venue, width=9.6, length=12.0, height=1.7):
     """Road works in the middle lanes, what the rig takes off from: a ramp of spoil under steel
     plates, its foot across z = 0 and its lip height up at z = length (the rig comes at it from
@@ -919,11 +898,15 @@ def _forest_lods(edit):
     def apply(r):
         if edit:
             edit(r)
+        # The nearest trunks are across two lanes, and an individual leaf card
+        # covers only a few pixels. Don't bake 1K foliage maps for every species.
+        r['BarkTextures']['Resolution'] = 128
+        r['LeafTextures']['Resolution'] = 256
         r['Lod'].update(Levels=4, Transition=1.2, LeafKeep=0.4)
     return apply
 
 
-def plant_forest(s, parent, venue, trees, brush=(), seed=5, name='Tree', tall=(8.0, 15.0), brush_tall=(1.4, 3.6)):
+def plant_forest(s, parent, venue, trees, brush=(), seed=5, name='Tree', tall=(8.0, 15.0), brush_tall=(1.4, 3.6), offsets=(0,)):
     """A forest of FOREST_TREES at trees [(x, y, z)], each turned its own way, the nearest the
     road the shortest (tall[0] at the verge, up to tall[1] deep in: the cameras over the road,
     the helicopter's included, must look over the first rows), and undergrowth of FOREST_BRUSH at
@@ -943,7 +926,11 @@ def plant_forest(s, parent, venue, trees, brush=(), seed=5, name='Tree', tall=(8
                 height = rng.uniform(lo + (hi - lo) * 0.3 * deep, hi)
             else:
                 height = rng.uniform(*size)
-            plant(s, parent, f'{label} {i + 1}', kind, at, round(rng.uniform(0, 360), 1), round(height / _TREE_HEIGHT[kind], 3))
+            # Scroll copies must match right down to the silhouette at the loop seam.
+            yaw = round(rng.uniform(0, 360), 1)
+            for j, dz in enumerate(offsets):
+                pos = (at[0], at[1], at[2] + dz)
+                plant(s, parent, f'{label} {j * len(spots) + i + 1}', kind, pos, yaw, round(height / _TREE_HEIGHT[kind], 3))
 
 
 def forest_spots(z0, z1, near, far, seed, period, y=-0.12, gap=(3.4, 6.5), count=400, sides=(-1, 1)):

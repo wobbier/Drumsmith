@@ -143,7 +143,7 @@ public:
     // How busy a member is around a time (0 resting, 1 flat out), for the director's choices.
     float Activity( int inMember, double inSeconds ) const;
     std::string StateOf( int inMember, double inSeconds ) const;
-    // 0 to 1 a guitarist or bassist leaning into their mic for a singalong, eased around it.
+    // 0 to 1 a backing singer leaning into their mic, zero without a stand.
     float AtSingalong( int inMember, double inSeconds ) const;
 
 private:
@@ -344,6 +344,7 @@ private:
     // right) stick lands on it.
     glm::vec3 StrikePoint( Piece inPiece, int inHand = -1 ) const;
     glm::vec3 StickTip( int inLimb, double inSeconds, float& outLift ) const;
+    const std::vector<VenueData::SpanData>& MicLines( int inMember ) const;
     bool Singing( int inMember, double inSeconds, float* outOpen = nullptr ) const;
     // How far the singer is from the mic (0 at it, 1 out working the stage); outBreak numbers the break.
     float AwayFromMic( double inSeconds, uint32_t* outBreak = nullptr ) const;

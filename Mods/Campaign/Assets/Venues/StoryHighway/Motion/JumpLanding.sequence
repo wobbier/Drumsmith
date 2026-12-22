@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "JumpLanding",
  "FrameRate": 30,
- "DurationFrames": 86,
+ "DurationFrames": 110,
  "Tracks": [
   {
    "Binding": "Body",
@@ -20,7 +20,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 59,
+     "Frame": 80,
      "Value": [
       0,
       -4000,
@@ -30,7 +30,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 60,
+     "Frame": 81,
      "Value": [
       0,
       0,
@@ -40,7 +40,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 71,
+     "Frame": 92,
      "Value": [
       0,
       0,
@@ -50,7 +50,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 72,
+     "Frame": 93,
      "Value": [
       0,
       -4000,
@@ -60,7 +60,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 86,
+     "Frame": 110,
      "Value": [
       0,
       -4000,

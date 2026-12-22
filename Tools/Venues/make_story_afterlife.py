@@ -38,6 +38,7 @@ import story_afterlife_heart as HT  # noqa: E402
 import story_afterlife_hive as HIVE  # noqa: E402
 import story_afterlife_people as P  # noqa: E402
 import story_afterlife_rescue as RES  # noqa: E402
+import story_afterlife_road as ROAD  # noqa: E402
 from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 
 # Colours.
@@ -620,7 +621,7 @@ def highway():
     s.venue = V
     root = s.group('Highway to the Afterlife: the highway')
     marks = s.group('Markers', root)
-    s.info(marks, 'The Highway', 'Drumsmith', outdoor=True, half_width=60, desk_z=-30, sky_time=21.5, moon=0.8, haze=0.5, ride=1.0, ride_until='wreck', lights_from='wreck', quiet_look=False)
+    s.info(marks, 'The Highway', 'Drumsmith', outdoor=True, half_width=60, desk_z=-30, sky_time=21.5, moon=0.8, haze=0.5, ride=0.48, ride_until='wreck', lights_from='wreck', quiet_look=False)
     # What the outro is heard by (the song's OutroSeconds in the manifest: the venue plays on that
     # long after the last note): Tools/Venues/story_afterlife_sound.py.
     s.entity('Wreck sound', marks).add({'Type': 'VenueSound', 'Flag': 'wreck', 'Sound': f'Assets/Venues/{V}/Sounds/Wreck.ogg', 'Volume': 0.7})
@@ -634,25 +635,32 @@ def highway():
     HITCH = (0.0, 1.2, 8.67)
     DRUM_AT = (0.0, deck_y + 0.02, 4.7)
     ROOF_AT = (0.0, 3.34, 11.75)
-    s.camera_spot('Camera Wide', marks, (12, 4.8, -4.2), (0, 2.2, 7.2), 'Wide', 60)
-    s.camera_spot('Camera Crane', marks, (-10, 8.4, 1), (0, 2, 8), 'Crane', 58)
-    s.camera_spot('Camera Desk', marks, (4.2, 4.0, 15.7), (0.8, 2.9, 11.9), 'Desk', 28)
-    # (Low cameras keep inside the rig's own lanes: the oncoming lane on the left and the slow
-    # lane on the right both have traffic coming through them.)
-    s.camera_spot('Camera roadside', marks, (4.9, 0.35, -2.5), (-0.5, 2.6, 5.0), 'Custom', 64, 'roadside')
-    s.camera_spot('Camera cab roof', marks, (1.6, 4.93, 10.7), (0, 2.0, 2.5), 'Custom', 62, 'cab')
-    s.camera_spot('Camera chase bumper', marks, (-1.2, 1.1, -9.5), (0.5, 2.4, 4.5), 'Custom', 40, 'bumper')
-    s.camera_spot('Camera grille', marks, (4.4, 0.8, 19.5), (0, 2.8, 6.0), 'Custom', 58, 'grille')
-    s.camera_spot('Camera wheel', marks, (2.4, 0.42, 0.93), (1.12, 0.62, 2.2), 'Custom', 66, 'wheel')
-    # The singer at the wheel and the bassist at the passenger window are boxed into the cab:
-    # the director's own close framings (placed for a stage, from the crowd's side) would be in
-    # its walls or behind them. Their close cuts come from these (own/: Director::KeepToOwnSpots),
-    # out past the windows, ahead and behind.
-    wheel_head, window_head = (-0.62, 2.6, 12.04), (1.25, 2.85, 12.02)
-    for i, (eye, fov) in enumerate((((-2.5, 2.75, 13.3), 38), ((-2.7, 3.05, 10.9), 42), ((-3.7, 3.4, 14.8), 30))):
-        s.camera_spot(f'Camera singer {i}', marks, eye, wheel_head, 'Close', fov, f'own/vocals_{i}')
-    for i, (eye, fov) in enumerate((((3.4, 2.65, 13.2), 38), ((3.1, 3.45, 11.0), 42), ((4.3, 3.1, 14.9), 30))):
-        s.camera_spot(f'Camera bassist {i}', marks, eye, window_head, 'Close', fov, f'own/bass_{i}')
+    # The band rides in four different places. Route chart cuts through the rig's own
+    # cameras (Director::KeepToOwnSpots). Low lenses stay inside the traffic lanes.
+    # Out over passing cars, stay above their roofs and under the bridge lamps.
+    kit = (0, 2.24, DRUM_AT[2] - 0.32)
+    roof = (0.0, 4.42, ROOF_AT[2])
+    window = (1.20, 2.78, 12.02)
+    wheelman = (-0.59, 2.59, 12.04)
+    for name, eye, target, lens in (
+        ('flatbed', (8.7, 5.2, -3.9), (0, 2.4, 5.8), 46),
+        ('tandem', (-3.55, 0.85, 0.5), (0, 2.0, 4.2), 56),
+        ('from the nose', (3.4, 3.55, 20.8), (0, 2.75, 11.9), 38),
+        ('drums and pursuit', (-4.6, 4.2, 7.6), (0, 1.95, 1.5), 49),
+        ('passing lane', (-8.6, 6.7, -1.8), (0, 2.3, 7.6), 48),
+        ('cab', (4.85, 4.9, 8.6), (0.1, 3.15, 11.9), 48),
+        ('chase bumper', (-3.2, 2.6, -4.7), (0.1, 2.28, 4.4), 34),
+        ('over the kit', (1.25, 5.75, 6.4), (0, 1.9, 4.35), 53),
+    ):
+        s.camera_spot('Camera ' + name, marks, eye, target, 'Wide', lens, 'own/' + name.replace(' ', '_'))
+    for name, target, views in (
+        ('drums', kit, [((2.35, 2.85, 2.95), 40), ((-2.75, 2.5, 4.8), 42), ((0.8, 3.6, 1.65), 43)]),
+        ('guitar', roof, [((-2.45, 4.6, 9.5), 41), ((1.95, 5.65, 9.3), 42), ((0.22, 5.15, 9.25), 49)]),
+        ('vocals', wheelman, [((-2.65, 2.69, 12.8), 38), ((-2.85, 2.78, 11.4), 35)]),
+        ('bass', window, [((3.7, 2.85, 12.7), 40), ((3.5, 3.26, 11.35), 42)]),
+    ):
+        for i, (eye, lens) in enumerate(views):
+            s.camera_spot(f'Camera {name} {i}', marks, eye, target, 'Close', lens, f'own/{name}_{i}')
 
     # The road goes by at 48 m/s (1.6 m a frame) until the wreck: what scrolls is the asphalt, its
     # lines, the rails, the poles, the bridges and the trees, each on a loop its own length, and
@@ -661,36 +669,54 @@ def highway():
     # drops away and comes back), and in the closing bars the world turns about the trailer
     # (trailer_slews). Everything on the road turns with it.
     STEP = 1.6
-    # The jump: the rig goes up a ramp of road works (A.work_zone, below) and flies. What it
-    # rides is worked out, not drawn: up the ramp to its lip in the first RAMP_FRAMES, then a
-    # ballistic arc from there (the peak AIR over the road), the wheels down again at LAND, the
-    # springs after that. The world goes down by as much as the rig goes up.
-    RAMP, LIP = 12.0, 1.7                               # the ramp's length and the height of its lip
-    RAMP_FRAMES, PEAK, AIR = 15, 34, 3.6
-    fall = 2.0 * (AIR - LIP) / (PEAK - RAMP_FRAMES) ** 2      # gravity, metres a frame a frame
-    LAND = PEAK + math.sqrt(2.0 * AIR / fall)
-    JUMP_FRAMES = 86
+    # Cut to the side on "Rock!" 2.68 s before chorus_3. Work back from the downbeat
+    # to place the ramp: the steer axle climbs 12 m in 7.5 frames at road speed, then
+    # leaves the lip at its slope. The first ~0.8 s of the shot shows the run-up.
+    AXLES = (14.22, 9.41, 8.12, 3.37, 2.08)
+    RAMP, LIP = 12.0, 1.7
+    GRAVITY = 9.81 / 30 ** 2
+    CLIMB = RAMP / STEP
+    lift = LIP / CLIMB
+    FLIGHT = (lift + math.sqrt(lift * lift + 2 * GRAVITY * LIP)) / GRAVITY
+    LAND = round(2.68 * 30)
+    ENTRY = LAND - FLIGHT - CLIMB
+    JUMP_FRAMES = LAND + 30
 
-    def ride(f):
-        """How high the rig is off the road, f frames after its nose reaches the ramp's foot."""
-        if f <= 0:
-            return 0.0
-        if f <= RAMP_FRAMES:
-            push = fall * (PEAK - RAMP_FRAMES)          # the climb it leaves the lip with
-            a = (push * RAMP_FRAMES - LIP) / RAMP_FRAMES ** 2
-            return a * f * f + (push - 2 * a * RAMP_FRAMES) * f
-        if f < LAND:
-            return max(0.0, AIR - 0.5 * fall * (f - PEAK) ** 2)
-        t = f - LAND                                    # the springs: down, up, still
-        return -0.26 * math.exp(-t / 5.0) * math.sin(t * math.pi / 7.0) if t < 21 else 0.0
+    def entry(z):
+        return ENTRY + (AXLES[0] - z) / STEP
 
-    def ride_keys(delay=0, sign=-1.0, frames=JUMP_FRAMES):
-        return [(f, (0, round(sign * ride(f - delay), 4), 0)) for f in list(range(0, frames, 2)) + [frames]]
-    jump_clip = P.clip(V, 'Jump', JUMP_FRAMES, [P.track('Position', ride_keys()),
-                                                P.track('Rotation', [(0, (0, 0, 0)), (6, (3.5, 0, 0)), (RAMP_FRAMES, (5.5, 0, 0)), (PEAK, (1.5, 0, 0.8)), (int(LAND), (-3.5, 0, 0)), (int(LAND) + 7, (0.9, 0, 0)), (JUMP_FRAMES, (0, 0, 0))], 'SmoothStep')])
+    def contact(z, front=AXLES[0]):
+        # The suspension takes some of the kick at the rear. The trailing axles
+        # leave the same lip later but land only a quarter of a wheelbase behind.
+        return LAND + (AXLES[0] - front) / STEP + 0.25 * (front - z) / STEP
+
+    def ride(f, z, front=AXLES[0]):
+        """Axle height above the asphalt at frame f of big_air, in road coordinates."""
+        t = f - entry(z)
+        if t <= CLIMB:
+            return max(0, t) * lift
+        t -= CLIMB
+        flight = contact(z, front) - entry(z) - CLIMB
+        speed = 0.5 * GRAVITY * flight - LIP / flight
+        return max(0, LIP + speed * t - 0.5 * GRAVITY * t * t)
+
+    def jump_samples(front, rear):
+        # Once airborne the axles accelerate together. Their relative heights are
+        # linear until touchdown, so only the absolute height needs midair keys.
+        lip = math.ceil(entry(rear) + CLIMB)
+        down = math.floor(contact(front, front))
+        bends = [0, *range(int(entry(front)), lip + 1), *range(down, math.ceil(contact(rear, front)) + 1), JUMP_FRAMES]
+        return bends, sorted(bends + list(range(lip + 2, down, 2)))
+
+    # Keep the camera with the fifth wheel. The ground drops under it while each
+    # half of the rig pitches about the hitch, leaving the horizon level.
+    samples, arc = jump_samples(AXLES[0], AXLES[-1])
+    jump_clip = P.clip(V, 'Jump', JUMP_FRAMES, [
+        P.track('Position', [(f, (0, -ride(f, HITCH[2]), 0)) for f in arc])])
     slew_clip = P.clip(V, 'Slew', 120, [P.track('Rotation', [(0, (0, 0, 0)), (40, (0, 8, 2)), (120, (0, SLEW_YAW, 0))], 'SmoothStep'),
                                         P.track('Position', [(0, (0, 0, 0)), (120, SLEW_SHIFT)], 'SmoothStep')])
-    world = s.group('World', P.play(s, CIR.clocked(s, root, 'Jump', 'big_air', jump_clip, loop=False), 'Slew', 'trailer_slews', slew_clip))
+    jump = CIR.clocked(s, root, 'Jump', 'big_air', jump_clip, loop=False)
+    world = s.group('World', CIR.clocked(s, jump, 'Slew', 'trailer_slews', slew_clip, loop=False))
     s.slab('Road bed', world, -11, 11, -0.3, -0.03, -420, 140, ASPHALT, rough=0.95, shadows=False)
     s.slab('Gravel L', world, -15, -11, -0.25, -0.02, -420, 140, GRAVEL)
     s.slab('Gravel R', world, 11, 15, -0.25, -0.02, -420, 140, GRAVEL)
@@ -714,8 +740,9 @@ def highway():
                                              P.track('Rotation', [(0, (0, 0, 0)), (22, (0, -1.6, -0.4)), (44, (0, -0.3, -1.4)), (78, (0, 1.5, 0.4)), (106, (0, 0.4, 1.6)), (135, (0, -1.1, 0)), (158, (0, -0.4, -0.9)), (185, (0, 0.5, 0.4)), (210, (0, 0, 0))], 'SmoothStep')])
     swerving = P.looping(s, moving, 'Swerve', swerve_clip)
 
-    # Keep the work-zone lane and overhead clearance free for the ramp jump.
-    normal_traffic = s.story('Outside the work zone', swerving, 'ramp_ahead', False, 0.1, unless='jump_clear')
+    # Only the lead cruiser takes the ramp. Clear the other traffic and overhead
+    # spans on the cut, so they never shrink across the road in the approach shot.
+    normal_traffic = s.story('Outside the work zone', swerving, 'ramp_ahead', False, 0, unless='jump_clear')
 
     def scroll(name, metres, parent=swerving):
         """A body under the swerve that runs back past the rig, looping every metres."""
@@ -726,20 +753,10 @@ def highway():
         """The asphalt, its lines, delineators and guardrails (torn_z: the right-hand rail torn
         open there, where the rig went through)."""
         # The asphalt goes by with the lines: its texture repeats every 4 m, the loop is 16.
-        textured(s.slab('Asphalt', parent, -11, 11, -0.2, 0.0, -432, 152, (1, 1, 1), rough=0.9), V, 'Asphalt', (5.5, 146))
-        for x in (-10.7, 10.55):
-            s.slab('Edge line', parent, x, x + 0.15, 0.0, 0.01, -432, 152, LINE_WHITE, shadows=False)
-        for x in (-0.2, 0.08):
-            s.slab('Centre line', parent, x, x + 0.12, 0.0, 0.01, -432, 152, LINE_YELLOW, shadows=False)
-        for k in range(-26, 10):
-            for x in (-5.4, 5.4):
-                s.slab('Dash', parent, x - 0.07, x + 0.07, 0.0, 0.012, k * 16, k * 16 + 4, LINE_WHITE, shadows=False)
-            for side in (-1, 1):
-                if side > 0 and torn_z is not None and abs(k * 16 + 8 - torn_z) < 10:
-                    continue        # (flattened by the rig)
-                s.box('Delineator', parent, (side * 11.6, 0.5, k * 16 + 8), (0.06, 1.0, 0.03), (0.9, 0.9, 0.9), emissive=(1.0, 0.6, 0.1), emissive_intensity=1.6, shadows=False)
+        textured(s.slab('Asphalt', parent, -11, 11, -0.2, 0.0, -480, 192, (1, 1, 1), rough=0.9), V, 'Asphalt', (5.5, 168))
         rail = A.guardrail(V, 96.0)
         for k in range(-5, 2):
+            ROAD.road_lines(s, parent, V, k * 96, torn_z)
             if torn_z is not None and k * 96 + 7 < torn_z < k * 96 + 89:
                 before, after = torn_z - 7 - k * 96, k * 96 + 96 - (torn_z + 7)
                 A.model(s, parent, 'Guardrail', A.guardrail(V, before, f'Guardrail{before:g}'), (15.4, 0, k * 96), shadows=False)
@@ -748,18 +765,6 @@ def highway():
             else:
                 A.model(s, parent, 'Guardrail', rail, (15.4, 0, k * 96), shadows=False)
             A.model(s, parent, 'Guardrail', rail, (-15.4, 0, k * 96 + 96), (0, 180, 0), shadows=False)
-
-    def poles(parent):
-        for k in range(-8, 4):
-            z = k * 48
-            for side in (-1, 1):
-                x = side * 13
-                s.box('Pole', parent, (x, 5, z), (0.25, 10, 0.25), STEEL, shadows=False, shape='Cylinder')
-                s.box('Arm', parent, (x - side * 1.5, 9.9, z), (3.0, 0.15, 0.2), STEEL, shadows=False)
-                s.box('Lamp', parent, (x - side * 2.8, 9.75, z), (0.6, 0.12, 0.3), (1, 0.85, 0.55), emissive=(1, 0.8, 0.5), emissive_intensity=9.0, shadows=False)
-                A.glow_card(s, parent, V, 'Lamp glare', (x - side * 2.8, 9.6, z), 1.6, (1.0, 0.75, 0.4), 2.5, (90, 0, 0))
-                if -2 <= k <= 1:
-                    s.light('Pole light', parent, (x - side * 2.8, 9.5, z), 'Spot', (1.0, 0.78, 0.5), 1500.0, 28, rot=(90, 0, 0), inner=32, outer=58)
 
     # Mile 66, where it ends: the crash site (CRASH_LYING), on the road a few seconds on from
     # where the rig was, the cops pulled up behind it. The rig goes over at the right edge and
@@ -770,34 +775,30 @@ def highway():
     TORN_Z = W[2] + 8.0
 
     def trees(parent, clearing=False):
-        # Forest both sides (MitchTree), the same pattern every 96 m: packed in from the verge
-        # with undergrowth along its edge, thinning into the haze. A pull-off on the right in
-        # every loop at z 64, where the billboards that go by stand (Signs: 1920 m, both
-        # at 64 in a loop of 96), and at the wreck the clearing the marked one stands in.
-        spots = A.forest_spots(-480, 192, 19.0, 100.0, 5, 96.0, gap=(3.6, 7.5))
-        brush = A.forest_spots(-480, 192, 17.6, 23.0, 9, 96.0, gap=(2.6, 3.2), count=60)
+        # One 96 m strip, repeated with identical crowns. Only the lit foreground needs
+        # dense brush. At the wreck the camera stays by mile 66, with no scrolling.
+        z0, z1 = (-48, 144) if clearing else (0, 96)
+        offsets = (0,) if clearing else (-192, -96, 0, 96, 192)
+        spots = A.forest_spots(z0, z1, 22, 61, 5, 96, gap=(4.1, 8.6), count=162)
+        brush = A.forest_spots(z0, z1, 18.5, 24, 9, 96, gap=(3.0, 4.0), count=36)
 
-        def open_ground(at):
-            local = (at[2] + 480) % 96
-            if at[0] > 0 and at[0] < 44 and abs(local - 64) < 10:
-                return True
-            return clearing and 13 < at[0] < 40 and W[2] - 10 < at[2] < W[2] + 30
-        A.plant_forest(s, parent, V, [at for at in spots if not open_ground(at)], [at for at in brush if not open_ground(at)])
-        for k in range(-4, 2):
-            s.box('Reflector post', parent, (17.5, 0.6, k * 96 + 30), (0.08, 1.2, 0.08), STEEL, shadows=False)
+        def planted(at):
+            x, _, z = at
+            if clearing:
+                return not (13 < x < 42 and W[2] - 10 < z < W[2] + 30)
+            return not ((abs(x) < 38 and abs(z - 24) < 8) or (0 < x < 44 and abs(z - 64) < 10))
+
+        A.plant_forest(s, parent, V, list(filter(planted, spots)), list(filter(planted, brush)), offsets=offsets)
 
     lane(scroll('Dashes', 16.0))
-    poles(scroll('Poles', 48.0))
+    ROAD.poles(s, scroll('Poles', 48.0), V)
     trees(scroll('Trees', 96.0))
-    # A bridge overhead every 192 m: its lights flick down the deck as it goes over.
-    bridges = scroll('Bridges', 192.0, normal_traffic)
-    for k in (-2, -1, 0, 1):
-        z = k * 192 + 120
-        A.model(s, bridges, 'Overpass', A.overpass(V), (0, 0, z), shadows=False)
-        for x in (-7.0, 0.0, 7.0):
-            s.box('Bridge lamp', bridges, (x, 7.02, z), (0.5, 0.05, 6.0), (1, 0.95, 0.8), emissive=(1, 0.93, 0.75), emissive_intensity=7.0, shadows=False)
-        if k in (-1, 0):
-            s.light('Bridge light', bridges, (0, 6.8, z), 'Point', (1.0, 0.92, 0.75), 900.0, 16)
+    # Give both airborne cameras an open stretch of road. Keep the loop above
+    # the visibility gates so the next span still arrives on its original lap.
+    spans = scroll('Bridges', 384.0, normal_traffic)
+    spans = s.story('Open road for the chase', spans, 'heli_chase', False, 0, unless='driver_window')
+    spans = s.story('Open road for the solo', spans, 'heli_again', False, 0, unless='solo_lead')
+    ROAD.bridges(s, spans, V)
     # The air going by: dust and grit streaking back past the deck.
     A.particles(s, moving, 'Road grit', (0, 1.8, 34), (-90, 0, 0), Shape='Box', BoxSize=[30, 4, 6], Lifetime=[0.9, 1.5], Speed=[44, 52], Size=[0.02, 0.06],
                 StartColor=[0.9, 0.8, 0.65], StartColor2=[0.6, 0.6, 0.65], EndColor=[0.5, 0.5, 0.5], StartAlpha=0.6, EndAlpha=0.0, Intensity=1.8, Gravity=0.0, Drag=0.0,
@@ -828,7 +829,7 @@ def highway():
             A.headlights(s, g, head[0], head[1], head[2] + 0.2, 2200.0, 70, inner=14, outer=34)
         return g
 
-    oncoming = P.looping(s, swerving, 'Oncoming', P.clip(V, 'RoadOncoming', 240, [P.track('Position', [(0, (0, 0, 0)), (240, (0, 0, -624))])]))
+    oncoming = P.looping(s, normal_traffic, 'Oncoming', P.clip(V, 'RoadOncoming', 240, [P.track('Position', [(0, (0, 0, 0)), (240, (0, 0, -624))])]))
     for i, (z, kind, x) in enumerate(((-250, 'Caprice', -8.6), (-120, 'semi', -8.7), (40, 'Corvette', -8.4), (150, 'Civic', -8.7), (280, 'Caravan', -8.5))):
         for copy in (0, 1):
             vehicle(oncoming, f'Oncoming {i}', kind, (x, 0, z + copy * 624), 180, lights=copy == 0 or i % 2 == 0)
@@ -856,7 +857,7 @@ def highway():
     # Stopped: the markings, rails, poles and trees where they stood.
     still = P.between(s, world, 'Road stopped', 'wreck', None, 0.2, cull=True)
     lane(still, TORN_Z)
-    poles(still)
+    ROAD.poles(s, still, V)
     trees(still, clearing=True)
 
     # The rig: the tractor, and the flatbed trailer hung on the tractor's fifth wheel. The wheels
@@ -888,13 +889,13 @@ def highway():
         turn.append((BUMPS, (0, 0, 0)))
         return P.clip(V, name, BUMPS, [P.track('Position', heave), P.track('Rotation', turn)])
 
-    def loaded(name, delay, depth):
-        """A body through the jump (big_air, delay frames after the tractor's nose): it squats as
-        its axles go up the ramp, slams down as they land and bounces out of it."""
-        t, land = RAMP_FRAMES + delay, int(LAND) + delay
+    def loaded(name, z, depth):
+        """Pitch a body from the hitch to its outside axle and compress its springs."""
+        t, land = round(entry(z) + CLIMB), round(contact(z))
         keys = ((0, 0.0), (t - 4, 0.0), (t - 1, -0.45), (t + 3, 0.25), (t + 8, 0.0), (land - 1, 0.0), (land + 2, -1.0), (land + 6, 0.5),
-                (land + 11, -0.18), (land + 17, 0.06), (land + 23, 0.0), (JUMP_FRAMES + 10, 0.0))
-        return P.clip(V, name, JUMP_FRAMES + 10, [P.track('Position', [(f, (0, round(depth * h, 4), 0)) for f, h in keys])])
+                (land + 11, -0.18), (land + 17, 0.06), (land + 23, 0.0), (JUMP_FRAMES, 0.0))
+        pitch = [(f, (math.degrees(math.atan((ride(f, HITCH[2]) - ride(f, z)) / (z - HITCH[2]))), 0, 0)) for f in samples]
+        return P.clip(V, name, JUMP_FRAMES, [P.track('Position', [(f, (0, depth * h, 0)) for f, h in keys]), P.track('Rotation', pitch)])
 
     def smooth_at(keys, f):
         """A SmoothStep-keyed track's value at frame f (keys (frame, value), looping)."""
@@ -920,21 +921,18 @@ def highway():
     TRACTOR_MID = (0.0, 1.0, 11.6)
     # (The cab leans out of each of the road's curves on its springs, as the trailer swings.)
     lean_clip = P.clip(V, 'TractorLean', 210, [P.track('Rotation', [(f, (0, 0, round(-0.7 * smooth_at(SWERVE_YAW, f - 6), 3))) for f in range(0, 211, 6)], 'SmoothStep')])
-    tractor = P.looping(s, P.looping(s, CIR.clocked(s, rig, 'Tractor through the jump', 'big_air', loaded('TractorLoaded', 2, 0.1), loop=False), 'Tractor leaning', lean_clip, TRACTOR_MID),
+    pivot = CIR.clocked(s, rig, 'Tractor through the jump', 'big_air', loaded('TractorLoaded', AXLES[0], 0.1), HITCH, loop=False)
+    tractor = P.looping(s, P.looping(s, pivot, 'Tractor leaning', lean_clip, rel(TRACTOR_MID, HITCH)),
                         'Tractor on its springs', bumps('TractorBumps', 0.03, -0.5, 0.6))
     A.vehicle(s, s.entity('Tractor origin', tractor, rel((0, 0, 11.6), TRACTOR_MID)), 'BandTractor')
     # The trailer: its tandem on the road (swinging with it), its body on its springs, pitching
     # about the kingpin.
-    trailer_body = P.looping(s, CIR.clocked(s, trailer, 'Trailer through the jump', 'big_air', loaded('TrailerLoaded', 7, 0.12), loop=False), 'Trailer on its springs',
+    trailer_body = P.looping(s, CIR.clocked(s, trailer, 'Trailer through the jump', 'big_air', loaded('TrailerLoaded', AXLES[-1], 0.12), loop=False), 'Trailer on its springs',
                              bumps('TrailerBumps', 0.035, 0.6, 0.5, delay=4))
     A.vehicle(s, s.entity('Trailer at the kingpin', trailer_body), 'BandTrailer')
-    for i, z in enumerate((14.22, 9.41, 8.12, 3.37, 2.08)):
-        delay = round((14.22 - z) / STEP)
-        contact = round(LAND) + delay
-        travel = P.clip(V, f'AxleTravel{i}', JUMP_FRAMES, [P.track('Position', [
-            (0, (0, 0, 0)), (RAMP_FRAMES + delay, (0, 0, 0)), (PEAK + delay, (0, -0.08, 0)),
-            (contact, (0, -0.08, 0)), (contact + 3, (0, 0.13, 0)), (contact + 9, (0, -0.04, 0)),
-            (contact + 16, (0, 0.015, 0)), (JUMP_FRAMES, (0, 0, 0))], 'SmoothStep')])
+    for i, z in enumerate(AXLES):
+        travel = P.clip(V, f'AxleTravel{i}', JUMP_FRAMES, [
+            P.track('Position', [(f, (0, ride(f, z) - ride(f, HITCH[2]), 0)) for f in samples])])
         if z > HITCH[2] - 1.0:
             truck_axle(CIR.clocked(s, rig, 'Axle suspension', 'big_air', travel, loop=False), i, z)
         else:
@@ -981,12 +979,16 @@ def highway():
     def hood_y(z):
         return 2.20 - 0.096 * (z - 13.26)
     HOOD_AT = (0.0, hood_y(13.85), 13.85)
+    # Turn into the wind on the driver's side. From the empty seat the head
+    # then reads in profile, clear of the tail on a fursuit. Keep the boots
+    # braced at the same points on the hood and the mic in the turning hand.
+    hood_yaw = -22
     # A deep lunge into the wind: the front foot on the bonnet a little ahead of the hips, the
     # knee well bent over it; the back leg reaching straight back, the ball of the foot pushed
     # against the windscreen's foot, the heel up. (The legs are IK: the hips go no higher than
     # the back leg reaches, so that leg is the straight one.)
-    front = P.to_figure(HOOD_AT, 0, (0.14, hood_y(14.15), 14.15))
-    back = P.to_figure(HOOD_AT, 0, (-0.15, 2.24, 13.12))
+    front = P.to_figure(HOOD_AT, hood_yaw, (0.14, hood_y(14.15), 14.15))
+    back = P.to_figure(HOOD_AT, hood_yaw, (-0.15, 2.24, 13.12))
     # The mic in the right hand, up under the chin (about where the mouth is with the trunk bowed
     # 40 degrees and the head up), the handle pointing back up at the lips; the left arm out wide
     # for balance.
@@ -1006,7 +1008,7 @@ def highway():
     gust = [(k * 50 + df, v) for k in range(6) for df, v in ((0, 26.0), (12, 31.0), (24, 25.0), (37, 29.5))] + [(BUMPS, 26.0)]
     sway = [(k * 50 + df, v) for k in range(6) for df, v in ((0, 0.0), (17, -2.5), (33, 2.0))] + [(BUMPS, 0.0)]
     ride_clip = P.clip(V, 'BonnetRide', BUMPS, [P.ftrack('Offset', bob), P.ftrack('Lean', gust, 'SmoothStep'), P.ftrack('Side', sway, 'SmoothStep')])
-    singer = P.actor(s, surfing, 'Singer on the bonnet', 'Rigged', '01_A', rel(HOOD_AT, TRACTOR_MID), 0, 'Standing', motion=ride_clip, dress='Vocals',
+    singer = P.actor(s, surfing, 'Singer on the bonnet', 'Rigged', '01_A', rel(HOOD_AT, TRACTOR_MID), hood_yaw, 'Standing', motion=ride_clip, dress='Vocals',
                      Crouch=0.2, Bow=30.0, Lean=26.0, Nod=-35.0, Mouth=0.65,
                      RightLeg=P.leg(foot=front, knee=(0.25, 0.4, 1)),
                      LeftLeg=P.leg(toe=55.0, foot=back, knee=(-0.2, -0.3, 1)),
@@ -1014,12 +1016,12 @@ def highway():
                      LeftArm=P.arm(hand=(-0.72, 0.95, 0.2), pole=(-0.3, -1, -0.5), fingers=(-1, 0, 0.2), palm=(0, -1, 0), grip=0.2))
     head_bang(singer, 8.0, 0.5)
     # (The band's own hand mic: a handle and a ball grille 11 cm up it.)
-    mic = s.entity('Hand mic', surfing, rel(add3(HOOD_AT, mic_hand), TRACTOR_MID), stand_turn(aim))
+    mic = s.entity('Hand mic', surfing, rel(add3(HOOD_AT, P_rot(mic_hand, hood_yaw)), TRACTOR_MID), stand_turn(P_rot(aim, hood_yaw)))
     s.box('Mic handle', mic, (0, 0, 0), (0.032, 0.17, 0.032), (0.05, 0.05, 0.06), shape='Cylinder', shadows=False)
     s.box('Mic grille', mic, (0, 0.11, 0), (0.062, 0.062, 0.062), (0.75, 0.75, 0.78), shape='Sphere', metallic=0.8, shadows=False)
     # Lit from the cab roof's front edge and, cooler, from ahead (the road's own lights).
     bonnet_chest = add3(HOOD_AT, (0, 1.0, 0.35))
-    for name, at, c, level in (('Bonnet key', (-1.2, 3.9, 12.9), (1.0, 0.74, 0.52), 120.0), ('Bonnet fill', (1.1, 2.4, 16.8), (0.6, 0.72, 1.0), 45.0)):
+    for name, at, c, level in (('Bonnet key', (-1.8, 3.9, 14.1), (1.0, 0.74, 0.52), 68.0), ('Bonnet fill', (1.1, 2.4, 16.8), (0.6, 0.72, 1.0), 45.0)):
         s.light(name, surfing, rel(at, TRACTOR_MID), 'Spot', c, level, 7, rot=look_rotation(at, bonnet_chest), inner=24, outer=46)
 
     # A cool spill over the passenger door, a warm key on the roof guitarist from over the deck,
@@ -1035,11 +1037,11 @@ def highway():
                 rot=look_rotation(lamp, (0, 2.1, DRUM_AT[2])), inner=24, outer=46, show='Wash', group=i + 4)
     for i, x in enumerate((-1.0, -0.35, 0.35, 1.0)):
         lamp = (x, 4.42, 8.74)
-        s.light(f'Truss wash {i}', trailer_body, rel(lamp, HITCH), 'Spot', (0.6, 0.6, 1.0) if i % 2 else (1.0, 0.5, 0.3), 650.0, 14,
+        s.light(f'Truss wash {i}', trailer_body, rel(lamp, HITCH), 'Spot', (0.6, 0.6, 1.0) if i % 2 else (1.0, 0.5, 0.3), 440.0, 14,
                 rot=look_rotation(lamp, (x * 0.5, deck_y + 1, DRUM_AT[2] - 1.5)), inner=22, outer=40, show='Wash', group=i)
     for i, x in enumerate((-1.20, 1.20)):
         s.light(f'Deck beam {i}', trailer_body, rel((x, 4.44, 8.74), HITCH), 'Spot', (1.0, 0.3, 0.2) if i else (0.3, 0.5, 1.0), 2500.0, 40, rot=(-20, 180 + x * 8, 0), inner=4, outer=9, show='Beam', group=i)
-        s.light(f'Deck strobe {i}', trailer_body, rel((x * 0.4, 4.42, 8.74), HITCH), 'Point', (1, 1, 1), 900.0, 16, show='Strobe', group=i)
+        s.light(f'Deck strobe {i}', trailer_body, rel((x * 0.4, 4.42, 8.74), HITCH), 'Point', (1, 1, 1), 260.0, 16, show='Strobe', group=i)
     for x in (-0.98, 0.98):
         A.glow_card(s, tractor, V, 'Tractor headlight', rel((x, 1.23, 15.51), TRACTOR_MID), 0.8, (1.0, 0.95, 0.8), 6.0)
     lamp = rel((0.98, 1.23, 15.55), TRACTOR_MID)
@@ -1058,11 +1060,23 @@ def highway():
     # The cruiser behind, the cop at the wheel: driving, then the radio, then the nod. (It holds
     # its place behind the rig, so the shots through its windscreen hold theirs.)
     car_at = (0.0, 0.0, -13.0)
-    # It takes the ramp after the rig does (big_air): the same ride, as much later as it is behind.
-    HOP_LATER = int(round((15.5 - (car_at[2] + 2.8)) / STEP))
+    # Take the same ramp a wheelbase at a time. Rotate the cruiser about its own
+    # centre so the driver, lamps and body stay together through the jump.
+    patrol = A.VEHICLES['PatrolCruiser']
+    front_z = car_at[2] + patrol['WheelFront'][2]
+    rear_z = car_at[2] + patrol['WheelRear'][2]
+    hop_samples, hop_arc = jump_samples(front_z, rear_z)
+    hop_position, hop_pitch = [], []
+    for f in hop_arc:
+        front, rear = ride(f, front_z, front_z), ride(f, rear_z, front_z)
+        slope = (front - rear) / (front_z - rear_z)
+        hop_position.append((f, (0, front - slope * patrol['WheelFront'][2], 0)))
+        if f in hop_samples:
+            hop_pitch.append((f, (-math.degrees(math.atan(slope)), 0, 0)))
+    hop_clip = P.clip(V, 'CruiserHop', JUMP_FRAMES, [P.track('Position', hop_position), P.track('Rotation', hop_pitch)])
     # (Gone at the wreck: it pulls up by it, with the rest of the pursuit, below.)
     chasing = P.between(s, world, 'Cruiser chasing', None, 'wreck', 0.05, car_at)
-    hop = CIR.clocked(s, chasing, 'Cruiser hop', 'big_air', P.clip(V, 'CruiserHop', JUMP_FRAMES + HOP_LATER, [P.track('Position', ride_keys(HOP_LATER, 1.0, JUMP_FRAMES + HOP_LATER))]), loop=False)
+    hop = P.frame(s, CIR.clocked(s, chasing, 'Cruiser hop', 'big_air', hop_clip, car_at, loop=False), car_at)
     cruiser(s, hop, V, car_at)
     # Its exhaust while the road is going by (every police car's here: it says which way it is
     # going). Thin: each trail hangs in the full headlights of the car behind.
@@ -1108,16 +1122,14 @@ def highway():
                                                                     (7 * frames // 8, (-0.8, side * 5, -side * 1.3)), (frames, (0, 0, 0))], 'SmoothStep')])
         kind = 'TrailDuster' if i % 2 else None
         # (By the guitar solo the whole pursuit is rocking out at the wheel.)
-        manned(P.looping(s, swerving, f'Pursuit {i}', weave, (x, 0, z)), f'Cruiser {i + 2}', yaw, kind, driving=True, rocking='heli_again')
+        manned(P.looping(s, normal_traffic, f'Pursuit {i}', weave, (x, 0, z)), f'Cruiser {i + 2}', yaw, kind, driving=True, rocking='heli_again')
         px, pz, ppark = PULLED_UP[i]
         manned(s.entity(f'Pursuit {i}, pulled up', stopped, (W[0] + px, 0, W[2] + pz), (0, ppark, 0)), f'Cruiser {i + 2}', kind=kind)
     # And the cop's own, nearest the wreck, where Free Bird finds it (its door open there).
     manned(s.entity('The cop, pulled up', stopped, add3(W, COP_CAR[0]), (0, COP_CAR[1], 0)), 'Cruiser')
 
-    # The police helicopters, each flying the road with its searchlight held on the deck: a JetRanger
-    # off the left bow, and an AS350 high astern (the one the helicopter shots are taken from: it hangs above
-    # and behind where their camera starts, out of its picture).
-    copter_at = (-13.5, 11.2, 17.0)
+    # Both helicopters clear the overhead signs and the deck of the overpass.
+    copter_at = (-13.5, 17.0, 17.0)
     police_helicopter(s, P.between(s, root, 'Helicopter', None, 'wreck', 0.5, copter_at), V, 'JetRanger', copter_at, (9, 16, -5), (0, 1.5, 4), 5000.0, 40, wander=1.5)
 
     # --- the stunts ---
@@ -1125,7 +1137,7 @@ def highway():
         """A body that sits far underground except from frame on[0] to on[1] of a one-shot at flag,
         when it is at at: for an effect that should run for a moment mid-clip."""
         clip = P.clip(V, clip_name, frames, [P.track('Position', [(0, (0, -4000, 0)), (on[0] - 1, (0, -4000, 0)), (on[0], (0, 0, 0)), (on[1], (0, 0, 0)), (on[1] + 1, (0, -4000, 0)), (frames, (0, -4000, 0))])])
-        return P.play(s, root, clip_name, flag, clip, at)
+        return CIR.clocked(s, root, clip_name, flag, clip, at, loop=False)
 
     def sparks(parent, name, at, euler=(0, 0, 0), rate=260, speed=(8, 26), cone=60):
         A.particles(s, parent, name, at, euler, Shape='Cone', ConeAngle=cone, ShapeRadius=0.6, Lifetime=[0.5, 1.3], Speed=list(speed), Size=[0.04, 0.1],
@@ -1141,7 +1153,8 @@ def highway():
     flip = P.clip(V, 'CruiserFlips', 400, [
         P.track('Position', [(0, (0, 0, 0)), (12, (-1.0, 0, -3)), (24, (-2.2, 1.4, -9)), (36, (-3.0, 2.6, -18)), (48, (-3.6, 1.9, -30)), (60, (-4.0, 1.6, -45)), (90, (-4.4, 1.6, -90)), (400, (-4.6, 1.6, -586))]),
         P.track('Rotation', [(0, (0, 0, 0)), (12, (0, -35, 0)), (24, (0, -70, 70)), (36, (20, -100, 170)), (48, (0, -130, 280)), (60, (0, -150, 350)), (72, (0, -165, 80)), (90, (0, -170, 178)), (400, (0, -170, 180))])])
-    tumbling = P.play(s, P.between(s, swerving, 'Flipped cruiser', 'cruiser_flips', None, 0.01, flip_at), 'Cruiser flips', 'cruiser_flips', flip, flip_at)
+    tumbling = CIR.clocked(s, P.between(s, swerving, 'Flipped cruiser', 'cruiser_flips', None, 0.01, flip_at),
+                           'Cruiser flips', 'cruiser_flips', flip, flip_at, loop=False)
     A.patrol_cruiser(s, tumbling)
     sparks(tumbling, 'Flip sparks', (0, 0.6, 0), rate=140, speed=(4, 16), cone=80)
     fire(s, tumbling, V, (0, 0.6, 0.8), 0.9, 500.0, smoke=False, name='Flip fire')
@@ -1149,19 +1162,23 @@ def highway():
     # 2. roadblock: two cruisers nose to nose across the road, barrels and trestles: the rig goes
     # straight through it. It comes down the road from 200 m out and is hit 3.9 s after the flag.
     HIT = int(round((200 - 15.5) / STEP))
-    run = P.play(s, P.between(s, swerving, 'Roadblock', 'roadblock', None, 0.01, (0, 0, 200)), 'Roadblock run', 'roadblock',
-                 P.clip(V, 'RoadblockRun', 400, [P.track('Position', [(0, (0, 0, 0)), (400, (0, 0, -640))])]), (0, 0, 200))
+    block = P.between(s, swerving, 'Roadblock', 'roadblock', None, 0.01, (0, 0, 200))
+    run = CIR.clocked(s, block, 'Roadblock run', 'roadblock',
+                      P.clip(V, 'RoadblockRun', 400, [P.track('Position', [(0, (0, 0, 0)), (400, (0, 0, -640))])]),
+                      (0, 0, 200), loop=False)
 
     def flung(name, rest, yaw, out, spin):
         """A piece of the roadblock at rest (in the block's own frame) until the hit, then thrown
         out by out (x, up, z along the road) and spun by spin (degrees of yaw and roll)."""
+        # Out is a road-space displacement. The cruiser faces across the road.
+        out = P_rot(out, -yaw)
         k = [(0, 0.0), (HIT, 0.0), (HIT + 8, 0.45), (HIT + 22, 0.85), (HIT + 50, 1.0), (400, 1.0)]
         up = {0.0: 0.0, 0.45: 1.0, 0.85: 0.25, 1.0: 0.0}
         clip = P.clip(V, 'Flung_' + name.replace(' ', ''), 400, [
             P.track('Position', [(f, (out[0] * t, out[1] * up[t], out[2] * t)) for f, t in k]),
             P.track('Rotation', [(f, (spin[1] * t * 0.4, spin[0] * t, spin[1] * t)) for f, t in k[:2]] +
                     [(HIT + 6, (spin[1] * 0.2, spin[0] * 0.3, spin[1] * 0.35)), (HIT + 14, (spin[1] * 0.3, spin[0] * 0.6, spin[1] * 0.7)), (HIT + 30, (0, spin[0], spin[1])), (400, (0, spin[0], spin[1]))])])
-        return P.play(s, s.entity(name, run, rest, (0, yaw, 0)), 'Flung', 'roadblock', clip)
+        return CIR.clocked(s, s.entity(name, run, rest, (0, yaw, 0)), 'Flung', 'roadblock', clip, loop=False)
 
     cruiser(s, flung('Block cruiser L', (-3.5, 0, 0), 82, (-6.5, 2.2, 16), (-150, 170)), V, (0, 0, 0), 0, name='Cruiser 7')
     cruiser(s, flung('Block cruiser R', (3.5, 0, 0.6), -98, (7.0, 1.6, 20), (140, -100)), V, (0, 0, 0), 0, name='Cruiser 8', kind='Ranger')
@@ -1179,19 +1196,19 @@ def highway():
     s.light('Roadblock flash', parked('roadblock', 'RoadblockFlash', 400, (HIT, HIT + 5), (0, 2.0, 15.5)), (0, 0, 0), 'Point', (1.0, 0.8, 0.5), 9000.0, 40)
 
     # 3. big_air: road works in the middle lanes, and the rig goes up the ramp of spoil and steel
-    # plates in the middle of them (the jump itself is the world's Jump clip: ride()). The works
-    # come down the road from ramp_ahead, AHEAD seconds before the rig's nose is at the ramp's
-    # foot (the manifest's cue for ramp_ahead is big_air less that): signs on both shoulders,
-    # barrels with flashing lamps, the ramp under its lighting masts, an excavator beyond.
+    # plates in the middle of them. The works come down the road from ramp_ahead,
+    # AHEAD seconds before the cut to big_air, then ENTRY frames to the first wheel:
+    # signs on both shoulders, barrels with flashing lamps, the ramp under its lighting
+    # masts, an excavator beyond.
     AHEAD = 6.0
-    works_at = (0, 0, 15.5 + AHEAD * 30 * STEP)
-    works = CIR.clocked(s, P.between(s, swerving, 'Road works', 'ramp_ahead', None, 0.01, works_at), 'Road works run', 'ramp_ahead',
-                   P.clip(V, 'RoadWorksRun', 600, [P.track('Position', [(0, (0, 0, 0)), (600, (0, 0, -600 * STEP))])]), works_at, loop=False)
+    works_at = (0, 0, AXLES[0] + (AHEAD * 30 + ENTRY) * STEP)
+    zone = s.story('Road works', swerving, 'ramp_ahead', True, 0, works_at, unless='jump_clear', cull=True)
+    works = CIR.clocked(s, zone, 'Road works run', 'ramp_ahead',
+                        P.clip(V, 'RoadWorksRun', 600, [P.track('Position', [(0, (0, 0, 0)), (600, (0, 0, -600 * STEP))])]), loop=False)
     A.model(s, works, 'Road works', A.work_zone(V, length=RAMP, height=LIP))
     for side in (-1, 1):
         for z in (-150.0, -75.0):
-            A.model(s, works, 'Road work sign', A.sign_face(V, 'RoadWork'), (side * 12.6, 2.7, z), (0, 180, 0), (1.5, 1.5, 1), A.mat(V, 'RoadWork', glow=(1, 1, 1), power=0.9), shadows=False)
-            s.box('Road work sign post', works, (side * 12.6, 0.6, z + 0.05), (0.1, 1.3, 0.06), STEEL, shadows=False)
+            ROAD.roadside_sign(s, works, V, (side * 12.6, 2.7, z), work=True)
     for z in (1.0, 10.0):
         mast = (-7.8, 7.15, z - 0.2)
         s.box('Work lamp', works, mast, (1.4, 0.4, 0.12), (1, 0.97, 0.9), rot=(0, 20, 0), emissive=(1, 0.96, 0.88), emissive_intensity=8.0, shadows=False)
@@ -1205,39 +1222,30 @@ def highway():
             for side in (-1, 1):
                 flasher = P.looping(s, works, 'Barrel lamp', P.clip(V, f'Flasher{phase}', 24, [P.track('Scale', keys)]), (side * 5.35, 1.12, -4.0 - k * 9.6))
                 s.box('Barrel lamp', flasher, (0, 0, 0), (0.16, 0.2, 0.16), (1, 0.55, 0.0), emissive=(1.0, 0.5, 0.0), emissive_intensity=10.0, shape='Sphere', shadows=False)
+    # Keep a pool of light on the asphalt during the jump. The headlamps and
+    # stage lights leave the road with the rig, losing the gap under the tyres.
+    lit = s.story('Jump lighting', world, 'big_air', True, 0, unless='jump_clear')
+    flood = (6.4, 9.0, 9.5)
+    s.light('Work zone spill', lit, flood, 'Spot', (0.72, 0.83, 1.0), 410.0, 23,
+            rot=look_rotation(flood, (0, 0, 8.5)), inner=30, outer=52, fog=0)
     # The landing.
-    sparks(parked('big_air', 'JumpLanding', JUMP_FRAMES, (int(LAND), int(LAND) + 11), (0, 0.15, 3.5)), 'Landing sparks', (0, 0, 0), (-80, 0, 0), rate=420, speed=(6, 24), cone=85)
-    # The second helicopter and its searchlight on the deck.
-    heli = (-28.0, 34.0, -48.0)
-    police_helicopter(s, root, V, 'AS350', (heli[0] - 2.5, heli[1] + 5.0, heli[2] - 9.0), (10, 24, 4), (0, 1.5, 4), 14000.0, 95, name='Helicopter astern',
+    sparks(parked('big_air', 'JumpLanding', JUMP_FRAMES, (LAND + 1, LAND + 12), (0, 0.15, HITCH[2])), 'Landing sparks', (0, 0, 0), (-80, 0, 0), rate=420, speed=(6, 24), cone=85)
+    # Keep the skids and rotor behind the long lens looking down the searchlight.
+    heli = (-26.0, 36.0, -48.0)
+    police_helicopter(s, root, V, 'AS350', add3(heli, (-2.5, 5.0, -9.0)), (10, 24, 4), (0, 1.5, 4), 14000.0, 95, name='Helicopter astern',
                       wander=1.8, inner=2.0, outer=4.5, pace=0.8)
 
     # The marked stretch (the finale comes back to it): mile marker 66 on the shoulder short of the
     # rail the trailer goes through, the billboard beyond it, the wreck.
-    A.model(s, still, 'Mile marker', A.sign_face(V, 'MileMarker'), (13.3, 1.6, W[2] - 6), (0, 180, 0), (0.45, 0.6, 1), A.mat(V, 'MileMarker', glow=(1, 1, 1), power=0.5), shadows=False)
-    s.box('Mile marker post', still, (13.3, 0.5, W[2] - 5.96), (0.08, 1.0, 0.05), STEEL)
-    def billboard(parent, at, face='Billboard', lamps=True, power=1.1):
-        """A billboard off the right shoulder, turned in toward the traffic coming up the road."""
-        A.model(s, parent, 'Billboard', A.sign_face(V, face), at, (0, 180 - 25, 0), (7.5, 3.6, 1), A.mat(V, face, glow=(1, 1, 1), power=power), shadows=False)
-        s.box('Billboard back', parent, add3(at, P_rot((0, 0, 0.2), -25)), (15.4, 7.6, 0.3), (0.05, 0.05, 0.05), rot=(0, -25, 0))
-        legs = at[1] - 3.5
-        for dx in (-5, 0, 5):
-            s.box('Billboard leg', parent, add3((at[0], legs / 2, at[2]), P_rot((dx, 0, 0.3), -25)), (0.35, legs, 0.35), STEEL)
-            lamp = add3((at[0], at[1] - 3.9, at[2]), P_rot((dx, 0, -2.2), -25))
-            if lamps:
-                s.light('Billboard lamp', parent, lamp, 'Spot', (1.0, 0.95, 0.85), 300.0, 14, rot=look_rotation(lamp, at), inner=30, outer=55)
-            else:
-                s.box('Billboard lamp', parent, lamp, (0.5, 0.12, 0.3), (1, 0.95, 0.8), emissive=(1.0, 0.95, 0.8), emissive_intensity=6.0, shadows=False)
-
+    ROAD.roadside_sign(s, still, V, (13.3, 1.6, W[2] - 6))
     # The marked shoulder's own (PREPARE TO MEET GOD) stands where the rig stops: it and the mile
     # marker are there from the wreck. On the way, billboards go by with the road, one every
     # twenty seconds: HELL IS REAL, then the one the band will die under.
-    bb = (26.0, 9.5, W[2] + 18)
-    billboard(still, bb)
+    ROAD.billboard(s, still, V, (26.0, 9.5, W[2] + 18))
     signs = scroll('Signs', 1920.0)
     # (No lamps of their own to light them as they pass: their faces glow more than the marked one's.)
-    billboard(signs, (30.0, 11.5, 640.0), 'BillboardHell', lamps=False, power=2.4)
-    billboard(signs, (30.0, 11.5, 1600.0), 'Billboard', lamps=False, power=2.4)
+    ROAD.billboard(s, signs, V, (30.0, 11.5, 640.0), 'BillboardHell', lamps=False)
+    ROAD.billboard(s, signs, V, (30.0, 11.5, 1600.0), 'Billboard', lamps=False)
     # The burning trailer shows from the crash, the bodies from the next beat.
     burning_wreck(s, P.between(s, world, 'Wreck', 'wreck', None, 0.25, W, cull=True), V, add3(W, WRECK_AT))
     hand = slewed(crash_site(s, P.between(s, world, 'Bodies', 'bodies', None, 0.01, W), V, W, {}, burning=False, lying=CRASH_LYING))
@@ -1261,28 +1269,52 @@ def highway():
                 NoiseStrength=0.6, NoiseFrequency=0.3, Blend='Alpha', EmissionRate=0, BurstCount=70, MaxParticles=80, EndSize=3.0, FadeIn=0.05, Texture=A.tex(V, 'Puff'))
 
     # Story shots.
-    kit = (0, 2.22, DRUM_AT[2] - 0.45)            # the drums in front of the drummer, toward the cops
     kick = (0.1, 1.45, DRUM_AT[2] - 0.55)
-    roof = (0.0, 4.45, ROOF_AT[2])                # the roof guitarist's chest
-    window = (1.20, 2.83, 12.02)
-    wheelman = (-0.59, 2.59, 12.04)
     # Low on the rear tandem's wheel, up past the deck's edge to the kick pedal, then out to the
     # side and up: the whole kit on the deck, the drummer facing down the road at the cops, whose
     # lights are closing behind.
-    shot(s, marks, 'highway_open', (2.18, 0.37, 1.42), (1.17, 0.55, 2.08), 48, 12,
+    shot(s, marks, 'highway_open', (2.18, 0.37, 1.42), (1.17, 0.55, 2.08), 48, 14.3,
          via=[((2.05, 1.50, 3.0), (kick[0] + 0.3, kick[1], kick[2]), 48),
               ((2.7, 2.4, 2.6), kit, 52)], lead='l',
-         end=((7.2, 4.4, 6.6), (0, 1.6, -5.0), 60))
-    shot(s, marks, 'driver_window', (-3.4, 1.91, 13.9), wheelman, 40, 5, ride=0.35, lead='r',
+         end=((6.6, 4.9, 7.1), (0, 1.9, -2.5), 53))
+    shot(s, marks, 'driver_window', (-3.6, 2.2, 13.3), wheelman, 36, 5.5, ride=0.35, lead='r',
          end=((-2.12, 2.68, 12.32), wheelman, 34))
-    shot(s, marks, 'freight_pass', (-2.2, 2.5, 12.6), (-4.35, 1.9, 100), 41, 6, lin=True,
+    # Keep the original 1.5 s spacing through the pass. At six seconds the
+    # camera reaches the window. Spend the last interval on the singer.
+    shot(s, marks, 'freight_pass', (-2.2, 2.5, 12.6), (-4.35, 1.9, 100), 41, 7.5, lin=True, lead='r',
          via=[((-2.4, 2.4, 13.2), (-4.35, 2.1, 74), 39),
               ((-2.5, 2.4, 13.5), (-4.35, 2.0, 26), 62),
-              ((-2.35, 2.8, 13.0), (-4.35, 2.0, -8), 79)],
-         end=((-2.1, 3.15, 13.1), (-0.6, 2.55, 12.05), 43))
-    shot(s, marks, 'roof_solo', (2.75, 4.55, 8.45), roof, 54, 9, lead='r',
-         via=[((1.6, 4.7, 9.5), roof, 42)],
-         end=((-1.9, 5.6, 9.8), roof, 48))
+              ((-2.35, 2.8, 13.0), (-4.35, 2.0, -8), 79),
+              ((-2.1, 3.15, 13.1), (-0.6, 2.55, 12.05), 43)],
+         end=((-2.1, 3.06, 13.0), wheelman, 40))
+    # Cross the rig on the passenger side, high enough that the sightline
+    # clears the treetops even as the road swerves towards the camera.
+    shot(s, marks, 'heli_again', (28, 39, 22), (0, 1.5, -2), 34, 8, heli=True,
+         via=[((30, 38, 2), (0, 1.5, 0), 26)], end=((26, 35, -20), (0, 1.5, 1), 21))
+    # Brief linear cutaways end on the beat without the director extending
+    # them to the next chart cut. The orbit underneath resumes mid-move.
+    shot(s, marks, 'solo_echo', (1.8, 5.35, 9.3), roof, 44, 1.339, lin=True, lead='r')
+    shot(s, marks, 'solo_lead', (-3.25, 4.1, 9.25), roof, 41, 4.1, lead='l',
+         end=((-1.3, 4.8, 9.25), roof, 43))
+    shot(s, marks, 'solo_call', (-7.6, 6.2, -1.8), (0, 2.45, 7.6), 45, 1.34, lead='l')
+    shot(s, marks, 'roof_solo', (3.4, 5.95, 9.8), roof, 44, 9.45, lead='r',
+         via=[((1.35, 5.55, 9.2), roof, 46), ((-0.85, 5.0, 9.25), roof, 48)],
+         end=((-3.1, 4.55, 9.6), roof, 37))
+    shot(s, marks, 'solo_flash', (5.25, 4.7, 9.6), (0, 3.4, 11.8), 43, 0.67, lin=True, lead='l')
+    # Two calls four bars apart. Cut on the same half-phrases each time,
+    # alternating the deck and cab with the guitarist's answers on the roof.
+    shot(s, marks, 'solo_kit', (-2.9, 3.35, 2.4), kit, 42, 0.67, lead='l')
+    shot(s, marks, 'solo_answer', (2.45, 4.65, 9.6), roof, 40, 0.67, lead='r')
+    shot(s, marks, 'solo_band', (-7.5, 5.6, 0), (0, 2.42, 7.6), 47, 0.67, lead='l')
+    shot(s, marks, 'solo_bend', (0.1, 4.76, 9.25), roof, 47, 3.4, lead='r',
+         end=((2.5, 4.65, 9.6), roof, 39))
+    shot(s, marks, 'solo_fill', (2.6, 2.85, 3.2), kit, 43, 0.67, lead='l')
+    shot(s, marks, 'solo_response', (-2.45, 4.6, 9.5), roof, 41, 0.67, lead='r')
+    shot(s, marks, 'solo_wide', (8.4, 5.3, 0.2), (0, 2.5, 7.4), 46, 0.67, lead='l')
+    shot(s, marks, 'solo_throw', (0.15, 5.25, 9.3), roof, 49, 0.85, lead='r')
+    shot(s, marks, 'last_driver', (-2.8, 2.7, 12.9), wheelman, 37, 2.6, lead='l',
+         end=((-2.35, 2.65, 12.55), wheelman, 35))
+
     # The stand on the gas, up it to the empty seat, out through the windscreen at the singer on
     # the bonnet; then the singer there, and over their shoulder down the road (pedal_jammed,
     # hood_surf, hood_wind: they hold until the next lands).
@@ -1291,32 +1323,61 @@ def highway():
     # from 2.05 up; and the driver's eyes, the singer through the left pane, clear of the pillar.)
     shot(s, marks, 'pedal_jammed', (0.25, 1.8, 12.78), (-0.45, 1.5, 12.62), 50, 11, ride=0.25,
          via=[((0.15, 2.0, 12.5), (-0.55, 2.1, 11.95), 56)],
-         end=((-0.45, 2.62, 12.35), (0.05, 3.0, 14.2), 58))
-    shot(s, marks, 'hood_surf', (3.1, 2.55, 14.1), bonnet, 46, 9.2, ride=0.45, lead='l',
+         end=((-0.98, 2.72, 12.46), (-0.17, 3.04, 14.2), 55))
+    shot(s, marks, 'hood_surf', (3.1, 2.55, 14.1), bonnet, 46, 9.4, ride=0.45, lead='l',
          via=[((2.6, 2.4, 15.9), bonnet, 44)], end=((1.4, 2.5, 17.6), (0.0, 3.15, 14.3), 40))
     # (Off to the side of the nose, out of the headlights' beams; ending over the right shoulder,
     # the singer low on the left of the picture.)
-    shot(s, marks, 'hood_wind', (2.2, 2.0, 18.5), bonnet, 52, 16, ride=0.5,
+    shot(s, marks, 'hood_wind', (2.2, 2.0, 18.5), bonnet, 52, 10.2, ride=0.5, lead='r',
          via=[((3.4, 4.6, 15.2), (0.0, 2.9, 13.6), 50)], end=((0.85, 3.85, 12.75), (-0.3, 2.6, 19.0), 60))
+    shot(s, marks, 'closing_chase', (6.5, 6.65, 8.0), (0, 1.4, -8), 46, 7.0,
+         end=((3.5, 4.45, 6.2), (0, 1.95, 1.0), 57))
     cop_face = (seat[0], face[1], seat[2])
     fy = face[1]
-    shot(s, marks, 'cop_watching', (seat[0] + 0.3, fy + 0.12, car_at[2] + 2.55), cop_face, 38, 6, focus=True, end=((seat[0] + 0.1, fy + 0.08, car_at[2] + 1.95), cop_face, 30))
-    shot(s, marks, 'heli_chase', heli, (0, 1.0, -6), 44, 9, heli=True,
-         via=[((heli[0] + 1.5, heli[1] - 0.4, heli[2] + 2.5), (1.5, 1.0, 26), 7), ((heli[0] + 2.5, heli[1] - 0.6, heli[2] + 4.5), (0.4, 2.2, 8.5), 6.5)],
-         end=((heli[0] + 4, heli[1] - 1, heli[2] + 7), kit, 8))
-    shot(s, marks, 'foot_on_monitor', (3.6, 1.65, 14.7), window, 48, 6, ride=0.45, lead='l',
-         via=[((2.7, 2.75, 12.7), window, 40)], end=((3.6, 4.2, 10.0), roof, 44))
-    shot(s, marks, 'cop_radio', (seat[0] + 1.9, fy + 0.02, seat[2] + 0.8), cop_face, 34, 5, focus=True, end=((seat[0] + 1.65, fy, seat[2] + 0.55), cop_face, 28))
-    shot(s, marks, 'cop_nods', (seat[0] - 0.2, fy + 0.1, car_at[2] + 2.1), cop_face, 30, 5, focus=True, end=((seat[0] - 0.05, fy + 0.06, car_at[2] + 1.7), cop_face, 22))
-    shot(s, marks, 'heli_again', (40, 34, 22), (0, 1.5, 0), 34, 8, heli=True, via=[((44, 32, 2), (0, 1.5, 0), 26)], end=((36, 30, -20), (0, 1.5, 2), 20))
-    shot(s, marks, 'cruiser_flips', (-3.5, 2.7, -0.4), (-7.6, 1.0, -11.0), 64, 5, hand=True, end=((-3.3, 2.9, -0.8), (-11.0, 1.6, -70.0), 40))
-    shot(s, marks, 'roadblock', (0.6, 5.9, 9.2), (0, 1.0, 90.0), 58, 5.5, hand=True, end=((1.4, 6.0, 8.6), (0, 0.5, 24.0), 74))
-    shot(s, marks, 'ramp_ahead', (-0.9, 6.3, 9.4), (0, 0.8, 120.0), 46, AHEAD - 0.4, hand=True, end=((-0.6, 6.0, 9.0), (0, 1.0, 26.0), 64))
-    shot(s, marks, 'big_air', (15.8, 0.65, 13.1), (0, 1.9, 7.8), 60, 4, hand=True, end=((13.4, 0.7, 3.6), (0, 2.3, 7.2), 58))
-    shot(s, marks, 'trailer_slews', (2.7, 2.5, -1.0), kit, 60, 4.5, hand=True, end=((3.1, 2.2, -1.9), kit, 52))
+    shot(s, marks, 'cop_watching', (seat[0] + 0.3, fy + 0.12, car_at[2] + 2.55), cop_face, 38, 6, focus=True, lead='r', end=((seat[0] + 0.1, fy + 0.08, car_at[2] + 1.95), cop_face, 30))
+    # From the trailing helicopter the operator punches in past the cab,
+    # catches the truss and settles on the kit without descending.
+    shot(s, marks, 'heli_chase', heli, (0, 1.0, -6), 44, 11.6, heli=True, lead='r',
+         via=[(add3(heli, (1.5, -0.4, 2.5)), (1.5, 1.0, 19), 9),
+              (add3(heli, (2.5, -0.6, 4.5)), (0.4, 2.2, 8.5), 7),
+              (add3(heli, (4, -1, 7)), kit, 8)],
+         end=(add3(heli, (5, -1.5, 8)), kit, 7))
+    shot(s, marks, 'foot_on_monitor', (3.6, 1.87, 14.0), window, 48, 6, lead='l',
+         via=[((2.95, 2.85, 12.7), window, 43)], end=((3.6, 4.7, 10.0), roof, 40))
+    shot(s, marks, 'cop_radio', (seat[0] - 1.45, fy + 0.08, seat[2] + 0.26), cop_face, 41, 4.5, focus=True, lead='l',
+         end=((seat[0] - 1.15, fy + 0.04, seat[2] - 0.04), cop_face, 37))
+    shot(s, marks, 'cop_nods', (seat[0] - 0.2, fy + 0.1, car_at[2] + 2.1), cop_face, 30, 5, focus=True, lead='r',
+         end=((seat[0] - 0.05, fy + 0.06, car_at[2] + 1.7), cop_face, 25))
+    shot(s, marks, 'cruiser_flips', (-4.3, 4.9, 0.2), (-7.6, 1.0, -10.0), 44, 3.3, lead='r',
+         via=[((-5.3, 7.1, -2.4), (-10, 2.3, -37), 29)],
+         end=((-3.6, 7.75, -3.5), (-2.1, 1.4, -24), 36))
+    # Swing out beside the cab in time to see the two cruisers split around
+    # the grille, then look back along the trailer as the debris goes by.
+    shot(s, marks, 'roadblock', (2.55, 6.2, 11.9), (0, 1.2, 95), 36, 5.4, lead='l',
+         via=[((3.8, 6.65, 10.4), (0, 1.0, 65), 37),
+              ((6.7, 7.1, 10.4), (0, 1.0, 38), 44),
+              ((9.1, 7.7, 11.2), (0, 1.3, 17.5), 66)],
+         end=((8.2, 6.2, 14.1), (0, 1.4, 3.5), 58))
+    shot(s, marks, 'ramp_ahead', (-3.6, 5.4, 8.2), (0, 1.0, 115), 45, AHEAD + 0.1, lead='r',
+         end=((-2.6, 5.8, 12.5), (0, 1.1, 35), 42))
+    # The camera is in rig space too. Counter most of the hitch's lift so the
+    # wheels rise through the picture, then fall back alongside the trailer.
+    def jump_view(f):
+        t = f / 120
+        height = ride(f, HITCH[2])
+        eye = (9.4 - 0.5 * t, 3.4 - 2.3 * t - 0.86 * height, 13.4 - 10.9 * t)
+        target = (0, 2 - 0.16 * t - 0.24 * height, 9.4 - 2.15 * t)
+        return eye, target, 60 + height
+
+    eye, target, lens = jump_view(0)
+    shot(s, marks, 'big_air', eye, target, lens, 4, calm=True, lin=True,
+         via=[jump_view(f) for f in range(6, 120, 6)], end=jump_view(120))
+    shot(s, marks, 'trailer_slews', (2.8, 2.7, 1.1), kit, 52, 5.6, hand=True, lead='r',
+         end=((2.65, 2.55, -0.35), kit, 42))
     Ws = slewed(add3(W, add3(WRECK_AT, (4.5, 1.5, 6.0))))
-    shot(s, marks, 'wreck', (Ws[0] - 34, 24, Ws[2] - 26), Ws, 26, 7, hand=True, via=[((Ws[0] - 33, 23, Ws[2] - 28), (Ws[0], 6, Ws[2]), 40)],
-         end=((Ws[0] - 22, 15, Ws[2] - 23), Ws, 24))
+    shot(s, marks, 'wreck', slewed((-9, 16, 12)), Ws, 40, 7.1,
+         via=[(slewed((-8, 15, 15)), (Ws[0], 5.5, Ws[2]), 45)],
+         end=(slewed((-6, 9, 20)), Ws, 34))
     lay = CRASH_LYING['drummer'][2] + SLEW_YAW        # the drummer's body, turned with the road
     shot(s, marks, 'bodies', beside_hand(hand, lay, 1.5, 1.1, 0.5), hand, 34, 40, focus=True, end=(beside_hand(hand, lay, 0.95, 0.6, 0.12), (hand[0], 0.05, hand[2]), 28))
     write(s, V, 'The Highway')

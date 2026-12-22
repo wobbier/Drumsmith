@@ -32,7 +32,7 @@
             0.36000001430511475,
             0.11999999731779099
         ],
-        "Resolution": 512,
+        "Resolution": 128,
         "Roughness": 0.8799999952316284,
         "Scale": 10.0,
         "Seed": 5,
@@ -125,7 +125,7 @@
         "LobeDepth": 0.30000001192092896,
         "Lobes": 7,
         "NeedleLength": 0.09000000357627869,
-        "Resolution": 1024,
+        "Resolution": 256,
         "Rows": 2,
         "Seed": 5,
         "Serration": 0.15000000596046448,

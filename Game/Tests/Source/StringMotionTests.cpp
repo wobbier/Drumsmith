@@ -126,6 +126,61 @@ TEST_CASE( "Strings: the band uses section fallbacks and puts marked solos on th
 }
 
 
+TEST_CASE( "Strings: a backing line without a mic leaves the roof and cab players moving" )
+{
+    // The first chorus has nearly eight beats of backing vocals, with
+    // neither a stand on the roof nor one beside the passenger seat.
+    Band band;
+    VenueKit kit;
+    VenuePlan plan;
+    plan.Members[VenueData::Guitar].PowerStance = true;
+    plan.Members[VenueData::Guitar].Gear = false;
+    plan.Members[VenueData::Bass].SeatHeight = 0.56f;
+    VenueData venue;
+    for( int member : { VenueData::Guitar, VenueData::Bass } )
+        venue.m_singalong.push_back( { 68.243f, 70.754f, member } );
+    band.Build( kit, nullptr, plan, venue, {}, {}, 179.f );
+    for( int member : { VenueData::Guitar, VenueData::Bass } )
+    {
+        StringMotion::Cue cue;
+        cue.Power = 1.f;
+        cue.Bass = member == VenueData::Bass;
+        cue.PowerStance = plan.Members[member].PowerStance;
+        cue.Planted = true;
+        cue.AtMic = band.AtSingalong( member, 69. );
+        CHECK( cue.AtMic == 0.f );
+        Performer::Pose down, up;
+        down.Seated = up.Seated = cue.Bass;
+        cue.Beat = 2.18;
+        StringMotion::Perform( down, cue );
+        cue.Beat += 0.5;
+        StringMotion::Perform( up, cue );
+        CHECK( down.Nod - up.Nod > 20.f );
+        CHECK( glm::length( up.Offset ) == 0.f );
+        CHECK( glm::length( down.Offset ) == 0.f );
+    }
+}
+
+
+TEST_CASE( "Strings: guitar rejoins the band when a solo releases on the coda" )
+{
+    Band band;
+    VenueKit kit;
+    VenueData venue;
+    auto& guitar = venue.m_bandStates[VenueData::Guitar];
+    guitar = { { 208.73f, "play_solo" }, { 279.69f, "mellow" } };
+    venue.m_guitarSolos = { { 208.89f, 262.44f } };
+    venue.m_songEvents = { { 262.44f, "coda" }, { 284.94f, "music_end" } };
+    band.Build( kit, nullptr, VenuePlan(), venue, {}, {}, 179.f );
+    CHECK( band.StateOf( VenueData::Guitar, 262.43 ) == "play_solo" );
+    CHECK( band.StateOf( VenueData::Guitar, 262.45 ) == "intense" );
+    CHECK( band.StateOf( VenueData::Guitar, 280. ) == "mellow" );
+    guitar.insert( guitar.begin() + 1, { 262.44f, "idle" } );
+    band.Build( kit, nullptr, VenuePlan(), venue, {}, {}, 179.f );
+    CHECK( band.StateOf( VenueData::Guitar, 262.45 ) == "idle" );
+}
+
+
 TEST_CASE( "Strings: the walk around the mic alternates planted boots and retraces its steps" )
 {
     Part part;
@@ -207,10 +262,15 @@ TEST_CASE( "Strings: seated, fixed and power stance players stay put, backing li
     cue.AtMic = 1.f;
     cue.Gesture = StringMotion::Move::Whip;
     cue.Solo = cue.Walk = cue.Stride = 0.f;
+    cue.Beat = 2.18;
     const auto mic = PoseAt( cue );
+    cue.Beat += 0.5;
+    const auto offbeat = PoseAt( cue );
     CHECK( mic.Turn == 0.f );
     CHECK( mic.Bow == 0.f );
     CHECK( mic.HeadTurn == 0.f );
-    CHECK( mic.Nod == doctest::Approx( -6.f ) );
+    CHECK( mic.Nod - offbeat.Nod == doctest::Approx( 8.f ) );
+    CHECK( 0.f < mic.Crouch - offbeat.Crouch );
+    CHECK( mic.Crouch - offbeat.Crouch <= 0.012f );
     CHECK( mic.Thrown.z > 0.1f );
 }

@@ -304,6 +304,7 @@ private:
     void AddSpotCuts();
     // A member the venue has own/ camera spots for (boxed into a truck's cab, where the close
     // framings placed for a stage would be in its walls) is shot close only from those.
+    // With own/ Wide spots the venue supplies the group shots and the entire camera route.
     void KeepToOwnSpots();
     // Found footage: every cut becomes a guest's clip from a guest/ spot (or held up in the crowd),
     // on that guest's device, and the looks follow the devices.
@@ -355,6 +356,7 @@ private:
     VenuePlan m_plan;
     std::vector<VenuePlan::CameraSpot> m_arrival;
     std::vector<int> m_peakSpots;
+    std::vector<int> m_ownWides;
     // A story shot: when it holds, its spot in m_plan.Cameras and where it ends up (-1: stays).
     struct StoryShot
     {

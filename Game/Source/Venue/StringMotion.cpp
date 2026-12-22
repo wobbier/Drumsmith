@@ -337,18 +337,19 @@ namespace StringMotion
                 pose.Lean -= 10.f;
             }
         }
-        // Leave the feet planted through a backing line. The hips and chest
-        // bring the face to the mic. The pick hand still plays the chart.
+        // Leave the feet planted through a backing line. Keep a little of
+        // the beat in the knees, neck and strings within reach of the grille.
         const float away = 1.f - cue.AtMic;
         pose.Thrown = glm::mix( pose.Thrown, glm::vec3( 0.f, 0.f, canStep ? 0.12f : 0.f ), cue.AtMic );
-        pose.Crouch = glm::mix( pose.Crouch, cue.PowerStance ? 0.15f : 0.06f, cue.AtMic );
+        const float atStand = ( cue.PowerStance ? 0.15f : 0.06f ) + 0.012f * power * ( dip - 0.5f );
+        pose.Crouch = glm::mix( pose.Crouch, atStand, cue.AtMic );
         pose.Lean = glm::mix( pose.Lean, 10.f, cue.AtMic );
-        pose.Nod = glm::mix( pose.Nod, -6.f, cue.AtMic );
+        pose.Nod = glm::mix( pose.Nod, -6.f + 4.f * power * nod, cue.AtMic );
         pose.HeadTurn *= away;
         pose.HeadTilt *= away;
         pose.Side *= away;
         pose.Turn *= away;
         pose.Bow *= away;
-        return std::clamp( lift, -15.f, 38.f ) * away;
+        return glm::mix( std::clamp( lift, -15.f, 38.f ), 5.f * power * dip, cue.AtMic );
     }
 }

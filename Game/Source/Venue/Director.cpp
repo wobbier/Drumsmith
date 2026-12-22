@@ -37,6 +37,7 @@ namespace
     // short a chart cut next to a story shot can be before it is a flash and is left out.
     constexpr float kStoryGroupLead = 0.8f;
     constexpr double kStoryCutGuard = 1.2;
+    constexpr float kOwnCutGuard = 2.f;
     // A cut's name while its camera spot isn't on show and its plain shot is taken instead.
     constexpr const char* kHiddenSpotSuffix = " (spot hidden)";
     // The lens's stops for a close subject, at their most (Director::ApplyFocus).
@@ -135,6 +136,7 @@ void Director::Clear()
     m_plan = VenuePlan();
     m_arrival.clear();
     m_peakSpots.clear();
+    m_ownWides.clear();
     m_storyShots.clear();
     m_accentPhase = -1.f;
     m_arrivalElapsed = -1.f;
@@ -238,8 +240,27 @@ void Director::Build( World& inWorld, const VenuePlan& inPlan, const VenueData& 
     }
     else
     {
-        AddNeckShots( inVenue );
-        AddSpotCuts();
+        for( size_t i = 0; i < cameras.size(); ++i )
+        {
+            if( cameras[i].Shot == VenuePlan::CameraSpot::Kind::Wide && StartsWith( cameras[i].Tag, "own/" ) )
+                m_ownWides.push_back( static_cast<int>( i ) );
+        }
+        if( m_ownWides.empty() )
+        {
+            AddNeckShots( inVenue );
+            AddSpotCuts();
+        }
+        else
+        {
+            // A moving set already crosses the frame quickly. Keep chart cut points, but
+            // let each view read before accepting another (even in a run of beat cuts).
+            float next = -std::numeric_limits<float>::infinity();
+            std::erase_if( m_cuts, [&]( const Cut& cut ) {
+                if( cut.Time < next ) return true;
+                next = cut.Time + kOwnCutGuard;
+                return false;
+            } );
+        }
         KeepToOwnSpots();
     }
     if( CommandLine::Has( "--highway-log" ) )
@@ -1166,7 +1187,7 @@ void Director::KeepToOwnSpots()
     for( size_t i = 0; i < m_plan.Cameras.size(); ++i )
     {
         const VenuePlan::CameraSpot& spot = m_plan.Cameras[i];
-        if( !StartsWith( spot.Tag, "own/" ) ) continue;
+        if( spot.Shot == VenuePlan::CameraSpot::Kind::Wide || !StartsWith( spot.Tag, "own/" ) ) continue;
         int nearest = -1;
         float best = 0.35f;
         for( int member = 0; member < VenueData::MemberCount; ++member )
@@ -1188,7 +1209,7 @@ void Director::KeepToOwnSpots()
             any.push_back( static_cast<int>( i ) );
         }
     }
-    if( any.empty() )
+    if( any.empty() && m_ownWides.empty() )
     {
         return;
     }
@@ -1196,24 +1217,30 @@ void Director::KeepToOwnSpots()
     // be the singer's or a point on a stage) becomes the next of their spots in turn.
     std::array<size_t, VenueData::MemberCount> turn{};
     size_t anyTurn = 0;
+    size_t wideTurn = 0;
     for( Cut& cut : m_cuts )
     {
         Plan& shot = cut.Shot;
+        bool close = true;
         switch( shot.Frame )
         {
         case Framing::Near: case Framing::Behind: case Framing::CloseHead: case Framing::CloseHand:
         case Framing::Profile: case Framing::LowHero: case Framing::Push:
             break;
         default:
-            continue;
+            close = false;
+            break;
         }
         int member = -1;
-        for( int subject : shot.Subjects )
+        if( close && ( m_ownWides.empty() || shot.Subjects.size() == 1 ) )
         {
-            if( subject >= 0 && subject < VenueData::MemberCount && !owned[subject].empty() )
+            for( int subject : shot.Subjects )
             {
-                member = subject;
-                break;
+                if( subject >= 0 && subject < VenueData::MemberCount && !owned[subject].empty() )
+                {
+                    member = subject;
+                    break;
+                }
             }
         }
         int pick = -1;
@@ -1221,13 +1248,19 @@ void Director::KeepToOwnSpots()
         {
             pick = owned[member][turn[member]++ % owned[member].size()];
         }
-        else if( shot.Subjects.empty() && ( shot.Frame == Framing::CloseHead || shot.Frame == Framing::CloseHand || shot.Frame == Framing::LowHero ) )
+        else if( !any.empty() && shot.Subjects.empty() && ( shot.Frame == Framing::CloseHead || shot.Frame == Framing::CloseHand || shot.Frame == Framing::LowHero ) )
         {
             pick = any[anyTurn++ % any.size()];
             for( int who = 0; who < VenueData::MemberCount; ++who )
             {
                 if( std::find( owned[who].begin(), owned[who].end(), pick ) != owned[who].end() ) member = who;
             }
+        }
+        if( pick < 0 && !m_ownWides.empty() )
+        {
+            // No safe generic stage, pit or orbit here. A group view also covers a
+            // missing member or a chart request for a camera this set doesn't have.
+            pick = m_ownWides[wideTurn++ % m_ownWides.size()];
         }
         if( pick < 0 )
         {
@@ -1242,7 +1275,8 @@ void Director::KeepToOwnSpots()
         shot.Variant = pick;
         shot.Handheld = false;
         shot.Static = false;
-        shot.Subjects.assign( 1, member );
+        shot.Subjects.clear();
+        if( member >= 0 ) shot.Subjects.push_back( member );
     }
 }
 
@@ -2804,6 +2838,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
     {
         return;
     }
+    const double cutGuard = m_ownWides.empty() ? kStoryCutGuard : kOwnCutGuard;
     // --venue-shot <name> holds one shot (a cut name) for the whole song, to frame it.
     static const std::string forcedShot = CommandLine::GetString( "--venue-shot", "" );
     static const std::string forcedLook = CommandLine::GetString( "--venue-look", "" );
@@ -2856,7 +2891,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
         else
         {
             index = static_cast<int>( it - m_cuts.begin() ) - 1;
-            // A cut that would show for less than kStoryCutGuard before a story shot takes the
+            // A cut that would show for less than cutGuard before a story shot takes the
             // screen is a flash: the shot before it holds on instead (and the one before that,
             // when it is as close).
             for( bool flash = true; flash && index > 0; )
@@ -2865,7 +2900,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
                 const double start = m_cuts[index].Time;
                 for( const StoryShot& shot : m_storyShots )
                 {
-                    if( shot.From > start && shot.From - start < kStoryCutGuard )
+                    if( shot.From > start && shot.From - start < cutGuard )
                     {
                         flash = true;
                         --index;
@@ -2883,7 +2918,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
         // A big moment gets a hero shot: the crane going up over the crowd, a run in to the
         // band, or over the band at the crowd, the same one for the same moment. The guitar's
         // neck camera keeps the screen.
-        if( inSeconds >= m_bigStart && inSeconds < m_bigEnd && plan.Frame != Framing::Neck && m_footage == 0 )
+        if( inSeconds >= m_bigStart && inSeconds < m_bigEnd && plan.Frame != Framing::Neck && m_footage == 0 && m_ownWides.empty() )
         {
             const uint32_t moment = static_cast<uint32_t>( std::max( 0.0, m_bigStart ) * 2.0 );
             const int pick = static_cast<int>( VenueTiming::Noise( moment, 91u ) * 3.f ) % 3;
@@ -2947,13 +2982,13 @@ void Director::Update( double inSeconds, float inDeltaTime )
         for( size_t i = 0; i < m_storyShots.size(); ++i )
         {
             const StoryShot& shot = m_storyShots[i];
-            // A chart cut coming less than kStoryCutGuard after the story shot ends would show the
+            // A chart cut coming less than cutGuard after the story shot ends would show the
             // cut already in progress for a moment: the story shot holds (at its end) until it.
             double until = shot.Until;
             const auto next = std::upper_bound( m_cuts.begin(), m_cuts.end(), static_cast<float>( shot.Until ), []( float t, const Cut& c ) { return t < c.Time; } );
             // A linear camera rides moving scenery. Holding its last frame lets the ledge
             // run through the lens (over 100 metres in a second at the bottom of the pit).
-            if( !shot.Linear && next != m_cuts.end() && next->Time - shot.Until < kStoryCutGuard )
+            if( !shot.Linear && next != m_cuts.end() && next->Time - shot.Until < cutGuard )
             {
                 until = next->Time;
             }
