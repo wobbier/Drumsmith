@@ -11,7 +11,7 @@
 #include "Components/Graphics/PostProcess.h"
 #include "Components/Graphics/TextRenderer.h"
 #include "Materials/StandardMaterial.h"
-#include "Venue/People.generated.h"
+#include "Venue/Fursuit.h"
 #include "Venue/VenuePlan.h"
 #include "Components/DLCMenuController.h"
 #include "Components/Hideout/HideoutMarkers.h"
@@ -253,7 +253,7 @@ void Hideout::BuildBand( const TrackData* inTrack )
     // The drummer is the player, as they've made themselves (or as the band panel is trying them).
     const BandRoster::Member player = m_rosterOpen && m_rosterSeat == BandRoster::kPlayerSeat ? m_rosterDraft : BandRoster::Player( PlayerProfile::GetInstance() );
     m_band.Picks = {};
-    m_band.Picks[VenueData::Drums] = { player.Body, BandRoster::SkinTexture( player.Skin ) };
+    m_band.Picks[VenueData::Drums] = { player.Body, player.Skin, player.Colors, player.Attachments };
     // No song (or one with no chart): the drummer sits at the kit, idle.
     static const std::vector<NoteData> kNoNotes;
     static const std::vector<BeatData> kNoBeats;
@@ -463,10 +463,8 @@ void Hideout::DressMember( Member& ioMember, const BandRoster::Member& inLook )
     Performer::Look look;
     look.ModelPath = BandRoster::BodyModel( inLook.Body );
     look.TexturePath = BandRoster::SkinTexture( inLook.Skin );
-    if( inLook.Body >= 0 && inLook.Body < People::kCount )
-    {
-        look.Mouth = Vector3( People::kPeople[inLook.Body].Mouth );
-    }
+    look.Colors = inLook.Colors;
+    look.Attachments = inLook.Attachments;
     ioMember.Body.Build( m_memberKit, group, ioMember.Feet, ioMember.Yaw, look );
     // Hidden until the model has loaded (UpdateMembers), so nobody shows in a T-pose.
     ioMember.Body.Show( false );
@@ -699,6 +697,7 @@ void Hideout::UpdateMembers( float inDeltaTime )
             }
         }
         member.Body.Apply( pose );
+        member.Body.UpdateFur( inDeltaTime );
     }
 }
 
@@ -989,7 +988,7 @@ const std::vector<const char*>& Hideout::Events()
         "band_name_save", "band_name_cancel", "band_name_roll", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
         "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "gig_open", "gig_song_pick", "gig_line_pick", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
-        "roster_cancel", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
+        "roster_cancel", "roster_hair", "roster_eyes", "roster_scarf", "roster_neck", "roster_cuffs", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
 }
 
@@ -1021,6 +1020,15 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetNumber( inModel, "roster_changed", 0 );
     inUi.ModelSetNumber( inModel, "roster_here", 0 );
     inUi.ModelSetNumber( inModel, "roster_player", 0 );
+    inUi.ModelSetNumber( inModel, "roster_fox", 0 );
+    inUi.ModelSetNumber( inModel, "roster_has_scarf", 0 );
+    inUi.ModelSetString( inModel, "roster_neck", "" );
+    inUi.ModelSetString( inModel, "roster_cuffs", "" );
+    for( const char* key : { "roster_hair", "roster_eyes", "roster_scarf" } )
+    {
+        inUi.ModelSetString( inModel, key, "" );
+        inUi.ModelSetString( inModel, std::string( key ) + "_color", "#ffffff" );
+    }
     // The list lands on this member (the player, or the one last opened).
     inUi.ModelSetNumber( inModel, "roster_at", 0 );
     inUi.ModelSetNumber( inModel, "roster_reset", 0 );
@@ -2189,7 +2197,7 @@ Hideout::Pose Hideout::PoseOfFigure( const glm::vec3& inFeet, float inYaw, const
     const bool standing = inStanding;
     const glm::vec3 feet = inFeet;
     const glm::vec3 head = inHead;
-    const float top = head.y + 0.3f;
+    const float top = head.y + ( m_rosterDraft.Body == Fursuit::kBody ? 0.48f : 0.3f );
     const float bottom = feet.y + ( standing ? 0.f : inSeatHeight * 0.55f );
     const glm::vec3 middle( head.x, ( top + bottom ) * 0.5f, head.z );
     glm::vec3 ahead = facing * glm::vec3( 0.f, 0.f, 1.f );
@@ -2336,6 +2344,7 @@ void Hideout::OpenRoster( const std::string& inSeat, RmlUiCore& inUi, const char
     // Whoever was being made over goes back as saved first.
     LeaveRoster( false );
     m_rosterOpen = true;
+    m_rosterOtherSkin = -1;
     m_rosterStatus.clear();
     if( inSeat.empty() || !BandRoster::Find( inSeat, Progression::GetInstance(), PlayerProfile::GetInstance(), m_rosterDraft ) )
     {
@@ -2360,7 +2369,7 @@ void Hideout::LeaveRoster( bool inClose )
         BandRoster::Member saved;
         Member& member = m_members[figure];
         if( BandRoster::Find( member.Seat, Progression::GetInstance(), PlayerProfile::GetInstance(), saved )
-            && ( saved.Body != member.Look.Body || saved.Skin != member.Look.Skin ) )
+            && ( saved.Body != member.Look.Body || saved.Skin != member.Look.Skin || saved.Colors != member.Look.Colors || saved.Attachments != member.Look.Attachments ) )
         {
             DressMember( member, saved );
         }
@@ -2389,6 +2398,7 @@ void Hideout::FillRoster( RmlUiCore& inUi, const char* inModel )
         : "You and the band: " + std::to_string( hired ) + ( hired == 1 ? " member" : " members" ) + " (looks and names)" );
     inUi.ModelSetNumber( inModel, "roster_open", m_rosterOpen ? 1 : 0 );
     inUi.ModelSetNumber( inModel, "roster_editing", m_rosterOpen && !m_rosterSeat.empty() ? 1 : 0 );
+    inUi.ModelSetNumber( inModel, "roster_fox", !m_rosterSeat.empty() && m_rosterDraft.Body == Fursuit::kBody ? 1 : 0 );
     inUi.ModelSetString( inModel, "roster_status", m_rosterStatus );
     if( !m_rosterOpen )
     {
@@ -2418,7 +2428,32 @@ void Hideout::FillRoster( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetString( inModel, "roster_came", draft.Candidate ? draft.Candidate->Name : std::string() );
     inUi.ModelSetNumber( inModel, "roster_player", draft.Seat == BandRoster::kPlayerSeat ? 1 : 0 );
     inUi.ModelSetString( inModel, "roster_body", std::to_string( draft.Body + 1 ) + " of " + std::to_string( BandRoster::BodyCount() ) );
-    inUi.ModelSetString( inModel, "roster_skin", std::to_string( draft.Skin + 1 ) + " of " + std::to_string( BandRoster::SkinCount() ) );
+    const BandRoster::SkinRange skins = BandRoster::SkinsFor( draft.Body );
+    const int index = draft.Skin - skins.First;
+    if( draft.Body == Fursuit::kBody )
+    {
+        const auto& skin = Fursuit::kSkins[index];
+        inUi.ModelSetString( inModel, "roster_skin", std::string( skin.Name ) + "  " + std::to_string( index + 1 ) + "/" + std::to_string( skins.Count ) );
+        const int neck = Fursuit::Selected( Fursuit::kNeckwear, draft.Attachments );
+        const int cuffs = Fursuit::Selected( Fursuit::kCuffs, draft.Attachments );
+        inUi.ModelSetNumber( inModel, "roster_has_scarf", Fursuit::kNeckwear[neck].Visible ? 1 : 0 );
+        inUi.ModelSetString( inModel, "roster_neck", Fursuit::kNeckwear[neck].Name );
+        inUi.ModelSetString( inModel, "roster_cuffs", Fursuit::kCuffs[cuffs].Name );
+        const auto colors = Fursuit::Customize( skin, draft.Colors, draft.Attachments );
+        const auto swatch = [&]( const char* key, const std::string& name, uint32_t rgb ) {
+            char hex[8];
+            std::snprintf( hex, sizeof( hex ), "#%06x", static_cast<unsigned>( rgb ) );
+            inUi.ModelSetString( inModel, key, name.empty() ? "Match skin" : name );
+            inUi.ModelSetString( inModel, std::string( key ) + "_color", hex );
+        };
+        swatch( "roster_hair", draft.Colors.Hair, colors[Fursuit::kHair] );
+        swatch( "roster_eyes", draft.Colors.Eyes, colors[Fursuit::kIris] );
+        swatch( "roster_scarf", draft.Colors.Scarf, colors[Fursuit::kScarf] );
+    }
+    else
+    {
+        inUi.ModelSetString( inModel, "roster_skin", std::to_string( index + 1 ) + " of " + std::to_string( skins.Count ) );
+    }
     BandRoster::Member named = draft;
     named.Name = inUi.ModelGetString( inModel, "roster_name_input" );
     inUi.ModelSetNumber( inModel, "roster_changed", BandRoster::Changed( named ) ? 1 : 0 );
@@ -3884,28 +3919,48 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         else if( inEvent == "roster_body" )
         {
             m_rosterDraft.Body = step( m_rosterDraft.Body, BandRoster::BodyCount() );
-            // Every body wears every skin today; one that can't keeps to the first it can.
-            for( int i = 0; i < BandRoster::SkinCount() && !BandRoster::BodyWears( m_rosterDraft.Body, m_rosterDraft.Skin ); ++i )
+            // Stepping through the fox and back preserves the Town skin, and vice versa.
+            if( !BandRoster::BodyWears( m_rosterDraft.Body, m_rosterDraft.Skin ) )
             {
-                m_rosterDraft.Skin = ( m_rosterDraft.Skin + 1 ) % BandRoster::SkinCount();
+                std::swap( m_rosterDraft.Skin, m_rosterOtherSkin );
+                if( !BandRoster::BodyWears( m_rosterDraft.Body, m_rosterDraft.Skin ) )
+                {
+                    m_rosterDraft.Skin = BandRoster::SkinsFor( m_rosterDraft.Body ).First;
+                }
             }
             preview();
         }
         else if( inEvent == "roster_skin" )
         {
-            const int from = m_rosterDraft.Skin;
-            do
-            {
-                m_rosterDraft.Skin = step( m_rosterDraft.Skin, BandRoster::SkinCount() );
-            } while( m_rosterDraft.Skin != from && !BandRoster::BodyWears( m_rosterDraft.Body, m_rosterDraft.Skin ) );
+            const BandRoster::SkinRange skins = BandRoster::SkinsFor( m_rosterDraft.Body );
+            m_rosterDraft.Skin = skins.First + step( m_rosterDraft.Skin - skins.First, skins.Count );
+            preview();
+        }
+        else if( m_rosterDraft.Body == Fursuit::kBody && ( inEvent == "roster_hair" || inEvent == "roster_eyes" || inEvent == "roster_scarf" ) )
+        {
+            SkinColors& colors = m_rosterDraft.Colors;
+            std::string& selected = inEvent == "roster_hair" ? colors.Hair : inEvent == "roster_eyes" ? colors.Eyes : colors.Scarf;
+            selected = Fursuit::kSwatches[step( Fursuit::SwatchIndex( selected ), static_cast<int>( std::size( Fursuit::kSwatches ) ) )].Name;
+            preview();
+        }
+        else if( m_rosterDraft.Body == Fursuit::kBody && ( inEvent == "roster_neck" || inEvent == "roster_cuffs" ) )
+        {
+            const auto choose = [&]( const auto& options ) {
+                auto& ids = m_rosterDraft.Attachments;
+                Fursuit::Select( options, step( Fursuit::Selected( options, ids ), static_cast<int>( std::size( options ) ) ), ids );
+            };
+            if( inEvent == "roster_neck" ) choose( Fursuit::kNeckwear );
+            else choose( Fursuit::kCuffs );
             preview();
         }
         else if( inEvent == "roster_default" )
         {
-            // As they came to the audition, or as the game started the player (what they wear on top stays).
+            // Reset the suit along with the body, keeping unrelated accessories.
             BandRoster::Member came = BandRoster::Default( m_rosterDraft );
             came.Attachments = m_rosterDraft.Attachments;
+            std::erase_if( came.Attachments, Fursuit::IsAccessory );
             m_rosterDraft = came;
+            m_rosterOtherSkin = -1;
             inUi.ModelSetString( inModel, "roster_name_input", m_rosterDraft.Name );
             preview();
         }

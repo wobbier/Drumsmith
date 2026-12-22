@@ -1,20 +1,30 @@
 #include "BandRoster.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/TrackList.h"
+#include "Venue/Fursuit.h"
 #include "Venue/People.generated.h"
 #include <algorithm>
+#include <iterator>
 #include <map>
 
 namespace
 {
     // "Assets/Models/People/BodyType1_Mother_02.fbx" -> "BodyType1_Mother_02".
-    std::string Stem( const char* inPath )
+    std::string Stem( const std::string& path )
     {
-        const std::string path( inPath );
         const size_t slash = path.find_last_of( "/\\" );
         const size_t start = slash == std::string::npos ? 0 : slash + 1;
         const size_t dot = path.find_last_of( '.' );
         return path.substr( start, dot == std::string::npos || dot < start ? std::string::npos : dot - start );
+    }
+
+
+    // A missing skin can use the candidate's original clothes only on a compatible body.
+    int ResolveSkin( int inBody, int inSkin, int inOriginal = -1 )
+    {
+        if( BandRoster::BodyWears( inBody, inSkin ) ) return inSkin;
+        if( BandRoster::BodyWears( inBody, inOriginal ) ) return inOriginal;
+        return BandRoster::SkinsFor( inBody ).First;
     }
 
 
@@ -80,27 +90,35 @@ std::string BandRoster::SeatPlayer( const std::string& inSeat )
 
 int BandRoster::BodyCount()
 {
-    return People::kCount;
+    return People::kCount + 1;
 }
 
 
 int BandRoster::SkinCount()
 {
-    return People::kSkinCount;
+    return People::kSkinCount + static_cast<int>( std::size( Fursuit::kSkins ) );
+}
+
+
+BandRoster::SkinRange BandRoster::SkinsFor( int inBody )
+{
+    if( inBody == Fursuit::kBody ) return { People::kSkinCount, static_cast<int>( std::size( Fursuit::kSkins ) ) };
+    if( inBody >= 0 && inBody < People::kCount ) return { 0, People::kSkinCount };
+    return { 0, 0 };
 }
 
 
 std::string BandRoster::BodyName( int inBody )
 {
-    return inBody >= 0 && inBody < People::kCount ? Stem( People::kPeople[inBody].Model ) : std::string();
+    return Stem( BodyModel( inBody ) );
 }
 
 
 int BandRoster::BodyIndex( const std::string& inName )
 {
-    for( int body = 0; !inName.empty() && body < People::kCount; ++body )
+    for( int body = 0; !inName.empty() && body < BodyCount(); ++body )
     {
-        if( Stem( People::kPeople[body].Model ) == inName ) return body;
+        if( BodyName( body ) == inName ) return body;
     }
     return -1;
 }
@@ -108,15 +126,15 @@ int BandRoster::BodyIndex( const std::string& inName )
 
 std::string BandRoster::SkinName( int inSkin )
 {
-    return inSkin >= 0 && inSkin < People::kSkinCount ? Stem( People::kSkins[inSkin] ) : std::string();
+    return Stem( SkinTexture( inSkin ) );
 }
 
 
 int BandRoster::SkinIndex( const std::string& inName )
 {
-    for( int skin = 0; !inName.empty() && skin < People::kSkinCount; ++skin )
+    for( int skin = 0; !inName.empty() && skin < SkinCount(); ++skin )
     {
-        if( Stem( People::kSkins[skin] ) == inName ) return skin;
+        if( SkinName( skin ) == inName ) return skin;
     }
     return -1;
 }
@@ -124,19 +142,22 @@ int BandRoster::SkinIndex( const std::string& inName )
 
 std::string BandRoster::BodyModel( int inBody )
 {
+    if( inBody == Fursuit::kBody ) return Fursuit::kModel;
     return inBody >= 0 && inBody < People::kCount ? std::string( People::kPeople[inBody].Model ) : std::string();
 }
 
 
 std::string BandRoster::SkinTexture( int inSkin )
 {
-    return inSkin >= 0 && inSkin < People::kSkinCount ? std::string( People::kSkins[inSkin] ) : std::string();
+    if( inSkin < 0 || inSkin >= SkinCount() ) return {};
+    return inSkin < People::kSkinCount ? People::kSkins[inSkin] : Fursuit::kSkins[inSkin - People::kSkinCount].Path;
 }
 
 
 bool BandRoster::BodyWears( int inBody, int inSkin )
 {
-    return inBody >= 0 && inBody < People::kCount && inSkin >= 0 && inSkin < People::kSkinCount;
+    const SkinRange range = SkinsFor( inBody );
+    return inSkin >= range.First && inSkin < range.First + range.Count;
 }
 
 
@@ -148,8 +169,7 @@ BandRoster::Member BandRoster::AsTheyCame( const std::string& inSeat, const Prog
     member.Name = inCandidate.Name;
     const int body = BodyIndex( inCandidate.Body );
     member.Body = body >= 0 ? body : PlainBody();
-    const int skin = SkinIndex( inCandidate.Clothes );
-    member.Skin = skin >= 0 && BodyWears( member.Body, skin ) ? skin : 0;
+    member.Skin = ResolveSkin( member.Body, SkinIndex( inCandidate.Clothes ) );
     return member;
 }
 
@@ -161,8 +181,7 @@ BandRoster::Member BandRoster::PlayerAsTheyCame()
     member.Name = kPlayerName;
     const int body = BodyIndex( "BodyType1_Son_01" );
     member.Body = body >= 0 ? body : PlainBody();
-    const int skin = SkinIndex( "PolygonTown_01_A" );
-    member.Skin = skin >= 0 && BodyWears( member.Body, skin ) ? skin : 0;
+    member.Skin = ResolveSkin( member.Body, SkinIndex( "PolygonTown_01_A" ) );
     return member;
 }
 
@@ -192,12 +211,10 @@ namespace
         {
             ioMember.Body = body;
         }
-        const int skin = BandRoster::SkinIndex( inLook.Skin );
-        if( skin >= 0 && BandRoster::BodyWears( ioMember.Body, skin ) )
-        {
-            ioMember.Skin = skin;
-        }
+        ioMember.Skin = ResolveSkin( ioMember.Body, BandRoster::SkinIndex( inLook.Skin ), ioMember.Skin );
+        if( ioMember.Body == Fursuit::kBody ) ioMember.Colors = Fursuit::ValidColors( inLook.Colors );
         ioMember.Attachments = inLook.Attachments;
+        if( ioMember.Body != Fursuit::kBody ) std::erase_if( ioMember.Attachments, Fursuit::IsAccessory );
     }
 }
 
@@ -254,7 +271,11 @@ bool BandRoster::Changed( const Member& inMember )
         return false;
     }
     const Member came = Default( inMember );
-    return CleanName( inMember.Name ) != came.Name || inMember.Body != came.Body || inMember.Skin != came.Skin || !inMember.Attachments.empty();
+    return CleanName( inMember.Name ) != came.Name || inMember.Body != came.Body || inMember.Skin != came.Skin
+        || ( inMember.Body == Fursuit::kBody && !inMember.Colors.Empty() )
+        || std::any_of( inMember.Attachments.begin(), inMember.Attachments.end(), [&]( const auto& id ) {
+            return inMember.Body == Fursuit::kBody || !Fursuit::IsAccessory( id );
+        } );
 }
 
 
@@ -314,14 +335,18 @@ bool BandRoster::Keep( const Member& inMember, PlayerProfile& ioProfile )
     {
         look.Body = BodyName( body );
     }
-    const int skin = BodyWears( body, inMember.Skin ) ? inMember.Skin : came.Skin;
+    const int skin = ResolveSkin( body, inMember.Skin, came.Skin );
     if( skin != came.Skin )
     {
         look.Skin = SkinName( skin );
     }
+    if( body == Fursuit::kBody ) look.Colors = Fursuit::ValidColors( inMember.Colors );
     for( const std::string& attachment : inMember.Attachments )
     {
-        if( !attachment.empty() ) look.Attachments.push_back( attachment );
+        if( !attachment.empty() && ( body == Fursuit::kBody || !Fursuit::IsAccessory( attachment ) ) )
+        {
+            look.Attachments.push_back( attachment );
+        }
     }
     if( player )
     {

@@ -1,4 +1,6 @@
 #include "Venue/Band.h"
+#include "CoreGame/BandRoster.h"
+#include "Venue/Fursuit.h"
 #include "Venue/People.generated.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
@@ -88,7 +90,7 @@ namespace
     // How far ahead of the spine's base a guitar or bass hangs (inHang's x and y) for its back to
     // rest on this character's front: the torso's measured profile (People::Person::Front)
     // against the body's back as it sits on the strap, a finger's width clear.
-    float HangDepth( const People::Person& inPerson, const glm::vec3& inHang, float inHeight )
+    float HangDepth( const float ( &inFront )[People::kFrontCount], const glm::vec3& inHang, float inHeight )
     {
         // The instrument body's back, in its own space (neck along -x, face +z).
         constexpr float kBack = -0.0645f;
@@ -106,7 +108,7 @@ namespace
             {
                 for( float across = -0.08f; across < 0.09f; across += 0.08f )
                 {
-                    const glm::vec3 skin = glm::vec3( across, People::kFrontBase + People::kFrontStep * static_cast<float>( i ) - kSpineBase, inPerson.Front[i] ) * inHeight;
+                    const glm::vec3 skin = glm::vec3( across, People::kFrontBase + People::kFrontStep * static_cast<float>( i ) - kSpineBase, inFront[i] ) * inHeight;
                     const glm::vec3 local = toBody * ( skin - glm::vec3( inHang.x, inHang.y, depth ) );
                     if( local.x < kBodyNear || local.x > kBodyFar || std::fabs( local.y ) > kBodyHalfHeight ) continue;
                     const float into = local.z - ( kBack - kClear );
@@ -1045,15 +1047,18 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
         };
         // A picked member is who the player made them.
         const Pick& chosen = Picks[index];
-        look.TexturePath = !chosen.Skin.empty() ? chosen.Skin : VenueKit::Skin( pick( VenueKit::SkinCount(), 0u ) );
-        member.Model = chosen.Model >= 0 && chosen.Model < People::kCount ? chosen.Model
-            : static_cast<int>( castable[pick( static_cast<uint32_t>( castable.size() ), 7u )] );
-        look.ModelPath = People::kPeople[member.Model].Model;
-        member.Skin = look.TexturePath;
-        look.Mouth = Vector3( People::kPeople[member.Model].Mouth );
+        const bool picked = BandRoster::BodyWears( chosen.Model, chosen.Skin );
+        member.Model = picked ? chosen.Model : static_cast<int>( castable[pick( static_cast<uint32_t>( castable.size() ), 7u )] );
+        look.ModelPath = BandRoster::BodyModel( member.Model );
+        look.TexturePath = picked ? BandRoster::SkinTexture( chosen.Skin ) : VenueKit::Skin( pick( VenueKit::SkinCount(), 0u ) );
+        if( picked )
+        {
+            look.Colors = chosen.Colors;
+            look.Attachments = chosen.Attachments;
+        }
         if( CommandLine::Has( "--band-debug" ) )
         {
-            BRUH_FMT( "Band: %s is %s in %s%s", VenueData::MemberName( index ), look.ModelPath.c_str(), look.TexturePath.c_str(), chosen.Model >= 0 ? " (the player's pick)" : "" );
+            BRUH_FMT( "Band: %s is %s in %s%s", VenueData::MemberName( index ), look.ModelPath.c_str(), look.TexturePath.c_str(), picked ? " (the player's pick)" : "" );
         }
         member.Body.Build( inKit, &group, Vector3( 0.f, 0.f, 0.f ), 0.f, look );
         switch( index )
@@ -1533,9 +1538,8 @@ void Band::BuildStringed( VenueKit& inKit, Member& ioMember, bool inBass )
     Transform& guitar = ioMember.Instrument->GetComponent<Transform>();
     // Authored to the same body origin, -X neck and +Z face as the hand/neck camera targets.
     ioMember.StringScale = inBass ? 0.81f : 0.648f;
-    ioMember.HangDepth = ioMember.Model >= 0 && ioMember.Model < People::kCount
-        ? HangDepth( People::kPeople[ioMember.Model], inBass ? kBassHang : kGuitarHang, ioMember.Body.Height() )
-        : ( inBass ? kBassHang : kGuitarHang ).z;
+    const auto& front = ioMember.Model == Fursuit::kBody ? Fursuit::kFront : People::kPeople[ioMember.Model].Front;
+    ioMember.HangDepth = HangDepth( front, inBass ? kBassHang : kGuitarHang, ioMember.Body.Height() );
     if( CommandLine::Has( "--band-debug" ) )
     {
         BRUH_FMT( "Band: the %s hangs %.3f m ahead of the spine", inBass ? "bass" : "guitar", ioMember.HangDepth );
@@ -3885,6 +3889,11 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
         }
         ApplyHolds( member, inDeltaTime, seeked );
     }
+    // A member can be posed multiple times for their instrument and the things they hold.
+    for( Member& member : m_members )
+    {
+        if( member.Present ) member.Body.UpdateFur( inDeltaTime, std::fabs( inSeconds - m_lastSeconds ) > 0.5 );
+    }
     // (Once a story pose has them, SetStoryState places everyone, carried or not.)
     for( int index = 0; index < VenueData::MemberCount && !m_storied; ++index )
     {
@@ -4011,14 +4020,17 @@ void Band::PlaceCarried( int inIndex )
 }
 
 
-bool Band::LookOf( int inMember, std::string& outModel, std::string& outSkin ) const
+bool Band::LookOf( int inMember, Performer::Look& ioLook ) const
 {
-    if( !HasMember( inMember ) || m_members[inMember].Model < 0 || m_members[inMember].Model >= People::kCount )
+    if( !HasMember( inMember ) || m_members[inMember].Model < 0 || m_members[inMember].Model >= BandRoster::BodyCount() )
     {
         return false;
     }
-    outModel = People::kPeople[m_members[inMember].Model].Model;
-    outSkin = m_members[inMember].Skin;
+    const Performer::Look& cast = m_members[inMember].Body.GetLook();
+    ioLook.ModelPath = cast.ModelPath;
+    ioLook.TexturePath = cast.TexturePath;
+    ioLook.Colors = cast.Colors;
+    ioLook.Attachments = cast.Attachments;
     return true;
 }
 

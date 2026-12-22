@@ -550,7 +550,7 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
         const int index = BandRoster::StageMember( member.Seat );
         if( index >= 0 && index < VenueData::MemberCount )
         {
-            m_band.Picks[index] = { member.Body, BandRoster::SkinTexture( member.Skin ) };
+            m_band.Picks[index] = { member.Body, member.Skin, member.Colors, member.Attachments };
         }
     }
     m_band.Build( m_kit, &root, m_plan, m_venue, inTrack.m_noteData, m_beats, m_bpm );
@@ -2753,7 +2753,7 @@ void VenueShow::BuildFigures()
         // look when nobody does).
         if( marker->As != VenueFigure::Dress::Own )
         {
-            m_band.LookOf( static_cast<int>( marker->As ) - 1, look.ModelPath, look.TexturePath );
+            m_band.LookOf( static_cast<int>( marker->As ) - 1, look );
         }
         m_figures.emplace_back();
         m_figures.back().Entity = entity;
@@ -2924,6 +2924,7 @@ void VenueShow::UpdateFigures( float inDeltaTime )
         figure.Rock += ( figure.Pose.Press - figure.Rock ) * follow;
         figure.Pose.Rock = figure.Rock;
         figure.Body.Apply( figure.Pose );
+        figure.Body.UpdateFur( inDeltaTime );
     }
 }
 

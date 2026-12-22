@@ -24,11 +24,16 @@ namespace BandRoster
     // Who plays it, in words: "drummer", "bassist", "guitarist", "singer", "keys player".
     std::string SeatPlayer( const std::string& inSeat );
 
-    // The bodies a member can have: the cast's rigged characters (People::kPeople), each a skinned
-    // Performer. Every one of them takes every Town skin (People::kSkins), since they share the
-    // Town atlas's layout; a body with a palette of its own (the demon) isn't in the cast.
+    // Town bodies and skins keep their generated indices. The fox and its palettes follow them.
     int BodyCount();
     int SkinCount();
+    // The picker numbers skins within this range. Profile and stage lookups use global indices.
+    struct SkinRange
+    {
+        int First;
+        int Count;
+    };
+    SkinRange SkinsFor( int inBody );
     // A body's People model name ("BodyType1_Mother_02"), and its place in the cast (-1 for a name
     // that isn't in it: a body since removed, or a typo).
     std::string BodyName( int inBody );
@@ -39,7 +44,7 @@ namespace BandRoster
     // What the Performer loads: the body's model and the skin's texture (empty for one out of range).
     std::string BodyModel( int inBody );
     std::string SkinTexture( int inSkin );
-    // Whether the body takes the skin (every cast body takes every skin; false out of range).
+    // Whether the UV layout of the body matches the skin. False for an invalid index.
     bool BodyWears( int inBody, int inSkin );
 
     // A member as the game shows them: the player (Seat kPlayerSeat, no Candidate) or a hired one.
@@ -51,6 +56,7 @@ namespace BandRoster
         int Body = 0;           // BodyIndex
         int Skin = 0;           // SkinIndex
         std::vector<std::string> Attachments;
+        SkinColors Colors;
     };
 
     // The member in inSeat: the candidate the player took there, in their saved look. A saved body

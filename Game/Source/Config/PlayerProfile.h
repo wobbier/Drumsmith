@@ -1,4 +1,5 @@
 #pragma once
+#include "Config/SkinColors.h"
 #include "Singleton.h"
 #include "JSON.h"
 #include <cstdint>
@@ -116,12 +117,13 @@ public:
         std::string Name;       // what the player calls them; empty: the candidate's name
         std::string Body;       // a People model name ("BodyType1_Mother_02"); empty: the candidate's
         std::string Skin;       // a skin name ("PolygonTown_03_B"); empty: the candidate's
-        // What they wear on top (jewellery, chains, hats): ids, in the order put on. Nothing reads
-        // these yet; they are kept and written back as they are.
+        // Accessory IDs in the order added. The fox uses these for neckwear and ear cuffs.
+        // Keep unfamiliar IDs intact when editing the look.
         std::vector<std::string> Attachments;
+        SkinColors Colors;
 
         // Nothing changed: the candidate as they came.
-        bool Empty() const { return Name.empty() && Body.empty() && Skin.empty() && Attachments.empty(); }
+        bool Empty() const { return Name.empty() && Body.empty() && Skin.empty() && Attachments.empty() && Colors.Empty(); }
         bool operator==( const MemberLook& inOther ) const = default;
     };
 

@@ -1,4 +1,5 @@
 #include "Venue/Performer.h"
+#include "Venue/Fursuit.h"
 #include "Venue/People.generated.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
@@ -11,14 +12,40 @@
 #include "Graphics/Texture.h"
 #include "Materials/StandardMaterial.h"
 #include "Resource/ResourceCache.h"
+#include "Utils/BGFXUtils.h"
 #include "CLog.h"
 #include "Path.h"
 #include <algorithm>
+#include <bimg/bimg.h>
 #include <cmath>
 #include <glm/mat3x3.hpp>
 
 namespace
 {
+    SharedPtr<Moonlight::Texture> SuitTexture( const Performer::Look& inLook )
+    {
+        // UVs are constant across each face, right at a swatch centre. One texel per
+        // swatch suffices. Keep this copy local to the performer, even for two foxes
+        // wearing the same preset on stage.
+        for( const Fursuit::Skin& skin : Fursuit::kSkins )
+        {
+            if( inLook.TexturePath != skin.Path ) continue;
+            const auto colors = Fursuit::Customize( skin, inLook.Colors, inLook.Attachments );
+            auto* image = bimg::imageAlloc( Moonlight::getDefaultAllocator(), bimg::TextureFormat::RGBA8, 4, 4, 1, 1, false, false );
+            if( !image ) return nullptr;
+            auto* pixel = static_cast<uint8_t*>( image->m_data );
+            for( uint32_t rgb : colors )
+            {
+                *pixel++ = static_cast<uint8_t>( rgb >> 16 );
+                *pixel++ = static_cast<uint8_t>( rgb >> 8 );
+                *pixel++ = static_cast<uint8_t>( rgb );
+                *pixel++ = 255;
+            }
+            return Moonlight::Texture::CreateFromImage( inLook.TexturePath + "#custom", image, Moonlight::WrapMode::Clamp );
+        }
+        return nullptr;
+    }
+
     constexpr float kDeg = 3.14159265f / 180.f;
     // How far the hand bends from the forearm's line, degrees.
     constexpr float kWristLimit = 70.f;
@@ -141,7 +168,10 @@ void Performer::SetOutline( bool inOn, const Vector3& inColor, float inWidth )
 void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFeet, float inYawDegrees, const Look& inLook )
 {
     m_look = inLook;
-    m_skin = inKit.SkinTexture( inLook.TexturePath );
+    m_fur.reset();
+    const bool customized = !inLook.Colors.Empty() || !inLook.Attachments.empty();
+    m_skin = inLook.ModelPath == Fursuit::kModel && customized ? SuitTexture( inLook ) : nullptr;
+    if( !m_skin ) m_skin = inKit.SkinTexture( inLook.TexturePath );
     m_root = inKit.Group( "Performer", inParent, inFeet );
     if( !m_root )
     {
@@ -150,14 +180,15 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
     Transform& root = m_root->GetComponent<Transform>();
     root.SetRotation( Vector3( 0.f, inYawDegrees, 0.f ) );
     root.SetScale( Vector3( inLook.Height, inLook.Height, inLook.Height ) );
-    // The character's own mouth, shaped to its face (MakeCrowdPieces.py), when it's one of
-    // People's; else a flat box.
+    // The fox mask already has a smile. Its muzzle still guides the singer's microphone.
+    m_mouth = {};
     m_mouthShaped = false;
     m_mouthTilt = kIdentity;
     for( const People::Person& person : People::kPeople )
     {
         if( inLook.ModelPath == person.Model )
         {
+            m_look.Mouth = Vector3( person.Mouth );
             m_mouth = inKit.Part( person.MouthModel, &root, "Mouth" );
             m_mouthShaped = m_mouth && m_mouth->HasComponent<Mesh>();
             m_mouthTilt = Axis( person.MouthTilt, kX );
@@ -165,7 +196,11 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
             break;
         }
     }
-    if( !m_mouthShaped )
+    if( inLook.ModelPath == Fursuit::kModel )
+    {
+        m_look.Mouth = Vector3( 0.f, -0.018f, 0.275f );
+    }
+    else if( !m_mouthShaped )
     {
         m_mouthTilt = kIdentity;
         m_mouth = inKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.05f, 0.006f, 0.012f ), Vector3( 0.09f, 0.02f, 0.02f ), &root );
@@ -313,6 +348,32 @@ bool Performer::Bind( Model& inModel )
             material->SetRoughness( 0.8f );
         }
     }
+    if( m_look.ModelPath == Fursuit::kModel )
+    {
+        FurRig& fur = m_fur.emplace();
+        const auto joint = [&]( FurJoint& bone, const char* name ) {
+            bone.Index = inModel.FindNode( name );
+            if( Transform* node = inModel.GetNodeTransform( bone.Index ) )
+            {
+                bone.Rest = node->GetRotation().InternalQuat;
+                bone.BindWorld = glm::normalize( m_facing * node->GetWorldRotation().InternalQuat );
+            }
+        };
+        joint( fur.Tail, "FoxTail" );
+        joint( fur.Tip, "FoxTip" );
+        joint( fur.LeftEar, "FoxEar.L" );
+        joint( fur.RightEar, "FoxEar.R" );
+        joint( fur.Crest, "FoxCrest" );
+        // These rigid pieces have their own pivots buried inside the chest and ear.
+        const auto hide = [&]( const char* name ) {
+            if( Transform* node = inModel.GetNodeTransform( inModel.FindNode( name ) ) ) node->SetScale( 0.0001f );
+        };
+        const int neck = Fursuit::Selected( Fursuit::kNeckwear, m_look.Attachments );
+        const int cuffs = Fursuit::Selected( Fursuit::kCuffs, m_look.Attachments );
+        if( !Fursuit::kNeckwear[neck].Visible ) hide( "FoxScarf" );
+        else if( neck != 0 ) hide( "FoxBolt" );
+        if( !Fursuit::kCuffs[cuffs].Visible ) hide( "FoxCuffs" );
+    }
     m_bound = true;
     m_stood = false;
     return true;
@@ -336,6 +397,43 @@ bool Performer::Ready()
         ready = ready && node;
     }
     return ready;
+}
+
+
+void Performer::UpdateFur( float inDeltaTime, bool inReset )
+{
+    if( !m_fur || !m_body ) return;
+    Model& model = m_body->GetComponent<Model>();
+    if( !model.IsReady() ) return;
+    FurRig& fur = *m_fur;
+    const auto bend = [&]( const FurJoint& bone, float pitch, float yaw, float roll ) {
+        if( Transform* node = model.GetNodeTransform( bone.Index ) )
+        {
+            const glm::quat turn = Axis( pitch, kX ) * Axis( yaw, kY ) * Axis( roll, kZ );
+            node->SetRotation( Quaternion( glm::normalize( bone.Rest * glm::conjugate( bone.BindWorld ) * turn * bone.BindWorld ) ) );
+        }
+    };
+
+    // Lag behind the moving crown. The ears splay on a downbeat and the front
+    // lock follows a little later. The face and the head's IK stay untouched.
+    const glm::vec3 crown = m_bones[Head].Position + m_headRotation * glm::vec3( 0.f, 0.36f, 0.08f );
+    const glm::vec3 ears = glm::conjugate( m_headRotation ) * fur.Head.Follow( crown, inDeltaTime, 4.8f, inReset );
+    const glm::vec3 tuft = glm::conjugate( m_headRotation ) * fur.Tuft.Follow( crown, inDeltaTime, 3.7f, inReset );
+    const auto angle = []( float value ) { return std::clamp( value * 220.f, -15.f, 15.f ); };
+    bend( fur.LeftEar, angle( ears.z ), 0.f, angle( -ears.x - ears.y ) );
+    bend( fur.RightEar, angle( ears.z ), 0.f, angle( -ears.x + ears.y ) );
+    bend( fur.Crest, angle( tuft.z - tuft.y ), 0.f, angle( tuft.y - tuft.x ) );
+
+    // A little idle wag keeps the brush alive even on the drum throne. The tip
+    // trails the root, with separate limits to keep it out of the kit.
+    fur.Phase = inReset ? 0.f : std::fmod( fur.Phase + std::clamp( inDeltaTime, 0.f, 0.2f ) * 3.6f, 6.2831853f );
+    const glm::vec3 base = m_bones[Hips].Position + m_spine * glm::vec3( 0.f, 0.3f, -0.12f );
+    const glm::vec3 lag = fur.Hips.Follow( base, inDeltaTime, 2.2f, inReset );
+    const float lift = 3.f * std::sin( 2.f * fur.Phase ) + angle( lag.y + lag.z * 0.5f ) * 0.5f;
+    const float wag = 6.f * std::sin( fur.Phase ) - angle( lag.x ) * 0.5f;
+    bend( fur.Tail, lift, wag, 0.f );
+    const glm::vec3 tip = fur.Brush.Follow( glm::vec3( lift, wag, 0.f ) * 0.01f, inDeltaTime, 1.65f, inReset );
+    bend( fur.Tip, angle( tip.x ), angle( tip.y ), -angle( tip.x ) * 0.5f );
 }
 
 

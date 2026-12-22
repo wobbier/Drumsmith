@@ -488,6 +488,7 @@ private:
     // Outlines the figure (or the drummer) whose name is pointed at in the band panel.
     void UpdateRosterHover();
     BandRoster::Member m_rosterDraft;
+    int m_rosterOtherSkin = -1;   // last skin from the other palette while editing this member
     std::string m_rosterStatus;
     // The member row the list lands on: the player first, then the one last opened.
     int m_rosterAt = 0;

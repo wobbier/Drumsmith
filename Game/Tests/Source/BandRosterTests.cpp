@@ -3,6 +3,8 @@
 #include "CoreGame/BandRoster.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/TrackList.h"
+#include "Venue/Fursuit.h"
+#include "Venue/FursuitMotion.h"
 #include "Venue/People.generated.h"
 #include <filesystem>
 #include <fstream>
@@ -29,19 +31,21 @@ namespace
 
 TEST_CASE( "BandRoster: the cast's bodies and skins by name" )
 {
-    REQUIRE( BandRoster::BodyCount() == People::kCount );
-    REQUIRE( BandRoster::SkinCount() == People::kSkinCount );
-    for( int body = 0; body < BandRoster::BodyCount(); ++body )
+    REQUIRE( BandRoster::BodyCount() == People::kCount + 1 );
+    REQUIRE( BandRoster::SkinCount() == People::kSkinCount + 12 );
+    for( int body = 0; body < People::kCount; ++body )
     {
         CHECK( BandRoster::BodyIndex( BandRoster::BodyName( body ) ) == body );
         CHECK( BandRoster::BodyModel( body ) == People::kPeople[body].Model );
         CHECK( BandRoster::BodyModel( body ) == "Assets/Models/People/" + BandRoster::BodyName( body ) + ".fbx" );
+        CHECK( BandRoster::SkinsFor( body ).First == 0 );
+        CHECK( BandRoster::SkinsFor( body ).Count == People::kSkinCount );
         for( int skin = 0; skin < BandRoster::SkinCount(); ++skin )
         {
-            CHECK( BandRoster::BodyWears( body, skin ) );
+            CHECK( BandRoster::BodyWears( body, skin ) == ( skin < People::kSkinCount ) );
         }
     }
-    for( int skin = 0; skin < BandRoster::SkinCount(); ++skin )
+    for( int skin = 0; skin < People::kSkinCount; ++skin )
     {
         CHECK( BandRoster::SkinIndex( BandRoster::SkinName( skin ) ) == skin );
         CHECK( BandRoster::SkinTexture( skin ) == "Assets/Models/Venue/" + BandRoster::SkinName( skin ) + ".png" );
@@ -64,6 +68,221 @@ TEST_CASE( "BandRoster: the cast's bodies and skins by name" )
     {
         CHECK( BandRoster::StageMember( seat ) >= 0 );
     }
+}
+
+
+TEST_CASE( "BandRoster: the fox has twelve private palettes for the player and hired members" )
+{
+    const std::string name = "BodyType1_Fursuit_01";
+    const std::string path = "Assets/Models/People/Fursuits/" + name;
+    const int fox = BandRoster::BodyIndex( name );
+    REQUIRE( fox == People::kCount );
+    CHECK( BandRoster::BodyName( fox ) == name );
+    CHECK( BandRoster::BodyModel( fox ) == path + ".fbx" );
+    const auto skins = BandRoster::SkinsFor( fox );
+    REQUIRE( skins.First == People::kSkinCount );
+    REQUIRE( skins.Count == 12 );
+    CHECK_FALSE( BandRoster::BodyWears( fox, skins.First - 1 ) );
+    CHECK_FALSE( BandRoster::BodyWears( fox, skins.First + skins.Count ) );
+    CHECK_FALSE( BandRoster::BodyWears( fox + 1, skins.First ) );
+
+    const Progression progression( Story() );
+    for( int i = 0; i < skins.Count; ++i )
+    {
+        const int skin = skins.First + i;
+        const std::string suffix = std::string( "_" ) + static_cast<char>( 'A' + i );
+        REQUIRE( BandRoster::BodyWears( fox, skin ) );
+        CHECK( BandRoster::SkinIndex( name + suffix ) == skin );
+        CHECK( BandRoster::SkinTexture( skin ) == path + suffix + ".png" );
+        PlayerProfile profile( "" );
+        profile.BandMembers["bass"] = "ness";
+        for( BandRoster::Member member : BandRoster::Members( progression, profile ) )
+        {
+            member.Body = fox;
+            member.Skin = skin;
+            REQUIRE( BandRoster::Keep( member, profile ) );
+        }
+        CHECK( profile.PlayerLook.Skin == name + suffix );
+        PlayerProfile read( "" );
+        read.FromJson( profile.ToJson() );
+        const auto members = BandRoster::Members( progression, read );
+        REQUIRE( members.size() == 2 );
+        for( const auto& member : members )
+        {
+            CHECK( member.Body == fox );
+            CHECK( member.Skin == skin );
+            REQUIRE( BandRoster::Keep( BandRoster::Default( member ), read ) );
+        }
+        CHECK( read.PlayerLook.Empty() );
+        CHECK( read.MemberLooks.empty() );
+    }
+}
+
+
+TEST_CASE( "BandRoster: two foxes can customize the same skin independently and reset to defaults" )
+{
+    const Progression progression( Story() );
+    PlayerProfile profile( "" );
+    profile.BandMembers["bass"] = "ness";
+    const SkinColors player{ "Rose", "Mint", "Ink" };
+    const SkinColors bass{ "", "Amber", "" };
+    for( auto member : BandRoster::Members( progression, profile ) )
+    {
+        member.Body = Fursuit::kBody;
+        member.Skin = BandRoster::SkinIndex( "BodyType1_Fursuit_01_L" );
+        member.Colors = member.Candidate ? bass : player;
+        REQUIRE( BandRoster::Keep( member, profile ) );
+    }
+    const auto json = profile.ToJson();
+    CHECK_FALSE( json["MemberLooks"]["ness"].contains( "Hair" ) );
+    PlayerProfile read( "" );
+    read.FromJson( json );
+    auto members = BandRoster::Members( progression, read );
+    REQUIRE( members.size() == 2 );
+    CHECK( members[0].Colors == player );
+    CHECK( members[1].Colors == bass );
+    auto& drummer = members[0];
+    drummer.Body = BandRoster::PlayerAsTheyCame().Body;
+    drummer.Skin = BandRoster::PlayerAsTheyCame().Skin;
+    CHECK_FALSE( BandRoster::Changed( drummer ) );
+    REQUIRE( BandRoster::Keep( drummer, read ) );
+    CHECK( read.PlayerLook.Empty() );
+    REQUIRE( BandRoster::Keep( BandRoster::Default( members[1] ), read ) );
+    CHECK( read.MemberLooks.empty() );
+}
+
+
+TEST_CASE( "BandRoster: matching the skin and invalid colors fall back per detail" )
+{
+    PlayerProfile profile( "" );
+    profile.FromJson( json::parse( R"({ "Version": 5, "PlayerLook": {
+        "Body": "BodyType1_Fursuit_01", "Skin": "BodyType1_Fursuit_01_A",
+        "Hair": "gone", "Eyes": 23, "Scarf": "Mint" } })" ) );
+    const auto colors = BandRoster::Player( profile ).Colors;
+    CHECK( colors.Hair.empty() );
+    CHECK( colors.Eyes.empty() );
+    CHECK( colors.Scarf == "Mint" );
+    for( const auto& skin : Fursuit::kSkins )
+    {
+        CHECK( Fursuit::Customize( skin, {} ) == skin.Colors );
+        auto expected = skin.Colors;
+        expected[Fursuit::kScarf] = 0x46edc2;
+        expected[Fursuit::kFold] = 0x159296;
+        CHECK( Fursuit::Customize( skin, colors ) == expected );
+        expected[Fursuit::kHair] = 0xff4a9c;
+        expected[Fursuit::kIris] = 0x39c6ff;
+        CHECK( Fursuit::Customize( skin, { "Rose", "Sky", "Mint" } ) == expected );
+    }
+}
+
+
+TEST_CASE( "BandRoster: fox accessories belong to one member and leave other attachments alone" )
+{
+    const Progression progression( Story() );
+    PlayerProfile profile( "" );
+    profile.BandMembers["bass"] = "ness";
+    auto members = BandRoster::Members( progression, profile );
+    REQUIRE( members.size() == 2 );
+    for( auto& member : members )
+    {
+        member.Body = Fursuit::kBody;
+        member.Skin = BandRoster::SkinIndex( "BodyType1_Fursuit_01_A" );
+        if( member.Candidate )
+        {
+            member.Attachments = { "chain" };
+            Fursuit::Select( Fursuit::kNeckwear, 1, member.Attachments );
+            Fursuit::Select( Fursuit::kCuffs, 1, member.Attachments );
+            Fursuit::Select( Fursuit::kCuffs, 2, member.Attachments );
+        }
+        REQUIRE( BandRoster::Keep( member, profile ) );
+    }
+    PlayerProfile read( "" );
+    read.FromJson( profile.ToJson() );
+    members = BandRoster::Members( progression, read );
+    REQUIRE( members.size() == 2 );
+    CHECK( members[0].Attachments.empty() );
+    auto& bass = members[1];
+    CHECK( bass.Attachments.size() == 3 );
+    CHECK( Fursuit::Selected( Fursuit::kNeckwear, bass.Attachments ) == 1 );
+    CHECK( Fursuit::Selected( Fursuit::kCuffs, bass.Attachments ) == 2 );
+    for( const auto& skin : Fursuit::kSkins )
+    {
+        auto silver = skin.Colors;
+        silver[Fursuit::kGold] = 0xc6d9f2;
+        CHECK( Fursuit::Customize( skin, {}, bass.Attachments ) == silver );
+    }
+    const auto original = BandRoster::Default( bass );
+    bass.Body = original.Body;
+    bass.Skin = original.Skin;
+    REQUIRE( BandRoster::Keep( bass, read ) );
+    CHECK( read.MemberLooks.at( "ness" ).Attachments == std::vector<std::string>{ "chain" } );
+}
+
+
+TEST_CASE( "Fursuit: removing both accessories and restoring the preset" )
+{
+    std::vector<std::string> ids;
+    Fursuit::Select( Fursuit::kNeckwear, 2, ids );
+    Fursuit::Select( Fursuit::kCuffs, 5, ids );
+    CHECK_FALSE( Fursuit::kNeckwear[Fursuit::Selected( Fursuit::kNeckwear, ids )].Visible );
+    CHECK_FALSE( Fursuit::kCuffs[Fursuit::Selected( Fursuit::kCuffs, ids )].Visible );
+    Fursuit::Select( Fursuit::kNeckwear, 0, ids );
+    Fursuit::Select( Fursuit::kCuffs, 0, ids );
+    CHECK( ids.empty() );
+}
+
+
+TEST_CASE( "Fursuit: spring trails, overshoots and settles, and resets on seeks or teleports" )
+{
+    Fursuit::Spring spring;
+    auto follow = [&]( float x, float time = 1.f / 60.f, bool reset = false ) {
+        return spring.Follow( glm::vec3( x, 0.f, 0.f ), time, 4.8f, reset ).x;
+    };
+    CHECK( follow( 1.f ) == 0.f );
+    const float lag = follow( 1.1f );
+    CHECK( lag < 0.f );
+    CHECK( follow( 1.1f, 0.f ) == lag );
+    float peak = 0.f;
+    for( int i = 0; i < 60; ++i ) peak = std::max( peak, follow( 1.1f ) );
+    CHECK( peak > 0.f );
+    CHECK( std::abs( follow( 1.1f ) ) < 0.0001f );
+    CHECK( follow( 1.f, 0.01f, true ) == 0.f );
+    CHECK( follow( 2.f ) == 0.f );
+    CHECK( follow( 2.1f, 0.5f ) == 0.f );
+
+    Fursuit::Spring slow, fast;
+    slow.Follow( glm::vec3( 0.f ), 0.f, 3.7f, false );
+    fast = slow;
+    for( int i = 1; i <= 8; ++i )
+    {
+        const auto a = slow.Follow( glm::vec3( i * 0.01f ), 1.f / 30.f, 3.7f, false );
+        for( int j = 1; j <= 4; ++j )
+            fast.Follow( glm::vec3( ( i - 1 + j * 0.25f ) * 0.01f ), 1.f / 120.f, 3.7f, false );
+        CHECK( glm::distance( a, fast.Position - fast.Last ) < 0.00001f );
+    }
+}
+
+
+TEST_CASE( "BandRoster: incompatible or missing palettes fall back within the chosen body" )
+{
+    PlayerProfile profile( "" );
+    profile.PlayerLook.Body = "BodyType1_Fursuit_01";
+    const int orange = BandRoster::SkinIndex( "BodyType1_Fursuit_01_A" );
+    REQUIRE( orange >= 0 );
+    CHECK( BandRoster::Player( profile ).Skin == orange );
+    profile.PlayerLook.Skin = "PolygonTown_01_A";
+    CHECK( BandRoster::Player( profile ).Skin == orange );
+    auto player = BandRoster::Player( profile );
+    player.Skin = -1;
+    REQUIRE( BandRoster::Keep( player, profile ) );
+    CHECK( profile.PlayerLook.Skin == "BodyType1_Fursuit_01_A" );
+
+    const Progression progression( Story() );
+    profile.BandMembers["bass"] = "ness";
+    profile.MemberLooks["ness"].Skin = "BodyType1_Fursuit_01_C";
+    BandRoster::Member member;
+    REQUIRE( BandRoster::Find( "bass", progression, profile, member ) );
+    CHECK( member.Skin == BandRoster::SkinIndex( "PolygonTown_03_B" ) );
 }
 
 

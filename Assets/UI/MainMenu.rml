@@ -22,7 +22,7 @@
         </div>
         <!-- The band panel (Hideout::FillRoster): each hired member's look and name; the room's figure is the preview.
              From the kit (Docs/Hideout-and-Progression.md → The band's looks): the members are a list
-             (the player first); Accept opens one, whose rows are a later list. BODY and SKIN are value
+             (the player first); Accept opens one, whose rows are a later list. BODY, SKIN and fox options are value
              rows (nav-adjust: Accept grabs, Up and Down step, Accept or Back let go). The name field
              sits outside the rows: a keyboard's, which the kit passes over. -->
         <div id="roster-panel" data-if="roster_open > 0">
@@ -33,12 +33,41 @@
             <div id="roster-edit" data-if="roster_editing > 0">
                 <p class="roster-note" data-if="roster_player > 0">You, at the drums. Your name and the look you play in, here and on stage.</p>
                 <p class="roster-note" data-if="roster_player == 0">Your {{roster_seat}}. They came to the audition as {{roster_came}}.<span data-if="roster_here == 0"> They're not in this room; you'll see them on stage.</span></p>
-                <label class="roster-label" for="roster-name-input">Name</label>
+                <label class="roster-label" for="roster-name-input">Name <span class="roster-keyboard">· Click or Tab to type with a keyboard</span></label>
                 <input id="roster-name-input" type="text" maxlength="24" data-value="roster_name_input"/>
-                <p class="roster-keyboard">The name takes a keyboard: click the box, or Tab to it.</p>
                 <div id="roster-rows" nav-scope="">
                     <div id="roster-body-row" class="roster-step roster-row" nav-adjust="" data-attrif-autofocus="roster_editing > 0 && roster_reset == 0" data-event-adjust="roster_body(ev.delta)"><span class="roster-row-label">BODY</span><button id="roster-body-prev" class="roster-arrow nav-skip" data-event-click="roster_body(-1)">&lt;</button><span id="roster-body-value" class="roster-row-value">{{roster_body}}</span><button id="roster-body-next" class="roster-arrow nav-skip" data-event-click="roster_body(1)">&gt;</button></div>
                     <div id="roster-skin-row" class="roster-step roster-row" nav-adjust="" data-event-adjust="roster_skin(ev.delta)"><span class="roster-row-label">SKIN</span><button id="roster-skin-prev" class="roster-arrow nav-skip" data-event-click="roster_skin(-1)">&lt;</button><span id="roster-skin-value" class="roster-row-value">{{roster_skin}}</span><button id="roster-skin-next" class="roster-arrow nav-skip" data-event-click="roster_skin(1)">&gt;</button></div>
+                    <div id="roster-hair-row" class="roster-step roster-row" data-if="roster_fox > 0" nav-adjust="" data-event-adjust="roster_hair(ev.delta)">
+                        <span class="roster-row-label">HAIR</span>
+                        <button id="roster-hair-prev" class="roster-arrow nav-skip" data-event-click="roster_hair(-1)">&lt;</button>
+                        <span class="roster-row-value"><span class="roster-swatch" data-style-background-color="roster_hair_color"></span><span id="roster-hair-value">{{roster_hair}}</span></span>
+                        <button id="roster-hair-next" class="roster-arrow nav-skip" data-event-click="roster_hair(1)">&gt;</button>
+                    </div>
+                    <div id="roster-eyes-row" class="roster-step roster-row" data-if="roster_fox > 0" nav-adjust="" data-event-adjust="roster_eyes(ev.delta)">
+                        <span class="roster-row-label">EYES</span>
+                        <button id="roster-eyes-prev" class="roster-arrow nav-skip" data-event-click="roster_eyes(-1)">&lt;</button>
+                        <span class="roster-row-value"><span class="roster-swatch" data-style-background-color="roster_eyes_color"></span><span id="roster-eyes-value">{{roster_eyes}}</span></span>
+                        <button id="roster-eyes-next" class="roster-arrow nav-skip" data-event-click="roster_eyes(1)">&gt;</button>
+                    </div>
+                    <div id="roster-neck-row" class="roster-step roster-row" data-if="roster_fox > 0" nav-adjust="" data-event-adjust="roster_neck(ev.delta)">
+                        <span class="roster-row-label">NECK</span>
+                        <button id="roster-neck-prev" class="roster-arrow nav-skip" data-event-click="roster_neck(-1)">&lt;</button>
+                        <span id="roster-neck-value" class="roster-row-value">{{roster_neck}}</span>
+                        <button id="roster-neck-next" class="roster-arrow nav-skip" data-event-click="roster_neck(1)">&gt;</button>
+                    </div>
+                    <div id="roster-scarf-row" class="roster-step roster-row" data-if="roster_fox > 0 && roster_has_scarf > 0" nav-adjust="" data-event-adjust="roster_scarf(ev.delta)">
+                        <span class="roster-row-label">SCARF</span>
+                        <button id="roster-scarf-prev" class="roster-arrow nav-skip" data-event-click="roster_scarf(-1)">&lt;</button>
+                        <span class="roster-row-value"><span class="roster-swatch" data-style-background-color="roster_scarf_color"></span><span id="roster-scarf-value">{{roster_scarf}}</span></span>
+                        <button id="roster-scarf-next" class="roster-arrow nav-skip" data-event-click="roster_scarf(1)">&gt;</button>
+                    </div>
+                    <div id="roster-cuffs-row" class="roster-step roster-row" data-if="roster_fox > 0" nav-adjust="" data-event-adjust="roster_cuffs(ev.delta)">
+                        <span class="roster-row-label">CUFFS</span>
+                        <button id="roster-cuffs-prev" class="roster-arrow nav-skip" data-event-click="roster_cuffs(-1)">&lt;</button>
+                        <span id="roster-cuffs-value" class="roster-row-value">{{roster_cuffs}}</span>
+                        <button id="roster-cuffs-next" class="roster-arrow nav-skip" data-event-click="roster_cuffs(1)">&gt;</button>
+                    </div>
                     <button id="roster-save" class="band-button save roster-row" data-attrif-autofocus="roster_reset > 0" data-event-click="roster_save">KEEP IT</button>
                     <button id="roster-default" class="band-button roster-row" data-if="roster_changed > 0" data-event-click="roster_default">{{roster_player > 0 ? 'AS YOU STARTED' : 'AS THEY CAME'}}</button>
                     <button id="roster-cancel" class="band-button roster-row" data-event-click="roster_cancel">NEVER MIND</button>

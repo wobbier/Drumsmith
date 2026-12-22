@@ -27,13 +27,14 @@ public:
     // instead of a different cast every song. The hideout's drummer is always the player's.
     int CastSeed = -1;
     // A member the player has picked (a hired seat's saved look, CoreGame/BandRoster.h): this
-    // character in this skin whatever CastSeed or the song would cast. Model is a People::kPeople
-    // index (-1, the default: cast as usual), Skin a texture path from People::kSkins (empty: cast
-    // as usual). The rest of the cast keeps clear of the picked characters where it can.
+    // character in this skin whatever CastSeed or the song would cast. Both are BandRoster
+    // indices. Unpicked seats (-1) still draw only from the Town cast.
     struct Pick
     {
         int Model = -1;
-        std::string Skin;
+        int Skin = -1;
+        SkinColors Colors;
+        std::vector<std::string> Attachments;
     };
     std::array<Pick, VenueData::MemberCount> Picks;
     // A keyboardist's hand over the chart's keys (VenueData::m_keysLeftHand / m_keysRightHand):
@@ -113,7 +114,7 @@ public:
     // deck throws them a little off it and they come down again, swaying against the lurch.
     void Carry( int inMember, const Vector3& inFeet, const glm::quat& inTurn, float inDeltaTime );
     // The member's character and clothes as cast for this song (a VenueFigure dressed as them).
-    bool LookOf( int inMember, std::string& outModel, std::string& outSkin ) const;
+    bool LookOf( int inMember, Performer::Look& ioLook ) const;
 
     // Venue-space points for the director and the lights: a member's head, chest and hands (for
     // a member who isn't there, points over their spot).
@@ -204,7 +205,7 @@ private:
         EntityHandle Keyboard;     // the keyboard player's
         Vector3 MicStandAt;        // where the mic stand stands, in the backline's space
         Performer Body;
-        int Model = -1;            // which character (People::kPeople)
+        int Model = -1;            // which character (BandRoster::BodyIndex)
         Performer::Pose Pose;
         std::vector<TimedCueData> States;
         std::vector<float> Strums;
@@ -256,7 +257,6 @@ private:
         glm::vec3 Wheel{ 0.f };
         glm::vec3 WheelAxis{ 0.f, 0.5f, -0.87f };
         float WheelRadius = 0.f;
-        std::string Skin;         // the atlas they wear
         // Carried (Carry): the spot's turn since the scene was read, and the spring between the
         // deck and the body: how far the body is off its spot, and its own velocity.
         bool Carried = false;

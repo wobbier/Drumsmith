@@ -1,10 +1,13 @@
 #pragma once
+#include "Config/SkinColors.h"
+#include "Venue/FursuitMotion.h"
 #include "ECS/EntityHandle.h"
 #include "Pointers.h"
 #include "Math/Vector3.h"
 #include <glm/gtc/quaternion.hpp>
 #include <glm/vec3.hpp>
 #include <array>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -33,6 +36,8 @@ public:
         // (shaped to the face when the model is one of People's, a box otherwise).
         Vector3 Mouth{ 0.f, -0.008f, 0.131f };
         float Height = 1.f;        // a scale on the whole figure
+        SkinColors Colors;
+        std::vector<std::string> Attachments;
     };
 
     struct Arm
@@ -101,6 +106,8 @@ public:
     // from where those are. An Apply of the same pose then has only the arms left to do.
     void Stand( const Pose& inPose );
     void Apply( const Pose& inPose );
+    // Once per update, after all the IK passes for this member.
+    void UpdateFur( float inDeltaTime, bool inReset = false );
     // The model has loaded and its skeleton is bound, so Apply poses it (until then it stands in
     // its bind pose).
     bool IsReady() { return Ready(); }
@@ -110,6 +117,7 @@ public:
     void SetOutline( bool inOn, const Vector3& inColor, float inWidth );
 
     Transform* Root() const;
+    const Look& GetLook() const { return m_look; }
     // Performer-space points after Apply.
     glm::vec3 Chest() const { return m_chest; }
     glm::vec3 HeadCentre() const { return m_headPos; }
@@ -187,6 +195,19 @@ private:
     // under it where they were, so only the skin weighted to it goes: a chest pushed in.
     void Give( int inCentre, const glm::vec3& inShift );
 
+    struct FurJoint
+    {
+        int Index = -1;
+        glm::quat Rest{ 1.f, 0.f, 0.f, 0.f };
+        glm::quat BindWorld{ 1.f, 0.f, 0.f, 0.f };
+    };
+    struct FurRig
+    {
+        FurJoint Tail, Tip, LeftEar, RightEar, Crest;
+        Fursuit::Spring Hips, Brush, Head, Tuft;
+        float Phase = 0.f;
+    };
+    std::optional<FurRig> m_fur;
     Look m_look;
     EntityHandle m_root;
     EntityHandle m_body;       // carries the Model

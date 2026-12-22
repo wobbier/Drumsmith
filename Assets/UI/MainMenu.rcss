@@ -428,7 +428,7 @@ body.basement #hideout-focus .coll-detail .coll-upgrade { font-family: Gochi Han
 #hideout-radio .radio-step { display: block; width: 32dp; padding: 2dp 0; font-size: 20dp; font-weight: bold; text-align: center; background-color: #ffffff20; border-bottom: 0; }
 body.basement #hideout-radio .radio-row { font-family: Permanent Marker; font-weight: normal; }
 
-/* THE BAND and BAND NAME from the kit (DRU-122): the rows are lists (nav-scope); BODY and SKIN are
+/* THE BAND and BAND NAME from the kit (DRU-122): the rows are lists (nav-scope); BODY, SKIN and fox options are
    value rows (nav-adjust, :adjusting while grabbed); the < > arrows and Done are the mouse's
    (nav-skip). The text fields take a keyboard and sit outside the lists. */
 #roster-panel .roster-member { tab-index: auto; }
@@ -440,6 +440,26 @@ body.basement #hideout-radio .radio-row { font-family: Permanent Marker; font-we
 #roster-rows .roster-row-label { display: block; width: 90dp; font-size: 18dp; font-weight: bold; letter-spacing: 1dp; }
 #roster-rows .roster-row-value { display: block; flex: 1; text-align: center; }
 #roster-rows .roster-arrow { width: 40dp; height: 32dp; line-height: 32dp; font-size: 20dp; }
+#roster-rows .roster-swatch { display: inline-block; width: 16dp; height: 16dp; margin-right: 8dp; border: 1dp #00000088; border-radius: 8dp; vertical-align: middle; }
+/* Keep the body arrows in place as the fox's accessory and colour rows appear. */
+@media (max-height: 900dp) {
+    #roster-panel { padding-top: 10dp; padding-bottom: 10dp; }
+    #roster-panel h2 { margin-bottom: 4dp; }
+    #roster-panel .roster-member { padding: 4dp 10dp; margin-bottom: 4dp; }
+    #roster-edit { margin-top: 4dp; padding-top: 4dp; }
+    #roster-panel .roster-note { margin: 2dp 0; }
+    #roster-rows .roster-row { margin-bottom: 4dp; padding: 4dp 10dp; }
+    #roster-rows .roster-arrow { padding: 0 8dp; }
+}
+@media (max-height: 790dp) {
+    #roster-panel .roster-member { padding: 2dp 10dp; }
+    #roster-name-input { height: 34dp; padding: 4dp 10dp; font-size: 20dp; }
+    #roster-rows { margin-top: 5dp; }
+    #roster-rows .roster-row { padding: 2dp 10dp; margin-bottom: 3dp; }
+    #roster-rows .roster-step { font-size: 18dp; }
+    #roster-rows .roster-arrow { height: 27dp; line-height: 27dp; }
+    #roster-panel #roster-close { margin-top: 2dp; padding: 4dp 10dp; }
+}
 #roster-rows .roster-step:focus { background-color: #ff993350; border-left-color: #ff9933; }
 #roster-rows .roster-step:adjusting { background-color: #ff9933; border-left-color: #ffffff; color: #1a1408; }
 #roster-rows .band-button { display: block; }

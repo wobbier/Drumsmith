@@ -599,6 +599,9 @@ json PlayerProfile::ToJson() const
         if( !inLook.Name.empty() ) entry["Name"] = inLook.Name;
         if( !inLook.Body.empty() ) entry["Body"] = inLook.Body;
         if( !inLook.Skin.empty() ) entry["Skin"] = inLook.Skin;
+        if( !inLook.Colors.Hair.empty() ) entry["Hair"] = inLook.Colors.Hair;
+        if( !inLook.Colors.Eyes.empty() ) entry["Eyes"] = inLook.Colors.Eyes;
+        if( !inLook.Colors.Scarf.empty() ) entry["Scarf"] = inLook.Colors.Scarf;
         if( !inLook.Attachments.empty() ) entry["Attachments"] = inLook.Attachments;
         return entry;
     };
@@ -819,6 +822,7 @@ void PlayerProfile::Read( const json& inRoot )
         look.Name = text( "Name" );
         look.Body = text( "Body" );
         look.Skin = text( "Skin" );
+        look.Colors = { text( "Hair" ), text( "Eyes" ), text( "Scarf" ) };
         if( inEntry.contains( "Attachments" ) && inEntry["Attachments"].is_array() )
         {
             for( const json& value : inEntry["Attachments"] )
