@@ -8,8 +8,9 @@ Each circle is a tube of its own rock round the shaft's axis, dressed with what 
 there, streaming up past the band on a loop: its shape repeats every 'period' metres, so the loop
 never jumps. The circles are stacked, as the pit is: when a circle's story flag lands (circle_1 ..
 circle_9) it comes up from under the one they are in while that one goes on up, both at the same
-speed, the bare rock of the deep shaft between them for a moment. Nothing pops: the whole swap is
-one move, TRAVEL seconds long. The circle above stays where it went until the one after next.
+speed, the bare rock of the deep shaft between them for a moment. During this TRAVEL-second move
+the two loops hold their phase (rush_0!) so an exposed edge never jumps back a whole period.
+The circle above stays where it went until the one after next.
 
 The fall gets faster circle by circle with the guitar (SPEED: 45 m/s in Limbo to 105 in the
 ice); each circle streams up past them at its own, and its air (streaks, embers, rain, snow) races
@@ -21,8 +22,8 @@ Three quarters of the turn is the ledge proper, where the damned are (the horses
 rest, on the audience side (-z), is no wider than a path along the wall (PATH), bare, because the
 venue's own cameras (Wide, Desk, Crane) stand inside it: only the wall goes through those.
 
-The damned are not in the rock's mesh but in crowds of their own (Dress.crowd: bodies and heads,
-each on a VenueBeat) and pieces on their own pivots (Dress.piece), and they answer the player:
+Dress.crowd gives bodies and heads separate beats. Dress.piece gives each prop its own pivot.
+Dress.rig places the animated models from Art/Venues/StoryHell/Inferno.blend on the same ledges.
 VenueBeat Calm holds them back while the drums are wrong, Trigger sets them off on the player's
 hits, big notes or misses, and a crowd's good and bad twins show by VenueMood. Cerberus sits on
 Gluttony's ledge, then runs after the band, level with them, falling behind on bad playing.
@@ -45,6 +46,7 @@ import random
 
 import story_afterlife_art as A
 import story_afterlife_people as P
+import story_afterlife_inferno as I
 from story_afterlife_mesh import Mesh, fbm3, rot
 from venuegen import look_rotation
 
@@ -65,9 +67,9 @@ SPEED = (45.0, 52.0, 59.0, 66.0, 73.0, 81.0, 89.0, 97.0, 105.0)
 BAND_Y = 2.0                # the height of the middle of the band above the venue's floor
 # About when the band passes a circle's two cameras, seconds after its flag (they are timed to
 # the nearest moment its ledge is level with them: pass_time).
-PASS_AT = {1: (10.5, 20.5), 2: (8.0, None), 3: (8.6, None), 4: (11.0, 24.0), 5: (10.0, 19.5),
-           6: (10.0, 19.5), 7: (10.0, 19.5), 8: (7.4, 10.8), 9: (7.2, 10.4)}
-ORBIT = (11.5, 7.0, 7.0, 8.8)    # Lust's second shot: seconds after its flag, how long, seconds a lap (the outer ring's), radius
+PASS_AT = {1: (10.5, 20.5), 2: (8.0, None), 3: (8.2, 11.8), 4: (11.0, 24.0), 5: (10.0, 19.5),
+           6: (10.0, 19.5), 7: (10.0, 19.5), 8: (7.0, 9.85), 9: (7.2, 9.45)}
+ORBIT = (10.1, 9.2, 7.0, 8.8)    # Lust's second shot: seconds after its flag, how long, seconds a lap (the outer ring's), radius
 # The arc the venue's cameras stand in, in degrees about the axis (+z is 90, -z is -90): the
 # ledges are bare through it and, for most of it, only a path along the wall, this far out.
 OPEN = (-128.0, -34.0)
@@ -125,11 +127,6 @@ def cue(k, plus=0.0):
 # ---- placing on the ring ----------------------------------------------------------------------
 def pol(a, r, y):
     return (r * math.cos(a), y, r * math.sin(a))
-
-
-def is_open(a):
-    d = (math.degrees(a) + 180.0) % 360.0 - 180.0
-    return OPEN[0] <= d <= OPEN[1]
 
 
 def arc(count, rng=None, jitter=0.0):
@@ -199,8 +196,13 @@ class Dress(Mesh):
         super().__init__('s')
         self.folk = [(Mesh(f'b{i}'), Mesh(f'h{i}')) for i in range(GROUPS)]
         self.turn = 0
+        self.rigs = []
         self.crowds = {}        # key -> (Folk, beat, head_beat, mood), in the order made
         self.pieces = []        # (key, mesh, at, euler, scale, beat, mood, glow)
+
+    def rig(self, name, at, rotation=(0, 0, 0), scale=1., **options):
+        """One Blender action, mounted on every copy of this ledge."""
+        self.rigs.append((name, at, rotation, scale, options))
 
     def crowd(self, key, beat=None, head_beat=None, mood=None):
         """The crowd key (the same Folk for the same key: its markers are the first call's)."""
@@ -324,7 +326,7 @@ def stack(venue, name, unit, period, copies):
 _SOULS = {}
 
 
-def soul(ink='marble_shade', pose='stand'):
+def distant_soul(ink='marble_shade', pose='stand'):
     """A shade: a robed figure 1.8 high standing on the origin, facing +z. Poses: stand, weep
     (hands to the face), reach (arms up), push (arms out in front), fly (arms flung wide), dance
     (one fist up, the other out), swim (both arms up over the head, reaching on), mosh (elbows
@@ -347,24 +349,55 @@ def soul(ink='marble_shade', pose='stand'):
     return _SOULS[key]
 
 
+def complexion(ink):
+    return {'stone_red': ('velvet', 'skin_red', 'brass'), 'sky': ('navy', 'sky', 'feather_tip'),
+            'bone': ('bone_dark', 'bone', 'marble'), 'skin_red': ('horn', 'skin_red', 'brass'),
+            'marble_shade': ('post', 'marble_shade', 'marble'), 'stone': ('stone', 'bone_dark', 'brass'),
+            'bone_dark': ('stone', 'bone_dark', 'bone')}.get(ink, ('steel_dark', ink, 'brass'))
+
+
+def face(ink, index=0):
+    return I.mesh('Shade' + str(index % 3), *complexion(ink))
+
+
+def soul(ink='marble_shade', pose='stand'):
+    """Tunic, head and bent sleeves. Keep a neck inside the collar throughout the nod."""
+    key = ('near', ink, pose)
+    if key not in _SOULS:
+        t = Folk('shade')
+        cloth, skin, trim = complexion(ink)
+        t.merge(I.mesh('Tunic', cloth, skin, trim))
+        t.head.merge(face(ink, sum(map(ord, pose + ink))), (0, 1.657, .018))
+        for side in (-1, 1):
+            elbow, hand = {
+                'stand': ((.33, 1.15, -.03), (.31, .88, .09)),
+                'weep': ((.31, 1.28, .21), (.094, 1.62, .2)),
+                'reach': ((.48, 1.67, .12), (.4, 2.03, .18)),
+                'push': ((.34, 1.19, .27), (.2, 1.22, .61)),
+                'fly': ((.55, 1.58, .02), (.87, 1.51, -.13)),
+                'dance': ((.41, 1.72, -.06), (.31, 2.07, .12)) if side < 0 else ((.53, 1.17, .02), (.71, 1.36, .25)),
+                'swim': ((.46, 1.68, -.07), (.18, 2., .18)) if side > 0 else ((.45, 1.33, -.21), (.52, 1.05, -.41)),
+                'mosh': ((.56, 1.35, .09), (.32, 1.66, .27))}[pose]
+            p, q = (side * elbow[0], *elbow[1:]), (side * hand[0], *hand[1:])
+            t.tube([(side * .2, 1.39, 0), p], [.132, .095], cloth, 5)
+            t.tube([p, q], [.084, .056], skin, 5)
+            t.box(q, (.14, .158, .14), skin, taper=.85)
+        _SOULS[key] = t
+    return _SOULS[key]
+
+
 def glutton(ink='drum_skin', pose='feast'):
-    """A glutton: a fat figure 1.8 high (its feet on the origin, to be sunk to the waist in the
-    mire), facing +z, its double chin with its head. Poses: feast (a joint of meat to the mouth),
-    wallow (hands on the belly), reach (arms up for more)."""
     key = ('glutton', ink, pose)
     if key not in _SOULS:
-        t = Folk('glutton')
-        t.blob((0, 0.88, 0.12), 0.56, ink, 1, 0.06, 1.0, 3, (1.15, 0.95, 1.05))
-        t.tube([(0, 0.7, 0), (0, 1.2, 0.02), (0, 1.5, 0)], [0.44, 0.42, 0.26], ink, 7)
-        t.head.blob((0, 1.7, 0.04), 0.21, ink, 1)
-        t.head.blob((0, 1.56, 0.12), 0.15, ink, 0, scale=(1.2, 0.8, 1.0))
+        t = Folk('glutton').merge(I.mesh('Glutton', *complexion(ink)))
+        t.head.merge(face(ink, 1), (0, 1.703, .105), scale=1.45)
         for side in (-1, 1):
-            hand = {'feast': (side * 0.14, 1.6, 0.36) if side > 0 else (-0.45, 1.0, 0.5), 'wallow': (side * 0.36, 0.98, 0.58),
-                    'reach': (side * 0.48, 2.1, 0.22)}[pose]
-            t.tube([(side * 0.36, 1.42, 0), (side * 0.52, 1.15, 0.22), hand], [0.13, 0.12, 0.1], ink, 5)
+            hand = {'feast': (.14, 1.62, .394) if side > 0 else (-.45, 1., .5),
+                    'wallow': (side * .36, .98, .58), 'reach': (side * .48, 2.1, .22)}[pose]
+            t.tube([(side * .36, 1.42, 0), (side * .61, 1.66 if pose == 'reach' else 1.15, .22), hand], [.17, .14, .098], ink, 6)
+            t.box(hand, (.22, .22, .23), ink, taper=.9)
         if pose == 'feast':
-            t.blob((0.16, 1.55, 0.52), 0.13, 'wood', 0, scale=(1.0, 0.8, 1.6))
-            t.tube([(0.16, 1.5, 0.66), (0.17, 1.47, 0.84)], [0.03, 0.03], 'bone', 3)
+            t.head.merge(I.mesh('Drumstick'), (.16, 1.554, .431), (18, 15, 0))
         _SOULS[key] = t
     return _SOULS[key]
 
@@ -444,18 +477,11 @@ def limbo(rng):
     # The castle's gates (passed first: the higher ledge).
     ledge(m, 58.0, 11.6, 'stone', seed=3)
     for a in arc(7):
-        gate = Mesh('gate')
-        for x in (-1.5, 1.5):
-            gate.box((x, 3.0, 0), (0.9, 6.0, 1.2), 'marble_shade')
-        gate.box((0, 6.5, 0), (4.6, 1.0, 1.5), 'marble')
-        gate.box((0, 7.4, 0), (3.4, 0.8, 1.2), 'marble_shade', taper=0.6)
-        put(m, gate, a, 13.0, 58.0)
+        put(m, I.mesh('Arcade'), a, 13., 58.)
     shades(58.0, 11.6, 60, 0)
     # The colonnade.
     ledge(m, 20.0, 11.0, 'marble_shade', seed=1, jag=0.3)
-    col = Mesh('col').lathe((0, 0, 0), [(0.62, 0), (0.62, 0.3), (0.42, 0.42), (0.38, 6.4), (0.56, 6.6), (0.56, 7.0)], 'marble', 8)
-    stump = Mesh('stump').lathe((0, 0, 0), [(0.62, 0), (0.62, 0.3), (0.42, 0.42), (0.4, 2.2), (0.0, 2.6)], 'marble', 8)
-    lintel = Mesh('lintel').box((0, 7.35, 0), (3.1, 0.7, 1.1), 'marble')
+    col, stump, lintel = (I.mesh(name) for name in ('Column', 'Stump', 'Frieze'))
     columns = arc(22)
     whole = [rng.random() > 0.22 for _ in columns]
     for i, a in enumerate(columns):
@@ -464,8 +490,8 @@ def limbo(rng):
             put(m, lintel, (a + columns[i - 1]) / 2, 12.6, 20.0)
     shades(20.0, 11.0, 110, 30)
     # The one fire that holds back the dark.
-    put(m, Mesh('bowl').lathe((0, 0, 0), [(0.2, 0), (0.25, 1.0), (0.8, 1.4), (0.7, 1.45), (0.0, 1.3)], 'marble_shade', 8), math.radians(90), 11.6, 20.0)
-    put(g, flame('lamp'), math.radians(90), 11.6, 21.3, 0, (1.3, 2.2, 1.3))
+    put(m, I.mesh('Votive'), math.pi / 2, 11.6, 20.)
+    m.rig('Watchfire', spol(math.pi / 2, 11.6, 20.))
     return period, m, g
 
 
@@ -506,11 +532,14 @@ def lust(rng):
     souls round faster and up and away: build())."""
     period = 65.0
     m, g = Dress(), Mesh('g')
-    for a in arc(9, rng, 0.45):
+    for i, a in enumerate(arc(9, rng, .45)):
         y = rng.uniform(0, period)
-        crag = Mesh('crag')
-        crag.tube([(0, 0, -1.5), (rng.uniform(-1, 1), rng.uniform(0.5, 2.0), 1.5), (rng.uniform(-1.5, 1.5), rng.uniform(1.5, 4.0), 4.2)], [1.5, 0.9, 0.0], 'stone_dark', 5, caps=False)
-        put(m, crag, a, WALL, y)
+        put(m, I.mesh('WindSpur'), a, WALL, y, rng.uniform(-8, 8), (rng.uniform(.85, 1.15), rng.uniform(.7, 1.2), rng.uniform(.74, 1.06)))
+        m.rig('Pennant', spol(a, 14.35, y + 1.33), I.heading(a, 84), speed=.85 + .046 * i)
+    # One streamer crosses the foreground of the swimmer shot.
+    near = math.radians(30.)
+    put(m, I.mesh('WindSpur'), near, WALL, 24., scale=(.84, .94, 1.))
+    m.rig('Pennant', spol(near, 13.23, 25.48), I.heading(near, -42), speed=1.14)
     # Thick about LUST_FLOCK (where the first shot is), thinner up and down the rest of the period.
     def heights(count):
         return [LUST_FLOCK + rng.uniform(-4.5, 5.5) if i % 5 else rng.uniform(0, period) for i in range(count)]
@@ -539,7 +568,7 @@ CERBERUS_AT = 75.0          # degrees: where on Gluttony's lower ledge Cerberus 
 def gluttony(rng):
     """The gluttons sit sunk to the waist in freezing mire under a rain that never stops, slime
     hanging off every ledge: fat, still feasting, rocking with the music in the mud (the more,
-    the better the playing). Cerberus sits on the lower ledge (his own props: cerberus())."""
+    the better the playing). Cerberus sits on the lower ledge (his own rig and path)."""
     period = 70.0
     m, g = Dress(), Mesh('g')
     # A bad player: sunk to the chin in it, feeding, hardly moving. A good one: up out of it to
@@ -563,103 +592,9 @@ def gluttony(rng):
         for a in arc(34, rng, 0.5):
             r = r_in + rng.uniform(0.5, 2.5)
             h = rng.uniform(1.5, 8.0)
-            put(m, Mesh('slime').tube([(0, 0, 0), (rng.uniform(-0.2, 0.2), -h * 0.6, 0), (rng.uniform(-0.3, 0.3), -h, 0)], [0.22, 0.1, 0.0], 'pine', 4, caps=False), a, r, y - 1.9)
+            yaw = rng.uniform(-28, 28)
+            put(m, I.mesh('Drips'), a, r, y - 1.85, yaw, (1., h, 1.))
     return period, m, g
-
-
-# Cerberus, built in his own space: facing +z, up +y, his paws on y = 0 standing; his three heads
-# on their necks, each as big as a van. The heads are (offset from the neck's root, yaw, the
-# tilt of a head cocked at something).
-_HEADS = (((-1.9, 0.0, 0.6), -24, 22), ((0.0, 0.9, 1.2), 0, -26), ((1.9, -0.1, 0.6), 22, 30))
-CERBERUS_SIZE = 1.4
-
-
-def _dog_head(m, at, yaw, tilt, ink='grille'):
-    """One of his heads at at, looking yaw from +z, cocked by tilt degrees (ears up)."""
-    h = Mesh('h')
-    h.blob((0, 0, 0), 1.05, ink, 1, 0.12, 1.4, 3, (1.0, 0.95, 1.1))
-    h.box((0, -0.05, 1.2), (1.0, 0.55, 1.6), ink, taper=0.8)                          # the muzzle
-    h.box((0, -0.68, 0.95), (0.9, 0.22, 1.5), 'stone_dark', euler=(18, 0, 0))         # the jaw, open
-    h.blob((0, 0.17, 1.95), 0.22, 'black', 0)
-    for side in (-1, 1):
-        h.tube([(side * 0.55, 0.55, -0.25), (side * 0.75, 1.65, -0.35)], [0.36, 0.0], ink, 4, caps=False)      # ears, pricked up
-        for k in range(3):
-            zt = 0.7 + 0.35 * k
-            h.tube([(side * 0.38, -0.3, zt), (side * 0.38, -0.62, zt)], [0.09, 0.0], 'bone', 4, caps=False)
-    for p, uv in h.tris:
-        m.tris.append((tuple(tuple(a + b for a, b in zip(rot(q, (0, yaw, tilt)), at)) for q in p), uv))
-
-
-def _dog_eyes(m, at, yaw, tilt):
-    for side in (-1, 1):
-        m.blob(tuple(a + b for a, b in zip(rot((side * 0.42, 0.38, 0.78), (0, yaw, tilt)), at)), 0.2, 'red_lamp', 0)
-    m.blob(tuple(a + b for a, b in zip(rot((0, -0.42, 0.95), (0, yaw, tilt)), at)), 0.34, 'ember', 0, scale=(1.0, 0.5, 1.6))
-
-
-def cerberus(venue):
-    """Cerberus as he sits on Gluttony's ledge, his three heads cocked at the band going by, ears
-    up (one model), and his eyes and throats (another, to glow). The same beast running is
-    cerberus_running()."""
-    def build(m):
-        m.blob((0, 2.4, -0.6), 1.8, 'grille', 1, 0.15, 1.2, 9, (1.0, 1.15, 1.6))          # haunches and back, sat down
-        m.blob((0, 3.3, 1.2), 1.7, 'grille', 1, 0.15, 1.2, 4, (1.15, 1.2, 1.1))            # the chest, up
-        for side in (-1, 1):
-            m.tube([(side * 0.8, 2.8, 1.6), (side * 0.85, 1.2, 2.1), (side * 0.85, 0.15, 2.3)], [0.55, 0.42, 0.45], 'grille', 6)     # forelegs
-            m.blob((side * 1.2, 0.7, -0.8), 1.0, 'grille', 1, 0.1, 1.0, 5, (0.8, 0.8, 1.4))                                       # the hind leg folded
-        m.tube([(0, 1.0, -2.3), (0.4, 0.4, -3.6), (1.4, 0.2, -4.4)], [0.35, 0.25, 0.0], 'grille', 5, caps=False)                      # the tail on the ground
-        for (x, y, z), yaw, tilt in _HEADS:
-            m.tube([(x * 0.35, 3.9, 1.3), (x * 0.8, 4.9 + y * 0.5, 1.8 + z * 0.5)], [0.9, 0.75], 'grille', 7, caps=False)
-            _dog_head(m, (x, 5.4 + y, 2.1 + z), yaw, tilt)
-
-    def build_eyes(m):
-        for (x, y, z), yaw, tilt in _HEADS:
-            _dog_eyes(m, (x, 5.4 + y, 2.1 + z), yaw, tilt)
-    return A.prop(venue, 'CerberusSits', build, smooth_=True), A.prop(venue, 'CerberusSitsEyes', build_eyes)
-
-
-# The running beast's hips and shoulders (its legs' pivots, in its own space) and a leg's length.
-_LEGS = {'FrontLeft': (-0.95, 3.0, 2.4), 'FrontRight': (0.95, 3.0, 2.4), 'BackLeft': (-1.0, 3.1, -2.6), 'BackRight': (1.0, 3.1, -2.6)}
-
-
-def cerberus_running(venue):
-    """Cerberus at full stretch: the body (a model about his own origin), one leg (about its
-    hip, hanging down to the paw), the eyes. Returns (body, leg, eyes)."""
-    def body(m):
-        m.blob((0, 3.6, 0), 1.9, 'grille', 1, 0.15, 1.2, 9, (1.05, 0.95, 2.1))                   # a long barrel of a body
-        m.blob((0, 3.9, 2.4), 1.7, 'grille', 1, 0.15, 1.2, 4, (1.15, 1.1, 1.0))                  # the chest
-        m.tube([(0, 3.9, -3.6), (0, 4.6, -5.2), (0, 5.4, -6.4)], [0.4, 0.28, 0.0], 'grille', 5, caps=False)     # the tail, up
-        for (x, y, z), yaw, _ in _HEADS:
-            m.tube([(x * 0.35, 4.3, 3.2), (x * 0.9, 4.6 + y * 0.4, 4.6 + z * 0.4)], [0.9, 0.75], 'grille', 7, caps=False)
-            _dog_head(m, (x * 1.05, 4.7 + y * 0.5, 5.3 + z), yaw * 0.5, 0.0)
-
-    def leg(m):
-        m.tube([(0, 0.3, 0), (0, -1.4, 0.35), (0, -2.6, -0.2), (0, -3.1, 0.25)], [0.6, 0.45, 0.32, 0.42], 'grille', 6)
-        m.blob((0, -3.1, 0.45), 0.45, 'grille', 0, scale=(1.0, 0.6, 1.4))
-        for k in (-1, 0, 1):
-            m.tube([(k * 0.2, -3.2, 0.75), (k * 0.22, -3.35, 1.0)], [0.07, 0.0], 'bone', 3, caps=False)
-
-    def eyes(m):
-        for (x, y, z), yaw, _ in _HEADS:
-            _dog_eyes(m, (x * 1.05, 4.7 + y * 0.5, 5.3 + z), yaw * 0.5, 0.0)
-    return (A.prop(venue, 'CerberusRuns', body, smooth_=True), A.prop(venue, 'CerberusLeg', leg, smooth_=True), A.prop(venue, 'CerberusRunsEyes', eyes))
-
-
-def gallop(venue, frames=18):
-    """The run: a stride every frames (a rotary gallop: the forelegs a little apart, the hind legs
-    the other way), the body pitching and heaving with it. Tracks bound to Body and to each leg."""
-    def turns(name, phase, reach):
-        keys = []
-        for f in range(0, frames + 1, 3):
-            a = reach * math.sin(2 * math.pi * (f / frames + phase))
-            keys.append((f, (a, 0, 0)))
-        out = P.track('Rotation', keys)
-        out['Binding'] = name
-        return out
-    heave = [(f, (0, 0.35 * math.sin(4 * math.pi * f / frames), 0.25 * math.sin(2 * math.pi * f / frames))) for f in range(0, frames + 1, 3)]
-    pitch = [(f, (4.0 * math.sin(2 * math.pi * (f / frames + 0.25)), 0, 0)) for f in range(0, frames + 1, 3)]
-    tracks = [P.track('Position', heave), P.track('Rotation', pitch)]
-    tracks += [turns('FrontLeft', 0.0, 38), turns('FrontRight', 0.08, 38), turns('BackLeft', 0.5, 34), turns('BackRight', 0.58, 34)]
-    return P.clip(venue, 'CerberusGallop', frames, tracks)
 
 
 # ---- 4. Greed -----------------------------------------------------------------------------------
@@ -672,49 +607,25 @@ def greed(rng):
     period = 70.0
     m, g = Dress(), Mesh('g')
     way = 1 if _wind < 0 else -1                 # up the slope: toward the higher angles where the ledge climbs
-    rise = abs(_wind) / (OPEN[0] + 360.0 - OPEN[1])      # metres it climbs a degree
-    heave = {'Trigger': 'Accent', 'Turn': along(way * 1.6), 'Offset': (0, 1.6 * rise, 0)}
-    step = {'Turn': along(way * 0.35), 'Offset': (0, 0.35 * rise, 0), 'Every': 1.0}
-    column = m.crowd('the column', heave, {'Offset': (0, -0.1, 0), 'Every': 1.0}, good())
-    column_b = m.crowd('the column in step', step, None, good())
-    rabble = m.crowd('the rabble', {'Trigger': 'Miss', 'Turn': along(-way * 1.4), 'Offset': (0, -1.4 * rise - 0.15, 0)}, {'Offset': (0.0, -0.2, 0.0), 'Every': 0.75}, bad())
-    rabble_b = m.crowd('the rabble bumping', {'Turn': (2.0, along(way * 0.6)[1], -2.0), 'Sway': True, 'Every': 1.5, 'Phase': 0.3}, None, bad())
-
-    def weight(rad, pushers, ink='bone_dark', fallen=False, jumble=None):
-        w = Folk('w')
-        w.blob((0, rad, 0), rad, 'stone', 1, 0.08, 1.5, int(rng.uniform(0, 99)))
-        w.lathe((0, rad, 0), [(rad * 1.04, -0.28), (rad * 1.04, 0.28)], 'gold', 12, axis='x')      # banded with it
-        for k in range(pushers):
-            x, back, lean = (k - (pushers - 1) / 2) * 0.75, -rad - 0.55 - 0.2 * (k % 2), 16
-            yaw = 0
-            if jumble:
-                x, back, lean, yaw = x + jumble.uniform(-0.6, 0.6), back + jumble.uniform(-1.2, 0.3), jumble.uniform(-10, 40), jumble.uniform(-50, 50)
-            if fallen and k == 0:
-                w.merge(soul(ink, 'reach'), (x, 0.25, back - 0.6), (-90, yaw, 0))
-            else:
-                w.merge(soul(ink, 'push'), (x, 0, back), (lean, yaw, 0))
-        return w
-    for y, seed in ((48.0, 2), (14.0, 8)):
-        ledge(m, y, 10.9, 'stone', seed=seed, jag=0.35)
-        # In step: one size of weight, three to each, evenly spaced, all facing up the slope. (The
-        # weights stand about as high as the men pushing them: bigger, they hid the men.)
+    grade = math.atan(abs(_wind) / math.radians(OPEN[0] + 360. - OPEN[1]) / 12.3)
+    for y, seed in ((48., 2), (14., 8)):
+        ledge(m, y, 10.9, 'stone', seed=seed, jag=.35)
         for i, a in enumerate(arc(8)):
-            put(column if i % 2 else column_b, weight(0.95, 3), a, 12.3, y, 90 * way)
-        # Straggling: about the same places as the column (so a shot finds one or the other), any
-        # size, out of line, two or four to a weight, one down.
-        spots = [a + rng.uniform(-0.1, 0.1) for a in arc(8)]
-        for i, a in enumerate(spots):
-            put(rabble if i % 2 else rabble_b, weight(rng.uniform(0.85, 1.15), rng.choice((2, 3, 4)), fallen=rng.random() < 0.35, jumble=rng), a,
-                rng.uniform(11.8, 13.0), y, 90 * way + rng.uniform(-25, 25))
+            # Each whole team has a local uphill frame. The axle turns inside
+            # that frame, never around the centre of the shaft.
+            for orderly in (True, False):
+                angle = a if orderly else a + rng.uniform(-.066, .066)
+                radius = 12.3 if orderly else rng.uniform(12., 12.9)
+                size = 1. if orderly else rng.uniform(.83, 1.12)
+                m.rig('Heave', spol(angle, radius, y), I.heading(angle, 90 * way, -math.degrees(grade)),
+                      size, mood=good() if orderly else bad(),
+                      beat={'SyncSequence': True, 'Every': 2., 'Phase': 0. if orderly else .37 * (i % 5)})
         # Heaps of coin, a chest or two.
         for a in arc(13, rng, 0.45):
             size = rng.uniform(1.0, 2.6)
-            put(m, Mesh('heap').blob((0, 0, 0), size, 'gold', 1, 0.25, 2.0, int(rng.uniform(0, 99)), (1.0, 0.55, 0.8), floor=0.0), a, rng.uniform(14.6, 15.8), y)
-            if rng.random() < 0.4:
-                chest = Mesh('chest').box((0, 0.35, 0), (1.3, 0.7, 0.8), 'wood')
-                chest.box((0, 0.85, -0.25), (1.3, 0.2, 0.8), 'gold_dark', euler=(-50, 0, 0))
-                chest.blob((0, 0.75, 0), 0.45, 'gold', 0, scale=(1.2, 0.5, 0.7))
-                put(m, chest, a + 0.12, 14.4, y, rng.uniform(-30, 30))
+            put(m, I.mesh('Hoard'), a, rng.uniform(14.6, 15.8), y, scale=size)
+            if rng.random() < .4:
+                put(m, I.mesh('Coffer'), a + .12, 14.4, y, rng.uniform(-30, 30))
     # Seams of gold in the wall between the roads.
     for a in arc(16, rng, 0.5):
         y = rng.uniform(0, period)
@@ -740,250 +651,36 @@ def wrath(rng):
            m.crowd('mosh pit shoved', {'Trigger': 'Hit', 'Turn': (1.5, along(0.9)[1], -1.5), 'Offset': (0, 0.2, 0)}, {'Offset': (0, -0.1, 0), 'Every': 1.0})]
     for i, a in enumerate(arc(46, rng, 0.6)):
         r = rng.uniform(11.2, 14.6)
+        if abs(math.degrees(a) - 58.) < 17.:
+            r = max(13.7, r)    # keep the hull clear through the full oar stroke
         pose = rng.choice(('mosh', 'mosh', 'push', 'reach', 'mosh'))
         put(pit[i % 4], soul('stone_red', pose), a, r, y - rng.uniform(0.7, 1.0), rng.uniform(0, 360), rng.uniform(1.25, 1.4))
-    floats = m.crowd('floats', {'Offset': (0, 0.18, 0), 'Sway': True, 'Every': 2.0, 'Calm': 0.4})
-    for i, a in enumerate(arc(12, rng, 0.8)):
+    for i, a in enumerate(arc(12, rng, .58)):
         r = rng.uniform(11.4, 14.2)
-        if i % 3 == 2:
-            put(floats, Mesh('ball').blob((0, 0.32, 0), 0.38, rng.choice(('gold', 'white', 'drum_red')), 1), a, r, y)
-        else:
-            put(floats, Mesh('ring').lathe((0, 0.1, 0), [(0.45, 0.0), (0.62, 0.16), (0.8, 0.0), (0.62, -0.16), (0.45, 0.0)], rng.choice(('drum_red', 'white', 'hivis')), 10), a, r, y,
-                0, 1.0, (rng.uniform(-12, 12), 0, rng.uniform(-12, 12)))
+        if abs(math.degrees(a) - 58.) < 17.:
+            r = 14.2
+        ball = i % 3 == 2
+        m.rig('Volley' if ball else 'Buoy', spol(a, r, y + .07), I.heading(a, i * 39),
+              speed=.83 + .038 * i, beat={'Every': 2., 'Phase': .37 * i, 'Sway': True,
+                                        'Calm': .16, 'Offset': (0, .125 if ball else .048, 0)})
     for a in arc(22, rng, 0.5):     # the sullen: no more than the tops of their heads
         sunk = Folk('sunk')
         sunk.head.blob((0, 0, 0), 0.19, 'grille', 0)
         put(m, sunk, a, rng.uniform(11.0, 14.0), y + 0.02)
     for a in arc(30, rng, 0.5):     # reeds
         r, h = rng.uniform(13.6, 15.2), rng.uniform(0.8, 2.2)
-        put(m, Mesh('reed').tube([(0, 0, 0), (rng.uniform(-0.3, 0.3), h, rng.uniform(-0.3, 0.3))], [0.04, 0.0], 'pine', 3, caps=False), a, r, y)
+        put(m, I.mesh('Rushes'), a, r, y, rng.uniform(-36, 36), h / 1.85)
     # The tower, and its two signal fires.
     ta = math.radians(128)
-    tower = Mesh('tower').box((0, 5.5, 0), (2.8, 11.0, 2.8), 'stone_dark', taper=0.78)
-    tower.box((0, 11.3, 0), (2.9, 0.6, 2.9), 'stone')
-    put(m, tower, ta, 14.0, y)
+    put(m, I.mesh('Beacon'), ta, 14., y)
     for x in (-0.7, 0.7):
         put(g, flame(), ta + x / 14.0, 14.0, y + 11.6, 0, (0.9, 2.4, 0.9))
     # Phlegyas and his boat.
-    boat = Folk('boat')
-    boat.box((0, 0.25, 0), (1.5, 0.5, 5.0), 'deck_dark', taper=1.25)
-    boat.box((0, 0.5, 2.7), (0.5, 0.9, 0.6), 'deck_dark', taper=0.5)
-    boat.merge(soul('black', 'push'), (0, 0.45, -1.4))
-    boat.tube([(0.5, -0.6, -0.6), (0.3, 3.0, -1.1)], [0.05, 0.05], 'wood', 4)
-    put(m, boat, math.radians(58), 11.9, y, 80)
+    m.rig('Ferry', spol(math.radians(58), 11.9, y), I.heading(math.radians(58), 80, 13))
     # The water coming down the wall into it, and going on down over the lip.
     for a in arc(9, rng, 0.4):
         sheet(g, a, WALL - 0.2, y + rng.uniform(18, 30), y + 0.1, rng.uniform(1.5, 3.0), 'navy')
         sheet(g, a + 0.2, 11.0, y - 1.0, y - rng.uniform(14, 22), rng.uniform(1.0, 2.2), 'navy')
-    return period, m, g
-
-
-# ---- 6. Heresy ----------------------------------------------------------------------------------
-def heresy(rng):
-    """The city of Dis: its iron wall and towers, red hot; inside, the heretics' tombs standing
-    open, each with its fire."""
-    period = 80.0
-    m, g = Dress(), Mesh('g')
-    # The wall of the city (passed first).
-    y = 54.0
-    ledge(m, y, 11.6, 'iron', seed=7, jag=0.2)
-    spots = arc(26)
-    for i, a in enumerate(spots):
-        if i % 5 == 2:
-            tower = Mesh('tower').box((0, 6.5, 0), (3.0, 13.0, 3.0), 'iron', taper=0.85)
-            for k in range(4):
-                tower.box((((k % 2) * 2 - 1) * 1.05, 13.5, ((k // 2) * 2 - 1) * 1.05), (0.7, 1.0, 0.7), 'iron')
-            put(m, tower, a, 13.0, y)
-            for h in (4.0, 7.5, 10.5):
-                put(g, Mesh('slit').box((0, h, 1.46), (0.35, 1.5, 0.1), 'ember'), a, 13.0, y)
-        else:
-            wall = Mesh('wall').box((0, 3.5, 0), (3.3, 7.0, 1.1), 'iron')
-            for x in (-1.1, 0.0, 1.1):
-                wall.box((x, 7.5, 0), (0.7, 1.0, 1.1), 'iron')
-            put(m, wall, a, 13.3, y)
-    gate_a = spots[12]
-    put(g, Mesh('gate').box((0, 2.6, 0.62), (2.2, 5.2, 0.1), 'ember'), gate_a, 13.3, y)
-    # The tombs.
-    y = 18.0
-    ledge(m, y, 10.7, 'stone_dark', seed=9, jag=0.4)
-    for a in arc(18, rng, 0.3):
-        r = rng.uniform(11.6, 13.4)
-        tomb = Mesh('tomb').box((0, 0.45, 0), (1.2, 0.9, 2.6), 'stone')
-        tomb.box((0.5, 1.0, 0.1), (1.3, 0.22, 2.7), 'stone', euler=(0, rng.uniform(-14, 14), rng.uniform(18, 34)))
-        yaw = rng.uniform(-25, 25)
-        put(m, tomb, a, r, y, yaw)
-        put(g, flame(), a, r, y + 0.7, yaw, (1.1, rng.uniform(2.0, 3.6), 1.6))
-        put(m, soul('stone_red', rng.choice(('reach', 'weep'))), a, r, y - 0.55, yaw + rng.uniform(-40, 40), 1.25)      # the heretic, sitting up in it
-    return period, m, g
-
-
-# ---- 7. Violence --------------------------------------------------------------------------------
-def _tree(rng):
-    t = Mesh('tree')
-
-    def branch(base, direction, length, radius, depth):
-        mid = (base[0] + direction[0] * length * 0.5 + rng.uniform(-0.3, 0.3) * length, base[1] + direction[1] * length * 0.5,
-               base[2] + direction[2] * length * 0.5 + rng.uniform(-0.3, 0.3) * length)
-        tip = (base[0] + direction[0] * length + rng.uniform(-0.25, 0.25) * length, base[1] + direction[1] * length,
-               base[2] + direction[2] * length + rng.uniform(-0.25, 0.25) * length)
-        t.tube([base, mid, tip], [radius, radius * 0.7, radius * 0.4 if depth else 0.0], 'black' if depth < 2 else 'bark', 5 if depth else 4, caps=False)
-        if depth:
-            for _ in range(rng.choice((2, 3))):
-                d = (rng.uniform(-1, 1), rng.uniform(0.2, 1.0), rng.uniform(-1, 1))
-                n = math.sqrt(sum(c * c for c in d))
-                branch(tip if rng.random() < 0.6 else mid, tuple(c / n for c in d), length * rng.uniform(0.5, 0.75), radius * 0.45, depth - 1)
-    branch((0, -0.2, 0), (rng.uniform(-0.2, 0.2), 1, rng.uniform(-0.2, 0.2)), rng.uniform(1.8, 3.0), rng.uniform(0.28, 0.42), 2)
-    return t
-
-
-def _centaur():
-    t = Folk('centaur')
-    t.box((0, 1.25, -0.2), (0.75, 0.8, 2.0), 'stone_dark')
-    for x in (-0.28, 0.28):
-        for z in (-1.0, 0.6):
-            t.tube([(x, 1.0, z), (x, 0.0, z + 0.08)], [0.13, 0.09], 'stone_dark', 4)
-    t.tube([(0, 1.4, -1.2), (0, 1.0, -1.9)], [0.1, 0.0], 'black', 4, caps=False)       # tail
-    t.merge(soul('stone_dark', 'push'), (0, 1.25, 0.65), (0, 0, 0), 0.85)
-    t.tube([(0.2, 1.9, 1.3), (0.2, 2.6, 1.15), (0.2, 3.2, 1.3)], [0.03, 0.04, 0.03], 'wood', 3)      # the bow
-    return t
-
-
-def violence(rng):
-    """Three rings, as Dante has them: the river of boiling blood with its centaurs on the bank;
-    the wood of the suicides; and the burning sand under a rain of fire."""
-    period = 90.0
-    m, g = Dress(), Mesh('g')
-    # Phlegethon.
-    y = 72.0
-    ledge(m, y, 10.6, 'blood', thick=1.0, seed=11, jag=0.5)
-    ledge(g, y + 0.05, 10.9, 'blood', thick=0.05, seed=11, jag=0.5, r_out=13.2)
-    for a in arc(24, rng, 0.5):
-        put(m, soul('cab_dark', rng.choice(('reach', 'weep', 'stand'))), a, rng.uniform(11.0, 12.9), y - rng.uniform(1.1, 1.8), rng.uniform(-60, 60), 1.3)
-    cent = _centaur()
-    for a in arc(6, rng, 0.3):
-        put(m, cent, a, 14.0, y + 0.1, rng.choice((-90, 90)) + rng.uniform(-20, 20), 1.25)
-    for a in arc(7, rng, 0.4):      # the blood going over the edge, down to the sand
-        sheet(g, a, 10.9, y - 0.6, y - rng.uniform(16, 26), rng.uniform(1.4, 3.0), 'cab_dark')
-    # The wood of the suicides.
-    y = 44.0
-    ledge(m, y, 10.9, 'soot', seed=12, jag=0.8)
-    for a in arc(20, rng, 0.45):
-        put(m, _tree(rng), a, rng.uniform(11.5, 14.0), y, rng.uniform(0, 360), rng.uniform(1.2, 1.9))
-    for a in arc(6, rng, 0.45):     # harpies in the branches
-        h = Mesh('harpy').blob((0, 0, 0), 0.35, 'wing_dark', 0, scale=(0.8, 1.2, 0.8))
-        h.blob((0, 0.5, 0.1), 0.16, 'bone_dark', 0)
-        for side in (-1, 1):
-            h.face([(side * 0.2, 0.3, 0), (side * 1.5, 0.9, -0.3), (side * 1.1, -0.1, -0.2)], 'wing_dark', both=True)
-        put(m, h, a, rng.uniform(11.6, 13.5), y + rng.uniform(4.5, 6.5), rng.uniform(-40, 40), 1.4)
-    # The burning sand.
-    y = 14.0
-    ledge(m, y, 10.6, 'bone_dark', thick=1.2, seed=13, jag=0.4)
-    for a in arc(22, rng, 0.5):
-        r = rng.uniform(11.2, 14.0)
-        kind = rng.random()
-        if kind < 0.4:      # flat on their backs
-            put(m, soul('skin_red', 'reach'), a, r, y + 0.25, rng.uniform(0, 360), 1.3, (-90, 0, 0))
-        elif kind < 0.7:    # huddled
-            put(m, soul('skin_red', 'weep'), a, r, y - 0.9, rng.uniform(0, 360), 1.3)
-        else:               # running, beating the flames off
-            put(m, soul('skin_red', 'reach'), a, r, y, 90 + rng.uniform(-20, 20), 1.3, (12, 0, 0))
-    for a in arc(46, rng, 0.5):
-        put(g, flame(), a, rng.uniform(11.0, 14.2), y, rng.uniform(0, 360), (rng.uniform(0.3, 0.7), rng.uniform(0.4, 1.3), rng.uniform(0.3, 0.7)))
-    return period, m, g
-
-
-# ---- 8. Fraud -----------------------------------------------------------------------------------
-def _fiend():
-    """One of the Malebranche: horned, winged, a hooked pole in his hands."""
-    t = Folk('fiend')
-    t.merge(soul('skin_red', 'push'))
-    for side in (-1, 1):
-        t.tube([(side * 0.1, 1.78, 0.02), (side * 0.2, 2.05, -0.04)], [0.05, 0.0], 'horn', 4, caps=False)
-        t.face([(side * 0.15, 1.4, -0.15), (side * 1.5, 2.3, -0.6), (side * 1.2, 1.0, -0.5)], 'wing_dark', both=True)
-        t.face([(side * 0.15, 1.4, -0.15), (side * 1.2, 1.0, -0.5), (side * 0.6, 0.6, -0.35)], 'wing_dark', both=True)
-    t.tube([(0.0, 2.3, 0.3), (0.0, 0.2, 1.3)], [0.035, 0.035], 'iron', 4)
-    t.tube([(0.0, 0.2, 1.3), (0.2, 0.05, 1.2), (0.25, 0.3, 1.1)], [0.035, 0.03, 0.0], 'iron', 4, caps=False)
-    return t
-
-
-def fraud(rng):
-    """Malebolge, the evil ditches, one under another with rock ribs bridging them: the boiling
-    pitch and the fiends who guard it; the hypocrites filing by in cloaks of gilded lead; the
-    thieves among the serpents, and the false counsellors, each a walking flame."""
-    period = 80.0
-    m, g = Dress(), Mesh('g')
-    fiend = _fiend()
-    # The pitch.
-    y = 62.0
-    ledge(m, y, 10.8, 'black', thick=1.2, seed=21, jag=0.4)
-    for a in arc(30, rng, 0.5):
-        r = rng.uniform(11.2, 14.5)
-        put(m, Mesh('bubble').blob((0, 0, 0), rng.uniform(0.25, 0.7), 'amp', 0, scale=(1.0, 0.45, 1.0)), a, r, y)
-        if rng.random() < 0.5:      # an arm, a head, up out of it
-            put(m, soul('soot', 'reach'), a + 0.05, r, y - rng.uniform(1.0, 1.4), rng.uniform(0, 360), 1.2)
-    for a in arc(9, rng, 0.3):
-        put(m, fiend, a, 11.3, y, 180 + rng.uniform(-50, 50), 1.5)
-    # The hypocrites.
-    y = 40.0
-    ledge(m, y, 10.9, 'stone', seed=22, jag=0.3)
-    for a in arc(26, rng, 0.25):
-        put(m, soul('gold', 'stand'), a, rng.uniform(11.6, 12.4), y, 90 + rng.uniform(-8, 8), 1.35, (16, 0, 0))
-    # The thieves, and the flames.
-    y = 18.0
-    ledge(m, y, 10.7, 'stone_dark', seed=23, jag=0.5)
-    for a in arc(16, rng, 0.45):
-        r = rng.uniform(11.4, 14.0)
-        thief = Folk('thief').merge(soul('bone_dark', rng.choice(('reach', 'weep'))))
-        coil = [(0.42 * math.cos(k * 1.3), 0.15 + 0.2 * k, 0.42 * math.sin(k * 1.3)) for k in range(9)]
-        thief.tube(coil, [0.1] * 8 + [0.0], 'sign_green', 4, caps=False)
-        put(m, thief, a, r, y, rng.uniform(0, 360), 1.3)
-    for a in arc(22, rng, 0.5):
-        r = rng.uniform(11.0, 14.4)
-        snake = [(0.5 * k, 0.08, 0.35 * math.sin(k * 1.7)) for k in range(7)]
-        put(m, Mesh('snake').tube(snake, [0.03, 0.1, 0.11, 0.11, 0.1, 0.07, 0.0], 'sign_green', 4, caps=False), a, r, y, rng.uniform(0, 360))
-    for a in arc(15, rng, 0.45):
-        put(g, flame(), a, rng.uniform(11.2, 13.8), y, rng.uniform(0, 360), (0.9, rng.uniform(2.2, 3.0), 0.9))
-    # The ribs of rock from ditch to ditch.
-    for top, bottom, count in ((62.0, 40.0, 6), (40.0, 18.0, 6), (18.0, -18.0, 5)):
-        for a in arc(count, rng, 0.3):
-            rib = [(0, 0, -1.0), (0, -(top - bottom) * 0.25, 2.2), (0, -(top - bottom) * 0.55, 2.6), (0, -(top - bottom) * 0.85, 1.5), (0, -(top - bottom), -1.0)]
-            put(m, Mesh('rib').tube(rib, [1.3, 0.9, 0.8, 0.9, 1.3], 'stone', 5, caps=False), a, 14.2, top - 1.0)
-    return period, m, g
-
-
-# ---- 9. Treachery -------------------------------------------------------------------------------
-def treachery(rng):
-    """Cocytus: the lake frozen hard, the traitors locked in the ice to their necks; and round
-    the well above it the giants, chained where they stand."""
-    period = 75.0
-    m, g = Dress(), Mesh('g')
-    # The giants (passed first), on their shelf, taller than the gates of Limbo.
-    y = 34.0
-    ledge(m, y, 12.4, 'marble_shade', thick=2.0, seed=31, jag=0.6)
-    for a in arc(7, rng, 0.15):
-        giant = Folk('giant').merge(soul('steel', rng.choice(('stand', 'stand', 'weep'))))
-        giant.lathe((0, 0.95, 0), [(0.31, -0.06), (0.31, 0.06)], 'iron', 8)
-        giant.lathe((0, 1.38, 0), [(0.3, -0.05), (0.3, 0.05)], 'iron', 8)
-        put(m, giant, a, 14.4, y, rng.uniform(-15, 15), rng.uniform(8.5, 10.5))
-    # The ice.
-    y = 10.0
-    ledge(m, y, 10.4, 'cloud', thick=2.4, seed=32, jag=0.7)
-    for a in arc(44, rng, 0.5):
-        r = rng.uniform(10.9, 14.8)
-        if rng.random() < 0.7:
-            frozen = Folk('frozen')
-            frozen.head.blob((0, 0.12, 0), 0.24, 'marble_shade', 0)
-            put(m, frozen, a, r, y)
-        else:       # one frozen as he tried to climb out
-            put(m, soul('marble_shade', 'reach'), a, r, y - rng.uniform(0.7, 1.2), rng.uniform(0, 360), 1.3)
-    for a in arc(30, rng, 0.5):
-        r, h = rng.uniform(10.6, 15.0), rng.uniform(0.8, 3.4)
-        put(m, Mesh('shard').tube([(0, -0.2, 0), (rng.uniform(-0.5, 0.5), h, rng.uniform(-0.5, 0.5))], [0.32 * h / 2.0, 0.0], 'white', 4, caps=False), a, r, y)
-    # Icicles under both shelves, lit from inside.
-    for top in (34.0 - 2.0, 10.0 - 2.4):
-        for a in arc(40, rng, 0.5):
-            h = rng.uniform(1.5, 7.0)
-            put(g, Mesh('icicle').tube([(0, 0, 0), (0, -h, 0)], [0.28, 0.0], 'sky', 4, caps=False), a, rng.uniform(11.0, 13.0) + (2.0 if top > 20 else 0.0), top)
     return period, m, g
 
 
@@ -1000,7 +697,7 @@ def stands_crowd(venue, name, spots, scale, seed):
     def build(m):
         rng = random.Random(seed)
         for at, yaw in spots:
-            d = Folk('d').merge(soul(rng.choice(('skin_red', 'crimson', 'cab_red', 'horn')), rng.choice(('reach', 'reach', 'push', 'stand'))))
+            d = Folk('d').merge(distant_soul(rng.choice(('skin_red', 'crimson', 'cab_red', 'horn')), rng.choice(('reach', 'reach', 'push', 'stand'))))
             for side in (-1, 1):
                 d.tube([(side * 0.1, 1.78, 0.02), (side * 0.22, 2.08, -0.03)], [0.055, 0.0], 'bone_dark', 4, caps=False)
             sc = scale * rng.uniform(0.9, 1.1)
@@ -1011,32 +708,18 @@ def stands_crowd(venue, name, spots, scale, seed):
 
 
 # ---- the scene ----------------------------------------------------------------------------------
-_LOWER = {}
-
-
 def lower(name):
-    """Circle 6..9's maker (heresy, violence, fraud, treachery): story_afterlife_lower_circles'
-    once that module is there and imports (it imports this one, so it is looked up only when the
-    circle is built), until then the one in this module."""
+    """Defer the import until Dress and the placement helpers are defined."""
     def make(rng):
-        if 'module' not in _LOWER:
-            try:
-                import story_afterlife_lower_circles as module
-            except Exception as e:      # not written yet, or half written
-                if not isinstance(e, ModuleNotFoundError) or e.name != 'story_afterlife_lower_circles':
-                    print(f'story_afterlife_lower_circles does not import ({type(e).__name__}: {e}): circles 6 to 9 are the old ones', file=sys.stderr)
-                module = None
-            _LOWER['module'] = module
-        maker = getattr(_LOWER['module'], name, None) if _LOWER['module'] else None
-        return (maker or globals()[name])(rng)
-    make.__name__ = name
+        import story_afterlife_lower_circles
+        return getattr(story_afterlife_lower_circles, name)(rng)
     return make
 
 
 # For each circle: its builder, the wall's tint and glow, the glow its dressing gives off (the
 # shaft is nearly unlit), its additive parts' colour and power, and the colours of its two lights
 # (from below, from above). (Its speed is SPEED's; its copies are copies(k).) Rows 6 to 9 are
-# story_afterlife_lower_circles' (lower(): its makers once it is there and imports).
+# story_afterlife_lower_circles' makers.
 LOOKS = (
     (limbo, (0.8, 0.9, 1.1), ((0.5, 0.62, 0.95), 1.5), ((0.6, 0.7, 0.95), 0.5), ((1.0, 0.85, 0.55), 5.0), (0.6, 0.72, 1.0), (0.75, 0.8, 1.0)),
     (lust, (0.5, 0.35, 0.55), ((0.8, 0.1, 0.55), 1.3), ((0.9, 0.5, 0.75), 0.4), ((1.0, 0.45, 0.85), 2.2), (1.0, 0.4, 0.75), (0.5, 0.3, 1.0)),
@@ -1108,14 +791,17 @@ def _weather(s, g, V, k):
         mist('Breath of the ice', ((0.75, 0.88, 1.0), (0.55, 0.72, 0.9), (0.35, 0.5, 0.7)), 0.18, 14, 55, speed=(8, 13), size=(3.5, 7.0))
 
 
-def clocked(s, parent, label, on, clip_path, pos=(0, 0, 0), loop=True):
+def clocked(s, parent, label, on, clip_path, pos=(0, 0, 0), loop=True, rush=False):
     """An entity whose clip is held to the song's clock from the moment the story flag lands
     (VenueStory Mode Clock), and its 'Body' child: put what moves under it."""
     root = s.entity(label, parent, pos)
     body = s.entity('Body', root)
     root.add({'Type': 'Sequence', 'Clip': clip_path, 'PlayOnStart': False, 'Loop': loop, 'Speed': 1.0,
               'Bindings': [{'Slot': 'Body', 'Target': body.guid}]})
-    root.add({'Type': 'VenueStory', 'Flag': on, 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': 'Clock', 'Speed': 1.0})
+    marker = {'Type': 'VenueStory', 'Flag': on, 'WhenSet': True, 'FadeSeconds': 0.0, 'Mode': 'Clock', 'Speed': 1.0}
+    if rush:
+        marker['Rush'] = True
+    root.add(marker)
     return body
 
 
@@ -1151,18 +837,27 @@ def made():
 
 
 def travel(k):
-    """How far circle k comes up as it arrives (and what is above it goes on up): from tube's
-    middle to tube's middle, and one of its periods more, since a tube's ends ride its loop."""
-    above = SHAFT if k == 1 else made()[k - 2][3]
+    """Centre separation with a strip of bare shaft even at the lowest outgoing loop phase.
+    The incoming loop waits at -period/2. The throat has no loop during this move."""
+    previous, above = 0.0, SHAFT
+    if k > 1:
+        previous, _, _, above = made()[k - 2]
     period, _, _, height = made()[k - 1]
-    return above / 2 + height / 2 + period
+    return (above + previous + height - period) / 2 + 32.0
 
 
 def arrives(V, k):
-    """The clip circle k comes up on, and the one what is above it leaves on (the same move)."""
+    """A shared lift for both tubes. Match the outgoing and incoming speeds at the joins.
+    The middle covers the remaining distance, including the strip of bare rock."""
     frames, d = int(TRAVEL * 30), travel(k)
-    return (P.clip(V, f'Circle{k}Arrives', frames, [P.track('Position', [(0, (0, -d, 0)), (frames, (0, 0, 0))], 'SmoothStep')]),
-            P.clip(V, f'Circle{k}Above', frames, [P.track('Position', [(0, (0, 0, 0)), (frames, (0, d, 0))], 'SmoothStep')]))
+    before = stream(k - 1)[1] if k > 1 else SPEED[0]
+    after = stream(k)[1]
+    path = [(0, 0.0), (30, before), (frames - 30, d - after), (frames, d)]
+
+    def lift_clip(name, offset):
+        keys = [(frame, (0, y + offset, 0)) for frame, y in path]
+        return P.clip(V, f'Circle{k}{name}', frames, [P.track('Position', keys)])
+    return lift_clip('Arrives', -d), lift_clip('Above', 0.0)
 
 
 def _markers(e, beat, mood):
@@ -1205,12 +900,12 @@ def build(s, fall, V):
         if k + 2 <= len(LOOKS):
             g = P.gated(s, g, f'Circle {k} (until the one after next)', flag(k + 2), False, 1.0, (AXIS[0], 3 * travel(k + 1), AXIS[2]), cull=True)
         if k < len(LOOKS):
-            g = P.play(s, g, f'{name} goes on up', flag(k + 1), arrives(V, k + 1)[1])
-        g = P.play(s, g, f'{name} comes up', flag(k), arrives(V, k)[0])
+            g = clocked(s, g, f'{name} goes on up', flag(k + 1), arrives(V, k + 1)[1], loop=False)
+        g = clocked(s, g, f'{name} comes up', flag(k), arrives(V, k)[0], loop=False)
         frames = stream(k)[0]
-        clip = P.clip(V, f'Circle{k}', frames, [P.track('Position', [(0, (0, 0, 0)), (frames, (0, period, 0))])])
-        # On the song's clock from its flag, so that the shots from its ledges know where they are.
-        body = clocked(s, g, 'Streaming', flag(k), clip)
+        # Centre the loop about the band so a camera can ride equally far in either direction.
+        clip = P.clip(V, f'Circle{k}', frames, [P.track('Position', [(0, (0, -period / 2, 0)), (frames, (0, period / 2, 0))])])
+        body = clocked(s, g, 'Streaming', flag(k), clip, rush=True)
         solid_mat = A.mat(V, 'Palette', (1, 1, 1), glow=prop_glow, power=prop_power)
         glow_mat = A.mat(V, 'Palette', (0, 0, 0), glow=fire_glow, power=fire_power, additive=True, both=True)
         A.model(s, body, 'Walls', walls(V, f'Circle{k}Walls', period, n, k * 7), AXIS, (0, 0, 0), 1.0,
@@ -1232,14 +927,31 @@ def build(s, fall, V):
             if heads.tris:
                 nod = A.model(s, folk, 'Heads', stack(V, f'Circle{k}Heads{i}', heads, period, n), (0, 0, 0), (0, 0, 0), 1.0, solid_mat, shadows=False)
                 nod.add({'Type': 'VenueBeat', 'Offset': [0.0, -0.1, 0.0], 'Every': 1.0, 'Phase': late, 'Sway': False})
-        # The crowds (Dress.crowd): one entity each on the axis, their heads on a child.
+        # One model per crowd part. Instance the same period along the
+        # stream to keep the detailed faces out of the repeated vertex data.
+        def positions(at):
+            for j in range(n):
+                yield (AXIS[0] + at[0], AXIS[1] + at[1] + (j - n / 2.) * period, AXIS[2] + at[2])
+
         for i, (key, (crowd, beat, head_beat, mood)) in enumerate(solid.crowds.items()):
             if not crowd.tris and not crowd.head.tris:
                 continue
             file = f'Circle{k}Crowd{i}'
-            e = _model_with(s, body, f'{name}: {key}', stack(V, file, crowd, period, n) if crowd.tris else None, AXIS, (0, 0, 0), solid_mat, beat, mood)
-            if crowd.head.tris:
-                _markers(A.model(s, e, 'Heads', stack(V, file + 'Heads', crowd.head, period, n), (0, 0, 0), (0, 0, 0), 1.0, solid_mat, shadows=False), head_beat, None)
+            bodies = A.prop(V, file, lambda m: m.merge(crowd)) if crowd.tris else None
+            heads = A.prop(V, file + 'Heads', lambda m: m.merge(crowd.head)) if crowd.head.tris else None
+            for pos in positions((0, 0, 0)):
+                e = _model_with(s, body, f'{name}: {key}', bodies, pos, (0, 0, 0), solid_mat, beat, mood)
+                if heads:
+                    _markers(A.model(s, e, 'Heads', heads, material=solid_mat, shadows=False), head_beat, None)
+        for action, at, rotation, scale, options in solid.rigs:
+            for pos in positions(at):
+                mount = s.entity(f'{name}: {action}', body, pos, rotation, (scale,) * 3)
+                controls = options
+                if _moves(options.get('beat'), options.get('mood')):
+                    _markers(mount, None, options['mood'])
+                    mount = s.entity(action, mount)
+                    controls = dict(options, mood=None)
+                I.build_rig(s, mount, V, action, solid_mat, glow_mat, **controls)
         # The pieces (Dress.piece): each on its own pivot, once in every copy of the period.
         files = {}
         for key, mesh, at, euler, scale, beat, mood, lit in solid.pieces:
@@ -1255,8 +967,7 @@ def build(s, fall, V):
                     whole.merge(mesh.head)
                 path = A.prop(V, f'Circle{k}Piece_{"".join(c for c in key.title() if c.isalnum())}{len(known) or ""}', lambda m, w=whole: m.merge(w))
                 known.append((mesh, path))
-            for j in range(n):
-                pos = (AXIS[0] + at[0], AXIS[1] + at[1] + (j - n / 2.0) * period, AXIS[2] + at[2])
+            for pos in positions(at):
                 e = _model_with(s, body, f'{name}: {key}', path, pos, euler, glow_mat if lit else solid_mat, beat, mood)
                 if scale != 1.0:
                     sc = scale if isinstance(scale, tuple) else (scale, scale, scale)
@@ -1269,7 +980,7 @@ def build(s, fall, V):
             # and a third whirl takes souls up and away off it, out of the crowd.
             rng = random.Random(202)
             wind_mat = A.mat(V, 'Palette', (0, 0, 0), glow=(1.0, 0.5, 0.9), power=0.45, additive=True, both=True)
-            for i, (r0, r1, count, seconds) in enumerate(((6.2, 8.6, 22, 5.0), (9.0, 11.6, 34, 8.0))):
+            for i, (r0, r1, count, seconds) in enumerate(((6.2, 8.6, 22, 5.0), (9.0, 11.6, 34, ORBIT[2]))):
                 frames = int(seconds * 30)
                 spin = P.clip(V, f'Circle2Whirl{i}', frames, [P.track('Rotation', [(0, (0, 0, 0)), (frames // 3, (0, 120, 0)), (2 * frames // 3, (0, 240, 0)), (frames, (0, 359.9, 0))])])
                 ring = P.looping(s, g, f'Hurricane {i}', spin, AXIS)
@@ -1290,31 +1001,26 @@ def build(s, fall, V):
             # flag, under a VenueMood that leaves him behind them while the playing is bad.
             sits, runs = cerberus_clips(V)
             glow_eyes = A.mat(V, 'Palette', (0, 0, 0), glow=(1.0, 0.5, 0.3), power=2.2, additive=True, both=True)
-            hide = A.mat(V, 'Palette', (1, 1, 1), glow=(0.9, 0.75, 0.55), power=2.6)
+            hide = A.mat(V, 'Palette', (1, 1, 1), glow=(0.9, 0.75, 0.55), power=1.42)
             sat = clocked(s, P.between(s, g, 'Cerberus, sitting', None, 'in_circle_3_c', 0.0, AXIS), 'Cerberus sits', flag(3), sits, loop=False)
-            beast, eyes = cerberus(V)
-            A.model(s, sat, 'Cerberus', beast, (0, 0, 0), (0, 0, 0), CERBERUS_SIZE, hide, shadows=False)
-            A.model(s, sat, 'Eyes', eyes, (0, 0, 0), (0, 0, 0), CERBERUS_SIZE, glow_eyes, shadows=False)
-            behind = _markers(s.entity('Cerberus, as the playing goes', g), None, {'Offset': (0.0, 26.0, 0.0), 'Seconds': 1.5})
+            watch = s.entity('Cerberus • alert', sat, scale=(CERBERUS_SIZE,) * 3)
+            I.build_rig(s, watch, V, 'Cerberus', hide, glow_eyes, take='Watch', cue='in_circle_3_b')
+            behind = s.entity('Cerberus, as the playing goes', g)
             run = clocked(s, P.between(s, behind, 'Cerberus, running', 'in_circle_3_c', None, 0.0, AXIS), 'Cerberus runs', 'in_circle_3_c', runs, loop=False)
-            body, leg, run_eyes = cerberus_running(V)
-            stride = s.entity('Gallop', run, (0, 0, 0), (0, 0, 0), (CERBERUS_RUN_SIZE,) * 3)
-            torso = s.entity('Body', stride)
-            A.model(s, torso, 'Cerberus', body, (0, 0, 0), (0, 0, 0), 1.0, hide, shadows=False)
-            A.model(s, torso, 'Eyes', run_eyes, (0, 0, 0), (0, 0, 0), 1.0, glow_eyes, shadows=False)
-            bindings = [{'Slot': 'Body', 'Target': torso.guid}]
-            for slot, hip in _LEGS.items():
-                limb = A.model(s, torso, slot, leg, hip, (0, 0, 0), 1.0, hide, shadows=False)
-                bindings.append({'Slot': slot, 'Target': limb.guid})
-            stride.add({'Type': 'Sequence', 'Clip': gallop(V), 'PlayOnStart': True, 'Loop': True, 'Speed': 1.0, 'Bindings': bindings})
-            s.light('Cerberus glare', torso, (0, 4.5, 7), 'Point', (1.0, 0.45, 0.2), 900.0, 18, fog=FOG)
+            # Offset the clock's root, so he starts at his sitting mark at every mood and
+            # loses ground during the dive. Keep him in the chase camera's frame.
+            _markers(run.parent, None, {'Offset': (0.0, 6.0, 0.0), 'Seconds': CERBERUS_CATCH})
+            chase = s.entity('Cerberus • give chase', run, scale=(CERBERUS_SIZE,) * 3)
+            dog = I.build_rig(s, chase, V, 'Cerberus', hide, glow_eyes, take='Chase', cue='in_circle_3_c')
+            s.light('Cerberus glare', dog['Chest'], (0, 1.8, 5), 'Point', (1., .45, .2), 130., 11, fog=FOG)
         # Its light and its weather don't travel with it: they take over round the band from the
         # last circle's as it comes.
         air = P.gated(s, fall, f'{name}, its air', flag(k), True, FADE, AXIS)
         if k < len(LOOKS):
             air = P.gated(s, air, f'{name}, its air (until the next)', flag(k + 1), False, FADE, AXIS)
         _weather(s, air, V, k)
-        A.glow_card(s, air, V, f'{name}, the depth', (AXIS[0], -95, AXIS[2]), 70.0, below, 2.2, (90, 0, 0))
+        # Below even the lowest riding lens. At -95 the camera passed through a bright disc.
+        A.glow_card(s, air, V, f'{name}, the depth', (AXIS[0], -210, AXIS[2]), 70.0, below, 2.2, (90, 0, 0))
         s.light(f'{name} below', air, (AXIS[0], -12, AXIS[2]), 'Point', below, 2600.0, 45, fog=FOG)
         s.light(f'{name} above', air, (AXIS[0], 16, AXIS[2]), 'Point', above, 1300.0, 40, fog=FOG)
         # The band's own light here: the two above and below only catch the tops and soles of them.
@@ -1325,61 +1031,59 @@ def build(s, fall, V):
 
 
 # ---- the shots from inside the circles ----------------------------------------------------------
-# Each circle's two shots are of its damned: a camera standing among them on a ledge, riding up
-# with the rock (bolted: tagged lin), framing a knot of them doing what they do there, the shaft
-# off to one side (the story tag's lead turns the picture so they sit clear of the note highway);
-# the band drops through the shaft side of the picture half way through and is gone. VIEWS[k]
-# says what each one is of, a dict:
-#   y        the ledge's top in the period (where the subject stands; Lust's: where its swimmers are thickest)
-#   subject  the crowds' and pieces' keys (Dress.crowd, Dress.piece) to frame (None: all of the circle's)
-#   eye      the camera's height above the ledge (1.6): over the heads of a crowd, looking down into it
-#   near     (least, most) metres from the camera to the figures it frames (5, 9)
-#   stand    (least, most) radius the camera may stand at (11.6, WALL - 0.9)
-#   depth    (below, above) the ledge's top the figures framed may be (-1, 4.5)
-#   fov      the field of view (55)
-#   lead     'l' or 'r' (None: toward the side the figures are on, the shaft on the other)
-#   at, look the camera set by hand instead: at (radius, height over the ledge) and looking at look
-#            (degrees on round the ring from it, radius, height over the ledge), shooting along a line
-#            of them or close on a few; the ring is searched for where that frames the most of them
-#   clear    no figure nearer than this in the picture (5 m; less for a shot close among them)
-#   nudge    degrees the picture is turned on past the lead, away from its side (the subject further out)
-#   do       what the shot shows (the manifest's Do)
-# VIEWS[6] .. VIEWS[9] are story_afterlife_lower_circles' (it may set them on this module).
+# The ledge marks are in period space. Freeze the eye height that determines
+# each cue, so a new silhouette or a different triangle count cannot move a cut.
 VIEWS = {
-    1: ({'y': 20.0, 'at': (10.0, 2.0), 'look': (28.0, 11.8, 1.9), 'subject': ('wallflowers 0', 'wallflowers 1', 'dancers 0', 'dancers 1'), 'near': (3.0, 16.0), 'clear': 2.6, 'fov': 52.0,
-         'do': 'Low along the lip of Limbo\'s colonnade, the shades packed two deep down the line of it, a wall of sad watchers: weeping, hands to their faces, swaying and holding back (dancing when the drums are good); the band drops past them and is gone.'},
-        {'y': 20.0, 'eye': 8.4, 'subject': ('wallflowers 0', 'wallflowers 1', 'dancers 0', 'dancers 1'), 'near': (6.0, 13.0),
-         'do': 'Over the colonnade, the castle\'s gates above it: the shades in droves along the ledge, watching them go by.'}),
-    2: ({'y': LUST_FLOCK, 'at': (11.6, 0.5), 'look': (30.0, 14.0, 2.5), 'subject': ('swimmers 0', 'swimmers 1', 'revellers 0', 'revellers 1', 'tossed 0', 'tossed 1'),
-         'near': (2.5, 13.0), 'clear': 2.4, 'depth': (-8.0, 9.0),
-         'do': 'In the storm among the lustful along the wall, swimming up against the wind that drags them down (dancing in it when the drums are good, flung about by it when not): the band streaks down past them.'},),
-    3: ({'y': 50.0, 'at': (10.4, 1.9), 'look': (30.0, 13.4, 0.8), 'subject': ('gluttons 0', 'gluttons 1', 'gluttons up 0', 'gluttons up 1'), 'near': (4.0, 12.0), 'clear': 4.0,
-         'do': 'Low over the mire, the gluttons sunk to the waist in it, fat, still feasting, rocking to the music under the rain: the band falls past them.'},),
-    4: ({'y': 48.0, 'at': (7.2, 1.5), 'look': (-7.0, 12.3, 1.2), 'subject': ('the column', 'the column in step', 'the rabble', 'the rabble bumping'), 'near': (5.0, 10.0), 'clear': 3.8, 'fov': 52.0, 'nudge': 16.0,
-         'do': 'Side on to a team of the hoarders from out in the shaft, a little below them: three men shoving a boulder up the slope with their chests, heaving on the big notes (in step when the drums are good, bumping into each other when not); the band falls past behind.'},
-        {'y': 14.0, 'at': (10.0, 3.2), 'look': (40.0, 12.3, 1.2), 'subject': ('the column', 'the column in step', 'the rabble', 'the rabble bumping'), 'near': (4.0, 22.0), 'clear': 3.5,
-         'do': 'Along the wasters\' road, up the slope: the whole column of boulders and pushers winding up it into the distance.'}),
-    5: ({'y': 22.0, 'eye': 5.0, 'subject': ('mosh pit', 'mosh pit back', 'mosh pit jumping', 'mosh pit shoved'), 'near': (4.5, 9.0),
-         'do': 'Waist deep in the Styx among the wrathful: the river is a pool party and a mosh pit, shoving each other about on the beat (it dies down when the drums are wrong): the band falls past the watchtower\'s fires.'},
-        {'y': 22.0, 'eye': 5.5, 'subject': ('mosh pit', 'mosh pit back', 'mosh pit jumping', 'floats'), 'near': (5.0, 10.0),
-         'do': 'The pit from over the reeds on its other side, rings and a ball bobbing in it: the band drops through the marsh gas.'}),
-    # 6 to 9 are story_afterlife_lower_circles' (lower).
-    6: ({'y': 40.5, 'eye': 0.0, 'subject': ('maiden_face_out',), 'near': (3.5, 6.5), 'depth': (-1.5, 1.5), 'stand': (12.4, 15.4), 'fov': 50.0,
-         'do': 'Out among the chains hung from the wall of Dis, beside a maiden as she swings, the face of the damned screaming out of her window, the line of them going on round the ring: swinging to the music when the drums are good, hanging still and red hot when not. The band drops past.'},
-        {'y': 44.0, 'eye': 0.0, 'subject': ('maiden', 'maiden_heat', 'flares'), 'near': (5.0, 10.0), 'depth': (-9.0, -2.0), 'stand': (12.4, 15.4),
-         'do': 'Looking down past the maidens to the heretics\' burning tombs under them: swinging in time when the drums are good, hanging still while the fires flare up the chains at them when not. The band falls through the smoke.'}),
-    7: ({'y': 66.0, 'eye': 2.5, 'subject': ('tree', 'harpies_attacking', 'harpies_driven_off'), 'near': (3.0, 9.0), 'depth': (-1.0, 10.0), 'stand': (14.9, 15.6),
-         'do': 'From behind the wood of the suicides, the river glowing beyond it: the twisted trees lashing at the harpies and driving them off over the river when the drums are good, the harpies in them tearing at them when not. The band falls past the branches.'},
-        {'y': 21.0, 'eye': 1.3, 'subject': ('river', 'skeletons_dance', 'skeletons_dead'), 'near': (2.5, 5.5), 'stand': (12.0, 15.0),
-         'do': 'On the bank of Phlegethon, the murderers in the boiling blood to the waist rocking out and the skeletons on the burning sand up and dancing (under the blood and lying dead when the drums are bad): the band comes down through the rain of fire.'}),
-    8: ({'y': 66.0, 'eye': 1.6, 'subject': ('d5_malebranche', 'd5_grafters'), 'near': (2.5, 6.0), 'stand': (12.8, 15.3),
-         'do': 'The fifth ditch of Malebolge, a Malebranche\'s hook jabbing in the near side and the grafters coming up out of the boiling pitch: the band falls past the ditches stacked down the spiral.'},
-        {'y': 114.0, 'eye': 1.7, 'subject': ('d1_whipper', 'd1_panderers'), 'near': (2.5, 6.0), 'stand': (12.0, 15.3),
-         'do': 'The first ditch: the panderers and seducers filing round, a horned demon cracking his whip at them on the beat.'}),
-    9: ({'y': 62.0, 'eye': 1.3, 'subject': ('ice_chest',), 'near': (3.0, 6.5), 'fov': 50.0,
-         'do': 'Low over the ice of Caina among the traitors frozen in it to the chest: they still rock out, heads banging, when the drums are good (stiff as the ice when not). The band drops through the snow.'},
-        {'y': 8.0, 'eye': 2.4, 'subject': ('ice_face', 'ice_horns', 'ice_clawing'), 'near': (2.0, 4.0), 'fov': 36.0,
-         'do': 'Deeper, in Judecca: only faces left out of the ice, and a hand making the horns (clawing at nothing when the drums are bad): the band presses on down toward the heart of hell.'}),
+    1: (
+        dict(y=20.0, eye=(9.45519, 28.21053, -3.25568), aim=(11.65472, 26.63684, 1.84593), fov=52.0, lead='r',
+             do="Low along the lip of Limbo's colonnade, the shades packed two deep down the line of it, a wall of sad watchers: weeping, hands to their faces, swaying and holding back (dancing when the drums are good); the band drops past them and is gone."),
+        dict(y=20.0, eye=(-5.2, 27.50526, 10.6), aim=(2.0, 21.96, 11.52), fov=57.0, lead='l',
+             do="Over the colonnade, the castle's gates above it: the shades in droves along the ledge, watching them go by."),
+    ),
+    2: (
+        dict(y=30.0, eye=(11.48711, 25.71053, 1.61441), aim=(11.03215, 29.28947, 8.61926), fov=55.0, lead='r',
+             do='In the storm among the lustful along the wall, swimming up against the wind that drags them down (dancing in it when the drums are good, flung about by it when not): the band streaks down past them.'),
+    ),
+    3: (
+        dict(y=50.0, eye=(9.46, 56.68947, 1.32), aim=(10.86, 54.4, 8.54), fov=52.0, lead='r',
+             do='Low over the mire, the gluttons sunk to the waist in it, fat, still feasting, rocking to the music under the rain: the band falls past them.'),
+    ),
+    4: (
+        dict(y=48.0, eye=(-6.93, 54.18421, -0.74), aim=(-12.12, 53.23, 0.69), fov=54.0, lead='l',
+             do='Side on to a team of the hoarders from out in the shaft, a little below them: three men shoving a boulder up the slope with their chests, heaving on the big notes (in step when the drums are good, bumping into each other when not); the band falls past behind.'),
+        dict(y=14.0, eye=(6.42788, 14.62105, 7.66044), aim=(0.0, 14.72632, 12.3), fov=55.0, lead='r',
+             do="Along the wasters' road, up the slope: the whole column of boulders and pushers winding up it into the distance."),
+    ),
+    5: (
+        dict(y=22.0, eye=(4.0, 27.21053, 4.8), aim=(6.23, 25.18, 10.25), fov=56.0, lead='l',
+             do="Waist deep in the Styx among the wrathful: the river is a pool party and a mosh pit, shoving each other about on the beat (it dies down when the drums are wrong): the band falls past the watchtower's fires."),
+        dict(y=22.0, eye=(7.95, 31.97368, 1.88), aim=(11.48, 26.93, 3.22), fov=55.0, lead='r',
+             do='The pit from over the reeds on its other side, rings and a ball bobbing in it: the band drops through the marsh gas.'),
+    ),
+    6: (
+        dict(y=40.5, eye=(8.46, 38.39474, 13.31), aim=(7.67, 37.26, 6.55), fov=48.0, lead='l',
+             do='Out among the chains hung from the wall of Dis, beside a maiden as she swings, the face of the damned screaming out of her window, the line of them going on round the ring: swinging to the music when the drums are good, hanging still and red hot when not. The band drops past.'),
+        dict(y=44.0, eye=(9.77037, 41.42105, 11.64388), aim=(2.67957, 38.59096, 9.79812), fov=55.0, lead='r',
+             do="Looking down past the maidens to the heretics' burning tombs under them: swinging in time when the drums are good, hanging still while the fires flare up the chains at them when not. The band falls through the smoke."),
+    ),
+    7: (
+        dict(y=66.0, eye=(6.95, 71.39474, 6.66), aim=(11.06, 76.9, 3.85), fov=59.0, lead='l',
+             do='From behind the wood of the suicides, the river glowing beyond it: the twisted trees lashing at the harpies and driving them off over the river when the drums are good, the harpies in them tearing at them when not. The band falls past the branches.'),
+        dict(y=21.0, eye=(-4.27, 20.77368, 5.41), aim=(-7.88, 20.96, 7.81), fov=53.0, lead='l',
+             do='On the bank of Phlegethon, the murderers in the boiling blood to the waist rocking out and the skeletons on the burning sand up and dancing (under the blood and lying dead when the drums are bad): the band comes down through the rain of fire.'),
+    ),
+    8: (
+        dict(y=114.0, eye=(9.72, 109.80526, -4.14), aim=(12.23, 110.66, 0.13), fov=56.0, lead='r',
+             do='The first ditch: the panderers and seducers filing round, a horned demon cracking his whip at them on the beat.'),
+        dict(y=66.0, eye=(-0.21, 67.07368, 15.28), aim=(2.516, 66.6, 11.48), fov=60.0, lead='l',
+             do="The fifth ditch of Malebolge, a Malebranche's hook jabbing in the near side and the grafters coming up out of the boiling pitch: the band falls past the ditches stacked down the spiral."),
+    ),
+    9: (
+        dict(y=62.0, eye=(-5.42, 61.61579, 5.02), aim=(-10.54, 61.47, 8.87), fov=45.0, lead='l',
+             do='Low over the ice of Caina among the traitors frozen in it to the chest: they still rock out, heads banging, when the drums are good (stiff as the ice when not). The band drops through the snow.'),
+        dict(y=8.0, eye=(-6.41, 8.08421, 3.25), aim=(-10.69, 5.85, 4.17), fov=49.0, lead='r',
+             do='Deeper, in Judecca: only faces left out of the ice, and a hand making the horns (clawing at nothing when the drums are bad): the band presses on down toward the heart of hell.'),
+    ),
 }
 
 
@@ -1392,12 +1096,11 @@ def stream(k):
 
 def pass_time(k, y, want):
     """Seconds after circle k's flag at which height y of its period is level with the band, the
-    time nearest want. (Its stream starts from nothing on the flag and is under way all through
-    the circle's arrival; it is where this says once it has arrived, TRAVEL seconds in.)"""
+    time nearest want. Its stream starts at -period/2 once the shared lift has finished."""
     period = made()[k - 1][0]
     v = stream(k)[1]
     lap = period / v
-    base = ((BAND_Y - y + copies(k) / 2.0 * period) % period) / v
+    base = TRAVEL + ((BAND_Y - y + (copies(k) + 1) / 2.0 * period) % period) / v
     return base + round((want - base) / lap) * lap
 
 
@@ -1412,164 +1115,6 @@ def _lead_side(eye, target, other):
     """'l' or 'r': the side of the picture target is on, from eye, with other on the far side."""
     rx, rz = _right(eye, other)
     return 'r' if (target[0] - eye[0]) * rx + (target[2] - eye[2]) * rz > 0 else 'l'
-
-
-def _points(k):
-    """Circle k's dressing as points about the axis: (the solid rock and dressing, corners and
-    the middles of faces; {crowd or piece key: the middles of its faces}; every figure's middles)."""
-    period, solid, glow, _ = made()[k - 1]
-    rock, folk = [], []
-    for mesh in [solid, glow]:
-        for tri, _ in mesh.tris:
-            rock.extend(tri)
-            rock.append(tuple(sum(p[i] for p in tri) / len(tri) for i in range(3)))
-    keyed = {}
-    for key, (crowd, *_) in solid.crowds.items():
-        keyed[key] = [tuple(sum(p[i] for p in tri) / len(tri) for i in range(3)) for tri, _ in crowd.tris + crowd.head.tris]
-    for key, mesh, at, euler, scale, *_ in solid.pieces:
-        sc = scale if isinstance(scale, tuple) else (scale, scale, scale)
-        tris = mesh.tris + (mesh.head.tris if isinstance(mesh, Folk) else [])
-        keyed.setdefault(key, []).extend(
-            tuple(a + b for a, b in zip(rot(tuple(sum(p[i] for p in tri) / len(tri) * sc[i] for i in range(3)), euler), at)) for tri, _ in tris)
-    for bodies, heads in solid.folk:
-        for tri, _ in bodies.tris + heads.tris:
-            folk.append(tuple(sum(p[i] for p in tri) / len(tri) for i in range(3)))
-    return rock, keyed, folk
-
-
-def _frame(k, view, avoid=None):
-    """Where the camera for view stands and what it looks at: the spot on its ledge, clear of
-    everything, with the most of its subject in a knot 20 to 50 degrees off its line to the axis
-    (so the shaft, where the band comes down, is in the other side of the picture), and nothing
-    solid between it and them or it and the axis. Returns (its angle in degrees, eye, aim, the
-    eye's height in the period, lead); eye and aim are about the axis, heights in the period."""
-    period = made()[k - 1][0]
-    wind = DROP if k % 2 else -DROP
-    rock, keyed, folk = _points(k)
-    y_l, eye_h = view['y'], view.get('eye', 1.6)
-    near = view.get('near', (5.0, 9.0))
-    stand = view.get('stand', (11.6, WALL - 0.9))
-    keys = view.get('subject') or list(keyed)
-
-    def dy(a, b):
-        return (a - b + period / 2.0) % period - period / 2.0
-
-    def level(p):
-        return dy(p[1], y_l + lift(math.atan2(p[2], p[0]), wind))
-    subject = [p for key in keys for p in keyed.get(key, [])] or folk
-    lo, hi = view.get('depth', (-1.0, 4.5))
-    subject = [p for p in subject if lo < level(p) < hi]
-    if not subject:
-        raise RuntimeError(f'circle {k}: no one to frame on the ledge at {y_l}')
-    solid = [p for p in rock if -2.5 < level(p) < 8.0]
-    everyone = [p for pts in keyed.values() for p in pts] + folk
-    standing = [p for p in solid if level(p) > 0.4]       # what stands up off the ledge (columns, gates, towers)
-    a_lo, a_hi = OPEN[1] + 12.0, OPEN[0] + 360.0 - 12.0
-    ideal, spread = (near[0] + near[1]) / 2.0, (near[1] - near[0]) / 2.0
-    found = []
-    for step in range(int((a_hi - a_lo) / 3.0) + 1):
-        deg = a_lo + 3.0 * step
-        if avoid is not None and abs(deg - avoid) < 45.0:
-            continue
-        a = math.radians(deg)
-        if 'look' in view:
-            # Set by hand: from at, toward look (along the ring from the camera), wherever along
-            # the ring that frames the most of the subject round look.
-            (r, h), (turn, r_look, h_look) = view['at'], view['look']
-            c = pol(a, r, y_l + lift(a, wind) + h)
-            b = a + math.radians(turn)
-            t = pol(b, r_look, y_l + lift(b, wind) + h_look)
-            if not is_open(b) and not is_open(a):
-                f = A_unit((t[0] - c[0], t[1] - c[1], t[2] - c[2]))
-                seen = 0.0
-                for p in subject:
-                    q = (p[0] - c[0], dy(p[1], c[1]), p[2] - c[2])
-                    d = math.sqrt(sum(v * v for v in q))
-                    if near[0] < d < near[1] and sum(q[i] * f[i] for i in range(3)) / d > 0.9:
-                        seen += math.exp(-((d - ideal) / spread) ** 2)
-                if seen > 0:
-                    found.append((seen, deg, c, 1, t))
-            continue
-        r = stand[0]
-        while r <= stand[1] + 1e-6:
-            c = pol(a, r, y_l + lift(a, wind) + eye_h)
-            ax, az = -c[0] / r, -c[2] / r
-            for side in (-1, 1):
-                seen, sum_ = 0.0, [0.0, 0.0, 0.0]
-                for p in subject:
-                    px, py, pz = p[0] - c[0], dy(p[1], c[1]), p[2] - c[2]
-                    d = math.hypot(px, pz)
-                    if not near[0] < d < near[1] or not -0.7 * d - 1.0 < py < 0.35 * d + 0.5:
-                        continue
-                    off = math.degrees(math.atan2(px * az - pz * ax, px * ax + pz * az)) * side
-                    if 18.0 < off < 52.0:
-                        w = math.exp(-((d - ideal) / spread) ** 2) * (1.0 - abs(off - 34.0) / 30.0)
-                        seen += w
-                        for i, q in enumerate((p[0], c[1] + py, p[2])):
-                            sum_[i] += q * w
-                if seen > 0:
-                    found.append((seen, deg, c, side, tuple(v / seen for v in sum_)))
-            r += 0.7
-    found.sort(key=lambda f: -f[0])
-
-    def clear_of(c, pts, room):
-        return not any(abs(p[0] - c[0]) < room and abs(p[2] - c[2]) < room and math.hypot(p[0] - c[0], dy(p[1], c[1]), p[2] - c[2]) < room for p in pts)
-
-    def sightline(c, t, pts, lane, upto=0.85):
-        d = (t[0] - c[0], t[1] - c[1], t[2] - c[2])
-        n2 = sum(v * v for v in d) or 1.0
-        for p in pts:
-            q = (p[0] - c[0], dy(p[1], c[1]), p[2] - c[2])
-            u = sum(q[i] * d[i] for i in range(3)) / n2
-            if 0.08 < u < upto and math.dist(q, tuple(d[i] * u for i in range(3))) < lane:
-                return False
-        return True
-    fov = view.get('fov', 55.0)
-    tan_v = math.tan(math.radians(fov / 2.0))
-    # Wide enough for 16:9 and the lead's turn either way (about a third of the width).
-    tan_h = math.tan(math.atan(tan_v * 16.0 / 9.0) + math.radians(20.0))
-
-    def foreground_clear(c, t, pts, least, cone=None):
-        """Nothing in pts nearer than least in the picture (a head or a column filling it):
-        within cone (a cosine) of the middle of it, or anywhere in it with no cone."""
-        d = (t[0] - c[0], t[1] - c[1], t[2] - c[2])
-        n = math.sqrt(sum(v * v for v in d)) or 1.0
-        f = tuple(v / n for v in d)
-        r = A_unit((f[2], 0.0, -f[0]))
-        u = (r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0])
-        for p in pts:
-            q = (p[0] - c[0], dy(p[1], c[1]), p[2] - c[2])
-            m = math.sqrt(sum(v * v for v in q))
-            if not 0.0 < m < least:
-                continue
-            z = sum(q[i] * f[i] for i in range(3))
-            if z <= 0.0:
-                continue
-            if cone is not None:
-                if z / m > cone:
-                    return False
-            elif abs(sum(q[i] * r[i] for i in range(3))) < z * tan_h and abs(sum(q[i] * u[i] for i in range(3))) < z * tan_v:
-                return False
-        return True
-    # Less room about the camera and its lines where a ledge is crowded.
-    for room in (1.0, 0.7, 0.5, 0.35):
-        for seen, deg, c, side, aim in found[:1500]:
-            if not clear_of(c, solid, 0.8 * room) or not clear_of(c, everyone, 2.0 * room):
-                continue
-            if not sightline(c, aim, solid, 0.3 * room):
-                continue
-            if not foreground_clear(c, aim, everyone, near[0] * 0.8 * room, 0.85) or not foreground_clear(c, aim, solid, 3.0 * room, 0.85):
-                continue
-            # (The lead turns the picture half its width off the aim: the whole of it clear close by.)
-            if not foreground_clear(c, aim, everyone, view.get('clear', 5.0) * room) or not foreground_clear(c, aim, standing, 4.5 * room):
-                continue
-            if not sightline(c, (0.0, c[1] - 1.0, 0.0), solid, 0.45 * room, 0.95):
-                continue
-            lead = view.get('lead') or _lead_side(c, aim, (0.0, c[1], 0.0))
-            if '--where' in sys.argv:
-                print(f'circle {k} ledge {y_l:g}: at {deg:g} degrees, {math.hypot(c[0], c[2]):.1f} m out, framing {seen:.1f} of them, lead {lead}')
-            return deg, c, aim, c[1], lead
-    raise RuntimeError(f'circle {k}: nowhere to stand on the ledge at {y_l}')
 
 
 def _ride(k, eye, aim, fov, seconds, after=0.0):
@@ -1597,11 +1142,11 @@ def _ride(k, eye, aim, fov, seconds, after=0.0):
 CERBERUS_R = 14.4
 CERBERUS_HEADS = 8.8        # his heads' height over his paws, sitting
 CERBERUS_RUN_R = 7.4        # his middle's radius as he runs (inside the ledges' lips, outside the band)
-CERBERUS_RUN_SIZE = 1.0     # his scale running (sitting: CERBERUS_SIZE)
+CERBERUS_SIZE = 1.27        # one skeleton and one scale through the launch
 CERBERUS_TURN = 9.0         # degrees a second he goes round the wall as he runs
 CERBERUS_CATCH = 1.7        # seconds from his leap to being level with them
 CERBERUS_WATCH = (2.4, 0.9)  # the over-the-shoulder shot: seconds before the band is level with his heads (from the end of the mire's), and after
-CERBERUS_CHASE = 5.6        # the chase shot's length
+CERBERUS_CHASE = 6.6        # the chase shot's length
 
 
 def _euler(forward, up):
@@ -1624,7 +1169,7 @@ def A_unit(v):
 def cerberus_times():
     """When the band is level with his heads, and when he leaps: seconds after Gluttony's flag."""
     a = math.radians(CERBERUS_AT)
-    t_p = pass_time(3, 16.0 + lift(a, DROP) + CERBERUS_HEADS, PASS_AT[3][0] + 3.0)
+    t_p = pass_time(3, 16.0 + lift(a, DROP) + CERBERUS_HEADS, PASS_AT[3][1])
     return t_p, t_p + CERBERUS_WATCH[1]
 
 
@@ -1645,15 +1190,15 @@ def cerberus_runs(t):
     _, leap = cerberus_times()
     v = stream(3)[1]
     a = math.radians(CERBERUS_AT + CERBERUS_TURN * max(t, 0.0))
-    start, sat = cerberus_sits(leap)
-    y0 = start[1] + 3.6 * CERBERUS_RUN_SIZE
+    start, _ = cerberus_sits(leap)
+    y0 = start[1] + 3.6 * CERBERUS_SIZE
     # Up off the ledge with the rock's speed, over, and down after them: a curve from going up at
     # v to level with the band at rest, then level (heaving a little as he runs).
     u = min(max(t, 0.0) / CERBERUS_CATCH, 1.0)
     h00, h10, h01 = 2 * u ** 3 - 3 * u ** 2 + 1, u ** 3 - 2 * u ** 2 + u, -2 * u ** 3 + 3 * u ** 2
     y = h00 * y0 + h10 * v * CERBERUS_CATCH + h01 * (BAND_Y + 1.0)
     if t > CERBERUS_CATCH:
-        y += 1.2 * math.sin((t - CERBERUS_CATCH) * 1.3)
+        y += .82 * (1 - math.cos((t - CERBERUS_CATCH) * 1.6))
     s = min(max(t, 0.0) / 0.7, 1.0)
     s = s * s * (3 - 2 * s)
     inward = (-math.cos(a), 0.0, -math.sin(a))
@@ -1664,7 +1209,7 @@ def cerberus_runs(t):
     r = CERBERUS_R + (CERBERUS_RUN_R - CERBERUS_R) * s
     x, _, z = pol(a, r, 0.0)
     # (r and y are his middle's: the origin is under his paws.)
-    lift_ = 3.6 * CERBERUS_RUN_SIZE
+    lift_ = 3.6 * CERBERUS_SIZE
     return (AXIS[0] + x - up[0] * lift_, y - up[1] * lift_, AXIS[2] + z - up[2] * lift_), _euler(face, up), a, (AXIS[0] + x, y, AXIS[2] + z)
 
 
@@ -1676,14 +1221,13 @@ def cerberus_clips(V):
     sits = P.clip(V, 'CerberusSits', last, [P.track('Position', [(0, cerberus_sits(0)[0]), (last, cerberus_sits(last / 30.0)[0])]),
                                             P.track('Rotation', [(0, cerberus_sits(0)[1]), (last, cerberus_sits(0)[1])])])
     frames = int(math.ceil((lasts(3) - leap + TRAVEL + 1.0) * 30))
-    keys = [(f, cerberus_runs(f / 30.0)) for f in list(range(0, frames, 3)) + [frames]]
+    keys = [(f, cerberus_runs(f / 30.0)) for f in range(frames + 1)]
     runs = P.clip(V, 'CerberusRuns', frames, [P.track('Position', [(f, r[0]) for f, r in keys]), P.track('Rotation', [(f, r[1]) for f, r in keys])])
     return sits, runs
 
 
 def cerberus_shots():
-    """Over his shoulder as he sits and watches them go by (his heads cocked), then after him as
-    he runs down the shaft beside them."""
+    """Over his shoulder as he watches them go by, then ahead of him looking back up the shaft."""
     t_p, leap = cerberus_times()
     watch = []
     for t in (t_p - CERBERUS_WATCH[0], leap):
@@ -1693,26 +1237,32 @@ def cerberus_shots():
         def local(p):
             q = rot((p[0] * s, p[1] * s, p[2] * s), yaw)
             return (paws[0] + q[0], paws[1] + q[1], paws[2] + q[2])
-        eye = local((-5.2, 9.6, -4.6))
-        head = local((0.0, 6.0, 4.2))
+        # At his shoulder, inside the wall even with the lateral offset.
+        eye = local((-6.71, 8.61, 4.94))
+        head = local((-.35, 5.3, 2.81))
         # At his middle head (all of it going up with him), turned out to its side of the picture
         # by the lead, so that the heads are clear of the note highway and the shaft the band
         # drops down is the other side. (Aimed between the two, he sat under the highway.)
-        watch.append((tuple(round(c, 3) for c in eye), tuple(round(c, 3) for c in head), 52.0))
+        watch.append((tuple(round(c, 3) for c in eye), tuple(round(c, 3) for c in head), 64.0))
     out = [{'flag': 'in_circle_3_b', 'circle': 3, 'at': round(t_p - CERBERUS_WATCH[0], 3), 'hold': round(sum(CERBERUS_WATCH), 3), 'views': watch,
             'lead': _lead_side(watch[0][0], watch[0][1], AXIS),
             'do': 'Over Cerberus\'s shoulder on the ledge: the band catches his eye; he stops dead, all three heads cocked, ears up, like a dog, as they drop past his noses.'}]
     chase = []
-    steps = 16
+    steps = 40
     for i in range(steps + 1):
         t = CERBERUS_CHASE * i / steps
         _, _, a, mid = cerberus_runs(t)
-        # From well round the shaft from him, a little above his middle, looking across at him
-        # with the band between (the shaft, and the band in it, the other side of the picture).
-        c = pol(a - math.radians(72.0), 9.0, 0.0)
-        eye = (AXIS[0] + c[0], max(mid[1], BAND_Y) + 1.5, AXIS[2] + c[2])
-        aim = (mid[0], mid[1] - 1.0, mid[2])
-        chase.append((tuple(round(v, 3) for v in eye), tuple(round(v, 3) for v in aim), 62.0))
+        # Look back up from ahead of the dive. The band crosses behind
+        # the noses as the camera banks out to a three-quarter profile.
+        dive = min(t / 1.65, 1.)
+        arc = .5 - .5 * math.cos(math.pi * i / steps)
+        c = pol(a + math.radians(99. + 35. * arc), 9.35, 0.)
+        eye = (AXIS[0] + c[0], mid[1] - 3. - 8. * dive, AXIS[2] + c[2])
+        # Split the vertical room between a runner on time and one
+        # trailing by six metres. Leave the outside head inside the frame.
+        dx, dz = mid[0] - eye[0], mid[2] - eye[2]
+        aim = (mid[0] - .116 * dz, mid[1] + .48, mid[2] + .116 * dx)
+        chase.append((tuple(round(v, 3) for v in eye), tuple(round(v, 3) for v in aim), 77. - 11. * arc))
     lead = _lead_side(chase[-1][0], chase[-1][1], (AXIS[0], BAND_Y, AXIS[2]))
     out.append({'flag': 'in_circle_3_c', 'circle': 3, 'at': round(leap, 3), 'hold': CERBERUS_CHASE, 'views': chase, 'lead': lead,
                 'do': 'Cerberus gives chase: off the ledge and head first down the shaft after them, round the outside of the fall, keeping level with the band (falling behind while the drums go wrong).'})
@@ -1731,28 +1281,9 @@ def shots():
         return _SHOTS
     out = []
     for k in range(1, len(LOOKS) + 1):
-        stood = None
         for i, view in enumerate(VIEWS[k]):
-            try:
-                deg, eye, aim, y, lead = _frame(k, view, stood)
-                if view.get('nudge'):
-                    # Turned on past the lead: the picture swings that many degrees away from
-                    # the lead's side, so the subject goes further out to it.
-                    fx, fz = aim[0] - eye[0], aim[2] - eye[2]
-                    turn = math.radians(view['nudge']) * (1 if lead == 'l' else -1)
-                    rx, rz = fz, -fx
-                    c, s_ = math.cos(turn), math.sin(turn)
-                    aim = (eye[0] + fx * c + rx * s_, aim[1], eye[2] + fz * c + rz * s_)
-            except RuntimeError as e:
-                if k < 6:
-                    raise
-                # (Circles 6 to 9 are another module's, and may be half made: a plain look in
-                # at the axis over its ledge until its own views find their figures.)
-                print(f'{e}: looking in from the wall instead', file=sys.stderr)
-                a = math.radians(90.0 + 120.0 * i)
-                deg, eye, aim, lead = 90.0 + 120.0 * i, pol(a, 14.5, view['y'] + lift(a, DROP if k % 2 else -DROP) + view.get('eye', 1.6)), None, None
-                aim, y = (0.0, eye[1] - 1.0, 0.0), eye[1]
-            stood = deg if i == 0 and len(VIEWS[k]) > 1 and VIEWS[k][1]['y'] == view['y'] else None
+            eye, aim, lead = view['eye'], view['aim'], view['lead']
+            y = eye[1]
             seconds = hold(k)
             out.append({'flag': f'in_circle_{k}' + ('_b' if i else ''), 'circle': k, 'at': round(pass_time(k, y, PASS_AT[k][i]) - seconds / 2.0, 3), 'hold': seconds,
                         'views': _ride(k, eye, aim, view.get('fov', 55.0), seconds), 'lead': lead, 'do': view['do'],
@@ -1762,10 +1293,10 @@ def shots():
             # outer one's pace: the lustful beside the camera hang there with it, the inner ring
             # overtakes, the band turns in the middle and the wall goes round behind.
             at, held, lap, radius = ORBIT
-            steps = int(round(held / lap * 8))
+            steps = 8
             views = []
             for i in range(steps + 1):
-                a = math.radians(-90.0) - 2 * math.pi * i / 8
+                a = math.radians(-90.0) - math.tau * (held / lap) * i / steps
                 eye = (AXIS[0] + radius * math.cos(a), BAND_Y + 0.6 - 1.3 * math.cos(2 * math.pi * i / steps), AXIS[2] + radius * math.sin(a))
                 views.append((tuple(round(c, 3) for c in eye), (AXIS[0], BAND_Y, AXIS[2] + 0.4), 60.0))
             out.append({'flag': 'in_circle_2_b', 'circle': k, 'at': at, 'hold': held, 'views': views,
@@ -1781,17 +1312,41 @@ def shots():
         k = a['circle']
         if 'ride' in a and b['circle'] == k and 0.0 < gap < 1.0:
             after = round(gap + 0.05, 3)
-            if SPEED[k - 1] * (a['hold'] + after) + made()[k - 1][0] + 34.0 <= made()[k - 1][3]:
+            period, _, _, height = made()[k - 1]
+            if BAND_Y + stream(k)[1] * (a['hold'] / 2 + after) < (height - period) / 2 - 5.0:
                 a['views'] = _ride(k, *a['ride'], a['hold'], after)
                 a['hold'] = round(a['hold'] + after, 3)
     _SHOTS = out
     return _SHOTS
 
 
-# What each circle's flag moment says in the manifest.
-ARRIVALS = {
-    1: 'Straight out from under the road into Limbo: it comes up round them as the shaft goes on up, one move, no cut.',
-}
+# The first crossing starts on the impact. Tilt back down from the tear to find the
+# drummer in Limbo. Keep the other eight moves on the house side, rising from below
+# the kit to look down into the next circle. The band stays on screen right.
+IMPACT_LEAD = 0.18
+ICE_EXIT = 'out_of_ice'
+
+
+def crossings():
+    """Story cameras for the crossings, in venue space. No chart cuts between the rims."""
+    yield 'fell', TRAVEL + IMPACT_LEAD, [
+        ((2.2, 0.4, -0.8), (0, 2.0, 3.0), 66),
+        ((1.0, 1.0, -1.4), (0, 140, 3.2), 50),
+        ((3.0, 4.6, -5.0), (0, 1.8, 3.0), 58)]
+    for k in range(2, len(CIRCLES) + 1):
+        # Stay with the band until the first ride when there is less than a bar to spare.
+        first = next(shot['at'] for shot in shots() if shot['circle'] == k)
+        duration = first + 0.05 if first < TRAVEL + 2.0 else TRAVEL + 0.25
+        side = 1 if k % 2 else -1
+        yield flag(k), round(duration, 3), [
+            ((side * 3.4, -1.8, -4.0), (0, BAND_Y, 3.0), 56),
+            ((side * 1.0, 3.0, -5.5), (0, BAND_Y, 3.0), 65),
+            ((-side * 2.8, 7.0, -3.6), (0, BAND_Y - 0.5, 3.0), 58)]
+    # Match the low kick camera on the island. The cut at landed takes over on contact.
+    yield ICE_EXIT, 2.0, [
+        ((3.6, 2.7, -1.8), (0, BAND_Y, 4.6), 58),
+        ((2.6, 0.75, 0.9), (0.2, 1.0, 4.4), 54),
+        ((2.4, 0.45, 1.2), (0.2, 0.7, 4.4), 52)]
 
 
 def moments():
@@ -1801,11 +1356,24 @@ def moments():
     for k in range(1, len(CIRCLES) + 1):
         name, caption = CIRCLES[k - 1][:2]
         speed = f'{SPEED[k - 1]:g} m/s'
-        out.append({'On': cue(k), 'StateAfter': [flag(k)],
-                    'Do': ARRIVALS.get(k, f'{name} comes up from under them as the circle above goes on up: one move, {TRAVEL:g} seconds, no cut.') + f' They fall through it at {speed}.'})
+        previous = CIRCLES[k - 2][0] if k > 1 else 'the road'
+        arrival = {'On': cue(k), 'StateAfter': [flag(k), 'rush_0!']}
+        if k > 1:
+            arrival['Shot'] = 'story/' + flag(k)
+        arrival['Do'] = f'Stay with the band as {previous} recedes overhead and {name} rises from below. Hold the same shot through the crossing.'
+        out.append(arrival)
         out.append({'On': cue(k, CAPTION_AT), 'StateAfter': [], 'Caption': caption, 'CaptionSeconds': 4, 'Do': 'Its name, as it closes round them.'})
+        out.append({'On': cue(k, TRAVEL), 'StateAfter': ['rush_100!'], 'Do': f'The walls of {name} now pass the band at about {speed}.'})
         for shot in (shot for shot in shots() if shot['circle'] == k):
             out.append({'On': cue(k, shot['at']), 'StateAfter': [shot['flag']], 'Shot': 'story/' + shot['flag'], 'Do': shot['do']})
+    # Start the 2.5 s pose blend in the air so the kick reaches the island on landed.
+    landing_share = round(SECTIONS[LANDING] / SONG, 3)
+    out.append({'On': f'section:{LANDING}-2.5|at:{landing_share}-2.5', 'StateAfter': ['band_playing'],
+                'Do': 'The band levels out above the snow. The kit touches down on the landing cue.'})
+    # The sectionless stand-in has a shorter final passage. Give Judecca its close-up
+    # there too, then pick up the drummer for the last metre of the fall.
+    out.append({'On': f'section:{LANDING}-1.95|at:{landing_share}-1.1', 'StateAfter': [ICE_EXIT],
+                'Shot': 'story/' + ICE_EXIT, 'Do': 'Leave the faces in the ice and follow the kick down into the snow.'})
     return out
 
 
@@ -1825,11 +1393,15 @@ def sync_manifest(path):
         if not any(flag(1) in m.get('StateAfter', []) for m in moments_):
             continue
 
+        at = next(i for i, m in enumerate(moments_) if flag(1) in m.get('StateAfter', []))
+        end = next(i for i, m in enumerate(moments_) if 'landed' in m.get('StateAfter', []))
+
         def ours(m):
-            return m.get('Caption') in captions or any(f.startswith('in_circle_') or f in {flag(k) for k in range(1, len(CIRCLES) + 1)} for f in m.get('StateAfter', []))
-        at = next(i for i, m in enumerate(moments_) if ours(m))
-        kept = [m for m in moments_ if not ours(m)]
-        song['Moments'] = kept[:at] + moments() + kept[at:]
+            flags = m.get('StateAfter', [])
+            return (m.get('Caption') in captions or flags in (['rush_100!'], [ICE_EXIT], ['band_playing'])
+                    or any(f.startswith(('in_circle_', 'circle_')) for f in flags))
+        kept = [m for m in moments_[at:end] if not ours(m)]
+        song['Moments'] = moments_[:at] + moments() + kept + moments_[end:]
         done += 1
     if done != 1:
         raise RuntimeError(f'found {done} songs with the circles in the manifest')

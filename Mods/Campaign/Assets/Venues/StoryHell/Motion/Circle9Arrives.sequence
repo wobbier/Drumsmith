@@ -13,21 +13,41 @@
      "Frame": 0,
      "Value": [
       0,
-      -576.0,
+      -524.0,
       0,
       0
      ],
-     "Interpolation": "SmoothStep"
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 30,
+     "Value": [
+      0,
+      -426.7027,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 120,
+     "Value": [
+      0,
+      -106.66667,
+      0,
+      0
+     ],
+     "Interpolation": "Linear"
     },
     {
      "Frame": 150,
      "Value": [
       0,
-      0,
+      0.0,
       0,
       0
      ],
-     "Interpolation": "SmoothStep"
+     "Interpolation": "Linear"
     }
    ]
   }

@@ -1,0 +1,522 @@
+{
+ "Version": 1,
+ "Name": "InfernoJab",
+ "FrameRate": 30,
+ "DurationFrames": 30,
+ "Tracks": [
+  {
+   "Binding": "Shoulder",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.852348,
+      -0.02232,
+      -0.013677,
+      0.522319
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 1,
+     "Value": [
+      0.856115,
+      -0.025424,
+      -0.024418,
+      0.515582
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 2,
+     "Value": [
+      0.862474,
+      -0.031177,
+      -0.049936,
+      0.502666
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 3,
+     "Value": [
+      0.864557,
+      -0.034224,
+      -0.080044,
+      0.494937
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 4,
+     "Value": [
+      0.854145,
+      -0.033224,
+      -0.106612,
+      0.507904
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 5,
+     "Value": [
+      0.829273,
+      -0.030927,
+      -0.128719,
+      0.542937
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 6,
+     "Value": [
+      0.793144,
+      -0.028145,
+      -0.146637,
+      0.590447
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 7,
+     "Value": [
+      0.750152,
+      -0.025748,
+      -0.160576,
+      0.640956
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 8,
+     "Value": [
+      0.706676,
+      -0.024678,
+      -0.171065,
+      0.686103
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 9,
+     "Value": [
+      0.669053,
+      -0.027143,
+      -0.178974,
+      0.720833
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 10,
+     "Value": [
+      0.637783,
+      -0.033578,
+      -0.184913,
+      0.746936
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 11,
+     "Value": [
+      0.611343,
+      -0.042308,
+      -0.18926,
+      0.767236
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 13,
+     "Value": [
+      0.565379,
+      -0.059953,
+      -0.194119,
+      0.799419
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 14,
+     "Value": [
+      0.541725,
+      -0.065423,
+      -0.194907,
+      0.815025
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 15,
+     "Value": [
+      0.515735,
+      -0.068044,
+      -0.190982,
+      0.832414
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 16,
+     "Value": [
+      0.488688,
+      -0.069299,
+      -0.180081,
+      0.850854
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 18,
+     "Value": [
+      0.438186,
+      -0.069717,
+      -0.14628,
+      0.884158
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 19,
+     "Value": [
+      0.418539,
+      -0.069949,
+      -0.128049,
+      0.896402
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 20,
+     "Value": [
+      0.405341,
+      -0.070946,
+      -0.112087,
+      0.90449
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 21,
+     "Value": [
+      0.400652,
+      -0.073287,
+      -0.100727,
+      0.907723
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 22,
+     "Value": [
+      0.403927,
+      -0.07711,
+      -0.094762,
+      0.906597
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 23,
+     "Value": [
+      0.418316,
+      -0.08141,
+      -0.089745,
+      0.900183
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 24,
+     "Value": [
+      0.4511,
+      -0.08501,
+      -0.080025,
+      0.884804
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 25,
+     "Value": [
+      0.508595,
+      -0.086534,
+      -0.059715,
+      0.854562
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 26,
+     "Value": [
+      0.594036,
+      -0.086206,
+      -0.026855,
+      0.799355
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 27,
+     "Value": [
+      0.689815,
+      -0.082551,
+      0.005478,
+      0.719243
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 28,
+     "Value": [
+      0.773282,
+      -0.072218,
+      0.019999,
+      0.629618
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 29,
+     "Value": [
+      0.831064,
+      -0.043674,
+      0.00316,
+      0.55445
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 30,
+     "Value": [
+      0.852348,
+      -0.02232,
+      -0.013677,
+      0.522319
+     ],
+     "Interpolation": "Linear"
+    }
+   ]
+  },
+  {
+   "Binding": "Grip",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.095846,
+      0.0,
+      0.0,
+      0.995396
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 1,
+     "Value": [
+      0.109347,
+      0.0,
+      0.0,
+      0.994004
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 2,
+     "Value": [
+      0.134373,
+      0.0,
+      0.0,
+      0.990931
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 3,
+     "Value": [
+      0.147809,
+      0.0,
+      0.0,
+      0.989016
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 5,
+     "Value": [
+      0.144771,
+      0.0,
+      0.0,
+      0.989465
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 6,
+     "Value": [
+      0.142214,
+      0.0,
+      0.0,
+      0.989836
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 7,
+     "Value": [
+      0.140072,
+      0.0,
+      0.0,
+      0.990141
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 9,
+     "Value": [
+      0.140613,
+      0.0,
+      0.0,
+      0.990065
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 10,
+     "Value": [
+      0.144546,
+      0.0,
+      0.0,
+      0.989498
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 11,
+     "Value": [
+      0.150395,
+      0.0,
+      0.0,
+      0.988626
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 16,
+     "Value": [
+      0.188631,
+      0.0,
+      0.0,
+      0.982048
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 17,
+     "Value": [
+      0.194996,
+      0.0,
+      0.0,
+      0.980804
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 18,
+     "Value": [
+      0.200322,
+      0.0,
+      0.0,
+      0.97973
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 19,
+     "Value": [
+      0.204394,
+      0.0,
+      0.0,
+      0.978889
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 20,
+     "Value": [
+      0.206996,
+      0.0,
+      0.0,
+      0.978342
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 23,
+     "Value": [
+      0.207912,
+      0.0,
+      0.0,
+      0.978148
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 25,
+     "Value": [
+      0.207912,
+      0.0,
+      0.0,
+      0.978148
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 26,
+     "Value": [
+      0.194803,
+      0.0,
+      0.0,
+      0.980842
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 28,
+     "Value": [
+      0.130526,
+      0.0,
+      0.0,
+      0.991445
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 29,
+     "Value": [
+      0.105405,
+      0.0,
+      0.0,
+      0.994429
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 30,
+     "Value": [
+      0.095846,
+      0.0,
+      0.0,
+      0.995396
+     ],
+     "Interpolation": "Linear"
+    }
+   ]
+  }
+ ]
+}

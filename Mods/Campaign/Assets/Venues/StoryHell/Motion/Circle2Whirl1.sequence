@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "Circle2Whirl1",
  "FrameRate": 30,
- "DurationFrames": 240,
+ "DurationFrames": 210,
  "Tracks": [
   {
    "Binding": "Body",
@@ -20,7 +20,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 80,
+     "Frame": 70,
      "Value": [
       0.0,
       0.8660254,
@@ -30,7 +30,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 160,
+     "Frame": 140,
      "Value": [
       -0.0,
       0.8660254,
@@ -40,7 +40,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 240,
+     "Frame": 210,
      "Value": [
       -0.0,
       0.0008727,

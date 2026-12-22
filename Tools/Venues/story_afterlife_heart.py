@@ -622,7 +622,7 @@ def guests(s, fire, V, tiers, centre, rng):
                         deg = r.uniform(arc0 + 8, arc1 - 8)
                         at = A.terrace_point(centre, side, r0 + r.uniform(0.6, 1.8), deg, y)
                         yaw = math.degrees(math.atan2(centre[0] - at[0], centre[2] + 1.5 - at[2])) + r.uniform(-20, 20)
-                        f = CIR.soul(r.choice(inks), r.choice(('reach', 'reach', 'fly', 'push')))
+                        f = CIR.distant_soul(r.choice(inks), r.choice(('reach', 'reach', 'fly', 'push')))
                         m.merge(f, at, (0, yaw, 0), 1.35)
                         m.merge(f.head, at, (0, yaw, 0), 1.35)
         delay = int(30 * (0.4 + 1.1 * j))
@@ -662,8 +662,9 @@ def shots(shot, s, marks, pts, z0, top_y, zt, step):
     shot(s, marks, 'frozen_wide', (15, 7, 19), up(F, -2), 62, 10, lead='r', end=((9, 11, 24), up(F, -1), 58))
     # His three faces.
     shot(s, marks, 'satan_faces', (F[0] + 6, F[1] - 2, F[2] + 18), F, 56, 6, lead='l', end=((F[0] + 4.5, F[1] - 1.5, F[2] + 15), F, 50))
-    # The heart kindles.
-    shot(s, marks, 'thaw_1', (H[0] - 7, H[1] - 3, H[2] + 16), H, 58, 6, focus=True, lead='r', end=((H[0] - 5.5, H[1] - 2.5, H[2] + 13), H, 52))
+    # Start on the first heartbeat, then lift and pull back to catch the eye opening above him.
+    shot(s, marks, 'thaw_1', (H[0] - 5.5, H[1] - 2.5, H[2] + 13), up(H, 1.5), 52, 6, focus=True, lead='r',
+         end=((H[0] - 3, H[1] + 1, H[2] + 20), up(H, 6.2), 56))
     # The ice cracks, and he nods: from the side of the island, him on the left and the stands
     # across the floor on the right, thawing tier by tier, the camera only a little tipped up
     # (from the head of the stairs, or tipped up at him from close, half the picture was the

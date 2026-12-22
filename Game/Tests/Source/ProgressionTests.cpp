@@ -1940,8 +1940,8 @@ TEST_CASE( "Story: the band's own flags stay with their song, and a moment can b
     json root = json::object();
     root["ProposedSets"] = json::parse( R"([
         { "Id": "ghosts", "Name": "Ghosts", "Continuous": true,
-          "Songs": [ { "Artist": "A", "Title": "One", "Moments": [ { "Cue": "start", "Flags": [ "crash", "band_hidden" ] } ] },
-                     { "Artist": "B", "Title": "Two", "Moments": [ { "Cue": "start", "Flags": [ "band_ghost" ] },
+          "Songs": [ { "Artist": "A", "Title": "One", "Moments": [ { "Cue": "start", "Flags": [ "crash", "band_hidden", "rush_0!" ] } ] },
+                     { "Artist": "B", "Title": "Two", "Moments": [ { "Cue": "start", "Flags": [ "band_ghost", "rush_0!" ] },
                                                                   { "Cue": "last_note+1", "Caption": "You gotta hear these guys.", "CaptionSeconds": 3.5 } ] } ] }
     ])" );
     Progression progression( Journey() );
@@ -1957,7 +1957,7 @@ TEST_CASE( "Story: the band's own flags stay with their song, and a moment can b
     // The crash happened; the band's being hidden was the first song's alone.
     CHECK( stage.Flags == std::set<std::string>{ "crash" } );
     REQUIRE( stage.Moments.size() == 2 );
-    CHECK( stage.Moments[0].Flags == std::set<std::string>{ "band_ghost" } );
+    CHECK( stage.Moments[0].Flags == std::set<std::string>{ "band_ghost", "rush_0!" } );
     CHECK( stage.Moments[1].Caption == "You gotta hear these guys." );
     GigSession::StageStory( set, 5 );
 }

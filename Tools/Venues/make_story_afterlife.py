@@ -10,7 +10,7 @@ proposed story set highway-afterlife in Design/Story-Mode-Setlists.json:
   StoryHell     Free Bird and Bat Country: the crash site, the fall down a shaft and through
                 Dante's nine circles (story_afterlife_circles), and hell: a cavern over a lake of
                 lava, the island the band lands on, the crowd on its nine tiers, the staircase,
-                and Satan's throne under a horned skull.
+                and Satan's throne under the eye of the hive (story_afterlife_hive).
   StoryHeaven   Stairway to Heaven and My Hero: the ascent through cloud, the cloud floor, the
                 stairs, the gates and God's platform, the angel choir; and, far off in the same
                 scene, the rescue on Earth that My Hero cuts away to (story_afterlife_rescue).
@@ -35,6 +35,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import story_afterlife_art as A  # noqa: E402
 import story_afterlife_circles as CIR  # noqa: E402
 import story_afterlife_heart as HT  # noqa: E402
+import story_afterlife_hive as HIVE  # noqa: E402
 import story_afterlife_people as P  # noqa: E402
 import story_afterlife_rescue as RES  # noqa: E402
 from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
@@ -1559,14 +1560,14 @@ def hell():
     # (Culled until just before 'fell', as hell is until they land: hidden, the two were three
     # million triangles and 750 draws in every shot that looked down, shrunk to a point under
     # the road, for the five minutes before the band goes through it.)
+    # Cut on snow contact. A scale fade sweeps both walls through the kick camera.
     # 'Falling' is culled from 'landed' as well: the shaft and all nine circles are hidden from then
     # to the end of the song (DRU-113).
-    fall = P.between(s, P.between(s, root, 'The fall', 'fell', None, 0.0, cull=True), 'Falling', None, 'landed', 0.3, cull=True)
+    fall = P.between(s, P.between(s, root, 'The fall', 'fell', None, 0.0, cull=True), 'Falling', None, 'landed', 0.0, cull=True)
     rock_glow = A.mat(V, 'Rock', (1, 1, 1), glow=(0.5, 0.1, 0.03), power=0.5, tiling=None)
     shaft_glow = A.mat(V, 'Rock', (0.6, 0.5, 0.5), glow=(1.0, 0.22, 0.06), power=0.8, tiling=(2, 2))
-    # The walls' shape repeats every SHAFT_PERIOD metres, so the loop never jumps. The throat goes
-    # by as fast as Limbo will; the deep shaft (behind every circle, and all there is between two
-    # of them for a moment) at about the fall's speed half way down.
+    # The throat and crags ride the first lift together, holding their loops while the rim is
+    # visible. The deep shaft runs behind every circle at about the speed halfway down.
     throat = CIR.SPEED[0]
     wall_frames, deep_frames = int(round(A.SHAFT_PERIOD / throat * 30)), int(round(A.SHAFT_PERIOD / 72.0 * 30))
     wall_clip = P.clip(V, 'ShaftWalls', wall_frames, [P.track('Position', [(0, (0, 0, 0)), (wall_frames, (0, A.SHAFT_PERIOD, 0))])])
@@ -1576,18 +1577,18 @@ def hell():
     # The throat under the road. It comes up with the road as they go through it (the road was at
     # their feet; it ends a slit of light far above), and goes on up as Limbo comes.
     upper = P.gated(s, fall, 'The shaft under the road', CIR.flag(2), False, 1.0, (0, 3 * CIR.travel(1), 3))
-    upper = P.play(s, upper, 'The shaft goes on up', CIR.flag(1), CIR.arrives(V, 1)[1])
+    upper = CIR.clocked(s, upper, 'The shaft goes on up', CIR.flag(1), CIR.arrives(V, 1)[1], loop=False)
     upper = P.play(s, upper, 'Through the road', 'fell', P.clip(V, 'ThroughTheRoad', 48, [P.track('Position', [(0, (0, -150, 0)), (15, (0, -80, 0)), (30, (0, -30, 0)), (48, (0, 0, 0))])]))
     A.particles(s, fall, 'Asphalt', (0, 1.0, 3), Shape='Sphere', ShapeRadius=3.5, Lifetime=[0.8, 1.8], Speed=[10, 34], Size=[0.08, 0.3], StartColor=[0.12, 0.12, 0.13],
                 StartColor2=[0.3, 0.28, 0.25], EndColor=[0.05, 0.05, 0.05], Gravity=-1.5, Drag=0.2, NoiseStrength=1.0, Blend='Alpha', Lit=False, EmissionRate=0, BurstCount=140,
                 MaxParticles=160, Looping=False, Duration=30.0)
-    walls = P.looping(s, upper, 'Walls', wall_clip)
+    walls = CIR.clocked(s, upper, 'Walls', 'fell', wall_clip, rush=True)
     # (A little wider than it was built, so that no part of it comes inside the Wide camera.)
     A.model(s, walls, 'Shaft', A.shaft_walls(V, 15.0, 390.0), (0, 0, 3), (0, 0, 0), (1.14, 1.0, 1.14), shaft_glow, shadows=False)
     # Crags off the walls, as fast as the walls: the same few every 24 m.
     ledge_frames = int(round(24.0 / throat * 30))
     ledge_clip = P.clip(V, 'ShaftLedges', ledge_frames, [P.track('Position', [(0, (0, 0, 0)), (ledge_frames, (0, 24, 0))])])
-    ledges = P.looping(s, upper, 'Ledges', ledge_clip)
+    ledges = CIR.clocked(s, upper, 'Ledges', 'fell', ledge_clip, rush=True)
     rng = random.Random(11)
     crag = A.spikes(V, 'Crag', 5, 1.4, (2.5, 6.0), 4)
     base = [(rng.uniform(0, 2 * math.pi), rng.uniform(0, 24), rng.uniform(70, 110), rng.uniform(1.0, 2.0)) for _ in range(6)]
@@ -1629,7 +1630,7 @@ def hell():
     # heart kindles and the ice lets go of him and of the stands a tier at a time ('thaw_1' to
     # 'thaw_4'), and on 'thawed' the fire is back (story_afterlife_heart). What only the cold
     # has is under 'frost' (until 'thawed'); what only the fire has is under 'burning' (from it).
-    h = P.between(s, root, 'Hell', 'landed', None, 0.4, cull=True)
+    h = P.between(s, root, 'Hell', 'landed', None, 0.0, cull=True)
     frost = P.between(s, h, 'Frozen', None, 'thawed', 0.0, cull=True)
     burning = P.between(s, h, 'Fire', 'thawed', None, 0.0)
     C = (0.0, 0.0, 2.0)                       # the arena's centre
@@ -1702,7 +1703,11 @@ def hell():
         roof = -6 + 50 * math.sqrt(max(0.0, 1 - min(1.0, (r / CAVERN) ** (1 / 0.75)) ** 2))
         if abs(x) < 16 and -46 < z < -20:
             continue        # (over Satan's head and wings)
-        A.model(s, h, 'Stalactites', (stal_a, stal_b)[i % 2], (x, roof + 2, z), (180, rng.uniform(0, 360), 0), rng.uniform(1.6, 3.2), rock_glow, shadows=False)
+        yaw, size = rng.uniform(0, 360), rng.uniform(1.6, 3.2)
+        # Keep the ceiling clear along the lake crane's sightline to the eye above the throne.
+        if -21 < z < 5 and abs(x - 0.45 * (z - satan['feet'][2])) < 7:
+            size = min(size, 1.8)
+        A.model(s, h, 'Stalactites', (stal_a, stal_b)[i % 2], (x, roof + 2, z), (180, yaw, 0), size, rock_glow, shadows=False)
     for i in range(22):
         a, r = rng.uniform(0, 2 * math.pi), rng.uniform(24, 50)
         x, z = math.cos(a) * r, -6 + math.sin(a) * r
@@ -2046,9 +2051,8 @@ def hell():
          via=[((0.0, 0.5, -1.6), (0.0, 0.6, 3.0), 44)], end=((4.6, 0.4, 0.4), (BASS[0], 0.5, BASS[1] + 1.0), 40))
     shot(s, marks, 'crash_crane', (7.5, 1.6, -9.5), (0.0, 1.4, 3.4), 44, 8, lead='l', end=((5.0, 8.5, -15.0), (0.5, 1.0, 3.0), 50))
     shot(s, marks, 'last_look', (0.5, 2.3, 3.6), (cx + 0.1, 0.5, cz), 40, 7.2, hand=True, end=((0.3, 3.2, 4.2), (cx + 0.1, 0.4, cz), 34))
-    # (Cut while the throat is still all round them: 2.7 s after the impact Limbo's top comes up
-    # past the lens, and looking up through its ledges and the tube ends above them is a jumble.)
-    shot(s, marks, 'fell', (2.2, 0.4, -0.8), (0, 2.0, 3.0), 66, 2.5, hand=True, ride=3, lead='r', via=[((1.6, 0.7, -1.1), (0, 20, 4.0), 72)], end=((1.0, 1.0, -1.4), (0, 140, 3.2), 50))
+    impact, duration, views = next(CIR.crossings())
+    shot(s, marks, impact, *views[0], duration, lead='r', lin=True, via=views[1:-1], end=views[-1])
     # The circles: no cut as one comes (the swap is the show), and the fall never slows to look.
     # The looking is done from inside them (CIR.shots): a camera among each circle's damned,
     # going up with the rock, framing them clear of the note highway as the band zips past; in
@@ -2099,6 +2103,12 @@ def hell():
     CLIMB = 3.7
     scraps = P.gated(s, P.between(s, root, 'Cloud scraps (over the cloud)', 'heavens_light', 'denied', 0.0), 'Cloud scraps', 'cloud_scraps', True, 0.0)
     A.cloud_scraps(s, scraps, V, 'Scraps going by', (0.0, 12.0, 6.0), (90.0, 56.0, 84.0), CLIMB)
+    # Append the hive so the existing scene and sequence bindings keep their GUIDs.
+    HIVE.build(s, h, frost, burning, V, satan['feet'], C, spin, flap)
+    # Append new camera marks after the existing cast to keep their sequence bindings stable.
+    for on, duration, views in CIR.crossings():
+        if on != impact:
+            shot(s, marks, on, *views[0], duration, lead='r', via=views[1:-1], end=views[-1])
     write(s, V, 'Hell', ambience=None)
 
 

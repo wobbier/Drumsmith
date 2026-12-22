@@ -4216,9 +4216,10 @@
             {
               "On": "section:gtr_solo|at:0.522",
               "StateAfter": [
-                "circle_1"
+                "circle_1",
+                "rush_0!"
               ],
-              "Do": "Straight out from under the road into Limbo: it comes up round them as the shaft goes on up, one move, no cut. They fall through it at 45 m/s."
+              "Do": "Stay with the band as the road recedes overhead and Limbo rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo+2|at:0.522+2",
@@ -4228,7 +4229,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo+8.221|at:0.522+8.221",
+              "On": "section:gtr_solo+5|at:0.522+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Limbo now pass the band at about 45 m/s."
+            },
+            {
+              "On": "section:gtr_solo+8.805|at:0.522+8.805",
               "StateAfter": [
                 "in_circle_1"
               ],
@@ -4236,7 +4244,7 @@
               "Do": "Low along the lip of Limbo's colonnade, the shades packed two deep down the line of it, a wall of sad watchers: weeping, hands to their faces, swaying and holding back (dancing when the drums are good); the band drops past them and is gone."
             },
             {
-              "On": "section:gtr_solo+18.837|at:0.522+18.837",
+              "On": "section:gtr_solo+19.42|at:0.522+19.42",
               "StateAfter": [
                 "in_circle_1_b"
               ],
@@ -4246,9 +4254,11 @@
             {
               "On": "section:gtr_solo_a|at:0.568",
               "StateAfter": [
-                "circle_2"
+                "circle_2",
+                "rush_0!"
               ],
-              "Do": "Lust comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 52 m/s."
+              "Shot": "story/circle_2",
+              "Do": "Stay with the band as Limbo recedes overhead and Lust rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_a+2|at:0.568+2",
@@ -4258,7 +4268,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_a+5.971|at:0.568+5.971",
+              "On": "section:gtr_solo_a+5|at:0.568+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Lust now pass the band at about 52 m/s."
+            },
+            {
+              "On": "section:gtr_solo_a+6.538|at:0.568+6.538",
               "StateAfter": [
                 "in_circle_2"
               ],
@@ -4266,7 +4283,7 @@
               "Do": "In the storm among the lustful along the wall, swimming up against the wind that drags them down (dancing in it when the drums are good, flung about by it when not): the band streaks down past them."
             },
             {
-              "On": "section:gtr_solo_a+11.5|at:0.568+11.5",
+              "On": "section:gtr_solo_a+10.1|at:0.568+10.1",
               "StateAfter": [
                 "in_circle_2_b"
               ],
@@ -4276,9 +4293,11 @@
             {
               "On": "section:gtr_solo_b|at:0.601",
               "StateAfter": [
-                "circle_3"
+                "circle_3",
+                "rush_0!"
               ],
-              "Do": "Gluttony comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 59 m/s."
+              "Shot": "story/circle_3",
+              "Do": "Stay with the band as Lust recedes overhead and Gluttony rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_b+2|at:0.601+2",
@@ -4288,7 +4307,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_b+6.262|at:0.601+6.262",
+              "On": "section:gtr_solo_b+5|at:0.601+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Gluttony now pass the band at about 59 m/s."
+            },
+            {
+              "On": "section:gtr_solo_b+5.862|at:0.601+5.862",
               "StateAfter": [
                 "in_circle_3"
               ],
@@ -4296,7 +4322,7 @@
               "Do": "Low over the mire, the gluttons sunk to the waist in it, fat, still feasting, rocking to the music under the rain: the band falls past them."
             },
             {
-              "On": "section:gtr_solo_b+9.787|at:0.601+9.787",
+              "On": "section:gtr_solo_b+9.387|at:0.601+9.387",
               "StateAfter": [
                 "in_circle_3_b"
               ],
@@ -4304,7 +4330,7 @@
               "Do": "Over Cerberus's shoulder on the ledge: the band catches his eye; he stops dead, all three heads cocked, ears up, like a dog, as they drop past his noses."
             },
             {
-              "On": "section:gtr_solo_b+13.087|at:0.601+13.087",
+              "On": "section:gtr_solo_b+12.687|at:0.601+12.687",
               "StateAfter": [
                 "in_circle_3_c"
               ],
@@ -4314,9 +4340,11 @@
             {
               "On": "section:gtr_solo_c|at:0.634",
               "StateAfter": [
-                "circle_4"
+                "circle_4",
+                "rush_0!"
               ],
-              "Do": "Greed comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 66 m/s."
+              "Shot": "story/circle_4",
+              "Do": "Stay with the band as Gluttony recedes overhead and Greed rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_c+2|at:0.634+2",
@@ -4326,7 +4354,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_c+9.671|at:0.634+9.671",
+              "On": "section:gtr_solo_c+5|at:0.634+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Greed now pass the band at about 66 m/s."
+            },
+            {
+              "On": "section:gtr_solo_c+8.805|at:0.634+8.805",
               "StateAfter": [
                 "in_circle_4"
               ],
@@ -4334,7 +4369,7 @@
               "Do": "Side on to a team of the hoarders from out in the shaft, a little below them: three men shoving a boulder up the slope with their chests, heaving on the big notes (in step when the drums are good, bumping into each other when not); the band falls past behind."
             },
             {
-              "On": "section:gtr_solo_c+22.008|at:0.634+22.008",
+              "On": "section:gtr_solo_c+22.208|at:0.634+22.208",
               "StateAfter": [
                 "in_circle_4_b"
               ],
@@ -4344,9 +4379,11 @@
             {
               "On": "section:gtr_solo_d|at:0.688",
               "StateAfter": [
-                "circle_5"
+                "circle_5",
+                "rush_0!"
               ],
-              "Do": "Wrath comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 73 m/s."
+              "Shot": "story/circle_5",
+              "Do": "Stay with the band as Greed recedes overhead and Wrath rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_d+2|at:0.688+2",
@@ -4356,7 +4393,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_d+7.751|at:0.688+7.751",
+              "On": "section:gtr_solo_d+5|at:0.688+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Wrath now pass the band at about 73 m/s."
+            },
+            {
+              "On": "section:gtr_solo_d+7.801|at:0.688+7.801",
               "StateAfter": [
                 "in_circle_5"
               ],
@@ -4364,7 +4408,7 @@
               "Do": "Waist deep in the Styx among the wrathful: the river is a pool party and a mosh pit, shoving each other about on the beat (it dies down when the drums are wrong): the band falls past the watchtower's fires."
             },
             {
-              "On": "section:gtr_solo_d+17.585|at:0.688+17.585",
+              "On": "section:gtr_solo_d+17.635|at:0.688+17.635",
               "StateAfter": [
                 "in_circle_5_b"
               ],
@@ -4374,9 +4418,11 @@
             {
               "On": "section:gtr_solo_e|at:0.732",
               "StateAfter": [
-                "circle_6"
+                "circle_6",
+                "rush_0!"
               ],
-              "Do": "Heresy comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 81 m/s."
+              "Shot": "story/circle_6",
+              "Do": "Stay with the band as Wrath recedes overhead and Heresy rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_e+2|at:0.732+2",
@@ -4386,7 +4432,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_e+8.38|at:0.732+8.38",
+              "On": "section:gtr_solo_e+5|at:0.732+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Heresy now pass the band at about 81 m/s."
+            },
+            {
+              "On": "section:gtr_solo_e+7.88|at:0.732+7.88",
               "StateAfter": [
                 "in_circle_6"
               ],
@@ -4394,7 +4447,7 @@
               "Do": "Out among the chains hung from the wall of Dis, beside a maiden as she swings, the face of the damned screaming out of her window, the line of them going on round the ring: swinging to the music when the drums are good, hanging still and red hot when not. The band drops past."
             },
             {
-              "On": "section:gtr_solo_e+17.342|at:0.732+17.342",
+              "On": "section:gtr_solo_e+17.842|at:0.732+17.842",
               "StateAfter": [
                 "in_circle_6_b"
               ],
@@ -4404,9 +4457,11 @@
             {
               "On": "section:gtr_solo_f|at:0.775",
               "StateAfter": [
-                "circle_7"
+                "circle_7",
+                "rush_0!"
               ],
-              "Do": "Violence comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 89 m/s."
+              "Shot": "story/circle_7",
+              "Do": "Stay with the band as Heresy recedes overhead and Violence rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_f+2|at:0.775+2",
@@ -4416,7 +4471,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_f+8.214|at:0.775+8.214",
+              "On": "section:gtr_solo_f+5|at:0.775+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Violence now pass the band at about 89 m/s."
+            },
+            {
+              "On": "section:gtr_solo_f+8.714|at:0.775+8.714",
               "StateAfter": [
                 "in_circle_7"
               ],
@@ -4424,7 +4486,7 @@
               "Do": "From behind the wood of the suicides, the river glowing beyond it: the twisted trees lashing at the harpies and driving them off over the river when the drums are good, the harpies in them tearing at them when not. The band falls past the branches."
             },
             {
-              "On": "section:gtr_solo_f+17.776|at:0.775+17.776",
+              "On": "section:gtr_solo_f+18.276|at:0.775+18.276",
               "StateAfter": [
                 "in_circle_7_b"
               ],
@@ -4434,9 +4496,11 @@
             {
               "On": "section:gtr_solo_g|at:0.818",
               "StateAfter": [
-                "circle_8"
+                "circle_8",
+                "rush_0!"
               ],
-              "Do": "Fraud comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 97 m/s."
+              "Shot": "story/circle_8",
+              "Do": "Stay with the band as Violence recedes overhead and Fraud rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_g+2|at:0.818+2",
@@ -4446,27 +4510,36 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_g+6.575|at:0.818+6.575",
+              "On": "section:gtr_solo_g+5|at:0.818+5",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Fraud now pass the band at about 97 m/s."
+            },
+            {
+              "On": "section:gtr_solo_g+5.585|at:0.818+5.585",
               "StateAfter": [
                 "in_circle_8"
               ],
               "Shot": "story/in_circle_8",
-              "Do": "The fifth ditch of Malebolge, a Malebranche's hook jabbing in the near side and the grafters coming up out of the boiling pitch: the band falls past the ditches stacked down the spiral."
+              "Do": "The first ditch: the panderers and seducers filing round, a horned demon cracking his whip at them on the beat."
             },
             {
-              "On": "section:gtr_solo_g+9.835|at:0.818+9.835",
+              "On": "section:gtr_solo_g+8.491|at:0.818+8.491",
               "StateAfter": [
                 "in_circle_8_b"
               ],
               "Shot": "story/in_circle_8_b",
-              "Do": "The first ditch: the panderers and seducers filing round, a horned demon cracking his whip at them on the beat."
+              "Do": "The fifth ditch of Malebolge, a Malebranche's hook jabbing in the near side and the grafters coming up out of the boiling pitch: the band falls past the ditches stacked down the spiral."
             },
             {
               "On": "section:gtr_solo_g+13|at:0.818+13",
               "StateAfter": [
-                "circle_9"
+                "circle_9",
+                "rush_0!"
               ],
-              "Do": "Treachery comes up from under them as the circle above goes on up: one move, 5 seconds, no cut. They fall through it at 105 m/s."
+              "Shot": "story/circle_9",
+              "Do": "Stay with the band as Fraud recedes overhead and Treachery rises from below. Hold the same shot through the crossing."
             },
             {
               "On": "section:gtr_solo_g+15|at:0.818+15",
@@ -4476,7 +4549,14 @@
               "Do": "Its name, as it closes round them."
             },
             {
-              "On": "section:gtr_solo_g+18.791|at:0.818+18.791",
+              "On": "section:gtr_solo_g+18|at:0.818+18",
+              "StateAfter": [
+                "rush_100!"
+              ],
+              "Do": "The walls of Treachery now pass the band at about 105 m/s."
+            },
+            {
+              "On": "section:gtr_solo_g+18.841|at:0.818+18.841",
               "StateAfter": [
                 "in_circle_9"
               ],
@@ -4484,7 +4564,7 @@
               "Do": "Low over the ice of Caina among the traitors frozen in it to the chest: they still rock out, heads banging, when the drums are good (stiff as the ice when not). The band drops through the snow."
             },
             {
-              "On": "section:gtr_solo_g+21.993|at:0.818+21.993",
+              "On": "section:gtr_solo_g+21.143|at:0.818+21.143",
               "StateAfter": [
                 "in_circle_9_b"
               ],
@@ -4492,10 +4572,24 @@
               "Do": "Deeper, in Judecca: only faces left out of the ice, and a hand making the horns (clawing at nothing when the drums are bad): the band presses on down toward the heart of hell."
             },
             {
+              "On": "section:gtr_solo_h-2.5|at:0.862-2.5",
+              "StateAfter": [
+                "band_playing"
+              ],
+              "Do": "The band levels out above the snow. The kit touches down on the landing cue."
+            },
+            {
+              "On": "section:gtr_solo_h-1.95|at:0.862-1.1",
+              "StateAfter": [
+                "out_of_ice"
+              ],
+              "Shot": "story/out_of_ice",
+              "Do": "Leave the faces in the ice and follow the kick down into the snow."
+            },
+            {
               "On": "section:gtr_solo_h|at:0.862",
               "StateAfter": [
-                "landed",
-                "band_playing"
+                "landed"
               ],
               "Shot": "story/landed",
               "Do": "Out of the bottom of the ninth circle onto the floor of hell, and it is frozen: the kick drum hits the snow on the island and it goes up round the kit, frost blowing past. Low by the kick drum."

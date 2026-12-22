@@ -2617,7 +2617,19 @@ void VenueShow::UpdateMoods( float inDeltaTime )
         Transform& transform = prop.Entity->GetComponent<Transform>();
         if( marker->Offset.x != 0.f || marker->Offset.y != 0.f || marker->Offset.z != 0.f )
         {
-            transform.SetPosition( prop.Rest + marker->Offset * ( 1.f - prop.Followed ) );
+            // A clocked one-shot starts on its authored mark at any mood. Ease the
+            // displacement in on the same clock so a seek reproduces the take-off.
+            float weight = 1.f - prop.Followed;
+            const VenueStory* story = prop.Entity->TryGetComponent<VenueStory>();
+            if( story && story->Mode == VenueStory::Motion::Clock )
+            {
+                const Sequence* sequence = prop.Entity->TryGetComponent<Sequence>();
+                if( sequence && !sequence->Loop )
+                {
+                    weight *= VenueTiming::Smooth( sequence->GetTime() / std::max( marker->Seconds, 0.05f ) );
+                }
+            }
+            transform.SetPosition( prop.Rest + marker->Offset * weight );
         }
         if( marker->Show != VenueMood::Shown::Always )
         {

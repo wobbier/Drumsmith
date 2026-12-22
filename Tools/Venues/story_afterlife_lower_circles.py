@@ -2,11 +2,10 @@
 Heresy, Violence, Fraud and Treachery, from the burning city of Dis down to the ice of Cocytus.
 
 Each maker returns (period, dressing, glows) the way the upper circles' do, and is called with
-the circle's winding set (lift), so spol() and put() follow its ledges. What moves on its own is
-dressed through the circle-denizen contract (Dress.crowd, Dress.piece): a crowd is a group of
-figures that moves as one, on a VenueBeat, and is shown or hidden by how well the player is
-playing (VenueMood); a piece is one thing with a pivot of its own (an iron maiden swinging from
-the top of her chain, a tree lashing from its root, a demon's whip arm). The mood is 0 when the
+the circle's winding set (lift), so spol() and put() follow its ledges. Dress.crowd groups
+figures on one VenueBeat. Dress.piece gives a single mesh its own pivot, such as a twisting
+branch. Dress.rig places a Blender hierarchy with a local action, such as an iron maiden
+swinging from her chain or a demon cracking a whip. The mood is 0 when the
 player is missing everything and 1 when they are hitting it all: a 'Good' crowd is there only
 while it is high, a 'Bad' one only while it is low, and Calm is the share of a beat's move left
 at the worst playing, so the damned that only move for a good player have a low one.
@@ -20,7 +19,8 @@ import sys
 if 'story_afterlife_circles' not in sys.modules and os.path.basename(getattr(sys.modules.get('__main__'), '__file__', '') or '') == 'story_afterlife_circles.py':
     sys.modules['story_afterlife_circles'] = sys.modules['__main__']
 
-from story_afterlife_circles import Dress, Folk, OPEN, arc, flame, ledge, put, soul, spol, _fiend
+from story_afterlife_circles import Dress, Folk, OPEN, arc, flame, ledge, put, soul, spol, face, complexion
+import story_afterlife_inferno as I
 from story_afterlife_mesh import Mesh
 
 
@@ -69,19 +69,12 @@ def chain(m, top, length, ink='iron', pitch=1.15, width=0.34, bar=0.055):
         m.tube(loop, bar, ink, 3, caps=False)
 
 
-def oval(m, c, rings, ink, sides=10, depth=0.75, cap=True):
-    """A body of oval rings stacked down from c: rings are (half width, how far down)."""
-    loops = [[(c[0] + w * math.cos(2 * math.pi * i / sides), c[1] - d, c[2] + w * depth * math.sin(2 * math.pi * i / sides)) for i in range(sides)]
-             for w, d in rings]
-    m.loft(loops, ink, cap_end=cap)
-
-
 # ---- figures ------------------------------------------------------------------------------------
 def man(ink, hands=None, feet=None, lean=0.0, head_ink=None, head=True, elbows=0.09, girth=1.0):
     """A bare figure 1.8 high on the origin facing +z, with legs (soul() is robed): hands and feet
     are where they reach to (shoulders at y 1.42, hips at 0.95); lean tips him forward (degrees)."""
     t = Folk('man')
-    t.tube([(0, 0.92, 0), (0, 1.25, 0.03), (0, 1.47, 0.0)], [0.16 * girth, 0.19 * girth, 0.14 * girth], ink, 6)
+    t.merge(I.mesh('Doublet', *complexion(ink)), scale=(girth, 1., girth))
     feet = feet or ((-0.14, 0.0, 0.03), (0.14, 0.0, 0.03))
     for side, f in zip((-1, 1), feet):
         hip = (side * 0.1, 0.95, 0.0)
@@ -91,9 +84,10 @@ def man(ink, hands=None, feet=None, lean=0.0, head_ink=None, head=True, elbows=0
     for side, h in zip((-1, 1), hands):
         sh = (side * 0.21, 1.42, 0.0)
         elbow = ((sh[0] + h[0]) / 2 + side * elbows, (sh[1] + h[1]) / 2 - 0.04, (sh[2] + h[2]) / 2)
-        t.tube([sh, elbow, h], [0.06, 0.05, 0.045], ink, 4, caps=False)
+        t.tube([sh, elbow, h], [.093, .079, .054], ink, 5)
+        t.box(h, (.13, .16, .14), ink, taper=.86)
     if head:
-        t.head.blob((0, 1.63, 0.02), 0.13, head_ink or ink, 0)
+        t.head.merge(face(head_ink or ink, len(ink)), (0., 1.656, .018))
     return turned(t, (lean, 0, 0)) if lean else t
 
 
@@ -129,7 +123,7 @@ def skeleton(pose='dance'):
     t = Folk('skeleton')
     ink = 'bone'
     t.tube([(0, 0.9, -0.02), (0, 1.2, -0.05), (0, 1.5, -0.01)], 0.04, ink, 3, caps=False)
-    for h, r in ((1.38, 0.17), (1.24, 0.16)):       # ribs
+    for h, r in ((1.39, .185), (1.29, .173), (1.19, .146)):       # ribs
         hoop = [(r * math.cos(2 * math.pi * k / 6), h, r * 0.8 * math.sin(2 * math.pi * k / 6)) for k in range(7)]
         t.tube(hoop, 0.03, ink, 3, caps=False)
     t.box((0, 0.95, 0), (0.34, 0.14, 0.18), ink)    # pelvis
@@ -141,87 +135,19 @@ def skeleton(pose='dance'):
     for side, f in zip((-1, 1), feet):
         hip = (side * 0.12, 0.92, 0.0)
         knee = ((hip[0] + f[0]) / 2, (hip[1] + f[1]) / 2 + (0.15 if f[1] > 0.3 else 0.0), (hip[2] + f[2]) / 2 + 0.12)
-        t.tube([hip, knee, f], 0.035, ink, 3, caps=False)
+        t.tube([hip, knee, f], [.058, .044, .035], ink, 5)
+        t.box((f[0], f[1] + .03, f[2] + .067), (.108, .09, .24), ink)
+        t.blob(knee, .067, ink, 0)
     for side, h in zip((-1, 1), hands):
         sh = (side * 0.22, 1.44, 0.0)
         el = ((sh[0] + h[0]) / 2 + side * 0.1, (sh[1] + h[1]) / 2, (sh[2] + h[2]) / 2)
-        t.tube([sh, el, h], 0.03, ink, 3, caps=False)
-    t.head.blob((0, 1.66, 0.02), 0.14, ink, 0, scale=(0.9, 1.05, 1.0))
-    t.head.box((0, 1.55, 0.06), (0.15, 0.06, 0.12), ink)                     # the jaw, hanging open
-    t.head.box((0, 1.69, 0.13), (0.17, 0.05, 0.03), 'black')                 # the eye sockets
-    return t
-
-
-def harpy(pose='perch'):
-    """A harpy: a woman's head and breast on a vulture's body, great ragged wings, talons.
-    'perch': clinging, wings up to strike; 'fly': wings spread wide, flung back."""
-    t = Folk('harpy')
-    t.blob((0, 0.75, 0), 0.42, 'bone_dark', 0, scale=(0.75, 1.15, 0.85))
-    t.blob((0, 1.15, 0.12), 0.2, 'skin_red', 0, scale=(1.0, 0.8, 0.8))      # the breast
-    t.head.blob((0, 1.45, 0.16), 0.15, 'bone_dark', 0)
-    t.head.tube([(0, 1.55, 0.08), (0, 1.4, -0.2), (0.05, 1.1, -0.3)], [0.13, 0.1, 0.0], 'black', 4, caps=False)    # hair
-    up = 1.0 if pose == 'perch' else 0.25
-    for side in (-1, 1):
-        root = (side * 0.25, 1.05, -0.05)
-        tip = (side * 1.7, 1.05 + 1.3 * up, -0.4)
-        elbow = (side * 0.95, 1.2 + 0.9 * up, -0.1)
-        # Ragged: three feathered fingers along the trailing edge.
-        for k, (dx, dy) in enumerate(((0.0, 0.0), (-0.35, -0.55), (-0.7, -0.9))):
-            t.face([root, elbow, (tip[0] + side * dx, tip[1] + dy, tip[2])], 'bone_dark' if k == 0 else 'grille', both=True)
-        t.face([root, (side * 0.5, 0.5, -0.2), (side * 1.0, 0.75 + 0.3 * up, -0.35)], 'wing_dark', both=True)
-        foot = (side * 0.15, 0.1, 0.35 if pose == 'perch' else -0.2)
-        t.tube([(side * 0.12, 0.5, 0.05), foot], 0.05, 'bone_dark', 3, caps=False)
-        for k in (-1, 0, 1):
-            t.tube([foot, (foot[0] + k * 0.1, foot[1] - 0.1, foot[2] + 0.18)], [0.03, 0.0], 'horn', 3, caps=False)
-    t.face([(-0.18, 0.5, -0.2), (0.18, 0.5, -0.2), (0.0, 0.15, -0.85)], 'wing_dark', both=True)                 # tail
+        t.tube([sh, el, h], [.044, .042, .031], ink, 5)
+        t.box(h, (.086, .14, .084), ink)
+    t.head.merge(I.mesh('Skull'), (0, 1.664, .021))
     return t
 
 
 # ---- 6. Heresy ----------------------------------------------------------------------------------
-def maiden(drop, size=1.2):
-    """An iron maiden hanging from her chain: the pivot, the chain's top, at the origin, the
-    maiden drop metres under it facing +z, size times a man's height and a half. Returns her
-    (chain, iron and the window in her door) and the damned in her (the face looking out of the
-    window, mouth open, and the hands clawing out of her sides) as two meshes in the same space:
-    the shots frame the faces."""
-    t, f = Mesh('maiden'), Mesh('maiden_face')
-    chain(t, (0, 0, 0), drop - 0.1, 'iron')
-    y0 = -drop
-    s = size
-    t.tube([(0, y0 + 0.12, -0.12 * s), (0, y0 + 0.22, 0), (0, y0 + 0.12, 0.12 * s), (0, y0 - 0.02, 0)], 0.04, 'iron', 3, caps=False)    # the ring she hangs by
-    body = [(0.0, 0.0), (0.17, 0.04), (0.27, 0.16), (0.3, 0.34), (0.26, 0.55), (0.25, 0.62), (0.44, 0.8), (0.48, 1.1), (0.45, 1.5), (0.4, 1.9),
-            (0.35, 2.3), (0.31, 2.6), (0.29, 2.72)]
-    oval(t, (0, y0, 0), [(w * s, d * s) for w, d in body], 'grille')
-    for d, w in ((0.8, 0.44), (1.5, 0.45), (2.3, 0.35)):      # bands of hotter iron
-        oval(t, (0, y0 - d * s + 0.06, 0), [(w * s * 1.05, 0.0), (w * s * 1.05, 0.12)], 'rail', cap=False)
-    face = (0, y0 - 0.36 * s, 0.22 * s)
-    f.blob(face, 0.19 * s, 'bone', 1, scale=(0.85, 1.15, 0.8))
-    for side in (-1, 1):
-        f.blob((face[0] + side * 0.07 * s, face[1] + 0.06 * s, face[2] + 0.13 * s), 0.045 * s, 'black', 0)
-    f.blob((face[0], face[1] - 0.095 * s, face[2] + 0.13 * s), 0.065 * s, 'black', 0, scale=(0.9, 1.4, 0.5))     # screaming
-    frame = [(0.25 * s * math.cos(2 * math.pi * k / 8), face[1] + 0.3 * s * math.sin(2 * math.pi * k / 8), 0.27 * s) for k in range(9)]
-    t.tube(frame, 0.04 * s, 'steel_dark', 3, caps=False)
-    for side in (-1, 1):
-        f.box((side * 0.035 * s, face[1] - 0.5 * s, 0.33 * s), (0.045 * s, 0.5 * s, 0.03 * s), 'blood')                # running from under her
-        h = y0 - 1.1 * s
-        f.tube([(side * 0.42 * s, h, 0.08 * s), (side * 0.66 * s, h + 0.12 * s, 0.2 * s), (side * 0.74 * s, h + 0.3 * s, 0.24 * s)], [0.055 * s, 0.05 * s, 0.03 * s],
-               'bone', 4, caps=False)
-    for x in (-0.15, 0.15):     # the spikes through her feet
-        t.tube([(x * s, y0 - 2.6 * s, 0), (x * s, y0 - 3.05 * s, 0.04)], [0.06 * s, 0.0], 'iron', 3, caps=False)
-    return t, f
-
-
-def maiden_heat(drop, size=1.2):
-    """The glow of a maiden's iron cooking from the feet up, in the same space as maiden(): a
-    shell just outside her lower half, brightest at the feet."""
-    t = Mesh('heat')
-    s = size
-    rings = [(0.45, 1.45), (0.4, 1.9), (0.35, 2.3), (0.31, 2.6), (0.29, 2.72)]
-    oval(t, (0, -drop, 0), [(w * s * 1.06, d * s) for w, d in rings[:3]], 'crimson', cap=False)
-    oval(t, (0, -drop, 0), [(w * s * 1.06, d * s) for w, d in rings[2:]], 'ember')
-    return t
-
-
 def heresy(rng):
     """The city of Dis, red hot: its iron wall with the fallen angels jeering from the top of it,
     iron maidens hung out over the drop on chains from gibbets along the wall, the face of one of
@@ -259,29 +185,18 @@ def heresy(rng):
             arms = ARMS['up'] if i % 4 == 0 else ARMS['fist']
             put(fiends, horned(man('skin_red', arms), wings='wing_dark'), a, 13.4, y + 7.0, rng.uniform(-20, 20), 1.25)
     # The iron maidens on their gibbets, out over the drop.
-    hang, drop, tombs_y = 10.2, 26.0, 28.0
-    flare, heat = Mesh('flare'), maiden_heat(drop)
-    hung, damned = maiden(drop)
-    for i, a in enumerate(arc(9, rng, 0.15)):
-        gib = Mesh('gibbet').box((0, 7.9, 1.75), (0.32, 0.32, 3.9), 'iron')
-        gib.tube([(0, 5.2, 0.4), (0, 7.75, 2.4)], 0.1, 'iron', 4)
-        gib.box((0, 7.6, 3.55), (0.2, 0.45, 0.2), 'iron')
-        put(m, gib, a, 13.6, y)
-        side = 1 if i % 2 else -1
-        # Every other one faces the shaft and the rest the wall (the ledges' cameras see those
-        # faces), each swinging toward and away from the axis: across a camera standing off to
-        # one side of her, not through it.
-        swing = {'Turn': [7.0 * side, 0.0, 0.0], 'Sway': True, 'Every': 2.0, 'Phase': float(i % 2), 'Calm': 0.0}
-        out = i % 2 == 0
-        pivot, rest = at(a, hang, y + 7.4), face_in(a, (180.0 if out else 0.0) + rng.uniform(-20, 20))
-        m.piece('maiden', hung, pivot, rest, beat=swing)
-        m.piece('maiden_face_out' if out else 'maiden_face', damned, pivot, rest, beat=swing)
-        # Red hot from the feet up while the playing is bad (on the same swing, so it stays on her).
-        m.piece('maiden_heat', heat, pivot, rest, beat=swing, glow=True, mood={'Show': 'Bad', 'Seconds': 1.5})
+    hang, tombs_y = 10.2, 28.
+    flare = Mesh('flare')
+    for i, a in enumerate(arc(9, rng, .15)):
+        put(m, I.mesh('Gibbet'), a, 13.6, y)
+        # Only the suspension point swings. The hot iron and the prisoner
+        # inherit both that pendulum and the cage's independent twist.
+        rest = face_in(a, (180. if i % 2 == 0 else 0.) + rng.uniform(-20, 20))
+        swing = {'Turn': [3.8 if i % 2 else -3.8, 0., .66], 'Sway': True,
+                 'Every': 4., 'Phase': .34 * i, 'Calm': 0.}
+        m.rig('Reliquary', at(a, hang, y + 7.4), rest, beat=swing, speed=.78 + .048 * i)
         # A tomb under each, its fire low: flaring up the chain while the playing is bad.
-        tomb = Mesh('tomb').box((0, 0.45, 0), (1.3, 0.9, 2.8), 'stone')
-        tomb.box((0.6, 1.05, 0.1), (1.4, 0.22, 2.9), 'stone', euler=(0, 10, 26))
-        put(m, tomb, a, 11.4, tombs_y)
+        put(m, I.mesh('Sepulchre'), a, 11.4, tombs_y)
         put(g, flame(), a, 11.4, tombs_y + 0.6, 0, (1.2, 2.6, 1.8))
         for k in range(3):
             put(flare, flame('ember'), a + (k - 1) * 0.04, hang + 0.6 + 0.3 * (k % 2), tombs_y + 0.4, k * 70.0, (0.6, rng.uniform(6.0, 7.5), 0.6))
@@ -293,51 +208,13 @@ def heresy(rng):
     for a in arc(14, rng, 0.3):
         r = rng.uniform(12.2, 14.2)
         yaw = rng.uniform(-30, 30)
-        tomb = Mesh('tomb').box((0, 0.45, 0), (1.2, 0.9, 2.6), 'stone')
-        tomb.box((0.5, 1.0, 0.1), (1.3, 0.22, 2.7), 'stone', euler=(0, rng.uniform(-14, 14), rng.uniform(18, 34)))
-        put(m, tomb, a, r, tombs_y, yaw)
+        put(m, I.mesh('Sepulchre'), a, r, tombs_y, yaw, .95)
         put(g, flame(), a, r, tombs_y + 0.7, yaw, (1.1, rng.uniform(1.6, 2.6), 1.6))
         put(heretics, man('stone_red', ARMS[rng.choice(('up', 'claw', 'face'))]), a, r, tombs_y - 0.5, yaw + rng.uniform(-40, 40), 1.25)
     return period, m, g
 
 
 # ---- 7. Violence --------------------------------------------------------------------------------
-def thorn_tree(rng):
-    """One of the suicides' trees, its root at the origin: a dead, ashen trunk bent and knotted, its
-    branches clawing up and out in a wide crown, thorns on them (and no leaves). 5 to 7 high."""
-    t = Mesh('tree')
-    h = rng.uniform(5.0, 7.0)
-    lean = rng.uniform(-0.7, 0.7), rng.uniform(-0.9, 0.3)
-    trunk = [(0, -0.4, 0)]
-    for k in range(1, 5):
-        u = k / 4
-        trunk.append((lean[0] * u + 0.3 * math.sin(k * 2.1 + h), h * 0.55 * u, lean[1] * u + 0.3 * math.cos(k * 1.7 + h)))
-    t.tube(trunk, [0.34, 0.24, 0.18, 0.13, 0.08], 'bone_dark', 5, caps=False)
-    for side in (-1, 1):        # roots
-        t.tube([(0, 0.3, 0), (side * 0.7, 0.05, rng.uniform(-0.4, 0.4)), (side * 1.2, -0.2, rng.uniform(-0.6, 0.6))], [0.16, 0.08, 0.0], 'bone_dark', 4, caps=False)
-
-    def branch(base, d, length, radius, depth):
-        mid = (base[0] + d[0] * length * 0.5 + rng.uniform(-0.2, 0.2) * length, base[1] + d[1] * length * 0.5 + 0.1 * length,
-               base[2] + d[2] * length * 0.5 + rng.uniform(-0.2, 0.2) * length)
-        tip = (base[0] + d[0] * length, base[1] + d[1] * length, base[2] + d[2] * length)
-        t.tube([base, mid, tip], [radius, radius * 0.55, 0.0], 'bone_dark' if depth else 'grille', 4 if depth else 3, caps=False)
-        for k in range(2 if depth else 1):
-            s = 0.35 + 0.3 * k
-            p = (base[0] + (tip[0] - base[0]) * s, base[1] + (tip[1] - base[1]) * s, base[2] + (tip[2] - base[2]) * s)
-            t.tube([p, (p[0] + rng.uniform(-0.3, 0.3), p[1] + 0.25, p[2] + rng.uniform(-0.3, 0.3))], [0.04, 0.0], 'black', 3, caps=False)
-        if depth:
-            for _ in range(rng.choice((2, 3))):
-                e = (d[0] + rng.uniform(-0.9, 0.9), d[1] + rng.uniform(-0.2, 0.6), d[2] + rng.uniform(-0.9, 0.9))
-                n = math.sqrt(sum(c * c for c in e))
-                branch(tip, tuple(c / n for c in e), length * rng.uniform(0.55, 0.75), radius * 0.5, depth - 1)
-    for k in range(rng.choice((4, 5))):
-        a = 2 * math.pi * k / 5 + rng.uniform(-0.4, 0.4)
-        d = (math.cos(a), rng.uniform(0.25, 0.8), math.sin(a))
-        n = math.sqrt(sum(c * c for c in d))
-        branch(trunk[rng.choice((2, 3, 3, 4))], tuple(c / n for c in d), h * rng.uniform(0.32, 0.45), 0.1, 1)
-    return t
-
-
 def violence(rng):
     """The seventh circle's three rings, on two terraces of it, as the fall sees them: at the
     back, against the wall, the wood of the suicides, twisted trees the harpies tear at; in the
@@ -354,8 +231,6 @@ def violence(rng):
     dance = m.crowd('skeletons_dance', beat={'Offset': [0.0, 0.25, 0.0], 'Turn': [0.0, 1.2, 0.0], 'Every': 1.0, 'Calm': 0.0},
                     head_beat={'Offset': [0.0, -0.06, 0.07], 'Every': 1.0, 'Phase': 0.5, 'Sharp': True}, mood={'Show': 'Good'})
     dead = m.crowd('skeletons_dead', mood={'Show': 'Bad'})
-    flown = m.crowd('harpies_driven_off', beat={'Offset': [0.0, 0.6, 0.0], 'Sway': True, 'Every': 1.0}, mood={'Show': 'Good'})
-    biting = m.crowd('harpies_attacking', beat={'Offset': [0.0, -0.35, 0.0], 'Every': 1.0, 'Sharp': True}, mood={'Show': 'Bad'})
     for j, (y, seed) in enumerate(((66.0, 11), (21.0, 13))):
         ledge(m, y, 9.8, 'bone_dark', thick=1.4, seed=seed, jag=0.35)
         # Phlegethon, between its banks, flames running on it.
@@ -372,45 +247,44 @@ def violence(rng):
             arms = ARMS[rng.choice(('up', 'fist', 'fist', 'claw'))]
             put(river, man(rng.choice(('cab_red', 'skin_red', 'stone_red')), arms, girth=rng.uniform(1.0, 1.3)), a, rng.uniform(12.3, 13.5), y - 0.9,
                 rng.uniform(-35, 35), 1.25)
-        # The wood, on the far bank: each tree its own, lashing from the root.
-        for i, a in enumerate(arc(8, rng, 0.35)):
-            side = 1 if (i + j) % 2 else -1
-            m.piece('tree', thorn_tree(rng), at(a, rng.uniform(13.9, 14.4), y), face_in(a, rng.uniform(0, 360)),
-                    beat={'Turn': [7.0 * side, 0.0, 10.0 * side], 'Sway': True, 'Every': 2.0, 'Phase': float(i % 2), 'Calm': 0.08})
-            # Played badly a harpy clings in it, wings up, tearing at it; played well she is driven
-            # off, up into the air over the river.
+        # Fixed roots, crooked crowns with staggered recoil. The bird flies
+        # out of the same fork when the player recovers.
+        for i, a in enumerate(arc(8, rng, .35)):
+            r, h = rng.uniform(14., 14.5), rng.uniform(.85, 1.17)
+            yaw = rng.uniform(-22, 22)
+            put(m, I.mesh('Blackthorn'), a, r, y, yaw, (1., h, 1.))
+            for side, limb in ((-1, 'BoughL'), (1, 'BoughR')):
+                angle = a - .36 / r
+                m.piece(limb, I.mesh(limb), at(angle, r, y + (2.65 + .4 * side) * h),
+                        face_in(a, yaw + 16 * side), scale=h,
+                        beat={'Turn': [23., 0., 18. * side], 'Every': 2.,
+                              'Phase': (i % 2) + .14 * side, 'Calm': .04})
             if i % 4 != 3:
-                put(biting, harpy('perch'), a + rng.uniform(-0.05, 0.05), 13.5, y + rng.uniform(2.6, 4.2), rng.choice((-60, 60)) + rng.uniform(-20, 20), 1.35)
-                put(flown, harpy('fly'), a + rng.uniform(-0.1, 0.1), rng.uniform(11.5, 13.0), y + rng.uniform(7.0, 10.0), rng.uniform(-50, 50), 1.45,
-                    (rng.uniform(-20, 10), 0, rng.uniform(-15, 15)))
+                m.rig('Harpy', at(a, 11.95, y + 6.25 * h), face_in(a, yaw + 34), 1.18,
+                      speed=.82 + .059 * i, mood={'Offset': [2. * math.cos(a), -2.6 * h, 2. * math.sin(a)], 'Seconds': .68},
+                      beat={'Offset': [0., -.38, 0.], 'Turn': [18., 0., 0.], 'Every': 2., 'Phase': i % 2})
         # The burning sand at the front, flakes of fire on it.
         band(m, y + 0.12, 9.95, 11.7, 'bone_dark')
         for a in arc(14, rng, 0.5):
             r = rng.uniform(10.3, 11.4)
-            put(dance, skeleton('dance'), a, r, y, rng.uniform(-40, 40), 1.25)
+            yaw = rng.uniform(-40, 40)
+            if j == 0 or abs(math.degrees(a) - 135.) > 17.:
+                put(dance, skeleton('dance'), a, r, y, yaw, 1.25)
             put(dead, skeleton('dead'), a + rng.uniform(-0.04, 0.04), r, y + 0.2, rng.uniform(0, 360), 1.25, (-90, 0, 0))
+        if j == 1:
+            for i, deg in enumerate((123., 135., 147.)):
+                a = math.radians(deg)
+                m.rig('BoneDance', at(a, 10.83, y + .12), face_in(a, 14. * (1 - i)), 1.21,
+                      beat={'SyncSequence': True, 'Every': 4., 'Phase': float(i)}, mood={'Show': 'Good'})
+            for i, deg in enumerate((116., 130., 141., 154.)):
+                a = math.radians(deg)
+                m.rig('Watchfire', at(a, 11.88, y - .72), face_in(a), .56, speed=.7 + i * .18)
         for a in arc(30, rng, 0.5):
             put(g, flame(), a, rng.uniform(10.0, 11.6), y, rng.uniform(0, 360), (rng.uniform(0.25, 0.5), rng.uniform(0.3, 0.9), rng.uniform(0.25, 0.5)))
     return period, m, g
 
 
 # ---- 8. Fraud -----------------------------------------------------------------------------------
-def _whipper():
-    """A horned demon of the first ditch, his whip hand up and the lash curling out behind him."""
-    d = horned(man('crimson', ((-0.32, 0.95, 0.15), (0.36, 1.95, -0.15)), feet=STRIDE), wings=None)
-    d.tube([(0.36, 1.95, -0.15), (0.5, 2.45, -0.6), (0.75, 2.55, -1.4), (0.95, 2.0, -2.2), (1.05, 1.2, -2.5), (1.0, 0.6, -2.3)],
-           [0.04, 0.035, 0.03, 0.022, 0.015, 0.0], 'black', 3, caps=False)
-    return d
-
-
-def _swordsman():
-    """The demon of the ninth ditch who splits the sowers of discord, his sword up over his head."""
-    d = horned(man('horn', ((-0.1, 2.15, 0.25), (0.1, 2.15, 0.25)), feet=STRIDE, girth=1.25), wings='wing_dark')
-    d.box((0, 3.25, 0.3), (0.16, 2.1, 0.05), 'chrome')
-    d.box((0, 2.25, 0.27), (0.55, 0.08, 0.1), 'iron')
-    return d
-
-
 def _legs():
     """A simoniac, head down in his hole in the rock: hips at the hole, legs kicking, soles up."""
     t = Folk('legs')
@@ -530,10 +404,9 @@ def fraud(rng):
     for k, a in enumerate(arc(16, rng, 0.4)):
         way = 1 if k % 2 else -1
         put(walkers, man(rng.choice(('bone', 'drum_skin')), ARMS['swing'], STRIDE, lean=10), a, 11.7 if way > 0 else 13.5, y, 90 * way + rng.uniform(-10, 10), 1.2)
-    whipper = _whipper()
-    for k, a in enumerate(arc(3, rng, 0.2)):
-        m.piece('d1_whipper', whipper, at(a, 12.6, y), face_in(a, 90 if k % 2 else -90),
-                beat={'Turn': [18.0, 0.0, 0.0], 'Every': 1.0, 'Sharp': True}, scale=1.35)
+    for k, a in enumerate(arc(3, rng, .2)):
+        m.rig('Lash', at(a, 12.6, y), face_in(a, 90 if k % 2 else -90), 1.29,
+              beat={'SyncSequence': True, 'Every': 2., 'Phase': k % 2})
     # 2. The flatterers in the dung.
     y = tops[1]
     for a in arc(14, rng, 0.5):
@@ -571,10 +444,9 @@ def fraud(rng):
         put(grafters, soul('soot', 'reach'), a, rng.uniform(12.2, 14.6), y - 1.3, rng.uniform(0, 360), 1.25)
     # The Malebranche stand on the lip with their backs to the drop, hooking at the grafters
     # behind them, so that a camera among the grafters sees their faces and their hooks.
-    hooker = _fiend()
-    for k, a in enumerate(arc(4, rng, 0.3)):
-        m.piece('d5_malebranche', hooker, at(a, 11.3, y), face_in(a, 180 + rng.uniform(-30, 30)),
-                beat={'Turn': [22.0, 0.0, 0.0], 'Every': 1.0, 'Phase': 0.5 * (k % 2), 'Sharp': True}, scale=1.5)
+    for k, a in enumerate(arc(4, rng, .3)):
+        m.rig('Jab', at(a, 11.3, y), face_in(a, 180 + rng.uniform(-30, 30)), 1.38,
+              beat={'SyncSequence': True, 'Every': 1., 'Phase': .5 * (k % 2)})
     # 6. The hypocrites, crawling round in their gilded lead, and Caiaphas staked across their road.
     y = tops[5]
     hypocrites = m.crowd('d6_hypocrites', beat={'Offset': [0.0, -0.08, 0.0], 'Turn': [0.0, 0.6, 0.0], 'Every': 2.0, 'Calm': 0.1}, head_beat=nod)
@@ -594,10 +466,8 @@ def fraud(rng):
         snake = [(0.5 * k, 0.08, 0.35 * math.sin(k * 1.7)) for k in range(7)]
         put(m, Mesh('snake').tube(snake, [0.03, 0.1, 0.11, 0.11, 0.1, 0.07, 0.0], 'sign_green', 4, caps=False), a, rng.uniform(11.0, 14.4), y, rng.uniform(0, 360))
     for a in arc(2, rng, 0.3):      # a great serpent reared up
-        s = [(0, 0.0, -0.8), (0.4, 0.9, -0.2), (-0.3, 2.0, 0.1), (0.2, 3.0, 0.3), (0.0, 3.6, 0.8)]
-        rear = Mesh('serpent').tube(s, [0.32, 0.3, 0.26, 0.22, 0.18], 'sign_green', 6)
-        rear.blob((0.0, 3.65, 1.05), 0.28, 'sign_green', 0, scale=(0.9, 0.6, 1.4))
-        put(m, rear, a, 14.6, y, rng.uniform(-20, 20), 1.2)
+        m.piece('Serpent', I.mesh('Adder'), at(a, 14.6, y), face_in(a, rng.uniform(-20, 20)), 1.2,
+                beat={'Turn': [4., 0., 12.], 'Sway': True, 'Every': 4.})
     # 8. The false counsellors, each in his flame.
     y = tops[7]
     counsellors = m.crowd('d8_counsellors', beat={'Offset': [0.0, 0.2, 0.0], 'Every': 1.0, 'Calm': 0.15})
@@ -613,10 +483,9 @@ def fraud(rng):
     sowers = m.crowd('d9_sowers', beat={'Offset': [0.0, -0.12, 0.0], 'Turn': [0.0, -0.8, 0.0], 'Sway': True, 'Every': 2.0, 'Calm': 0.15}, head_beat=nod)
     for k, a in enumerate(arc(13, rng, 0.35)):
         put(sowers, _sower(rng, 'head' if k == 6 else 'split'), a, rng.uniform(11.6, 13.6), y, 90 + rng.uniform(-20, 20), 1.25)
-    sword = _swordsman()
-    for k, a in enumerate(arc(2, rng, 0.2)):
-        m.piece('d9_sword', sword, at(a, 13.9, y), face_in(a, -60 if k else 60),
-                beat={'Turn': [28.0, 0.0, 0.0], 'Every': 2.0, 'Phase': float(k), 'Sharp': True}, scale=1.55)
+    for k, a in enumerate(arc(2, rng, .2)):
+        m.rig('Cleave', at(a, 13.9, y), face_in(a, -60 if k else 60), 1.47,
+              beat={'SyncSequence': True, 'Every': 2., 'Phase': float(k)})
     # 10. The falsifiers in their heaps, and those still able to sit up scratching.
     y = tops[9]
     falsifiers = m.crowd('d10_falsifiers', beat={'Offset': [0.0, 0.08, 0.0], 'Every': 1.0, 'Calm': 0.1}, head_beat=nod)
@@ -639,31 +508,13 @@ def _frozen(rng, arms, depth, tilt=0.0):
     ICE_MAN): his origin depth under the ice, and a collar of ice heaped round him where he goes in.
     Blue with the cold, dark eyes and mouth, so that he reads against the white."""
     t = man('sky', ARMS[arms], lean=tilt)
-    t.head.blob((0, 1.67, -0.05), 0.125, 'navy', 0, scale=(1.05, 0.75, 1.0))     # hair
-    t.head.box((0, 1.65, 0.13), (0.16, 0.04, 0.03), 'navy')                       # eyes
-    t.head.box((0, 1.57, 0.13), (0.07, 0.05, 0.03), 'navy')                       # mouth, open
-    t.blob((0, depth / ICE_MAN, 0), 0.34, 'cloud', 0, 0.3, 2.0, int(rng.uniform(0, 99)), (1.2, 0.35, 1.1))
+    t.merge(I.mesh('Frost'), (0., depth / ICE_MAN, 0.), (0., rng.uniform(-45, 45), 0.), 1.4)
     return t
 
 
 def _face_in_ice(rng):
-    """Judecca: nothing of him out of the ice but his face, turned up, and a hand."""
-    t = Folk('face')
-    t.head.blob((0, 0.05, 0), 0.17, 'sky', 0, scale=(0.9, 0.55, 1.15))
-    t.head.blob((0, 0.13, 0.05), 0.05, 'navy', 0, scale=(2.2, 0.6, 0.8))        # shut eyes, under frost
-    t.head.blob((0, 0.12, -0.08), 0.04, 'navy', 0, scale=(1.4, 0.8, 1.0))       # the mouth
-    x = rng.choice((-0.45, 0.45))
-    t.tube([(x, -0.3, 0.1), (x * 1.1, 0.35, 0.2), (x * 1.2, 0.62, 0.22)], [0.07, 0.06, 0.04], 'sky', 4, caps=False)
-    return t
-
-
-def _horns(rng):
-    """A forearm out of the ice, its hand making the horns."""
-    t = Folk('horns')
-    t.tube([(0, -0.4, 0), (0.05, 0.3, 0.05), (0.06, 0.55, 0.06)], [0.08, 0.065, 0.06], 'sky', 4, caps=False)
-    t.box((0.06, 0.6, 0.06), (0.14, 0.12, 0.08), 'sky')
-    for x in (-0.03, 0.12):
-        t.tube([(x, 0.62, 0.06), (x, 0.84, 0.07)], [0.025, 0.018], 'sky', 3, caps=False)
+    t = Folk('face').merge(I.mesh('Frost'))
+    t.head.merge(face('sky', rng.randrange(3)), (0., .043, .01), (-74, 0, 0))
     return t
 
 
@@ -692,8 +543,6 @@ def treachery(rng):
         put(m, bonds, a, 14.4, 0.0)
     # The lake: four terraces of it.
     zones = ((62.0, 'chest'), (44.0, 'shoulders'), (26.0, 'chin'), (8.0, 'face'))
-    good = m.crowd('ice_horns', beat={'Offset': [0.0, 0.25, 0.0], 'Every': 1.0, 'Sharp': True}, mood={'Show': 'Good'})
-    bad = m.crowd('ice_clawing', mood={'Show': 'Bad'})
     for j, (y, deep) in enumerate(zones):
         ledge(m, y, 10.4, 'feather_tip', thick=2.4, seed=32 + j, jag=0.7)
         frozen = m.crowd(f'ice_{deep}', beat={'Offset': [0.0, 0.1, 0.0], 'Every': 1.0, 'Calm': 0.0},
@@ -716,14 +565,20 @@ def treachery(rng):
             for a in arc(7, rng, 0.5):
                 r, yaw = rng.uniform(11.0, 14.2), rng.uniform(-30, 30)
                 hand = ICE_MAN * (2.0 if deep == 'face' else 1.0)
-                put(good, _horns(rng), a, r, y, yaw, hand)
-                put(bad, man('sky', ARMS['claw'], head=False), a, r, y - 1.3 * hand, yaw, hand, (-15, 0, 0))
+                # Identical wrist origin for both poses. Never scale the
+                # entire ring of arms down through the note highway.
+                for name in ('Horns', 'Claw'):
+                    rocking = name == 'Horns'
+                    m.piece(name, I.mesh(name), at(a, r, y), face_in(a, yaw), hand,
+                            beat={'Turn': [-15., 0., 9.], 'Offset': [0., .19, 0.], 'Every': 1.} if rocking else
+                                 {'Turn': [9., 0., 0.], 'Sway': True, 'Every': 3., 'Phase': yaw / 30.},
+                            mood={'Show': 'Good' if rocking else 'Bad'})
         for a in arc(9, rng, 0.5):
             r, h = rng.uniform(13.8, 15.4), rng.uniform(1.2, 3.8)
-            put(m, Mesh('shard').tube([(0, -0.2, 0), (rng.uniform(-0.5, 0.5), h, rng.uniform(-0.5, 0.5))], [0.32 * h / 2.0, 0.0], 'white', 4, caps=False), a, r, y)
+            put(m, I.mesh('CrownIce'), a, r, y, rng.uniform(-38, 38), (.55 * h, h, .55 * h))
     # Icicles under every shelf, lit from inside.
     for top, r0 in [(80.0 - 2.0, 13.0)] + [(y - 2.4, 11.0) for y, _ in zones]:
         for a in arc(26, rng, 0.5):
             h = rng.uniform(1.5, 6.0)
-            put(g, Mesh('icicle').tube([(0, 0, 0), (0, -h, 0)], [0.28, 0.0], 'sky', 4, caps=False), a, rng.uniform(r0, r0 + 2.0), top)
+            put(g, I.mesh('Gorge'), a, rng.uniform(r0, r0 + 2.), top, scale=(.84, h, .84))
     return period, m, g

@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "CerberusSits",
  "FrameRate": 30,
- "DurationFrames": 423,
+ "DurationFrames": 411,
  "Tracks": [
   {
    "Binding": "Body",
@@ -13,14 +13,14 @@
      "Frame": 0,
      "Value": [
       3.72699,
-      -717.73684,
+      -694.40351,
       16.90933,
       0
      ],
      "Interpolation": "Linear"
     },
     {
-     "Frame": 423,
+     "Frame": 411,
      "Value": [
       3.72699,
       104.76316,
@@ -47,7 +47,7 @@
      "Interpolation": "Linear"
     },
     {
-     "Frame": 423,
+     "Frame": 411,
      "Value": [
       0.0,
       -0.9914449,

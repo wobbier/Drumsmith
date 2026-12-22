@@ -159,10 +159,10 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
     // state (band_ flags: VenueShow::UpdateStoryBand) is each song's to set, and so are the sky's
     // keys (VenueShow::UpdateStorySky): a song's sky_31 is a key in its own sky even when an
     // earlier song's sky passed through the same hour. The crowd's (crowd_gone), the
-    // picture's (tv_off, lens_, cross_) and the cameras' shake (ride_) are each song's too: the next song
+    // picture's (tv_off, lens_, cross_), motion speed (rush_) and camera shake (ride_) are each song's too: the next song
     // has its house and a steady, straight picture back.
     const auto own = []( const std::string& inFlag ) {
-        for( const char* prefix : { "band_", "sky_", "alt_", "cover_", "towers_", "clear_", "heaps_", "high_", "north_", "detail_", "crowd_", "tv_", "ride_", "lens_", "cross_" } )
+        for( const char* prefix : { "band_", "sky_", "alt_", "cover_", "towers_", "clear_", "heaps_", "high_", "north_", "detail_", "crowd_", "tv_", "ride_", "lens_", "cross_", "rush_" } )
         {
             if( inFlag.rfind( prefix, 0 ) == 0 )
             {

@@ -2951,7 +2951,9 @@ void Director::Update( double inSeconds, float inDeltaTime )
             // cut already in progress for a moment: the story shot holds (at its end) until it.
             double until = shot.Until;
             const auto next = std::upper_bound( m_cuts.begin(), m_cuts.end(), static_cast<float>( shot.Until ), []( float t, const Cut& c ) { return t < c.Time; } );
-            if( next != m_cuts.end() && next->Time - shot.Until < kStoryCutGuard )
+            // A linear camera rides moving scenery. Holding its last frame lets the ledge
+            // run through the lens (over 100 metres in a second at the bottom of the pit).
+            if( !shot.Linear && next != m_cuts.end() && next->Time - shot.Until < kStoryCutGuard )
             {
                 until = next->Time;
             }
