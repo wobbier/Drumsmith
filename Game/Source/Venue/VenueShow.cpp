@@ -2519,6 +2519,15 @@ void VenueShow::UpdateBeats( double inSeconds )
         {
             const double turns = ( beat - marker->Phase ) / std::max( marker->Every, 0.05f );
             const float at = static_cast<float>( turns - std::floor( turns ) );
+            if( marker->SyncSequence )
+            {
+                // The clip contains both anticipation and recovery. Sampling the pulse
+                // amplitude here would play the strike backwards on the way out.
+                if( Sequence* clip = prop.Entity->TryGetComponent<Sequence>() )
+                {
+                    clip->Seek( at * clip->GetDuration() );
+                }
+            }
             if( marker->Sway )
             {
                 amount = std::sin( at * 6.2831853f );
@@ -2987,10 +2996,14 @@ double VenueShow::StoryFlagTime( const std::string& inFlag ) const
 
 void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSeconds )
 {
+    // A moment at zero is visible through the count-in. Hold its one-shot at
+    // the start until zero, while keeping previous songs' clips at the end.
+    if( inSet && ioProp.Mode == VenueStory::Motion::Play && inSeconds < 0.0 && ioProp.WhenSet && VenueRegistry::Story().Flags.count( ioProp.Flag ) == 0 )
+    {
+        inSet = false;
+    }
     const bool first = ioProp.Shown < 0.f;
     ioProp.Shown = inSet ? 1.f : 0.f;
-    // The song's clock left the clips behind since the last frame (UpdateStory).
-    const bool jumped = !first && m_storyRetime;
     if( ioProp.Mode == VenueStory::Motion::Clock )
     {
         // Held to the song's clock from the flag's landing, whatever the frame rate, a pause or a
@@ -3036,15 +3049,17 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
         // back before it, at its start. A seek to after it puts the clip where it would have got
         // to by then, playing on from there (the Earth that sinks away under a climb is as far
         // down as the sky says they are high, wherever the scrubber lands).
-        if( inSet && jumped )
+        if( inSet && ( first || m_storyRetime ) )
         {
-            // A prop shown until its flag lands has been so since before the song.
-            const double since = ioProp.WhenSet ? ( inSeconds - StoryFlagTime( ioProp.Flag ) ) * std::max( sequence->Speed, 0.f ) : 1e9;
+            // A carried flag finished in a previous song. Its clamped time of zero
+            // would replay the departure on a pause or seek near the start of this one.
             const float duration = sequence->GetDuration();
+            const bool carried = !ioProp.WhenSet || VenueRegistry::Story().Flags.count( ioProp.Flag ) > 0;
+            const double since = carried ? duration : ( inSeconds - StoryFlagTime( ioProp.Flag ) ) * std::max( sequence->Speed, 0.f );
             sequence->Pause();
             sequence->Seek( static_cast<float>( std::clamp( since, 0.0, static_cast<double>( duration ) ) ) );
             // (Held there while the clock stands still: it plays on when the song does.)
-            if( since < duration && !m_storyStalled )
+            if( sequence->GetTime() < duration && !m_storyStalled )
             {
                 sequence->Play( false );
             }
@@ -3055,14 +3070,7 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
         }
         else if( inSet && !ioProp.Played )
         {
-            if( first )
-            {
-                sequence->Seek( sequence->GetDuration() );
-            }
-            else
-            {
-                sequence->Play( true );
-            }
+            sequence->Play( true );
         }
         else if( !inSet && ( ioProp.Played || first ) )
         {

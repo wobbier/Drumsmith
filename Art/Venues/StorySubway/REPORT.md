@@ -1,87 +1,65 @@
-# StorySubway: The Last Train Busking Pitch (s02-busking)
+# Bellwoods · The Last Train Busking Pitch
 
-Bellwoods station (made up) after midnight. A tiled platform between the turnstiles (crowd's left) and the stairs up to the street (crowd's right). There's a pillar with a "BUSKING PITCH 4" plate, an amber dot-matrix departure board, and two tracks behind the drummer where two lit carriages wait and then leave. Fluorescent tube rows give a green-white light, sodium orange comes down the stairwell, and the polished terrazzo carries window reflections.
+[Campaign venue](../../../Mods/Campaign/Assets/Venues/StorySubway) · [Blender rehearsal](Bellwoods.blend) · [Train model](Train.blend) · [Shot sheet](Previews/Bellwoods/ShotSheet.jpg)
 
-## Files
+![Harbour pulls out past the busker, exposing the second train](Previews/Bellwoods/Departure.jpg)
 
-- `Tools/Venues/make_story_subway.py`: the generator. It is deterministic; rerun it to rebuild. It also synthesises `Ambience.ogg` once with ffmpeg.
-- `Tools/Venues/story_subway_textures.py`: draws all 18 textures with ImageMagick 7.
-  - The generator draws them only if any are missing; run this file directly to redraw them all.
-  - Redrawing deletes the stale cooked `.png.dds` twins.
-- `Tools/Venues/story_subway_people.py`: the named characters, built from the crowd figure pieces. Each has its own clothes atlas, elbow-bent arms where needed and a Sequence loop.
-- `Assets/Venues/StorySubway/`:
-  - `venue.json`, `StorySubway.lvl`, `Preview.jpg`, and `Ambience.ogg` (40 s of room tone: a rumble, the tubes' 120 Hz hum, a distant train swell).
-  - `Textures/`: tile, the BELLWOODS name band, terrazzo, the tactile edge, three board states, the carriage side plus its glow mask, posters, the line map, the cardboard sign, the cafe transfer, the case lining, the tunnel.
-  - `Models/`: the four characters' pieces, with `README.md` giving their provenance.
-  - `Motion/*.sequence`: MugBob, HandsUp, HandsUpLate, Clap, Watch.
-- `Art/Venues/StorySubway/shoot.sh`: the capture helper. It runs through the flock on display :102.
-- `Art/Venues/StorySubway/Previews/`: the six previews.
-- `Art/Venues/StorySubway/NEEDS.md`: one non-blocking wish.
+The drummer plays alone at Pitch 4. The fluorescent tubes stay on as the station empties. Warm windows sweep off to the right, then the last blue car clears the skyline mosaic. By the time the board reads SERVICE ENDED, the little audience is still there.
 
-## What each flag does
+## In the game
 
-| Flag | Change |
-|------|--------|
-| commuter_at_pillar | The mustard-scarf commuter (Mother_02, PolygonTown_02_B) appears under the departure board beside the pitch pillar. They bob to the stomp-stomp-clap holding a steel travel mug, with a tote at their feet and a light catching the mug. |
-| first_train_gone | Carriage A (near track: two lit cars, wall to wall, with passenger silhouettes) collapses over 3.5 s into the right tunnel. Its window spill and the window reflections on the floor go with it, and carriage B shows on the far track. The board changes from "1 EASTBOUND NOW" to "2 WESTBOUND 1 MIN / LAST TRAIN TONIGHT". |
-| family_at_pitch | Two kids dance hands-up by the bucket. With them come a scooter, a backpack and a "patch of light" lamp. Their mum appears on the 7th step of the stairs, arms folded, with a shopping bag. |
-| second_train_gone | Carriage B leaves into the left tunnel, taking its spill and reflections, which reveals the lit BELLWOODS tile wall and posters. The right signal turns from green to red. The board changes to "SERVICE ENDED / FIRST TRAIN 05:58". Mum leaves the stairs and claps by the bucket. |
-| tip_in_case | The drilled loonie, the handwritten cafe transfer ("Cafe Lune, Fri 9pm, ask for Ruth, you're good -M") and four coins appear on the case's red lining, under a warm pool of light. |
+| Down from Bellwoods Avenue | At the foot of the stairs |
+|---|---|
+| ![Looking down the handrail into the station](Previews/Bellwoods/Stairs.jpg) | ![The busker comes into view on the platform](Previews/Bellwoods/Pitch.jpg) |
+| **Before the first departure** | **After the last train** |
+| ![The clock shows 23:52 above the pitch](Previews/Bellwoods/Platform.jpg) | ![Bellwoods at 00:31 with the full mural exposed](Previews/Bellwoods/ServiceEnded.jpg) |
+| **The Night Owl counter** | **The first listener** |
+| ![The vendor serves one last coffee](Previews/Bellwoods/NightOwl.jpg) | ![A commuter with a steel mug stops by the pillar](Previews/Bellwoods/Commuter.jpg) |
+| **By the stairs** | **Westway pulls away** |
+| ![The kids sway by the scooter while Mum watches from the stairs](Previews/Bellwoods/FrontRow.jpg) | ![The tail of the westbound train clears the pitch](Previews/Bellwoods/LastTrain.jpg) |
 
-## Band and kit
+The camera follows the handrail down from Bellwoods Avenue on a fixed 53° lens. The drummer comes into view as the camera clears the stairs. The director uses 19 station and performance marks, eight entrance marks and 17 keys for the five story moves. The commuter, family and tip inserts become available as their subjects arrive.
 
-- **Spots:** Drummer only, at (0, 0, 3.05), which matches OnStage `drums`.
-- **Kit dressing** (the kit is the fixed model; this is all to the drummer's right):
-  - an upturned milk crate with the orange bucket on it;
-  - a second crate with the practice pad, a phone and a speaker;
-  - a stick bag;
-  - a cardboard "FIRST TIME BUSKING! thank you :)" sign;
-  - the open case, which starts with one seed coin.
+Each person on the platform has an individual animation. The vendor works the counter and a traveller checks the board while the music plays. Only a few people take up the rhythm. All 28 station fixtures stay steady. The passing windows, tail lamps and their reflections move with each train.
 
-## Crowd
+### Rehearsal timeline
 
-There are 14 heads at a full house, arranged as a busker's semicircle that leaves a sight line to the pitch:
+Open [Bellwoods.blend](Bellwoods.blend) in camera view. Frame 0 shows the whole platform. Frames 1–289 rehearse the entrance. The remaining moves play back to back at 30 fps. In the campaign, each runs at its own song's cue.
 
-- 2 Posed knots of 3 each, left and right;
-- a Mob of 6 "off the last train";
-- a Mob of 2 by the stairs.
+| Song | Flag | Frames | Action |
+|---|---|---:|---|
+| 1 | `commuter_at_pillar` | 290–451 | The camera comes down from the board to the mustard scarf and bobbing mug. |
+| 2 | `first_train_gone` | 452–646 | Harbour leaves to the right. A rider looks up at the board and pauses to listen. |
+| 3 | `family_at_pitch` | 647–802 | One child sways and the other copies the gesture a moment later. Mum watches from the stairs. |
+| 4 | `second_train_gone` | 803–1027 | Westway leaves to the left. Mum comes down seven steps to clap beside the kids. |
+| 5 | `tip_in_case` | 1028–1165 | Push into the open case for the drilled loonie and the invitation to Café Lune. |
 
-## Cameras
+![The handwritten transfer and drilled loonie on the red case lining](Previews/Bellwoods/Transfer.jpg)
 
-- **Main shots:**
-  - Wide `platform-wide`;
-  - Crane `over-the-turnstiles`;
-  - Desk `booth-long-lens` (30 degrees);
-  - Close `sticks-and-bucket`.
-- **Custom:**
-  - `commuter`;
-  - `tip-case` (the final beat);
-  - `along-the-train`;
-  - `family`;
-  - `from-the-stairs`;
-  - `board-and-pillar`.
-- **Intro:** `arrival/01..06`, a walk down the stairs from the street to the pitch.
+The game stills above come from Havana's Game View with the HUD off. The [Blender shot sheet](Previews/Bellwoods/ShotSheet.jpg) shows blocking with a 120 BPM reference drummer and a rigid figure following Mum's path. Use the game to check her footwork, chart performance and show lighting.
 
-## Lights
+## Editing and rebuilding
 
-- **Show lights: 27 of the 40 allowed.**
-  - 18 Static:
-    - the directional "tube key", the only shadowed light;
-    - 10 fluorescent Bar lights;
-    - the sodium stairwell spot and its bounce;
-    - the booth lamp and the vending machine glow;
-    - the name-wall wash and 2 trackside lamps.
-  - 4 Wash: around the pitch.
-  - 1 Spot: the tube over the pitch.
-  - 2 Blinder: headlamp glare from the tunnel mouths.
-  - 2 Strobe: buzzing tubes.
-- **Plain lights under story groups:** about 14 (train spill, signals, the mug light, the family's patch, the tip glow). The board glow is a plain light too, but it is not gated.
-- No VenueShowLight is gated.
+The [station generator](../../../Tools/Venues/make_story_subway.py) places the set and lights. Edit [camera paths](../../../Tools/Venues/story_subway_cameras.py), [cast](../../../Tools/Venues/story_subway_people.py), [footsteps](../../../Tools/Venues/story_subway_steps.py) or [train assembly](../../../Tools/Venues/story_subway_trains.py) there and regenerate. See the [model notes](../../../Mods/Campaign/Assets/Venues/StorySubway/Models/README.md) for the other sources.
 
-## What I couldn't do
+For a change to the train mesh, edit [Train.blend](Train.blend) and export from the repository root. Keep the materials' `train_part` and `town_pixel` properties. Both destination boards export even if one is hidden.
 
-- **The trains don't slide.** A story group can only grow or shrink from its pivot. Each carriage's pivot sits past its tunnel mouth, so it collapses toward the tunnel. That reads as pulling out, but it is not a true slide (see NEEDS.md).
-- **The figures are posed rigs.** Their arms rotate at the shoulder, with the elbow bend baked into the mesh. There is no skinned animation.
-- **The capture budget was tight** (8 shots in total), so there were few iteration passes.
-  - `wide_song1_start` and `wide_song3` were taken before the final crowd-area move, which shifted the front knots back to clear the pitch.
-  - The commuter and kids are fully visible in `wide_song5_end`, `commuter` and `drummer`.
+```sh
+blender -b --factory-startup Art/Venues/StorySubway/Train.blend --python-exit-code 1 -P Art/Venues/StorySubway/export_train.py
+```
+
+Run these steps from the root to regenerate and check the playable venue. If you change the artwork, run `python3 Tools/Venues/story_subway_textures.py` first with ImageMagick 7, Noto Sans and Liberation Mono available. A normal rebuild reuses the existing textures and 40-second ambience loop.
+
+```sh
+python3 Tools/Venues/make_story_subway.py
+python3 Tools/Venues/check_venue.py Mods/Campaign/Assets/Venues/StorySubway
+python3 Tools/Venues/test_story_subway.py
+```
+
+The packed Blender scene is a rehearsal of the generated level. To rebuild it in Blender 5.3, choose an unused output path. The script reuses the [Backyard layout importer](../Backyard/build_layout.py) and its seated drummer legs.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P Art/Venues/StorySubway/build_layout.py -- /tmp/Bellwoods-review.blend
+```
+
+See [playback checks](NEEDS.md) for reproducible camera and seek positions. The original PNGs directly under `Previews/` show the previous set.

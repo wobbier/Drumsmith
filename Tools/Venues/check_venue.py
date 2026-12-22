@@ -5,7 +5,7 @@
 
 Checks: venue.json keys and files, scene format v2, unique GUIDs, every Parent exists (and comes
 before its child), registered component type names, asset paths exist (relative to the repo
-root, Engine/ for engine assets, or the venue folder), exactly one VenueInfo, exactly one Drummer
+root, the campaign mod for story venues, Engine/ or the venue folder), exactly one VenueInfo, exactly one Drummer
 VenueSpot, no more than one shadowed light, no more than 40 VenueShowLights, no current Camera,
 no scripts / UI documents / Cores. Exits 1 on any error; warnings don't fail.
 """
@@ -14,9 +14,12 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_paths
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 ASSET_EXT = {".obj", ".fbx", ".png", ".jpg", ".jpeg", ".dds", ".tga", ".hdr", ".wav", ".ogg", ".mp3",
-             ".mat", ".prefab", ".rml", ".assbin", ".glb", ".gltf"}
+             ".mat", ".prefab", ".rml", ".assbin", ".glb", ".gltf", ".sequence"}
 MAX_SHOW_LIGHTS = 40
 MAX_SHADOWED = 1
 BANNED = {"ScriptComponent", "UIDocument"}
@@ -53,6 +56,8 @@ def strings(node):
 
 
 def resolve(path, folder):
+    if folder.startswith(content_paths.CAMPAIGN + os.sep) and content_paths.campaign_owns(path):
+        return os.path.exists(content_paths.physical(path))
     for base in (ROOT, os.path.join(ROOT, "Engine"), folder):
         if os.path.exists(os.path.join(base, path)):
             return True

@@ -328,6 +328,8 @@ public:
     // One move every this many beats, and how many beats late it starts.
     float Every = 1.f;
     float Phase = 0.f;
+    // Sample the local Sequence over the whole beat cycle, including its wind-up.
+    bool SyncSequence = false;
     bool Sway = false;
     // Out at once on the beat and straight back, with no gathering before the next: a blip (the
     // trace on a heart monitor), not a nod.

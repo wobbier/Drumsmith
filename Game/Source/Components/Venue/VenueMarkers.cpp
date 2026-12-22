@@ -109,6 +109,7 @@ ME_REFLECT_BEGIN( VenueBeat )
     ME_FIELD( Offset ).Tooltip( "Where the entity is at the peak of each move, from its resting position (metres, in its parent's space)" );
     ME_FIELD( Every ).Range( 0.25f, 16.f ).Tooltip( "One move every this many beats" );
     ME_FIELD( Phase ).Range( 0.f, 16.f ).Tooltip( "How many beats late the move starts (0.5: on the off-beat)" );
+    ME_FIELD( SyncSequence ).Tooltip( "Run this entity's Sequence once per cycle of Every beats, shifted by Phase. Use Beat as the trigger and bind the moving children." );
     ME_FIELD( Sway ).Tooltip( "Off: out on the beat and back, like a nod. On: smoothly to Offset and to its opposite, like a sway" );
     ME_FIELD( Sharp ).Tooltip( "Out at once on the beat and straight back, with no gathering before the next: a blip, like a heart monitor's trace" );
     ME_FIELD( Turn ).Unit( Reflection::Unit::Degrees ).Tooltip( "How far it is turned at the peak of each move (degrees about its own origin, on top of its rotation): a cage swinging from its chain" );

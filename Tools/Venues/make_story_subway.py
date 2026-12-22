@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""Builds Assets/Venues/StorySubway/: story set 02, "The Last Train Busking Pitch" (s02-busking).
+"""Builds Mods/Campaign/Assets/Venues/StorySubway/: story set 02, "The Last Train Busking Pitch" (s02-busking).
 
     python3 Tools/Venues/make_story_subway.py
 
-Bellwoods station after midnight: a tiled platform between the turnstiles (crowd's left) and the
+Bellwoods station around midnight, on a tiled platform between the turnstiles (crowd's left) and the
 stairs up to the street (crowd's right), a pillar with the licensed busking-pitch plate, the
-departure board, and two tracks behind the drummer where two lit carriages wait and leave. The
+departure board, and two tracks behind the drummer where two lit trains wait and leave. The
 drummer busks alone on the kit with an orange bucket and a practice pad on upturned crates and an
-open case for tips. Story flags (Design/Story-Mode-Setlists.json):
+open case for tips. The campaign flags come from Mods/Campaign/Assets/Progression/Story.json.
 
   commuter_at_pillar  the mustard-scarf commuter stops under the board, mug in hand
-  first_train_gone    carriage A on the near track pulls out into the right tunnel; board 1 -> 2
-  family_at_pitch     two kids dance by the bucket; their mum watches from the stairs
-  second_train_gone   carriage B on the far track leaves to the left, the BELLWOODS wall shows,
+  first_train_gone    Harbour on the near track pulls out into the right tunnel, board 1 -> 2
+  family_at_pitch     two kids dance by the bucket while their mum watches from the stairs
+  second_train_gone   Westway on the far track leaves to the left, the BELLWOODS wall shows,
                       the signal turns red, board 2 -> 3, mum comes down to clap by the bucket
   tip_in_case         the drilled loonie and the cafe transfer in the case, in a warm pool of light
 
 Deterministic: rerunning gives the same bytes (textures need ImageMagick 7; without it the PNGs
 on disk are kept).
 """
+import json
 import math
 import os
 import shutil
@@ -30,19 +31,22 @@ from venuegen import Scene, look_rotation, venue_folder, write_venue_json, vec, 
 import story_subway_textures as textures  # noqa: E402
 import story_subway_people as people  # noqa: E402
 
+import story_subway_ironwork as iron  # noqa: E402
+from story_subway_cameras import cameras  # noqa: E402
+from story_subway_concourse import concourse  # noqa: E402
+from story_subway_trains import carriage  # noqa: E402
+
 ID = "StorySubway"
 TEX = "Assets/Venues/StorySubway/Textures/"
-VM = "Assets/Models/Venue/"
 
 # Palette
-CEIL = (0.11, 0.115, 0.12)
-CONCRETE = (0.2, 0.2, 0.2)
+CEIL = (0.048, 0.070, 0.099)
 STEEL = (0.5, 0.52, 0.55)
 DARK = (0.03, 0.03, 0.035)
 TEAL = (0.06, 0.3, 0.3)
 MUSTARD = (0.85, 0.58, 0.08)
-FLUO = (0.82, 1.0, 0.9)
-SODIUM = (1.0, 0.55, 0.16)
+FLUO = (0.79, 0.94, 1.0)
+SODIUM = (1.0, 0.57, 0.26)
 WARM = (1.0, 0.86, 0.62)
 
 # Plan (venue metres). Platform floor y 0 from z -13 to the edge at z 4.6; tracks beyond.
@@ -130,16 +134,13 @@ def station(s, root):
             s.slab("Sleeper", g, x, x + 0.24, BED_Y, BED_Y + 0.1, tz - 1.25, tz + 1.25, (0.13, 0.11, 0.1), shadows=False)
             x += 0.75
 
-    # Trackside wall, with the name band and the posters between the trains and the vault.
-    tiled_wall(s, g, "Trackside wall", X0 - 3, X1 + 3, BED_Y, 6.4, ZFAR, ZFAR + 0.3, "z")
-    name = s.box("BELLWOODS name band", g, (0, 2.35, ZFAR - 0.03), (12.8, 2.4, 0.04), (1, 1, 1), rough=0.35, shadows=False)
-    textured(name, "NameWall")
-    for x0, x1 in ((X0 - 3, -6.4), (6.4, X1 + 3)):
-        band = s.slab("Teal band", g, x0, x1, 1.75, 2.95, ZFAR - 0.05, ZFAR - 0.01, (1, 1, 1), rough=0.35, shadows=False)
-        textured(band, "BandTile", ((x1 - x0) / 1.2, 1))
-    for i, (tex, x, w, h) in enumerate((("AdNightLine", -8.4, 1.3, 1.95), ("LineMap", 8.6, 3.0, 1.12))):
-        s.box("Poster frame", g, (x, 1.0 + h / 2 + 3.05 - 1.0, ZFAR - 0.06), (w + 0.12, h + 0.12, 0.03), (0.08, 0.08, 0.09))
-        panel(s, g, "Poster " + tex, tex, (x, 1.0 + h / 2 + 3.05 - 1.0, ZFAR - 0.08), w, h)
+    # The two trains uncover the skyline a little at a time.
+    panel(s, g, "Bellwoods mosaic", "NameWall", (0, 2.48, ZFAR), 24, 6,
+          glow=(1, .95, .83), glow_i=.65, thick=.12, rough=.64)
+    s.slab("Mural plinth", g, -12, 12, BED_Y, -.52, ZFAR-.1, ZFAR+.2, DARK)
+    s.slab("Mural header", g, -12, 12, 5.48, 6.4, ZFAR-.1, ZFAR+.2, CEIL)
+    for y in (-.53, 5.49):
+        s.box("Bronze frame", g, (0, y, ZFAR-.11), (24, .083, .11), MUSTARD, metallic=.56)
     # Vault over the tracks.
     s.slab("Track vault", g, X0 - 3, X1 + 3, 6.4, 6.7, ZEDGE, ZFAR + 0.3, CEIL, shadows=False)
     s.slab("Vault lip", g, X0, X1, CEIL_Y - 0.5, 6.4, ZEDGE - 0.1, ZEDGE + 0.25, (0.16, 0.16, 0.17), shadows=False)
@@ -170,7 +171,16 @@ def station(s, root):
     s.slab("Ceiling", g, X0, X1, CEIL_Y, CEIL_Y + 0.25, STAIR_Z1, ZEDGE, CEIL, shadows=False)
     s.slab("Ceiling", g, X0, sx0, CEIL_Y, CEIL_Y + 0.25, STAIR_Z0, STAIR_Z1, CEIL, shadows=False)
     for z in (-10.5, -6.5, -2.5, 1.5):
-        s.slab("Ceiling beam", g, X0, X1, CEIL_Y - 0.32, CEIL_Y, z - 0.18, z + 0.18, (0.15, 0.15, 0.16), shadows=False)
+        end = sx0 if z == -2.5 else X1
+        s.slab("Ceiling beam", g, X0, end, CEIL_Y-.28, CEIL_Y, z-.18, z+.18, CEIL, shadows=False)
+    # Half-height wall under the posters on the unpaid side.
+    s.box("Back wall dado", g, (0, .62, ZBACK+.03), (22, 1.24, .05), TEAL)
+    s.box("Dado edge", g, (0, 1.24, ZBACK+.04), (22, .04, .07), MUSTARD)
+    for x, art, w, h in [(-6,"AdNightLine",1.28,1.92),(-3.1,"LineMap",3.2,1.2),
+                         (6,"AdGig",1.28,1.92),(8.2,"AdNightLine",1.28,1.92)]:
+        frame = s.entity("Illuminated poster", g, (x,2.40,ZBACK+.11), (0,180,0))
+        s.box("Trim", frame, (0,0,.05), (w+.11,h+.11,.08), DARK)
+        panel(s, frame, art, art, (0,0,0), w, h, glow=WARM, glow_i=.67)
     return g
 
 
@@ -181,6 +191,8 @@ def pillar(s, parent, name, x, z, sign=None):
     b = s.slab("Pillar band", g, -0.4, 0.4, 1.05, 1.47, -0.4, 0.4, (1, 1, 1), rough=0.35, shadows=False)
     textured(b, "BandTile", (0.7, 1))
     s.slab("Pillar foot", g, -0.41, 0.41, 0, 0.14, -0.41, 0.41, (0.1, 0.1, 0.1))
+    for side in (-1,1):
+        panel(s, g, "Station plate", "Enamel", (side*.392,2.59,0), .72, .16, facing="+x", glow=WARM, glow_i=.36)
     if sign:
         panel(s, g, "Pitch plate", sign, (0, 2.05, -0.395), 0.56, 0.56, rough=0.3)
     return g
@@ -192,7 +204,7 @@ def stairs(s, parent):
     for i in range(STEPS):
         x0 = STAIR_X0 + i * STEP_RUN
         top = (i + 1) * STEP_RISE
-        s.slab(f"Step {i + 1}", g, x0, X1 + 0.3, 0, top, STAIR_Z0, STAIR_Z1, (0.36, 0.35, 0.33), rough=0.7, shadows=False)
+        s.slab(f"Step {i + 1}", g, x0, x0+STEP_RUN, 0, top, STAIR_Z0, STAIR_Z1, (0.36, 0.35, 0.33), rough=0.7, shadows=False)
         s.slab("Nosing", g, x0, x0 + 0.05, top - 0.01, top + 0.006, STAIR_Z0, STAIR_Z1, (0.82, 0.62, 0.1), shadows=False)
     # Stringer wall on the crowd side, tiled, and the steel handrail on posts.
     top_x = STAIR_X0 + STEPS * STEP_RUN
@@ -218,53 +230,46 @@ def stairs(s, parent):
     s.slab("Street landing", g, top_x, X1 + 2.5, rise + 0.9, rise + 1.0, STAIR_Z0, STAIR_Z1, (0.24, 0.23, 0.22), shadows=False)
     s.slab("Stairwell roof", g, sx0 - 0.3, X1 + 2.5, 9.5, 9.7, STAIR_Z0 - 0.3, STAIR_Z1 + 0.3, (0.05, 0.05, 0.06), shadows=False)
     glow_box(s, g, "Street lamp glass", (X1 + 0.6, 7.6, (STAIR_Z0 + STAIR_Z1) / 2), (0.5, 0.18, 0.5), SODIUM, 5.0)
-    s.box("EXIT sign", g, (sx0 + 0.6, CEIL_Y - 0.25, (STAIR_Z0 + STAIR_Z1) / 2), (0.05, 0.28, 0.9), (0.05, 0.4, 0.15),
-          emissive=(0.1, 1.0, 0.35), emissive_intensity=2.2, shadows=False)
+    for i in range(2, STEPS, 4):
+        glow_box(s, g, "Riser lamp", (STAIR_X0+i*STEP_RUN-.004, (i+.5)*STEP_RISE, STAIR_Z0+.21),
+                 (.012,.04,.21), SODIUM, 1.2)
     return g
 
 
-def turnstiles(s, parent):
-    g = s.group("Turnstiles and the booth", parent)
-    z = -4.6
-    for i, x in enumerate((-10.2, -9.0, -7.8, -6.6, -5.4)):
-        s.box("Turnstile cabinet", g, (x, 0.5, z), (0.28, 1.0, 1.1), (0.55, 0.56, 0.58), metallic=0.7, rough=0.35)
-        s.box("Cabinet top", g, (x, 1.01, z), (0.3, 0.03, 1.12), (0.12, 0.12, 0.13))
-        glow_box(s, g, "Go arrow", (x + 0.15, 1.04, z - 0.42), (0.02, 0.06, 0.12), (0.2, 1.0, 0.3) if i % 2 == 0 else (1.0, 0.2, 0.12), 2.5)
-        if i < 4:
-            for k, a in enumerate((0, 120, 240)):
-                s.box("Tripod arm", g, (x + 0.42, 0.85, z), (0.5, 0.04, 0.04), STEEL, rot=(a, 0, -20), metallic=0.8, rough=0.3)
-    s.slab("Fare line", g, -11, -4.9, 0.0, 0.006, z - 0.65, z - 0.55, (0.8, 0.6, 0.1), shadows=False)
-    # The collector's booth, empty, its lamp left on.
-    b = s.group("Collector's booth", g, (-9.6, 0, -8.6))
-    s.slab("Booth base", b, -1.2, 1.2, 0, 1.0, -0.9, 0.9, (0.3, 0.32, 0.33))
-    s.slab("Booth roof", b, -1.25, 1.25, 2.3, 2.45, -0.95, 0.95, (0.25, 0.27, 0.28))
-    for xx in (-1.2, 1.15):
-        s.slab("Booth post", b, xx, xx + 0.05, 1.0, 2.3, -0.9, 0.9, (0.2, 0.2, 0.22))
-    glow_box(s, b, "Booth window", (0, 1.65, 0.0), (2.3, 1.25, 1.75), (0.55, 0.5, 0.36), 0.35)
-    glow_box(s, b, "Booth lamp", (0, 2.2, 0), (0.35, 0.05, 0.12), WARM, 4.0)
-    return g
+def blade(s, parent, art, x, z, width, yaw=0):
+    g = s.entity(art, parent, (x,3.31,z), (0,yaw,0))
+    height = width/6.4
+    for side in (-1,1):
+        s.box("Hanger", g, (side*width*.39,.73,0), (.036,1.1,.047), STEEL, metallic=.61)
+    s.box("Frame", g, (0,0,0), (width+.10,height+.10,.15), DARK)
+    panel(s, g, art+" face", art, (0,0,-.08), width, height, glow=(1,1,1), glow_i=1.08)
+    back = s.entity("Reverse", g, (0,0,.08), (0,180,0))
+    panel(s, back, "Station name", "Enamel", (0,0,0), width, height, glow=(1,1,1), glow_i=.83)
 
 
 def dressing(s, parent):
-    """Benches, a bin, a vending machine, posters on the side walls, the clock."""
-    g = s.group("Platform furniture", parent)
-    for x in (-8.8, 7.6):
-        s.prop("Platform bench", g, "Assets/Models/Venue/PlatformBench.obj", (x, 0, 2.7))
-    s.box("Bin", g, (-6.2, 0.45, 2.9), (0.55, 0.9, 0.55), (0.2, 0.22, 0.22), shape="Cylinder", metallic=0.5, rough=0.5)
-    s.box("Bin lid", g, (-6.2, 0.92, 2.9), (0.6, 0.06, 0.6), (0.08, 0.08, 0.09), shape="Cylinder")
-    vend = s.group("Vending machine", g, (-10.45, 0, -1.6))
-    s.box("Vending body", vend, (0, 0.95, 0), (0.8, 1.9, 1.0), (0.55, 0.08, 0.1), rough=0.5)
-    glow_box(s, vend, "Vending front", (0.41, 1.15, -0.12), (0.02, 1.25, 0.62), (1.0, 0.86, 0.7), 1.6)
-    glow_box(s, vend, "Vending slot", (0.41, 1.2, 0.33), (0.02, 0.3, 0.12), (0.4, 0.8, 1.0), 2.0)
+    g = s.group("Enamel signs and signals", parent)
+    blade(s, g, "WayOut", 5.9, .51, 3.47)
+    blade(s, g, "Flats", -7.18, -4.21, 3.48, 180)
+    blade(s, g, "Route", -.58, -9.57, 3.88)
+    blade(s, g, "Route", -7.09, 2.86, 3.07)
     # Side-wall posters.
     panel(s, g, "Poster gig", "AdGig", (X0 + 0.02, 2.1, -3.2), 1.0, 1.5, facing="+x")
     panel(s, g, "Poster night line", "AdNightLine", (X0 + 0.02, 2.1, 0.8), 1.0, 1.5, facing="+x")
     panel(s, g, "Line map", "LineMap", (X1 - 0.02, 2.4, 2.4), 2.4, 0.9, facing="-x")
-    # The clock on the vault lip.
-    s.box("Clock", g, (6.2, CEIL_Y - 0.25, ZEDGE - 0.2), (0.55, 0.55, 0.08), (0.9, 0.9, 0.86), shape="Cylinder",
-          rot=(90, 0, 0), emissive=(0.5, 0.5, 0.46), emissive_intensity=0.7)
-    s.box("Clock hand", g, (6.2, CEIL_Y - 0.2, ZEDGE - 0.25), (0.02, 0.2, 0.01), (0.02, 0.02, 0.02), rot=(0, 0, 8))
-    s.box("Clock hand", g, (6.24, CEIL_Y - 0.25, ZEDGE - 0.25), (0.13, 0.02, 0.01), (0.02, 0.02, 0.02), rot=(0, 0, 12))
+    # The hands follow the departure board through midnight.
+    clock = s.group("Station clock", g, (3.48,3.40,.5))
+    s.prop("Bronze bezel", clock, iron.timepiece(), (0,0,0))
+    s.box("Opal dial", clock, (0,0,-.055), (.753,.035,.753), (.48,.41,.30), shape="Cylinder",
+          rot=(90,0,0), emissive=WARM, emissive_intensity=.63, shadows=False)
+    for minute, flag, on, until in [(-8,"first_train_gone",False,None),
+                                    (7,"first_train_gone",True,"second_train_gone"),
+                                    (31,"second_train_gone",True,None)]:
+        hands = s.story("Time on the board", clock, flag, on, fade=0, unless=until)
+        for angle, length, width, z in [(minute*6,.30,.022,-.101),(minute*.5,.214,.037,-.087)]:
+            a = math.radians(angle)
+            s.box("Clock hand", hands, (.45*length*math.sin(a),.45*length*math.cos(a),z),
+                  (width,length,.009), DARK, rot=(0,0,-angle), shadows=False)
     # Signal heads at the tunnel mouths (the right one changes, below).
     s.box("Signal head", g, (X0 - 0.6, 3.1, NEAR_Z - 1.55), (0.3, 0.75, 0.25), (0.04, 0.04, 0.04))
     glow_box(s, g, "Left signal red", (X0 - 0.6, 3.25, NEAR_Z - 1.69), (0.12, 0.12, 0.02), (1.0, 0.08, 0.05), 4.0)
@@ -281,7 +286,7 @@ def fixtures(s, parent):
                 continue
             if x > 4 and -4.0 < z < 0 and z != 1.5:
                 continue
-            y = CEIL_Y - (0.36 if z != 3.7 else 0.55)
+            y = CEIL_Y - (0.423 if z != 3.7 else 0.55)
             s.box("Fitting", g, (x, y, z), (1.4, 0.07, 0.24), (0.32, 0.33, 0.33), shadows=False, metallic=0.4)
             # One tube is out near the turnstiles.
             dead = (x, z) == (-8.5, -6.5)
@@ -290,73 +295,70 @@ def fixtures(s, parent):
                     s.box("Dead tube", g, (x, y - 0.05, z + dz), (1.3, 0.04, 0.04), (0.3, 0.3, 0.28), shape="Cylinder",
                           rot=(0, 0, 90), shadows=False)
                     continue
-                glow_box(s, g, "Tube", (x, y - 0.05, z + dz), (1.3, 0.04, 0.04), FLUO, 5.5 if (x, z) != (4.25, -6.5) else 2.0,
+                glow_box(s, g, "Tube", (x, y - 0.05, z + dz), (1.3, 0.04, 0.04), FLUO, 2.7 if (x, z) != (4.25, -6.5) else 1.0,
                          rot=(0, 0, 0))
     return g
 
 
 def board_states(s, parent):
     """The departure board over the pillar side: three faces for the night's three states."""
-    g = s.group("Departure board", parent, (-3.0, 3.35, 0.15))
-    s.box("Board housing", g, (0, 0, 0.06), (2.62, 0.92, 0.18), (0.06, 0.06, 0.07), rough=0.5)
+    g = s.group("Departure board", parent, (-3.12, 3.32, 0.01))
+    s.box("Board housing", g, (0, 0, 0.06), (2.96, 1.00, 0.18), (0.06, 0.06, 0.07), rough=0.5)
     for dx in (-1.0, 1.0):
         s.box("Hanger", g, (dx, 0.86, 0.06), (0.04, 0.8, 0.04), STEEL, metallic=0.8)
     plain_light(s, g, "Board glow", (0, -0.4, -0.5), (1.0, 0.6, 0.2), 6.0, 3.0)
-    one = s.story("Board: trains due", g, "first_train_gone", when_set=False, fade=0.4)
-    panel(s, one, "Board face 1", "Board1", (0, 0, -0.04), 2.4, 0.75, glow=(1, 1, 1), glow_i=2.2)
-    mid = s.story("Board: one more train", g, "first_train_gone", when_set=True, fade=0.4)
-    mid2 = s.story("Board: until the last one goes", mid, "second_train_gone", when_set=False, fade=0.4)
-    panel(s, mid2, "Board face 2", "Board2", (0, 0, -0.04), 2.4, 0.75, glow=(1, 1, 1), glow_i=2.2)
-    three = s.story("Board: service ended", g, "second_train_gone", when_set=True, fade=0.4)
-    panel(s, three, "Board face 3", "Board3", (0, 0, -0.04), 2.4, 0.75, glow=(1, 1, 1), glow_i=2.2)
+    one = s.story("Board: trains due", g, "first_train_gone", when_set=False, fade=0)
+    panel(s, one, "Board face 1", "Board1", (0, 0, -0.04), 2.80, .875, glow=(1, 1, 1), glow_i=2.7)
+    mid = s.story("Board: one more train", g, "first_train_gone", fade=0, unless="second_train_gone")
+    panel(s, mid, "Board face 2", "Board2", (0, 0, -0.04), 2.80, .875, glow=(1, 1, 1), glow_i=2.7)
+    three = s.story("Board: service ended", g, "second_train_gone", when_set=True, fade=0)
+    panel(s, three, "Board face 3", "Board3", (0, 0, -0.04), 2.80, .875, glow=(1, 1, 1), glow_i=2.7)
     return g
 
 
-def carriage(s, parent, name, z, lamp_side=-1):
-    """Two lit carriages end to end along x, at track centre z, faces textured on the platform side."""
-    g = s.group(name, parent)
-    yb, yt = -0.95, 2.95
-    for k, (xa, xb) in enumerate(((-11.6, -0.2), (0.2, 11.6))):
-        s.slab("Carriage shell", g, xa, xb, yb, yt, z - 1.35, z + 1.35, (0.36, 0.37, 0.39), metallic=0.6, rough=0.4)
-        face = s.box("Carriage side", g, ((xa + xb) / 2, (yb + yt) / 2, z - 1.37), (xb - xa, yt - yb, 0.02), (1, 1, 1),
-                     rough=0.35, shadows=False)
-        textured(face, "TrainSide", emissive=(1, 1, 1), emissive_intensity=1.3, glow_map="TrainGlow")
-        s.box("Roof", g, ((xa + xb) / 2, yt + 0.05, z), (xb - xa, 0.3, 2.5), (0.3, 0.31, 0.33), metallic=0.5, rough=0.5)
-        s.slab("Bogie skirt", g, xa + 0.3, xb - 0.3, BED_Y + 0.1, yb, z - 1.2, z + 1.2, (0.05, 0.05, 0.05), shadows=False)
-    s.slab("Gangway", g, -0.2, 0.2, yb + 0.3, yt - 0.2, z - 1.0, z + 1.0, (0.08, 0.08, 0.08), shadows=False)
-    return g
+def departure(s, parent, near):
+    """One root for both cars, their lamps and the reflection on the platform.
 
-
-def train_spill(s, parent, z, power, reflections=True):
-    """Window light falling on the platform, and its reflection in the polished floor."""
-    for x in (-8.0, -3.0, 3.0, 8.0):
-        plain_light(s, parent, "Window spill", (x, 1.4, z - 1.6), WARM, power, 7.5)
-    if reflections:
-        for x0 in range(-10, 11, 1):
-            xc = x0 + 0.35
-            if abs(xc) < 0.5:
-                continue
-            glow_box(s, parent, "Window reflection", (xc, 0.004, ZEDGE - 1.6), (0.42, 0.004, 1.6), (0.6, 0.52, 0.38), 0.55)
+    A short brake release, then accelerate up to line speed. Keep running
+    until even the last lamp's radius is entirely past the tunnel cap.
+    """
+    name, flag, z, sign = (("Harbour", "first_train_gone", NEAR_Z, 1) if near else
+                            ("Westway", "second_train_gone", FAR_Z, -1))
+    cue = s.story(name + " departure", parent, flag, fade=0)
+    cue.components[-1]["Mode"] = "Play"
+    body = s.group("Rolling stock", cue)
+    carriage(s, body, z, near)
+    colour = (1,.73,.47) if near else (.65,.86,1)
+    for side in (-1,1):
+        for x in (2.15,6.87,9.65):
+            lamp = s.light("Window spill", body, (side*x,1.53,z-1.68), "Bar", colour,
+                           4.5 if near else 8, 6 if near else 8, fog=0)
+            lamp.components[-1].update(Length=1.42, Radius=.08)
+        # Break the reflected windows along the seams in the glossy terrazzo.
+        for x in (2.15,4.93,6.87,9.65):
+            panel_z = 3.06 if near else 3.59
+            e = s.box("Window reflection", body, (x*side,.007 if near else .011,panel_z),
+                      (1.22,.001,1.82 if near else .80), DARK, shadows=False)
+            textured(e, "Glint", emissive=colour, emissive_intensity=.22, tint=(0,0,0))
+            material(e).update(RenderMode=1, BlendMode=2, Opacity=.35)
+    s.light("Tail lamp spill", body, (-11.82*sign,.89,z-1.11), "Point", (1,.012,.003), 6, 3, fog=.15)
+    # Linear segments of a quadratic ease-in followed by constant velocity.
+    keys = []
+    for frame in range(0, 181, 5):
+        t = max(0, (frame-10)/30)
+        metres = 1.52 * t*t if t < 3 else 9.12*(t-1.5)
+        keys.append({"Frame":frame, "Value":[_r(metres*sign),0,0,0], "Interpolation":"Linear"})
+    clip = {"Version":1, "Name":name, "FrameRate":30, "DurationFrames":keys[-1]["Frame"],
+            "Tracks":[{"Binding":"Train", "Component":"Transform", "Property":"Position", "Keys":keys}]}
+    people.save(venue_folder(ID, "Motion", name+".sequence"), json.dumps(clip, indent=1)+"\n")
+    cue.add({"Type":"Sequence", "Clip":f"Assets/Venues/{ID}/Motion/{name}.sequence",
+             "Loop":False, "PlayOnStart":False, "Bindings":[{"Slot":"Train","Target":body.guid}]})
 
 
 def trains(s, parent):
     g = s.group("Trains", parent)
-    # Carriage A, near track: waiting at the platform until first_train_gone; it leaves into the right tunnel.
-    a = s.story("Carriage A (near track)", g, "first_train_gone", when_set=False, fade=3.5, pos=(X1 + 1.5, 1.0, NEAR_Z))
-    car = carriage(s, a, "Carriage A", NEAR_Z)
-    car.components[0]["Position"] = vec((-(X1 + 1.5), -1.0, -NEAR_Z))
-    spill = s.group("Carriage A light", a, (-(X1 + 1.5), -1.0, -NEAR_Z))
-    train_spill(s, spill, NEAR_Z, 26.0)
-    # Carriage B, far track: there until second_train_gone; leaves into the left tunnel.
-    b = s.story("Carriage B (far track)", g, "second_train_gone", when_set=False, fade=3.5, pos=(X0 - 1.5, 1.0, FAR_Z))
-    car = carriage(s, b, "Carriage B", FAR_Z)
-    car.components[0]["Position"] = vec((-(X0 - 1.5), -1.0, -FAR_Z))
-    bl = s.group("Carriage B light", b, (-(X0 - 1.5), -1.0, -FAR_Z))
-    for x in (-6.0, 0.0, 6.0):
-        plain_light(s, bl, "Far window spill", (x, 1.6, FAR_Z - 1.7), WARM, 30.0, 6.0)
-    refl = s.story("Far train's reflection", g, "second_train_gone", when_set=False, fade=3.5, pos=(X0, 0, ZEDGE - 1.6))
-    for x0 in range(-10, 11, 2):
-        glow_box(s, refl, "Far reflection", (x0 + 0.6 - X0, 0.003, 0.4), (0.3, 0.004, 0.9), (0.42, 0.38, 0.3), 0.4)
+    departure(s, g, near=True)
+    departure(s, g, near=False)
     # The right signal: green while trains are due, red once the last one has gone.
     go = s.story("Signal green", g, "second_train_gone", when_set=False, fade=0.3, pos=(X1 + 0.6, 2.95, NEAR_Z - 1.69))
     glow_box(s, go, "Signal green lamp", (0, 0, 0), (0.12, 0.12, 0.02), (0.1, 1.0, 0.35), 5.0)
@@ -388,149 +390,104 @@ def the_pitch(s, parent):
     s.box("Phone", b, (-0.12, 0.3 + 0.03, 0.08), (0.075, 0.01, 0.15), (0.02, 0.02, 0.03), rot=(0, 20, 0))
     glow_box(s, b, "Phone screen", (-0.12, 0.3 + 0.036, 0.08), (0.065, 0.002, 0.135), (0.5, 0.7, 1.0), 1.4, rot=(0, 20, 0))
     s.prop("Stick bag", g, "Assets/Models/Venue/CanvasStickBag.obj", (2.3, 0, 1.95), yaw=18)
-    sign = s.group("Cardboard sign", g, (2.45, 0, 1.0))
-    sign.components[0]["Rotation"] = vec((-14, -25, 0))
-    panel(s, sign, "Sign face", "CardSign", (0, 0.27, 0), 0.62, 0.46, thick=0.008, rough=0.95)
+    sign = s.group("Cardboard sign", g, (2.69, 0, .81))
+    sign.components[0]["Rotation"] = vec((14, 15, 0))
+    panel(s, sign, "Sign face", "CardSign", (0, .253, 0), .666, .50, thick=0.008, rough=0.95)
+    s.box("Folded cardboard support", sign, (0,.13,.113), (.44,.32,.01), (.28,.158,.052), rot=(-44,0,0))
     # The open case for tips, lid up behind it.
     c = s.group("Open case", g, (1.75, 0, 0.35))
     c.components[0]["Rotation"] = vec((0, -14, 0))
+    s.prop("Handle and catches", c, iron.hardware(), (0,0,0))
     s.box("Case shell", c, (0, 0.06, 0), (0.95, 0.12, 0.42), (0.06, 0.06, 0.07), rough=0.5)
     lin = s.box("Case lining", c, (0, 0.121, 0), (0.88, 0.004, 0.36), (1, 1, 1), rough=1.0, shadows=False)
     textured(lin, "Lining", (2, 1))
     lid = s.group("Case lid", c, (0, 0.12, 0.21))
-    lid.components[0]["Rotation"] = vec((-72, 0, 0))
-    s.box("Lid shell", lid, (0, 0.03, 0.21), (0.95, 0.06, 0.42), (0.06, 0.06, 0.07), rough=0.5)
-    lin2 = s.box("Lid lining", lid, (0, -0.002, 0.21), (0.88, 0.004, 0.36), (1, 1, 1), rough=1.0, shadows=False)
+    lid.components[0]["Rotation"] = vec((-71, 0, 0))
+    s.box("Lid shell", lid, (0, -0.03, 0.21), (0.95, 0.06, 0.42), (0.06, 0.06, 0.07), rough=0.5)
+    lin2 = s.box("Lid lining", lid, (0, 0.002, 0.21), (0.88, 0.004, 0.36), (1, 1, 1), rough=1.0, shadows=False)
     textured(lin2, "Lining", (2, 1))
     s.box("Seed coin", c, (-0.3, 0.128, -0.06), (0.026, 0.004, 0.026), (0.72, 0.72, 0.74), shape="Cylinder", metallic=1, rough=0.3,
           emissive=(0.6, 0.6, 0.58), emissive_intensity=1.0)
 
     tip = s.story("The first tip", c, "tip_in_case", when_set=True, fade=0.6, pos=(0, 0.13, 0))
-    coin = s.entity("Drilled loonie", tip, (0.05, 0, -0.03), (90, 12, 0), (2.2, 2.2, 2.2))
+    coin = s.entity("Drilled loonie", tip, (.004, 0, -.028), (90, 12, 0), (2.2, 2.2, 2.2))
     coin.add({"Type": "Model", "ModelPath": "Assets/Hideout/Models/FirstTipCoin.obj"})
-    xfer = s.box("Cafe transfer", tip, (-0.12, 0.004, 0.02), (0.11, 0.003, 0.22), (1, 1, 1), rot=(0, 72, 0), rough=0.9, shadows=False)
+    xfer = s.box("Cafe transfer", tip, (-.112, .004, .015), (0.11, 0.003, 0.22), (1, 1, 1), rot=(0, 11, 0), rough=0.9, shadows=False)
     textured(xfer, "Transfer")
     for i, (x, z) in enumerate(((0.22, 0.08), (0.3, -0.07), (-0.34, 0.1), (0.16, -0.12))):
         s.box("Coin", tip, (x, 0.0, z), (0.026, 0.004, 0.026), (0.75, 0.74, 0.7) if i % 2 else (0.9, 0.64, 0.2), shape="Cylinder",
               metallic=1, rough=0.3, emissive=(0.7, 0.7, 0.66) if i % 2 else (0.9, 0.62, 0.2), emissive_intensity=1.2)
-    plain_light(s, tip, "Tip glow", (0, 0.9, -0.5), (1.0, 0.72, 0.34), 16.0, 3.2)
-    return g
-
-
-def cast(s, parent):
-    g = s.group("The regulars", parent)
-    c = s.story("Commuter at the pillar", g, "commuter_at_pillar", when_set=True, fade=1.2, pos=(-3.75, 0, 0.05))
-    people.person(s, c, "Mustard-scarf commuter", "Mother_02", "02_B", "MugBob", (0, 0, 0), 78, 1.0, 1.0, held="mug",
-                  scarf=MUSTARD)
-    s.box("Commuter's tote", c, (-0.32, 0.2, 0.1), (0.36, 0.38, 0.12), (0.18, 0.2, 0.25), rot=(0, 70, 6), rough=0.9)
-    plain_light(s, c, "Light catching the mug", (0.5, 2.1, -0.7), (1.0, 0.9, 0.75), 16.0, 3.5)
-
-    fam = s.story("Family at the pitch", g, "family_at_pitch", when_set=True, fade=1.0, pos=(3.3, 0, 0.9))
-    people.person(s, fam, "Kid in the yellow coat", "Daughter_01", "01_A", "HandsUp", (-0.45, 0, 0.45), -128, 0.68, 1.0)
-    people.person(s, fam, "Kid with the scooter", "Son_01", "03_B", "HandsUpLate", (0.35, 0, -0.25), -112, 0.72, 1.0)
-    s.box("Scooter deck", fam, (0.9, 0.06, -0.55), (0.12, 0.04, 0.55), (0.1, 0.5, 0.9), rot=(0, 30, 0))
-    s.box("Scooter stem", fam, (0.78, 0.4, -0.75), (0.03, 0.72, 0.03), STEEL, rot=(0, 30, 10), metallic=0.8)
-    s.box("Backpack", fam, (0.95, 0.15, 0.2), (0.28, 0.32, 0.18), (0.85, 0.2, 0.3), rot=(0, -20, 8), rough=0.9)
-    plain_light(s, fam, "Patch of light", (0.0, 3.0, -1.0), (1.0, 0.92, 0.8), 10.0, 4.0)
-    # Mum on the stairs until the last train goes, then by the bucket clapping.
-    step = 7
-    sx = STAIR_X0 + (step - 1) * STEP_RUN + STEP_RUN / 2
-    stairs_mum = s.story("Mum watching from the stairs", fam, "second_train_gone", when_set=False, fade=1.0,
-                         pos=(sx - 3.3, step * STEP_RISE, -2.6 - 0.9))
-    people.person(s, stairs_mum, "Mum on the stairs", "Mother_01", "04_A", "Watch", (0, 0, 0), -118, 1.0, 1.0)
-    s.box("Shopping bag", stairs_mum, (0.35, 0.18, 0.15), (0.3, 0.34, 0.14), (0.85, 0.82, 0.74), rough=0.9)
-    clap = s.story("Mum clapping by the bucket", g, "second_train_gone", when_set=True, fade=1.0, pos=(3.75, 0, 1.75))
-    people.person(s, clap, "Mum clapping", "Mother_01", "04_A", "Clap", (0, 0, 0), -122, 1.0, 1.0)
-    s.box("Shopping bag", clap, (0.3, 0.17, 0.35), (0.3, 0.34, 0.14), (0.85, 0.82, 0.74), rough=0.9, rot=(0, 20, 0))
+    plain_light(s, tip, "Tip glow", (0, 0.9, -0.5), (1.0, .77, .46), 1.25, 2.3, VolumetricMultiplier=0)
     return g
 
 
 def lights(s, parent):
     g = s.group("Lights", parent)
-    # The one shadowed light: a dim cool key straight down, as if from the tube rows (the ceiling doesn't cast).
-    s.light("Tube key", g, (0, 8, -2), "Directional", (0.78, 0.95, 0.88), 0.32, rot=(72, 18, 0), shadows=True, show="Static")
+    # The only shadowed light is the cool overhead key. The ceiling passes it through.
+    s.light("Tube key", g, (0, 8, -2), "Directional", (.68,.78,.88), .51, rot=(72, 18, 0), shadows=True, show="Static")
     # Fluorescent rows: bar lights along the fittings, the room's light.
     for (x, z, p) in ((-4.25, -6.5, 34), (4.25, -6.5, 20), (-4.25, -2.5, 34), (0, -2.5, 40), (-4.25, 1.5, 40),
                       (4.25, 1.5, 36), (-8.5, 1.5, 30), (8.5, -10.5, 24), (-8.5, -10.5, 24), (0, -10.5, 28)):
-        e = s.light("Tube row", g, (x, CEIL_Y - 0.45, z), "Bar", FLUO, p, 9.0, show="Static")
+        e = s.light("Tube row", g, (x, CEIL_Y - 0.45, z), "Bar", FLUO, p*.52, 8.0, show="Static", fog=.21)
         e.components[-2].update({"Length": 1.3, "Radius": 0.03})
     # Sodium from the street, down the stairs.
     s.light("Sodium down the stairwell", g, (X1 - 0.5, 7.2, -2.0), "Spot", SODIUM, 520.0, 16.0,
             rot=look_rotation((X1 - 0.5, 7.2, -2.0), (5.5, 0.0, -1.6)), inner=22, outer=48, show="Static")
     s.light("Sodium bounce", g, (7.5, 2.4, -2.0), "Point", SODIUM, 26.0, 6.0, show="Static")
-    for x in (-7.5, 7.5):
-        s.light("Trackside work lamp", g, (x, 4.6, ZFAR - 1.2), "Point", (0.9, 1.0, 0.92), 70.0, 7.0, show="Static")
-    s.light("Booth lamp", g, (-9.6, 2.0, -8.6), "Point", WARM, 18.0, 5.0, show="Static")
-    s.light("Vending glow", g, (-9.7, 1.2, -1.8), "Point", (1.0, 0.75, 0.6), 10.0, 3.5, show="Static")
-    s.light("Name wall wash", g, (0, 5.9, ZFAR - 2.5), "Spot", (0.85, 1.0, 0.92), 1400.0, 12.0,
-            rot=look_rotation((0, 5.9, ZFAR - 2.5), (0, 1.8, ZFAR)), inner=40, outer=70, show="Static")
-    # The pitch: the cued washes and the drummer's follow.
-    for i, (pos, col) in enumerate((((-2.2, 3.4, -0.6), (0.9, 0.95, 1.0)), ((2.2, 3.4, -0.6), (1.0, 0.8, 0.55)),
-                                    ((0.0, 3.6, 3.8), (0.6, 0.9, 1.0)), ((-1.0, 2.2, -3.4), (1.0, 0.7, 0.4)))):
-        s.light(f"Pitch wash {i + 1}", g, pos, "Point", col, 48.0, 7.0, show="Wash", group=i % 3)
-    s.light("Tube over the pitch", g, (0.4, CEIL_Y - 0.4, 0.2), "Spot", (0.95, 1.0, 0.95), 420.0, 9.0,
-            rot=look_rotation((0.4, CEIL_Y - 0.4, 0.2), (0, 1.1, 2.4)), inner=20, outer=42, show="Spot")
-    # The tunnel mouths: headlamp glare that flashes on peaks.
-    for i, x in enumerate((X0 - 1.2, X1 + 1.2)):
-        s.light(f"Headlamp glare {i + 1}", g, (x, 0.6, NEAR_Z), "Spot", (1.0, 0.95, 0.85), 500.0, 18.0,
-                rot=look_rotation((x, 0.6, NEAR_Z), (0, 0.8, -4.0)), inner=10, outer=34, show="Blinder", group=i)
-    # The tube that buzzes: strobes on cue.
-    s.light("Buzzing tube", g, (-8.5, CEIL_Y - 0.5, -6.5), "Point", FLUO, 120.0, 9.0, show="Strobe", group=0)
-    s.light("Buzzing tube 2", g, (4.25, CEIL_Y - 0.5, -6.5), "Point", FLUO, 120.0, 9.0, show="Strobe", group=1)
+    for x in (-7.2,0,7.2):
+        s.light("Wall washer", g, (x,4.90,11.85), "Bar", (.63,.83,1), 20, 6, show="Static", fog=.14).components[-2].update(Length=4)
+        glow_box(s, g, "Mosaic cove", (x,5.49,13.75), (6.79,.047,.09), FLUO, 1.8)
+    s.light("Booth lamp", g, (-9.6, 2.0, -7.1), "Point", WARM, 13.0, 5.0, show="Static", fog=.15)
+    s.light("Vending glow", g, (-9.7, 1.2, -1.8), "Point", (1.0, .62, .36), 8.0, 3.5, show="Static", fog=.07)
+    for x in (-6.35,0,6.35):
+        s.light("Maintenance strip", g, (x,.56,12.32), "Bar", (.52,.74,.83), 14, 5,
+                show="Static", fog=0).components[-2].update(Length=5.6)
+        glow_box(s, g, "Running light", (x,.21,13.8), (5.88,.046,.08), (.41,.80,1), 1.35)
+    s.light("Reflected skylight", g, (.6,2.1,-1.6), "Bar", (.73,.86,1), 31, 6,
+            show="Static", fog=0).components[-2].update(Length=3.65, Radius=.3)
+    # Reflected light from the street and the platform ceiling stays steady through each song.
+    for name, pos, target, colour, lumens in [
+            ("Pitch key", (-1.4,3.87,.38), (0,.95,2.82), (1,.81,.61), 113),
+            ("Street bounce", (2.39,3.90,-.44), (2,.19,1.54), (1,.71,.46), 86),
+            ("Rim over the tracks", (1.82,3.8,4.27), (0,1.04,2.51), (.65,.82,1), 88)]:
+        s.light(name, g, pos, "Spot", colour, lumens, 6, rot=look_rotation(pos,target),
+                inner=15, outer=34, show="Static", fog=.07)
+    # The pool over the kit comes from the same tubes as the rest of the platform.
+    s.light("Tube over the pitch", g, (0.4, CEIL_Y - 0.4, 0.2), "Spot", FLUO, 92, 8,
+            rot=look_rotation((0.4, CEIL_Y - 0.4, 0.2), (0, 1.1, 2.4)), inner=23, outer=44, show="Static", fog=.06)
     return g
 
 
 def markers(s, parent):
     m = s.group("Venue markers", parent)
     s.info(m, "The Last Train Busking Pitch", "Drumsmith", room_back=ZBACK, room_ceiling=CEIL_Y, half_width=X1, desk_z=-11.6,
-           ambient=(0.006, 0.008, 0.008), fog_color=(0.02, 0.026, 0.024), haze=0.9)
+           ambient=(.024,.029,.035), fog_color=(.033,.041,.049), haze=.24, quiet_look=False)
     s.spot(m, "Drummer", (0, 0, 3.05))
-    # A small knot of commuters that grows: full figures close to the pitch, a few more at the back.
-    s.crowd("Left of the pitch", m, (-2.3, 0, -3.9), 2.6, 1.2, 3, 0.6, figures="Posed")
-    s.crowd("Right of the pitch", m, (2.1, 0, -4.1), 2.4, 1.2, 3, 0.6, figures="Posed")
-    s.crowd("Off the last train", m, (-0.6, 0, -7.0), 6.0, 2.6, 6, 0.9)
-    s.crowd("Hanging back by the stairs", m, (4.0, 0, -5.6), 1.6, 1.2, 2, 0.8)
-    cams = s.group("Camera positions", m)
-    for tag, kind, eye, aim, fov in [
-            ("platform-wide", "Wide", (0.0, 3.5, -9.4), (0.0, 1.25, 4.0), 56),
-            ("over-the-turnstiles", "Crane", (-8.2, 3.9, -6.6), (0.4, 1.0, 2.2), 54),
-            ("booth-long-lens", "Desk", (-2.5, 1.9, -12.2), (0.0, 1.45, 2.4), 30),
-            ("commuter", "Custom", (-1.2, 1.65, -2.2), (-3.75, 1.45, 0.35), 44),
-            ("tip-case", "Custom", (1.55, 1.05, -0.9), (1.8, 0.1, 0.4), 42),
-            ("along-the-train", "Custom", (-9.6, 1.7, 3.3), (4.0, 1.4, 5.2), 52),
-            ("family", "Custom", (5.2, 1.7, -1.8), (2.6, 0.9, 1.4), 50),
-            ("from-the-stairs", "Custom", (8.8, 3.4, -2.0), (0.5, 1.0, 2.0), 50),
-            ("sticks-and-bucket", "Close", (2.9, 1.5, 0.3), (0.7, 0.9, 2.5), 46),
-            ("board-and-pillar", "Custom", (-0.6, 1.2, -4.8), (-3.2, 2.6, 0.6), 50)]:
-        s.camera_spot(tag, cams, eye, aim, kind, fov, tag)
-    walk = [((10.3, 5.0, -2.0), (5.0, 1.2, -2.0), 70), ((9.0, 4.15, -2.1), (3.0, 1.3, -0.6), 68),
-            ((7.6, 3.2, -2.2), (1.0, 1.4, 1.0), 66), ((6.0, 2.35, -2.4), (0.5, 1.4, 2.0), 64),
-            ((4.2, 1.8, -2.9), (0.2, 1.3, 2.4), 62), ((2.4, 1.7, -3.8), (0.0, 1.3, 2.6), 60)]
-    for i, (eye, aim, fov) in enumerate(walk):
-        s.camera_spot(f"Arrival {i + 1:02}", cams, eye, aim, "Custom", fov, f"arrival/{i + 1:02}")
+    # Everyone here has a reason to be in the station. The listeners are
+    # staged individually in people.cast so the first song starts alone.
+    cameras(s, m)
     return m
 
 
 def build():
     textures.make_all()
     people.clips()
-    s = Scene(seed="story-subway-bellwoods-v1")
+    s = Scene(seed="story-subway-bellwoods-v2")
     root = s.group("Bellwoods: The Last Train Busking Pitch")
     station(s, root)
     pillars = s.group("Pillars", root)
-    pillar(s, pillars, "Pitch pillar", -4.75, 0.9, sign="PitchSign")
-    pillar(s, pillars, "Pillar", -9.0, 0.9)
-    pillar(s, pillars, "Pillar", 9.6, 0.9)
-    pillar(s, pillars, "Pillar", -4.75, -7.6)
-    pillar(s, pillars, "Pillar", 4.75, -7.6)
+    columns = [pillar(s, pillars, "Pitch pillar", -4.75, .9, sign="PitchSign")]
+    for x, z in ((-9,.9), (9.6,.9), (-4.75,-7.6), (4.75,-7.6)):
+        columns.append(pillar(s, pillars, "Pillar", x, z))
+    iron.metalwork(s, root, columns)
     stairs(s, root)
-    turnstiles(s, root)
+    concourse(s, root)
     dressing(s, root)
     fixtures(s, root)
     board_states(s, root)
     trains(s, root)
     the_pitch(s, root)
-    cast(s, root)
+    people.cast(s, root)
     lights(s, root)
     markers(s, root)
     return s
@@ -559,7 +516,7 @@ def main():
     scene.write(os.path.join(folder, ID + ".lvl"))
     preview = "Preview.jpg" if os.path.exists(os.path.join(folder, "Preview.jpg")) else None
     sound = "Ambience.ogg" if os.path.exists(os.path.join(folder, "Ambience.ogg")) else None
-    write_venue_json(folder, "The Last Train Busking Pitch", ID + ".lvl", preview=preview, ambience=sound)
+    write_venue_json(folder, "The Last Train Busking Pitch", ID + ".lvl", preview=preview, version=2, ambience=sound)
     print(f"{len(scene.entities)} entities in {folder}")
 
 

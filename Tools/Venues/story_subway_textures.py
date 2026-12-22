@@ -1,7 +1,7 @@
-"""Draws the Last Train Busking Pitch's textures into Assets/Venues/StorySubway/Textures/ with
+"""Draws the Last Train Busking Pitch's textures into the campaign's StorySubway/Textures/ with
 ImageMagick 7 (`magick`). Deterministic (fixed seeds, stripped metadata), so reruns give the same
 bytes. Everything is drawn here: the subway tile, the terrazzo, the tactile edge, the station-name
-band, the departure board's three states, the carriage flats (diffuse + window glow), the posters,
+band, the departure board's three states, the skyline mosaic and wayfinding, the posters,
 the busker's cardboard sign and the handwritten cafe transfer. Bellwoods is a made-up station; no
 real brands or logos.
 
@@ -27,7 +27,7 @@ BOLD = "Noto-Sans-Bold"
 MONO = "Liberation-Mono-Bold"
 
 NAMES = ["WallTile", "BandTile", "NameWall", "Floor", "EdgeStrip", "Board1", "Board2", "Board3",
-         "TrainSide", "TrainGlow", "PitchSign", "AdNightLine", "AdGig", "LineMap", "CardSign",
+         "WayOut", "Flats", "Route", "Enamel", "Glint", "PitchSign", "AdNightLine", "AdGig", "LineMap", "CardSign",
          "Transfer", "Tunnel", "Lining"]
 
 
@@ -110,21 +110,107 @@ def band_tile():
 
 
 def name_wall():
-    """The trackside wall's name band: BELLWOODS in cream tile on teal, 12 m long."""
-    w, h = 2048, 384
-    tiles("NameWall", w, h, 64, 6, (26, 98, 100), 7, (20, 36, 38), 8)
-    magick(out("NameWall"), "-fill", rgb((196, 150, 46)), "-draw", f"rectangle 0,0 {w},12", "-draw", f"rectangle 0,{h - 12} {w},{h}",
-           "-gravity", "center", "-font", HEAVY, "-pointsize", 250, "-fill", rgb((226, 218, 196)),
-           "-annotate", "+0+10", "BELLWOODS", out("NameWall"))
-    # Re-cut the grout through the letters so they read as tile, not paint.
-    lines = []
-    for c in range(1, 64):
-        lines += ["-draw", f"line {c * 32},0 {c * 32},{h}"]
-    for r in range(1, 6):
-        lines += ["-draw", f"line 0,{r * 64} {w},{r * 64}"]
-    magick(out("NameWall"), "-stroke", "rgba(20,36,38,0.85)", "-strokewidth", 4, *lines, out("NameWall"))
-    grain(out("NameWall"), 0.3, 9)
-    finish("NameWall")
+    """Late ferry on the lake. A 24 x 6 m tile mosaic across both tracks."""
+    w, h = 3072, 768
+    rng = random.Random(33)
+    art = []
+
+    def draw(colour, shape):
+        art.extend(("-fill", "#" + colour, "-draw", shape))
+
+    def block(colour, x, y, dx, dy):
+        draw(colour, f"rectangle {x},{y} {x+dx},{y+dy}")
+
+    # The skyline reads even through the gap above the train. Give the
+    # warm moon a cool halo and run the clouds straight across the face.
+    for radius, ink in [(290, '175665'), (226, '287e83'), (154, 'ec7150'), (134, 'ffd189')]:
+        draw(ink, f"circle 2310,280 {2310+radius},280")
+    for x, y, width in [(85, 199, 532), (544, 131, 254), (964, 174, 396), (1873, 203, 322),
+                        (2385, 183, 465), (2462, 156, 178), (2070, 256, 178)]:
+        draw('80bfaf', f"roundrectangle {x},{y} {x+width},{y+12} 6,6")
+    for _ in range(82):
+        x, y = rng.randrange(w), rng.randrange(32, 290)
+        if abs(x-2310) > 280:
+            block('fcd497', x, y, 5, 5)
+    for layer, ink in enumerate(['36978e', '194856', '102c3c']):
+        x = -32
+        while x < w:
+            width = rng.randint(44, 158)
+            y = rng.randrange(220 + layer*86, 463)
+            block(ink, x, y, width, 525-y)
+            block(ink, x+width//4, y-16, width//2, 16)
+            for row in range(y+14, 486, 21):
+                for col in range(x+12, x+width-9, 17):
+                    if rng.random() < .27:
+                        block(rng.choice(['ffb864', 'f98356', '97d6be']), col, row, 9, 8)
+            x += width + rng.randint(1, 18)
+    # Tower and observation decks.
+    draw('f2c28a', 'polygon 666,524 725,147 738,147 750,524')
+    draw('c85439', 'polygon 712,524 731,147 741,147 785,524')
+    block('ffe0a5', 729, 28, 7, 125)
+    for y, width, colour in [(95, 22, 'e04c38'), (151, 93, 'faddae'), (163, 128, 'ff764c'),
+                             (175, 112, '1b3440'), (187, 92, 'ffaf50')]:
+        block(colour, 732-width//2, y, width, 12)
+    # Broken reflections. One band of course tiles at the waterline.
+    block('156777', 0, 515, w, 254)
+    block('f59652', 0, 513, w, 7)
+    for _ in range(330):
+        x, y = rng.randrange(w), rng.randrange(534, h)
+        lit = abs(x-2260) < rng.randrange(40, 225)
+        ink = rng.choice(['ffd28a', 'ed7650'] if lit else ['103e51', '369e9c', '1a5164'])
+        block(ink, x, y, rng.randrange(20, 162), rng.randrange(4, 12))
+    draw('0f2837', 'polygon 430,582 787,582 743,620 469,620')
+    for y, width in [(557, 247), (536, 180), (515, 90)]:
+        block('ffd190', 605-width//2, y, width, 21)
+        for x in range(613-width//2, 605+width//2-10, 22):
+            block('143343', x, y+4, 15, 10)
+    for i in range(3):
+        x = 2500+i*80
+        draw('f6c779', f'polygon {x},127 {x+26},134 {x+48},121 {x+27},143')
+    # Enamel station cartouche, cream lettering and a double keyline.
+    for margin, colour in [(0,'093343'), (11,'edb467'), (19,'14595f'), (30,'0a3844')]:
+        block(colour, 895+margin, 264+margin, 1282-2*margin, 277-2*margin)
+    grout = [f"line {x},0 {x},{h}" for x in range(0,w,16)]
+    grout += [f"line 0,{y} {w},{y}" for y in range(0,h,16)]
+    magick("-size", f"{w}x{h}", "xc:#10364b", *art, "-gravity", "center", "-font", HEAVY,
+           "-pointsize", 182, "-fill", "#fff3d0", "-annotate", "+0+8", "BELLWOODS",
+           "-stroke", "rgba(8,23,32,0.22)", "-strokewidth", 1, "-draw", " ".join(grout),
+           "-depth", 8, "-strip", out("NameWall"))
+
+
+def signs():
+    """Matching enamel, backlit signs and overhead blades throughout the station."""
+    def sign(name, size, *art):
+        magick("-size", size, "xc:#0a222d", "-font", BOLD, "-gravity", "northwest",
+               "-fill", "#ffefd3", *art, "-depth", 8, "-strip", out(name))
+
+    sign("WayOut", "1280x200", "-fill", "#b32b27", "-draw", "rectangle 0,0 454,200",
+         "-fill", "#fff4dc", "-pointsize", 119, "-annotate", "+26+52", "Exit",
+         "-draw", "polygon 275,84 367,84 330,47 365,47 418,100 365,153 330,153 367,116 275,116",
+         "-pointsize", 96, "-annotate", "+497+59", "Bellwoods Ave")
+    sign("Flats", "1280x200", "-draw", "polygon 155,84 80,84 116,47 84,47 31,100 84,153 116,153 80,116 155,116",
+         "-pointsize", 96, "-annotate", "+203+62", "Tickets   /   Transfers")
+    sign("Route", "1280x200", "-fill", "#d64832", "-draw", "circle 100,100 182,100",
+         "-fill", "#089e97", "-draw", "circle 746,100 828,100", "-fill", "#fff1d9",
+         "-font", HEAVY, "-pointsize", 104, "-annotate", "+69+63", "1", "-annotate", "+716+63", "2",
+         "-font", BOLD, "-pointsize", 96, "-annotate", "+213+28", "Harbour", "-annotate", "+852+73", "Westway")
+    sign("Enamel", "1024x224", "-fill", "#106367", "-draw", "rectangle 0,0 1024,224",
+         "-fill", "#efbb62", "-draw", "rectangle 0,12 1024,19 rectangle 0,205 1024,212",
+         "-gravity", "center", "-font", HEAVY, "-pointsize", 139, "-fill", "#fff4dd", "-annotate", "+0-6", "BELLWOODS")
+
+
+def glint():
+    """Feather each window at the edges and break up its reflection."""
+    rng = random.Random(634)
+    flashes = []
+    for i in range(52):
+        y = rng.randrange(15, 222)
+        x = rng.randrange(30, 108)
+        flashes.append(f"rectangle {x},{y} {x+rng.randrange(16,94)},{y+1}")
+    magick("-size", "256x256", "xc:black", "-fill", "#989898",
+           "-draw", "rectangle 55,33 201,164", "-blur", "0x19", "-fill", "#aaaaaa",
+           "-draw", " ".join(flashes), "-blur", "0x1.4", "-colorspace", "sRGB",
+           "-type", "TrueColor", "-depth", 8, "-strip", out("Glint"))
 
 
 def floor():
@@ -201,61 +287,6 @@ def boards():
     board("Board2", [("BELLWOODS", "00:07"), ("2 WESTBOUND", "1 MIN"), ("LAST TRAIN", "TONIGHT")], 22)
     board("Board3", [("BELLWOODS", "00:31"), ("SERVICE ENDED", ""), ("FIRST TRAIN", "05:58")], 23)
 
-
-# ---- the carriage flats -----------------------------------------------------------------------
-
-def train():
-    """One carriage side, 10.4 x 3.2 m: brushed steel, a teal stripe, four doors, windows lit warm
-    from inside with a few passengers' silhouettes. TrainGlow is the same layout as an emissive
-    mask (windows and the door lamps lit, everything else black)."""
-    w, h = 2048, 640
-    rnd = random.Random(31)
-    body = ["-fill", "rgb(150,152,156)", "-draw", f"rectangle 0,0 {w},{h}"]
-    glow = []
-    seams = []
-    for k in range(0, w, 128):
-        seams += ["-draw", f"line {k},40 {k},{h - 40}"]
-    stripe = ["-fill", "rgb(26,110,112)", "-draw", f"rectangle 0,{h - 170} {w},{h - 130}",
-              "-fill", "rgb(196,150,46)", "-draw", f"rectangle 0,{h - 128} {w},{h - 120}"]
-    roof = ["-fill", "rgb(86,88,92)", "-draw", f"rectangle 0,0 {w},38", "-fill", "rgb(46,46,50)", "-draw", f"rectangle 0,{h - 40} {w},{h}"]
-    doors = [160, 680, 1240, 1760]
-    win = []
-    people = []
-    for d in doors:
-        body += ["-fill", "rgb(120,122,128)", "-draw", f"rectangle {d},80 {d + 150},{h - 44}",
-                 "-fill", "rgb(70,72,76)", "-draw", f"line {d + 75},80 {d + 75},{h - 44}"]
-        for dx in (14, 89):
-            win.append((d + dx, 118, d + dx + 47, 330))
-        glow += ["-fill", "rgb(255,120,40)", "-draw", f"rectangle {d + 64},54 {d + 86},70"]
-    spans = [(0, 160), (310, 680), (830, 1240), (1390, 1760), (1910, w)]
-    for a, b in spans:
-        x = a + 24
-        while x + 150 < b - 10:
-            win.append((x, 110, x + 150, 300))
-            x += 182
-    for x0, y0, x1, y1 in win:
-        body += ["-fill", "rgb(40,40,44)", "-draw", f"roundrectangle {x0 - 6},{y0 - 6} {x1 + 6},{y1 + 6} 10,10",
-                 "-fill", "rgb(252,232,186)", "-draw", f"roundrectangle {x0},{y0} {x1},{y1} 8,8"]
-        glow += ["-fill", "rgb(255,236,190)", "-draw", f"roundrectangle {x0},{y0} {x1},{y1} 8,8"]
-        # Grab rails and the odd passenger, dark against the lit glass.
-        people += ["-fill", "rgb(150,140,120)", "-draw", f"rectangle {x0},{y0 + 22} {x1},{y0 + 26}"]
-        if x1 - x0 > 100 and rnd.random() < 0.45:
-            cx = rnd.randint(x0 + 30, x1 - 30)
-            top = rnd.randint(y0 + 50, y0 + 90)
-            people += ["-fill", "rgb(52,44,40)", "-draw", f"circle {cx},{top} {cx + 18},{top}",
-                       "-draw", f"roundrectangle {cx - 34},{top + 18} {cx + 34},{y1} 18,18"]
-    magick("-size", f"{w}x{h}", "xc:black", *body, *roof, *stripe, "-stroke", "rgba(90,92,96,0.7)", "-strokewidth", 2, *seams,
-           "-stroke", "none", *people, out("TrainSide"))
-    magick(out("TrainSide"), "(", "-size", f"{w}x{h}", "-seed", 32, "plasma:fractal", "-colorspace", "gray", "-blur", "0x3",
-           "-auto-level", "+level", "84%,100%", ")", "-compose", "multiply", "-composite", out("TrainSide"))
-    magick(out("TrainSide"), "-gravity", "northwest", "-font", HEAVY, "-pointsize", 46, "-fill", "rgb(26,110,112)",
-           "-annotate", f"+1460+{h - 118}", "5127", out("TrainSide"))
-    finish("TrainSide")
-    magick("-size", f"{w}x{h}", "xc:black", *glow, *people, out("TrainGlow"))
-    finish("TrainGlow")
-
-
-# ---- paper ------------------------------------------------------------------------------------
 
 def pitch_sign():
     """The enamel plate on the pillar that makes this a licensed pitch."""
@@ -348,7 +379,7 @@ def transfer():
 
 
 DRAW = {"WallTile": wall_tile, "BandTile": band_tile, "NameWall": name_wall, "Floor": floor, "EdgeStrip": edge_strip,
-        "Board1": boards, "TrainSide": train, "PitchSign": pitch_sign, "AdNightLine": ad_night_line, "AdGig": ad_gig,
+        "Board1": boards, "WayOut": signs, "Glint": glint, "PitchSign": pitch_sign, "AdNightLine": ad_night_line, "AdGig": ad_gig,
         "LineMap": line_map, "CardSign": card_sign, "Transfer": transfer, "Tunnel": tunnel, "Lining": lining}
 
 

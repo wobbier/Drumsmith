@@ -1707,7 +1707,11 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
     case Framing::Arrival:
     {
         const int last = static_cast<int>( m_arrival.size() ) - 1;
-        const float phase = std::clamp( held / kArrivalInterval, 0.f, static_cast<float>( last ) );
+        // A glide follows the authored path all the way to its final composition.
+        // Spend the walk's usual pan and zoom time easing to rest instead.
+        const float phase = inPlan.Handheld
+            ? std::clamp( held / kArrivalInterval, 0.f, static_cast<float>( last ) )
+            : last * VenueTiming::Smooth( held / ( last * kArrivalInterval + kArrivalTail ) );
         const int i = std::min( static_cast<int>( phase ), last - 1 );
         const float u = phase - i;
         const auto& a = m_arrival[std::max( i - 1, 0 )];
@@ -1722,12 +1726,13 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         outEye = walk( a.Eye, b.Eye, c.Eye, d.Eye );
         const Vector3 ahead = walk( a.Forward, b.Forward, c.Forward, d.Forward );
         const float step = held * ( 1.72f * 2.f * kPi );
-        const float gain = std::min( phase, 1.f ) * std::min( last - phase, 1.f );
+        const float gain = inPlan.Handheld ? std::min( phase, 1.f ) * std::min( last - phase, 1.f ) : 0.f;
         outEye.y += gain * 0.025f * std::sin( step );
         const Vector3 walking = ahead.Length() > 0.01f ? ahead.Normalized() : b.Forward;
         outTarget = outEye + walking * 10.f;
         if( outUp ) *outUp = ( Vector3::Up + b.Forward.Cross( Vector3::Up ) * ( gain * 0.012f * std::sin( step * 0.5f ) ) ).Normalized();
         outFov = b.FieldOfView + ( c.FieldOfView - b.FieldOfView ) * VenueTiming::Smooth( u );
+        if( !inPlan.Handheld ) return;
         const float tail = held - static_cast<float>( last ) * kArrivalInterval;
         const bool anyone = std::any_of( m_plan.Members.begin(), m_plan.Members.end(), []( const VenuePlan::Spot& s ) { return s.Present; } );
         if( tail <= 0.f || !anyone )
@@ -2648,8 +2653,7 @@ float Director::LensFor( const Plan& inPlan )
     case Framing::PitRun: return 0.8f;
     case Framing::Neck: return 0.6f;
     case Framing::CrowdPov: return 0.8f;
-    // The arrival is shot on a handycam with a wide-angle adapter.
-    case Framing::Arrival: return 0.6f;
+    case Framing::Arrival: return inPlan.Handheld ? 0.6f : 0.f;
     default: return 0.f;
     }
 }
@@ -2933,7 +2937,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
             index = -5;
             plan = Plan();
             plan.Frame = Framing::Arrival;
-            plan.Handheld = true;
+            plan.Handheld = !StartsWith( m_arrival.front().Tag, "arrival/glide/" );
             m_shotName = "venue_arrival";
         }
     }
@@ -3129,7 +3133,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
     fov = m_fov;
     ApplyFocus( plan, eye, subject, fov, cut, dt );
     ApplyCloseGlow( eye, target, fov, cut, dt );
-    const bool bolted = plan.Frame == Framing::Neck;
+    const bool bolted = plan.Frame == Framing::Neck || ( plan.Frame == Framing::Arrival && !plan.Handheld );
     const float t = static_cast<float>( inSeconds );
     // Handheld shots sway on top of the eased framing, so the easing doesn't damp the sway: a
     // camera on a shoulder, wandering rather than swinging, tipping a little, and less steady
