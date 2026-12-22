@@ -49,6 +49,11 @@ public:
     // Exposure: stops added to every shot's exposure here (0 as the rooms; -1 half as bright).
     Vector3 AmbientColor{ 0.f, 0.f, 0.f };
     Vector3 FogColor{ 0.01f, 0.01f, 0.015f };
+    // Clear distance from the camera in metres and the maximum fraction of the view obscured.
+    // A negative value leaves that setting to the room and its light show.
+    static constexpr float kMaxFogStartDistance = 500.f;
+    float FogStartDistance = -1.f;
+    float FogMaxOpacity = -1.f;
     float Haze = 1.f;
     float Exposure = 0.f;
     float SkyTime = 22.f;

@@ -1,9 +1,11 @@
 #include <doctest/doctest.h>
 #include <cmath>
 #include "Components/Camera.h"
+#include "Components/Graphics/PostProcess.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "Components/Venue/VenueMarkers.h"
+#include "CoreGame/StageLights.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/VenueScene.h"
 #include "Venue/VenueRegistry.h"
@@ -53,6 +55,8 @@ TEST_CASE( "Venue markers: defaults match the room the director assumes" )
     // The look defaults to the procedural rooms' (VenuePlan's).
     const VenuePlan rooms;
     CHECK( info.FogColor.z == doctest::Approx( rooms.FogColor.z ) );
+    CHECK( info.FogStartDistance == rooms.FogStartDistance );
+    CHECK( info.FogMaxOpacity == rooms.FogMaxOpacity );
     CHECK( info.SkyTime == doctest::Approx( rooms.SkyTime ) );
     CHECK( info.MoonBrightness == doctest::Approx( rooms.MoonBrightness ) );
     CHECK( info.CloudCoverage == doctest::Approx( rooms.CloudCoverage ) );
@@ -90,6 +94,8 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     info.BuildFx = true;
     info.AmbientColor = Vector3( 0.1f, 0.05f, 0.2f );
     info.FogColor = Vector3( 0.3f, 0.2f, 0.1f );
+    info.FogStartDistance = 48.f;
+    info.FogMaxOpacity = 0.98f;
     info.Haze = 0.5f;
     info.SkyTime = 20.25f;
     info.MoonBrightness = 3.f;
@@ -156,6 +162,8 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     CHECK( loadedInfo.AmbientColor.y == doctest::Approx( 0.05f ) );
     CHECK( loadedInfo.AmbientColor.z == doctest::Approx( 0.2f ) );
     CHECK( loadedInfo.FogColor.x == doctest::Approx( 0.3f ) );
+    CHECK( loadedInfo.FogStartDistance == doctest::Approx( 48.f ) );
+    CHECK( loadedInfo.FogMaxOpacity == doctest::Approx( 0.98f ) );
     CHECK( loadedInfo.Haze == doctest::Approx( 0.5f ) );
     CHECK( loadedInfo.SkyTime == doctest::Approx( 20.25f ) );
     CHECK( loadedInfo.MoonBrightness == doctest::Approx( 3.f ) );
@@ -474,6 +482,48 @@ TEST_CASE( "Venue scene: exposure, a rolled camera spot and a turned lyric scree
     CHECK( plan.Lyrics.Yaw == doctest::Approx( -90.f ) );
     CHECK( plan.Lyrics.Centre.x == doctest::Approx( -6.f ) );
     CHECK( plan.Lyrics.Width == doctest::Approx( 4.f ) );
+}
+
+
+TEST_CASE( "Venue scene: distance fog overrides the room and show only where authored" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& root = venue->GetComponent<Transform>();
+    EntityHandle scene = AddMarker( *world, root, "Road", Vector3( 0.f, 0.f, 0.f ) );
+    VenueInfo& info = scene->AddComponent<VenueInfo>();
+    info.Outdoor = true;
+    info.Haze = 3.f;
+    AddMarker( *world, scene->GetComponent<Transform>(), "Drummer", Vector3( 0.f, 1.f, 5.f ) )->AddComponent<VenueSpot>();
+    VenueScene::Markers markers;
+    std::string problem;
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    PostProcess post;
+    post.FogDensity = 0.012f;
+    post.FogStartDistance = 2.f;
+    post.FogMaxOpacity = 0.55f;
+    StageLights::ApplyVenueFog( markers.Plan, post );
+    CHECK( post.FogDensity == doctest::Approx( 0.012f ) );
+    CHECK( post.FogStartDistance == 2.f );
+    CHECK( post.FogMaxOpacity == doctest::Approx( 0.55f ) );
+
+    info.FogStartDistance = 48.f;
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    StageLights::ApplyVenueFog( markers.Plan, post );
+    CHECK( post.FogStartDistance == 48.f );
+    CHECK( post.FogMaxOpacity == doctest::Approx( 0.55f ) );
+    CHECK( post.FogDensity == doctest::Approx( 0.0216f ) ); // Outdoor haze with Stage Lights off.
+
+    // With the light show, the camera starts with near haze and the outdoor opacity cap.
+    post.VolumetricFog = true;
+    post.FogStartDistance = 1.f;
+    info.FogMaxOpacity = 1.5f;
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    StageLights::ApplyVenueFog( markers.Plan, post );
+    CHECK( post.VolumetricFog );
+    CHECK( post.FogStartDistance == 48.f );
+    CHECK( post.FogMaxOpacity == 1.f );
+    CHECK( post.FogDensity == doctest::Approx( 0.0216f ) );
 }
 
 

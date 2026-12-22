@@ -364,6 +364,14 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     plan.HazeScale = std::max( info->Haze, 0.f ) * ( info->Outdoor ? 0.45f : 1.f );
     plan.Background = info->AmbientColor;
     plan.FogColor = info->FogColor;
+    if( std::isfinite( info->FogStartDistance ) && info->FogStartDistance >= 0.f )
+    {
+        plan.FogStartDistance = std::min( info->FogStartDistance, VenueInfo::kMaxFogStartDistance );
+    }
+    if( std::isfinite( info->FogMaxOpacity ) && info->FogMaxOpacity >= 0.f )
+    {
+        plan.FogMaxOpacity = std::min( info->FogMaxOpacity, 1.f );
+    }
     plan.Exposure = std::isfinite( info->Exposure ) ? std::clamp( info->Exposure, -4.f, 4.f ) : 0.f;
     plan.SkyTime = std::clamp( info->SkyTime, 0.f, 24.f );
     plan.MoonBrightness = std::max( info->MoonBrightness, 0.f );

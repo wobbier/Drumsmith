@@ -42,7 +42,6 @@ import story_afterlife_road as ROAD  # noqa: E402
 from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 
 # Colours.
-ASPHALT = (0.07, 0.07, 0.08)
 LINE_WHITE = (0.85, 0.85, 0.8)
 LINE_YELLOW = (0.9, 0.7, 0.15)
 GRAVEL = (0.22, 0.2, 0.18)
@@ -82,6 +81,8 @@ SHOTS = {}    # venue -> {flag: [eye, target, fov]} for Tools' previews (written
 # the road, z along it, and the yaw each body lies at, the feet at (x, z)), and the overturned rig
 # burning at the road's right edge beside them, through the guardrail.
 CRASH_LYING = {'drummer': (DRUMMER[0] + 0.3, DRUMMER[1] + 0.6, 180), 'guitar': (GUITAR[0], GUITAR[1], 172), 'bass': (BASS[0], BASS[1], 188), 'vocals': (VOCALS[0], VOCALS[1], 180)}
+MILE_66 = 'Assets/Venues/StoryHighway/Prefabs/Mile66.prefab'
+WRECK_AT = (9.0, 0.0, -1.0)
 # The cop's cruiser pulled up short of them, angled across the lane: where, and its yaw.
 COP_CAR = ((-7.5, 0.0, -9.0), 24.0)
 # The pursuit pulled up behind it, strung out across the lanes ((x, z, yaw) from the site).
@@ -127,7 +128,8 @@ def write(s, venue, name, ambience=None):
     os.makedirs(folder, exist_ok=True)
     s.write(os.path.join(folder, venue + '.lvl'))
     write_venue_json(folder, name, venue + '.lvl', author='Drumsmith', ambience=ambience)
-    print(f'Assets/Venues/{venue}: {len(s.entities)} entities')
+    count = sum(1 + len(e.prefab_parts) for e in s.entities)
+    print(f'Assets/Venues/{venue}: {count} entities')
 
 
 def textured(e, venue, name, tiling=(1, 1), glow=None, power=1.0, glow_name=None):
@@ -307,6 +309,81 @@ def driver_face(kind=None):
     return (x, y + 0.85, z + 0.08)
 
 
+def pursuit_driver(s, car):
+    """The lead officer's three close-ups. Start each performance on its cut, even on a seek."""
+    def take(cop, flag, name, frames, tracks, handset=None):
+        bindings = [{'Slot': 'Body', 'Target': cop.guid}]
+        if handset:
+            bindings.append({'Slot': 'Radio', 'Target': handset.guid})
+        cop.add({'Type': 'Sequence', 'Clip': P.clip(s.venue, name, frames, tracks), 'Bindings': bindings,
+                 'PlayOnStart': False, 'Loop': handset is None, 'Speed': 1.0})
+        cop.add({'Type': 'VenueStory', 'Mode': 'Clock', 'Flag': flag, 'WhenSet': True, 'FadeSeconds': 0.0, 'Speed': 1.0})
+
+    def move(prop, *keys):
+        return P.ftrack(prop, keys, 'SmoothStep')
+
+    # Glance at the mirror, check the other lane, then lean in to see what's
+    # going on up on the truck. The shoulders follow the eyes a few frames late.
+    watch_frames = 210
+    watch = [
+        move('HeadTurn', (0, 0), (13, 4), (24, 18), (36, 14), (48, -3), (74, 2), (87, -19), (101, -14),
+             (114, 2), (134, -3), (160, 4), (180, 1), (210, 0)),
+        move('Nod', (0, 0), (21, -6), (34, -4), (52, 3), (68, -2), (91, 7), (108, 2), (131, -11), (153, -7), (177, -3), (210, 0)),
+        move('HeadTilt', (0, 0), (29, -5), (57, 2), (97, 5), (119, -1), (147, 6), (173, -2), (210, 0)),
+        move('Lean', (0, -4), (39, -1), (72, -4), (99, -2), (142, 4), (171, 1), (210, -4)),
+        move('Side', (0, 0), (32, 3), (62, -1), (95, -4), (135, 1), (168, -2), (210, 0))]
+    face = driver_face()
+    driving = driver(s, P.between(s, car, 'Cop driving', None, 'cop_radio', 0, face))
+    take(driving, 'cop_watching', 'CopWatching', watch_frames, watch)
+
+    # In profile the far hand used to be hidden by his cheek. Lift the radio
+    # clear of the wheel and forward of his chin, key it, then dock it again.
+    # Both the palm and the handset are in the seated figure's local space.
+    radio = driver(s, P.between(s, car, 'Cop on the radio', 'cop_radio', 'cop_nods', 0, face))
+    rim = next(c for c in radio.components if c['Type'] == 'VenueFigure')['RightArm']
+    dock = (0.37, 0.57, 0.42)
+    handset = s.entity('Patrol radio', radio, dock)
+    s.box('Handset', handset, (0, 0.028, 0), (0.068, 0.155, 0.054), (0.035, 0.045, 0.06), rough=0.42, shadows=False)
+    s.box('Speaker', handset, (0, 0.077, -0.028), (0.054, 0.038, 0.008), (0.17, 0.18, 0.2), metallic=0.5, shadows=False)
+    s.box('Aerial', handset, (0.021, 0.145, 0.006), (0.012, 0.08, 0.012), (0.03, 0.03, 0.04), shadows=False)
+    s.box('Radio LED', handset, (-0.026, 0.098, -0.016), (0.018, 0.012, 0.016), (1, 0.2, 0.1),
+          emissive=(1, 0.095, 0.015), emissive_intensity=1.5, shadows=False)
+    lift = [(17, dock), (30, (0.115, 0.87, 0.37)), (44, (0.072, 0.9, 0.39)), (60, (0.086, 0.875, 0.395)),
+            (73, (0.068, 0.895, 0.38)), (88, (0.092, 0.85, 0.375)), (105, dock)]
+    talk = [
+        dict(P.track('Position', [(0, dock), *lift, (135, dock)], 'SmoothStep'), Binding='Radio'),
+        move('RightArm.Hand', (0, rim['Hand']), (7, (0.26, 0.78, 0.4)), *lift, (114, (0.26, 0.78, 0.4)), (123, rim['Hand']), (135, rim['Hand'])),
+        move('RightArm.Grip', (0, 0.9), (6, 0.2), (16, 0.92), (105, 0.92), (110, 0.2), (123, 0.9), (135, 0.9)),
+        move('RightArm.Palm', (0, rim['Palm']), (16, (-1, 0, 0)), (105, (-1, 0, 0)), (123, rim['Palm']), (135, rim['Palm'])),
+        move('RightArm.Fingers', (0, rim['Fingers']), (16, (0, 0, 1)), (105, (0, 0, 1)), (123, rim['Fingers']), (135, rim['Fingers'])),
+        move('HeadTurn', (0, 0), (12, 19), (26, -4), (45, 4), (60, -7), (76, 3), (92, -4), (104, 12), (120, -6), (135, 0)),
+        move('Nod', (0, 0), (13, 18), (28, -2), (41, 6), (51, 2), (68, 8), (81, 3), (94, -4), (103, 11), (121, -5), (135, 0)),
+        move('Lean', (0, -4), (16, 4), (28, -1), (48, 3), (63, 1), (78, 3), (91, -2), (107, 4), (135, -4)),
+        move('Side', (0, 0), (17, 5), (39, 1), (65, -2), (89, 0), (105, 4), (135, 0)),
+        move('Mouth', (0, 0), (31, 0), (35, 0.66), (40, 0.15), (44, 0.8), (49, 0), (57, 0), (62, 0.7), (65, 0.1),
+             (69, 0.85), (73, 0.2), (78, 0.56), (82, 0), (135, 0))]
+    # Continue watching the road after the 4.5 s call without repeating the
+    # pickup. Four laps cover the 27 s gap to cop_nods on both chart routes.
+    call_frames = 135
+    end = call_frames + 4 * watch_frames
+    for track in talk:
+        if track['Property'] in ('HeadTurn', 'Nod', 'Lean', 'Side'):
+            road = next(t for t in watch if t['Property'] == track['Property'])
+            for start in range(call_frames, end, watch_frames):
+                track['Keys'].extend(dict(k, Frame=start + k['Frame']) for k in road['Keys'][1:])
+    take(radio, 'cop_radio', 'CopRadio', end, talk, handset)
+
+    # The shoulders loosen up. Leave the actual nod to VenueBeat so it
+    # follows the chart and the player's energy throughout the pursuit.
+    nodding = driver(s, P.between(s, car, 'Cop nodding', 'cop_nods', None, 0, face))
+    head_bang(nodding, 20.0)
+    take(nodding, 'cop_nods', 'CopGroove', 150, [
+        move('HeadTurn', (0, 0), (16, -6), (34, 4), (57, 12), (72, 0), (93, -9), (122, 6), (150, 0)),
+        move('HeadTilt', (0, 0), (21, 6), (43, -4), (69, 5), (88, -7), (115, 2), (130, 6), (150, 0)),
+        move('Lean', (0, -4), (32, 0), (52, -3), (80, 2), (103, -4), (128, 1), (150, -4)),
+        move('Side', (0, 0), (22, -3), (46, 3), (75, -4), (104, 4), (130, -3), (150, 0))])
+
+
 def police_helicopter(s, parent, venue, kind, at, rot, target, level, reach, name='Helicopter', wander=1.5, inner=4.0, outer=8.0, pace=1.0):
     """A police helicopter of the fleet (JetRanger, AS350) hovering with its skids at at, its nose
     (+z) turned by rot, its rotors turning; and the searchlight under its belly, which rides with it
@@ -361,7 +438,7 @@ def burning_wreck(s, parent, venue, o):
     burning."""
     g = s.group('Wreck', parent, o)
     name = 'Wrecked rig'
-    if venue in ('StoryHighway', 'StoryHell'):
+    if venue == 'StoryHell':
         A.vehicle(s, g, 'BandFlatbedWreck', 'Overturned rig')
         name = 'Crash debris'
     A.model(s, g, name, A.wreck(venue), material=A.mat(venue, 'Palette', rough=0.9))
@@ -478,9 +555,10 @@ def crash_site(s, parent, venue, o, flags, cop=None, ems=False, burning=True, ly
     hand = (drummer[2][0] + local[0] * math.cos(yaw) + local[2] * math.sin(yaw), local[1], drummer[2][2] - local[0] * math.sin(yaw) + local[2] * math.cos(yaw))
     # The stick lies just beyond the fingers (which point at the feet), out from the body.
     stick = add3(hand, P_rot((0.14, -0.04, 0.34), drummer[3]))
-    if venue == 'StoryHell':
+    if venue in ('StoryHighway', 'StoryHell'):
+        # The stick rests on the raised centre stripe (10 mm paint + 7.3 mm radius).
         A.model(s, g, 'Drumstick', 'Assets/Models/Instruments/Runtime/Drumstick.obj',
-                (stick[0], 0.01, stick[2]), (90, drummer[3] + 24, 0))
+                (stick[0], 0.0175, stick[2]), (90, drummer[3] + 24, 0))
     else:
         s.box('Drumstick', g, stick, (0.03, 0.41, 0.03), (0.85, 0.7, 0.45), rot=(90, drummer[3] + 24, 0), shape='Cylinder')
     s.box('Drumstick, snapped', g, add3(hand, P_rot((1.0, -0.04, 0.9), drummer[3])), (0.03, 0.2, 0.03), (0.85, 0.7, 0.45), rot=(90, drummer[3] + 80, 0), shape='Cylinder')
@@ -541,40 +619,31 @@ def earth(s, parent, venue):
     ways, woods and fields, and real trees (MitchTree) along the road where the cameras stand."""
     g = s.group('The Earth', parent)
     A.model(s, g, 'Ground', A.earth_ground(venue), material=A.mat(venue, 'Earth', rough=1.0), shadows=False)
-    # (In the materials road() and roadside() give the crash site's stretch: seen from the air the
-    # two are one road.)
+    # Continue the prefab's short stretch in both directions for the ascent.
     road_parts = A.earth_road(venue)
     hw = s.group('Highway', g)
     for name, what, material in (('Asphalt', 'asphalt', A.mat(venue, 'Asphalt', rough=0.9)), ('Lines', 'white', A.mat(venue, None, LINE_WHITE, rough=0.9)),
-                                 ('Centre lines', 'yellow', A.mat(venue, None, LINE_YELLOW, rough=0.9)), ('Shoulders', 'gravel', A.mat(venue, None, GRAVEL, rough=0.9)),
+                                 ('Centre lines', 'yellow', A.mat(venue, None, LINE_YELLOW, rough=0.9)), ('Shoulders', 'gravel', A.mat(venue, 'Asphalt', GRAVEL, rough=0.9)),
                                  ('Rails', 'rails', A.mat(venue, 'Palette', rough=0.9))):
         A.model(s, hw, name, road_parts[what], material=material, shadows=False)
     A.model(s, g, 'Woods', A.earth_crowns(venue), material=A.mat(venue, 'Palette', color=(0.17, 0.3, 0.11), rough=1.0), shadows=False)
-    A.plant_roadside(s, s.group('Roadside trees', g), venue, A.roadside_spots(-175, 175, A.BELT[0] + 3, A.BELT[1] + 4, 125, 5), shadows=True, tall=(9.0, 15.0))
+    spots = A.roadside_spots(-175, 175, A.BELT[0] + 3, A.BELT[1] + 4, 125, 5)
+    A.plant_roadside(s, s.group('Roadside trees', g), venue, list(filter(clear_of_billboard, spots)), shadows=True, tall=(9.0, 15.0))
     return g
 
 
-def roadside(s, parent, venue, centre, half=60.0, shoulder_x=14.0, torn_z=None, trees=True, sky=True, earth_too=False):
+def roadside(s, parent, venue, centre, half=60.0, shoulder_x=14.0, torn_z=None, trees=True, sky=True):
     """The night around a stretch of road at centre: the stars, the trees, the guardrails (torn
-    open at torn_z on the +x side). earth_too: the whole country round it (earth), instead of
-    a patch of ground that ends in the dark."""
+    open at torn_z on the +x side)."""
     cx, cy, cz = centre
     if sky:
         night_sky(s, parent, venue, centre)
-    if earth_too:
-        earth(s, parent, venue)
-    else:
-        s.slab('Ground', parent, cx - 170, cx + 170, cy - 1.2, cy - 0.3, cz - 170, cz + 170, (0.02, 0.03, 0.02), rough=1.0, shadows=False)
-        s.slab('Verge R', parent, cx + shoulder_x + 6, cx + 120, -0.3, -0.06, cz - half * 2, cz + half * 2, GRASS)
-        s.slab('Verge L', parent, cx - 120, cx - shoulder_x - 6, -0.3, -0.06, cz - half * 2, cz + half * 2, GRASS)
-        if trees:
-            A.plant_roadside(s, s.entity('Roadside trees', parent, (cx, cy, cz)), venue, A.roadside_spots(-110, 110, shoulder_x + 12, 75, 70, 5, y=-0.06))
-    # The wreck straddles the road edge. Bring the gravel up to the asphalt beneath it.
-    if earth_too:
-        textured(s.slab('Shoulder R', parent, cx + shoulder_x, cx + shoulder_x + 6, -0.3, 0, cz - half, cz + half, GRAVEL),
-                 venue, 'Asphalt', (3, half))
-    else:
-        s.slab('Shoulder R', parent, cx + shoulder_x, cx + shoulder_x + 6, -0.25, -0.02, cz - half, cz + half, GRAVEL)
+    s.slab('Ground', parent, cx - 170, cx + 170, cy - 1.2, cy - 0.3, cz - 170, cz + 170, (0.02, 0.03, 0.02), rough=1.0, shadows=False)
+    s.slab('Verge R', parent, cx + shoulder_x + 6, cx + 120, -0.3, -0.06, cz - half * 2, cz + half * 2, GRASS)
+    s.slab('Verge L', parent, cx - 120, cx - shoulder_x - 6, -0.3, -0.06, cz - half * 2, cz + half * 2, GRASS)
+    if trees:
+        A.plant_roadside(s, s.entity('Roadside trees', parent, (cx, cy, cz)), venue, A.roadside_spots(-110, 110, shoulder_x + 12, 75, 70, 5, y=-0.06))
+    s.slab('Shoulder R', parent, cx + shoulder_x, cx + shoulder_x + 6, -0.25, -0.02, cz - half, cz + half, GRAVEL)
     s.slab('Shoulder L', parent, cx - shoulder_x - 6, cx - shoulder_x, -0.25, -0.02, cz - half, cz + half, GRAVEL)
     rail = A.guardrail(venue, 48.0, 'Guardrail48')
     for side in (-1, 1):
@@ -615,13 +684,70 @@ def ground_fog(s, parent, venue, centre, size=(40, 1.2, 40), rate=10, name='Grou
 
 
 # ---- the highway --------------------------------------------------------------------------------
+def hand_match(hand, yaw):
+    """One lens, focus point and framing on both sides of the cut between songs."""
+    return beside_hand(hand, yaw, 0.95, 0.6, 0.12), (hand[0], 0.05, hand[2]), 28
+
+
+def clear_of_billboard(at):
+    x, _, z = at
+    return not (13 < x < 42 and -10 < z < 30)
+
+
+def fields(s, parent):
+    for side in (-1, 1):
+        x0, x1 = sorted((20 * side, 260 * side))
+        s.slab('Field', parent, x0, x1, -0.4, -0.1, -288, 288, GRASS)
+
+
+def highway_lane(s, parent, tiles, torn_z=None):
+    """Contiguous 96 m tiles. The texture and dashed lines wrap every 16 m."""
+    venue = 'StoryHighway'
+    z0, z1 = 96 * tiles.start, 96 * tiles.stop
+    textured(s.slab('Asphalt', parent, -11, 11, -0.2, 0, z0, z1, (1, 1, 1), rough=0.9),
+             venue, 'Asphalt', (5.5, (z1 - z0) / 4))
+    for side in (-1, 1):
+        x0, x1 = sorted((11 * side, 20 * side))
+        # The wreck and its burn scar straddle the edge of the pavement.
+        textured(s.slab('Shoulder', parent, x0, x1, -0.3, 0, z0, z1, GRAVEL),
+                 venue, 'Asphalt', (4.5, (z1 - z0) / 2))
+    rail = A.guardrail(venue)
+    for k in tiles:
+        z = k * 96
+        ROAD.road_lines(s, parent, venue, z, torn_z)
+        if torn_z is not None and z + 7 < torn_z < z + 89:
+            for start, length in ((z, torn_z - 7 - z), (torn_z + 7, z + 96 - (torn_z + 7))):
+                piece = A.guardrail(venue, length, f'Guardrail{length:g}')
+                A.model(s, parent, 'Guardrail', piece, (15.4, 0, start), shadows=False)
+            A.model(s, parent, 'Guardrail, torn', A.guardrail_torn(venue), (15.4, 0, torn_z))
+        else:
+            A.model(s, parent, 'Guardrail', rail, (15.4, 0, z), shadows=False)
+        A.model(s, parent, 'Guardrail', rail, (-15.4, 0, z + 96), (0, 180, 0), shadows=False)
+
+
+def mile_66():
+    """Shared stretch of road in the band's local frame. The chase supplies the
+    explosion and reveal, Free Bird supplies the rescue and moving Earth."""
+    s = Scene('prefab:' + MILE_66)
+    site = s.group('Mile 66')
+    highway_lane(s, site, range(-1, 1), torn_z=10)
+    ROAD.poles(s, site, 'StoryHighway', rows=(-1, 1))
+    ROAD.roadside_sign(s, site, 'StoryHighway', (13.3, 1.6, -6))
+    ROAD.billboard(s, site, 'StoryHighway', (26, 9.5, 18))
+    burning_wreck(s, site, 'StoryHell', WRECK_AT)
+    s.write_prefab(MILE_66)
+
+
 def highway():
     V = 'StoryHighway'
     s = Scene(seed=6601)
     s.venue = V
     root = s.group('Highway to the Afterlife: the highway')
     marks = s.group('Markers', root)
-    s.info(marks, 'The Highway', 'Drumsmith', outdoor=True, half_width=60, desk_z=-30, sky_time=21.5, moon=0.8, haze=0.5, ride=0.48, ride_until='wreck', lights_from='wreck', quiet_look=False)
+    # Clear to the helicopter's working distance, then fade the looping road into night.
+    s.info(marks, 'The Highway', 'Drumsmith', outdoor=True, half_width=60, desk_z=-30, sky_time=21.5, moon=0.8,
+           fog_color=(0.004, 0.005, 0.008), haze=2.7, fog_start=48, fog_max_opacity=1.0,
+           ride=0.48, ride_until='wreck', lights_from='wreck', quiet_look=False)
     # What the outro is heard by (the song's OutroSeconds in the manifest: the venue plays on that
     # long after the last note): Tools/Venues/story_afterlife_sound.py.
     s.entity('Wreck sound', marks).add({'Type': 'VenueSound', 'Flag': 'wreck', 'Sound': f'Assets/Venues/{V}/Sounds/Wreck.ogg', 'Volume': 0.7})
@@ -717,25 +843,15 @@ def highway():
                                         P.track('Position', [(0, (0, 0, 0)), (120, SLEW_SHIFT)], 'SmoothStep')])
     jump = CIR.clocked(s, root, 'Jump', 'big_air', jump_clip, loop=False)
     world = s.group('World', CIR.clocked(s, jump, 'Slew', 'trailer_slews', slew_clip, loop=False))
-    s.slab('Road bed', world, -11, 11, -0.3, -0.03, -420, 140, ASPHALT, rough=0.95, shadows=False)
-    s.slab('Gravel L', world, -15, -11, -0.25, -0.02, -420, 140, GRAVEL)
-    s.slab('Gravel R', world, 11, 15, -0.25, -0.02, -420, 140, GRAVEL)
-    s.slab('Field L', world, -260, -15, -0.4, -0.1, -420, 140, GRASS)
-    s.slab('Field R', world, 15, 260, -0.4, -0.1, -420, 140, GRASS)
     rng = random.Random(7)
     for i in range(18):
         x = rng.choice((-1, 1)) * rng.uniform(150, 240)
         s.box(f'Hill {i}', world, (x, -6, rng.uniform(-400, 120)), (rng.uniform(70, 130), rng.uniform(22, 46), rng.uniform(70, 130)), (0.02, 0.03, 0.025), shape='Sphere', shadows=False)
-    # A town's lights far ahead.
-    for i in range(40):
-        x, y = rng.uniform(-150, 150), rng.uniform(0.5, 9)
-        c = rng.choice(((1.0, 0.8, 0.5), (1.0, 0.9, 0.75), (0.7, 0.85, 1.0), (1.0, 0.4, 0.3)))
-        s.box('Town light', world, (x, y, 138 + rng.uniform(0, 3)), (0.9, 0.9, 0.2), c, emissive=c, emissive_intensity=6.0, shadows=False)
     s.light('Moon', world, (0, 60, -40), 'Directional', (0.5, 0.58, 0.85), 1.6, 400, rot=(38, 25, 0), shadows=True, show='Static')
 
     # The road as it scrolls, and (below) as it stands after the crash: each is thousands of
     # models, culled while hidden (DRU-113).
-    moving = P.between(s, world, 'Road moving', None, 'wreck', 0.2, cull=True)
+    moving = P.between(s, world, 'Road moving', None, 'wreck', 0, cull=True)
     swerve_clip = P.clip(V, 'Swerve', 210, [P.track('Position', [(0, (0, 0, 0)), (45, (2.1, 0, 0)), (110, (-1.9, 0, 0)), (160, (0.9, 0, 0)), (210, (0, 0, 0))], 'SmoothStep'),
                                              P.track('Rotation', [(0, (0, 0, 0)), (22, (0, -1.6, -0.4)), (44, (0, -0.3, -1.4)), (78, (0, 1.5, 0.4)), (106, (0, 0.4, 1.6)), (135, (0, -1.1, 0)), (158, (0, -0.4, -0.9)), (185, (0, 0.5, 0.4)), (210, (0, 0, 0))], 'SmoothStep')])
     swerving = P.looping(s, moving, 'Swerve', swerve_clip)
@@ -749,35 +865,13 @@ def highway():
         frames = int(round(metres / STEP))
         return P.looping(s, parent, name, P.clip(V, 'Road' + name, frames, [P.track('Position', [(0, (0, 0, 0)), (frames, (0, 0, -metres))])]))
 
-    def lane(parent, torn_z=None):
-        """The asphalt, its lines, delineators and guardrails (torn_z: the right-hand rail torn
-        open there, where the rig went through)."""
-        # The asphalt goes by with the lines: its texture repeats every 4 m, the loop is 16.
-        textured(s.slab('Asphalt', parent, -11, 11, -0.2, 0.0, -480, 192, (1, 1, 1), rough=0.9), V, 'Asphalt', (5.5, 168))
-        rail = A.guardrail(V, 96.0)
-        for k in range(-5, 2):
-            ROAD.road_lines(s, parent, V, k * 96, torn_z)
-            if torn_z is not None and k * 96 + 7 < torn_z < k * 96 + 89:
-                before, after = torn_z - 7 - k * 96, k * 96 + 96 - (torn_z + 7)
-                A.model(s, parent, 'Guardrail', A.guardrail(V, before, f'Guardrail{before:g}'), (15.4, 0, k * 96), shadows=False)
-                A.model(s, parent, 'Guardrail, torn', A.guardrail_torn(V), (15.4, 0, torn_z))
-                A.model(s, parent, 'Guardrail', A.guardrail(V, after, f'Guardrail{after:g}'), (15.4, 0, torn_z + 7), shadows=False)
-            else:
-                A.model(s, parent, 'Guardrail', rail, (15.4, 0, k * 96), shadows=False)
-            A.model(s, parent, 'Guardrail', rail, (-15.4, 0, k * 96 + 96), (0, 180, 0), shadows=False)
-
-    # Mile 66, where it ends: the crash site (CRASH_LYING), on the road a few seconds on from
-    # where the rig was, the cops pulled up behind it. The rig goes over at the right edge and
-    # through the guardrail there (WRECK_AT, TORN_Z), the band thrown onto the road beside it. The
-    # billboard stands in a clearing off the right shoulder, past the torn rail.
-    W = (-2.5, 0.0, 34.0)
-    WRECK_AT = (9.0, 0.0, -1.0)         # (as Free Bird has it: the wreck's gear thrown short of the bodies)
-    TORN_Z = W[2] + 8.0
+    # The stopped road is the same local frame as the beginning of Free Bird.
+    W = (0.0, 0.0, 34.0)
 
     def trees(parent, clearing=False):
         # One 96 m strip, repeated with identical crowns. Only the lit foreground needs
         # dense brush. At the wreck the camera stays by mile 66, with no scrolling.
-        z0, z1 = (-48, 144) if clearing else (0, 96)
+        z0, z1 = (-96, 96) if clearing else (0, 96)
         offsets = (0,) if clearing else (-192, -96, 0, 96, 192)
         spots = A.forest_spots(z0, z1, 22, 61, 5, 96, gap=(4.1, 8.6), count=162)
         brush = A.forest_spots(z0, z1, 18.5, 24, 9, 96, gap=(3.0, 4.0), count=36)
@@ -785,12 +879,15 @@ def highway():
         def planted(at):
             x, _, z = at
             if clearing:
-                return not (13 < x < 42 and W[2] - 10 < z < W[2] + 30)
+                return clear_of_billboard(at)
             return not ((abs(x) < 38 and abs(z - 24) < 8) or (0 < x < 44 and abs(z - 64) < 10))
 
         A.plant_forest(s, parent, V, list(filter(planted, spots)), list(filter(planted, brush)), offsets=offsets)
 
-    lane(scroll('Dashes', 16.0))
+    # Every surface banks together. A fixed slab just below the road used to
+    # poke through the asphalt and paint as soon as the truck rolled.
+    highway_lane(s, scroll('Dashes', 16.0), range(-3, 3))
+    fields(s, swerving)
     ROAD.poles(s, scroll('Poles', 48.0), V)
     trees(scroll('Trees', 96.0))
     # Give both airborne cameras an open stretch of road. Keep the loop above
@@ -854,11 +951,15 @@ def highway():
             RightArm=P.arm(hand=(0.17, 1.01, 0.47), grip=0.85))
     s.light('Freight dash', cabover, (-0.59, 2.85, 1.82), 'Point', (1, 0.73, 0.48), 4.0, 1.7)
 
-    # Stopped: the markings, rails, poles and trees where they stood.
-    still = P.between(s, world, 'Road stopped', 'wreck', None, 0.2, cull=True)
-    lane(still, TORN_Z)
-    ROAD.poles(s, still, V)
-    trees(still, clearing=True)
+    # Switch roads on the cut so the two surfaces never pass through each other.
+    still = P.between(s, world, 'Road stopped', 'wreck', None, 0, W, cull=True)
+    s.prop_prefab(MILE_66, still, W)
+    margins = s.group('Beyond mile 66', still, W)
+    for tiles in (range(-3, -1), range(1, 3)):
+        highway_lane(s, margins, tiles)
+    fields(s, margins)
+    ROAD.poles(s, margins, V, rows=(-5, -4, -3, -2, 2, 3, 4, 5))
+    trees(margins, clearing=True)
 
     # The rig: the tractor, and the flatbed trailer hung on the tractor's fifth wheel. The wheels
     # keep to the road (each axle's own travel through the jump); each body rides its springs over
@@ -1082,18 +1183,9 @@ def highway():
     # going). Thin: each trail hangs in the full headlights of the car behind.
     EXHAUST = 0.28
     A.exhaust(s, P.between(s, hop, 'Cruiser exhaust', None, 'wreck', 0.2, car_at), V, add3(car_at, A.tailpipe()), alpha=EXHAUST)
-    # The cop at the wheel (skinned: driver()): driving, then the radio's handset up at his mouth
-    # in the right hand, then the nod, and from it to the end his head going with the band on
-    # every beat (head_bang), more as the playing is better.
     face = driver_face()
     seat = (car_at[0] + face[0], 0.0, car_at[2] + face[2])
-    car = s.entity('The cop', hop, car_at)
-    for flag_after, flag_before, pose, label in ((None, 'cop_radio', {}, 'Cop driving'),
-                                                 ('cop_radio', 'cop_nods', dict(Nod=6.0, HeadTurn=12.0, RightArm=P.arm(hand=(0.07, face[1] - A.VEHICLES['PatrolCruiser']['Heel'] - 0.1, 0.2), pole=(1, -0.6, 0), grip=0.9)), 'Cop on the radio'),
-                                                 ('cop_nods', None, dict(Nod=4.0), 'Cop nodding')):
-        cop = driver(s, P.between(s, car, label, flag_after, flag_before, 0.05, face), **pose)
-        if flag_after == 'cop_nods':
-            head_bang(cop, 20.0)
+    pursuit_driver(s, s.entity('The cop', hop, car_at))
     s.light('Dash glow', hop, (seat[0], 1.0, seat[2] + 0.6), 'Point', (0.4, 0.6, 1.0), 2.5, 2.5)
     s.light('Stage spill on the cop', hop, (seat[0] + 0.3, 1.5, car_at[2] + 1.3), 'Point', (1.0, 0.7, 0.6), 3.5, 3.5)
     def manned(parent, name, yaw=0.0, kind=None, driving=False, rocking=None):
@@ -1235,19 +1327,12 @@ def highway():
     police_helicopter(s, root, V, 'AS350', add3(heli, (-2.5, 5.0, -9.0)), (10, 24, 4), (0, 1.5, 4), 14000.0, 95, name='Helicopter astern',
                       wander=1.8, inner=2.0, outer=4.5, pace=0.8)
 
-    # The marked stretch (the finale comes back to it): mile marker 66 on the shoulder short of the
-    # rail the trailer goes through, the billboard beyond it, the wreck.
-    ROAD.roadside_sign(s, still, V, (13.3, 1.6, W[2] - 6))
-    # The marked shoulder's own (PREPARE TO MEET GOD) stands where the rig stops: it and the mile
-    # marker are there from the wreck. On the way, billboards go by with the road, one every
-    # twenty seconds: HELL IS REAL, then the one the band will die under.
-    ROAD.billboard(s, still, V, (26.0, 9.5, W[2] + 18))
+    # The two passing billboards foreshadow the one at the wreck.
     signs = scroll('Signs', 1920.0)
     # (No lamps of their own to light them as they pass: their faces glow more than the marked one's.)
     ROAD.billboard(s, signs, V, (30.0, 11.5, 640.0), 'BillboardHell', lamps=False)
     ROAD.billboard(s, signs, V, (30.0, 11.5, 1600.0), 'Billboard', lamps=False)
-    # The burning trailer shows from the crash, the bodies from the next beat.
-    burning_wreck(s, P.between(s, world, 'Wreck', 'wreck', None, 0.25, W, cull=True), V, add3(W, WRECK_AT))
+    # The bodies appear on the next beat, independently of the burning rig.
     hand = slewed(crash_site(s, P.between(s, world, 'Bodies', 'bodies', None, 0.01, W), V, W, {}, burning=False, lying=CRASH_LYING))
     # The explosion: a fireball up off the trailer and gone in two seconds, a ring of fire along
     # the road, and everything it throws.
@@ -1378,8 +1463,10 @@ def highway():
     shot(s, marks, 'wreck', slewed((-9, 16, 12)), Ws, 40, 7.1,
          via=[(slewed((-8, 15, 15)), (Ws[0], 5.5, Ws[2]), 45)],
          end=(slewed((-6, 9, 20)), Ws, 34))
+    # The hand cut lands 7.5 s into the 16 s outro. Reach Free Bird's opening
+    # composition at the handoff and keep the camera locked through the last frame.
     lay = CRASH_LYING['drummer'][2] + SLEW_YAW        # the drummer's body, turned with the road
-    shot(s, marks, 'bodies', beside_hand(hand, lay, 1.5, 1.1, 0.5), hand, 34, 40, focus=True, end=(beside_hand(hand, lay, 0.95, 0.6, 0.12), (hand[0], 0.05, hand[2]), 28))
+    shot(s, marks, 'bodies', beside_hand(hand, lay, 1.5, 1.1, 0.5), hand, 34, 8.55, focus=True, calm=True, end=hand_match(hand, lay))
     write(s, V, 'The Highway')
 
 
@@ -1468,15 +1555,14 @@ def hell():
     # (The way back is held to the song's clock, not played: the shots that ride on it, and the
     # band's impact, are timed to the song.)
     crash = CIR.clocked(s, P.play(s, crash, 'The Earth sinks away', 'ascent', sink), 'The Earth comes back', 'earth_back', plunge, loop=False)
-    road(s, crash, V, -14, 14, -70, 70)
-    roadside(s, crash, V, (0, 0, 0), 70.0, 14.0, torn_z=10.0, sky=False, earth_too=True)
+    earth(s, crash, V)
+    s.prop_prefab(MILE_66, crash, (0, 0, 0))
     s.light('Moon', crash, (0, 40, -20), 'Directional', (0.4, 0.5, 0.8), 2.4, 300, rot=(42, 150, 0), shadows=True)
     for x, z in ((-30, -30), (30, 30), (-30, 40), (30, -40)):
         s.light('Night fill', crash, (x, 26, z), 'Point', (0.3, 0.4, 0.75), 2600.0, 90)
     cruiser(s, crash, V, COP_CAR[0], COP_CAR[1], door_open=True)
     for i, (x, z, yaw) in enumerate(PULLED_UP):
         cruiser(s, crash, V, (x, 0, z), yaw, name=f'Cruiser {i + 2}', kind='TrailDuster' if i % 2 else None)
-    burning_wreck(s, crash, V, (9.0, 0, -1.0))
     hand = crash_site(s, crash, V, (0, 0, 0), {}, burning=False, lying=CRASH_LYING)
     for i, (x, z, yaw) in enumerate(((-9.5, -20, 20), (-3.0, -24, -30), (4.5, -22, 60), (-11.5, 6, 80))):
         A.flare(s, crash, V, f'Flare {i}', (x, 0, z), yaw)
@@ -2016,7 +2102,7 @@ def hell():
     s.camera_spot('Camera stair head', h, (1.5, top_y + 2.2, zt + 1.5), (0, 1.0, 3.5), 'Custom', 38, 'stairhead')
 
     # Story shots.
-    shot(s, marks, 'ghost_hand', beside_hand(hand, 180, 0.95, 0.6, 0.12), (hand[0], 0.05, hand[2]), 28, 9, focus=True,
+    shot(s, marks, 'ghost_hand', *hand_match(hand, CRASH_LYING['drummer'][2]), 9, focus=True, calm=True,
          via=[(beside_hand(hand, 180, 1.1, 0.8, 0.3), (hand[0], 0.35, hand[2]), 32)],
          end=(beside_hand(hand, 180, 2.0, 1.8, 1.0), (hand[0] + 0.3, 1.1, hand[2] + 0.2), 42))
     # Come down the line of stopped cars and over the open door to the wreck.
@@ -2544,6 +2630,7 @@ def prune(venue):
 
 
 def main():
+    mile_66()
     highway()
     hell()
     heaven()

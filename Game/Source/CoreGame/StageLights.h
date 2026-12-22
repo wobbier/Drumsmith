@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+class PostProcess;
 class Transform;
 class World;
 struct VenuePlan;
@@ -56,6 +57,8 @@ public:
     Vector3 WashGlow() const;
     // Scales the haze (an open-air venue holds less of it).
     void SetHazeScale( float inScale ) { m_hazeScale = inScale; }
+    // Apply a scene's fog after the room and the optional light rig have set their defaults.
+    static void ApplyVenueFog( const VenuePlan& inPlan, PostProcess& ioPost );
     // A soloist (a follow-spot slot, -1 for nobody): the front truss's moving heads swing onto them.
     void SetSoloist( int inSlot ) { m_soloist = inSlot; }
     // The show's hype, 0 calm .. 1 peak: the rig runs hotter and faster, and the lasers come out.

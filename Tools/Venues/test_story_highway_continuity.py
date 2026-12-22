@@ -1,0 +1,114 @@
+"""Check the shipped road loops and the transition from Kickstart to Free Bird."""
+from copy import deepcopy
+import json
+import math
+from pathlib import Path
+import unittest
+
+import make_story_afterlife as build
+
+
+ASSETS = Path(__file__).resolve().parents[2] / 'Mods/Campaign/Assets'
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def scene(name):
+    return read(ASSETS / 'Venues' / name / (name + '.lvl'))['Entities']
+
+
+def component(entity, kind='Transform'):
+    return next(c for c in entity['Components'] if c['Type'] == kind)
+
+
+def named(entities, name):
+    entity, = [e for e in entities if e['Name'] == name]
+    return entity
+
+
+class HighwayContinuity(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.highway = scene('StoryHighway')
+        cls.hell = scene('StoryHell')
+
+    def test_moving_road_banks_as_one_surface(self):
+        nodes = {e['GUID']: e for e in self.highway}
+        self.assertFalse({'Town light', 'Road bed'} & {e['Name'] for e in self.highway})
+        for e in self.highway:
+            if e['Name'] not in ('Asphalt', 'Shoulder', 'Field', 'Lines', 'Guardrail'):
+                continue
+            ancestors = set()
+            while 'Parent' in e:
+                e = nodes[e['Parent']]
+                ancestors.add(e['Name'])
+            if 'Road stopped' not in ancestors:
+                self.assertIn('Swerve', ancestors)
+
+    def test_lamp_loop_extends_into_fog_at_both_ends(self):
+        info = component(named(self.highway, 'VenueInfo'), 'VenueInfo')
+        self.assertGreaterEqual(info['FogStartDistance'], 40)
+        self.assertEqual(info['FogMaxOpacity'], 1)
+        poles = component(named(self.highway, 'Poles'), 'Sequence')
+        body = poles['Bindings'][0]['Target']
+        zs = [component(e)['Position'][2] for e in self.highway
+              if e.get('Parent') == body and e['Name'] == 'Street lights']
+        step = read(ASSETS.parent / poles['Clip'])['Tracks'][0]['Keys'][-1]['Value'][2]
+        self.assertEqual(min(zs), -(max(zs) + step))
+        # Use the weakest show haze at lens height. Even from the cab, the
+        # farthest lamp has lost over 90% of its brightness before the wrap.
+        density = 0.016 * 0.45 * info['Haze'] * math.exp(-0.02 * 10)
+        visible = math.exp(-density * (-min(zs) - 16 - info['FogStartDistance']))
+        self.assertLess(visible, 0.1)
+
+    def test_wreck_instances_include_every_part_and_rebind_the_flames(self):
+        prefab = read(ASSETS.parent / build.MILE_66)
+        self.assertTrue(prefab['AssetGUID'])
+        source = prefab['Entities']
+        names = {e['Name'] for e in source}
+        self.assertTrue({'Overturned rig', 'Dropped Kick', 'Dropped Bass', 'Dropped Guitar',
+                         'Guardrail, torn', 'BillboardFace', 'MileMarkerFace'} <= names)
+        for entities in (self.highway, self.hell):
+            parts = [e for e in entities if e.get('Prefab', {}).get('Asset') == build.MILE_66]
+            self.assertEqual(len(parts), len(source))
+            ids = {e['Prefab']['Source']: e['GUID'] for e in parts}
+            self.assertEqual(len(set(ids.values())), len(source))
+            self.assertEqual(component(parts[0]), component(named(entities, 'Crash site')))
+            for original, placed in zip(source, parts):
+                self.assertEqual(placed['GUID'], ids[original['GUID']])
+                if 'Parent' not in original:
+                    continue
+                self.assertEqual(placed['Parent'], ids[original['Parent']])
+                expected = deepcopy(original['Components'])
+                for comp in expected:
+                    if comp['Type'] == 'Sequence':
+                        for b in comp['Bindings']:
+                            b['Target'] = ids[b['Target']]
+                self.assertEqual(placed['Components'], expected, placed['Name'])
+
+    def test_hand_match_reaches_free_bird_before_the_outro_ends(self):
+        song = next(s for s in read(ASSETS / 'Progression/Story.json')['ProposedSets']
+                    if s['Id'] == 'highway-afterlife')['Songs'][0]
+        cue = next(m['Cue'] for m in song['Moments'] if 'bodies' in m['Flags'])
+        remaining = song['OutroSeconds'] - float(cue.removeprefix('last_note+'))
+        tag = component(named(self.highway, 'Story bodies'), 'VenueCameraSpot')['Tag']
+        self.assertIn('/calm/', tag)
+        hold = float(tag.split('/')[2])
+        self.assertGreaterEqual(hold, remaining)
+        self.assertLessEqual(hold, remaining + 0.1)
+        self.assertEqual(named(self.highway, 'Drumstick')['Components'], named(self.hell, 'Drumstick')['Components'])
+        last = named(self.highway, 'Story bodies end')
+        first = named(self.hell, 'Story ghost_hand')
+        self.assertIn('/calm/', component(first, 'VenueCameraSpot')['Tag'])
+        start = component(named(self.highway, 'Mile 66'))['Position']
+        eye = build.slewed(build.add3(start, component(first)['Position']))
+        self.assertLess(math.dist(component(last)['Position'], eye), 0.001)
+        pitch, yaw, roll = component(first)['Rotation']
+        self.assertLess(math.dist(component(last)['Rotation'], (pitch, yaw + build.SLEW_YAW, roll)), 0.001)
+        for key in ('FieldOfView', 'Tag'):
+            a, b = (component(e, 'VenueCameraSpot')[key] for e in (last, first))
+            if key == 'Tag':
+                a, b = a.split('/')[-1], b.split('/')[-1]
+            self.assertEqual(a, b)

@@ -674,7 +674,7 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
             camera->GetComponent<Camera>().ClearColor = m_plan.Background;
             if( camera->HasComponent<PostProcess>() )
             {
-                camera->GetComponent<PostProcess>().FogColor = m_plan.FogColor;
+                StageLights::ApplyVenueFog( m_plan, camera->GetComponent<PostProcess>() );
             }
         }
     }

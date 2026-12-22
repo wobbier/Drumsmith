@@ -976,6 +976,18 @@ float StageLights::EaseRate( const std::string& inCue ) const
 }
 
 
+void StageLights::ApplyVenueFog( const VenuePlan& inPlan, PostProcess& ioPost )
+{
+    ioPost.FogColor = inPlan.FogColor;
+    if( inPlan.FogStartDistance < 0.f && inPlan.FogMaxOpacity < 0.f ) return;
+
+    // Authored distance fog must also work with Stage Lights off, when SetFog never runs.
+    ioPost.FogDensity = kHazeDensity * inPlan.HazeScale;
+    if( inPlan.FogStartDistance >= 0.f ) ioPost.FogStartDistance = inPlan.FogStartDistance;
+    if( inPlan.FogMaxOpacity >= 0.f ) ioPost.FogMaxOpacity = inPlan.FogMaxOpacity;
+}
+
+
 void StageLights::SetFog( double inSeconds, float inDeltaTime )
 {
     if( !m_savedFog || !m_camera || !m_camera->HasComponent<PostProcess>() )

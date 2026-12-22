@@ -28,6 +28,8 @@ ME_REFLECT_BEGIN( VenueInfo )
     ME_FIELD( BuildFx ).Category( "Built-in pieces" ).Tooltip( "Also add the built-in effects" );
     ME_FIELD( AmbientColor ).Category( "Look" ).Color().Tooltip( "Indoors: the colour behind everything, which also lights the whole room a little" );
     ME_FIELD( FogColor ).Category( "Look" ).HDR().Tooltip( "The light the haze scatters: lifts whatever is far off" );
+    ME_FIELD( FogStartDistance ).Category( "Look" ).Unit( Reflection::Unit::Meters ).Range( -1.f, VenueInfo::kMaxFogStartDistance ).Tooltip( "Metres of clear air in front of the camera. Leave at -1 for the show's usual haze" );
+    ME_FIELD( FogMaxOpacity ).Category( "Look" ).Range( -1.f, 1.f ).Tooltip( "Maximum fog opacity from 0 to 1. Leave at -1 for the room's usual limit" );
     ME_FIELD( Haze ).Category( "Look" ).Unit( Reflection::Unit::Multiplier ).Range( 0.f, 4.f ).Tooltip( "The venue's fog density: how thick the haze hangs, as a multiplier on the show's (1 the usual; out of doors it is already under half that)" );
     ME_FIELD( Exposure ).Category( "Look" ).Unit( Reflection::Unit::EV ).Range( -4.f, 4.f ).Tooltip( "Stops added to every shot's exposure in this venue, on top of the looks and the close-up pull-down (0 as the built-in rooms; +1 twice as bright, -1 half)" );
     ME_FIELD( SkyTime ).Category( "Look" ).Unit( Reflection::Unit::Hours ).Range( 0.f, 24.f ).Tooltip( "Out of doors: the night sky's hour (20 is dusk, 22 night)" );

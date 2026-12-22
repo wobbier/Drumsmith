@@ -278,6 +278,9 @@ struct VenuePlan
     // sky's hour, how bright its moon is and how much of it is cloud (0: no cloud pass).
     Vector3 Background{ 0.f, 0.f, 0.f };
     Vector3 FogColor{ 0.01f, 0.01f, 0.015f };
+    // VenueInfo overrides, each negative to keep the room or show default.
+    float FogStartDistance = -1.f;
+    float FogMaxOpacity = -1.f;
     // Stops on every shot's exposure (VenueInfo::Exposure; Director::ApplyGrade). 0 in the rooms.
     float Exposure = 0.f;
     float SkyTime = 22.f;

@@ -1,0 +1,8693 @@
+{
+ "AssetGUID": "14d9c6022ea7e325",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "27495da75228de5d",
+   "Name": "Mile 66",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7ec210650bff73a4",
+   "Name": "Asphalt",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.1,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      11.0,
+      0.1,
+      96.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StoryHighway/Textures/AL_Asphalt.png"
+       }
+      },
+      "Tiling": [
+       5.5,
+       48.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "24f53f2999dc6742",
+   "Name": "Shoulder",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -15.5,
+      -0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.5,
+      0.15,
+      96.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.22,
+       0.2,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StoryHighway/Textures/AL_Asphalt.png"
+       }
+      },
+      "Tiling": [
+       4.5,
+       96.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1b4192b4674c5bcd",
+   "Name": "Shoulder",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      15.5,
+      -0.15,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.5,
+      0.15,
+      96.0
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.22,
+       0.2,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StoryHighway/Textures/AL_Asphalt.png"
+       }
+      },
+      "Tiling": [
+       4.5,
+       96.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "371deafb6231ea46",
+   "Name": "Lines",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -96.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Lines96.obj",
+     "Compact": true,
+     "Parts": {
+      "Lines96.obj#0/Lines96#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "29470e45518d654d",
+   "Name": "Reflectors",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -96.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Reflectors96.obj",
+     "Compact": true,
+     "Parts": {
+      "Reflectors96.obj#0/Reflectors96#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.76,
+         0.46
+        ],
+        "EmissiveIntensity": 1.1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "51e9c92043d3228d",
+   "Name": "Guardrail",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      15.4,
+      0.0,
+      -96.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Guardrail.obj",
+     "Compact": true,
+     "Parts": {
+      "Guardrail.obj#0/Guardrail#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7868521f9dbe86e3",
+   "Name": "Guardrail",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -15.4,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Guardrail.obj",
+     "Compact": true,
+     "Parts": {
+      "Guardrail.obj#0/Guardrail#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7bb70e465ad96c0f",
+   "Name": "Lines",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Lines96.obj",
+     "Compact": true,
+     "Parts": {
+      "Lines96.obj#0/Lines96#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "737a4dda9ae0a022",
+   "Name": "Reflectors",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Reflectors96Torn.obj",
+     "Compact": true,
+     "Parts": {
+      "Reflectors96Torn.obj#0/Reflectors96Torn#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.76,
+         0.46
+        ],
+        "EmissiveIntensity": 1.1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7ccff9711af2cc71",
+   "Name": "Guardrail",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      15.4,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Guardrail3.obj",
+     "Compact": true,
+     "Parts": {
+      "Guardrail3.obj#0/Guardrail3#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6e63c83ea64dd13a",
+   "Name": "Guardrail",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      15.4,
+      0.0,
+      17.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Guardrail79.obj",
+     "Compact": true,
+     "Parts": {
+      "Guardrail79.obj#0/Guardrail79#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "135b6c19e117370b",
+   "Name": "Guardrail, torn",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      15.4,
+      0.0,
+      10.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/GuardrailTorn.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "67594c2a40c262fb",
+   "Name": "Guardrail",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -15.4,
+      0.0,
+      96.0
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/Guardrail.obj",
+     "Compact": true,
+     "Parts": {
+      "Guardrail.obj#0/Guardrail#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2cb412e14b81ce06",
+   "Name": "Street lights",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -48.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/StreetLights.obj",
+     "Compact": true,
+     "Parts": {
+      "StreetLights.obj#0/StreetLights#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "699ba9cf4953e2ea",
+   "Name": "Lamp lenses",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -48.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/StreetLenses.obj",
+     "Compact": true,
+     "Parts": {
+      "StreetLenses.obj#0/StreetLenses#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.8,
+         0.5
+        ],
+        "EmissiveIntensity": 8.0
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "30530f78611a71e1",
+   "Name": "Lamp glare",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.2,
+      9.6,
+      -48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.6,
+      1.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.75,
+         0.4
+        ],
+        "EmissiveIntensity": 2.5,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5d478587129c414d",
+   "Name": "Pole light",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.2,
+      9.5,
+      -48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.78,
+      0.5
+     ],
+     "Intensity": 1500.0,
+     "Range": 28.0,
+     "InnerConeAngle": 32.0,
+     "OuterConeAngle": 58.0
+    }
+   ]
+  },
+  {
+   "GUID": "4bf9b3779ed96142",
+   "Name": "Lamp glare",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.2,
+      9.6,
+      -48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.6,
+      1.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.75,
+         0.4
+        ],
+        "EmissiveIntensity": 2.5,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3298ea8598674ff7",
+   "Name": "Pole light",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.2,
+      9.5,
+      -48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.78,
+      0.5
+     ],
+     "Intensity": 1500.0,
+     "Range": 28.0,
+     "InnerConeAngle": 32.0,
+     "OuterConeAngle": 58.0
+    }
+   ]
+  },
+  {
+   "GUID": "25c0bc9dc7f29bbf",
+   "Name": "Street lights",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      48.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/StreetLights.obj",
+     "Compact": true,
+     "Parts": {
+      "StreetLights.obj#0/StreetLights#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6d007a2feea7ea66",
+   "Name": "Lamp lenses",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      48.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/StreetLenses.obj",
+     "Compact": true,
+     "Parts": {
+      "StreetLenses.obj#0/StreetLenses#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.8,
+         0.5
+        ],
+        "EmissiveIntensity": 8.0
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "278fd65df9dfe461",
+   "Name": "Lamp glare",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.2,
+      9.6,
+      48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.6,
+      1.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.75,
+         0.4
+        ],
+        "EmissiveIntensity": 2.5,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "02fc35445803b0be",
+   "Name": "Pole light",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -10.2,
+      9.5,
+      48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.78,
+      0.5
+     ],
+     "Intensity": 1500.0,
+     "Range": 28.0,
+     "InnerConeAngle": 32.0,
+     "OuterConeAngle": 58.0
+    }
+   ]
+  },
+  {
+   "GUID": "397b91df2f30dd58",
+   "Name": "Lamp glare",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.2,
+      9.6,
+      48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.6,
+      1.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.75,
+         0.4
+        ],
+        "EmissiveIntensity": 2.5,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1e1b22b438d5c51c",
+   "Name": "Pole light",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      10.2,
+      9.5,
+      48.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.78,
+      0.5
+     ],
+     "Intensity": 1500.0,
+     "Range": 28.0,
+     "InnerConeAngle": 32.0,
+     "OuterConeAngle": 58.0
+    }
+   ]
+  },
+  {
+   "GUID": "4622c3bd2a09b6af",
+   "Name": "MileMarker frame",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.3,
+      1.6,
+      -6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/MileMarkerFrame.obj",
+     "Compact": true,
+     "Parts": {
+      "MileMarkerFrame.obj#0/MileMarkerFrame#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "139298a72ae7da9a",
+   "Name": "MileMarkerFace",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      13.3,
+      1.6,
+      -6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/MileMarkerFace.obj",
+     "Compact": true,
+     "Parts": {
+      "MileMarkerFace.obj#0/MileMarkerFace#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_HighwaySigns.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_HighwaySigns.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "EmissiveIntensity": 0.65
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "02f86a8a82c59c47",
+   "Name": "Billboard frame",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      26.0,
+      9.5,
+      18.0
+     ],
+     "Rotation": [
+      0.0,
+      25.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/BillboardFrame.obj",
+     "Compact": true,
+     "Parts": {
+      "BillboardFrame.obj#0/BillboardFrame#0/@#0": {
+       "CastShadows": false
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "37c6deef3fcbbf44",
+   "Name": "BillboardFace",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      26.0,
+      9.5,
+      18.0
+     ],
+     "Rotation": [
+      0.0,
+      25.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHighway/Models/Set/BillboardFace.obj",
+     "Compact": true,
+     "Parts": {
+      "BillboardFace.obj#0/BillboardFace#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_HighwaySigns.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHighway/Textures/AL_HighwaySigns.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "EmissiveIntensity": 1.1
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "35b7278a9df84ea3",
+   "Name": "Billboard lamp",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      20.6951,
+      6.0,
+      18.4545
+     ],
+     "Rotation": [
+      -62.3969,
+      25.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.95,
+      0.85
+     ],
+     "Intensity": 300.0,
+     "Range": 14.0,
+     "InnerConeAngle": 30.0,
+     "OuterConeAngle": 55.0
+    }
+   ]
+  },
+  {
+   "GUID": "7494681660cd317d",
+   "Name": "Billboard lamp",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      25.2266,
+      6.0,
+      16.3415
+     ],
+     "Rotation": [
+      -62.3969,
+      25.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.95,
+      0.85
+     ],
+     "Intensity": 300.0,
+     "Range": 14.0,
+     "InnerConeAngle": 30.0,
+     "OuterConeAngle": 55.0
+    }
+   ]
+  },
+  {
+   "GUID": "344cc9dc09381c13",
+   "Name": "Billboard lamp",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      29.7581,
+      6.0,
+      14.2284
+     ],
+     "Rotation": [
+      -62.3969,
+      25.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.95,
+      0.85
+     ],
+     "Intensity": 300.0,
+     "Range": 14.0,
+     "InnerConeAngle": 30.0,
+     "OuterConeAngle": 55.0
+    }
+   ]
+  },
+  {
+   "GUID": "2874bda5090c5d6a",
+   "Name": "Wreck",
+   "DestroyOnLoad": true,
+   "Parent": "27495da75228de5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      9.0,
+      0.0,
+      -1.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5cc5390048d9c9df",
+   "Name": "Overturned rig",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Vehicles/BandFlatbedWreck.fbx",
+     "Compact": true
+    }
+   ]
+  },
+  {
+   "GUID": "6af1c161d9bf6c34",
+   "Name": "Crash debris",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Wreck.obj",
+     "Compact": true,
+     "Parts": {
+      "Wreck.obj#0/Wreck#0/@#0": {
+       "CastShadows": true,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         1.0,
+         1.0,
+         1.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        }
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "404ba4ee65955425",
+   "Name": "Scattered BandGuitarAmp",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.7,
+      0.23,
+      9.1
+     ],
+     "Rotation": [
+      90.0,
+      40.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/BandGuitarAmp.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "69ffbf1b42fca992",
+   "Name": "Scattered BandBassAmp",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.9,
+      0.0,
+      11.4
+     ],
+     "Rotation": [
+      0.0,
+      -20.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/BandBassAmp.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "062666f083f426fe",
+   "Name": "Scattered FloorMonitor",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.6,
+      0.0,
+      2.2
+     ],
+     "Rotation": [
+      0.0,
+      50.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/FloorMonitor.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "6f11c8b4520d139a",
+   "Name": "Scattered FlightCaseWide",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.6,
+      0.0,
+      12.4
+     ],
+     "Rotation": [
+      0.0,
+      70.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/FlightCaseWide.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "13cd6649016976ee",
+   "Name": "Scattered RoadCase",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.2,
+      0.0,
+      1.5
+     ],
+     "Rotation": [
+      0.0,
+      30.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Venue/RoadCase.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4078f350099dc56d",
+   "Name": "Dropped Guitar",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.1,
+      0.031,
+      2.6
+     ],
+     "Rotation": [
+      -90.0,
+      38.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Guitar.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "5eea817f924fb5be",
+   "Name": "Dropped Bass",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.6,
+      0.031,
+      10.1
+     ],
+     "Rotation": [
+      -90.0,
+      145.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Bass.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4763527f7fadedd6",
+   "Name": "Dropped Kick",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.6,
+      0.33,
+      6.6
+     ],
+     "Rotation": [
+      0.0,
+      30.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Kick.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "650f417a40a24c2e",
+   "Name": "Dropped FloorTom",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.9,
+      0.225,
+      4.6
+     ],
+     "Rotation": [
+      90.0,
+      44.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/FloorTom.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "1f899151159d8045",
+   "Name": "Dropped Tom1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.2,
+      0.157,
+      8.9
+     ],
+     "Rotation": [
+      0.0,
+      97.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Tom1.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4df2a6fba71051ff",
+   "Name": "Dropped Tom2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.2,
+      0.17,
+      8.0
+     ],
+     "Rotation": [
+      0.0,
+      60.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Tom2.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "75ea42c297c25862",
+   "Name": "Dropped Snare",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.4,
+      0.082,
+      4.2
+     ],
+     "Rotation": [
+      0.0,
+      26.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Snare.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "380b60e13f15e285",
+   "Name": "Dropped Ride",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.5,
+      0.08,
+      5.4
+     ],
+     "Rotation": [
+      0.0,
+      15.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Ride.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4c162ff5178b53c7",
+   "Name": "Dropped Crash1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.2,
+      0.056,
+      9.6
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Crash1.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "69c2533a640cb18f",
+   "Name": "Dropped Crash2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.9,
+      0.05,
+      7.2
+     ],
+     "Rotation": [
+      0.0,
+      86.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Crash2.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "3405c3120b3f7ffc",
+   "Name": "Dropped HandMic",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.5,
+      0.034,
+      3.5
+     ],
+     "Rotation": [
+      90.0,
+      65.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/HandMic.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "0d00b5a54a244ef0",
+   "Name": "Dropped Drumstick",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.7,
+      0.012,
+      4.7
+     ],
+     "Rotation": [
+      90.0,
+      24.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Models/Instruments/Runtime/Drumstick.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "5a003101f548b814",
+   "Name": "Cab fire tongue 0",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.8451,
+      0.4,
+      14.2435
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.9106,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "44e2f68d3ed98ce4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "44e2f68d3ed98ce4",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "5a003101f548b814",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "20b1108c55c99e13",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "44e2f68d3ed98ce4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      32.4532,
+      0.0
+     ],
+     "Scale": [
+      1.544,
+      2.6981,
+      1.5232
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "53a6067d9e979ea6",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "44e2f68d3ed98ce4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      296.2607,
+      0.0
+     ],
+     "Scale": [
+      0.9,
+      1.6189,
+      0.9
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "689c1857a171736d",
+   "Name": "Cab fire tongue 1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.2333,
+      0.4,
+      13.5422
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.2848,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "675d819c4f007155"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "675d819c4f007155",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "689c1857a171736d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4a1d3978c4341c2d",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "675d819c4f007155",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      256.7525,
+      0.0
+     ],
+     "Scale": [
+      1.6366,
+      2.2473,
+      1.664
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "62a36cdc11ca7996",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "675d819c4f007155",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      108.2828,
+      0.0
+     ],
+     "Scale": [
+      0.9,
+      1.3484,
+      0.9
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "49337c59e296b8eb",
+   "Name": "Cab fire tongue 2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.5582,
+      0.4,
+      14.618
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.8256,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "4f6af1fb01cf4346"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4f6af1fb01cf4346",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "49337c59e296b8eb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "04674947098af203",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "4f6af1fb01cf4346",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      168.32,
+      0.0
+     ],
+     "Scale": [
+      2.0295,
+      4.3164,
+      1.7251
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2e4e6450379fdc49",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "4f6af1fb01cf4346",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      162.4367,
+      0.0
+     ],
+     "Scale": [
+      0.9,
+      2.5898,
+      0.9
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74161b991729b19f",
+   "Name": "Cab fire tongue 3",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.6729,
+      0.4,
+      13.4033
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.1978,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "3d026f1073c7baf3"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3d026f1073c7baf3",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "74161b991729b19f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "301a2740fe51b584",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "3d026f1073c7baf3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      201.1221,
+      0.0
+     ],
+     "Scale": [
+      1.4796,
+      3.8995,
+      2.0975
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "23bdfdde7eddc92a",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "3d026f1073c7baf3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      331.9779,
+      0.0
+     ],
+     "Scale": [
+      0.9,
+      2.3397,
+      0.9
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3e4c635f41b85f4c",
+   "Name": "Cab fire tongue 4",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.8368,
+      0.4,
+      15.4616
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.9989,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "69fc065837fcc962"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "69fc065837fcc962",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "3e4c635f41b85f4c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "52ed6442c1f0bde8",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "69fc065837fcc962",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      229.0964,
+      0.0
+     ],
+     "Scale": [
+      1.85,
+      2.9993,
+      1.8292
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4bb58583086d567c",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "69fc065837fcc962",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      295.239,
+      0.0
+     ],
+     "Scale": [
+      0.9,
+      1.7996,
+      0.9
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1bbd1aa72d3b7316",
+   "Name": "Cab fire tongue 5",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.7049,
+      0.4,
+      14.7568
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3948,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "768ea5e6d145f9ca"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "768ea5e6d145f9ca",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "1bbd1aa72d3b7316",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "17035fa7e950bda1",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "768ea5e6d145f9ca",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      337.1357,
+      0.0
+     ],
+     "Scale": [
+      1.5654,
+      3.3204,
+      1.8859
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5fb759d195f86812",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "768ea5e6d145f9ca",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      44.658,
+      0.0
+     ],
+     "Scale": [
+      0.9,
+      1.9922,
+      0.9
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "281513fc10996062",
+   "Name": "Cab fire flames",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.6,
+      0.7,
+      14.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 14,
+     "ShapeRadius": 0.675,
+     "Lifetime": [
+      0.5,
+      1.1
+     ],
+     "Speed": [
+      1.7999999999999998,
+      4.5
+     ],
+     "Size": [
+      0.75,
+      1.6500000000000001
+     ],
+     "EndSize": 0.25,
+     "StartColor": [
+      1.0,
+      0.75,
+      0.25
+     ],
+     "StartColor2": [
+      1.0,
+      0.45,
+      0.08
+     ],
+     "EndColor": [
+      0.7,
+      0.08,
+      0.01
+     ],
+     "StartAlpha": 0.9,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.12,
+     "Intensity": 2.6,
+     "Gravity": -0.35,
+     "Drag": 0.4,
+     "NoiseStrength": 0.9,
+     "NoiseFrequency": 1.4,
+     "Blend": "Additive",
+     "EmissionRate": 38,
+     "MaxParticles": 90,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_Puff.png"
+    }
+   ]
+  },
+  {
+   "GUID": "6e149b93c16bb6f0",
+   "Name": "Cab fire sparks",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.6,
+      0.7,
+      14.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 30,
+     "ShapeRadius": 0.6000000000000001,
+     "Lifetime": [
+      1.2,
+      3.0
+     ],
+     "Speed": [
+      2.0,
+      6.0
+     ],
+     "Size": [
+      0.03,
+      0.07
+     ],
+     "EndSize": 0.4,
+     "StartColor": [
+      1.0,
+      0.8,
+      0.35
+     ],
+     "StartColor2": [
+      1.0,
+      0.5,
+      0.1
+     ],
+     "EndColor": [
+      0.8,
+      0.15,
+      0.02
+     ],
+     "Intensity": 5.0,
+     "Gravity": -0.12,
+     "Drag": 0.25,
+     "NoiseStrength": 1.6,
+     "NoiseFrequency": 0.8,
+     "Blend": "Additive",
+     "EmissionRate": 22,
+     "MaxParticles": 90,
+     "Alignment": "Stretched",
+     "StretchFactor": 0.08,
+     "FadeIn": 0.02
+    }
+   ]
+  },
+  {
+   "GUID": "063be31b058511cc",
+   "Name": "Cab fire smoke",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.6,
+      2.5,
+      14.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 10,
+     "ShapeRadius": 0.75,
+     "Lifetime": [
+      5.0,
+      8.0
+     ],
+     "Speed": [
+      1.6,
+      2.6
+     ],
+     "Size": [
+      1.7999999999999998,
+      3.0
+     ],
+     "EndSize": 4.5,
+     "StartColor": [
+      0.09,
+      0.07,
+      0.06
+     ],
+     "StartColor2": [
+      0.16,
+      0.1,
+      0.07
+     ],
+     "EndColor": [
+      0.03,
+      0.03,
+      0.035
+     ],
+     "StartAlpha": 0.75,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.15,
+     "Intensity": 1.0,
+     "Gravity": -0.05,
+     "Drag": 0.15,
+     "NoiseStrength": 0.7,
+     "NoiseFrequency": 0.25,
+     "Blend": "Alpha",
+     "Lit": false,
+     "EmissionRate": 7,
+     "MaxParticles": 70,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_Puff.png",
+     "AngularVelocity": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3557278cf325784c",
+   "Name": "Cab fire glow",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.6,
+      0.46,
+      14.6
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      4.8,
+      4.8,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.4,
+         0.08
+        ],
+        "EmissiveIntensity": 1.1,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "29b8894d0af4131c",
+   "Name": "Cab fire light",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.6,
+      2.8,
+      14.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/FireLight.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "6e091aad3d76f0fc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6e091aad3d76f0fc",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "29b8894d0af4131c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1ce0ff66cea095bb",
+   "Name": "Cab fire light",
+   "DestroyOnLoad": true,
+   "Parent": "6e091aad3d76f0fc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.6,
+      0.28
+     ],
+     "Intensity": 320.0,
+     "Range": 30.0
+    }
+   ]
+  },
+  {
+   "GUID": "3e418a8b9fbb2c76",
+   "Name": "Deck fire tongue 0",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.3835,
+      0.0,
+      5.1572
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3696,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "5aca77133b608f9b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5aca77133b608f9b",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "3e418a8b9fbb2c76",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "236fb59fdd971afe",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "5aca77133b608f9b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      341.4307,
+      0.0
+     ],
+     "Scale": [
+      1.0073,
+      2.2203,
+      0.9916
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "68f87c0600005ed9",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "5aca77133b608f9b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      213.4067,
+      0.0
+     ],
+     "Scale": [
+      0.66,
+      1.3322,
+      0.66
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6a9e0edec1c2c177",
+   "Name": "Deck fire tongue 1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.6595,
+      0.0,
+      6.6788
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.299,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "6ab61c6781585024"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6ab61c6781585024",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "6a9e0edec1c2c177",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2e12003fa6cea3d4",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "6ab61c6781585024",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      268.5763,
+      0.0
+     ],
+     "Scale": [
+      1.1306,
+      1.8635,
+      1.5039
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "152e8e7b8622cafb",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "6ab61c6781585024",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      342.0834,
+      0.0
+     ],
+     "Scale": [
+      0.66,
+      1.1181,
+      0.66
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2eb129ea469f7efe",
+   "Name": "Deck fire tongue 2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.9345,
+      0.0,
+      5.4264
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0899,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "0a92b6d1560c8a05"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0a92b6d1560c8a05",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "2eb129ea469f7efe",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7fe98ebddf3d921f",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "0a92b6d1560c8a05",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      310.7093,
+      0.0
+     ],
+     "Scale": [
+      1.0439,
+      2.4537,
+      1.5384
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5e832d564cf71eb4",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "0a92b6d1560c8a05",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      199.6541,
+      0.0
+     ],
+     "Scale": [
+      0.66,
+      1.4722,
+      0.66
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "74e2a05f6e890fa8",
+   "Name": "Deck fire tongue 3",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.7367,
+      0.0,
+      5.5304
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0528,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "11fef800f0859e24"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "11fef800f0859e24",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "74e2a05f6e890fa8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "58cf3236813fe271",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "11fef800f0859e24",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      64.6354,
+      0.0
+     ],
+     "Scale": [
+      1.1921,
+      3.0067,
+      1.1008
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1dff43b81fff69be",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "11fef800f0859e24",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      310.8375,
+      0.0
+     ],
+     "Scale": [
+      0.66,
+      1.804,
+      0.66
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "188d5443f0fcb107",
+   "Name": "Deck fire tongue 4",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.7277,
+      0.0,
+      6.213
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.8684,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "29fc472ad3660ecf"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "29fc472ad3660ecf",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "188d5443f0fcb107",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6c0f1460fbc26ec4",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "29fc472ad3660ecf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      86.1548,
+      0.0
+     ],
+     "Scale": [
+      1.402,
+      2.3508,
+      1.1644
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6e6c784b0470eed9",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "29fc472ad3660ecf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      299.3438,
+      0.0
+     ],
+     "Scale": [
+      0.66,
+      1.4105,
+      0.66
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5b9ef96710c25cb3",
+   "Name": "Deck fire tongue 5",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.8173,
+      0.0,
+      5.0824
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.037,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "1a2dd3cbbe101dcc"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1a2dd3cbbe101dcc",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "5b9ef96710c25cb3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2b38b1aa714d01df",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "1a2dd3cbbe101dcc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      178.3906,
+      0.0
+     ],
+     "Scale": [
+      1.1005,
+      1.7742,
+      1.4406
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "095533d90420a7cb",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "1a2dd3cbbe101dcc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      302.7374,
+      0.0
+     ],
+     "Scale": [
+      0.66,
+      1.0645,
+      0.66
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7bb06f8a3ee413dc",
+   "Name": "Deck fire flames",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.2,
+      0.22,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 14,
+     "ShapeRadius": 0.49500000000000005,
+     "Lifetime": [
+      0.5,
+      1.1
+     ],
+     "Speed": [
+      1.32,
+      3.3000000000000003
+     ],
+     "Size": [
+      0.55,
+      1.2100000000000002
+     ],
+     "EndSize": 0.25,
+     "StartColor": [
+      1.0,
+      0.75,
+      0.25
+     ],
+     "StartColor2": [
+      1.0,
+      0.45,
+      0.08
+     ],
+     "EndColor": [
+      0.7,
+      0.08,
+      0.01
+     ],
+     "StartAlpha": 0.9,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.12,
+     "Intensity": 2.6,
+     "Gravity": -0.35,
+     "Drag": 0.4,
+     "NoiseStrength": 0.9,
+     "NoiseFrequency": 1.4,
+     "Blend": "Additive",
+     "EmissionRate": 38,
+     "MaxParticles": 90,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_Puff.png"
+    }
+   ]
+  },
+  {
+   "GUID": "5e919319cd32b0d7",
+   "Name": "Deck fire sparks",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.2,
+      0.22,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 30,
+     "ShapeRadius": 0.44000000000000006,
+     "Lifetime": [
+      1.2,
+      3.0
+     ],
+     "Speed": [
+      2.0,
+      6.0
+     ],
+     "Size": [
+      0.03,
+      0.07
+     ],
+     "EndSize": 0.4,
+     "StartColor": [
+      1.0,
+      0.8,
+      0.35
+     ],
+     "StartColor2": [
+      1.0,
+      0.5,
+      0.1
+     ],
+     "EndColor": [
+      0.8,
+      0.15,
+      0.02
+     ],
+     "Intensity": 5.0,
+     "Gravity": -0.12,
+     "Drag": 0.25,
+     "NoiseStrength": 1.6,
+     "NoiseFrequency": 0.8,
+     "Blend": "Additive",
+     "EmissionRate": 22,
+     "MaxParticles": 90,
+     "Alignment": "Stretched",
+     "StretchFactor": 0.08,
+     "FadeIn": 0.02
+    }
+   ]
+  },
+  {
+   "GUID": "558fa3dd8c4aa44e",
+   "Name": "Deck fire smoke",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.2,
+      1.54,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 10,
+     "ShapeRadius": 0.55,
+     "Lifetime": [
+      5.0,
+      8.0
+     ],
+     "Speed": [
+      1.6,
+      2.6
+     ],
+     "Size": [
+      1.32,
+      2.2
+     ],
+     "EndSize": 4.5,
+     "StartColor": [
+      0.09,
+      0.07,
+      0.06
+     ],
+     "StartColor2": [
+      0.16,
+      0.1,
+      0.07
+     ],
+     "EndColor": [
+      0.03,
+      0.03,
+      0.035
+     ],
+     "StartAlpha": 0.75,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.15,
+     "Intensity": 1.0,
+     "Gravity": -0.05,
+     "Drag": 0.15,
+     "NoiseStrength": 0.7,
+     "NoiseFrequency": 0.25,
+     "Blend": "Alpha",
+     "Lit": false,
+     "EmissionRate": 7,
+     "MaxParticles": 70,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_Puff.png",
+     "AngularVelocity": [
+      -20,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "200f501f2de2aa94",
+   "Name": "Deck fire glow",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.2,
+      0.06,
+      6.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      3.52,
+      3.52,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.4,
+         0.08
+        ],
+        "EmissiveIntensity": 1.1,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73b0461113fe5bd0",
+   "Name": "Deck fire light",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.2,
+      1.76,
+      6.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/FireLight.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "51490f05a94b3fdb"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "51490f05a94b3fdb",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "73b0461113fe5bd0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7b6ba5f130552a8c",
+   "Name": "Deck fire light",
+   "DestroyOnLoad": true,
+   "Parent": "51490f05a94b3fdb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.6,
+      0.28
+     ],
+     "Intensity": 200.0,
+     "Range": 22.0
+    }
+   ]
+  },
+  {
+   "GUID": "46d9c51ebc1f2ad6",
+   "Name": "Fuel fire tongue 0",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.2701,
+      0.0,
+      8.6777
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.2087,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "7f94952e9a723bff"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7f94952e9a723bff",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "46d9c51ebc1f2ad6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "7508c0429775fcc4",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "7f94952e9a723bff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      173.5435,
+      0.0
+     ],
+     "Scale": [
+      0.7695,
+      1.1286,
+      0.9225
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7758e0d307a89a24",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "7f94952e9a723bff",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      56.8621,
+      0.0
+     ],
+     "Scale": [
+      0.42,
+      0.6772,
+      0.42
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "37f8587ee0e4f264",
+   "Name": "Fuel fire tongue 1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.9888,
+      0.0,
+      8.6613
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.8475,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "3bddc21538830910"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3bddc21538830910",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "37f8587ee0e4f264",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "13e8312556c85c00",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "3bddc21538830910",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      354.2493,
+      0.0
+     ],
+     "Scale": [
+      0.9919,
+      1.7352,
+      0.9762
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1b85641df1479088",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "3bddc21538830910",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      54.4656,
+      0.0
+     ],
+     "Scale": [
+      0.42,
+      1.0411,
+      0.42
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73c829d3040a4350",
+   "Name": "Fuel fire tongue 2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.0197,
+      0.0,
+      8.9404
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.966,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "29f9f4f88b8ea32f"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "29f9f4f88b8ea32f",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "73c829d3040a4350",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "75379103f5ccd56a",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "29f9f4f88b8ea32f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      109.6362,
+      0.0
+     ],
+     "Scale": [
+      0.7885,
+      1.1709,
+      0.7658
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "69f56f1b23aaddf1",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "29f9f4f88b8ea32f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      290.7244,
+      0.0
+     ],
+     "Scale": [
+      0.42,
+      0.7025,
+      0.42
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7a4d20488ab259c9",
+   "Name": "Fuel fire tongue 3",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.821,
+      0.0,
+      8.7392
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.1652,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "2ff5d6b77a64e305"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2ff5d6b77a64e305",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "7a4d20488ab259c9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0ee61893945e8e53",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "2ff5d6b77a64e305",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      12.6407,
+      0.0
+     ],
+     "Scale": [
+      1.0266,
+      1.7974,
+      0.8681
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "457fd4834d5c2984",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "2ff5d6b77a64e305",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      161.3319,
+      0.0
+     ],
+     "Scale": [
+      0.42,
+      1.0784,
+      0.42
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4f7762802a89f93e",
+   "Name": "Fuel fire tongue 4",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.2797,
+      0.0,
+      9.7069
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.1703,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "448c03a212a125d7"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "448c03a212a125d7",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "4f7762802a89f93e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "47f70abb91e82634",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "448c03a212a125d7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      343.1293,
+      0.0
+     ],
+     "Scale": [
+      0.707,
+      1.4718,
+      0.8251
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "322bde3292bfb96f",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "448c03a212a125d7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      333.5389,
+      0.0
+     ],
+     "Scale": [
+      0.42,
+      0.8831,
+      0.42
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "398082eb456a0bd1",
+   "Name": "Fuel fire tongue 5",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.8268,
+      0.0,
+      9.551
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3966,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "298af69244f37549"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "298af69244f37549",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "398082eb456a0bd1",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "482439cfe7cdf65e",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "298af69244f37549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      242.302,
+      0.0
+     ],
+     "Scale": [
+      0.8423,
+      1.1455,
+      1.0493
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0510de81dfe95401",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "298af69244f37549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      351.0431,
+      0.0
+     ],
+     "Scale": [
+      0.42,
+      0.6873,
+      0.42
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "13d226f95254e31c",
+   "Name": "Fuel fire flames",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.4,
+      0.14,
+      9.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 14,
+     "ShapeRadius": 0.315,
+     "Lifetime": [
+      0.5,
+      1.1
+     ],
+     "Speed": [
+      0.84,
+      2.0999999999999996
+     ],
+     "Size": [
+      0.35,
+      0.77
+     ],
+     "EndSize": 0.25,
+     "StartColor": [
+      1.0,
+      0.75,
+      0.25
+     ],
+     "StartColor2": [
+      1.0,
+      0.45,
+      0.08
+     ],
+     "EndColor": [
+      0.7,
+      0.08,
+      0.01
+     ],
+     "StartAlpha": 0.9,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.12,
+     "Intensity": 2.6,
+     "Gravity": -0.35,
+     "Drag": 0.4,
+     "NoiseStrength": 0.9,
+     "NoiseFrequency": 1.4,
+     "Blend": "Additive",
+     "EmissionRate": 38,
+     "MaxParticles": 90,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_Puff.png"
+    }
+   ]
+  },
+  {
+   "GUID": "5a1482178e80a3df",
+   "Name": "Fuel fire sparks",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.4,
+      0.14,
+      9.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 30,
+     "ShapeRadius": 0.27999999999999997,
+     "Lifetime": [
+      1.2,
+      3.0
+     ],
+     "Speed": [
+      2.0,
+      6.0
+     ],
+     "Size": [
+      0.03,
+      0.07
+     ],
+     "EndSize": 0.4,
+     "StartColor": [
+      1.0,
+      0.8,
+      0.35
+     ],
+     "StartColor2": [
+      1.0,
+      0.5,
+      0.1
+     ],
+     "EndColor": [
+      0.8,
+      0.15,
+      0.02
+     ],
+     "Intensity": 5.0,
+     "Gravity": -0.12,
+     "Drag": 0.25,
+     "NoiseStrength": 1.6,
+     "NoiseFrequency": 0.8,
+     "Blend": "Additive",
+     "EmissionRate": 22,
+     "MaxParticles": 90,
+     "Alignment": "Stretched",
+     "StretchFactor": 0.08,
+     "FadeIn": 0.02
+    }
+   ]
+  },
+  {
+   "GUID": "3613767ae1551386",
+   "Name": "Fuel fire glow",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.4,
+      0.06,
+      9.2
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.24,
+      2.24,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.4,
+         0.08
+        ],
+        "EmissiveIntensity": 1.1,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ff02faaac9a4809",
+   "Name": "Fuel fire light",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.4,
+      1.12,
+      9.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/FireLight.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "43bbfddf8d6db3ee"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "43bbfddf8d6db3ee",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "5ff02faaac9a4809",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "578d4bbb434ce459",
+   "Name": "Fuel fire light",
+   "DestroyOnLoad": true,
+   "Parent": "43bbfddf8d6db3ee",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.6,
+      0.28
+     ],
+     "Intensity": 80.0,
+     "Range": 14.0
+    }
+   ]
+  },
+  {
+   "GUID": "40c36f9b9cb6df7d",
+   "Name": "Tyre fire tongue 0",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9229,
+      0.0,
+      1.2234
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.4882,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "711b900e71753159"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "711b900e71753159",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "40c36f9b9cb6df7d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "310a48aa9e92154c",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "711b900e71753159",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      115.7915,
+      0.0
+     ],
+     "Scale": [
+      0.4832,
+      0.7323,
+      0.4999
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "22247b006cdac901",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "711b900e71753159",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      61.245,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.4394,
+      0.3
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1383b8ce2e405eb9",
+   "Name": "Tyre fire tongue 1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.804,
+      0.0,
+      0.9584
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.2971,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "48bdc89a7b07df36"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "48bdc89a7b07df36",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "1383b8ce2e405eb9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "660789a8140be27a",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "48bdc89a7b07df36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      119.2538,
+      0.0
+     ],
+     "Scale": [
+      0.6159,
+      1.0159,
+      0.6139
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6517dfb14d5240cb",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "48bdc89a7b07df36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      270.713,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.6095,
+      0.3
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0833f55dbfb16be2",
+   "Name": "Tyre fire tongue 2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.3384,
+      0.0,
+      0.88
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.423,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "3646fc9828072aa4"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3646fc9828072aa4",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "0833f55dbfb16be2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3147f30ac2b0bc83",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "3646fc9828072aa4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      153.6734,
+      0.0
+     ],
+     "Scale": [
+      0.6486,
+      0.9164,
+      0.6135
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3cfd5700b4fc40d8",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "3646fc9828072aa4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      230.2977,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.5498,
+      0.3
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0e86df8eb29c1753",
+   "Name": "Tyre fire tongue 3",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.3288,
+      0.0,
+      1.2159
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker0.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0213,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "26604c1be2a0b405"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "26604c1be2a0b405",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "0e86df8eb29c1753",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2a0e0e6dc1a9eeb9",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "26604c1be2a0b405",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      152.5167,
+      0.0
+     ],
+     "Scale": [
+      0.5031,
+      0.7158,
+      0.69
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2ce19faae983ee68",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "26604c1be2a0b405",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      166.0936,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.4295,
+      0.3
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4eb93163d304fd94",
+   "Name": "Tyre fire tongue 4",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.3275,
+      0.0,
+      1.1242
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.066,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "321d8ae60648aa5d"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "321d8ae60648aa5d",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "4eb93163d304fd94",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5bd919f11d5415c4",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "321d8ae60648aa5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      208.2229,
+      0.0
+     ],
+     "Scale": [
+      0.6378,
+      1.1525,
+      0.6898
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "23564425938b6563",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "321d8ae60648aa5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      264.749,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.6915,
+      0.3
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3e453c2c233e76db",
+   "Name": "Tyre fire tongue 5",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.7086,
+      0.0,
+      1.0074
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker2.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.2134,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "148dc488756a2583"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "148dc488756a2583",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "3e453c2c233e76db",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1da19574a3bdd773",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "148dc488756a2583",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.2364,
+      0.0
+     ],
+     "Scale": [
+      0.5394,
+      1.4687,
+      0.5972
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3a53fe806d23b1df",
+   "Name": "Flame core",
+   "DestroyOnLoad": true,
+   "Parent": "148dc488756a2583",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      171.1687,
+      0.0
+     ],
+     "Scale": [
+      0.3,
+      0.8812,
+      0.3
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.85,
+         0.45
+        ],
+        "EmissiveIntensity": 4.16,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1c8439772c526b5f",
+   "Name": "Tyre fire flames",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9,
+      0.1,
+      1.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 14,
+     "ShapeRadius": 0.225,
+     "Lifetime": [
+      0.5,
+      1.1
+     ],
+     "Speed": [
+      0.6,
+      1.5
+     ],
+     "Size": [
+      0.25,
+      0.55
+     ],
+     "EndSize": 0.25,
+     "StartColor": [
+      1.0,
+      0.75,
+      0.25
+     ],
+     "StartColor2": [
+      1.0,
+      0.45,
+      0.08
+     ],
+     "EndColor": [
+      0.7,
+      0.08,
+      0.01
+     ],
+     "StartAlpha": 0.9,
+     "EndAlpha": 0.0,
+     "FadeIn": 0.12,
+     "Intensity": 2.6,
+     "Gravity": -0.35,
+     "Drag": 0.4,
+     "NoiseStrength": 0.9,
+     "NoiseFrequency": 1.4,
+     "Blend": "Additive",
+     "EmissionRate": 38,
+     "MaxParticles": 90,
+     "Texture": "Assets/Venues/StoryHell/Textures/AL_Puff.png"
+    }
+   ]
+  },
+  {
+   "GUID": "70cb7a95acf0a5fb",
+   "Name": "Tyre fire sparks",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9,
+      0.1,
+      1.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "ParticleSystem",
+     "Simulation": "CPU",
+     "SimulationSpace": "World",
+     "Looping": true,
+     "SoftParticleDistance": 0,
+     "Shape": "Cone",
+     "ConeAngle": 30,
+     "ShapeRadius": 0.2,
+     "Lifetime": [
+      1.2,
+      3.0
+     ],
+     "Speed": [
+      2.0,
+      6.0
+     ],
+     "Size": [
+      0.03,
+      0.07
+     ],
+     "EndSize": 0.4,
+     "StartColor": [
+      1.0,
+      0.8,
+      0.35
+     ],
+     "StartColor2": [
+      1.0,
+      0.5,
+      0.1
+     ],
+     "EndColor": [
+      0.8,
+      0.15,
+      0.02
+     ],
+     "Intensity": 5.0,
+     "Gravity": -0.12,
+     "Drag": 0.25,
+     "NoiseStrength": 1.6,
+     "NoiseFrequency": 0.8,
+     "Blend": "Additive",
+     "EmissionRate": 22,
+     "MaxParticles": 90,
+     "Alignment": "Stretched",
+     "StretchFactor": 0.08,
+     "FadeIn": 0.02
+    }
+   ]
+  },
+  {
+   "GUID": "617f6384765e8f42",
+   "Name": "Tyre fire glow",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9,
+      0.06,
+      1.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.6,
+      1.6,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/GlowCard.obj",
+     "Compact": true,
+     "Parts": {
+      "GlowCard.obj#0/GlowCard#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Glow.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.4,
+         0.08
+        ],
+        "EmissiveIntensity": 1.1,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5cc382941c74d94b",
+   "Name": "Tyre fire light",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.9,
+      0.8,
+      1.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/FireLight.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.3,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "20208be34cb5cf45"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "20208be34cb5cf45",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "5cc382941c74d94b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3b2e93ca7191d082",
+   "Name": "Tyre fire light",
+   "DestroyOnLoad": true,
+   "Parent": "20208be34cb5cf45",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.6,
+      0.28
+     ],
+     "Intensity": 50.0,
+     "Range": 10.0
+    }
+   ]
+  },
+  {
+   "GUID": "6bdc9cb837fa804f",
+   "Name": "Fuel flame 0",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.3,
+      0.0,
+      7.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "4b98a53da58aa1ed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4b98a53da58aa1ed",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "6bdc9cb837fa804f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2eee1767afbd80ba",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "4b98a53da58aa1ed",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "381169378c10f431",
+   "Name": "Fuel flame 1",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.9,
+      0.0,
+      6.4
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.2,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "2bd3b338a8e209ac"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "2bd3b338a8e209ac",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "381169378c10f431",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "36c2f74bfdd57551",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "2bd3b338a8e209ac",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      70.0,
+      0.0
+     ],
+     "Scale": [
+      0.5,
+      0.62,
+      0.5
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5c1ceabac8fe985a",
+   "Name": "Fuel flame 2",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.2,
+      0.0,
+      10.6
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.4,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "332cfcf9f82eb684"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "332cfcf9f82eb684",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "5c1ceabac8fe985a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "17242094fd11c762",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "332cfcf9f82eb684",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      140.0,
+      0.0
+     ],
+     "Scale": [
+      0.5,
+      0.74,
+      0.5
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5f8cc20bcda3efb7",
+   "Name": "Fuel flame 3",
+   "DestroyOnLoad": true,
+   "Parent": "2874bda5090c5d6a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.4,
+      0.0,
+      4.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryHell/Motion/Flicker1.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.6,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "5dbc875ef4a0a913"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5dbc875ef4a0a913",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "5f8cc20bcda3efb7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1f5f243f26f6fb25",
+   "Name": "Flame",
+   "DestroyOnLoad": true,
+   "Parent": "5dbc875ef4a0a913",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      210.0,
+      0.0
+     ],
+     "Scale": [
+      0.5,
+      0.86,
+      0.5
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryHell/Models/Set/Flame.obj",
+     "Compact": true,
+     "Parts": {
+      "Flame.obj#0/Flame#0/@#0": {
+       "CastShadows": false,
+       "Material": {
+        "Type": "StandardMaterial",
+        "DiffuseColor": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "Roughness": 0.9,
+        "Metallic": 0.0,
+        "Textures": {
+         "Diffuse": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         },
+         "Emissive": {
+          "Path": "Assets/Venues/StoryHell/Textures/AL_Palette.png"
+         }
+        },
+        "EmissiveColor": [
+         1.0,
+         0.5,
+         0.12
+        ],
+        "EmissiveIntensity": 3.2,
+        "RenderMode": 1,
+        "BlendMode": 2,
+        "Opacity": 1.0,
+        "FaceMode": 2
+       }
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

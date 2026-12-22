@@ -57,7 +57,7 @@ def road_lines(s, parent, venue, z, torn_z):
             material=A.mat(venue, glow=(1, .76, .46), power=1.1), shadows=False)
 
 
-def poles(s, parent, venue):
+def poles(s, parent, venue, rows=range(-5, 7)):
     """A pair of tapered, curved davit poles with separate glowing lenses."""
     def pair(m):
         for side in (-1, 1):
@@ -74,14 +74,15 @@ def poles(s, parent, venue):
         for x in (-10.2, 10.2):
             m.box((x, 9.71, 0), (.84, .13, .42), 'lamp', taper=1.16)
 
-    for k in range(-8, 4):
+    # A 48 m scroll always leaves at least 240 m of poles in each direction.
+    for k in rows:
         z = k * 48
         A.model(s, parent, 'Street lights', A.prop(venue, 'StreetLights', pair), (0, 0, z), shadows=False)
         A.model(s, parent, 'Lamp lenses', A.prop(venue, 'StreetLenses', lenses), (0, 0, z),
                 material=A.mat(venue, glow=(1, .8, .5), power=8), shadows=False)
         for x in (-10.2, 10.2):
             A.glow_card(s, parent, venue, 'Lamp glare', (x, 9.6, z), 1.6, (1, .75, .4), 2.5, (90, 0, 0))
-            if -2 <= k <= 1:
+            if -2 <= k <= 3:
                 s.light('Pole light', parent, (x, 9.5, z), 'Spot', (1, .78, .5), 1500, 28, rot=(90, 0, 0), inner=32, outer=58)
 
 

@@ -97,9 +97,10 @@ class Scene:
         return self.entity(name, parent, pos)
 
     def prop_prefab(self, asset, parent, pos, rot=None):
-        """Place a single-root v2 prop with local transforms and no entity-reference fields.
+        """Place a single-root v2 prop with local transforms. Sequence targets must
+        belong to the prefab. Other entity-reference fields are not supported.
         rot: the instance's Euler degrees (None keeps the prefab root's)."""
-        with open(os.path.join(repo_root(), asset)) as f:
+        with open(content_paths.physical(asset)) as f:
             source = json.load(f)["Entities"]
         root, *parts = source
         instance = self.entity(root["Name"], parent)
@@ -113,9 +114,16 @@ class Scene:
         for part in parts:
             guid = part["GUID"]
             # Key by source identity so editing a prefab keeps the surrounding room's IDs stable.
-            local_id = hashlib.sha1(f"{instance.guid}:{guid}".encode()).hexdigest()[:16]
-            ids[guid] = local_id
-            instance.prefab_parts.append(dict(part, GUID=local_id, Parent=ids[part["Parent"]],
+            ids[guid] = hashlib.sha1(f"{instance.guid}:{guid}".encode()).hexdigest()[:16]
+        # A looping clip usually targets a child that follows it in source order.
+        for entity in source:
+            for component in entity["Components"]:
+                if component["Type"] == "Sequence":
+                    for binding in component.get("Bindings", []):
+                        binding["Target"] = ids[binding["Target"]]
+        for part in parts:
+            guid = part["GUID"]
+            instance.prefab_parts.append(dict(part, GUID=ids[guid], Parent=ids[part["Parent"]],
                                               Prefab={"Asset": asset, "Source": guid}))
         return instance
 
@@ -177,10 +185,12 @@ class Scene:
              fog_color=(0.01, 0.01, 0.015), haze=1.0, sky_time=22.0, moon=1.0, clouds=0.25,
              haze_froxels=False, footage="Broadcast", ride=0.0, ride_until="",
              keep_red=0.0, keep_blue=0.0, keep_warmth=0.0, lights_from="", lights_until="", quiet_look=True,
-             exposure=0.0, picture="Film"):
+             exposure=0.0, picture="Film", fog_start=None, fog_max_opacity=None):
         """The room and its look. ambient: indoors, the colour behind everything (it also lights
         the room a little). fog_color: the light the haze scatters. haze: its thickness, the
-        venue's fog density (a multiplier on the show haze's; 1 the usual). exposure: stops added to
+        venue's fog density (a multiplier on the show haze's; 1 the usual). fog_start gives
+        metres of clear air and fog_max_opacity caps the fraction obscured by haze.
+        exposure: stops added to
         every shot here (0 as the built-in rooms; -1 half as bright). sky_time / moon / clouds: out of doors, the night sky's hour, the moon's brightness
         and the cloud coverage (0 runs no cloud pass). haze_froxels: light the haze from the froxel
         grid (cheaper, softer beams).
@@ -200,6 +210,10 @@ class Scene:
                "BuildFx": build_fx, "AmbientColor": vec(ambient), "FogColor": vec(fog_color),
                "Haze": _r(haze), "SkyTime": _r(sky_time), "MoonBrightness": _r(moon),
                "CloudCoverage": _r(clouds)})
+        if fog_start is not None:
+            e.components[-1]["FogStartDistance"] = _r(fog_start)
+        if fog_max_opacity is not None:
+            e.components[-1]["FogMaxOpacity"] = _r(fog_max_opacity)
         if haze_froxels:
             e.components[-1]["HazeFroxels"] = True
         if footage != "Broadcast":
@@ -389,10 +403,23 @@ class Scene:
     def to_json(self):
         return {"Version": 2, "Cores": [], "Entities": [part for e in self.ordered_entities() for part in (e.to_json(), *e.prefab_parts)]}
 
-    def write(self, path):
+    def write_prefab(self, asset):
+        """Write a v2 prefab with the asset identity first, as required by the asset scan."""
+        path = content_paths.physical(asset)
+        guid = None
+        if os.path.isfile(path):
+            with open(path) as f:
+                guid = json.load(f).get("AssetGUID")
+        if not guid:
+            digest = hashlib.sha1(("prefab:" + asset).encode()).hexdigest()[:16]
+            guid = format(int(digest, 16) & 0x7FFFFFFFFFFFFFFF, "016x")
+        self.write(path, asset_guid=guid)
+
+    def write(self, path, asset_guid=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", newline="\n") as f:
-            json.dump(self.to_json(), f, indent=1)
+            data = self.to_json()
+            json.dump({"AssetGUID": asset_guid, **data} if asset_guid else data, f, indent=1)
             f.write("\n")
 
 

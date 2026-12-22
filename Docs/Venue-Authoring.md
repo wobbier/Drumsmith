@@ -106,6 +106,8 @@ Names the venue and describes the room the director and lights work in (the numb
 | `BuildStage`, `BuildSet`, `BuildRig`, `BuildFx` | false | Also add the built-in stage deck, set dressing, light rig, or effects. Each switch defaults to false. `BuildFx` adds the stock effects at their standard positions. For a stock effect at a place of your own, add a `VenueFx`; for a burst of your own particle system at a specific prop, a `VenueAccent`. |
 | `AmbientColor` | black | Indoors: the colour the camera clears to; also lights the room a little (black leaves a faint grey base). |
 | `FogColor` | (0.01, 0.01, 0.015) | The light the haze scatters; lifts whatever is far off. |
+| `FogStartDistance` | -1 | Metres of clear air from the camera before fog begins. Use 0 to start at the lens, or -1 to keep the room and lighting defaults. The maximum distance is 500 m. |
+| `FogMaxOpacity` | -1 | Maximum fraction of the background obscured by fog, from 0 to 1. Use -1 for the room default (0.55 outdoors, 0.9 indoors). |
 | `Haze` | 1 | The venue's fog density: how thick the haze hangs, as a multiplier on the show haze's (`StageLights`: `PostProcess::FogDensity` is 0.016 a metre, 0.03 in a chart's `[FogOn]`, times this; outdoors times 0.45 more). |
 | `Exposure` | 0 | Stops added to every shot's exposure in this venue (`Director::ApplyGrade`, and the program feed on the screens), on top of the looks and the close-up pull-down: +1 twice as bright, -1 half. 0 is the built-in rooms' exposure. |
 | `SkyTime` | 22 | Outdoors: the night sky's hour, 0 to 24 (20 is dusk). The greybox Backyard uses 21. |
