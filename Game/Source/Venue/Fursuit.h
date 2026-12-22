@@ -105,6 +105,6 @@ namespace Fursuit
 
     // Padded belly and scarf, sampled like People::Person::Front in MakeCrowdPieces.py.
     inline constexpr float kFront[] = {
-        0.1983f, 0.2030f, 0.2015f, 0.1810f, 0.1747f, 0.1652f, 0.1550f, 0.1480f, 0.1440f, 0.1905f, 0.1960f, 0.1960f
+        0.1983f, 0.2030f, 0.2015f, 0.1670f, 0.1653f, 0.1628f, 0.1550f, 0.1480f, 0.1440f, 0.1905f, 0.1960f, 0.1960f
     };
 }

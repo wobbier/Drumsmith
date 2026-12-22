@@ -1,21 +1,24 @@
 # Fox fursuit
 
-[Full body](../../../../Art/People/Fursuit_01/FullBody.jpg) · [Turnaround and colors](../../../../Art/People/Fursuit_01/Turnaround.jpg) · [Backyard lighting test](../../../../Art/People/Fursuit_01/InEngine.jpg)
+[Seated drummer](../../../../Art/People/Fursuit_01/Seated.jpg) · [Full body](../../../../Art/People/Fursuit_01/FullBody.jpg) · [Turnaround and colors](../../../../Art/People/Fursuit_01/Turnaround.jpg) · [Backyard lighting test](../../../../Art/People/Fursuit_01/InEngine.jpg)
 
 `BodyType1_Fursuit_01.blend` and `BodyType1_Fursuit_01.fbx` contain the same T-posed
 character. The suit is original geometry on the shared `BodyType1` armature from
-`BodyType1_Variants.blend`. It has 6,898 triangles and stands 2.04 m to the ear tips.
+`BodyType1_Variants.blend`. It has 7,170 triangles and stands 2.04 m to the ear tips.
 
-The [leg profile](../../../../Art/People/Fursuit_01/Comparison.jpg) uses
-digitigrade padding over the original human rig. The rounded thigh projects
-forward above the wearer's knee. The color band curves up the outer thigh
-and the calf sweeps back into a raised hock. Each foot has four rounded toes
-and a [triangular sole pad](../../../../Art/People/Fursuit_01/Soles.jpg).
-In a [deep crouch](../../../../Art/People/Fursuit_01/Crouch.jpg), the inside
-seam stays close to the pelvis while the front padding wraps over the knee.
-The pads sit level with the pedals. The torso, shoulders and legs share
-vertices. The lower bib ends in short tufts.
-The hand pads follow the palm and individual finger joints.
+The thigh padding wraps over the knee when the drummer sits. Each thigh
+pulls slightly on its side of the waist while the center seam stays on the
+pelvis. The narrower strip of fur below the color band takes the bend.
+The back of the boot follows the heel as it lifts, with four rounded toes
+on the pedal and a [triangular sole pad](../../../../Art/People/Fursuit_01/Soles.jpg).
+The torso, shoulders and legs share vertices. The sleeve bends across several
+loops at the elbow. The hand pads follow the palm and individual finger joints.
+
+The [seated comparison](../../../../Art/People/Fursuit_01/Seated.jpg) shows
+Ember in Blender and Onyx in the Backyard with extra fill lighting. The
+[standing profile](../../../../Art/People/Fursuit_01/Comparison.jpg) and
+[deep crouch](../../../../Art/People/Fursuit_01/Crouch.jpg) show earlier
+versions of the digitigrade padding.
 
 The mask has [recessed eyes](../../../../Art/People/Fursuit_01/Eyes.jpg).
 The socket centers are 160 mm apart and turn 33° toward the temples. Each

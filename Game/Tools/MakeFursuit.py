@@ -180,9 +180,10 @@ def body():
     rows = []
     # A soft pear-shaped suit. The cream insert widens again over the hip padding.
     for z, w, d, bib, bones in [
-            (815, 247, 194, 23, HIPS), (922, 224, 190, 33, HIPS),
-            (1025, 197, 171, 34, mix(WAIST, HIPS, .3)), (1140, 178, 150, 34, WAIST),
-            (1260, 188, 156, 37, CHEST), (1375, 202, 151, 38, RIBS),
+            (815, 264, 194, 23, HIPS), (868, 251, 197, 28, HIPS),
+            (922, 231, 190, 33, mix(HIPS, WAIST, .12)), (1025, 197, 171, 34, mix(HIPS, WAIST, .70)),
+            (1140, 178, 150, 34, mix(WAIST, CHEST, .34)), (1260, 188, 156, 37, mix(CHEST, RIBS, .32)),
+            (1375, 202, 151, 38, mix(CHEST, RIBS, .86)),
             (1468, 151, 113, 36, RIBS), (1490, 99, 90, 29, RIBS)]:
         row = []
         angles = [0, bib, 51, 69, 90, 111, 129, 154, 180]
@@ -191,16 +192,22 @@ def body():
             h, joint = z, bones
             # Set the lower bib back so the pads can roll up past the waist.
             if z == 922 and j in (0, 1, 15):
-                y += 14
+                y += 14 if j == 0 else 21
+            if z == 868 and j in (0, 1, 15):
+                y += 37 if j == 0 else 30
             if z == 815:
                 if j == 0:
-                    y, h = -94, 819
+                    y, h = -75, 804
                 elif j in (1, 15):
-                    y += 34
+                    y += 37
+                elif j in (6, 7, 9, 10):
+                    h -= 16
                 elif j == 8:
-                    h -= 32
-                if abs(x) > 1:
-                    joint = mix(HIPS, "thigh.L" if x > 0 else "thigh.R", .22)
+                    h -= 23
+            # Fade thigh motion into the sides of the waist. The centre
+            # seams stay on the pelvis when the feet take different pedals.
+            if z in (815, 868) and j not in (0, 8):
+                joint = mix(HIPS, "thigh.L" if x > 0 else "thigh.R", .27 if z == 815 else .10)
             if z in (1375, 1468) and 2 <= min(j, 16-j) <= 6:
                 joint = mix(RIBS, "shoulder.L" if x > 0 else "shoulder.R", .50 if z == 1468 else .27)
             if z == 1375 and j in (2, 6, 10, 14):
@@ -220,9 +227,9 @@ def body():
 
     # The inner seam runs from back to front and belongs to both legs.
     seam = [vert((0, y, z), HIPS) for y, z in [(84, 724), (12, 709), (-26, 767)]]
+    low, mid, top = rows[-4:-1]  # Shoulder opening below the collar.
     for s, side in ((1, ".L"), (-1, ".R")):
         leg(s, side, [rows[0][s*i] for i in range(9)] + seam)
-        top, mid, low = rows[6], rows[5], rows[4]
         arm(s, side, [top[s*j] for j in (4, 5, 6)] + [mid[6*s]] +
             [low[s*j] for j in (6, 5, 4, 3, 2)] + [mid[2*s], top[2*s], top[3*s]])
         # Short overlapping tufts at the lower edge of the bib and outside the hips.
@@ -239,70 +246,66 @@ def body():
 
 def leg(s, side, rim):
     thigh, shin, foot, toe = [part + side for part in ("thigh", "shin", "foot", "toe")]
-    # Across the hip crease, keep the inner seam close to the pelvis and
-    # let the front and outside swing up with the thigh in a wide crouch.
-    upper = [mix(HIPS, thigh, t) for t in (.49, .54, .61, .59, .50, .46, .45, .45, .45, .44, .33, .37)]
-    lower = [mix(HIPS, thigh, t) for t in (.71, .83, .86, .83, .74, .71, .68, .67, .65, .62, .56, .58)]
 
-    # At each section, sweep the outer pad forward, drop its inner edge
-    # and transfer a little of the front from the thigh to the shin. This
-    # keeps the fabric spread over the bent knee as the thigh comes up.
-    # Height: sweep (mm), drop (mm), extra shin weight.
-    padding = {
-        662: (6, 0, 0), 623: (24, 24, .04), 579: (28, 36, .115), 537: (24, 43, .19),
-        500: (16, 35, .21), 468: (5, 22, .18), 440: (0, 12, .10),
-    }
-    # The padded knee is well above the rig's knee. Trace the two contours
-    # separately so the hollow behind it leads into a high, rounded hock.
-    # Each section gives height at the front, rise at the back, centre across,
-    # half-width, front and back edges, skinning and the colour above it.
-    for z, rise, x, w, front, back, bone, color in [
-            (724, 35, 136, 133, -210, 184, upper, "fur"),
-            (662, 80, 146, 142, -243, 171, lower, "fur"),
-            (623, 98, 152, 148, -264, 156, mix(HIPS, thigh, .92), "fur"),
-            (579, 120, 155, 150, -269, 146, mix(HIPS, thigh, .98), "fur"),
-            (537, 113, 153, 147, -258, 129, {thigh: 1.}, "rust"),
-            (500, 88, 146, 139, -237, 108, mix(thigh, shin, .06), "sock"),
-            (468, 62, 139, 130, -209, 95, mix(thigh, shin, .20), "sock"),
-            (440, 43, 133, 122, -179, 100, mix(thigh, shin, .44), "sock"),
-            (412, 22, 129, 118, -153, 133, mix(thigh, shin, .68), "sock"),
-            (385, 10, 128, 118, -134, 170, mix(thigh, shin, .87), "sock"),
-            (356, 0, 131, 122, -123, 200, shin, "sock"),
-            (322, 0, 135, 127, -122, 214, shin, "sock"),
-            (285, 0, 136, 129, -132, 211, shin, "sock"),
-            (247, 0, 134, 128, -153, 194, shin, "sock"),
-            (206, 0, 130, 124, -168, 170, mix(shin, foot, .10), "sock"),
-            (170, 0, 130, 124, -198, 148, mix(shin, foot, .26), "sock"),
-            (133, 0, 133, 129, -222, 131, mix(shin, foot, .54), "sock"),
-            (94, 0, 137, 132, -235, 123, mix(shin, foot, .85), "sock"),
-            (55, 0, 138, 134, -236, 117, foot, "sock"),
-            (26, 0, 136, 131, -228, 107, foot, "sock"),
-            (9, 0, 134, 124, -218, 93, foot, "ink")]:
+    # Use the same section for the contours and weights. u runs from
+    # inside to outside, v from the kneecap (0) to the back of the leg (1).
+    angles = [(j-1)*pi/6 for j in range(12)]
+    section = [(sin(a), (1-cos(a))*.5) for a in angles]
+
+    # Ease the last three panels into the shared seam as the pad rolls up.
+    upper = [mix(HIPS, thigh, t) for t in (.47, .50, .54, .52, .43, .36, .32, .32, .34, .35, .31, .34)]
+    lower = [mix(HIPS, thigh, t) for t in (.68, .78, .80, .76, .68, .60, .57, .56, .58, .56, .49, .54)]
+    pad = [mix(HIPS, thigh, t) for t in (.85, .89, .90, .89, .86, .83, .81, .80, .79, .77, .73, .77)]
+
+    # The thigh cap stays with the thigh. Its leading edge wraps around
+    # the knee before the back folds into the narrow fur above the boot.
+    def knee(front, back, hip=0):
+        result = []
+        for _, v in section:
+            t = front + (back-front)*v
+            result.append({thigh: 1-t-hip, shin: t, HIPS: hip} if hip else mix(thigh, shin, t))
+        return result
+
+    # The back of the boot follows the heel earlier to clear the thigh.
+    # The sole stays rigid on the foot and the toes keep their pedal pivot.
+    def boot(front, back):
+        return [mix(shin, foot, front + (back-front)*v) for _, v in section]
+
+    # Front and back heights, centre, radius, front and back edges,
+    # outer rise, forward sweep, joints and colour of the band above.
+    for z, rear, x, w, front, back, tilt, sweep, bone, color in [
+            (724, 759, 149, 140, -210, 195, 28, 0, upper, "fur"),
+            (662, 735, 158, 151, -237, 185, 29, 6, lower, "fur"),
+            (610, 694, 163, 157, -254, 166, 29, 18, pad, "fur"),
+            (563, 662, 165, 160, -261, 136, 26, 24, knee(.085, .01, .045), "fur"),
+            (519, 618, 165, 160, -256, 114, 18, 20, knee(.19, .035), "fur"),
+            (479, 575, 162, 156, -247, 96, 6, 12, knee(.335, .10), "fur"),
+            (449, 526, 155, 148, -227, 83, 4, 6, knee(.45, .24), "rust"),
+            (425, 484, 146, 137, -198, 76, 0, 0, knee(.59, .40), "sock"),
+            (406, 443, 137, 126, -168, 80, 0, 0, knee(.73, .56), "sock"),
+            (388, 403, 130, 117, -144, 99, 0, 0, knee(.85, .69), "sock"),
+            (365, 351, 129, 116, -124, 126, 0, 0, knee(.95, .81), "sock"),
+            (344, 311, 132, 122, -131, 147, 0, 0, knee(.99, .93), "sock"),
+            (322, 277, 136, 128, -137, 166, 0, 0, boot(.01, .12), "sock"),
+            (285, 251, 138, 132, -138, 184, 0, 0, boot(.055, .23), "sock"),
+            (247, 228, 136, 130, -155, 193, 0, 0, boot(.14, .34), "sock"),
+            (206, 203, 132, 126, -175, 190, 0, 0, boot(.28, .46), "sock"),
+            (170, 170, 131, 126, -198, 167, 0, 0, boot(.46, .61), "sock"),
+            (133, 133, 134, 129, -222, 144, 0, 0, boot(.66, .76), "sock"),
+            (94, 94, 137, 132, -235, 123, 0, 0, boot(.86, .90), "sock"),
+            (55, 55, 138, 134, -236, 117, 0, 0, foot, "sock"),
+            (26, 26, 136, 131, -228, 107, 0, 0, foot, "sock"),
+            (9, 9, 134, 124, -218, 93, 0, 0, foot, "ink")]:
         row = []
-        for j in range(12):
-            a = (j-1)*pi/6
-            u, v = sin(a), (1-cos(a))*.5
-            y = front + (back-front)*v
-            h = z + rise*v
+        for j, (u, v) in enumerate(section):
+            y = front + (back-front)*v - sweep*u**3
+            h = z + (rear-z)*v + tilt*u
             joint = bone[j] if isinstance(bone, list) else bone
-            if z in (724, 662):
-                h += (34 if z == 724 else 36)*u
-                if j in (9, 10, 11):
-                    y += 33 if z == 724 else 27
-            elif z in (623, 579, 537):
-                # Turn the band up around the outer thigh.
-                h += 30*u + 4*u*u
-            elif z in (500, 468):
-                h += 16*u
-            if z in padding:
-                sweep, drop, follow = padding[z]
-                y -= sweep*u**3
-                h -= drop*(1-v)*(.65-.35*u) + .45*sweep*max(-u, 0)
-                transfer = follow*(1-v)*(.85-.35*u)
-                if transfer > 0:
-                    joint = joint.copy()
-                    joint[thigh] -= transfer
-                    joint[shin] = joint.get(shin, 0) + transfer
+            if z in (724, 662) and j in (9, 10, 11):
+                y += 35 if z == 724 else 29
+            if z in (610, 563, 519):
+                # Drop the inner edge so the padding rounds over a raised knee.
+                h -= (12 if z == 610 else 20)*(1-v)*(1-u)
             row.append(vert((s*(x+w*u), y, h), joint))
         if z == 724:
             span(rim, row, color, (0, 1, 10, 11))
@@ -349,25 +352,31 @@ def arm(s, side, rim):
         shell([[(s*x, y + w*sin(j*2*pi/n), z + h*cos(j*2*pi/n)) for j in range(n)]
                for x, y, z, w, h in rows], colors, bones)
 
+    # Let the outer shoulder swing with the arm while the armpit stays
+    # closer to the torso. Spread the elbow bend across the sleeve.
+    def cap(follow, bias):
+        return [mix(shoulder, upper, follow + bias*cos(j*pi/6)) for j in range(12)]
+
     for x, y, z, w, h, bone, color in [
-            (225, 38, 1383, 113, 108, mix(shoulder, upper, .57), "fur"),
-            (294, 44, 1376, 100, 91, upper, "fur"),
-            (448, 52, 1367, 75, 70, upper, "fur"),
-            (525, 52, 1362, 70, 66, mix(upper, fore, .48), "fur"),
-            (582, 49, 1361, 86, 82, fore, "fur"),
-            (631, 43, 1361, 87, 81, fore, "rust"),
-            (744, 36, 1361, 68, 64, fore, "sock"),
-            (794, 34, 1361, 67, 60, mix(fore, hand, .38), "sock"),
-            (846, 35, 1360, 94, 59, hand, "sock"),
+            (225, 38, 1383, 113, 108, cap(.43, .20), "fur"),
+            (261, 40, 1381, 110, 106, cap(.62, .22), "fur"),
+            (294, 44, 1376, 101, 94, cap(.77, .21), "fur"),
+            (374, 48, 1371, 89, 83, cap(.90, .095), "fur"),
+            (438, 54, 1367, 80, 75, mix(upper, fore, .16), "fur"),
+            (484, 58, 1364, 80, 76, mix(upper, fore, .32), "fur"),
+            (528, 61, 1362, 82, 78, mix(upper, fore, .50), "fur"),
+            (574, 56, 1361, 85, 82, mix(upper, fore, .67), "fur"),
+            (631, 47, 1361, 87, 81, mix(upper, fore, .86), "rust"),
+            (692, 39, 1361, 78, 73, mix(fore, hand, .03), "sock"),
+            (744, 36, 1361, 69, 65, mix(fore, hand, .18), "sock"),
+            (794, 34, 1361, 67, 60, mix(fore, hand, .47), "sock"),
+            (846, 35, 1360, 91, 59, mix(fore, hand, .80), "sock"),
             (901, 40, 1361, 100, 57, hand, "cream"),
             (944, 40, 1359, 80, 40, hand, "cream")]:
         row = []
         for j in range(12):
             a = j*pi/6
-            joint = bone
-            if x == 225:
-                # More give at the armpit than on top of the shoulder.
-                joint = mix(shoulder, upper, .48 + .27*cos(a))
+            joint = bone[j] if isinstance(bone, list) else bone
             row.append(vert((s*x, y+w*sin(a), z+h*cos(a)), joint))
         span(rim, row, color)
         rim = row
@@ -644,6 +653,7 @@ def export():
     bmesh.ops.recalc_face_normals(mesh, faces=solids)
     mesh.normal_update()
     assert all(f.normal.y < 0 for f in mesh.faces if f.edges[0].is_boundary)
+    assert all(len(v[weights]) <= 4 and min(v[weights].values()) > 0 for v in mesh.verts)
     assert all(abs(sum(v[weights].values()) - 1) < .0001 for v in mesh.verts)
     # Every seam is closed. Only the four floating catchlights have an open edge.
     assert sum(e.is_boundary for e in mesh.edges) == 32
