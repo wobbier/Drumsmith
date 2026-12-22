@@ -2,11 +2,13 @@
 #include "CoreGame/BandRoster.h"
 #include "Venue/Fursuit.h"
 #include "Venue/People.generated.h"
+#include "Venue/StringMotion.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
 #include "Venue/VenueLayout.h"
 #include "Venue/VenuePlan.h"
 #include "Venue/VenueTiming.h"
+#include "Venue/VocalMotion.h"
 #include "Components/Transform.h"
 #include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/Model.h"
@@ -15,6 +17,7 @@
 #include "Core/CommandLine.h"
 #include "CLog.h"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstring>
 #include <numeric>
@@ -67,11 +70,7 @@ namespace
     constexpr float kNeckRise = -24.f;
     constexpr float kNeckYaw = 14.f;
     constexpr float kFaceRoll = -8.f;
-    // The singer's stand (the mic comes to their mouth), and where their hand holds it: under
-    // the mic's clip.
-    constexpr float kMicStandZ = 0.42f;
     constexpr float kMicStandHeight = 1.47f;
-    const glm::vec3 kMicGrip( 0.f, kMicStandHeight - 0.05f, kMicStandZ );
     // The hand mic: its grille's centre up the handle from the palm, and how far that sits off
     // the lips (the grille's 3.1 cm radius leaves about 2 cm).
     constexpr float kHandMicGrille = 0.11f;
@@ -219,8 +218,7 @@ namespace
         return static_cast<float>( std::pow( 1.0 - fraction, inPower ) );
     }
 
-    // The same pulse rising over the first 15% of the beat instead of jumping: for the stringed
-    // players, whose guitar necks swing with it (and carry the neck camera).
+    // A pulse rising over the first 15% of the beat instead of jumping.
     float SoftPulse( double inBeat )
     {
         constexpr double kRise = 0.15;
@@ -350,7 +348,6 @@ void Band::Clear()
     for( auto& strokes : m_strokes ) strokes.clear();
     m_strokeCursor = {};
     for( KitPiece& piece : m_kit ) piece = KitPiece();
-    m_sections.clear();
     m_vocalNotes.clear();
     m_vocalPhrases.clear();
     m_singalong.clear();
@@ -718,7 +715,9 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             loose.SetRotation( Quaternion( turned ) );
             loose.SetScale( piece.Scale * size );
         }
-        if( member.MicStand )
+        // UpdateVocals has already posed the lead stand. A story only takes
+        // that transform over when the band leaves its feet or loses its gear.
+        if( member.MicStand && ( index != VenueData::Vocals || m_air > 0.f || m_stripped >= 0.f || m_down > 0.f ) )
         {
             float stand = std::max( 0.001f, 1.f - m_air );
             Transform& micStand = member.MicStand->GetComponent<Transform>();
@@ -868,7 +867,6 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
     m_stage = inStage;
     m_beats = inBeats;
     m_bpm = inBpm;
-    m_sections = inVenue.m_sections;
     m_vocalNotes = inVenue.m_vocalNotes;
     // Spoken lines (lyrics with no notes to sing them on): the singer mouths the syllables.
     if( m_vocalNotes.empty() )
@@ -981,7 +979,7 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
         BRUH_FMT( "Drummer strokes: %s, left hand %d, right hand %d, crashes left %d right %d, open hi-hats %d", inVenue.m_drumHits.empty() ? "from the gems" : "animation notes",
             static_cast<int>( m_strokes[0].size() ), static_cast<int>( m_strokes[1].size() ), crashes[0], crashes[1], openHats );
     }
-    DeriveFallbacks( inNotes );
+    DeriveFallbacks( inVenue );
     // When each piece of the kit is played for the last time (KitGone): the pedal is the hi-hat's.
     m_kitLast.fill( -1e9f );
     for( const auto& strokes : m_strokes )
@@ -1378,13 +1376,20 @@ void Band::ChooseCrashes( const std::vector<const NoteData*>& inNotes, std::vect
 }
 
 
-void Band::DeriveFallbacks( const std::vector<NoteData>& inNotes )
+void Band::DeriveFallbacks( const VenueData& inVenue )
 {
     // States from sections where the chart's PART tracks have none: intense choruses and solos,
-    // gentle intros; the guitarist takes the solos.
-    const auto stateFor = []( int inMember, const std::string& inSection ) {
+    // gentle intros. Use marker timing over a section name when available.
+    const auto stateFor = [&inVenue]( int inMember, std::string inSection ) {
         using VenueTiming::Contains;
-        if( Contains( inSection, "solo" ) ) return std::string( inMember == VenueData::Guitar ? "play_solo" : "play" );
+        if( inMember == VenueData::Guitar || inMember == VenueData::Bass )
+            std::transform( inSection.begin(), inSection.end(), inSection.begin(), []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+        if( Contains( inSection, "solo" ) )
+        {
+            const bool bass = Contains( inSection, "bass" );
+            const bool guitar = !bass && !Contains( inSection, "drum" ) && !Contains( inSection, "sax" ) && !Contains( inSection, "key" ) && inVenue.m_guitarSolos.empty();
+            return std::string( ( inMember == VenueData::Bass && bass ) || ( inMember == VenueData::Guitar && guitar ) ? "play_solo" : "play" );
+        }
         if( Contains( inSection, "chorus" ) || Contains( inSection, "big" ) || Contains( inSection, "loud" ) ) return std::string( "intense" );
         if( Contains( inSection, "intro" ) || Contains( inSection, "quiet" ) || Contains( inSection, "spacey" ) ) return std::string( "mellow" );
         return std::string( "play" );
@@ -1398,27 +1403,33 @@ void Band::DeriveFallbacks( const std::vector<NoteData>& inNotes )
         {
             continue;
         }
+        // A guitar intro or outro can extend past the drums, or play alone.
+        const bool strings = ( index == VenueData::Guitar || index == VenueData::Bass ) && !member.Strums.empty();
+        const float start = strings && ( m_drumTimes.empty() || member.Strums.front() < first ) ? member.Strums.front() : first;
+        const float end = strings ? std::max( last, member.Strums.back() ) : last;
         member.States.push_back( { 0.f, "idle" } );
-        if( m_sections.empty() )
+        if( inVenue.m_sections.empty() )
         {
-            member.States.push_back( { std::max( 0.f, first - 1.f ), "play" } );
+            member.States.push_back( { std::max( 0.f, start - 1.f ), "play" } );
         }
-        for( const TimedCueData& section : m_sections )
+        for( const TimedCueData& section : inVenue.m_sections )
         {
             member.States.push_back( { section.m_time, stateFor( index, section.m_name ) } );
         }
-        member.States.push_back( { last + 1.5f, "idle" } );
+        member.States.push_back( { std::max( end, member.States.back().m_time ) + 1.5f, "idle" } );
     }
 
     // Strums on the half beat wherever the drums play, for charts without guitar or bass parts.
     for( int index : { VenueData::Guitar, VenueData::Bass } )
     {
         Member& member = m_members[index];
+        StringMotion::PrepareStates( member.States, index == VenueData::Guitar ? &inVenue.m_guitarSolos : nullptr );
         if( !member.Strums.empty() || m_drumTimes.empty() )
         {
             continue;
         }
         const float beat = 60.f / std::max( 30.f, m_bpm );
+        member.GeneratedStrums = true;
         std::vector<float> beats;
         if( m_beats.size() >= 2 )
         {
@@ -1448,10 +1459,10 @@ void Band::DeriveFallbacks( const std::vector<NoteData>& inNotes )
     // one off.
     if( m_vocalNotes.empty() && !m_drumTimes.empty() )
     {
-        const auto sings = [this, first, last]( float inTime ) {
+        const auto sings = [&inVenue, first, last]( float inTime ) {
             if( inTime < first + 4.f || inTime > last - 2.f ) return false;
-            const TimedCueData* section = VenueTiming::CueAt( m_sections, inTime );
-            if( !section ) return m_sections.empty();
+            const TimedCueData* section = VenueTiming::CueAt( inVenue.m_sections, inTime );
+            if( !section ) return inVenue.m_sections.empty();
             return !VenueTiming::Contains( section->m_name, "solo" ) && !VenueTiming::Contains( section->m_name, "intro" ) && !VenueTiming::Contains( section->m_name, "outro" );
         };
         const float beat = 60.f / std::max( 30.f, m_bpm );
@@ -1569,7 +1580,7 @@ void Band::BuildStringed( VenueKit& inKit, Member& ioMember, bool inBass )
 
 void Band::BuildVocals( VenueKit& inKit, Member& ioMember )
 {
-    BuildMicStand( inKit, ioMember, Vector3( 0.f, 0.f, kMicStandZ ), kMicStandHeight );
+    BuildMicStand( inKit, ioMember, Vector3( 0.f, 0.f, VocalMotion::kStandZ ), kMicStandHeight );
     // A pair of monitor wedges at the singer's feet.
     Transform& group = ioMember.Group->GetComponent<Transform>();
     // A mic for their hand: the stand doesn't come with them into the air (hidden until then).
@@ -2269,69 +2280,26 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
 {
     Performer::Pose& pose = ioMember.Pose;
     pose = Performer::Pose();
-    const std::string state = StateOf( inIndex, inSeconds );
-    const bool intense = VenueTiming::Contains( state, "intense" );
-    const bool mellow = state == "mellow";
-    const bool idle = state == "idle" || state == "idle_realtime";
-    const float soloing = ioMember.Solo;
-    const float t = static_cast<float>( inSeconds );
-    const float pulse = SoftPulse( inBeat );
-    ioMember.Energy += ( ( intense ? 1.f : idle ? 0.1f : mellow ? 0.3f : 0.6f ) - ioMember.Energy ) * 0.05f;
-    const float energy = ioMember.Energy;
-    pose.Legs[0].Spread = 5.f + 9.f * energy;
-    pose.Legs[1].Spread = 5.f + 9.f * energy;
-    pose.Crouch = 0.03f * pulse * energy + 0.06f * energy;
-    pose.Lean = 6.f + 10.f * energy * pulse;
-    pose.Nod = ( idle ? 3.f : 8.f + 26.f * energy * energy ) * pulse - 5.f;
-    pose.Side = mellow ? 5.f * std::sin( static_cast<float>( inBeat ) * kPi * 0.5f ) : 0.f;
-    pose.HeadTurn = idle ? 25.f * std::sin( t * 0.4f + ioMember.Phase ) : 6.f * std::sin( t * 0.9f + ioMember.Phase );
-    pose.Turn = inIndex == VenueData::Guitar ? -8.f : 8.f;
-    if( soloing > 0.f )
-    {
-        // Out front and leaning back into it, walked into over a moment.
-        pose.Lean += ( -8.f + 4.f * pulse - pose.Lean ) * soloing;
-        pose.Offset = glm::vec3( inIndex == VenueData::Guitar ? -0.3f : 0.3f, 0.f, 1.1f ) * soloing;
-        pose.Nod += ( -12.f + 10.f * pulse - pose.Nod ) * soloing;
-    }
-    float open = 0.f;
-    if( Singing( inIndex, inSeconds, &open ) )
-    {
-        pose.Mouth = open;
-    }
-    // Leaning into their mic for a singalong, eased in and out around it. Not mid-solo: the
-    // soloist is out front.
-    const float atMic = AtSingalong( inIndex, inSeconds ) * ( 1.f - soloing );
-    if( atMic > 0.f )
-    {
-        pose.Lean += ( 10.f - pose.Lean ) * atMic;
-        pose.Nod += ( -6.f - pose.Nod ) * atMic;
-        pose.Offset += ( glm::vec3( 0.f, 0.f, 0.12f ) - pose.Offset ) * atMic;
-        pose.Turn *= 1.f - atMic;
-    }
+    const StringMotion::Chart chart{ ioMember.States, m_drumTimes, ioMember.Strums, m_beats, m_singalong, m_bpm, m_endTime,
+        inIndex == VenueData::Bass, ioMember.GeneratedStrums };
+    StringMotion::Cue cue = StringMotion::Sample( chart, static_cast<float>( inSeconds ), inBeat, inEnergy );
+    cue.Planted = ioMember.Carried || ioMember.Station || m_air > 0.f || m_down > 0.f || m_stripped >= 0.f;
+    cue.PowerStance = ioMember.PowerStance;
+    cue.AtMic = AtSingalong( inIndex, inSeconds ) * ( 1.f - cue.Solo );
     if( ioMember.SeatHeight > 0.f )
     {
         pose.Seated = true;
         pose.SeatHeight = ioMember.SeatHeight;
-        pose.Offset = glm::vec3( 0.f );
     }
-    else if( ioMember.PowerStance )
-    {
-        // Planted wide where there's nowhere to walk (a solo is played where they stand): the
-        // feet well apart, the knees bent and dipping on the beat, leaning back into it and
-        // the head banging.
-        pose.Legs[0].Spread = pose.Legs[1].Spread = 30.f + 4.f * energy;
-        pose.Crouch = 0.13f + 0.05f * energy + 0.05f * pulse * energy;
-        pose.Lean = -9.f + 12.f * energy * pulse + 4.f * soloing * pulse;
-        pose.Nod = ( 6.f + 30.f * energy ) * pulse - 10.f;
-        pose.Offset = glm::vec3( 0.f );
-    }
+    Singing( inIndex, inSeconds, &pose.Mouth );
+    const float neckLift = StringMotion::Perform( pose, cue );
     CarryPose( ioMember, pose );
     DivePose( ioMember, pose, false );
     ioMember.Body.Stand( pose );
 
     // The guitar hangs off the torso, its neck up and to the player's left.
     const glm::quat spine = ioMember.Body.SpineRotation();
-    const float neckAngle = kNeckRise - 10.f * energy * pulse * ( 1.f - soloing ) - 24.f * soloing;
+    const float neckAngle = kNeckRise - neckLift;
     // Damped (SwingInstrument): the hands below reach for where the guitar is, not where the
     // torso would hold it, so they stay on the strings and the neck camera rides it steadily.
     glm::quat guitarRotation = spine * Axis( neckAngle, kZ ) * Axis( kNeckYaw, kY ) * Axis( kFaceRoll, kX );
@@ -2366,7 +2334,7 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
         return;
     }
     int count = 0;
-    const float strum = idle ? 0.f : StrumPhase( ioMember, inSeconds, count );
+    const float strum = cue.Idle ? 0.f : StrumPhase( ioMember, inSeconds, count ) * ( 0.65f + 0.55f * cue.Power );
     // The chart's hand positions (notes 40-59) when it has them, else a new spot every few strums.
     float fret = VenueTiming::Noise( static_cast<uint32_t>( count / 6 ), static_cast<uint32_t>( inIndex ) );
     if( !ioMember.Frets.empty() )
@@ -2472,7 +2440,6 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
                 inSeconds, left, right );
         }
     }
-    (void)inEnergy;
 }
 
 
@@ -2619,207 +2586,139 @@ float Band::AwayFromMic( double inSeconds, uint32_t* outBreak ) const
 }
 
 
-namespace
-{
-    void SingToCrowd( Performer::Pose& ioPose, Transform& ioStand, double inBeat, float inVoiced )
-    {
-        // Alternate every twelve beats, leaving space for the ordinary singing between gestures.
-        // Start a beat ahead of the accent and take a little longer to settle back.
-        const float beat = static_cast<float>( std::fmod( inBeat + 1.0, 24.0 ) );
-        const float phase = std::fmod( beat, 12.f );
-        const float weight = inVoiced * VenueTiming::Smooth( phase ) * VenueTiming::Smooth( ( 5.f - phase ) / 1.5f );
-        if( weight <= 0.f ) return;
-
-        Performer::Arm& freeArm = ioPose.Arms[0];
-        Performer::Arm& micArm = ioPose.Arms[1];
-        if( beat < 12.f )
-        {
-            // Sink into the note with the feet planted and the chin up. Tip the stand from
-            // the floor and shorten the post with the dip, taking the gripping palm with it.
-            const float belt = weight * ( 0.92f + 0.08f * SoftPulse( inBeat ) );
-            ioPose.Crouch = 0.12f * belt;
-            ioPose.Lean += 16.f * belt;
-            ioPose.Nod -= 21.f * belt;
-            ioPose.Side *= 1.f - belt;
-            ioPose.Mouth = std::min( 1.f, ioPose.Mouth * ( 1.f + 0.45f * belt ) );
-            freeArm.Raise = glm::mix( freeArm.Raise, -18.f, belt );
-            freeArm.Spread = glm::mix( freeArm.Spread, 32.f, belt );
-            freeArm.Elbow = glm::mix( freeArm.Elbow, 65.f, belt );
-            freeArm.Grip = glm::mix( freeArm.Grip, 0.95f, belt );
-
-            const glm::quat lean = Axis( 4.7f * belt, kX );
-            const float height = 1.f - 0.10f * belt;
-            ioStand.SetRotation( Quaternion( lean ) );
-            ioStand.SetScale( Vector3( 1.f, height, 1.f ) );
-            micArm.Target = kZ * kMicStandZ + lean * ( kY * ( kMicGrip.y * height ) );
-            micArm.Fingers = lean * micArm.Fingers;
-        }
-        else
-        {
-            // Sweep the mic hand around the grille, opening the fingers before the arm
-            // extends. Keep the reach active all the way back to the grip.
-            ioPose.Lean -= 9.f * weight;
-            ioPose.Nod -= 9.f * weight;
-            freeArm.Raise = glm::mix( freeArm.Raise, 120.f, weight );
-            freeArm.Spread = glm::mix( freeArm.Spread, 68.f, weight );
-            freeArm.Elbow = glm::mix( freeArm.Elbow, 12.f, weight );
-            freeArm.Grip *= 1.f - weight;
-            micArm.Target = glm::mix( kMicGrip, glm::vec3( 0.78f, 1.51f, 0.24f ), weight );
-            micArm.Target.z += 0.15f * std::sin( kPi * weight );
-            micArm.Grip *= 1.f - VenueTiming::Smooth( weight * 4.f );
-            micArm.Fingers = glm::mix( micArm.Fingers, glm::vec3( 1.f, 0.3f, 0.3f ), weight );
-            micArm.Palm = glm::mix( micArm.Palm, glm::vec3( 0.f, 0.6f, 1.f ), weight );
-        }
-    }
-}
-
 
 void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, float inEnergy )
 {
     Performer::Pose& pose = ioMember.Pose;
     pose = Performer::Pose();
-    const std::string state = StateOf( VenueData::Vocals, inSeconds );
-    const bool intense = VenueTiming::Contains( state, "intense" ) || inEnergy > 0.85f;
     const float t = static_cast<float>( inSeconds );
-    const float pulse = Pulse( inBeat );
-    float open = 0.f;
-    const bool singing = Singing( VenueData::Vocals, inSeconds, &open );
-    // At the mic through a line; out working the crowd between lines.
-    uint32_t gap = 0;
+    const bool singing = Singing( VenueData::Vocals, inSeconds, &pose.Mouth );
     const bool seated = ioMember.SeatHeight > 0.f;
-    // At a station (a desk, a console) they stay on their mark with their hands for the scene's
-    // holds (ApplyHolds), and have no mic until they are in the air.
     const bool stationed = ioMember.Station && !seated;
-    const float away = seated || stationed ? 0.f : AwayFromMic( inSeconds, &gap );
-    const bool atMic = away < 0.2f;
-    const bool out = away > 0.85f;
-    pose.Offset = glm::vec3( away * 1.3f * std::sin( t * 0.27f + ioMember.Phase ), 0.f, -away * 0.5f );
-    if( intense && out )
-    {
-        // Jumps on the downbeats.
-        const double measure = inBeat / 2.0;
-        const float hop = static_cast<float>( measure - std::floor( measure ) );
-        pose.Offset.y = 0.35f * std::max( 0.f, std::sin( hop * kPi * 2.f ) ) * ( hop < 0.5f ? 1.f : 0.f );
-    }
-    // Nobody walks out front or jumps in mid air: aloft or falling, they keep to their place.
-    pose.Offset *= 1.f - m_air;
-    pose.Mouth = open;
-    pose.Lean = atMic ? 8.f : 2.f + 6.f * pulse;
-    pose.Nod = singing ? -6.f + 3.f * open : atMic ? 4.f * pulse - 3.f : 10.f * pulse - 4.f;
-    pose.HeadTurn = away * 30.f * std::sin( t * 0.5f + ioMember.Phase );
-    pose.Side = 4.f * std::sin( static_cast<float>( inBeat ) * kPi * 0.5f );
-    pose.Legs[0].Spread = 6.f;
-    pose.Legs[1].Spread = 6.f;
-
+    const bool performing = !seated && !stationed && m_air == 0.f && m_down == 0.f && m_stripped < 0.f;
+    const PercussionSpan* percussion = singing || !performing ? nullptr : PercussionAt( inSeconds );
     Performer::Arm& micArm = pose.Arms[1];
     Performer::Arm& freeArm = pose.Arms[0];
-    const PercussionSpan* percussion = singing || seated || stationed ? nullptr : PercussionAt( inSeconds );
-    // What they do with their hands on this break, the same every time it plays.
-    const float habit = VenueTiming::Noise( gap, 23u );
-    if( stationed )
+    uint32_t gap = 0;
+    const float away = performing ? AwayFromMic( inSeconds, &gap ) : 0.f;
+    const bool atMic = away < 0.2f;
+    if( performing )
     {
-        // Over the desk: the head down to it between lines and up to speak, the hands loose in
-        // front of them until something takes them.
-        pose.Lean = 5.f + 2.f * pulse;
-        pose.Nod = singing ? -5.f + 3.f * open : 13.f + 4.f * pulse;
-        pose.Side *= 0.5f;
-        for( Performer::Arm* arm : { &micArm, &freeArm } )
+        VocalMotion::Cue cue;
+        cue.Beat = inBeat;
+        cue.Seed = static_cast<uint32_t>( m_drumTimes.size() + m_vocalNotes.size() );
+        cue.Away = away;
+        cue.Returning = away > 0.f && away < 1.f && AwayFromMic( inSeconds - 0.1 ) > away;
+        cue.Direction = VenueTiming::Noise( gap, cue.Seed ) < 0.5f ? -1.f : 1.f;
+        cue.HasStand = ioMember.MicStand && !ioMember.Held[0].Shown && !ioMember.Held[1].Shown;
+        cue.Percussion = percussion != nullptr;
+
+        // A gesture belongs to the whole line. Stay in it through the short
+        // silences between syllables and draw breath before the next note.
+        const auto next = std::upper_bound( m_vocalNotes.begin(), m_vocalNotes.end(), t, []( float time, const VenueData::SpanData& s ) { return time < s.m_start; } );
+        float rest = next == m_vocalNotes.end() ? 1e6f : next->m_start - t;
+        for( auto it = next; it != m_vocalNotes.begin() && next - it < 8; )
         {
-            arm->Raise = 26.f;
-            arm->Spread = 7.f;
-            arm->Elbow = 64.f;
-            arm->Grip = 0.3f;
+            --it;
+            rest = std::min( rest, std::max( t - it->m_end, 0.f ) );
         }
-    }
-    else if( atMic )
-    {
-        // A hand on the mic; the other one rides the melody while singing, else hangs loose.
-        micArm.Reach = true;
-        micArm.Target = kMicGrip;
-        micArm.Pole = glm::vec3( 1.f, -1.f, 0.f );
-        // Round the stand from its right, under the mic.
-        micArm.Fingers = glm::vec3( 0.f, 0.2f, 1.f );
-        micArm.Palm = glm::vec3( -1.f, 0.f, 0.f );
-        micArm.Grip = 0.9f;
-        // It comes up as a line starts and stays up through the rests between its notes, and
-        // drifts from one height to the next over a couple of seconds: an arm that followed
-        // each note snapped up and down with every syllable.
-        float rest = 1e6f;   // seconds to the nearest sung note, 0 inside one
+        cue.Voiced = 1.f - VenueTiming::Smooth( ( rest - 0.15f ) / 0.9f );
+
+        const int beat = static_cast<int>( std::floor( inBeat ) );
+        const auto timeAt = [this]( int b ) { return VenueTiming::BeatTime( m_beats, m_bpm, b ); };
+        if( cue.HasStand && away == 0.f )
         {
-            auto next = std::upper_bound( m_vocalNotes.begin(), m_vocalNotes.end(), t, []( float time, const VenueData::SpanData& s ) { return time < s.m_start; } );
-            if( next != m_vocalNotes.end() ) rest = next->m_start - t;
-            for( auto it = next; it != m_vocalNotes.begin() && next - it < 8; )
+            // Decide once for the entire gesture, even through short breaths.
+            // Reserve both hands until the tripod is back on its mark.
+            const int start = VocalMotion::AccentStart( inBeat );
+            const float from = timeAt( start ), to = timeAt( start + 8 );
+            cue.CanLift = from >= 0.f && to <= m_endTime && to - from >= 2.4f
+                && std::none_of( m_percussion.begin(), m_percussion.end(), [from, to]( const PercussionSpan& p ) {
+                    return p.Start <= to + 0.32f && p.End >= from - 0.32f;
+                } );
+            // Even the shortest walk away lasts 3.4 seconds, including the steps.
+            for( float check = from; cue.CanLift && check < to; check += 2.f )
             {
-                --it;
-                rest = std::min( rest, std::max( t - it->m_end, 0.f ) );
+                cue.CanLift = AwayFromMic( check ) == 0.f;
+            }
+            cue.CanLift = cue.CanLift && AwayFromMic( to ) == 0.f;
+        }
+        if( away > 0.f )
+        {
+            // Make room for the windup and the entire landing. At fast tempos
+            // leave an extra bar between jumps.
+            const int stride = timeAt( beat + 4 ) - timeAt( beat ) < 1.2f ? 8 : 4;
+            int takeoff = static_cast<int>( std::floor( inBeat / stride ) ) * stride;
+            if( timeAt( takeoff + stride ) - t <= 0.32f ) takeoff += stride;
+            const float at = timeAt( takeoff );
+            if( AwayFromMic( at - 0.2f ) > 0.95f && AwayFromMic( at + 0.6f ) > 0.95f && !PercussionAt( at ) )
+            {
+                cue.JumpTime = t - at;
+            }
+            // Ease the arms into an intense passage before the first jump.
+            size_t index = 0;
+            const auto& states = ioMember.States;
+            if( const TimedCueData* state = VenueTiming::CueAt( states, t + 0.32f, &index ) )
+            {
+                const bool before = index && VenueTiming::Contains( states[index - 1].m_name, "intense" );
+                const bool after = VenueTiming::Contains( state->m_name, "intense" );
+                const float change = VenueTiming::Smooth( ( t + 0.32f - state->m_time ) / 0.32f );
+                cue.Power = glm::mix( before ? 1.f : 0.f, after ? 1.f : 0.f, change );
+            }
+            cue.Power = std::max( cue.Power, VenueTiming::Smooth( ( inEnergy - 0.8f ) / 0.13f ) );
+        }
+
+        // Anticipate each charted hit. Only fall back to the beat when this
+        // particular clap section has no hits, regardless of earlier sections.
+        float since = t - timeAt( beat ), until = timeAt( beat + 1 ) - t;
+        if( !singing && ( !percussion || percussion->Kind == Percussion::Clap ) )
+        {
+            constexpr float kPrepare = 0.32f;
+            const PercussionSpan* claps = percussion;
+            if( !claps ) claps = PercussionAt( inSeconds + kPrepare );
+            if( !claps ) claps = PercussionAt( inSeconds - kPrepare );
+            if( claps && claps->Kind == Percussion::Clap )
+            {
+                const float outside = std::max( claps->Start - t, t - claps->End );
+                cue.Clap = 1.f - VenueTiming::Smooth( outside / kPrepare );
+                auto first = std::lower_bound( m_percussionHits.begin(), m_percussionHits.end(), claps->Start );
+                auto end = std::upper_bound( first, m_percussionHits.end(), claps->End );
+                if( first != end )
+                {
+                    auto hit = std::upper_bound( first, end, t );
+                    since = hit == first ? 1e6f : t - *( hit - 1 );
+                    until = hit == end ? 1e6f : *hit - t;
+                }
             }
         }
-        const float voiced = 1.f - VenueTiming::Smooth( ( rest - 0.15f ) / 0.9f );
-        const float step = t * 0.5f;
-        const uint32_t stepIndex = static_cast<uint32_t>( step );
-        const float phrase = glm::mix( VenueTiming::Noise( stepIndex, 3u ), VenueTiming::Noise( stepIndex + 1u, 3u ), VenueTiming::Smooth( step - static_cast<float>( stepIndex ) ) );
-        freeArm.Raise = glm::mix( 15.f + 5.f * pulse, 30.f + 60.f * phrase, voiced );
-        freeArm.Spread = glm::mix( 15.f, 25.f + 20.f * phrase, voiced );
-        freeArm.Elbow = glm::mix( 25.f, 40.f, voiced );
-        if( ioMember.MicStand && !percussion && m_air == 0.f && m_stripped < 0.f && !ioMember.Held[0].Shown && !ioMember.Held[1].Shown )
+        cue.Contact = VocalMotion::ClapContact( since, until );
+        const VocalMotion::Stand stand = VocalMotion::Perform( pose, cue );
+        if( ioMember.MicStand )
         {
-            SingToCrowd( pose, ioMember.MicStand->GetComponent<Transform>(), inBeat, voiced );
+            Transform& prop = ioMember.MicStand->GetComponent<Transform>();
+            prop.SetPosition( Vector3( stand.Base ) );
+            prop.SetRotation( Quaternion( stand.Turn ) );
         }
-    }
-    else if( out && intense )
-    {
-        // Fist pumps on the beat.
-        micArm.Raise = 150.f + 25.f * pulse;
-        micArm.Spread = 15.f;
-        micArm.Elbow = 50.f * ( 1.f - pulse );
-        freeArm.Raise = 20.f;
-        freeArm.Spread = 20.f;
-        freeArm.Elbow = 70.f;
-    }
-    else if( out && habit < 0.4f )
-    {
-        // Clapping along over their head.
-        const float clap = Pulse( inBeat, 4.0 );
-        micArm.Raise = freeArm.Raise = 145.f;
-        micArm.Spread = freeArm.Spread = -14.f + 30.f * ( 1.f - clap );
-        micArm.Elbow = freeArm.Elbow = 25.f;
-        micArm.Palm = -kX;
-        freeArm.Palm = kX;
-    }
-    else if( out && habit < 0.75f )
-    {
-        // An arm out to the crowd, swept slowly across them.
-        micArm.Raise = 95.f + 10.f * pulse;
-        micArm.Spread = 30.f + 25.f * std::sin( t * 0.6f + ioMember.Phase );
-        micArm.Elbow = 10.f;
-        freeArm.Raise = 15.f;
-        freeArm.Spread = 15.f;
-        freeArm.Elbow = 30.f;
     }
     else
     {
-        // Walking: arms loose, swinging a little with the beat.
-        const float swing = std::sin( static_cast<float>( inBeat ) * kPi );
-        micArm.Raise = 12.f + 8.f * swing;
-        micArm.Spread = 12.f;
-        micArm.Elbow = 25.f;
-        freeArm.Raise = 12.f - 8.f * swing;
-        freeArm.Spread = 12.f;
-        freeArm.Elbow = 25.f;
+        // Seated, held at a desk, or under a story pose. Leave the hands and
+        // feet available to the wheel, the hand mic and the scene's holds.
+        const float pulse = SoftPulse( inBeat );
+        pose.Lean = stationed ? 5.f + 2.f * pulse : 8.f;
+        pose.Nod = singing ? -5.f + 3.f * pose.Mouth : ( stationed ? 13.f : -3.f ) + 4.f * pulse;
+        pose.Side = ( stationed ? 2.f : 4.f ) * std::sin( static_cast<float>( inBeat ) * kPi * 0.5f );
+        for( auto& arm : pose.Arms )
+        {
+            arm.Raise = stationed ? 26.f : 15.f + 5.f * pulse;
+            arm.Spread = stationed ? 7.f : 15.f;
+            arm.Elbow = stationed ? 64.f : 25.f;
+            arm.Grip = 0.3f;
+        }
     }
-    // Percussion sections (the vocal part's tambourine, cowbell or clap), struck on the chart's
-    // hits. The free hand plays, and the mic hand helps when it isn't on the mic.
+    // The other percussion pieces use their own one-handed strokes.
     const float strike = percussion ? PercussionStrike( inSeconds, inBeat ) : 0.f;
-    if( percussion && percussion->Kind == Percussion::Clap )
-    {
-        micArm = freeArm = Performer::Arm();
-        micArm.Raise = freeArm.Raise = 100.f;
-        micArm.Spread = freeArm.Spread = -14.f + 30.f * ( 1.f - strike );
-        micArm.Elbow = freeArm.Elbow = 45.f;
-        micArm.Palm = -kX;
-        freeArm.Palm = kX;
-    }
-    else if( percussion && percussion->Kind == Percussion::Tambourine )
+    if( percussion && percussion->Kind == Percussion::Tambourine )
     {
         freeArm = Performer::Arm();
         freeArm.Raise = 55.f + 45.f * strike;
@@ -3839,11 +3738,16 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
         {
             continue;
         }
-        // Restore the floor stand after a belt, including seeks straight to a break or the finale.
         if( index == VenueData::Vocals && member.MicStand && m_air == 0.f && m_stripped < 0.f )
         {
+            // Undo any story scaling. UpdateVocals places the stand unless
+            // we have sought directly to the finale.
             Transform& stand = member.MicStand->GetComponent<Transform>();
-            stand.SetRotation( Vector3( 0.f, 0.f, 0.f ) );
+            if( inSeconds > m_endTime )
+            {
+                stand.SetPosition( member.MicStandAt );
+                stand.SetRotation( Vector3( 0.f, 0.f, 0.f ) );
+            }
             stand.SetScale( Vector3( 1.f, 1.f, 1.f ) );
         }
         if( inSeconds > m_endTime && index != VenueData::Drums && m_stripped < 0.f )
@@ -3852,6 +3756,12 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
             Performer::Pose& pose = member.Pose;
             pose = Performer::Pose();
             const float since = static_cast<float>( inSeconds ) - m_endTime;
+            if( index == VenueData::Vocals && member.SeatHeight <= 0.f && !member.Station && m_air == 0.f && m_down == 0.f )
+            {
+                VocalMotion::Finale( pose, since );
+                member.Body.Apply( pose );
+                continue;
+            }
             pose.Offset.y = 0.12f * std::fabs( std::sin( since * 4.f + member.Phase ) ) * std::exp( -since * 0.3f );
             pose.Arms[0].Raise = pose.Arms[1].Raise = 160.f;
             pose.Arms[0].Spread = pose.Arms[1].Spread = 25.f + 10.f * std::sin( since * 3.f );
@@ -3870,19 +3780,16 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
             }
             continue;
         }
-        // A soloist walks out front and back over a moment (snapped on a seek).
-        const float solo = StateOf( index, inSeconds ) == "play_solo" ? 1.f : 0.f;
         const bool seeked = std::fabs( inSeconds - m_lastSeconds ) > 0.5;
         if( seeked )
         {
             member.GuitarHung = false;
         }
-        member.Solo = seeked ? solo : member.Solo + ( solo - member.Solo ) * ( 1.f - std::exp( -std::clamp( inDeltaTime, 0.f, 0.1f ) * 3.f ) );
         switch( index )
         {
         case VenueData::Drums: UpdateDrums( member, inSeconds, beat, inCrowdEnergy, inDeltaTime ); break;
         case VenueData::Guitar:
-        case VenueData::Bass: UpdateStringed( member, index, inSeconds, beat + ( index == VenueData::Bass ? 0.03 : 0.0 ), inCrowdEnergy, inDeltaTime ); break;
+        case VenueData::Bass: UpdateStringed( member, index, inSeconds, beat, inCrowdEnergy, inDeltaTime ); break;
         case VenueData::Vocals: UpdateVocals( member, inSeconds, beat, inCrowdEnergy ); break;
         case VenueData::Keys: UpdateKeys( member, inSeconds, beat, inCrowdEnergy ); break;
         default: break;

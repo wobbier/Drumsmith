@@ -32,6 +32,16 @@ namespace VenueTiming
         outMeasureBeat = static_cast<int>( ( ( whole % 4 ) + 4 ) % 4 );
     }
 
+    // Inverse of VenueTiming::BeatAt for a whole beat. A jump or a clap takes
+    // real time, even across tempo changes and before the first chart beat.
+    inline float BeatTime( const std::vector<BeatData>& inBeats, float inBpm, int inBeat )
+    {
+        if( inBeats.size() < 2 ) return inBeat * 60.f / std::max( 1.f, inBpm );
+        const int i = std::clamp( inBeat, 0, static_cast<int>( inBeats.size() ) - 2 );
+        const float interval = std::max( 0.01f, inBeats[i + 1].m_time - inBeats[i].m_time );
+        return inBeats[i].m_time + ( inBeat - i ) * interval;
+    }
+
     // The latest cue at or before inSeconds, or null.
     inline const TimedCueData* CueAt( const std::vector<TimedCueData>& inCues, double inSeconds, size_t* outIndex = nullptr )
     {

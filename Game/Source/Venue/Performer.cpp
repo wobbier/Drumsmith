@@ -1,4 +1,5 @@
 #include "Venue/Performer.h"
+#include "Venue/ArmReach.h"
 #include "Venue/Fursuit.h"
 #include "Venue/People.generated.h"
 #include "Venue/Puppet.h"
@@ -79,18 +80,11 @@ namespace
     // take a ".L" or ".R".
     const char* const kCentreNames[] = { "spine", "spine.001", "spine.002", "spine.003", "spine.004", "spine.005", "spine.006" };
     const char* const kLimbNames[] = {
-        "upper_arm", "forearm", "hand",
+        "shoulder", "upper_arm", "forearm", "hand",
         "f_index.01", "f_index.02", "f_index.03", "f_middle.01", "f_middle.02", "f_middle.03", "thumb.01", "thumb.02", "thumb.03",
         "thigh", "shin", "foot", "toe",
     };
     const char* const kSides[] = { ".L", ".R" };
-    // The posed bone each limb bone hangs from: one of its own limb (0 and up), or of the spine
-    // (-1 - its Centre: the arm from the ribs, past the collar bone; the leg from the hips).
-    constexpr int kLimbAnchors[] = {
-        -1 - 3, 0, 1,
-        2, 3, 4, 2, 6, 7, 2, 9, 10,
-        -1 - 0, 12, 13, 14,
-    };
     // Each finger bone's bend at a full fist, degrees: index, the other fingers, thumb.
     constexpr float kCurl[9] = { 70.f, 85.f, 55.f, 70.f, 85.f, 55.f, 30.f, 30.f, 25.f };
 
@@ -113,13 +107,13 @@ namespace
     bool SameStance( const Performer::Pose& inA, const Performer::Pose& inB )
     {
         bool same = inA.Offset == inB.Offset && inA.Thrown == inB.Thrown && inA.Crouch == inB.Crouch && inA.Bow == inB.Bow && inA.Kneeling == inB.Kneeling && inA.Lean == inB.Lean && inA.Side == inB.Side && inA.Turn == inB.Turn
-            && inA.Nod == inB.Nod && inA.HeadTurn == inB.HeadTurn && inA.HeadTilt == inB.HeadTilt && inA.Seated == inB.Seated && inA.SeatHeight == inB.SeatHeight
+            && inA.Heading == inB.Heading && inA.Nod == inB.Nod && inA.HeadTurn == inB.HeadTurn && inA.HeadTilt == inB.HeadTilt && inA.Seated == inB.Seated && inA.SeatHeight == inB.SeatHeight
             && inA.Press == inB.Press && inA.Rock == inB.Rock;
         for( int side = 0; side < 2 && same; ++side )
         {
             const Performer::Leg& a = inA.Legs[side];
             const Performer::Leg& b = inB.Legs[side];
-            same = a.Spread == b.Spread && a.Toe == b.Toe && a.Reach == b.Reach && a.Target == b.Target && a.Pole == b.Pole;
+            same = a.Spread == b.Spread && a.Toe == b.Toe && a.Yaw == b.Yaw && a.Reach == b.Reach && a.Target == b.Target && a.Pole == b.Pole;
         }
         return same;
     }
@@ -233,6 +227,13 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
 
 bool Performer::Bind( Model& inModel )
 {
+    // Each limb bone hangs from another limb bone, or from the spine (-1 - Centre).
+    constexpr int kLimbAnchors[] = {
+        -1 - Ribs, Clavicle, UpperArm, Forearm,
+        Wrist, Index1, Index2, Wrist, Middle1, Middle2, Wrist, Thumb1, Thumb2,
+        -1 - Hips, Thigh, Shin, Foot,
+    };
+    static_assert( std::size( kLimbNames ) == kLimbCount && std::size( kLimbAnchors ) == kLimbCount );
     const auto find = [&inModel]( const std::string& inName, Bone& outBone ) {
         outBone.Index = inModel.FindNode( inName );
         outBone.Node = inModel.GetNodeTransform( outBone.Index );
@@ -536,13 +537,29 @@ void Performer::CurlFingers( int inSide, const Arm& inArm )
 void Performer::PoseArm( int inSide, const Arm& inArm, float inInvScale )
 {
     const float s = inSide == 0 ? -1.f : 1.f;
+    Bone& collar = Of( inSide, Clavicle );
     Bone& upper = Of( inSide, UpperArm );
     Bone& fore = Of( inSide, Forearm );
     Bone& hand = Of( inSide, Wrist );
+    const bool followReach = inArm.Reach && inArm.FollowReach;
+    if( followReach )
+    {
+        // Measure from the neutral socket every frame, including after a seek or
+        // when only the hands have moved and PoseBody reused the previous stance.
+        const Bone& ribs = m_bones[Ribs];
+        const glm::vec3 local = glm::conjugate( m_spine ) * ( inArm.Target * inInvScale - ribs.Position );
+        const glm::vec3 reach = local - ( upper.BindPosition - ribs.BindPosition );
+        Turn( collar, m_spine * ArmReach::Collar( s, reach ) * collar.BindWorld );
+    }
+    else
+    {
+        Rest( collar );
+    }
     Rest( upper );
     Rest( fore );
     Rest( hand );
     const glm::vec3 shoulder = upper.Position;
+    m_shoulders[inSide] = shoulder * m_look.Height;
     const glm::quat fromBind = glm::conjugate( hand.BindWorld );
 
     // Use the same point for wrist IK and the resulting attachment.
@@ -575,17 +592,22 @@ void Performer::PoseArm( int inSide, const Arm& inArm, float inInvScale )
                 target = shoulder + m_spine * glm::vec3( local.x, local.y, forward );
             }
         }
-        const glm::vec3 pole = shoulder + ( glm::dot( inArm.Pole, inArm.Pole ) > 1e-8f ? glm::normalize( inArm.Pole ) : -kY );
+        glm::vec3 pole = shoulder + ( glm::dot( inArm.Pole, inArm.Pole ) > 1e-8f ? glm::normalize( inArm.Pole ) : -kY );
         const glm::vec3 reach = target - shoulder;
         const float distance = glm::length( reach );
         glm::vec3 wrist = distance > 1e-4f ? target - reach * ( glm::length( grip ) / distance ) : target;
-        for( int pass = 0; pass < ( inArm.StickGrip ? 4 : 2 ); ++pass )
+        for( int pass = 0; pass < ( inArm.StickGrip || followReach ? 4 : 2 ); ++pass )
         {
             if( pass > 0 )
             {
                 Rest( upper );
                 Rest( fore );
                 Rest( hand );
+            }
+            if( followReach )
+            {
+                const glm::vec3 local = glm::conjugate( m_spine ) * ( wrist - shoulder );
+                pole = shoulder + m_spine * ArmReach::Bend( s, local, inArm.Pole );
             }
             Solve( upper, fore, hand, wrist, pole );
             wrist = target - TurnHand( inSide, hand.World * fromBind, inArm, glm::normalize( hand.Position - fore.Position ) ) * grip;
@@ -623,7 +645,7 @@ void Performer::PoseBody( const Pose& inPose )
     // Everything is in the root's (scaled) space: the figure is posed at a scale of 1.
     const float invScale = 1.f / std::max( 0.01f, m_look.Height );
     const glm::vec3 offset = inPose.Offset * invScale;
-    const glm::quat hipsTurn = Axis( inPose.Turn * 0.3f, kY ) * Axis( inPose.Bow, kX );
+    const glm::quat hipsTurn = Axis( inPose.Heading + inPose.Turn * 0.3f, kY ) * Axis( inPose.Bow, kX );
     const float thighLength = glm::length( Of( 0, Shin ).Offset );
     const float shinLength = glm::length( Of( 0, Foot ).Offset );
     const glm::quat spineTurn = Axis( inPose.Turn * 0.7f, kY ) * Axis( inPose.Lean, kX ) * Axis( -inPose.Side, kZ );
@@ -645,6 +667,7 @@ void Performer::PoseBody( const Pose& inPose )
         glm::quat yaw = kIdentity;
         if( leg.Reach )
         {
+            yaw = Axis( leg.Yaw, kY );
             ankles[side] = leg.Target * invScale + glm::vec3( 0.f, ankle.y, 0.f );
             knees[side] = glm::dot( leg.Pole, leg.Pole ) > 1e-8f ? glm::normalize( leg.Pole ) : kZ;
         }
@@ -747,9 +770,11 @@ void Performer::PoseBody( const Pose& inPose )
         Solve( thigh, shin, foot, ankles[side], thigh.Position + knees[side] );
         Turn( foot, feet[side] * foot.BindWorld );
         Turn( Of( side, Toe ), toes[side] * Of( side, Toe ).BindWorld );
-        // The arms hang from the ribs: the shoulders are placed, however the arms are posed.
+        // Stand exposes neutral sockets for planning reaches. Apply updates
+        // each one as its collarbone turns, leaving the chest centre alone.
         const Bone& upper = Of( side, UpperArm );
-        m_shoulders[side] = ( m_bones[upper.Anchor].Position + m_bones[upper.Anchor].World * upper.Offset ) * m_look.Height;
+        const Bone& ribs = m_bones[Ribs];
+        m_shoulders[side] = ( ribs.Position + m_spine * ( upper.BindPosition - ribs.BindPosition ) ) * m_look.Height;
     }
     m_chest = ( m_shoulders[0] + m_shoulders[1] ) * 0.5f + m_spine * glm::vec3( 0.f, 0.f, 0.1f ) * m_look.Height;
     m_headPos = ( m_bones[Head].Position + m_headRotation * glm::vec3( 0.f, 0.105f, 0.03f ) ) * m_look.Height;

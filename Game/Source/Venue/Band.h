@@ -229,8 +229,7 @@ private:
         std::array<EntityHandle, 2> Sticks;
         EntityHandle MicStand;
         float Phase = 0.f;         // a per-member offset for idle motion
-        float Energy = 0.f;        // eased
-        float Solo = 0.f;          // 0 to 1 out front for a play_solo, eased
+        bool GeneratedStrums = false; // use the drum part for dynamics, not the synthetic pulse
         Vector3 Spot;              // the plan's, whether they're there or not (where Carry has it)
         float Yaw = 180.f;
         float SeatHeight = 0.f;
@@ -285,7 +284,7 @@ private:
     void DeriveStrokes( const std::vector<NoteData>& inNotes );
     // Which crash each crash note is, for a chart that doesn't say (ioPieces: inNotes' pieces).
     void ChooseCrashes( const std::vector<const NoteData*>& inNotes, std::vector<Piece>& ioPieces ) const;
-    void DeriveFallbacks( const std::vector<NoteData>& inNotes );
+    void DeriveFallbacks( const VenueData& inVenue );
     void DerivePercussion( const VenueData& inVenue );
     void DeriveHarmonies( const VenueData& inVenue );
     const PercussionSpan* PercussionAt( double inSeconds ) const;
@@ -418,7 +417,6 @@ private:
     std::array<std::vector<Stroke>, 4> m_strokes;       // per limb
     std::array<size_t, 4> m_strokeCursor{};
     std::array<KitPiece, 10> m_kit;                     // by DrumPiece
-    std::vector<TimedCueData> m_sections;
     std::vector<VenueData::SpanData> m_vocalNotes;
     std::vector<VenueData::SpanData> m_vocalPhrases;    // the chart's lyric lines (notes 105/106)
     std::vector<VenueData::SpanData> m_singalong;

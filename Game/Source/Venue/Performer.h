@@ -50,6 +50,7 @@ public:
         // Reach: when set, the palm goes to Target (performer space) and the elbow bends toward
         // Pole (a direction).
         bool Reach = false;
+        bool FollowReach = false; // lift the collarbone and steer the elbow with the reaching hand
         bool ClearTorso = false; // keep reaching wrists/elbows ahead of or outside the chest
         glm::vec3 Target{ 0.f };
         glm::vec3 Pole{ 0.f, -1.f, 0.f };
@@ -65,6 +66,7 @@ public:
     {
         float Spread = 3.f;        // standing: the foot out to the side, degrees at the hip
         float Toe = 0.f;           // the foot pitched down, degrees (a pedal stroke: the heel lifts)
+        float Yaw = 0.f;           // facing of a reaching foot, held through each plant
         // Reach: when set, the sole (under the ankle) goes to Target (performer space) and the
         // knee bends toward Pole (a direction). Standing legs plant their feet instead.
         bool Reach = false;
@@ -82,7 +84,8 @@ public:
         float Bow = 0.f;           // the whole trunk forward from the hips, degrees (bent over a patient)
         float Lean = 0.f;          // the spine forward, degrees
         float Side = 0.f;          // the spine to the figure's right, degrees
-        float Turn = 0.f;          // the chest toward the figure's right (+x), degrees; HeadTurn the same way
+        float Heading = 0.f;       // facing of the hips and torso on a walk, degrees about +y
+        float Turn = 0.f;          // chest twist toward the figure's right (+x), degrees; HeadTurn the same way
         float Nod = 0.f;           // the head down
         float HeadTurn = 0.f;
         float HeadTilt = 0.f;
@@ -145,7 +148,7 @@ private:
     enum Centre : int { Hips = 0, Spine1, Spine2, Ribs, Neck1, Neck2, Head, kCentreCount };
     enum Limb : int
     {
-        UpperArm = 0, Forearm, Wrist,                  // Wrist: the hand bone
+        Clavicle = 0, UpperArm, Forearm, Wrist,       // Wrist: the hand bone
         Index1, Index2, Index3, Middle1, Middle2, Middle3, Thumb1, Thumb2, Thumb3,
         Thigh, Shin, Foot, Toe,
         kLimbCount
