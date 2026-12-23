@@ -88,6 +88,8 @@ public:
     const std::string& GetSceneId() const { return m_sceneId; }
     // The floor plan the show was built from (an empty default before Build).
     const VenuePlan& GetPlan() const { return m_plan; }
+    // Air velocity for this frame in venue space (m/s). All props and performers share it.
+    const Vector3& GetWindVelocity() const { return m_windVelocity; }
     void Update( double inSongTimeMs, float inDeltaTime );
 
     void OnHit( PadId inPad );
@@ -264,7 +266,7 @@ private:
     };
     std::vector<Figure> m_figures;
     void BuildFigures();
-    void UpdateFigures( float inDeltaTime );
+    void UpdateFigures( double inSeconds, float inDeltaTime );
     // The band's spots that ride something that moves (a VenueSpot under a swaying trailer):
     // each member goes where their marker is now (Band::Carry).
     void CarrySpots( float inDeltaTime );
@@ -465,6 +467,7 @@ private:
     const TrackData* m_track = nullptr;
     Style m_style = Style::Arena;
     VenuePlan m_plan;
+    Vector3 m_windVelocity;
     VenueData m_venue;
     Lyrics m_lyrics;
     LyricBoard m_lyricBoard;

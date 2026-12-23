@@ -228,6 +228,7 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
                 if( place.Yaw < 0.f ) place.Yaw += 360.f;
                 place.Present = true;
                 place.SeatHeight = spot->SeatHeight;
+                place.WindExposure = std::isfinite( spot->WindExposure ) ? std::clamp( spot->WindExposure, 0.f, 1.f ) : 1.f;
                 place.PowerStance = spot->PowerStance;
                 place.Gear = spot->Gear;
                 place.Wheel = spot->Wheel;
@@ -381,6 +382,14 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     plan.Picture = static_cast<int>( info->Picture );
     plan.Ride = std::max( info->Ride, 0.f );
     plan.RideUntil = info->RideUntil;
+    const float directionLength = info->WindDirection.Length();
+    if( std::isfinite( directionLength ) && directionLength > 0.f && std::isfinite( info->WindSpeed ) )
+    {
+        plan.Wind.Velocity = info->WindDirection / directionLength * std::clamp( info->WindSpeed, 0.f, VenueInfo::kMaxWindSpeed );
+    }
+    plan.Wind.Gust = std::isfinite( info->WindGust ) ? std::clamp( info->WindGust, 0.f, 1.f ) : 0.f;
+    plan.Wind.From = info->WindFrom;
+    plan.Wind.Until = info->WindUntil;
     plan.ColorKeep = Vector3( std::clamp( info->KeepRed, 0.f, 1.f ), std::clamp( info->KeepBlue, 0.f, 1.f ), std::clamp( info->KeepWarmth, 0.f, 1.f ) );
     plan.LightsFrom = info->LightsFrom;
     plan.LightsUntil = info->LightsUntil;

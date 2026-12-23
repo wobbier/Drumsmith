@@ -185,7 +185,8 @@ class Scene:
              fog_color=(0.01, 0.01, 0.015), haze=1.0, sky_time=22.0, moon=1.0, clouds=0.25,
              haze_froxels=False, footage="Broadcast", ride=0.0, ride_until="",
              keep_red=0.0, keep_blue=0.0, keep_warmth=0.0, lights_from="", lights_until="", quiet_look=True,
-             exposure=0.0, picture="Film", fog_start=None, fog_max_opacity=None):
+             exposure=0.0, picture="Film", fog_start=None, fog_max_opacity=None,
+             wind_direction=(0, 0, -1), wind_speed=0.0, wind_gust=0.0, wind_from="", wind_until=""):
         """The room and its look. ambient: indoors, the colour behind everything (it also lights
         the room a little). fog_color: the light the haze scatters. haze: its thickness, the
         venue's fog density (a multiplier on the show haze's; 1 the usual). fog_start gives
@@ -197,6 +198,8 @@ class Scene:
         footage: who films the live show, Broadcast (the crew) | Camcorder | Phone | Mixed (the
         guests, from the guest/ camera spots). ride: the venue is on the move, every camera takes
         the road this hard (1 a fast highway) until the story flag ride_until is set.
+        Air moves toward wind_direction in venue space at wind_speed m/s. wind_gust is
+        the fractional variation. wind_from and wind_until are optional story flags.
         keep_red / keep_blue / keep_warmth: what a black and white look leaves in colour (reds,
         blues, how far the reds reach into fire); between the story flags lights_from and
         lights_until it keeps all of it (police lights and fire). quiet_look: off, a chart with
@@ -223,6 +226,9 @@ class Scene:
         if ride > 0:
             e.components[-1]["Ride"] = _r(ride)
             e.components[-1]["RideUntil"] = ride_until
+        if wind_speed > 0:
+            e.components[-1].update(WindDirection=vec(wind_direction), WindSpeed=_r(wind_speed),
+                                    WindGust=_r(wind_gust), WindFrom=wind_from, WindUntil=wind_until)
         for key, value in (("KeepRed", keep_red), ("KeepBlue", keep_blue), ("KeepWarmth", keep_warmth)):
             if value > 0:
                 e.components[-1][key] = _r(value)
@@ -236,12 +242,12 @@ class Scene:
         return e
 
     def spot(self, parent, member, pos, yaw=0.0, seat_height=0.0, power=False, gear=True, wheel=None, flag=None,
-             station=False):
+             station=False, wind_exposure=1.0):
         """member: Drummer | Guitar | Bass | Vocals | Keys. pos is the feet; yaw 0 faces the crowd.
         power: planted wide with nowhere to walk; gear False: no amp, wedges or mic stand. A spot
         under something that moves carries its member with it. flag: the member's spot only in a
         story song that has this flag, in place of their plain one. station: at a desk, hands for
-        the scene's holds (hold())."""
+        the scene's holds (hold()). wind_exposure is the fraction of venue wind reaching the spot."""
         e = self.entity(f"Spot_{member}_{flag}" if flag else f"Spot_{member}", parent, pos, yaw_rotation(yaw))
         spot = {"Type": "VenueSpot", "Member": member}
         if flag:
@@ -250,6 +256,8 @@ class Scene:
             spot["Station"] = True
         if seat_height:
             spot["SeatHeight"] = seat_height
+        if wind_exposure != 1.0:
+            spot["WindExposure"] = _r(wind_exposure)
         if power:
             spot["PowerStance"] = True
         if not gear:

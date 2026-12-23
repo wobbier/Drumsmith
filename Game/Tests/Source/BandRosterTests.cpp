@@ -5,6 +5,7 @@
 #include "CoreGame/TrackList.h"
 #include "Venue/Fursuit.h"
 #include "Venue/FursuitMotion.h"
+#include "Venue/WindMotion.h"
 #include "Venue/People.generated.h"
 #include <filesystem>
 #include <fstream>
@@ -261,6 +262,26 @@ TEST_CASE( "Fursuit: the jaw follows vocal attacks and closes between notes" )
     CHECK( jaw.Pitch( 0.5f, false ) == 22.f );
     jaw.Target = -1.f;
     CHECK( jaw.Pitch( frame, true ) == 0.f );
+}
+
+
+TEST_CASE( "Fursuit: wind follows the wearer, with less movement behind glass" )
+{
+    const glm::vec3 road( 0.f, 0.f, -48.f );
+    const auto roof = WindMotion::Load( road );
+    const auto window = WindMotion::Load( road * 0.4f );
+    const auto cab = WindMotion::Load( road * 0.1f );
+    CHECK( glm::length( cab ) < glm::length( window ) );
+    CHECK( glm::length( window ) < glm::length( roof ) );
+    CHECK( glm::length( WindMotion::Load( road * 10.f ) ) < 1.f );
+    const float flutter = WindMotion::Flutter( 13.f, 2.f );
+    CHECK( WindMotion::Ear( roof, flutter, -1.f ).x < WindMotion::Ear( cab, flutter, -1.f ).x );
+    CHECK( WindMotion::Ear( -roof, flutter, -1.f ).x > 0.f );
+    CHECK( WindMotion::Ear( roof, flutter, -1.f ).z == -WindMotion::Ear( roof, flutter, 1.f ).z );
+    CHECK( WindMotion::Tail( glm::vec3( 0.f, 1.f, 0.f ), flutter ).x > 0.f );
+    CHECK( WindMotion::Tail( glm::vec3( 1.f, 0.f, 0.f ), flutter ).y < 0.f );
+    CHECK( glm::length( WindMotion::Ear( glm::vec3( 0.f ), flutter, 1.f ) ) == 0.f );
+    CHECK( glm::length( WindMotion::Tail( glm::vec3( 0.f ), flutter ) ) == 0.f );
 }
 
 

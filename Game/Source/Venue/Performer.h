@@ -109,6 +109,8 @@ public:
     // from where those are. An Apply of the same pose then has only the arms left to do.
     void Stand( const Pose& inPose );
     void Apply( const Pose& inPose );
+    // Apparent air velocity in performer space, before planning any instrument reaches.
+    void SetWind( const glm::vec3& inVelocity, float inSeconds, float inPhase );
     // Once per update, after all the IK passes for this member.
     void UpdateFur( float inDeltaTime, bool inReset = false );
     // The model has loaded and its skeleton is bound, so Apply poses it (until then it stands in
@@ -223,6 +225,8 @@ private:
     bool m_bindFailed = false;
     // The pose the hips, spine, head and legs were last put in: the same again is already done.
     Pose m_stance;
+    glm::vec3 m_wind{ 0.f };
+    float m_flutter = 0.f;
     bool m_stood = false;
     // Model space to performer space: the model's own facing turned to +z.
     glm::quat m_facing{ 1.f, 0.f, 0.f, 0.f };

@@ -44,7 +44,7 @@ public:
     static bool KeyHandAt( const std::vector<VenueData::SpanData>& inKeys, double inSeconds, float& outKey, float& outPress );
     // The characters (People::kPeople indices) no member on stage is: the crowd's.
     std::vector<int> SpareModels() const;
-    void Update( double inSeconds, float inDeltaTime, float inCrowdEnergy );
+    void Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, const Vector3& inWind = {} );
     // Story mode's hold on the band (VenueShow's band_ story flags). The pose moves each member,
     // instrument and all, off their spot: Hidden (gone: posed figures stand in), Falling
     // (tumbling, each their own way), Rising (lifted off the floor and away), Down (on their
@@ -233,6 +233,7 @@ private:
         Vector3 Spot;              // the plan's, whether they're there or not (where Carry has it)
         float Yaw = 180.f;
         float SeatHeight = 0.f;
+        float WindExposure = 1.f;
         bool PowerStance = false;
         bool Gear = true;
         // At a desk or console (VenueSpot::Station): never off the mark, no mic, hands for the holds.

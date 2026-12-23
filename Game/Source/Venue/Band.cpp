@@ -890,6 +890,7 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
         member.Spot = inPlan.SpotOf( index ).Feet;
         member.Yaw = inPlan.SpotOf( index ).Yaw;
         member.SeatHeight = inPlan.SpotOf( index ).SeatHeight;
+        member.WindExposure = inPlan.SpotOf( index ).WindExposure;
         member.PowerStance = inPlan.SpotOf( index ).PowerStance;
         member.Gear = inPlan.SpotOf( index ).Gear;
         member.Station = inPlan.SpotOf( index ).Station;
@@ -3744,7 +3745,7 @@ void Band::UpdateKeys( Member& ioMember, double inSeconds, double inBeat, float 
 }
 
 
-void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
+void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, const Vector3& inWind )
 {
     if( !m_stage )
     {
@@ -3761,6 +3762,9 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy )
         {
             continue;
         }
+        // The spot can turn on a trailer or tumble in a dive. Only its rotation affects the air.
+        const glm::quat facing = member.Group->GetComponent<Transform>().GetRotation().InternalQuat;
+        member.Body.SetWind( glm::conjugate( facing ) * inWind.InternalVector * member.WindExposure, m_poseSeconds, member.Phase );
         if( index == VenueData::Vocals && member.MicStand && m_air == 0.f && m_stripped < 0.f )
         {
             // Undo any story scaling. UpdateVocals places the stand unless

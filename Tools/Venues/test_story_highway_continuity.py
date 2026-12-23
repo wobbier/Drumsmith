@@ -63,6 +63,32 @@ class HighwayContinuity(unittest.TestCase):
         visible = math.exp(-density * (-min(zs) - 16 - info['FogStartDistance']))
         self.assertLess(visible, 0.1)
 
+    def test_wind_follows_the_scrolling_road_and_shaft(self):
+        story = next(s for s in read(ASSETS / 'Progression/Story.json')['ProposedSets']
+                     if s['Id'] == 'highway-afterlife')
+        for entities, venue, clip, song, start, stop in (
+                (self.highway, 'StoryHighway', 'RoadDashes', 'Kickstart My Heart', '', 'wreck'),
+                (self.hell, 'StoryHell', 'DeepShaft', 'Free Bird', 'apex', 'landed')):
+            info = component(named(entities, 'VenueInfo'), 'VenueInfo')
+            motion = read(ASSETS / 'Venues' / venue / 'Motion' / (clip + '.sequence'))
+            end = motion['Tracks'][0]['Keys'][-1]
+            for axis in range(3):
+                velocity = end['Value'][axis] * motion['FrameRate'] / end['Frame']
+                self.assertAlmostEqual(info['WindDirection'][axis] * info['WindSpeed'], velocity, delta=0.5)
+            self.assertTrue(0 < info['WindGust'] < 1)
+            self.assertEqual((info['WindFrom'], info['WindUntil']), (start, stop))
+            track = next(s for s in story['Songs'] if s['Title'] == song)
+            flags = set(track['Flags']).union(*(m['Flags'] for m in track['Moments']))
+            self.assertTrue({start, stop} - {''} <= flags)
+
+    def test_only_the_cab_shelters_the_band(self):
+        spots = {c['Member']: c.get('WindExposure', 1.0) for e in self.highway for c in e['Components']
+                 if c['Type'] == 'VenueSpot'}
+        self.assertEqual(spots, {'Drummer': 1, 'Guitar': 1, 'Vocals': 0.1, 'Bass': 0.4})
+        singer, = [c for e in self.highway if e['Name'] == 'Singer on the bonnet'
+                   for c in e['Components'] if c['Type'] == 'VenueFigure']
+        self.assertEqual(singer['As'], 'Vocals')
+
     def test_wreck_instances_include_every_part_and_rebind_the_flames(self):
         prefab = read(ASSETS.parent / build.MILE_66)
         self.assertTrue(prefab['AssetGUID'])

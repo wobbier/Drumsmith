@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include <cmath>
+#include <limits>
 #include "Components/Camera.h"
 #include "Components/Graphics/PostProcess.h"
 #include "Components/Lighting/Light.h"
@@ -54,6 +55,9 @@ TEST_CASE( "Venue markers: defaults match the room the director assumes" )
     CHECK_FALSE( info.BuildFx );
     // The look defaults to the procedural rooms' (VenuePlan's).
     const VenuePlan rooms;
+    CHECK( info.WindSpeed == 0.f );
+    CHECK( VenueSpot().WindExposure == 1.f );
+    CHECK( rooms.Wind.Sample( 10.0 ).IsZero() );
     CHECK( info.FogColor.z == doctest::Approx( rooms.FogColor.z ) );
     CHECK( info.FogStartDistance == rooms.FogStartDistance );
     CHECK( info.FogMaxOpacity == rooms.FogMaxOpacity );
@@ -96,6 +100,11 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     info.FogColor = Vector3( 0.3f, 0.2f, 0.1f );
     info.FogStartDistance = 48.f;
     info.FogMaxOpacity = 0.98f;
+    info.WindDirection = Vector3( 0.f, 2.f, -1.f );
+    info.WindSpeed = 48.f;
+    info.WindGust = 0.12f;
+    info.WindFrom = "moving";
+    info.WindUntil = "wreck";
     info.Haze = 0.5f;
     info.SkyTime = 20.25f;
     info.MoonBrightness = 3.f;
@@ -164,6 +173,11 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     CHECK( loadedInfo.FogColor.x == doctest::Approx( 0.3f ) );
     CHECK( loadedInfo.FogStartDistance == doctest::Approx( 48.f ) );
     CHECK( loadedInfo.FogMaxOpacity == doctest::Approx( 0.98f ) );
+    CHECK( ( loadedInfo.WindDirection - info.WindDirection ).IsZero() );
+    CHECK( loadedInfo.WindSpeed == 48.f );
+    CHECK( loadedInfo.WindGust == doctest::Approx( 0.12f ) );
+    CHECK( loadedInfo.WindFrom == "moving" );
+    CHECK( loadedInfo.WindUntil == "wreck" );
     CHECK( loadedInfo.Haze == doctest::Approx( 0.5f ) );
     CHECK( loadedInfo.SkyTime == doctest::Approx( 20.25f ) );
     CHECK( loadedInfo.MoonBrightness == doctest::Approx( 3.f ) );
@@ -482,6 +496,83 @@ TEST_CASE( "Venue scene: exposure, a rolled camera spot and a turned lyric scree
     CHECK( plan.Lyrics.Yaw == doctest::Approx( -90.f ) );
     CHECK( plan.Lyrics.Centre.x == doctest::Approx( -6.f ) );
     CHECK( plan.Lyrics.Width == doctest::Approx( 4.f ) );
+}
+
+
+TEST_CASE( "Venue wind: the stage moves through air only between its story flags" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& root = venue->GetComponent<Transform>();
+    EntityHandle scene = AddMarker( *world, root, "Road", Vector3() );
+    VenueInfo& info = scene->AddComponent<VenueInfo>();
+    VenueSpot& spot = AddMarker( *world, scene->GetComponent<Transform>(), "Drummer", Vector3() )->AddComponent<VenueSpot>();
+    spot.WindExposure = 0.4f;
+    VenueScene::Markers markers;
+    std::string problem;
+    const auto& wind = markers.Plan.Wind;
+    info.WindDirection = Vector3( 0.f, 0.f, -7.f );
+    info.WindSpeed = 48.f;
+    info.WindUntil = "wreck";
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    CHECK( wind.Sample( -2.0 ).z == doctest::Approx( -48.f ) );
+    CHECK( markers.Plan.SpotOf( VenueData::Drums ).WindExposure == doctest::Approx( 0.4f ) );
+    CHECK( wind.Sample( 17.0, []( const std::string& flag ) { return flag == "wreck"; } ).IsZero() );
+
+    info.WindDirection = Vector3( 0.f, 2.f, 0.f );
+    info.WindSpeed = 72.f;
+    info.WindFrom = "apex";
+    info.WindUntil = "landed";
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    CHECK( wind.Sample( 0.0 ).IsZero() );
+    const auto sample = [&wind]( double seconds ) {
+        return wind.Sample( seconds, [seconds]( const std::string& flag ) {
+            return ( flag == "apex" && seconds >= 5.0 ) || ( flag == "landed" && seconds >= 10.0 );
+        } );
+    };
+    CHECK( sample( 4.99 ).IsZero() );
+    CHECK( sample( 5.0 ).y == 72.f );
+    CHECK( sample( 10.0 ).IsZero() );
+    CHECK( sample( 8.0 ).y == 72.f );
+
+    info.WindDirection = Vector3();
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    CHECK( sample( 8.0 ).IsZero() );
+    info.WindDirection = Vector3( std::numeric_limits<float>::infinity(), 0.f, 0.f );
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    CHECK( sample( 8.0 ).IsZero() );
+    info.WindDirection = Vector3::Up;
+    info.WindSpeed = -5.f;
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    CHECK( sample( 8.0 ).IsZero() );
+    info.WindSpeed = 1000.f;
+    info.WindGust = 2.f;
+    REQUIRE( VenueScene::Collect( { scene }, root, markers, problem ) );
+    CHECK( wind.Velocity.y == VenueInfo::kMaxWindSpeed );
+    CHECK( wind.Gust == 1.f );
+}
+
+
+TEST_CASE( "Venue wind: gusts vary smoothly around the authored velocity and repeat on seek" )
+{
+    VenuePlan::WindSettings wind;
+    wind.Velocity = Vector3( 0.f, 50.f, 0.f );
+    wind.Gust = 0.2f;
+    const Vector3 first = wind.Sample( 1.0 );
+    CHECK( first.Length() != doctest::Approx( 50.f ) );
+    CHECK( first.Cross( wind.Velocity ).Length() > 0.f );
+    for( int i = 0; i < 120; ++i )
+    {
+        const double t = i * 0.1;
+        const Vector3 v = wind.Sample( t );
+        CHECK( v.Length() >= 40.f );
+        CHECK( v.Length() <= 60.f );
+        CHECK( v.y > 0.f );
+        CHECK( ( v - wind.Sample( t + 0.001 ) ).Length() < 0.1f );
+    }
+    CHECK( ( first - wind.Sample( 1.0 ) ).IsZero() );
+    wind.Gust = 0.f;
+    CHECK( ( wind.Sample( 1.0 ) - wind.Velocity ).IsZero() );
 }
 
 

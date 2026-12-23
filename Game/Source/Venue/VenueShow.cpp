@@ -190,6 +190,7 @@ void VenueShow::Clear()
     m_storyCue = -1.0;
     m_venue.Clear();
     m_plan = VenuePlan();
+    m_windVelocity = Vector3();
     m_beats.clear();
     m_lastStep = INT64_MIN;
     m_stepDelta = 0.f;
@@ -1217,6 +1218,8 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
         m_stepDelta = 0.f;
         m_director.SetGrainFrame( -1 );
     }
+    // Use the same stepped song time for the wind and everything it moves.
+    m_windVelocity = m_plan.Wind.Sample( seconds, [this, seconds]( const std::string& flag ) { return StoryFlagSet( flag, seconds ); } );
     // A roar when the song ends.
     for( const TimedCueData& event : m_venue.m_songEvents )
     {
@@ -1236,7 +1239,7 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     m_director.FollowSurfer( surferUp, surfer );
     CarrySpots( inDeltaTime );
     UpdateHolds();
-    m_band.Update( seconds, inDeltaTime, CrowdUp() ? m_crowd.Energy() : 0.6f );
+    m_band.Update( seconds, inDeltaTime, CrowdUp() ? m_crowd.Energy() : 0.6f, m_windVelocity );
     m_lyricBoard.Update( seconds );
     m_director.SetHype( m_hype );
     // How much of the highway is over the picture, for the story shots that turn their subject
@@ -1267,7 +1270,7 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     UpdateBeats( seconds );
     UpdateAims( seconds );
     UpdateSounds( seconds );
-    UpdateFigures( inDeltaTime );
+    UpdateFigures( seconds, inDeltaTime );
     UpdateStoryBand( seconds, inDeltaTime );
     UpdateStoryStretch( seconds );
     UpdateStoryCrowd( seconds, inDeltaTime );
@@ -2794,7 +2797,7 @@ void VenueShow::BuildFigures()
 }
 
 
-void VenueShow::UpdateFigures( float inDeltaTime )
+void VenueShow::UpdateFigures( double inSeconds, float inDeltaTime )
 {
     const auto arm = []( const VenueFigure::Arm& inArm ) {
         Performer::Arm out;
@@ -2836,6 +2839,12 @@ void VenueShow::UpdateFigures( float inDeltaTime )
         {
             figure.Rock = 0.f;
             continue;
+        }
+        // The singer on the hood is a separate, exposed double. Leave the other cast alone.
+        if( marker->As != VenueFigure::Dress::Own )
+        {
+            const glm::quat facing = figure.Entity->GetComponent<Transform>().GetWorldRotation().InternalQuat;
+            figure.Body.SetWind( glm::conjugate( facing ) * m_windVelocity.InternalVector, static_cast<float>( inSeconds ), static_cast<float>( marker->As ) );
         }
         Performer::Pose& pose = figure.Pose;
         pose = Performer::Pose();

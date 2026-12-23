@@ -4,6 +4,7 @@
 #include "Venue/People.generated.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
+#include "Venue/WindMotion.h"
 #include "Animation/IKSolver.h"
 #include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/Model.h"
@@ -402,6 +403,16 @@ bool Performer::Ready()
 }
 
 
+void Performer::SetWind( const glm::vec3& inVelocity, float inSeconds, float inPhase )
+{
+    const bool calm = inVelocity == glm::vec3( 0.f );
+    if( calm && m_wind == glm::vec3( 0.f ) ) return;
+    m_wind = WindMotion::Load( inVelocity );
+    m_flutter = calm ? 0.f : WindMotion::Flutter( inSeconds, inPhase );
+    m_stood = false;
+}
+
+
 void Performer::UpdateFur( float inDeltaTime, bool inReset )
 {
     if( !m_fur || !m_body ) return;
@@ -424,20 +435,30 @@ void Performer::UpdateFur( float inDeltaTime, bool inReset )
     const glm::vec3 ears = glm::conjugate( m_headRotation ) * fur.Head.Follow( crown, inDeltaTime, 4.8f, inReset );
     const glm::vec3 tuft = glm::conjugate( m_headRotation ) * fur.Tuft.Follow( crown, inDeltaTime, 3.7f, inReset );
     const auto angle = []( float value ) { return std::clamp( value * 220.f, -15.f, 15.f ); };
-    bend( fur.LeftEar, angle( ears.z ), 0.f, angle( -ears.x - ears.y ) );
-    bend( fur.RightEar, angle( ears.z ), 0.f, angle( -ears.x + ears.y ) );
-    bend( fur.Crest, angle( tuft.z - tuft.y ), 0.f, angle( tuft.y - tuft.x ) );
+    const glm::vec3 air = glm::conjugate( m_headRotation ) * m_wind;
+    const auto ear = [&]( const FurJoint& joint, float side ) {
+        const glm::vec3 turn = WindMotion::Ear( air, m_flutter, side );
+        bend( joint, std::clamp( angle( ears.z ) + turn.x, -42.f, 37.f ), turn.y,
+            std::clamp( angle( -ears.x + side * ears.y ) + turn.z, -32.f, 32.f ) );
+    };
+    ear( fur.LeftEar, -1.f );
+    ear( fur.RightEar, 1.f );
+    bend( fur.Crest, std::clamp( angle( tuft.z - tuft.y ) + ( 30.f - 11.f * m_flutter ) * air.z, -45.f, 36.f ),
+        0.f, angle( tuft.y - tuft.x ) - 26.f * air.x + 12.f * air.y );
 
     // A little idle wag keeps the brush alive even on the drum throne. The tip
     // trails the root, with separate limits to keep it out of the kit.
     fur.Phase = inReset ? 0.f : std::fmod( fur.Phase + std::clamp( inDeltaTime, 0.f, 0.2f ) * 3.6f, 6.2831853f );
     const glm::vec3 base = m_bones[Hips].Position + m_spine * glm::vec3( 0.f, 0.3f, -0.12f );
     const glm::vec3 lag = fur.Hips.Follow( base, inDeltaTime, 2.2f, inReset );
-    const float lift = 3.f * std::sin( 2.f * fur.Phase ) + angle( lag.y + lag.z * 0.5f ) * 0.5f;
-    const float wag = 6.f * std::sin( fur.Phase ) - angle( lag.x ) * 0.5f;
+    const glm::quat hips = m_bones[Hips].World * glm::conjugate( m_bones[Hips].BindWorld );
+    const glm::vec3 flow = glm::conjugate( hips ) * m_wind;
+    const glm::vec3 tail = WindMotion::Tail( flow, m_flutter );
+    const float lift = 3.f * std::sin( 2.f * fur.Phase ) + angle( lag.y + lag.z * 0.5f ) * 0.5f + tail.x;
+    const float wag = 6.f * std::sin( fur.Phase ) - angle( lag.x ) * 0.5f + tail.y;
     bend( fur.Tail, lift, wag, 0.f );
     const glm::vec3 tip = fur.Brush.Follow( glm::vec3( lift, wag, 0.f ) * 0.01f, inDeltaTime, 1.65f, inReset );
-    bend( fur.Tip, angle( tip.x ), angle( tip.y ), -angle( tip.x ) * 0.5f );
+    bend( fur.Tip, angle( tip.x ) + 16.f * flow.z, angle( tip.y ) + 0.4f * tail.y, -angle( tip.x ) * 0.5f - 12.f * flow.y );
 }
 
 
@@ -651,10 +672,16 @@ void Performer::PoseBody( const Pose& inPose )
     const glm::quat hipsTurn = Axis( inPose.Heading + inPose.Turn * 0.3f, kY ) * Axis( inPose.Bow, kX );
     const float thighLength = glm::length( Of( 0, Shin ).Offset );
     const float shinLength = glm::length( Of( 0, Foot ).Offset );
-    const glm::quat spineTurn = Axis( inPose.Turn * 0.7f, kY ) * Axis( inPose.Lean, kX ) * Axis( -inPose.Side, kZ );
+    // Brace into the air before solving reaches. This keeps both passes of a
+    // pose in agreement about the shoulders, instrument sockets and mouth.
+    const glm::quat twist = Axis( inPose.Turn * 0.7f, kY );
+    const glm::vec3 air = glm::conjugate( hipsTurn * twist ) * m_wind;
+    const float brace = inPose.Seated ? 2.5f : 5.f;
+    const glm::quat spineTurn = twist * Axis( inPose.Lean - brace * air.z, kX ) * Axis( -inPose.Side + brace * air.x, kZ );
     // A push on the chest rolls the head back.
     const float rock = std::clamp( inPose.Rock, 0.f, kMostPress ) / kFullPress;
-    const glm::quat headTurn = Axis( inPose.HeadTurn, kY ) * Axis( inPose.Nod - kRockHead * rock, kX ) * Axis( -inPose.HeadTilt, kZ );
+    const float tuck = ( 4.f + m_flutter ) * std::max( -air.z, 0.f );
+    const glm::quat headTurn = Axis( inPose.HeadTurn, kY ) * Axis( inPose.Nod - kRockHead * rock + tuck, kX ) * Axis( -inPose.HeadTilt + 2.f * air.x, kZ );
 
     // Where the feet go, before the hips: the hips sit no higher than the legs reach.
     std::array<glm::vec3, 2> ankles;

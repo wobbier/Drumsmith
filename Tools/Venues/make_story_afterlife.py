@@ -744,9 +744,11 @@ def highway():
     s.venue = V
     root = s.group('Highway to the Afterlife: the highway')
     marks = s.group('Markers', root)
+    road_speed = 48.0
     # Clear to the helicopter's working distance, then fade the looping road into night.
     s.info(marks, 'The Highway', 'Drumsmith', outdoor=True, half_width=60, desk_z=-30, sky_time=21.5, moon=0.8,
            fog_color=(0.004, 0.005, 0.008), haze=2.7, fog_start=48, fog_max_opacity=1.0,
+           wind_direction=(0, 0, -1), wind_speed=road_speed, wind_gust=0.12, wind_until='wreck',
            ride=0.48, ride_until='wreck', lights_from='wreck', quiet_look=False)
     # What the outro is heard by (the song's OutroSeconds in the manifest: the venue plays on that
     # long after the last note): Tools/Venues/story_afterlife_sound.py.
@@ -794,7 +796,7 @@ def highway():
     # world moves). The gig's big moments are one-shots: the rig goes airborne (big_air: the world
     # drops away and comes back), and in the closing bars the world turns about the trailer
     # (trailer_slews). Everything on the road turns with it.
-    STEP = 1.6
+    STEP = road_speed / 30
     # Cut to the side on "Rock!" 2.68 s before chorus_3. Work back from the downbeat
     # to place the ramp: the steer axle climbs 12 m in 7.5 frames at road speed, then
     # leaves the lip at its slope. The first ~0.8 s of the shot shows the run-up.
@@ -1053,8 +1055,10 @@ def highway():
     # offset from their feet as it stands.
     singer_at, wheel_hub = (-0.59, 1.40, 12.04), (-0.587, 2.342, 12.52)
     wheel = (tuple(h - f for h, f in zip(wheel_hub, singer_at)), (0.0, 0.65, -0.76), 0.22)
-    s.spot(CIR.clocked(s, tractor, 'Singer at the wheel', 'pedal_jammed', leaves, loop=False), 'Vocals', rel(singer_at, TRACTOR_MID), yaw=180, seat_height=0.61, wheel=wheel)
-    s.spot(tractor, 'Bass', rel((1.13, 1.73, 12.02), TRACTOR_MID), yaw=-90, seat_height=0.56)
+    # The windshield shelters the driver. The bass player leans out of the open window.
+    s.spot(CIR.clocked(s, tractor, 'Singer at the wheel', 'pedal_jammed', leaves, loop=False), 'Vocals', rel(singer_at, TRACTOR_MID),
+           yaw=180, seat_height=0.61, wheel=wheel, wind_exposure=0.10)
+    s.spot(tractor, 'Bass', rel((1.13, 1.73, 12.02), TRACTOR_MID), yaw=-90, seat_height=0.56, wind_exposure=0.40)
     s.spot(tractor, 'Guitar', rel(ROOF_AT, TRACTOR_MID), power=True, gear=False)
 
     # The stand on the gas (BandTractor, measured: the floor 1.38 up, the pedals' pads at z 12.67,
@@ -1477,8 +1481,10 @@ def hell():
     s.venue = V
     root = s.group('Highway to the Afterlife: hell')
     marks = s.group('Markers', root)
+    shaft_speed = 72.0
     s.info(marks, 'Hell', 'Drumsmith', outdoor=False, room_back=-40, room_ceiling=60, half_width=22, desk_z=-14,
            ambient=(0.012, 0.002, 0.0015), fog_color=(0.016, 0.01, 0.009), haze=0.1,
+           wind_direction=(0, 1, 0), wind_speed=shaft_speed, wind_gust=0.18, wind_from='apex', wind_until='landed',
            keep_red=1.0, keep_warmth=0.3, lights_until='fell', quiet_look=False)
     band(s, marks, 0.0)
     HEAD_ALOFT = 2.85    # a standing member's head while aloft (band_aloft lifts them 1.2 m)
@@ -1716,7 +1722,7 @@ def hell():
     # The throat and crags ride the first lift together, holding their loops while the rim is
     # visible. The deep shaft runs behind every circle at about the speed halfway down.
     throat = CIR.SPEED[0]
-    wall_frames, deep_frames = int(round(A.SHAFT_PERIOD / throat * 30)), int(round(A.SHAFT_PERIOD / 72.0 * 30))
+    wall_frames, deep_frames = int(round(A.SHAFT_PERIOD / throat * 30)), int(round(A.SHAFT_PERIOD / shaft_speed * 30))
     wall_clip = P.clip(V, 'ShaftWalls', wall_frames, [P.track('Position', [(0, (0, 0, 0)), (wall_frames, (0, A.SHAFT_PERIOD, 0))])])
     deep_clip = P.clip(V, 'DeepShaft', deep_frames, [P.track('Position', [(0, (0, 0, 0)), (deep_frames, (0, A.SHAFT_PERIOD, 0))])])
     A.model(s, P.looping(s, fall, 'Deep shaft', deep_clip), 'Shaft', A.shaft_walls(V, 15.0, 390.0), (0, 0, 3), (0, 40, 0), (1.9, 1.0, 1.9),

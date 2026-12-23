@@ -104,6 +104,15 @@
      "SkyTime": 22.0,
      "MoonBrightness": 1.0,
      "CloudCoverage": 0.25,
+     "WindDirection": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "WindSpeed": 72.0,
+     "WindGust": 0.18,
+     "WindFrom": "apex",
+     "WindUntil": "landed",
      "KeepRed": 1.0,
      "KeepWarmth": 0.3,
      "LightsUntil": "fell",

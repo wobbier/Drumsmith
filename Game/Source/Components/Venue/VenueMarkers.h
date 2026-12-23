@@ -79,6 +79,14 @@ public:
     // story flags take over from both while it has any: VenueShow::UpdateStoryRide.)
     float Ride = 0.f;
     std::string RideUntil;
+    // Apparent airflow at the stage, including motion faked by scrolling the scenery.
+    // Direction points downwind in venue space. Zero speed leaves the air still.
+    static constexpr float kMaxWindSpeed = 200.f;
+    Vector3 WindDirection{ 0.f, 0.f, -1.f };
+    float WindSpeed = 0.f;
+    float WindGust = 0.f;
+    std::string WindFrom;
+    std::string WindUntil;
     // Colours a look that takes the colour out (black and white, sepia) leaves in, in this venue:
     // how much of the reds and the blues (0 none, 1 all), and how far the reds reach into orange
     // and yellow (0 pure red, 1 fire). Between the story flags LightsFrom and LightsUntil (either
@@ -113,6 +121,7 @@ public:
 
     Role Member = Role::Drummer;
     float SeatHeight = 0.f;
+    float WindExposure = 1.f;
     // Planted wide with nowhere to walk (legs apart, knees bent, leaning back into it): a
     // guitarist or bassist up on something, like a truck's roof.
     bool PowerStance = false;

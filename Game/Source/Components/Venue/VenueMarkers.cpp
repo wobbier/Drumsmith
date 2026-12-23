@@ -38,6 +38,11 @@ ME_REFLECT_BEGIN( VenueInfo )
     ME_FIELD( HazeFroxels ).Category( "Look" ).Display( "Haze Froxels" ).Tooltip( "Light the show's haze from a grid of cells instead of the per-pixel march: far cheaper, softer on narrow beams. Suits an outdoor haze; a club full of crisp beams looks better without" );
     ME_FIELD( Ride ).Category( "Cameras" ).Unit( Reflection::Unit::Multiplier ).Range( 0.f, 3.f ).Tooltip( "The venue is on the move: every camera but an aerial story shot rattles, heaves and takes the road's bumps this hard (0 none, 1 a fast highway)" );
     ME_FIELD( RideUntil ).Category( "Cameras" ).Tooltip( "The story flag that ends the ride (the crash). Empty: it never stops" );
+    ME_FIELD( WindDirection ).Category( "Wind" ).Tooltip( "Direction air blows toward in venue space. +Y blows up, -Z toward the crowd. Length is ignored" );
+    ME_FIELD( WindSpeed ).Category( "Wind" ).Unit( Reflection::Unit::MetersPerSecond ).Range( 0.f, VenueInfo::kMaxWindSpeed ).Tooltip( "Average speed past the stage. Zero turns wind off" );
+    ME_FIELD( WindGust ).Category( "Wind" ).Unit( Reflection::Unit::Percent ).Range( 0.f, 1.f ).Tooltip( "Maximum fractional speed variation. Gusts also shift the direction slightly. Zero gives steady wind" );
+    ME_FIELD( WindFrom ).Category( "Wind" ).Tooltip( "Story flag that starts the wind. Leave empty for wind from the start" );
+    ME_FIELD( WindUntil ).Category( "Wind" ).Tooltip( "Story flag that stops the wind. Leave empty to keep blowing" );
     ME_FIELD( KeepRed ).Category( "Look" ).Unit( Reflection::Unit::Percent ).Range( 0.f, 1.f ).Tooltip( "How much red a black and white (or any desaturating) look leaves in colour here" );
     ME_FIELD( KeepBlue ).Category( "Look" ).Unit( Reflection::Unit::Percent ).Range( 0.f, 1.f ).Tooltip( "The same for blue" );
     ME_FIELD( KeepWarmth ).Category( "Look" ).Range( 0.f, 1.f ).Tooltip( "How far the kept reds reach: 0 pure red, 1 through orange to yellow (fire)" );
@@ -51,6 +56,7 @@ ME_REFLECT_END()
 ME_REFLECT_BEGIN( VenueSpot )
     ME_FIELD( Member ).Tooltip( "Which band member stands here. The performer faces local -Z (identity rotation faces the crowd); position is the feet" );
     ME_FIELD( SeatHeight ).Tooltip( "Seated hip height above this marker in metres. Zero uses the usual performance stance" );
+    ME_FIELD( WindExposure ).Unit( Reflection::Unit::Percent ).Range( 0.f, 1.f ).Tooltip( "How much wind reaches this performer. Use less in a cab and zero in a sealed room" );
     ME_FIELD( PowerStance ).Tooltip( "A guitarist or bassist planted wide, knees bent and leaning back, who never walks out front (on a roof, on a ledge)" );
     ME_FIELD( Gear ).Tooltip( "The amp, wedges and mic stand of a stage spot. Off: only the player and what they hold" );
     ME_FIELD( Wheel ).Unit( Reflection::Unit::Meters ).Tooltip( "Seated singer: the steering wheel's hub in the performer's space (feet at the origin, facing +Z, right +X). Their free hand holds its rim" );

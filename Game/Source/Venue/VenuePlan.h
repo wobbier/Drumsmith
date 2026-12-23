@@ -30,6 +30,7 @@ struct VenuePlan
         // turns with it.
         float Yaw = 180.f;
         float SeatHeight = 0.f;
+        float WindExposure = 1.f;
         // VenueSpot's: planted wide with nowhere to walk; the amp, wedges and mic stand.
         bool PowerStance = false;
         bool Gear = true;
@@ -298,6 +299,18 @@ struct VenuePlan
     // story flag that ends it (empty: never).
     float Ride = 0.f;
     std::string RideUntil;
+    // One airflow across the stage. Velocity points downwind in venue metres per second.
+    struct WindSettings
+    {
+        Vector3 Velocity;
+        float Gust = 0.f;
+        std::string From;
+        std::string Until;
+
+        // Sample on the song clock. Without a story all flags are unset.
+        Vector3 Sample( double inSeconds, const std::function<bool( const std::string& )>& inFlagSet = {} ) const;
+    };
+    WindSettings Wind;
     // What a desaturating look leaves in colour (VenueInfo::KeepRed...): x reds, y blues, z how
     // far the reds reach into fire; and the story flags between which it keeps all three.
     Vector3 ColorKeep = Vector3( 0.f, 0.f, 0.f );

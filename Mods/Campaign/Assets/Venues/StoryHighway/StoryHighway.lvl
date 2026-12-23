@@ -108,6 +108,15 @@
      "FogMaxOpacity": 1.0,
      "Ride": 0.48,
      "RideUntil": "wreck",
+     "WindDirection": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "WindSpeed": 48.0,
+     "WindGust": 0.12,
+     "WindFrom": "",
+     "WindUntil": "wreck",
      "LightsFrom": "wreck",
      "QuietLook": false
     }
@@ -74562,6 +74571,7 @@
      "Type": "VenueSpot",
      "Member": "Vocals",
      "SeatHeight": 0.61,
+     "WindExposure": 0.1,
      "Wheel": [
       0.003,
       0.942,
@@ -74603,7 +74613,8 @@
     {
      "Type": "VenueSpot",
      "Member": "Bass",
-     "SeatHeight": 0.56
+     "SeatHeight": 0.56,
+     "WindExposure": 0.4
     }
    ]
   },

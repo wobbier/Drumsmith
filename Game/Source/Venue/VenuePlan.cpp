@@ -37,6 +37,23 @@ namespace
 }
 
 
+Vector3 VenuePlan::WindSettings::Sample( double inSeconds, const std::function<bool( const std::string& )>& inFlagSet ) const
+{
+    if( Velocity.IsZero() || !std::isfinite( inSeconds ) ) return {};
+    if( !From.empty() && ( !inFlagSet || !inFlagSet( From ) ) ) return {};
+    if( !Until.empty() && inFlagSet && inFlagSet( Until ) ) return {};
+    if( Gust == 0.f ) return Velocity;
+
+    // A slow swell and quicker ripples. Sampling by time keeps pauses, seeks and replays exact.
+    const float swell = static_cast<float>( 0.65 * std::sin( 1.7 * inSeconds ) + 0.35 * std::sin( 5.3 * inSeconds ) );
+    const Vector3 drift( static_cast<float>( std::sin( 2.1 * inSeconds ) ),
+        static_cast<float>( std::sin( 3.7 * inSeconds ) ), static_cast<float>( std::sin( 1.3 * inSeconds ) ) );
+    // A perpendicular nudge works for vertical falls too. Keep speed independent of the turn.
+    const Vector3 direction = ( Velocity + Velocity.Cross( drift ) * ( 0.25f * Gust ) ).Normalized();
+    return direction * ( Velocity.Length() * ( 1.f + Gust * swell ) );
+}
+
+
 VenuePlan VenuePlan::ForStyle( int inStyle )
 {
     using namespace VenueLayout;

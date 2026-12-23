@@ -621,6 +621,11 @@ void NoteHighwayCore::DrawVenuePanel()
         }
     }
     ImGui::Text( "Showing: %s", showing.c_str() );
+    if( !m_venueShow.GetPlan().Wind.Velocity.IsZero() )
+    {
+        const Vector3& wind = m_venueShow.GetWindVelocity();
+        ImGui::Text( "Wind %.1f m/s  (X %.1f, Y %.1f, Z %.1f)", wind.Length(), wind.x, wind.y, wind.z );
+    }
     if( ImGui::Button( "Next (F7)" ) )
     {
         m_venuePanelNext = true;
