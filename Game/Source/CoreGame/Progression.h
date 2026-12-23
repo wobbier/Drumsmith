@@ -148,6 +148,12 @@ struct ProgressionStorySong
     // on to its end and the venue has the rest of it to itself (the player watches). Empty: the
     // whole chart.
     std::string NotesUntil;
+    // A touring act can fill these vacant seats for this song.
+    struct Guest
+    {
+        std::string Seat, Body, Clothes;
+    };
+    std::vector<Guest> GuestCast;
 };
 
 // A booking of story mode (Design/Story-Mode-Setlists.md): five songs at one venue, opened one

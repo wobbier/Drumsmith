@@ -376,6 +376,7 @@ bool Performer::Bind( Model& inModel )
         if( !Fursuit::kNeckwear[neck].Visible ) hide( "FoxScarf" );
         else if( neck != 0 ) hide( "FoxBolt" );
         if( !Fursuit::kCuffs[cuffs].Visible ) hide( "FoxCuffs" );
+        if( m_look.TuckTail ) hide( "FoxTail" );
     }
     m_bound = true;
     m_stood = false;
@@ -446,6 +447,7 @@ void Performer::UpdateFur( float inDeltaTime, bool inReset )
     bend( fur.Crest, std::clamp( angle( tuft.z - tuft.y ) + ( 30.f - 11.f * m_flutter ) * air.z, -45.f, 36.f ),
         0.f, angle( tuft.y - tuft.x ) - 26.f * air.x + 12.f * air.y );
 
+    if( m_look.TuckTail ) return;
     // A little idle wag keeps the brush alive even on the drum throne. The tip
     // trails the root, with separate limits to keep it out of the kit.
     fur.Phase = inReset ? 0.f : std::fmod( fur.Phase + std::clamp( inDeltaTime, 0.f, 0.2f ) * 3.6f, 6.2831853f );

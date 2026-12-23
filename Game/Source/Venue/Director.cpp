@@ -510,7 +510,7 @@ Director::Plan Director::PlanFor( const std::string& inName, int inIndex ) const
 
 void Director::DropAbsent( Plan& ioPlan ) const
 {
-    // Only the plan's absences: a member the chart has no part for (keys) still has a spot.
+    // The show plan already accounts for optional players and the story booking.
     const bool named = !ioPlan.Subjects.empty();
     ioPlan.Subjects.erase( std::remove_if( ioPlan.Subjects.begin(), ioPlan.Subjects.end(), [this]( int inMember ) { return inMember >= 0 && !m_plan.HasMember( inMember ); } ), ioPlan.Subjects.end() );
     const bool kit = ioPlan.Frame == Framing::Kick || ioPlan.Frame == Framing::DrumTop || ioPlan.Frame == Framing::DrumLow;

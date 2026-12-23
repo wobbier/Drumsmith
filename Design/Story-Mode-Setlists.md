@@ -12,7 +12,7 @@ The existing gig system runs a set back to back and checks its average accuracy.
 
 All 65 primaries are slated for new campaign charts. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.
 
-**Building the band.** An audition offers two written candidates. Choose one for each required seat and adjust their look afterward if desired. Selected members keep their appearance at home and onstage. Leave unfilled seats clear. Fixed guest acts play the indicated session dates. Candidates who took another gig return in the specified wing, opening bill or crowd shot.
+**Building the band.** An audition offers two written candidates. Choose one for each required seat and adjust their look afterward if desired. Selected members keep their appearance at home and onstage. On session dates, the booked guests fill any open seats for that song. Candidates who took another gig return in the specified wing, opening bill or crowd shot.
 
 The [campaign manifest](Story-Mode-Setlists.json) lists the exact recordings, both alternates, guest assignments and cumulative opening and closing flags for every track. A missing section marker moves the visual cue to song end.
 
@@ -310,7 +310,7 @@ A campus station loses its sampler on pledge night. You take the shift with five
 
 **Venue and kit.** Studio base, medium build cost. Dress a studio as two rooms divided by glass. Five phone lights and large pledge cards carry the action behind the band. Play the station session kit.
 
-**On stage.** Drummer and one fixed guest voice per track.
+**On stage.** Drummer and singer. Each track has its own guest voice if the vocal seat is open.
 
 1. The Notorious B.I.G. — [Juicy - 2007 Remaster](https://open.spotify.com/track/2b7FqlHc3JrzlYtGEkzq22). The sampled groove repeats under long, conversational verses.
 
@@ -398,7 +398,7 @@ The regional electronic festival sends your kit out over FM. It’s your first b
 
 **Venue and kit.** Festival base, high build cost. Slope rows of parked cars toward a screen. Headlight banks, a reversible quilt prop and a stage feed sell the scale. Play the hybrid kit beside the projection booth.
 
-**On stage.** Drummer and the festival’s electronic artist.
+**On stage.** Drummer and keyboardist. The festival’s electronic artist fills in if the keys seat is open.
 
 1. Justice — [Genesis](https://open.spotify.com/track/2W29TNaSCiolWbPfQNgNOW). The opening accents land far apart against the heavy synth pulse.
 
@@ -450,7 +450,7 @@ A metal package tour needs one drummer for five changeovers. Each act gets one s
 
 **Venue and kit.** Festival base, medium build cost. Enclose the festival stage in rolling-mill girders. Keep the lit changeover wing and the labelled road case visible on wides. Play the shared metal-tour house kit.
 
-**On stage.** Drummer with a different fixed bass, guitar and vocal trio on every track.
+**On stage.** Drummer, bass, guitar and vocals. Each touring act supplies any players missing from your lineup for its song.
 
 1. Alexisonfire — [This Could Be Anywhere In The World](https://open.spotify.com/track/0pmdgnrTrUUR60u69LE5GR). The opening drum figure has to establish the pulse before the voices enter.
 

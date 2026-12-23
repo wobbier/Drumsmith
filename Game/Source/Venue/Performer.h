@@ -38,6 +38,7 @@ public:
         float Height = 1.f;        // a scale on the whole figure
         SkinColors Colors;
         std::vector<std::string> Attachments;
+        bool TuckTail = false;     // a scene pose that leaves no space behind the hips
     };
 
     struct Arm

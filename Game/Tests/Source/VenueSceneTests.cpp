@@ -30,7 +30,7 @@ namespace
 
 TEST_CASE( "Venue markers: every component is in the registry under its name" )
 {
-    for( const char* name : { "VenueInfo", "VenueSpot", "VenueCrowdArea", "VenueCameraSpot", "VenueScreen", "VenueShowLight", "VenueHold" } )
+    for( const char* name : { "VenueInfo", "VenueSpot", "VenueFigure", "VenueCrowdArea", "VenueCameraSpot", "VenueScreen", "VenueShowLight", "VenueHold" } )
     {
         auto it = FindComponentInfo( name );
         REQUIRE( it != GetComponentRegistry().end() );
@@ -57,6 +57,7 @@ TEST_CASE( "Venue markers: defaults match the room the director assumes" )
     const VenuePlan rooms;
     CHECK( info.WindSpeed == 0.f );
     CHECK( VenueSpot().WindExposure == 1.f );
+    CHECK_FALSE( VenueFigure().TuckTail );
     CHECK( rooms.Wind.Sample( 10.0 ).IsZero() );
     CHECK( info.FogColor.z == doctest::Approx( rooms.FogColor.z ) );
     CHECK( info.FogStartDistance == rooms.FogStartDistance );
@@ -117,6 +118,12 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     spotTransform.SetParent( root->GetComponent<Transform>() );
     spot->AddComponent<VenueSpot>().Member = VenueSpot::Role::Bass;
 
+    EntityHandle patient = source->CreateEntity( "Patient" );
+    patient->AddComponent<Transform>().SetParent( root->GetComponent<Transform>() );
+    VenueFigure& figure = patient->AddComponent<VenueFigure>();
+    figure.As = VenueFigure::Dress::Bass;
+    figure.TuckTail = true;
+
     EntityHandle crowd = source->CreateEntity( "Crowd" );
     Transform& crowdTransform = crowd->AddComponent<Transform>();
     crowdTransform.SetParent( root->GetComponent<Transform>() );
@@ -149,7 +156,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     show.Group = 3;
 
     const json saved = SceneSerializer::SerializeEntities( *source, { root.Get() } );
-    REQUIRE( saved["Entities"].size() == 6 );
+    REQUIRE( saved["Entities"].size() == 7 );
 
     auto loaded = MakeVenueWorld();
     SceneSerializer::LoadOptions options;
@@ -186,7 +193,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
     CHECK( loadedInfo.Exposure == doctest::Approx( -0.75f ) );
 
     const auto& children = roots[0]->GetComponent<Transform>().GetChildren();
-    REQUIRE( children.size() == 5 );
+    REQUIRE( children.size() == 6 );
     int found = 0;
     for( Transform* child : children )
     {
@@ -194,6 +201,13 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
         if( VenueSpot* s = entity->HasComponent<VenueSpot>() ? &entity->GetComponent<VenueSpot>() : nullptr )
         {
             CHECK( s->Member == VenueSpot::Role::Bass );
+            ++found;
+        }
+        if( entity->HasComponent<VenueFigure>() )
+        {
+            const auto& c = entity->GetComponent<VenueFigure>();
+            CHECK( c.As == VenueFigure::Dress::Bass );
+            CHECK( c.TuckTail );
             ++found;
         }
         if( entity->HasComponent<VenueCrowdArea>() )
@@ -228,7 +242,7 @@ TEST_CASE( "Venue markers: fields survive a scene round trip" )
             ++found;
         }
     }
-    CHECK( found == 5 );
+    CHECK( found == 6 );
 }
 
 

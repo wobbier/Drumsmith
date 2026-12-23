@@ -37,7 +37,6 @@ import random
 import story_afterlife_art as A
 import story_afterlife_people as P
 from story_afterlife_mesh import Mesh, add, rot, save_bytes
-from story_legion_people import SEATED_HIP
 from venuegen import look_rotation, venue_folder
 
 E = (1600.0, 0.0, 0.0)      # the crash site's stretch of road (the site itself is 6 m up it)
@@ -55,7 +54,6 @@ ROOM_Y = 26.0               # the ward's floor above the ground (the eighth stor
 MONITOR = (-0.84, 1.86, 0.02)   # the ambulance's heart monitor: its screen's middle, on the wall over the patient's chest
 MONITOR_YAW = 62.0          # the way it faces: out from the wall (90) and turned to the bulkhead, where the camera is
 
-LOOKS = {'drummer': ('Son_01', '01_A'), 'guitar': ('Daughter_01', '02_C'), 'bass': ('Mother_01', '03_A'), 'vocals': ('SchoolBoy_01', '04_C')}
 MEDIC = ('Son_01', '02_A')
 COP = ('ShopKeeper_01', '04_B')
 NURSE = ('Mother_02', '01_C')
@@ -65,20 +63,29 @@ PARTNER = ('Mother_01', '04_B')         # the cop's partner: his uniform
 AT_WALL = P.Pose(False, (-3, 0, 0), (4, 30, 0), ((-6, 0, 22), 10), ((-6, 0, -22), 10))
 
 
-def in_bed(kind, turn):
-    """Sitting up in bed, turned toward the window: turn +1 when it is on their right, -1 on
-    their left. kind: 'up' (upright, hands in the lap), 'back' (lying back on the raised head of
-    the bed), 'forward' (leaning forward over the knees), 'easy' (back, a hand behind the head)."""
-    t = turn
-    if kind == 'up':
-        return P.Pose(True, (2, 16 * t, 0), (-8, 30 * t, 0), ((-30, 0, 8), 50), ((-30, 0, -8), 50))
-    if kind == 'back':
-        return P.Pose(True, (-24, 8 * t, 0), (12, 38 * t, 0), ((-12, 0, 10), 30), ((-12, 0, -10), 30))
-    if kind == 'forward':
-        return P.Pose(True, (15, 22 * t, 0), (-14, 34 * t, 0), ((-52, 0, 10), 35), ((-52, 0, -10), 35))
-    behind = ((-150, 0, 24), 140)
-    rest = ((-12, 0, -10 * t), 30)
-    return P.Pose(True, (-22, 8 * t, 0), (10, 40 * t, 0), behind if t < 0 else rest, rest if t < 0 else behind)
+def in_bed(s, bed, who, kind, turn):
+    """Sit at the head of the bed, looking toward the window on the right (+1) or left (-1).
+    All targets are relative to the mattress. Extend both legs under the blanket and rest the
+    hands on top of it, except for the singer's hand behind their head."""
+    lean, twist, nod, gaze, lap = {
+        'up': (2, 16, -8, 30, 0.32),
+        'back': (-24, 8, 12, 38, 0.20),
+        'forward': (15, 22, -14, 34, 0.46),
+        'easy': (-22, 8, 10, 40, 0.20),
+    }[kind]
+
+    def arm(side):
+        if kind == 'easy' and side == turn:
+            return P.arm(150, 24, 140)
+        return P.arm(hand=(side * 0.16, QUILT + 0.035, lap), pole=(side, -1, -0.6), palm=(0, -1, 0))
+
+    def leg(side):
+        return P.leg(foot=(side * 0.12, 0.0, 0.86), knee=(side * 0.1, 1, 0), toe=-42)
+
+    x = -0.5 if kind in ('up', 'forward') else -0.42
+    P.band_actor(s, bed, who, (x, BED_TOP, 0), 90, stance='Seated', SeatHeight=0.12, TuckTail=True,
+                 Lean=lean, Turn=twist * turn, Nod=nod, HeadTurn=gaze * turn,
+                 LeftArm=arm(-1), RightArm=arm(1), LeftLeg=leg(-1), RightLeg=leg(1))
 
 
 def at(o, p):
@@ -89,10 +96,6 @@ def place_at(s, parent, name, after, before, pivot):
     """A place: shown from flag after until flag before, cut in and out, its children in venue space.
     Culled while hidden (DRU-113): each is a whole set, and Stairway to Heaven has them all hidden."""
     return P.between(s, parent, name, after, before, 0.0, pivot, cull=True)
-
-
-def body_of(V, who):
-    return P.figure(V, f'Body_{who}', LOOKS[who][0], LOOKS[who][1], P.STANDING, f'the {who} on the asphalt')
 
 
 # ---- props ----------------------------------------------------------------------------------
@@ -188,20 +191,18 @@ def gurney_legs(venue):
     return A.prop(venue, 'GurneyLegs', build)
 
 
-def blanket(venue):
-    """A blanket over a patient's legs: 0.8 long along z, its top 0.3 up, drawn in at the top."""
-    return A.prop(venue, 'Blanket', lambda m: m.box((0, 0.15, 0), (0.64, 0.3, 0.84), 'sky', taper=0.66))
+STRAP_HEIGHT = 0.46
 
 
 def cot_blanket(venue):
-    """Cross-sections from the tucked foot hem to the lap, centred on the leg strap."""
+    """Leave room under the fabric for the padded knees and boots of a custom suit."""
     def build(m):
         rows = []
-        for z, height in ((-0.46, 0.04), (-0.39, 0.29), (-0.32, 0.30),
-                          (-0.18, 0.24), (0, 0.30), (0.22, 0.27), (0.43, 0.28)):
-            shoulder = height * 0.60
-            profile = [(-0.30, -0.025), (-0.26, shoulder), (-0.20, height),
-                       (0.20, height), (0.26, shoulder), (0.30, -0.025)]
+        for z, height in ((-0.49, 0.04), (-0.39, 0.45), (-0.28, 0.46),
+                          (-0.10, 0.37), (0, STRAP_HEIGHT), (0.22, 0.48), (0.43, 0.39)):
+            shoulder = height * 0.68
+            profile = [(-0.36, -0.025), (-0.34, shoulder), (-0.25, height),
+                       (0.25, height), (0.34, shoulder), (0.36, -0.025)]
             rows.append([(x, y, z) for x, y in profile])
         for a, b in zip(rows, rows[1:]):
             for i in range(len(a) - 1):
@@ -289,6 +290,7 @@ WARD = (3.4, 3.4, -3.6, 5.7)      # the ward: half its width, its height, the wi
 WARD_ROWS = (-2.45, -0.45)        # its two rows of beds (z): hard by the window, and the row behind
 SILL = 0.42                       # the window's sill above the floor: low, to look down on the town from
 BED_TOP = 0.62                    # a ward bed's mattress above the floor
+QUILT = 0.38                     # top of the covers above the mattress
 
 
 def ward(venue):
@@ -327,8 +329,8 @@ def ward_bed(venue, raised):
         m.box((1.08, 0.36, 0), (0.06, 0.72, 1.0), 'steel_dark')
         for z in (-0.5, 0.5):
             m.tube([(-0.2, 0.6, z), (-0.2, 0.86, z), (0.7, 0.86, z), (0.7, 0.6, z)], 0.016, 'chrome', 5)
-        m.box((0.4, 0.72, 0), (1.36, 0.22, 0.95), 'sky', taper=0.86)                 # the blanket over the legs
-        m.box((-0.3, 0.74, 0), (0.12, 0.2, 0.95), 'white', taper=0.9)                # the sheet folded back over it
+        m.box((0.4, BED_TOP + QUILT / 2, 0), (1.36, QUILT, 0.95), 'sky', taper=0.86)
+        m.box((-0.3, BED_TOP + QUILT / 2, 0), (0.12, QUILT + 0.02, 0.95), 'white', taper=0.9)
     return A.prop(venue, 'WardBedRaised' if raised else 'WardBed', build)
 
 
@@ -467,12 +469,18 @@ def pushing(lean=12.0):
                 RightArm=P.arm(hand=(0.24, 0.9, 0.46), pole=(1, -0.6, -0.4), palm=(0, -1, 0), grip=0.85))
 
 
+def lying_down(s, parent, who, deck, feet):
+    """Keep the arms inside the rails, with the head at the opposite end from the feet."""
+    P.band_actor(s, parent, who, (0, deck + 0.14, feet), 180 if feet < 0 else 0, pitch=-90, TuckTail=True,
+                 LeftArm=P.arm(-2, 3, 6), RightArm=P.arm(-2, 3, 6), LeftLeg=P.leg(1), RightLeg=P.leg(1))
+
+
 def patient(s, parent, V, who, deck=0.92, head=1):
     """A band member on their back on a gurney or cot under parent (its mattress's top at deck,
     its middle at the origin), the head toward +z or (head -1) -z, a blanket over the legs."""
-    P.lie(s, parent, who.capitalize(), body_of(V, who), (0, deck, -0.85 * head), 180 if head > 0 else 0)
+    lying_down(s, parent, who, deck, -0.85 * head)
     A.model(s, parent, 'Blanket', cot_blanket(V), (0, deck, -0.5 * head), (0, 0 if head > 0 else 180, 0), material=A.mat(V, 'Palette', (1.25, 1.2, 1.1), rough=1.0))
-    s.box('Strap', parent, (0, deck + 0.305, -0.5 * head), (0.46, 0.012, 0.06), (0.08, 0.08, 0.1), shadows=False)
+    s.box('Strap', parent, (0, deck + STRAP_HEIGHT + 0.005, -0.5 * head), (0.52, 0.012, 0.06), (0.08, 0.08, 0.1), shadows=False)
 
 
 # ---- the crash site: cpr, loading -----------------------------------------------------------
@@ -951,13 +959,14 @@ def rush(s, root, marks, V, M):
     # middle of the picture, under the highway.)
     runner(s, g, V, 'Nurse with the drip', NURSE, at(H, (-1.0, 0, 0.3)), 0, 2, arms=('Left',), HeadTurn=34.0,
            RightArm=P.arm(hand=(0.44, 1.86, 0.05), pole=(1, 0, 0.4), grip=0.8))
-    M.shot(s, marks, 'gurney', at(H, (0.28, 1.7, 1.12)), at(H, (0.0, 1.05, -0.72)), 56, 9.6, hand=True, ride=0.9, lead='l',
-           end=(at(H, (0.44, 1.92, 1.36)), at(H, (-0.04, 1.05, -0.8)), 62))
+    M.shot(s, marks, 'gurney', at(H, (0.28, 1.95, 1.12)), at(H, (0.0, 1.05, -0.72)), 56, 9.6, hand=True, ride=0.9, lead='l',
+           end=(at(H, (0.44, 2.1, 1.36)), at(H, (-0.04, 1.05, -0.8)), 62))
 
 # ---- the operating theatre: surgery ---------------------------------------------------------
 ROOM = (-3.6, 3.6, -3.4, 3.6, 3.0)    # the drummer's theatre: x from and to, z from and to, its height
 NEXT = 6.6                             # the next theatre's table, along x (the glass between is at x 3.6)
 TABLE = 0.85                           # an operating table's top above the floor
+TRAY = TABLE + 0.5                     # underside of the instrument tray, clear of the drape
 GLASS = (-2.2, 2.2, 1.0, 2.3)          # the window between the theatres: z from and to, y from and to
 DOOR = (0.8, 2.1)                      # a leaf of the doors (at the head end, -z): its width and height
 SCRUBS = (0.42, 0.95, 0.88)            # theatre green: what a staff atlas's cloth is drawn in
@@ -1134,12 +1143,12 @@ def theatre_kit(venue):
             t = 2 * math.pi * a / 5
             m.tube([(dx, 0.05, dz), (dx + 0.26 * math.cos(t), 0.03, dz + 0.26 * math.sin(t))], 0.012, 'steel_dark', 4)
         # The instrument stand: a tray over the patient's shins on one leg.
-        m.tube([(0.98, 0.03, 0.9), (0.98, TABLE + 0.42, 0.9), (0.72, TABLE + 0.42, 0.9)], 0.018, 'chrome', 5)
+        m.tube([(0.98, 0.03, 0.9), (0.98, TRAY, 0.9), (0.72, TRAY, 0.9)], 0.018, 'chrome', 5)
         m.box((0.98, 0.03, 0.9), (0.5, 0.04, 0.5), 'steel_dark')
-        m.box((0.36, TABLE + 0.43, 0.9), (0.74, 0.02, 0.44), 'chrome')
-        m.box((0.36, TABLE + 0.445, 0.9), (0.68, 0.012, 0.38), 'sign_green')
+        m.box((0.36, TRAY + 0.01, 0.9), (0.74, 0.02, 0.44), 'chrome')
+        m.box((0.36, TRAY + 0.025, 0.9), (0.68, 0.012, 0.38), 'sign_green')
         for k in range(7):
-            m.box((0.1 + 0.075 * k, TABLE + 0.456, 0.9 + 0.03 * (k % 3 - 1)), (0.016, 0.008, 0.16 + 0.02 * (k % 2)), 'chrome', euler=(0, 6 * (k % 3 - 1), 0))
+            m.box((0.1 + 0.075 * k, TRAY + 0.036, 0.9 + 0.03 * (k % 3 - 1)), (0.016, 0.008, 0.16 + 0.02 * (k % 2)), 'chrome', euler=(0, 6 * (k % 3 - 1), 0))
         # A back table along the far wall, draped, with basins.
         m.box((-2.7, 0.45, -0.6), (0.7, 0.9, 1.7), 'sign_green')
         m.box((-2.7, 0.91, -0.6), (0.74, 0.02, 1.74), 'sign_green')
@@ -1163,9 +1172,9 @@ def theatre_kit(venue):
 def on_table(s, parent, V, who):
     """A band member on an operating table under parent (the floor under the table's middle; the
     head at -z), draped in green from the collar down, a tube taped at the mouth."""
-    P.lie(s, parent, who.capitalize(), body_of(V, who), (0, TABLE, 0.88), 0)
+    lying_down(s, parent, who, TABLE, 0.88)
     green = A.mat(V, 'Palette', (0.2, 0.8, 0.62), rough=1.0)
-    A.model(s, parent, 'Drape', blanket(V), (0, TABLE, 0.36), (0, 0, 0), (1.2, 0.8, 1.55), green)
+    A.model(s, parent, 'Drape', cot_blanket(V), (0, TABLE, 0.46), (0, 180, 0), (1.12, 1.0, 1.25), green)
     s.box('Drape, chest', parent, (0, TABLE + 0.16, -0.37), (0.74, 0.3, 0.5), (0.09, 0.5, 0.57), rough=1.0)
     s.box('Cap', parent, (0, TABLE + 0.19, -0.9), (0.22, 0.2, 0.17), (0.5, 0.8, 0.78), rough=1.0, shape='Sphere', shadows=False)
 
@@ -1242,7 +1251,7 @@ def surgery(s, root, marks, V, M):
           RightArm=P.arm(hand=(held[0] + 0.07, held[1] + 0.06, held[2] - 0.14), pole=(1, -0.3, -0.2), palm=(-0.4, -1, 0), grip=0.3))
     s.box('Mask', g, mask, (0.11, 0.06, 0.13), (0.75, 0.85, 0.9), rough=0.4, shadows=False)
     s.box('Bag', g, at(mask, (0, 0.07, -0.14)), (0.11, 0.11, 0.2), (0.25, 0.45, 0.8), rough=0.6, shape='Sphere', shadows=False)
-    tray = (0.42, TABLE + 0.5, 0.9)
+    tray = (0.42, TRAY + 0.08, 0.9)
     nurse_at = (0.95, 0, 0.3)
     nurse_yaw = P.yaw_to(nurse_at, (0.3, 0, 0.75))
     reach = P.to_figure(nurse_at, nurse_yaw, tray)
@@ -1572,7 +1581,7 @@ def furnish(s, g, V, cabinet, chair):
             s.box('Bedhead trunking', g, (wall - side * 0.04, 1.5, z), (0.06, 0.16, 1.6), white, shadows=False)
             for k, c in enumerate(((0.9, 0.9, 0.9), (0.9, 0.9, 0.9), (0.1, 0.45, 0.85), (0.85, 0.75, 0.1), (0.8, 0.15, 0.12))):
                 s.box('Outlet', g, (wall - side * 0.075, 1.5, z + 0.3 + 0.1 * k), (0.02, 0.07, 0.07), c, shadows=False)
-            s.box('Reading light', g, (wall - side * 0.12, 2.0, z), (0.2, 0.05, 0.5), white, emissive=(1.0, 0.95, 0.85), emissive_intensity=0.5, shadows=False)
+            s.box('Reading light', g, (wall - side * 0.12, 2.37, z), (0.2, 0.05, 0.5), white, emissive=(1.0, 0.95, 0.85), emissive_intensity=0.5, shadows=False)
         # The curtains, drawn back to the wall, and their tracks on the ceiling round each bed.
         for z in (back + 1.1, WARD_SPARE + 1.3):
             for k in range(3):
@@ -1589,16 +1598,17 @@ def furnish(s, g, V, cabinet, chair):
         A.model(s, g, 'Ceiling panel', panel(V), (0, high - 0.01, z), (0, 90, 0), material=A.mat(V, 'Palette', glow=(1.0, 0.97, 0.9), power=0.35), shadows=False)
     # A table over the foot of one empty bed, with a jug and a cup.
     tx = half - 1.25 - 0.45
-    s.box('Table top', g, (tx, 0.97, WARD_SPARE - 0.05), (0.42, 0.03, 0.9), (0.82, 0.74, 0.6))
-    s.box('Table post', g, (tx, 0.5, WARD_SPARE + 0.56), (0.04, 0.95, 0.04), steel, metallic=0.9, rough=0.3)
+    ty = BED_TOP + QUILT + 0.06
+    s.box('Table top', g, (tx, ty, WARD_SPARE + 0.05), (0.42, 0.03, 1.1), (0.82, 0.74, 0.6))
+    s.box('Table post', g, (tx, ty / 2, WARD_SPARE + 0.56), (0.04, ty, 0.04), steel, metallic=0.9, rough=0.3)
     s.box('Table foot', g, (tx, 0.05, WARD_SPARE + 0.3), (0.42, 0.04, 0.6), steel, metallic=0.9, rough=0.3)
-    M_see(s.box('Jug', g, (tx, 1.1, WARD_SPARE + 0.15), (0.11, 0.22, 0.11), (0.75, 0.88, 0.95), rough=0.1, shape='Cylinder', shadows=False), 0.5)
-    s.box('Cup', g, (tx + 0.05, 1.03, WARD_SPARE - 0.1), (0.07, 0.09, 0.07), white, shape='Cylinder')
+    M_see(s.box('Jug', g, (tx, ty + 0.13, WARD_SPARE + 0.15), (0.11, 0.22, 0.11), (0.75, 0.88, 0.95), rough=0.1, shape='Cylinder', shadows=False), 0.5)
+    s.box('Cup', g, (tx + 0.05, ty + 0.06, WARD_SPARE - 0.1), (0.07, 0.09, 0.07), white, shape='Cylinder')
     # On the other, what they were brought in with, folded; and get-well balloons tied to its
     # cabinet, by the wall (out at the edge of a wide screen, not over the band on any).
     lx = -(half - 1.25)
     for k, c in enumerate(((0.12, 0.13, 0.2), (0.5, 0.08, 0.08), (0.85, 0.85, 0.82))):
-        s.box('Folded clothes', g, (lx + 0.5, 0.88 + 0.07 * k, WARD_SPARE), (0.36 - 0.03 * k, 0.07, 0.3 - 0.02 * k), c, rough=0.95)
+        s.box('Folded clothes', g, (lx + 0.5, BED_TOP + QUILT + 0.035 + 0.07 * k, WARD_SPARE), (0.36 - 0.03 * k, 0.07, 0.3 - 0.02 * k), c, rough=0.95)
     knot = (-half + 0.4, 0.75, WARD_SPARE + 0.85)
     for k, (dx, dy, dz, c) in enumerate(((0.1, 1.0, 0.12, (0.9, 0.2, 0.2)), (0.3, 1.16, -0.05, (0.95, 0.8, 0.2)), (0.18, 0.85, -0.2, (0.2, 0.55, 0.9)))):
         top = at(knot, (dx, dy, dz))
@@ -1648,14 +1658,13 @@ def morning_after(s, root, marks, V, M):
         bed = s.entity(f'Bed: {who}', g, (side * (half - 1.25), 0, z), (0, 0 if side < 0 else 180, 0))
         A.model(s, bed, 'Bed', ward_bed(V, kind in ('back', 'easy')), material=A.mat(V, 'Palette', rough=0.9))
         # (In the bed's space the window is on the right of someone in a left-hand bed.)
-        pose = in_bed(kind, -side)
-        P.place(s, bed, who.capitalize(), P.figure(V, f'Ward_{who}', LOOKS[who][0], LOOKS[who][1], pose, f'the {who} sitting up in bed, looking out of the window'),
-                (-0.5 if kind in ('up', 'forward') else -0.42, BED_TOP - SEATED_HIP, 0), 90)
+        in_bed(s, bed, who, kind, -side)
         A.model(s, g, 'Cabinet', cabinet, (side * (half - 0.35), 0, z - 0.85), (0, -side * 90, 0))
         stand = (side * (half - 0.3), 0, z - 0.2)
-        s.box('Monitor stand', g, at(stand, (0, 0.85, 0)), (0.03, 1.7, 0.03), (0.7, 0.72, 0.76), metallic=0.9, rough=0.3, shape='Cylinder')
-        s.box('Monitor', g, at(stand, (0, 1.7, -0.06)), (0.46, 0.36, 0.1), (0.14, 0.15, 0.17))
-        monitor(s, g, f'Heart monitor: {who}', at(stand, (0, 1.7, 0.0)), 0)
+        screen = 2.07  # Clear the ears of a seated costume in the shot down the aisle.
+        s.box('Monitor stand', g, at(stand, (0, screen / 2, 0)), (0.03, screen, 0.03), (0.7, 0.72, 0.76), metallic=0.9, rough=0.3, shape='Cylinder')
+        s.box('Monitor', g, at(stand, (0, screen, -0.06)), (0.46, 0.36, 0.1), (0.14, 0.15, 0.17))
+        monitor(s, g, f'Heart monitor: {who}', at(stand, (0, screen, 0.0)), 0)
         drip = (side * (half - 0.25), 0, z + 0.62)
         s.box('Drip stand', g, at(drip, (0, 1.0, 0)), (0.03, 2.0, 0.03), (0.7, 0.72, 0.76), metallic=0.9, rough=0.3, shape='Cylinder')
         dangle(s, g, V, 'Drip', at(drip, (0, 2.0, 0)), 0.1, 'iv', len(who))
@@ -1665,7 +1674,7 @@ def morning_after(s, root, marks, V, M):
         for k in range(3):
             s.box('Flower', g, (x + 0.05 * (k - 1), 1.0 + 0.03 * (k % 2), z + 0.03 * (1 - k)), (0.09, 0.09, 0.09), c, shape='Sphere')
     for yaw in (28, -34):
-        s.box('Drumstick', g, (-half + 2.0, 0.85, near), (0.03, 0.41, 0.03), (0.85, 0.7, 0.45), rot=(90, yaw, 0), shape='Cylinder')
+        s.box('Drumstick', g, (-half + 2.0, BED_TOP + QUILT + 0.015, near), (0.03, 0.41, 0.03), (0.85, 0.7, 0.45), rot=(90, yaw, 0), shape='Cylinder')
     # A chair by each of the back row; the cop in one, hat in his lap, looking out with them.
     for side in (-1, 1):
         A.model(s, g, 'Chair', chair, (side * (half - 1.3), 0, back + 1.25), (0, 180, 0))

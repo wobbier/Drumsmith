@@ -924,7 +924,6 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
                 states.insert( states.begin() + i + 1, { event.m_time, "intense" } );
         }
     }
-    const bool keys = !inVenue.m_keysStrums.empty() || !inVenue.m_bandStates[VenueData::Keys].empty();
 
     // Strokes: the chart's drum animation notes, else worked out from its gems.
     for( const VenueData::DrumHitData& hit : inVenue.m_drumHits )
@@ -1006,14 +1005,13 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
 
     // The characters the cast picks from: those no picked member on stage is (all of them when
     // nobody is picked, so a song's cast is what it always was).
-    const auto onStage = [&]( int inIndex ) { return ( inIndex != VenueData::Keys || keys ) && inPlan.HasMember( inIndex ); };
     std::vector<uint32_t> castable;
     for( int model = 0; model < People::kCount; ++model )
     {
         bool picked = false;
         for( int index = 0; index < VenueData::MemberCount; ++index )
         {
-            picked = picked || ( onStage( index ) && Picks[index].Model == model );
+            picked = picked || ( inPlan.HasMember( index ) && Picks[index].Model == model );
         }
         if( !picked ) castable.push_back( static_cast<uint32_t>( model ) );
     }
@@ -1024,7 +1022,7 @@ void Band::Build( VenueKit& inKit, Transform* inStage, const VenuePlan& inPlan, 
 
     for( int index = 0; index < VenueData::MemberCount; ++index )
     {
-        if( ( index == VenueData::Keys && !keys ) || !inPlan.HasMember( index ) )
+        if( !inPlan.HasMember( index ) )
         {
             continue;
         }

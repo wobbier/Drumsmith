@@ -1,16 +1,15 @@
 """Highway to the Afterlife's cast (Design/Highway-to-the-Afterlife.md). Two kinds of figure:
 
-- Baked (figure, place, lie): posed in OBJs from the crowd's rigid pieces
+- Baked (figure, place): posed in OBJs from the crowd's rigid pieces
   (Assets/Models/People/Crowd/<body>/, read in place), dressed in a PolygonTown atlas variant,
   written to the venue's own Models/People/. The posing is story_legion_people's (Pose, the arm
-  bend, the seated legs). For the many: demons, the damned, drivers behind glass, the band lying
-  on the road.
+  bend, the seated legs). Used for the damned and the nurses along the corridor wall.
 - Skinned (actor, arm, leg, ftrack, gait): a VenueFigure marker the game poses through the rigged
   character's skeleton, hands and feet by inverse kinematics. For the few a shot is about: the
-  cop, the EMS crews, the nurse.
+  cop, the EMS crews, the nurse and the band throughout the rescue.
 
 A figure faces +z at yaw 0. A lying figure is a standing one turned onto its back by the entity
-(lie()), its head toward the entity's -z.
+(pitch -90), its head toward the entity's -z.
 """
 import json
 import math
@@ -85,12 +84,6 @@ def place(s, parent, label, model, pos, yaw=0.0, scale=1.0, pitch=0.0):
     return root
 
 
-def lie(s, parent, label, model, pos, yaw=0.0):
-    """A standing figure laid on its back, feet at pos, head toward the entity's -z after yaw."""
-    x, y, z = pos
-    return s.entity(label, parent, (x, y + .14, z), (-90, yaw, 0)).add({'Type': 'Model', 'ModelPath': model})
-
-
 def clip(venue, name, frames, tracks):
     """A looping Sequence clip at Assets/Venues/<venue>/Motion/<name>.sequence; returns its path."""
     data = {'Version': 1, 'Name': name, 'FrameRate': 30, 'DurationFrames': frames, 'Tracks': tracks}
@@ -151,7 +144,7 @@ def leg(spread=3.0, toe=0.0, foot=None, knee=None):
     return d
 
 
-def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', motion=None, speed=1.0, once=False, dress=None, look=None, **pose):
+def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', motion=None, speed=1.0, once=False, dress=None, look=None, pitch=0.0, **pose):
     """A skinned figure: body in PolygonTown_variant at pos, facing yaw. pose: VenueFigure's
     fields (Bow, Lean, Turn, Nod, HeadTurn, Crouch, SeatHeight, LeftArm=arm(...), RightLeg=leg(...)).
     motion: a clip of ftrack()s, looping from the start (once: played by a VenueStory Play group
@@ -159,7 +152,7 @@ def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', moti
     band member's look as cast for the song instead (body and variant are then only a stand-in).
     look: (model path, atlas path) of a character that isn't one of the Town cast (DEMONESS), in
     place of body and variant."""
-    e = s.entity(label, parent, pos, (0, yaw, 0))
+    e = s.entity(label, parent, pos, (pitch, yaw, 0))
     character, atlas = look or (f'Assets/Models/People/BodyType1_{body}.fbx', f'Assets/Models/Venue/PolygonTown_{variant}.png')
     comp = {'Type': 'VenueFigure', 'Character': character, 'Atlas': atlas, 'Stand': stance}
     if dress:
@@ -170,6 +163,16 @@ def actor(s, parent, label, body, variant, pos, yaw=0.0, stance='Standing', moti
         e.add({'Type': 'Sequence', 'Clip': motion, 'PlayOnStart': not once, 'Loop': not once, 'Speed': round(speed, 4),
                'Bindings': [{'Slot': 'Body', 'Target': e.guid}]})
     return e
+
+
+# Fallback looks for a scene viewed outside a song. In play, As follows the
+# performer cast for the part, including the player's colours and accessories.
+BAND_LOOKS = {'drummer': ('Son_01', '01_A'), 'guitar': ('Daughter_01', '02_C'), 'bass': ('Mother_01', '03_A'), 'vocals': ('SchoolBoy_01', '04_C')}
+
+
+def band_actor(s, parent, who, pos, yaw=0.0, label=None, **pose):
+    role = who.capitalize()
+    return actor(s, parent, label or role, *BAND_LOOKS[who], pos, yaw, dress=role, **pose)
 
 
 def demoness(palette='A'):

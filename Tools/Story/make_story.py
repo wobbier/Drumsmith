@@ -106,7 +106,18 @@ def meter(entry):
     return {key: block[key] for key in METER_KEYS if key in block}
 
 
-def story_set(entry):
+def stage_cast(entry, song_data, characters):
+    """Export stand-ins for open seats. The Drive In's electronics rig uses the keys spot."""
+    for role, name in entry.get("GuestCast", {}).items():
+        seat = "keys" if role == "guest-electronics" else role.removeprefix("guest-")
+        if seat not in ("bass", "guitar", "vocals", "keys"):
+            sys.exit(f"{entry['Title']}: unsupported guest role {role}")
+        look = characters[name]["Look"]
+        song_data.setdefault("GuestCast", []).append({
+            "Id": name, "Seat": seat, "Body": look["Body"], "Clothes": look["Clothes"]})
+
+
+def story_set(entry, characters):
     reward = entry.get("Reward") or {}
     requires = entry.get("Requires") or {}
     out = {
@@ -122,6 +133,10 @@ def story_set(entry):
         out["Meter"] = meter(entry)
     out["Requires"] = {"StorySets": requires.get("Sets", []), "Members": requires.get("Members", [])}
     out["Songs"] = [song(s) for s in entry["Songs"]]
+    # Opt in per set. Some venues still supply their own baked-in guest musicians.
+    if entry.get("StageCast"):
+        for source, target in zip(entry["Songs"], out["Songs"]):
+            stage_cast(source, target, characters)
     out["Rewards"] = [reward["Item"]] if reward.get("Item") else []
     for key in ("Credits", "PostCredits", "OneSitting", "Continuous"):
         if entry.get(key):
@@ -164,10 +179,11 @@ def main():
     with open(SOURCE, encoding="utf-8") as f:
         manifest = json.load(f)
     sets = manifest["Sets"]
+    characters = {c["Id"]: c for c in manifest.get("Characters", [])}
     out = {
         "Generated": "by Tools/Story/make_story.py from Design/Story-Mode-Setlists.json: edit those, not this",
-        "Sets": [story_set(s) for s in sets],
-        "ProposedSets": [story_set(s) for s in manifest.get("ProposedSets", [])],
+        "Sets": [story_set(s, characters) for s in sets],
+        "ProposedSets": [story_set(s, characters) for s in manifest.get("ProposedSets", [])],
         "Auditions": [audition(a) for a in manifest.get("Auditions", [])],
         "Items": [item(s) for s in sets if (s.get("Reward") or {}).get("Item")],
     }

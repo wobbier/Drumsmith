@@ -15,7 +15,7 @@ struct VenuePlan;
 // The band on stage (Docs/Venue-and-Band.md): a drummer whose sticks land on the chart's notes
 // (the PART DRUMS animation notes when the chart has them), a guitarist and bassist strumming
 // their parts, a singer working the mic through the sung notes, and a keyboard player when the
-// song has keys. Each member's state ("idle", "play", "mellow", "intense", "play_solo") comes from
+// show plan includes one. Each member's state ("idle", "play", "mellow", "intense", "play_solo") comes from
 // its PART track, or from the song's sections and notes when the chart has none.
 class Band
 {

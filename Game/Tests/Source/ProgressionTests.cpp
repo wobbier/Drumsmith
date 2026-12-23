@@ -2,6 +2,7 @@
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Config/PlayerProfile.h"
 #include "CoreGame/AudioPack.h"
+#include "CoreGame/BandRoster.h"
 #include "CoreGame/CrowdMeter.h"
 #include "CoreGame/GigSession.h"
 #include "CoreGame/Practice.h"
@@ -11,6 +12,7 @@
 #include "UI/FrontEndMenu.h"
 #include "UI/TrackRadioUtils.h"
 #include "Venue/VenueRegistry.h"
+#include "Venue/VenueShow.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -1694,8 +1696,138 @@ TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items
             CAPTURE( song );
             CHECK( progression.StorySongOpen( set, song, profile ) == ( &set == &progression.StorySets().front() && song == 0 ) );
             CHECK_FALSE( progression.StorySongBeaten( set, song, profile ) );
+            // An invalid body or outfit drops the guest when the show is booked.
+            CHECK( GigSession::MakeStage( set, song ).Guests.size() == set.Songs[song].GuestCast.size() );
         }
     }
+}
+
+
+TEST_CASE( "Story: Steel Mill trios fill open seats and keep the saved lineup" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    while( !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path() )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream file( root / kShippedStory );
+    if( !file )
+    {
+        MESSAGE( "Story.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    Progression progression( Journey() );
+    progression.LoadStory( json::parse( file ) );
+    const auto* mill = progression.FindStorySet( "s10-steel-mill" );
+    REQUIRE( mill );
+    REQUIRE( mill->Songs.size() == 5 );
+    PlayerProfile profile( "" );
+    const std::set<int> seats = { BandRoster::StageMember( "guitar" ), BandRoster::StageMember( "bass" ), BandRoster::StageMember( "vocals" ) };
+    std::set<std::pair<int, int>> looks;
+    for( int song = 0; song < 5; ++song )
+    {
+        CAPTURE( song );
+        const auto stage = GigSession::MakeStage( *mill, song );
+        REQUIRE( stage.Guests.size() == 3 );
+        std::set<int> playing;
+        for( const auto& guest : stage.Guests )
+        {
+            playing.insert( guest.Member );
+            looks.emplace( guest.Body, guest.Skin );
+        }
+        CHECK( playing == seats );
+    }
+    CHECK( looks.size() == 15 );
+    // A booked show has all three hires. Use the same body with different skins
+    // and accessories so that a guest or a swap of two roles is visible.
+    PlayerProfile booked( "" );
+    booked.BandMembers = { { "bass", "jules" }, { "guitar", "rory" }, { "vocals", "kit" } };
+    for( auto member : BandRoster::Members( progression, booked ) )
+    {
+        const int index = BandRoster::StageMember( member.Seat );
+        member.Body = BandRoster::BodyIndex( "BodyType1_Fursuit_01" );
+        member.Skin = BandRoster::SkinsFor( member.Body ).First + index;
+        member.Colors.Eyes = "Amber";
+        member.Attachments = { "fox-cuffs-gold" };
+        REQUIRE( BandRoster::Keep( member, booked ) );
+    }
+    const auto roster = BandRoster::Members( progression, booked );
+    REQUIRE( roster.size() == 4 );
+    Band band;
+    for( int song = 0; song < 5; ++song )
+    {
+        CAPTURE( song );
+        const auto stage = GigSession::MakeStage( *mill, song );
+        VenuePlan plan;
+        plan.Members[VenueData::Keys].Present = false;
+        VenueShow::CastBand( band, plan, {}, stage, roster );
+        for( const auto& member : roster )
+        {
+            const auto& pick = band.Picks[BandRoster::StageMember( member.Seat )];
+            CHECK( pick.Model == member.Body );
+            CHECK( pick.Skin == member.Skin );
+            CHECK( pick.Colors == member.Colors );
+            CHECK( pick.Attachments == member.Attachments );
+        }
+        VenueShow::CastBand( band, plan, {}, stage, BandRoster::Members( progression, profile ) );
+        for( const auto& guest : stage.Guests )
+        {
+            const auto& pick = band.Picks[guest.Member];
+            CHECK( pick.Model == guest.Body );
+            CHECK( pick.Skin == guest.Skin );
+            CHECK( pick.Colors.Empty() );
+            CHECK( pick.Attachments.empty() );
+        }
+    }
+    profile.BandMembers["bass"] = "ness";
+    const auto secondSong = GigSession::MakeStage( *mill, 1 );
+    VenuePlan plan;
+    const auto partial = BandRoster::Members( progression, profile );
+    VenueShow::CastBand( band, plan, {}, secondSong, partial );
+    REQUIRE( partial.size() == 2 );
+    for( const auto& member : partial )
+    {
+        CHECK( band.Picks[BandRoster::StageMember( member.Seat )].Model == member.Body );
+    }
+    for( const auto& guest : secondSong.Guests )
+    {
+        if( guest.Member != VenueData::Bass ) CHECK( band.Picks[guest.Member].Model == guest.Body );
+    }
+    auto broken = *mill;
+    auto& cast = broken.Songs.front().GuestCast;
+    cast[0].Seat = BandRoster::kPlayerSeat;
+    cast[1].Body = "missing";
+    cast[2].Clothes = "missing";
+    CHECK( GigSession::MakeStage( broken, 0 ).Guests.empty() );
+}
+
+
+TEST_CASE( "Story: keys follow the booking and the available spot, free play follows the chart" )
+{
+    Band band;
+    VenueRegistry::StoryStage story;
+    story.Set = "test";
+    VenueData chart;
+    const auto plays = [&]( VenuePlan plan, const std::vector<BandRoster::Member>& roster ) {
+        VenueShow::CastBand( band, plan, chart, story, roster );
+        return plan.HasMember( VenueData::Keys );
+    };
+    BandRoster::Member hire;
+    hire.Seat = "keys";
+    CHECK( plays( VenuePlan(), { hire } ) );
+    CHECK_FALSE( plays( VenuePlan::Empty(), { hire } ) );
+    story.Guests.push_back( { VenueData::Keys, 1, 2 } );
+    CHECK( plays( VenuePlan(), {} ) );
+    CHECK( band.Picks[VenueData::Keys].Model == 1 );
+    story.Guests.clear();
+    chart.m_keysStrums.push_back( 1.f );
+    CHECK_FALSE( plays( VenuePlan(), {} ) );
+    story = {};
+    CHECK( plays( VenuePlan(), {} ) );
+    chart.m_keysStrums.clear();
+    CHECK_FALSE( plays( VenuePlan(), { hire } ) );
+    chart.m_bandStates[VenueData::Keys].push_back( { 0.f, "play" } );
+    CHECK( plays( VenuePlan(), {} ) );
 }
 
 

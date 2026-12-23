@@ -22,6 +22,7 @@
 #include <vector>
 
 class World;
+namespace BandRoster { struct Member; }
 
 // The venue under the note highway (Docs/Venue-and-Band.md): a stage with its band, a crowd, the
 // light show and a camera crew, all built from a chart's venue data and played on the song clock.
@@ -138,6 +139,10 @@ public:
     // "last_note" or "start", each optionally moved by "+<seconds>" or "-<seconds>". An unknown
     // one is halfway.
     static double StoryCueTime( const VenueData& inVenue, const std::string& inCue, double inLength, double inFirstNote, double inLastNote );
+    // Resolve the lineup before building the stage so the band, backline and cameras
+    // agree on the occupied spots. Only suppress optional spots in the show's copy of the plan.
+    static void CastBand( Band& outBand, VenuePlan& ioPlan, const VenueData& inVenue, const VenueRegistry::StoryStage& inStory,
+        const std::vector<BandRoster::Member>& inRoster );
     // --story <set id> [--story-song N]: stages that story song when no gig has staged one (a
     // preview). Before the chart is read as well as when the venue is built, so the song is cut
     // where its set cuts it (ProgressionStorySong::NotesUntil).

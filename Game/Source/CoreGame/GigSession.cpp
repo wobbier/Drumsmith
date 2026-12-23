@@ -1,5 +1,6 @@
 #include "GigSession.h"
 #include "Config/PlayerProfile.h"
+#include "CoreGame/BandRoster.h"
 #include "CoreGame/Progression.h"
 #include "UI/TrackRadioUtils.h"
 #include "Venue/VenueRegistry.h"
@@ -199,6 +200,16 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
     }
     stage.Cue = song.Cue;
     stage.NotesUntil = song.NotesUntil;
+    for( const auto& guest : song.GuestCast )
+    {
+        const int member = BandRoster::StageMember( guest.Seat );
+        const int body = BandRoster::BodyIndex( guest.Body );
+        const int skin = BandRoster::SkinIndex( guest.Clothes );
+        if( member >= 0 && guest.Seat != BandRoster::kPlayerSeat && BandRoster::BodyWears( body, skin ) )
+        {
+            stage.Guests.push_back( { member, body, skin } );
+        }
+    }
     for( const ProgressionStorySong::Moment& moment : song.Moments )
     {
         VenueRegistry::StoryStage::Moment staged;

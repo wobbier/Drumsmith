@@ -550,7 +550,15 @@
      "Flags": [
       "first_phone_lit"
      ],
-     "Cue": "verse"
+     "Cue": "verse",
+     "GuestCast": [
+      {
+       "Id": "radio-1",
+       "Seat": "vocals",
+       "Body": "BodyType1_Rigged",
+       "Clothes": "PolygonTown_02_C"
+      }
+     ]
     },
     {
      "Artist": "Outkast",
@@ -560,7 +568,15 @@
       "first_phone_lit",
       "second_phone_lit"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "GuestCast": [
+      {
+       "Id": "radio-2",
+       "Seat": "vocals",
+       "Body": "BodyType1_Son_01",
+       "Clothes": "PolygonTown_01_A"
+      }
+     ]
     },
     {
      "Artist": "Kendrick Lamar",
@@ -571,7 +587,15 @@
       "second_phone_lit",
       "pledges_cover_glass"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "GuestCast": [
+      {
+       "Id": "radio-3",
+       "Seat": "vocals",
+       "Body": "BodyType1_Mother_01",
+       "Clothes": "PolygonTown_02_C"
+      }
+     ]
     },
     {
      "Artist": "Anderson .Paak",
@@ -583,7 +607,15 @@
       "pledges_cover_glass",
       "all_phones_lit"
      ],
-     "Cue": "verse"
+     "Cue": "verse",
+     "GuestCast": [
+      {
+       "Id": "radio-4",
+       "Seat": "vocals",
+       "Body": "BodyType1_Daughter_01",
+       "Clothes": "PolygonTown_03_A"
+      }
+     ]
     },
     {
      "Artist": "D'Angelo",
@@ -596,7 +628,15 @@
       "all_phones_lit",
       "rent_paid"
      ],
-     "Cue": "outro"
+     "Cue": "outro",
+     "GuestCast": [
+      {
+       "Id": "radio-5",
+       "Seat": "vocals",
+       "Body": "BodyType1_Mother_02",
+       "Clothes": "PolygonTown_04_A"
+      }
+     ]
     }
    ],
    "Rewards": [
@@ -727,7 +767,15 @@
      "Flags": [
       "headlights_on"
      ],
-     "Cue": "intro"
+     "Cue": "intro",
+     "GuestCast": [
+      {
+       "Id": "booth",
+       "Seat": "keys",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_01_C"
+      }
+     ]
     },
     {
      "Artist": "NERO",
@@ -737,7 +785,15 @@
       "headlights_on",
       "quilt_at_hatch"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "GuestCast": [
+      {
+       "Id": "booth",
+       "Seat": "keys",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_01_C"
+      }
+     ]
     },
     {
      "Artist": "Skrillex",
@@ -748,7 +804,15 @@
       "quilt_at_hatch",
       "quilt_on_roof"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "GuestCast": [
+      {
+       "Id": "booth",
+       "Seat": "keys",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_01_C"
+      }
+     ]
     },
     {
      "Artist": "The Prodigy",
@@ -760,7 +824,15 @@
       "quilt_on_roof",
       "shadows_on_screen"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "GuestCast": [
+      {
+       "Id": "booth",
+       "Seat": "keys",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_01_C"
+      }
+     ]
     },
     {
      "Artist": "Pendulum",
@@ -773,7 +845,15 @@
       "shadows_on_screen",
       "hands_on_screen"
      ],
-     "Cue": "outro"
+     "Cue": "outro",
+     "GuestCast": [
+      {
+       "Id": "booth",
+       "Seat": "keys",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_01_C"
+      }
+     ]
     }
    ],
    "Rewards": [
@@ -816,7 +896,27 @@
      "Flags": [
       "sheet_one"
      ],
-     "Cue": "intro"
+     "Cue": "intro",
+     "GuestCast": [
+      {
+       "Id": "mill-1-bass",
+       "Seat": "bass",
+       "Body": "BodyType1_Mother_01",
+       "Clothes": "PolygonTown_01_C"
+      },
+      {
+       "Id": "mill-1-guitar",
+       "Seat": "guitar",
+       "Body": "BodyType1_Daughter_01",
+       "Clothes": "PolygonTown_02_A"
+      },
+      {
+       "Id": "mill-1-vocals",
+       "Seat": "vocals",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_02_B"
+      }
+     ]
     },
     {
      "Artist": "Dead by April",
@@ -826,7 +926,27 @@
       "sheet_one",
       "sheet_two"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "GuestCast": [
+      {
+       "Id": "mill-2-bass",
+       "Seat": "bass",
+       "Body": "BodyType1_Son_01",
+       "Clothes": "PolygonTown_02_B"
+      },
+      {
+       "Id": "mill-2-guitar",
+       "Seat": "guitar",
+       "Body": "BodyType1_Mother_02",
+       "Clothes": "PolygonTown_02_C"
+      },
+      {
+       "Id": "mill-2-vocals",
+       "Seat": "vocals",
+       "Body": "BodyType1_SchoolGirl_01",
+       "Clothes": "PolygonTown_03_A"
+      }
+     ]
     },
     {
      "Artist": "Slipknot",
@@ -837,7 +957,27 @@
       "sheet_two",
       "sheet_three"
      ],
-     "Cue": "verse"
+     "Cue": "verse",
+     "GuestCast": [
+      {
+       "Id": "mill-3-bass",
+       "Seat": "bass",
+       "Body": "BodyType1_Daughter_01",
+       "Clothes": "PolygonTown_03_A"
+      },
+      {
+       "Id": "mill-3-guitar",
+       "Seat": "guitar",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_03_B"
+      },
+      {
+       "Id": "mill-3-vocals",
+       "Seat": "vocals",
+       "Body": "BodyType1_SchoolBoy_01",
+       "Clothes": "PolygonTown_03_C"
+      }
+     ]
     },
     {
      "Artist": "Avenged Sevenfold",
@@ -849,7 +989,27 @@
       "sheet_three",
       "sheet_four"
      ],
-     "Cue": "solo"
+     "Cue": "solo",
+     "GuestCast": [
+      {
+       "Id": "mill-4-bass",
+       "Seat": "bass",
+       "Body": "BodyType1_Mother_02",
+       "Clothes": "PolygonTown_03_C"
+      },
+      {
+       "Id": "mill-4-guitar",
+       "Seat": "guitar",
+       "Body": "BodyType1_SchoolGirl_01",
+       "Clothes": "PolygonTown_04_A"
+      },
+      {
+       "Id": "mill-4-vocals",
+       "Seat": "vocals",
+       "Body": "BodyType1_Rigged",
+       "Clothes": "PolygonTown_04_B"
+      }
+     ]
     },
     {
      "Artist": "Bullet For My Valentine",
@@ -862,7 +1022,27 @@
       "sheet_four",
       "case_faces_house"
      ],
-     "Cue": "song_end"
+     "Cue": "song_end",
+     "GuestCast": [
+      {
+       "Id": "mill-5-bass",
+       "Seat": "bass",
+       "Body": "BodyType1_ShopKeeper_01",
+       "Clothes": "PolygonTown_04_B"
+      },
+      {
+       "Id": "mill-5-guitar",
+       "Seat": "guitar",
+       "Body": "BodyType1_SchoolBoy_01",
+       "Clothes": "PolygonTown_04_C"
+      },
+      {
+       "Id": "mill-5-vocals",
+       "Seat": "vocals",
+       "Body": "BodyType1_Mother_01",
+       "Clothes": "PolygonTown_01_A"
+      }
+     ]
     }
    ],
    "Rewards": [

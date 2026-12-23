@@ -552,6 +552,7 @@ public:
     std::string Character = "Assets/Models/People/BodyType1_Rigged.fbx";
     std::string Atlas = "Assets/Models/Venue/PolygonTown_01_A.png";
     Dress As = Dress::Own;
+    bool TuckTail = false;
     float Height = 1.f;
     Stance Stand = Stance::Standing;
     float SeatHeight = 0.67f;

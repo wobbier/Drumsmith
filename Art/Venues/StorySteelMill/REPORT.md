@@ -38,6 +38,7 @@ The five act lamps across the top of the portal are the wide-shot read of the sh
 ## Band, crowd, cameras, lights
 
 - **Spots** match OnStage: Drummer on the riser, Bass, Guitar and Vocals. There is no Keys spot.
+- The drummer keeps the [house kit](Previews/drummer.png). Hired musicians take their usual spots. Each of the five touring trios supplies stand-ins for any open spots on its song and appears in its own clothes in the wing.
 - **Crowd** is about 890 heads:
   - 96 Posed figures in the pit, with DanceFloor on.
   - Mob areas on the pit edges, the floor, and around and behind front of house.
@@ -65,5 +66,4 @@ The five act lamps across the top of the portal are the wide-shot read of the sh
 - **Stale textures in four previews.** `wide_song1_start`, `wide_song3`, `drummer` and `wing_song4` were shot while a stale cooked `.dds` was still in use. Their header and drop text shows upside down. The cooked twins have since been rebuilt and `beat` / `wide_song5_end` show it correctly. I did not reshoot the four to stay inside the capture budget. The drum rug was scaled down after `drummer.png` was taken.
 - **Wing camera blocked.** In `wing_song4.png` the portal column partly blocks the wing. The `the-wing-from-the-house` camera has since been moved to clear it, but that version was not captured.
 - **No cameos.** The conditional song-2 cameos (Jules, Ness) are not built, because story groups can't see audition choices (see `NEEDS.md`).
-- **Crowd is not the cast.** The trios on stage are whatever figures the show builds. The venue only dresses the off-stage people with the manifest bodies and atlases.
 - **No real-GPU check.** The scene has 62 lights and haze, and has only been seen in headless lavapipe.

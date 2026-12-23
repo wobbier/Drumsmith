@@ -195,6 +195,7 @@ ME_REFLECT_BEGIN( VenueFigure )
     ME_FIELD( Character ).Tooltip( "The rigged character (a T-posed Rigify human from Assets/Models/People)" );
     ME_FIELD( Atlas ).Tooltip( "The PolygonTown atlas the character's UVs index: its clothes" );
     ME_FIELD( As ).Display( "Dress As" ).Tooltip( "Own: Character and Atlas. A band member: whoever plays that part in the song, in their clothes (the band's own bodies)" );
+    ME_FIELD( TuckTail ).Tooltip( "Hide a costume tail when the figure rests against a mattress or backrest" );
     ME_FIELD( Height ).Unit( Reflection::Unit::Multiplier ).Range( 0.2f, 3.f ).Tooltip( "A scale on the whole figure" );
     ME_FIELD( Stand ).Display( "Stance" ).Tooltip( "Standing, Seated (the hips at Seat Height) or Kneeling (the knees on the floor at the entity)" );
     ME_FIELD( SeatHeight ).Unit( Reflection::Unit::Meters ).Tooltip( "Seated: how high the hip joints are" );

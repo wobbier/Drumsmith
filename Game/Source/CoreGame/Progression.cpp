@@ -372,6 +372,10 @@ void Progression::LoadStory( const json& inRoot )
                 song.Version = value.value( "Version", std::string() );
                 song.OutroSeconds = std::clamp( value.value( "OutroSeconds", 0.0 ), 0.0, 60.0 );
                 song.NotesUntil = value.value( "NotesUntil", std::string() );
+                for( const json& guest : Entries( value, "GuestCast" ) )
+                {
+                    song.GuestCast.push_back( { guest.value( "Seat", std::string() ), guest.value( "Body", std::string() ), guest.value( "Clothes", std::string() ) } );
+                }
                 set.Songs.push_back( std::move( song ) );
             }
         }

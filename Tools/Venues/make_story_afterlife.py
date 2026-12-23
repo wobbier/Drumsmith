@@ -503,8 +503,6 @@ def beside_chest(lying, side, out=0.75, up_body=1.3):
 # each part in the song, in their clothes; the stand-in looks are for outside one), each flung
 # their own way: VenueFigure fields, in the figure's own space as it stood. (The drummer's right
 # arm stays by their side, the stick just beyond its fingers.)
-BAND_LOOKS = {'drummer': ('Son_01', '01_A'), 'guitar': ('Daughter_01', '02_C'), 'bass': ('Mother_01', '03_A'), 'vocals': ('SchoolBoy_01', '04_C')}
-BAND_DRESS = {'drummer': 'Drummer', 'guitar': 'Guitar', 'bass': 'Bass', 'vocals': 'Vocals'}
 SPRAWL = {
     'drummer': dict(HeadTurn=-18.0, HeadTilt=6.0, LeftArm=P.arm(-4, 38, 30, grip=0.3), RightArm=P.arm(-3, 12, 8, grip=0.4), LeftLeg=P.leg(9), RightLeg=P.leg(4)),
     'guitar': dict(HeadTurn=24.0, Side=6.0, LeftArm=P.arm(-4, 72, 55, grip=0.2), RightArm=P.arm(-4, 24, 15, grip=0.5), LeftLeg=P.leg(12), RightLeg=P.leg(3)),
@@ -514,13 +512,12 @@ SPRAWL = {
 
 
 def dead(s, parent, label, who, at, yaw, **pose):
-    """One of the band lying on their back, the feet at at, the head toward -z after yaw (as
-    P.lie lays a baked figure)."""
+    """One of the band lying on their back, the feet at at, the head toward -z after yaw."""
     x, y, z = at
     laid = s.entity(label, parent, (x, y + 0.14, z), (-90, yaw, 0))
     fields = dict(SPRAWL[who])
     fields.update(pose)
-    return P.actor(s, laid, label, *BAND_LOOKS[who], (0, 0, 0), 0, dress=BAND_DRESS[who], **fields)
+    return P.band_actor(s, laid, who, (0, 0, 0), label=label, **fields)
 
 
 def crash_site(s, parent, venue, o, flags, cop=None, ems=False, burning=True, lying=None, wreck_at=(3.0, 0.0, -2.0), ambulance=True):
@@ -548,7 +545,7 @@ def crash_site(s, parent, venue, o, flags, cop=None, ems=False, burning=True, ly
                      RightArm=P.arm(4, 14, 30, grip=0.1))
         else:
             dead(s, g, who.capitalize(), who, at, yaw)
-    # The drummer's right hand: at the side, a little below the hip, as laid down by lie().
+    # The drummer's right hand: at the side, a little below the hip.
     drummer = lying['drummer']
     yaw = math.radians(drummer[3])
     local = (0.3, 0.06, -0.78)

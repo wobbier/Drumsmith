@@ -488,6 +488,42 @@ bool VenueShow::BuildAround( World& inWorld, const TrackData& inTrack, const std
 }
 
 
+void VenueShow::CastBand( Band& outBand, VenuePlan& ioPlan, const VenueData& inVenue, const VenueRegistry::StoryStage& inStory,
+    const std::vector<BandRoster::Member>& inRoster )
+{
+    // Seed the unassigned seats from the set (FNV-1a, stable across platforms).
+    uint32_t hash = 2166136261u;
+    for( const char c : inStory.Set )
+    {
+        hash = ( hash ^ static_cast<uint8_t>( c ) ) * 16777619u;
+    }
+    outBand.CastSeed = inStory.Active() ? static_cast<int>( hash & 0x7fffffffu ) : -1;
+    // A touring act fills vacant seats. Hired members keep their full saved look
+    // on every song, including the accessories and palette of a custom body.
+    outBand.Picks = {};
+    for( const auto& guest : inStory.Guests )
+    {
+        outBand.Picks[guest.Member] = { guest.Body, guest.Skin, {}, {} };
+    }
+    for( const BandRoster::Member& member : inRoster )
+    {
+        const int index = BandRoster::StageMember( member.Seat );
+        if( index >= 0 && index < VenueData::MemberCount )
+        {
+            outBand.Picks[index] = { member.Body, member.Skin, member.Colors, member.Attachments };
+        }
+    }
+    // Resolve the keyboard spot once for the player, backline and camera crew.
+    // Story bookings use the hired keyboardist or a guest even on drum-only charts.
+    auto& keys = ioPlan.Members[VenueData::Keys];
+    if( keys.Present )
+    {
+        keys.Present = inStory.Active() ? outBand.Picks[VenueData::Keys].Model >= 0
+                                        : !inVenue.m_keysStrums.empty() || !inVenue.m_bandStates[VenueData::Keys].empty();
+    }
+}
+
+
 void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const EntityHandle& inHighwayCamera, const VenuePlan& inPlan )
 {
     const int setting = GameSettings::GetInstance().Venue;
@@ -506,6 +542,8 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
     {
         return;
     }
+    StagePreviewStory();
+    CastBand( m_band, m_plan, m_venue, VenueRegistry::Story(), BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) );
     Transform& root = m_root->GetComponent<Transform>();
     BuildStage( root );
     // Karaoke on the plan's lyric band (the LED wall's lower part, above the drummer's head).
@@ -530,30 +568,6 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
 
     float lastNote = 0.f;
     for( const NoteData& note : inTrack.m_noteData ) lastNote = std::max( lastNote, note.m_triggerTime );
-    // A story set is one band from its first song to its last, and their bodies on the road are
-    // theirs: the cast comes from the set (FNV-1a of its id, the same on every platform), not
-    // from the song. (--story stages a set for a preview only in BuildStory, later.)
-    {
-        static const std::string kPreviewSet = CommandLine::GetString( "--story" );
-        const std::string& set = VenueRegistry::Story().Active() ? VenueRegistry::Story().Set : kPreviewSet;
-        uint32_t hash = 2166136261u;
-        for( const char c : set )
-        {
-            hash = ( hash ^ static_cast<uint8_t>( c ) ) * 16777619u;
-        }
-        m_band.CastSeed = set.empty() ? -1 : static_cast<int>( hash & 0x7fffffffu );
-    }
-    // The members the player hired are on stage as the player made them, in every show; the
-    // seats nobody has are cast as above.
-    m_band.Picks = {};
-    for( const BandRoster::Member& member : BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) )
-    {
-        const int index = BandRoster::StageMember( member.Seat );
-        if( index >= 0 && index < VenueData::MemberCount )
-        {
-            m_band.Picks[index] = { member.Body, member.Skin, member.Colors, member.Attachments };
-        }
-    }
     m_band.Build( m_kit, &root, m_plan, m_venue, inTrack.m_noteData, m_beats, m_bpm );
     m_carried = {};
     if( setting >= 2 && m_plan.BuildCrowd )
@@ -868,8 +882,7 @@ void VenueShow::BuildStage( Transform& inRoot )
     }
     if( m_plan.BuildSet )
     {
-        const bool keys = !m_venue.m_keysStrums.empty() || !m_venue.m_bandStates[VenueData::Keys].empty();
-        m_set.Build( m_kit, inRoot, m_plan, keys && m_plan.HasMember( VenueData::Keys ), seed );
+        m_set.Build( m_kit, inRoot, m_plan, m_plan.HasMember( VenueData::Keys ), seed );
     }
     if( m_plan.BuildFx )
     {
@@ -1664,7 +1677,6 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     m_storyCaptions.clear();
     m_storyCue = -1.0;
     m_bandStoried = false;
-    StagePreviewStory();
     VenueRegistry::StoryStage& stage = VenueRegistry::Story();
     const std::vector<EntityHandle> noMarkers;
     m_beatProps.clear();
@@ -2773,6 +2785,7 @@ void VenueShow::BuildFigures()
         look.ModelPath = marker->Character;
         look.TexturePath = marker->Atlas;
         look.Height = std::clamp( marker->Height, 0.2f, 3.f );
+        look.TuckTail = marker->TuckTail;
         // Dressed as one of the band: whoever plays that part, as cast for the song (their own
         // look when nobody does).
         if( marker->As != VenueFigure::Dress::Own )

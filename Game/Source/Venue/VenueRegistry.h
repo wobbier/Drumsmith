@@ -134,6 +134,12 @@ public:
         std::vector<Moment> Moments;
         // A cue after which the song has no notes in this set (ProgressionStorySong::NotesUntil).
         std::string NotesUntil;
+        // Seat and look resolved against BandRoster for this performance only.
+        struct Guest
+        {
+            int Member, Body, Skin;
+        };
+        std::vector<Guest> Guests;
         bool Active() const { return !Set.empty(); }
         // The song has the flag: set before it, at its cue or in one of its moments.
         bool Has( const std::string& inFlag ) const
