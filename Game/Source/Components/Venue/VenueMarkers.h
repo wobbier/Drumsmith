@@ -2,7 +2,10 @@
 #include "ECS/Component.h"
 #include "ECS/ComponentDetail.h"
 #include "Math/Vector3.h"
+#include <memory>
 #include <string>
+
+class VenueVisualGroup;
 
 // Markers a venue author places in a Havana scene (.lvl) to say where the game puts things. They
 // are plain data: nothing here moves, spawns or draws anything; the venue loader reads them.
@@ -287,11 +290,25 @@ ME_REGISTER_COMPONENT_FOLDER( VenueFx, "Venue" )
 // A camera position the director can cut to. Position is the eye and the camera looks along the
 // entity's local +Z (the engine's forward axis, same as Camera and Light), so rotate it toward the
 // target as you would any camera.
+// A sequence can switch the visuals under a moving pivot without stopping its own clock.
+// Use held Shown keys. VenueScene binds the runtime group while the venue is playing.
+class VenueVisibility : public Component<VenueVisibility>
+{
+    ME_REFLECTABLE( VenueVisibility )
+public:
+    VenueVisibility() : Component( "VenueVisibility" ) {}
+    void Init() final {}
+    void OnPropertyChanged( const std::string& ) override;
+    float Shown = 1.f;
+    std::weak_ptr<VenueVisualGroup> Visuals;
+};
+ME_REGISTER_COMPONENT_FOLDER( VenueVisibility, "Venue" )
+
+
 // Story mode (Docs/Venue-Authoring.md -> Story props): shows this entity and its children only
 // while a story flag is set, or with WhenSet off only until it is. A set's songs set the flags:
-// the songs before the one playing from its start, the song's own at its cue. Hidden by scale (the
-// pivot is where it grows from) and by dimming the Lights under it. Everything under a hidden
-// group is still drawn (shrunk to a point) and updated unless the group is marked Cull.
+// the songs before the one playing from its start, the song's own at its cue.
+// A fade grows from the pivot and dims the lights. At the endpoint the visuals switch off.
 //
 // Mode Play leaves it shown and plays the Sequences on it and under it once when the flag lands
 // (a flag set before the song starts them at their end): the trailer slewing, a figure walking
@@ -313,10 +330,8 @@ public:
     float FadeSeconds = 0.75f;
     Motion Mode = Motion::Show;
     float Speed = 0.3f;
-    // Mode Show: while it is hidden the entity is switched off as well, so nothing under it is
-    // drawn, simulated or updated: for a group big enough to cost something shrunk away (a
-    // whole landscape). It is switched back on a few seconds before its flags show it again
-    // (VenueShow::UpdateStory), so its fires and loops are already running when they do.
+    std::weak_ptr<VenueVisualGroup> Visuals;
+    // Large groups can also sleep between cues. Their clocks wake before their visuals.
     bool Cull = false;
     // Mode Clock: the clips run at the song's rush_<percent> story flags instead of at one speed
     // (rush_100 is theirs, rush_300 three times it, turning from each flag to the next), still
@@ -373,7 +388,7 @@ ME_REGISTER_COMPONENT_FOLDER( VenueBeat, "Venue" )
 // Answers to how well the player is playing (VenueShow::Mood: 0 at their worst, 1 at their best,
 // from their recent hits and misses and their streak). Offset moves its entity there at the
 // worst playing (Cerberus falling behind the band), lerped back to where it rests at the best.
-// Show Good / Bad shows it (by scale, from its pivot, like a VenueStory) only while the mood is
+// Show Good / Bad shows it (with a fade from its pivot) only while the mood is
 // at or over Threshold / under it: a crowd that dances when the drums are right and one that is
 // thrown about when they aren't. Its own Sequence runs at Speed at the worst playing (1 at the
 // best). Particles and lights under it are not switched: keep a Good or Bad group to meshes and
@@ -384,6 +399,7 @@ class VenueMood : public Component<VenueMood>
 public:
     enum class Shown : int { Always = 0, Good, Bad };
 
+    std::weak_ptr<VenueVisualGroup> Visuals;
     VenueMood() : Component( "VenueMood" ) {}
     void Init() final {}
     Vector3 Offset = Vector3( 0.f, 0.f, 0.f );

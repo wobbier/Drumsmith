@@ -5,6 +5,7 @@
 #include "Venue/StringMotion.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/VenueLayout.h"
 #include "Venue/VenuePlan.h"
 #include "Venue/VenueTiming.h"
@@ -387,14 +388,13 @@ void Band::Clear()
 }
 
 
-void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vector3& outPosition, Vector3& outRotation, float& outScale, bool inBackline ) const
+bool Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vector3& outPosition, Vector3& outRotation, bool inBackline ) const
 {
     const Member& member = m_members[inIndex];
     const float t = std::max( inSeconds, 0.f );
     const float phase = member.Phase + static_cast<float>( inIndex ) * 1.7f;
     outPosition = member.Spot;
     outRotation = Vector3( 0.f, member.Yaw, 0.f );
-    outScale = 1.f;
     // Floor gear stays upright as they rise. Down hides it until the players sit up.
     // (Pulled: the kit and the keys go over with their players; an amp or a stand left on the
     // floor stays there until it is torn off it. Adrift: as floating.)
@@ -402,14 +402,12 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
         || ( inPose == StoryPose::Pulled && inIndex != VenueData::Drums && inIndex != VenueData::Keys );
     if( inBackline && stays )
     {
-        outScale = inPose == StoryPose::Floating || inPose == StoryPose::Adrift ? 0.001f : 1.f;
-        return;
+        return inPose != StoryPose::Floating && inPose != StoryPose::Adrift;
     }
     switch( inPose )
     {
     case StoryPose::Hidden:
-        outScale = 0.001f;
-        break;
+        return false;
     case StoryPose::Struck:
     {
         // The bolt hits the raised hand. A second jolt catches them on the rebound.
@@ -550,6 +548,7 @@ void Band::StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vecto
     default:
         break;
     }
+    return true;
 }
 
 
@@ -643,13 +642,13 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
         const float pitch = m_dive * ( target + ( target > 0.f ? 6.f * std::sin( m_fallSeconds * 0.5f + member.Phase ) : 0.f ) );
         const auto place = [u, index, inFrom, inFromSeconds, inTo, inToSeconds, this]( Transform& ioTransform, bool inBackline, float inPitch ) {
             Vector3 fromPosition, fromRotation, toPosition, toRotation;
-            float fromScale = 1.f, toScale = 1.f;
-            StoryPlacement( index, inFrom, inFromSeconds, fromPosition, fromRotation, fromScale, inBackline );
-            StoryPlacement( index, inTo, inToSeconds, toPosition, toRotation, toScale, inBackline );
+            const bool fromShown = StoryPlacement( index, inFrom, inFromSeconds, fromPosition, fromRotation, inBackline );
+            const bool toShown = StoryPlacement( index, inTo, inToSeconds, toPosition, toRotation, inBackline );
             const Vector3 position = fromPosition + ( toPosition - fromPosition ) * u;
             const Vector3 rotation = fromRotation + ( toRotation - fromRotation ) * u;
-            const float scale = fromScale + ( toScale - fromScale ) * u;
-            ioTransform.SetScale( Vector3( scale, scale, scale ) );
+            // The band pops in or out. Floor gear can also shrink away as the players float.
+            if( inBackline ) VenueDisplay::SetSize( ioTransform, ( fromShown ? 1.f - u : 0.f ) + ( toShown ? u : 0.f ) );
+            else VenueDisplay::SetShown( ioTransform.Parent, toShown );
             const Member& carried = m_members[index];
             if( inPitch == 0.f && !carried.Carried )
             {
@@ -713,13 +712,13 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             }
             loose.SetPosition( Vector3( at ) );
             loose.SetRotation( Quaternion( turned ) );
-            loose.SetScale( piece.Scale * size );
+            VenueDisplay::SetSize( loose, size, piece.Scale );
         }
         // UpdateVocals has already posed the lead stand. A story only takes
         // that transform over when the band leaves its feet or loses its gear.
         if( member.MicStand && ( index != VenueData::Vocals || m_air > 0.f || m_stripped >= 0.f || m_down > 0.f ) )
         {
-            float stand = std::max( 0.001f, 1.f - m_air );
+            float stand = 1.f - m_air;
             Transform& micStand = member.MicStand->GetComponent<Transform>();
             glm::vec3 at = member.MicStandAt.InternalVector;
             glm::quat turned = Axis( index == VenueData::Drums ? -65.f : 0.f, kY );
@@ -730,12 +729,13 @@ void Band::SetStoryState( StoryPose inFrom, float inFromSeconds, StoryPose inTo,
             }
             micStand.SetPosition( Vector3( at ) );
             micStand.SetRotation( Quaternion( turned ) );
-            micStand.SetScale( Vector3( stand, stand, stand ) );
+            VenueDisplay::SetSize( micStand, stand );
         }
         if( member.Rug )
         {
-            const float rug = std::max( 0.001f, 1.f - m_air );
-            member.Rug->GetComponent<Transform>().SetScale( Vector3( 1.1f * rug, 0.005f, 1.f * rug ) );
+            const float rug = 1.f - m_air;
+            VenueDisplay::SetShown( member.Rug, rug > 0.f );
+            if( rug > 0.f ) member.Rug->GetComponent<Transform>().SetScale( Vector3( 1.1f * rug, 0.005f, rug ) );
         }
     }
 
@@ -1599,7 +1599,7 @@ void Band::BuildVocals( VenueKit& inKit, Member& ioMember )
     {
         Transform& mic = ioMember.HandMic->GetComponent<Transform>();
         inKit.Prop( "Assets/Models/Instruments/Runtime/HandMic.obj", Vector3( 0.f, 0.f, 0.f ), 1.f, 0.f, &mic );
-        mic.SetScale( Vector3( 0.001f, 0.001f, 0.001f ) );
+        VenueDisplay::SetShown( ioMember.HandMic, false );
     }
     if( ioMember.SeatHeight > 0.f || !ioMember.Gear ) return;
     // Percussion for the vocal part's tambourine and cowbell sections, hidden until played. In
@@ -1618,7 +1618,7 @@ void Band::BuildVocals( VenueKit& inKit, Member& ioMember )
                 const float angle = 0.4f + 1.1f * static_cast<float>( jingle );
                 inKit.Piece( Shape::Cylinder, Vector3( 0.12f * std::cos( angle ), 0.f, 0.12f * std::sin( angle ) ), Vector3( 0.045f, 0.012f, 0.045f ), Vector3( 0.8f, 0.78f, 0.72f ), &tambourine );
             }
-            tambourine.SetScale( Vector3( 0.001f, 0.001f, 0.001f ) );
+            VenueDisplay::SetShown( ioMember.Tambourine, false );
         }
         ioMember.Cowbell = inKit.Group( "Cowbell", &group );
         if( ioMember.Cowbell )
@@ -1626,7 +1626,7 @@ void Band::BuildVocals( VenueKit& inKit, Member& ioMember )
             Transform& cowbell = ioMember.Cowbell->GetComponent<Transform>();
             inKit.Box( Vector3( 0.f, -0.06f, 0.f ), Vector3( 0.09f, 0.14f, 0.06f ), Vector3( 0.32f, 0.32f, 0.34f ), &cowbell );
             inKit.Box( Vector3( 0.f, 0.04f, 0.f ), Vector3( 0.03f, 0.08f, 0.03f ), Vector3( 0.1f, 0.1f, 0.1f ), &cowbell );
-            cowbell.SetScale( Vector3( 0.001f, 0.001f, 0.001f ) );
+            VenueDisplay::SetShown( ioMember.Cowbell, false );
         }
     }
     for( float x : { -0.6f, 0.6f } )
@@ -2159,7 +2159,7 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
                     m_kitDecay >= 0.f ? kDecayLinger : 1.f );
             }
             Puppet::PlacePiece( ioMember.Sticks[side], at, turned );
-            ioMember.Sticks[side]->GetComponent<Transform>().SetScale( size );
+            VenueDisplay::SetSize( ioMember.Sticks[side]->GetComponent<Transform>(), size );
         }
     }
 
@@ -2188,9 +2188,14 @@ void Band::UpdateDrums( Member& ioMember, double inSeconds, double inBeat, float
             {
                 transform.SetRotation( Quaternion( turned ) );
             }
-            if( inKeepTurn || gone )
+            // UpdateKit already applied impact squash to drums. Restore the hardware on seeks.
+            if( inKeepTurn || gone || inEntity == ioMember.Hardware )
             {
-                transform.SetScale( Vector3( size, size, size ) );
+                VenueDisplay::SetSize( transform, size );
+            }
+            else
+            {
+                VenueDisplay::SetShown( inEntity, true );
             }
         };
         for( int i = 0; i < static_cast<int>( m_kit.size() ); ++i )
@@ -2334,7 +2339,7 @@ void Band::UpdateStringed( Member& ioMember, int inIndex, double inSeconds, doub
         && Torn( ioMember.Group->GetComponent<Transform>(), m_stripped, snap, ioMember.Phase + 0.3f, guitarPosition, guitarRotation, guitarSize, &strain );
     if( ioMember.Instrument )
     {
-        ioMember.Instrument->GetComponent<Transform>().SetScale( Vector3( guitarSize, guitarSize, guitarSize ) );
+        VenueDisplay::SetSize( ioMember.Instrument->GetComponent<Transform>(), guitarSize );
     }
     if( taken )
     {
@@ -2883,7 +2888,7 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
     {
         // (Holding on to the bird with both hands, the mic is let go.)
         const bool micInHand = handheld && m_birdForm < 0.5f;
-        float micSize = micInHand ? 1.f : 0.001f;
+        float micSize = micInHand ? 1.f : 0.f;
         if( micInHand )
         {
             // From wherever the hand got to, the grille toward their mouth.
@@ -2896,15 +2901,14 @@ void Band::UpdateVocals( Member& ioMember, double inSeconds, double inBeat, floa
             }
             Puppet::PlacePiece( ioMember.HandMic, hand, turned );
         }
-        ioMember.HandMic->GetComponent<Transform>().SetScale( Vector3( micSize, micSize, micSize ) );
+        VenueDisplay::SetSize( ioMember.HandMic->GetComponent<Transform>(), micSize );
     }
-    // The instrument in the playing hand; hidden (shrunk) the rest of the time.
+    // Only the percussion instrument in the playing hand is on stage.
     const glm::quat spine = ioMember.Body.SpineRotation();
     // inGrip: the point of the prop (its own space) that sits in the palm.
     const auto hold = [&]( const EntityHandle& inProp, bool inShown, const glm::quat& inTurn, const glm::vec3& inGrip ) {
         if( !inProp ) return;
-        Transform& transform = inProp->GetComponent<Transform>();
-        transform.SetScale( inShown ? Vector3( 1.f, 1.f, 1.f ) : Vector3( 0.001f, 0.001f, 0.001f ) );
+        VenueDisplay::SetShown( inProp, inShown );
         if( inShown ) Puppet::PlacePiece( inProp, ioMember.Body.Hand( 0 ) - spine * inTurn * inGrip, spine * inTurn );
     };
     // The tambourine by its rim, its head up and toward the crowd, shaken about the grip; the
@@ -3153,7 +3157,7 @@ bool Band::Torn( Transform& inParent, float inSince, float inSnap, float inSeed,
     ioPosition += to * ( kGive + reach * ( 0.03f * u + 0.97f * std::pow( u, 2.6f ) ) );
     const glm::vec3 axis = glm::normalize( glm::vec3( std::sin( inSeed * 7.f ), std::cos( inSeed * 11.f ), std::sin( inSeed * 13.f + 1.f ) ) + glm::vec3( 0.f, 0.f, 0.01f ) );
     ioRotation = glm::angleAxis( ( 5.f + 7.f * wild ) * gone, axis ) * ioRotation;
-    outScale = u >= 1.f ? 0.001f : std::max( 1.f - VenueTiming::Smooth( ( u - 0.55f ) / 0.45f ), 0.001f );
+    outScale = u >= 1.f ? 0.f : 1.f - VenueTiming::Smooth( ( u - 0.55f ) / 0.45f );
     return true;
 }
 
@@ -3736,7 +3740,7 @@ void Band::UpdateKeys( Member& ioMember, double inSeconds, double inBeat, float 
         Transform& keyboard = ioMember.Keyboard->GetComponent<Transform>();
         keyboard.SetPosition( Vector3( at ) );
         keyboard.SetRotation( Quaternion( turned ) );
-        keyboard.SetScale( Vector3( size, size, size ) );
+        VenueDisplay::SetSize( keyboard, size );
     }
     ioMember.Body.Apply( pose );
     (void)inEnergy;
@@ -3773,7 +3777,7 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, con
                 stand.SetPosition( member.MicStandAt );
                 stand.SetRotation( Vector3( 0.f, 0.f, 0.f ) );
             }
-            stand.SetScale( Vector3( 1.f, 1.f, 1.f ) );
+            VenueDisplay::SetSize( stand, 1.f );
         }
         if( inSeconds > m_endTime && index != VenueData::Drums && m_stripped < 0.f )
         {

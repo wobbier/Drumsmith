@@ -11,6 +11,31 @@
 class Transform;
 class World;
 
+// Each group owns the visuals up to the next visibility marker. Only a change in effective
+// visibility touches components, even when several cues overlap under a hidden parent.
+class VenueVisualGroup
+{
+public:
+    void SetShown( bool inShown );
+
+private:
+    friend class VenueScene;
+    void Apply();
+    void Restore();
+    struct Target
+    {
+        EntityHandle Owner;
+        BaseComponent* ( *Component )( const EntityHandle& );
+        bool Disabled = false;
+    };
+    std::vector<Target> m_targets;
+    std::vector<std::shared_ptr<VenueVisualGroup>> m_children;
+    bool m_shown = true;
+    bool m_parentShown = true;
+    bool m_visible = true;
+};
+
+
 // A venue scene (Docs/Venue-and-Band.md): a .lvl authored in Havana, instanced under the show's
 // venue root (VenueLayout::kVenueOrigin) and read for its markers (Components/Venue). VenueShow
 // owns one; the scene's entities go with the venue (Clear, a room swap, the end of the song).
@@ -102,6 +127,8 @@ public:
     size_t EntityCount() const { return m_entityCount; }
 
 private:
+    void BindVisuals();
+    std::vector<std::shared_ptr<VenueVisualGroup>> m_visuals;
     std::vector<EntityHandle> m_roots;
     // The roots are the open scene's (Adopt), not this venue's to delete.
     bool m_adopted = false;

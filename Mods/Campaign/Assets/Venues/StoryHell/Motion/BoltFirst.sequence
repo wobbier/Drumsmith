@@ -6,88 +6,48 @@
  "Tracks": [
   {
    "Binding": "Body",
-   "Component": "Transform",
-   "Property": "Scale",
+   "Component": "VenueVisibility",
+   "Property": "Shown",
    "Keys": [
     {
      "Frame": 0,
      "Value": [
-      1,
-      1,
-      1,
+      1.0,
+      0,
+      0,
       0
      ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 3,
-     "Value": [
-      1,
-      1,
-      1,
-      0
-     ],
-     "Interpolation": "Linear"
+     "Interpolation": "Hold"
     },
     {
      "Frame": 4,
      "Value": [
-      0.001,
-      0.001,
-      0.001,
+      0.0,
+      0,
+      0,
       0
      ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 11,
-     "Value": [
-      0.001,
-      0.001,
-      0.001,
-      0
-     ],
-     "Interpolation": "Linear"
+     "Interpolation": "Hold"
     },
     {
      "Frame": 12,
      "Value": [
-      1,
-      1,
-      1,
+      1.0,
+      0,
+      0,
       0
      ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 17,
-     "Value": [
-      1,
-      1,
-      1,
-      0
-     ],
-     "Interpolation": "Linear"
+     "Interpolation": "Hold"
     },
     {
      "Frame": 18,
      "Value": [
-      0.001,
-      0.001,
-      0.001,
+      0.0,
+      0,
+      0,
       0
      ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 20,
-     "Value": [
-      0.001,
-      0.001,
-      0.001,
-      0
-     ],
-     "Interpolation": "Linear"
+     "Interpolation": "Hold"
     }
    ]
   }

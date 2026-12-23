@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drumsmith • GPU session</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 5%;max-width:1300px;background:#101217;color:#f0f2f5;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,.row,.metric{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,40px);letter-spacing:-.045em}h2{font-size:17px;margin-bottom:12px}
+small,time,#status{font:12px/1.6 ui-monospace,monospace;color:#a5b2c5}#status{color:#82edc3;white-space:nowrap}
+section{padding:20px;background:#191e26;border:1px solid #303745;border-radius:12px;min-width:0}
+main>div{min-width:0}main,.stats{display:grid;gap:16px;grid-template-columns:1.25fr 1fr;margin:20px 0}
+.stats{grid-template-columns:repeat(3,1fr)}strong{font-size:24px;letter-spacing:-.03em}
+progress{width:100%;height:6px;display:block;margin-top:12px;accent-color:#6adfba}
+#log{max-height:425px;overflow:auto}article{display:grid;grid-template-columns:70px 1fr;gap:8px;padding:10px 0;border-top:1px solid #303745}
+img{display:block;width:100%;border-radius:6px}#focus{font-size:18px;color:#96eac9;margin-bottom:16px}
+button{border:none;background:#282e39;color:#bdc8db;padding:6px 12px;cursor:pointer;border-radius:5px}button.active{background:#96eac9;color:#101217}
+#preview{background:#11151b;min-height:150px;display:grid;place-items:center;margin:12px 0;border-radius:6px}
+[hidden]{display:none!important}.pass{display:grid;grid-template-columns: minmax(90px,1.45fr) 1fr 61px 61px;align-items:center;gap:10px;margin-top:8px}.pass i{background:#91b3ff;height:7px;border-radius:4px}.pass span:last-child{text-align:right}
+table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:9px 0;border-top:1px solid #303745}th:first-child,td:first-child{text-align:left}
+@media(max-width:850px){main{grid-template-columns:1fr}.metric{display:grid;gap:1px}.stats{gap:6px}.stats section{padding:10px}strong{font-size:clamp(14px,4.3vw,18px);white-space:nowrap}body{padding:18px 3%}section{padding:14px}}
+#match{color:#96eac9;margin-top:6px;font-size:14px}.pass span{text-align:right}.pass span:first-child{text-align:left}
+.pass{font-size:13px}.pass i{display:block;margin:3px 0;height:5px}.pass i:last-child{background:#96eac9}
+#scenes,#tabs{display:flex;gap:3px;flex-wrap:wrap}.row{flex-wrap:wrap}#status{text-align:right;white-space:normal}#preview a{width:100%}
+#status.stale{color:#ffc687}#focus{font-size:16px;margin:4px 0}#caption{margin-top:12px;font-weight:650;color:var(--accent)}
+body{--accent:#96eac9;--tint:#223b36}body[data-version=before]{--accent:#a6c3ff;--tint:#24334a}
+#tabs button.active{background:var(--accent)}
+body[data-version=before] .comparison :is(th,td):nth-child(2),body[data-version=after] .comparison :is(th,td):nth-child(3),
+body[data-version=before] .pass span:nth-child(3),body[data-version=after] .pass span:nth-child(4){color:var(--accent);background:var(--tint);font-weight:700}
+body[data-version=before] .pass i:last-child,body[data-version=after] .pass i:first-child{opacity:.25}
+.pass span:not(:first-child),td:not(:first-child),th:not(:first-child){padding-inline:5px}
+#lighting,#results,#shadows{margin-bottom:16px}#lighting p,#results p{color:#b1c2dc;margin-bottom:10px}#shadows h2:not(:first-child){margin-top:18px}#shadows small+p{margin-top:8px}#shadows p{margin-bottom:12px;color:#bdc8db}table{font-size:14px}table+table{margin-top:12px}
+@media(max-width:470px){.pass{grid-template-columns:1fr 54px 54px}.pass div{display:none}button{padding:6px 8px}}
+@media(max-width:420px){table{font-size:12px}td:not(:first-child),th:not(:first-child){padding-inline:2px}}
+#geometry,#visibility{margin-bottom:16px}#geometry p,#visibility p{color:#b1c2dc;margin:8px 0}
+#modes{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px}
+#pacing{margin-bottom:16px}#pacing p{color:#b1c2dc;margin-bottom:10px}#pacing div{overflow-x:auto}
+#pacing table{font-size:13px}#pacing :is(td,th){padding:7px 3px}#pacing td small{display:block;white-space:nowrap}
+canvas{display:block;width:100%;height:auto;cursor:crosshair}#preview small{padding:6px}
+</style>
+<header><div><small>DRUMSMITH &nbsp; / &nbsp; FRAME PROFILING</small><h1>GPU session</h1></div><span id="status">Connecting</span></header>
+<small id="device"></small>
+<div class="stats"></div>
+<section><div class="row"><small id="event-time"></small><small id="updated"></small></div><p id="focus" aria-live="polite"></p></section>
+<main>
+<div><section><div class="row"><div id="scenes"></div><div id="tabs"></div></div><div id="modes"></div><p id="caption" aria-live="polite"></p><div id="preview"><small>Waiting for a frame</small></div><small id="view"></small><p id="match"></p></section>
+<section id="passes" hidden style="margin-top:16px"></section></div>
+<div><section id="visibility" hidden></section><section id="geometry" hidden></section><section id="pacing" hidden></section><section id="lighting" hidden></section><section id="results" hidden></section><section id="runs" hidden style="margin-bottom:16px"></section><section id="shadows" hidden></section><section><h2>Earlier updates</h2><div id="log"></div></section></div>
+</main>
+<small>Device sensors cover all apps. Timings and images update when each run finishes.</small>
+<script>
+const $=s=>document.querySelector(s)
+function el(tag,str){let e=document.createElement(tag);e.textContent=str;return e}
+const url=new URL(location.href), htmlVersion='__HTML_VERSION__'
+let active=url.searchParams.get('version')==='after'?'after':'before'
+let scene=url.searchParams.get('scene')||'steel'
+let mode=url.searchParams.get('view')||'frame'
+let latest, previous='', eventToken=''
+function buttons(id,options,current,change){
+  $(id).replaceChildren(...options.map(([key,label])=>{
+    const b=el('button',label)
+    b.className=key===current?'active':''
+    b.setAttribute('aria-pressed',String(key===current))
+    b.onclick=()=>{
+      change(key)
+      url.searchParams.set('version',active)
+      url.searchParams.set('scene',scene)
+      url.searchParams.set('view',mode)
+      history.replaceState(null,'',url)
+      render(latest)
+    }
+    return b
+  }))
+}
+function comparison(box,label,metrics,[before,after],format){
+  const t=el('table','')
+  t.className='comparison'
+  function row(values,tag='td'){
+    const tr=el('tr','')
+    for(const v of values)tr.append(el(tag,v))
+    t.append(tr)
+  }
+  row([label,'Before','After','Change'],'th')
+  for(const [key,name] of metrics){
+    let a=before?.[key], b=after?.[key]
+    let delta=a&&b!=null?(b/a-1)*100:null
+    row([name,a==null?'—':format(a,key),b==null?'—':format(b,key),delta==null?'—':(delta>0?'+':'')+delta.toFixed(1)+'%'])
+  }
+  box.append(t)
+}
+function timings(box,[before,after]){
+  if(!before&&!after){box.append(el('small','Waiting for gameplay runs with RenderDoc off.'));return}
+  comparison(box,'Milliseconds',[['gpu','GPU median'],['frame','Frame median'],['p95','Frame p95']],[before,after],v=>v.toFixed(2))
+  box.append(el('small',(before?.count||0)+' before / '+(after?.count||0)+' after · Frames 150–239 per run · RenderDoc off. Lower is better.'))
+}
+function noShadows(d){
+  const counts=d.shadows?.[scene]
+  return d.songs?.[scene]?.shadows===false||(counts?.before?.draws===0&&counts?.after?.draws===0)
+}
+function overall(d,key){
+  return [d.runs[key]?.[0],d.shadowRuns[key]?.[1]]
+}
+function songComparison(d){
+  const box=$('#passes')
+  box.hidden=false
+  box.replaceChildren()
+  const tests=d.pacing?.[scene]?.experiments
+  if(Array.isArray(tests)&&tests.length){
+    const table=el('table',''),head=el('tr','')
+    const ms=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+    for(const name of ['Experiment','Control','Test','Saved'])head.append(el('th',name))
+    table.append(head)
+    for(const test of tests){
+      if(!Number.isFinite(test?.control)||!Number.isFinite(test?.gpu))continue
+      const row=el('tr','')
+      row.append(el('td',test.label))
+      for(const number of [test.control,test.gpu,test.control-test.gpu])row.append(el('td',ms.format(number)))
+      table.append(row)
+    }
+    box.append(el('h2','Isolated tests · GPU median in ms'),table,
+               el('small','Each test has its own control. These temporary changes are outside the gameplay previews.'))
+    if(d.pacing[scene].experimentNote)box.append(el('p',d.pacing[scene].experimentNote))
+  }
+  function byShot(flag,title,measure,note){
+    if(!d.songs[scene][flag])return
+    const heading=el('h2','GPU median by shot · '+title)
+    if(box.childElementCount)heading.style.marginTop='18px'
+    box.append(heading)
+    const before={},after={},shots=[]
+    for(const [key,s] of Object.entries(d.songs)){
+      if(!s[flag])continue
+      shots.push([key,s.label||s.title||key])
+      const [a,b]=measure(key)
+      before[key]=a?.gpu
+      after[key]=b?.gpu
+    }
+    comparison(box,'Milliseconds',shots,[before,after],v=>v.toFixed(2))
+    box.append(el('small',note))
+  }
+  byShot('lightingTest','Stage 03',key=>d.lightingRuns?.[key]||[],'Materials and particles · Each result updates as runs finish.')
+  byShot('threeBuilds','Stages 01 + 02',key=>overall(d,key),'Original renderer → shaders and shadow indexing.')
+  const refs=['steel','drive'].map((key,i)=>{
+    const gpu=d.shadowRuns[key]?.[1]?.gpu
+    return gpu?(i?'Drive-In ':'Steel Mill ')+gpu.toFixed(2)+' ms':''
+  }).filter(Boolean)
+  if(refs.length)box.append(el('p','Earlier optimized shots · '+refs.join(' · ')))
+}
+function framePacing(data,venue){
+  const box=$('#pacing')
+  const modes=Array.isArray(data?.modes)?data.modes.filter(m=>m?.label):[]
+  box.hidden=!data?.status&&!modes.length
+  if(box.hidden)return
+  box.replaceChildren(el('h2','Frame pacing · '+venue))
+  if(data.status)box.append(el('p',data.status))
+  if(!modes.length)return
+  const scroll=el('div',''),table=el('table',''),head=el('tr','')
+  for(const title of ['Mode','Frame','p95','GPU','>33.33','Record'])head.append(el('th',title))
+  table.append(head)
+  const ms=v=>Number.isFinite(v)?v.toFixed(2):'—'
+  for(const m of modes){
+    const row=el('tr',''),name=el('td',m.label)
+    if(Number.isFinite(m.runs))name.append(el('small',m.runs+(m.runs===1?' run':' runs')))
+    const over=Number.isFinite(m.over)?m.over.toFixed(1)+'%':'—'
+    row.append(name)
+    for(const value of [ms(m.frame),ms(m.p95),ms(m.gpu),over,ms(m.submitAge)])row.append(el('td',value))
+    table.append(row)
+  }
+  scroll.append(table)
+  box.append(scroll,el('small','Times in ms · Median frame and GPU times, frame p95 and share over 33.33 ms. Record measures median time from simulation start to the end of backend command recording. Physical input latency requires a separate measurement.'))
+}
+function stages(d,venue){
+  const runs=$('#runs'), shadows=$('#shadows'), counts=d.shadows?.[scene], samples=d.shadowRuns?.[scene]||[]
+  const song=d.songs?.[scene]
+  const visibility=$('#visibility')
+  visibility.hidden=song?.visibilityTest!==true
+  if(!visibility.hidden){
+    visibility.replaceChildren(el('h2','05 · Visibility · '+venue))
+    if(song.visibilityStatus)visibility.append(el('p',song.visibilityStatus))
+    const pair=d.visibilityRuns?.[scene]||[]
+    if(pair.some(Boolean)){
+      const metrics=[['triangles','Triangles submitted'],['draws','Draw calls'],['gpu','GPU time (ms)']]
+      comparison(visibility,'Median',metrics,pair,(v,key)=>key==='gpu'?v.toFixed(2):v.toLocaleString())
+      visibility.append(el('small','Frames 150–239 · RenderDoc off. Single-run GPU timings are indicative only.'))
+    }else visibility.append(el('small','Waiting for gameplay runs with RenderDoc off.'))
+  }
+  const geometry=$('#geometry')
+  geometry.hidden=song?.geometryTest!==true
+  if(!geometry.hidden){
+    geometry.replaceChildren(el('h2','04 · Trees and vehicles · '+venue))
+    if(song.geometryStatus)geometry.append(el('p',song.geometryStatus))
+    timings(geometry,d.geometryRuns?.[scene]||[])
+    if(song.geometryCounts?.before&&song.geometryCounts?.after){
+      const metrics=[['trees','Tree triangles'],['clipped','Fully clipped draws'],['fragments','Tree fragments'],['shadows','Shadow triangles']]
+      comparison(geometry,'Fixed camera',metrics,[song.geometryCounts.before,song.geometryCounts.after],v=>v.toLocaleString())
+      geometry.append(el('small','RenderDoc · Depth and color combined for trees. Shadow counts include all casters.'))
+    }
+  }
+  framePacing(song&&d.pacing?.[scene],venue)
+  const lighting=$('#lighting')
+  lighting.hidden=song?.lightingTest!==true
+  if(!lighting.hidden){
+    lighting.replaceChildren(el('h2','03 · Materials and particles · '+venue),
+      el('p','Before includes the earlier shader changes and shadow indexing. After adds the new lighting and particle changes.'))
+    if(song.lightingStatus)lighting.append(el('p',song.lightingStatus))
+    if(typeof song.lightingMatched==='boolean'){
+      const check=el('p',song.lightingMatched?'✓ Stage 03 replay matched every RGB pixel.':'Stage 03 replay found RGB differences.')
+      check.style.color=song.lightingMatched?'#96eac9':'#ffc687'
+      lighting.append(check)
+    }
+    timings(lighting,d.lightingRuns?.[scene]||[])
+  }
+  const results=$('#results')
+  results.hidden=!song?.threeBuilds
+  if(!results.hidden){
+    results.replaceChildren(el('h2',(lighting.hidden?'All changes':'Stages 01 + 02')+' · '+venue),el('p','Original renderer → shader and shadow updates'))
+    timings(results,overall(d,scene))
+  }
+  if(!results.hidden||!lighting.hidden)songComparison(d)
+  runs.hidden=!!song&&!d.runs[scene].some(Boolean)
+  runs.replaceChildren(el('h2','01 · Shader timings · '+venue))
+  timings(runs,d.runs[scene])
+  shadows.hidden=!song&&!d.shadows&&!samples.some(Boolean)
+  shadows.replaceChildren(el('h2','02 · Shadow pass · '+venue))
+  const status=counts?.status||(!song&&d.shadows?.status)
+  if(status)shadows.append(el('p',status))
+  if(noShadows(d)){
+    if(!status)shadows.append(el('p','The capture contains no mesh shadow draws.'))
+  }else if(counts?.before||counts?.after){
+    const metrics=[['draws','Draws'],['triangles','Triangles'],['vertices','Vertex shader calls']]
+    if(counts.after?.gpu_ms!=null)metrics.push(['gpu_ms','Replay ms'])
+    comparison(shadows,'Shadows',metrics,[counts.before,counts.after],v=>v.toLocaleString(undefined,{maximumFractionDigits:2}))
+    if(counts.after?.gpu_ms!=null)shadows.append(el('small','Same poses and camera · RenderDoc counters slow both passes.'))
+    if(typeof counts.matched==='boolean'){
+      const result=el('p',counts.matched?'✓ D32 shadow maps matched exactly.':'D32 shadow maps differ.')
+      result.style.color=counts.matched?'#96eac9':'#ffc687'
+      shadows.append(result)
+    }
+  }
+  shadows.append(el('h2',song?'Full gameplay frame · Shadow change only':'Gameplay · Shadow change only'))
+  timings(shadows,samples)
+}
+function passes(info){
+  const box=$('#passes')
+  box.hidden=!info
+  if(!info)return
+  box.replaceChildren(el('h2','01 · Shader replay · RenderDoc'),el('small','Frame '+info.frame+' · '+info.draws.toLocaleString()+' draws · '+info.primitives.toLocaleString()+' triangles'))
+  const head=el('div','')
+  head.className='pass'
+  head.append(el('span','Selected passes'),el('div',''),el('span','Before'),el('span','After'))
+  box.append(head)
+  const peak=Math.max(...info.passes.flatMap(p=>p.slice(1)))
+  for(const [name,a,b] of info.passes){
+    const row=el('div',''),bars=el('div','')
+    row.className='pass'
+    for(const v of [a,b]){
+      const bar=el('i','')
+      bar.style.width=100*v/peak+'%'
+      bars.append(bar)
+    }
+    row.append(el('span',name),bars,el('span',a.toFixed(2)),el('span',b.toFixed(2)))
+    box.append(row)
+  }
+  box.append(el('small','Milliseconds with counters enabled · Three replays per shader version. Profiling slows the frame.'))
+}
+// Draw only the requested atlas. Each 1024² quadrant gets its own contrast range.
+// The pointer reads the original D32 values, including empty (cleared) texels.
+let atlasRequest, displayed=''
+function showPreview(d,venue,info){
+  const shadow=mode==='atlas', name=scene+'-paired-'+active, song=d.songs?.[scene]
+  const stage=shadow?null:mode==='visibility'?'visibility':mode==='frame'&&song?.geometryTest===true?'geometry':song?.lightingTest===true?'lighting':null
+  const labels={geometry:'04 · Trees and vehicles',lighting:'03 · Materials and particles',visibility:'05 · Visibility'}
+  const prefix=stage+'-'+scene+'-'
+  const hasFrame=song&&d.images[scene+'-'+active]
+  const key=shadow?name:stage?prefix+active:song?scene+'-'+(hasFrame?active:'frame'):(scene==='drive'?'drive-':'')+active
+  const waiting=stage==='lighting'&&(!d.images[prefix+'before']||!d.images[prefix+'after'])
+  const stamp=waiting?null:(shadow?d.atlases:d.images)?.[key]
+  const path='/'+key+(shadow?'.raw':'.png')+'?v='+stamp
+  const counts=d.shadows?.[scene]
+  const values=stage?d[stage+'Runs']?.[scene]:song?.threeBuilds?overall(d,scene):(song?d.shadowRuns:d.runs)[scene]
+  const current=values?.[active==='before'?0:1]
+  const gpu=current?.gpu
+  const metric=shadow?counts?.[active]?.vertices:gpu
+  const value=metric?(shadow?metric.toLocaleString()+' vertex shader calls':metric.toFixed(2)+' ms GPU median'):''
+  const label=shadow?'02 · Shadow atlas':stage?labels[stage]:song?.threeBuilds?'All changes':song?'02':'01'
+  const workload=stage==='visibility'&&current?current.triangles.toLocaleString()+' triangles · '+current.draws.toLocaleString()+' draws':''
+  const caption=[label,venue,active==='after'?'After':'Before',workload,value].filter(Boolean)
+  $('#caption').textContent=caption.join(' · ')
+  const shot=song?[song.venue,song.shot,song.time!=null?song.time+' s':''].filter(Boolean).join(' · '):d.session?.scene||''
+  $('#view').textContent=shadow?'Sun depth atlas · 2048 × 2048 · Cascades 1–4 in reading order. Each tile uses its own contrast range. Brighter is closer to the light.':shot
+  $('#match').textContent=shadow?(counts?.matched?'✓ All 4,194,304 depth values matched across the paired draws.':''):info?.matched?'✓ Both images look identical. Every RGB pixel and shadow depth value matched in this shader replay.':''
+  if(stage==='visibility'&&stamp){
+    $('#match').textContent=song.visibilityNote||'Separate gameplay launches can differ in motion and note positions. Single-run GPU timings are indicative only.'
+  }else if(stage==='geometry'&&stamp){
+    $('#match').textContent=song.geometryNote||'Fixed camera comparison. Gameplay timings include the note highway.'
+  }else if(stage==='lighting'&&stamp){
+    $('#match').textContent='Stage 03 gameplay screenshots come from separate launches. Motion and note positions can vary.'
+  }else if(song&&!shadow&&stamp){
+    const note=hasFrame?'Gameplay screenshots come from separate launches. Motion and note positions can vary.':'Preview from the capture. Gameplay screenshots appear as the benchmark runs finish.'
+    $('#match').textContent=note+(song.standardMatched===true?' Replaying the same frame with both versions of Standard.frag produced identical RGB pixels.':'')
+  }
+  if(displayed===path)return
+  displayed=path
+  atlasRequest?.abort()
+  const box=$('#preview')
+  if(!stamp){
+    box.replaceChildren(el('small',waiting?'Waiting for both stage 03 gameplay screenshots':shadow?'Waiting for a paired shadow capture':'Waiting for a frame'))
+  }else if(shadow){
+    const controller=atlasRequest=new AbortController()
+    box.replaceChildren(el('small','Loading shadow depths…'))
+    const timeout=setTimeout(()=>controller.abort(),10000)
+    drawAtlas(path,controller.signal).catch(()=>{
+      if(controller!==atlasRequest||displayed!==path)return
+      displayed=previous=''
+      box.replaceChildren(el('small','Depth read failed. Retrying…'))
+    }).finally(()=>clearTimeout(timeout))
+  }else{
+    const a=el('a',''),img=el('img','')
+    img.alt=venue+(stage?' '+labels[stage]+' gameplay frame, '+active:song?' representative gameplay frame':' gameplay frame, '+active+' shader changes')
+    img.onerror=()=>{
+      if(displayed!==path)return
+      displayed=previous=''
+      box.replaceChildren(el('small','Frame unavailable. Retrying…'))
+    }
+    a.href=img.src=path
+    a.target='_blank'
+    a.append(img)
+    box.replaceChildren(a)
+  }
+}
+async function drawAtlas(path,signal){
+  const response=await fetch(path,{signal,cache:'no-store'})
+  if(!response.ok)throw Error(response.status)
+  const depth=new Float32Array(await response.arrayBuffer())
+  if(signal.aborted)return
+  const size=2048, half=size/2
+  if(depth.length!==size*size)throw Error('Invalid atlas dimensions')
+  const canvas=el('canvas',''), readout=el('small','Point at a cascade to inspect its depth.')
+  canvas.width=canvas.height=size
+  canvas.setAttribute('aria-label','Four sun shadow cascades. Lighter colors indicate closer geometry.')
+  const ctx=canvas.getContext('2d',{alpha:false}), pixels=ctx.createImageData(size,size)
+  const lo=[1,1,1,1],hi=[0,0,0,0]
+  function tile(i){return (i>=size*half?2:0)+(i%size>=half?1:0)}
+  for(let i=0;i<depth.length;i++){
+    const z=depth[i],t=tile(i)
+    if(z<1){lo[t]=Math.min(lo[t],z);hi[t]=Math.max(hi[t],z)}
+  }
+  for(let i=0;i<depth.length;i++){
+    const z=depth[i],t=tile(i)
+    const v=z>=1?0:0.15+0.85*(hi[t]-z)/Math.max(hi[t]-lo[t],1e-9)
+    pixels.data[i*4]=11+192*v
+    pixels.data[i*4+1]=16+239*v
+    pixels.data[i*4+2]=24+222*v
+    pixels.data[i*4+3]=255
+  }
+  ctx.putImageData(pixels,0,0)
+  canvas.onpointermove=canvas.onpointerdown=e=>{
+    const rect=canvas.getBoundingClientRect()
+    const x=Math.floor((e.clientX-rect.left)*size/rect.width), y=Math.floor((e.clientY-rect.top)*size/rect.height)
+    if(x<0||x>=size||y<0||y>=size)return
+    const i=y*size+x
+    readout.textContent='Cascade '+(tile(i)+1)+' · ('+x+', '+y+') · '+(depth[i]===1?'Clear':'D32 '+depth[i].toFixed(8))
+  }
+  $('#preview').replaceChildren(canvas,readout)
+}
+function render(d){
+  latest=d
+  $('#device').textContent=d.session?.device||''
+  const g=d.gpu
+  $('.stats').replaceChildren(...[['GPU busy',g.busy,'%',100],['VRAM',g.memory,' MiB',g.capacity],['GPU temp',g.temp,' °C',100]].map(([label,v,unit,max])=>{
+    const box=el('section',''),line=el('div','')
+    line.className='metric'
+    line.append(el('small',label),el('strong',v==null?'—':v+unit))
+    box.append(line)
+    if(v!=null&&max){const p=el('progress','');p.max=max;p.value=v;p.setAttribute('aria-label',label);box.append(p)}
+    return box
+  }))
+  const event=d.events.at(-1), events=JSON.stringify(d.events)
+  if(events!==eventToken){
+    eventToken=events
+    $('#event-time').textContent='LATEST UPDATE'+(event?' · '+event.slice(0,8):'')
+    $('#focus').textContent=event?.slice(9)||'Ready'
+    $('#log').replaceChildren(...d.events.slice(0,-1).reverse().map(s=>{
+      const r=el('article','')
+      r.append(el('time',s.slice(0,8)),el('p',s.slice(9)))
+      return r
+    }))
+  }
+  const options=[['steel','Steel Mill'],['drive','Drive-In'],...Object.entries(d.songs||{}).map(([k,s])=>[k,s.label||s.title||k])]
+  if(!options.some(([key])=>key===scene))scene='steel'
+  const views=[['frame','Game frame']]
+  const selected=d.songs?.[scene]
+  if(selected?.geometryTest===true)views[0][1]='Trees and vehicles'
+  else if(selected?.visibilityTest===true&&selected.lightingTest===true)views[0][1]='Materials and particles'
+  if(selected?.visibilityTest===true)views.push(['visibility','Visibility'])
+  if(selected?.geometryTest===true&&selected.lightingTest===true)views.push(['lighting','Materials and particles'])
+  if(!noShadows(d))views.push(['atlas','Shadow atlas'])
+  if(!views.some(([id])=>id===mode))mode='frame'
+  const token=JSON.stringify([d.images,d.atlases,d.runs,d.session,d.shadows,d.shadowRuns,d.lightingRuns,d.geometryRuns,d.visibilityRuns,d.songs,d.pacing,active,scene,mode])
+  if(token===previous)return
+  document.body.dataset.version=active
+  const song=d.songs?.[scene], info=song?null:d.session?.[scene]
+  const venue=song?.title||options.find(([key])=>key===scene)[1]
+  $('#modes').hidden=views.length<2
+  buttons('#modes',views,mode,v=>mode=v)
+  buttons('#scenes',options,scene,v=>{
+    scene=v
+    if(mode==='visibility'&&d.songs?.[scene]?.visibilityTest===true)return
+    if(mode!=='atlas'||noShadows(d))mode='frame'
+  })
+  buttons('#tabs',[['before','Before'],['after','After']],active,v=>active=v)
+  showPreview(d,venue,info)
+  passes(info)
+  stages(d,venue)
+  previous=token
+}
+let request, nextPoll, error=''
+function clock(stamp){return new Date(stamp*1000).toLocaleTimeString()}
+function freshness(){
+  const stamp=latest?.updatedAt, sensor=latest?.sampledAt
+  const age=Math.max(0,Math.floor(Date.now()/1000-stamp))
+  const elapsed=age<60?age+'s':age<3600?Math.floor(age/60)+'m '+age%60+'s':Math.floor(age/3600)+'h '+Math.floor(age/60)%60+'m'
+  $('#updated').textContent=stamp?'Last data change '+clock(stamp)+' · '+elapsed+' ago':'Waiting for session data'
+  const stale=error||(sensor&&Date.now()/1000-sensor>8)
+  $('#status').classList.toggle('stale',Boolean(stale))
+  $('#status').textContent=(stale?'Stale · Reconnecting…':sensor?'● Live':'Connecting')+(sensor?' · Sensors '+clock(sensor):'')
+}
+async function tick(){
+  clearTimeout(nextPoll)
+  request?.abort()
+  const current=request=new AbortController()
+  const timeout=setTimeout(()=>current.abort(),5000)
+  try{
+    const response=await fetch('/live?t='+Date.now(),{cache:'no-store',signal:current.signal})
+    if(!response.ok)throw Error(response.status)
+    const data=await response.json()
+    if(request!==current)return
+    if(data.htmlVersion&&data.htmlVersion!==htmlVersion){location.reload();return}
+    render(data)
+    error=''
+  }catch{if(request===current)error='offline'}
+  finally{
+    clearTimeout(timeout)
+    if(request===current){
+      request=null
+      freshness()
+      nextPoll=setTimeout(tick,2000)
+    }
+  }
+}
+window.addEventListener('focus',tick)
+window.addEventListener('online',tick)
+window.addEventListener('pageshow',event=>{if(event.persisted)tick()})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+setInterval(freshness,1000)
+tick()
+</script></html>

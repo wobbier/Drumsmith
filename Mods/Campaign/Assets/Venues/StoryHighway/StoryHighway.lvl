@@ -95258,6 +95258,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -95370,6 +95374,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -95482,6 +95490,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -95594,6 +95606,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -95706,6 +95722,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -95818,6 +95838,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -95930,6 +95954,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -96042,6 +96070,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -96154,6 +96186,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -96266,6 +96302,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -96378,6 +96418,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -96490,6 +96534,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 1.0
     }
    ]
   },
@@ -96602,6 +96650,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -96714,6 +96766,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -96826,6 +96882,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -96938,6 +96998,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -97050,6 +97114,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -97162,6 +97230,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -97274,6 +97346,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -97386,6 +97462,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -97498,6 +97578,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -97610,6 +97694,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },
@@ -99456,6 +99544,10 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueVisibility",
+     "Shown": 0.0
     }
    ]
   },

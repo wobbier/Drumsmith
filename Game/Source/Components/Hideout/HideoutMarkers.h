@@ -71,7 +71,8 @@ ME_REGISTER_COMPONENT_FOLDER( HideoutItemSlot, "Hideout" )
 //            no music, a slow glow at Speed.
 //   Spin     turns about Axis at Speed degrees a second (a record, a fan).
 //   Breathe  scales by Amount along Axis, Speed breaths a second (a sleeping cat).
-//   Blink    the Light (or the scale, to nothing) on for Amount of every 1 / Speed seconds.
+//   Blink    the light or glow is on for a fraction Amount of each cycle at Speed Hz.
+//            Without either, the whole prop switches on and off.
 //   Bob      moves Amount metres along Axis on each beat (a speaker cone, a dancing toy), or
 //            Speed bobs a second without music.
 //   Pass     every 1 / Speed seconds (Phase: how far into that wait it starts), sweeps Amount

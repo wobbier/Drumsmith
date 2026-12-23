@@ -33,6 +33,14 @@ class HighwayContinuity(unittest.TestCase):
     def setUpClass(cls):
         cls.highway = scene('StoryHighway')
         cls.hell = scene('StoryHell')
+        cls.children = {}
+        for entity in cls.highway:
+            cls.children.setdefault(entity.get('Parent'), []).append(entity)
+
+    def descendants(self, root):
+        for child in self.children.get(root['GUID'], []):
+            yield child
+            yield from self.descendants(child)
 
     def test_moving_road_banks_as_one_surface(self):
         nodes = {e['GUID']: e for e in self.highway}
@@ -88,6 +96,46 @@ class HighwayContinuity(unittest.TestCase):
         singer, = [c for e in self.highway if e['Name'] == 'Singer on the bonnet'
                    for c in e['Components'] if c['Type'] == 'VenueFigure']
         self.assertEqual(singer['As'], 'Vocals')
+
+    def test_vehicle_visibility_follows_the_road_cues(self):
+        for name, flag, when_set, unless, model in (
+                ('Outside the work zone', 'ramp_ahead', False, 'jump_clear', 'Caprice'),
+                ('Freight pass', 'freight_pass', True, None, 'FreightCabover'),
+                ('Band rig (until wreck)', 'wreck', False, None, 'BandTrailer'),
+                ('Cruiser chasing (until wreck)', 'wreck', False, None, 'PatrolCruiser'),
+                ('Helicopter (until wreck)', 'wreck', False, None, 'JetRanger')):
+            with self.subTest(group=name):
+                root = named(self.highway, name)
+                marker = component(root, 'VenueStory')
+                self.assertEqual((marker['Flag'], marker['WhenSet'], marker.get('Unless')), (flag, when_set, unless))
+                self.assertEqual(marker.get('Mode', 'Show'), 'Show')
+                self.assertFalse(marker.get('Cull'))
+                self.assertTrue(any(c.get('Compact') and Path(c['ModelPath']).stem == model
+                                    for e in self.descendants(root) for c in e['Components'] if c['Type'] == 'Model'))
+
+    def test_hidden_police_models_keep_their_animation_and_light_parents_live(self):
+        reference = build.Scene('Police visibility')
+
+        for name, after, before, fade, cars, loop in (
+                ('Pursuit, pulled up', 'wreck', None, 0.2, 5, 'LightbarSpin'),
+                ('Close cruiser', None, 'cruiser_flips', 0.01, 1, 'WeaveClose'),
+                ('Flipped cruiser', 'cruiser_flips', None, 0.01, 1, 'FireLight'),
+                ('Roadblock', 'roadblock', None, 0.01, 2, 'LightbarSpin')):
+            with self.subTest(group=name):
+                gate = build.P.between(reference, None, name, after, before, fade).parent
+                root = named(self.highway, gate.name)
+                marker = component(root, 'VenueStory')
+                self.assertEqual(marker, component(gate.to_json(), 'VenueStory'))
+                self.assertFalse(marker.get('Cull'))
+                parts = [c for e in self.descendants(root) for c in e['Components']]
+                vehicles = [c for c in parts if c['Type'] == 'Model' and
+                            Path(c['ModelPath']).stem in ('PatrolCruiser', 'TrailDuster', 'Ranger')]
+                self.assertEqual(len(vehicles), cars)
+                self.assertTrue(all(c['Compact'] for c in vehicles))
+                self.assertTrue(any(c['Type'] == 'Light' for c in parts))
+                self.assertTrue(any(c['Type'] == 'Sequence' and c['PlayOnStart'] and c['Loop']
+                                    and Path(c['Clip']).stem == loop for c in parts))
+                self.assertFalse(any(c.get('Cull') for c in parts if c['Type'] == 'VenueStory'))
 
     def test_wreck_instances_include_every_part_and_rebind_the_flames(self):
         prefab = read(ASSETS.parent / build.MILE_66)

@@ -29742,7 +29742,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Son_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Son_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -29974,7 +29975,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Daughter_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Daughter_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -35109,7 +35111,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Son_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Son_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -35341,7 +35344,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Mother_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Mother_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -35573,7 +35577,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Daughter_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Daughter_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -35805,7 +35810,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Rigged/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Rigged/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -36037,7 +36043,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Mother_02/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Mother_02/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -36269,7 +36276,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/ShopKeeper_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/ShopKeeper_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -36501,7 +36509,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/SchoolBoy_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/SchoolBoy_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -36733,7 +36742,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/SchoolGirl_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/SchoolGirl_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -36965,7 +36975,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Son_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Son_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -37197,7 +37208,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Mother_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Mother_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -37429,7 +37441,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Daughter_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Daughter_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -37661,7 +37674,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Rigged/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Rigged/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -37893,7 +37907,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/Mother_02/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/Mother_02/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",
@@ -38125,7 +38140,8 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Models/People/Crowd/ShopKeeper_01/Torso.obj"
+     "ModelPath": "Assets/Models/People/Crowd/ShopKeeper_01/Torso.obj",
+     "Compact": true
     },
     {
      "Type": "Sequence",

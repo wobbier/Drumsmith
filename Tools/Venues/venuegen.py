@@ -369,10 +369,9 @@ class Scene:
     def story(self, name, parent, flag, when_set=True, fade=0.75, pos=(0, 0, 0), unless=None, cull=False):
         """A story-mode group (VenueStory): its children show only while the story flag is set
         (when_set False: only until it is set). They grow from the group's pivot, so put pos where
-        the thing stands. Plain Lights under it dim with it; a VenueShowLight under it is cued only
-        while it shows, and a ParticleSystem under it emits only while it shows. cull: switched
-        off as well while it is hidden (a hidden group is otherwise still drawn, shrunk to a
-        point, and updated): for a group as big as a landscape."""
+        the thing stands. Lights dim with the group and particle systems stop emitting while
+        it is hidden. Hidden groups keep their animation clocks running by default. Set cull
+        to suspend the whole group until shortly before its cue."""
         e = self.entity(name, parent, pos)
         data = {"Type": "VenueStory", "Flag": flag, "WhenSet": bool(when_set), "FadeSeconds": _r(fade)}
         if unless:
@@ -433,6 +432,21 @@ class Scene:
 
 def transform(pos=(0, 0, 0), rot=(0, 0, 0), scale=(1, 1, 1)):
     return {"Type": "Transform", "Position": vec(pos), "Rotation": vec(rot), "Scale": vec(scale)}
+
+
+def bind_visibility(entity, track):
+    """Give the live sequence target its frame-zero visibility before the first sample."""
+    return entity.add({"Type": "VenueVisibility", "Shown": track["Keys"][0]["Value"][0]})
+
+
+def visibility_track(keys, binding="Body", *, target=None):
+    """Discrete (frame, shown) keys for a clip slot or an inline sequence target."""
+    track = {"Binding": binding} if target is None else {"Target": target.guid}
+    track.update(Component="VenueVisibility", Property="Shown", Keys=[
+        {"Frame": frame, "Value": [float(shown), 0, 0, 0], "Interpolation": "Hold"} for frame, shown in keys])
+    if target is not None:
+        bind_visibility(target, track)
+    return track
 
 
 def write_venue_json(folder, name, scene_file, author="Drumsmith", preview=None, version=1, ambience=None):

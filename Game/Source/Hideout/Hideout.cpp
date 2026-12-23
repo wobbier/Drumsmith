@@ -734,7 +734,7 @@ void Hideout::ApplyBandName()
             continue;
         }
         const bool shown = part.Named == named;
-        part.Entity->GetComponent<Transform>().SetScale( shown ? part.Scale : part.Scale * 0.0001f );
+        if( part.Entity->IsActiveSelf() != shown ) part.Entity->SetActive( shown );
         if( TextRenderer* text = part.Entity->TryGetComponent<TextRenderer>() )
         {
             text->Text = name;
@@ -917,9 +917,9 @@ void Hideout::UpdateMotions( float inDeltaTime )
         {
             const float position = motion.Speed * m_time + motion.Phase;
             const bool on = position - std::floor( position ) < motion.Amount;
-            if( !shine( on ? 1.f : 0.f ) )
+            if( !shine( on ? 1.f : 0.f ) && motion.Entity->IsActiveSelf() != on )
             {
-                transform->SetScale( on ? motion.BaseScale : motion.BaseScale * 0.001f );
+                motion.Entity->SetActive( on );
             }
             break;
         }
@@ -1489,6 +1489,8 @@ bool Hideout::Load( bool inEvaluate )
         {
             continue;
         }
+        // A blinking prop can switch itself back on. Leave authored inactive props alone.
+        if( marker->Motion == HideoutMotion::Kind::Blink && ( !entity->IsActiveSelf() || !marker->IsEnabled() ) ) continue;
         Motion motion;
         motion.Entity = transform->Parent;
         motion.Kind = static_cast<int>( marker->Motion );
@@ -1530,7 +1532,7 @@ bool Hideout::Load( bool inEvaluate )
         {
             m_kickLogo = transform->Parent;
         }
-        if( HideoutBandName* marker = entity->TryGetComponent<HideoutBandName>() )
+        if( HideoutBandName* marker = entity->TryGetComponent<HideoutBandName>(); marker && marker->IsEnabled() && entity->IsActiveSelf() )
         {
             BandNamePart part;
             part.Entity = transform->Parent;

@@ -1,6 +1,11 @@
 #include "Venue/VenueScene.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/VenueRegistry.h"
+#include "Components/Animation/Sequence.h"
+#include "Components/Effects/ParticleSystem.h"
+#include "Components/Graphics/Mesh.h"
+#include "Components/Graphics/Model.h"
+#include "Components/Graphics/TextRenderer.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "Engine/World.h"
@@ -558,6 +563,7 @@ bool VenueScene::Load( World& inWorld, const std::string& inPath, Transform& inV
         Clear();
         return false;
     }
+    BindVisuals();
     const VenuePlan& plan = m_markers.Plan;
     int cued[6] = {};
     for( const ShowLight& light : m_markers.Lights )
@@ -583,6 +589,7 @@ bool VenueScene::Adopt( const std::vector<EntityHandle>& inRoots, Transform& inV
     }
     m_roots = inRoots;
     m_adopted = true;
+    BindVisuals();
     m_entityCount = inRoots.size();
     INFO_FMT( "[Venues]", "The open scene (\"%s\"): %d spots, %d crowd areas, %d camera spots, %d screens, %d cued lights, %d static%s",
         m_markers.Plan.Name.c_str(), m_markers.Spots, m_markers.CrowdAreas, m_markers.Cameras, m_markers.Screens, static_cast<int>( m_markers.Lights.size() ),
@@ -591,8 +598,125 @@ bool VenueScene::Adopt( const std::vector<EntityHandle>& inRoots, Transform& inV
 }
 
 
+void VenueVisibility::OnPropertyChanged( const std::string& )
+{
+    // Apply the switch on the same frame the sequence samples the key, including on a seek.
+    if( auto group = Visuals.lock() ) group->SetShown( !IsEnabled() || Shown > 0.f );
+}
+
+
+void VenueVisualGroup::SetShown( bool inShown )
+{
+    if( m_shown == inShown ) return;
+    m_shown = inShown;
+    Apply();
+}
+
+
+void VenueVisualGroup::Apply()
+{
+    const bool visible = m_parentShown && m_shown;
+    if( m_visible == visible ) return;
+    m_visible = visible;
+    for( Target& target : m_targets )
+    {
+        if( !target.Owner || ( visible && !target.Disabled ) ) continue;
+        if( target.Component )
+        {
+            BaseComponent* component = target.Component( target.Owner );
+            target.Disabled = !visible && component && component->IsEnabled();
+            if( component && component->IsEnabled() != visible ) component->SetEnabled( visible );
+        }
+        else
+        {
+            target.Disabled = !visible && target.Owner->IsActiveSelf();
+            if( target.Owner->IsActiveSelf() != visible ) target.Owner->SetActive( visible );
+        }
+    }
+    for( const auto& child : m_children )
+    {
+        child->m_parentShown = visible;
+        child->Apply();
+    }
+}
+
+
+void VenueVisualGroup::Restore()
+{
+    SetShown( true );
+    for( const auto& child : m_children ) child->Restore();
+}
+
+
+void VenueScene::BindVisuals()
+{
+    // Split the hierarchy at each independent condition. A child can finish a fade while
+    // hidden, but only the last condition to clear can bring its renderers back.
+    using Group = std::shared_ptr<VenueVisualGroup>;
+    const auto walk = [&]( auto&& visit, Transform& at, Group group ) -> void {
+        const EntityHandle& owner = at.Parent;
+        if( !owner ) return;
+        const auto bind = [&]( std::weak_ptr<VenueVisualGroup>& outGroup ) {
+            auto next = std::make_shared<VenueVisualGroup>();
+            ( group ? group->m_children : m_visuals ).push_back( next );
+            outGroup = group = next;
+        };
+        auto* story = owner->TryGetComponent<VenueStory>();
+        if( story && story->Mode == VenueStory::Motion::Show && !story->Flag.empty() )
+        {
+            bind( story->Visuals );
+        }
+        if( auto* mood = owner->TryGetComponent<VenueMood>(); mood && mood->Show != VenueMood::Shown::Always )
+        {
+            bind( mood->Visuals );
+        }
+        auto* animation = owner->TryGetComponent<VenueVisibility>();
+        if( animation ) bind( animation->Visuals );
+
+        if( group )
+        {
+            const auto add = [&]<class T>( T* component ) {
+                if( component ) group->m_targets.push_back( { owner, []( const EntityHandle& e ) -> BaseComponent* {
+                    return e->TryGetComponent<T>();
+                } } );
+            };
+            // Legacy models create Mesh children asynchronously. Switching their entity off
+            // covers later arrivals too. Compact models draw directly from their component.
+            auto* model = owner->TryGetComponent<Model>();
+            if( model && !model->IsCompact() && !animation && !owner->HasComponent<Sequence>() )
+            {
+                group->m_targets.push_back( { owner, nullptr } );
+            }
+            else
+            {
+                add( model );
+                add( owner->TryGetComponent<Mesh>() );
+            }
+            add( owner->TryGetComponent<TextRenderer>() );
+            add( owner->TryGetComponent<VenueFigure>() );
+            add( owner->TryGetComponent<VenueSpot>() );
+            add( owner->TryGetComponent<VenueHold>() );
+            add( owner->TryGetComponent<VenueCameraSpot>() );
+            // Leave the sun registered at zero intensity or the renderer supplies a fallback.
+            auto* light = owner->TryGetComponent<Light>();
+            if( light && light->LightType != Moonlight::LightType::Directional ) add( light );
+            // Story particles have their own emission and world-space tail logic.
+            if( owner->HasComponent<VenueAccent>() || animation ) add( owner->TryGetComponent<ParticleSystem>() );
+        }
+        for( Transform* child : at.GetChildren() ) if( child ) visit( visit, *child, group );
+        if( animation ) animation->OnPropertyChanged( "Shown" );
+    };
+    for( const auto& root : m_roots )
+    {
+        if( root ) if( auto* transform = root->TryGetComponent<Transform>() ) walk( walk, *transform, {} );
+    }
+}
+
+
 void VenueScene::Clear()
 {
+    if( m_adopted ) for( const auto& group : m_visuals ) group->Restore();
+    m_visuals.clear();
     for( EntityHandle& root : m_roots )
     {
         if( root && !m_adopted ) root->MarkForDelete();

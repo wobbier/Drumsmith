@@ -58,7 +58,7 @@ round a roll and UV.y from its dark root to its lit lip, so the meshes here only
 import math
 import random
 
-from venuegen import look_rotation
+from venuegen import look_rotation, visibility_track
 import story_event_horizon_mesh as em
 from story_event_horizon_mesh import Mesh, add, cross, mul, sub, unit
 from contact_fractal_mesh import archipelago_mesh, boundary_mesh, firmament_mesh
@@ -231,6 +231,20 @@ def track(entity, prop, keys):
 def sequence(entity, name, seconds, tracks, loop=False):
     entity.add({'Type': 'Sequence', 'Name': name, 'FrameRate': FPS, 'DurationFrames': int(round(seconds * FPS)),
                 'PlayOnStart': False, 'Loop': loop, 'Tracks': tracks})
+
+
+def vanish(entity, sizes, end, appear=None):
+    """Taper to the last visible frame. The rig stays live for seeks and retakes."""
+    scale = track(entity, 'Scale', sizes)
+    last = scale['Keys'][-1]
+    off = round(end * FPS)
+    frames = off - last['Frame']
+    if frames > 1:
+        # One frame short of zero, so the transform stays invertible even when hidden.
+        scale['Keys'].append({'Frame': off - 1, 'Value': [round(v / frames, 5) for v in last['Value']],
+                              'Interpolation': 'Linear'})
+    shown = [(0, True)] if appear is None else [(0, False), (round(appear * FPS), True)]
+    return [scale, visibility_track([*shown, (off, False)], target=entity)]
 
 
 def moved(s, parent, name, flag, mode='Play'):
@@ -812,8 +826,7 @@ class Wreck:
             fling = thrown_at
         if any(bow):
             steps = max(steps, 18)
-        rest = (0.001,) * 3 if appears else (1.0, 1.0, 1.0)
-        places, sizes, turns = [(0.0, pivot)], [(0.0, rest)], [(0.0, (0, 0, 0))]
+        places, sizes, turns = [(0.0, pivot)], [(0.0, (1.0, 1.0, 1.0))], [(0.0, (0, 0, 0))]
         start = max(delay - rattle, 0.02)
         if not appears and delay - start > 0.2:
             places.append((start, pivot))
@@ -823,8 +836,6 @@ class Wreck:
                 grow = i / n
                 places.append((start + (delay - start) * grow, add(pivot, tuple(rnd.uniform(-1, 1) * shake * grow for _ in range(3)))))
                 turns.append((start + (delay - start) * grow, tuple(rnd.uniform(-1, 1) * 30.0 * shake * grow for _ in range(3))))
-        if appears:
-            sizes.append((max(delay - 0.04, 0.01), rest))
         sizes.append((delay, (1.0, 1.0, 1.0)))
         tumble = tuple(rnd.uniform(-spin, spin) for _ in range(3))
         for i in range(steps + 1):
@@ -833,20 +844,18 @@ class Wreck:
             last = max(0.0, (u - 0.85) / 0.15)
             across = max((1.0 - 0.9 * u ** 1.5) * (1.0 - 0.97 * last), 0.002)
             along = max((1.0 + (stretch - 1.0) * u * u) * (1.0 - 0.95 * last), 0.02)
-            if i == steps:
-                # To nothing: the specks of everything the hole has taken, left lit at one place, are a star in its middle.
-                across = along = 0.0001
             place = add(pivot, add(mul(toward, reach * way(u)), mul(bow, bulge(u))))
             if fling:
                 place = add(place, mul(fling, flight * thrown_off(u)))
             places.append((at, place))
-            if i:
+            if 0 < i < steps:
                 sizes.append((at, (across, across, along)))
             turns.append((at, tuple(a * u ** 1.2 for a in tumble)))
         body = s.entity('(tumbling)', rig)
+        scale, shown = vanish(rig, sizes, delay + flight, delay if appears else None)
         rig.add({'Type': 'Sequence', 'Name': name, 'FrameRate': FPS, 'DurationFrames': int(round((delay + flight) * FPS)) + 2,
                  'PlayOnStart': False, 'Loop': False,
-                 'Tracks': [track(rig, 'Position', places), track(rig, 'Scale', sizes), track(body, 'Rotation', turns)]})
+                 'Tracks': [track(rig, 'Position', places), scale, track(body, 'Rotation', turns), shown]})
         # Undo the rig's aim, so what is under it stands as it was authored.
         level = s.entity('(level)', body, rot=(-rot[0], 0, 0))
         square = s.entity('(square)', level, rot=(0, -rot[1], 0))
@@ -1212,7 +1221,7 @@ def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
             for j in range(1, shakes):
                 places.append((loose + (delay - loose) * j / shakes, tuple(rnd.uniform(-1, 1) * 0.08 * j / shakes for _ in range(3))))
             sequence(piece, name + ' works loose', delay + 0.1, [
-                track(piece, 'Position', places), track(piece, 'Scale', [(0.0, (1, 1, 1)), (delay - 0.04, (1, 1, 1)), (delay, (0.0001,) * 3)])])
+                track(piece, 'Position', places), visibility_track([(0, True), (round(delay * FPS), False)], target=piece)])
             piece_of(piece)
             shaped(s, f'Ring {k + 1} light', piece, f'RingArcGlow{k + 1}.obj', lamp(colour, power))
             # ...and here instead: where the ring had it at that moment, going the way it was going. Its light is out.
@@ -1225,7 +1234,8 @@ def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
         flag, delay = since(first)
         charged = s.story(f'Ring {k + 1} charged', spin, 'fifth_ring_armed', True, 1.4)
         lost = moved(s, charged, f'Ring {k + 1}, its charge lost', flag)
-        sequence(lost, f'Ring {k + 1} loses its charge', delay + 0.1, [track(lost, 'Scale', [(0.0, (1, 1, 1)), (delay - 0.5, (1, 1, 1)), (delay - 0.15, (1.03,) * 3), (delay, (0.0001,) * 3)])])
+        sequence(lost, f'Ring {k + 1} loses its charge', delay + 0.1,
+                 vanish(lost, [(0.0, (1, 1, 1)), (delay - 0.5, (1, 1, 1)), (delay - 0.15, (1.03,) * 3)], delay))
         shaped(s, f'Charge nodes {k + 1}', lost, f'RingNodes{k + 1}.obj', lamp((0.75, 0.95, 1.0), 2.0))
         spill = s.story(f'Ring {k + 1} spill', spin, flags[k], True, 1.6, unless=flag)
         s.light(f'Ring {k + 1} spill', spill, (0, -ring_r[k] + 1.0, -2.0), 'Point', colour, 120.0 if k == 3 else 45.0, 12.0 if k == 3 else 8.0)
@@ -1237,13 +1247,14 @@ def gyro(s, wreck, parent, ring_c, ring_r, arcs, flags, lit, hole):
     pitch = math.degrees(math.atan2(math.hypot(d[0], d[2]), d[1]))
     done = RING_BREAKS[-1][1]
     beam = moved(s, armed, 'The beam', 'rings_taken')
-    sequence(beam, 'The beam goes out', done - T_RINGS + 0.4, [track(beam, 'Scale', [(0.0, (1, 1, 1)), (done - T_RINGS, (1, 1, 1)), (done - T_RINGS + 0.3, (0.0001,) * 3)])])
+    sequence(beam, 'The beam goes out', done - T_RINGS + 0.4,
+             vanish(beam, [(0.0, (1, 1, 1)), (done - T_RINGS, (1, 1, 1))], done - T_RINGS + 0.3))
     s.box('Pulse beam', beam, mul(d, 0.5), (0.22, length, 0.22), (0.8, 0.95, 1.0), rot=(pitch, 0, 0),
           emissive=(0.7, 0.92, 1.0), emissive_intensity=2.5, shadows=False, shape='Cylinder')
     core = moved(s, armed, 'The core', 'tremor')
-    sequence(core, 'The core swells', done - T_TREMOR + 0.5, [track(core, 'Scale', [
-        (0.0, (1, 1, 1)), (T_FALL - T_TREMOR, (1.5,) * 3), (T_TORN - T_TREMOR, (2.2,) * 3), (done - T_TREMOR, (3.2,) * 3), (done - T_TREMOR + 0.15, (6.0,) * 3),
-        (done - T_TREMOR + 0.4, (0.0001,) * 3)])])
+    sequence(core, 'The core swells', done - T_TREMOR + 0.5, vanish(core, [
+        (0.0, (1, 1, 1)), (T_FALL - T_TREMOR, (1.5,) * 3), (T_TORN - T_TREMOR, (2.2,) * 3),
+        (done - T_TREMOR, (3.2,) * 3), (done - T_TREMOR + 0.15, (6.0,) * 3)], done - T_TREMOR + 0.4))
     s.box('Pulse core', core, (0, 0, 0), (0.9, 0.9, 0.9), (1, 1, 1), emissive=(0.85, 0.97, 1.0),
           emissive_intensity=3.0, shadows=False, shape='Sphere')
     glow = s.story('Core light', array, 'fifth_ring_armed', True, 1.4, unless='rings_taken')
@@ -1389,8 +1400,11 @@ def wormhole(s, root):
         track(coming, 'Scale', [(0.0, (1, 1, 1)), (start, (1, 1, 1)), (start + 0.45 * END_COMES, (ring_wide,) * 3), (TUNNEL_SECONDS, (ring_wide,) * 3)])])
     shaped(s, 'Black disc', coming, 'WormEndDisc.obj', cloud(glow=0.0))
     shaped(s, 'Bright ring', coming, 'WormEndRing.obj', lamp((0.86, 0.88, 1.0), 12.0))
-    wall = s.entity('The black round it', coming, scale=(0.001,) * 3)
-    sequence(wall, 'The black spreads', TUNNEL_SECONDS, [track(wall, 'Scale', [(0.0, (0.001,) * 3), (start + 0.6, (0.001,) * 3), (start + 1.6, (1, 1, 1)), (TUNNEL_SECONDS, (1, 1, 1))])])
+    wall = s.entity('The black round it', coming)
+    reveal = round((start + 0.6) * FPS) + 1
+    sequence(wall, 'The black spreads', TUNNEL_SECONDS, [
+        track(wall, 'Scale', [(reveal / FPS, (1 / FPS,) * 3), (start + 1.6, (1, 1, 1))]),
+        visibility_track([(0, False), (reveal, True)], target=wall)])
     shaped(s, 'Black wall', wall, 'WormEndWall.obj', cloud(glow=0.0))
     by_ring = s.entity('The ring\'s light', coming, (0, 0, -3.0))
     dark_light(s, 'Ring light', by_ring, (0, 0, 0), 'Point', (0.8, 0.84, 1.0), 2600.0, 60.0)

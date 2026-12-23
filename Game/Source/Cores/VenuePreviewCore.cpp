@@ -18,6 +18,8 @@
 VenuePreviewCore::VenuePreviewCore()
     : Base( ComponentFilter().Requires<VenueInfo>() )
 {
+    // Sample animated visibility before posing a figure or swapping it for a static double.
+    RunsAfter( "SequenceCore" );
     // Added by the editor to the scene it has open: never written into the venue's .lvl.
     SetIsSerializable( false );
 }

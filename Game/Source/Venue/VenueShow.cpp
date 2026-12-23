@@ -142,6 +142,12 @@ void VenueShow::Clear()
     m_accentPlaying = false;
     m_accentBeat = -10000.;
     m_captureElapsed = 0.;
+    // A preview borrows the open scene. Leave any group we put to sleep awake again.
+    for( const StoryProp& prop : m_storyProps )
+    {
+        if( prop.Cull && prop.Entity && !prop.Entity->IsActiveSelf() ) prop.Entity->SetActive( true );
+    }
+    m_storyProps.clear();
     m_scene.Clear();
     m_kit.Clear();
     m_root = {};
@@ -161,7 +167,6 @@ void VenueShow::Clear()
     m_peaks.clear();
     m_finale = 1e9f;
     m_beatProps.clear();
-    m_storyProps.clear();
     m_storyParticles.clear();
     m_storyShowLights.clear();
     m_storyLights.clear();
@@ -1250,6 +1255,9 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     Vector3 surfer;
     const bool surferUp = m_crowd.SurferUp( surfer );
     m_director.FollowSurfer( surferUp, surfer );
+    // Resolve visibility before the band and director sample this frame's markers.
+    UpdateStory( seconds, inDeltaTime );
+    UpdateMoods( inDeltaTime );
     CarrySpots( inDeltaTime );
     UpdateHolds();
     m_band.Update( seconds, inDeltaTime, CrowdUp() ? m_crowd.Energy() : 0.6f, m_windVelocity );
@@ -1278,8 +1286,6 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     m_director.SetColorKeep( lights ? Vector3( 1.f, 1.f, 1.f ) : m_plan.ColorKeep );
     m_director.Update( seconds, inDeltaTime );
     UpdateShotSky();
-    UpdateStory( seconds, inDeltaTime );
-    UpdateMoods( inDeltaTime );
     UpdateBeats( seconds );
     UpdateAims( seconds );
     UpdateSounds( seconds );
@@ -1729,7 +1735,8 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
         prop.WhenSet = marker->WhenSet;
         prop.Fade = std::max( marker->FadeSeconds, 0.f );
         prop.Mode = marker->Mode;
-        prop.Cull = marker->Cull && marker->Mode == VenueStory::Motion::Show;
+        prop.Visuals = marker->Visuals.lock();
+        prop.Cull = marker->Cull && entity->IsActiveSelf() && marker->Mode == VenueStory::Motion::Show;
         prop.Rush = marker->Rush && marker->Mode == VenueStory::Motion::Clock;
         prop.Speed = std::clamp( marker->Speed, 0.01f, 1.f );
         Transform& transform = entity->GetComponent<Transform>();
@@ -1980,6 +1987,23 @@ bool VenueShow::StoryFlagSet( const std::string& inFlag, double inSeconds ) cons
 
 namespace
 {
+    // SetScale dirties the whole subtree. Only a visible fade needs to write it, including
+    // the single step back to the authored size when the transition finishes or is skipped.
+    void FadeVisuals( const std::shared_ptr<VenueVisualGroup>& inGroup, Transform& ioPivot,
+                      const Vector3& inScale, float inBefore, float inShown )
+    {
+        if( inGroup ) inGroup->SetShown( inShown > 0.f );
+        if( inShown > 0.f && inShown < 1.f )
+        {
+            ioPivot.SetScale( inScale * ( inShown * inShown * ( 3.f - 2.f * inShown ) ) );
+        }
+        else if( inBefore > 0.f && inBefore < 1.f )
+        {
+            ioPivot.SetScale( inScale );
+        }
+    }
+
+
     // A culled story group (VenueStory::Cull) is switched back on this long before it shows.
     constexpr double kStoryCullLead = 3.0;
 }
@@ -2016,8 +2040,9 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
             continue;
         }
         const float target = set == prop.WhenSet ? 1.f : 0.f;
-        // The first frame, and after a jump back (a retry), it is where it should be at once.
-        if( prop.Shown < 0.f || prop.Fade <= 0.f )
+        const float previous = prop.Shown;
+        // The first frame, and after a seek, it is where it should be at once.
+        if( prop.Shown < 0.f || prop.Fade <= 0.f || m_storyJumped )
         {
             prop.Shown = target;
         }
@@ -2026,16 +2051,13 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
             const float step = std::clamp( inDeltaTime, 0.f, 0.25f ) / prop.Fade;
             prop.Shown = target > prop.Shown ? std::min( target, prop.Shown + step ) : std::max( target, prop.Shown - step );
         }
-        const float eased = prop.Shown * prop.Shown * ( 3.f - 2.f * prop.Shown );
-        prop.Entity->GetComponent<Transform>().SetScale( prop.Scale * std::max( eased, 0.0001f ) );
+        if( previous != prop.Shown )
+        {
+            FadeVisuals( prop.Visuals, prop.Entity->GetComponent<Transform>(), prop.Scale, previous, prop.Shown );
+        }
         if( prop.Cull )
         {
-            // Shrunk to a point it is still every triangle and every update it ever was (hell's
-            // circles, waiting under the road, were three million triangles in every shot that
-            // looked down). Off, then, while it is hidden and stays hidden: back on kStoryCullLead seconds before its
-            // flags show it, still shrunk, so that its fires have smoke over them and its loops
-            // are under way when it does, and the work of switching it on is not in the frame
-            // it appears in.
+            // Large groups can sleep. Warm up the simulation with the visuals still disabled.
             const double soon = inSeconds + kStoryCullLead;
             const bool shownSoon = ( StoryFlagSet( prop.Flag, soon ) && ( prop.Unless.empty() || !StoryFlagSet( prop.Unless, soon ) ) ) == prop.WhenSet;
             const bool off = prop.Shown <= 0.f && target <= 0.f && !shownSoon;
@@ -2090,9 +2112,7 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
         }
         else
         {
-            // A local-space system's particles are drawn through its entity, which a hidden story
-            // shrinks to a point: they would stand there in a heap at full size, so they go (and
-            // come again with Play: a still cloud's one burst). World-space ones drift on.
+            // Clear local particles with their prop. Already emitted world particles drift on.
             if( system->SimulationSpace == ParticleSpace::Local )
             {
                 system->Restart();
@@ -2652,9 +2672,12 @@ void VenueShow::UpdateMoods( float inDeltaTime )
             // third of a second, so a good crowd and its bad twin cross over and never both stand.
             const bool good = mood >= marker->Threshold;
             const float target = ( good == ( marker->Show == VenueMood::Shown::Good ) ) ? 1.f : 0.f;
+            const float previous = prop.Shown;
             prop.Shown = prop.Shown < 0.f ? target : target > prop.Shown ? std::min( target, prop.Shown + dt / 0.35f ) : std::max( target, prop.Shown - dt / 0.35f );
-            const float eased = prop.Shown * prop.Shown * ( 3.f - 2.f * prop.Shown );
-            transform.SetScale( prop.Scale * std::max( eased, 0.0001f ) );
+            if( previous != prop.Shown )
+            {
+                FadeVisuals( marker->Visuals.lock(), transform, prop.Scale, previous, prop.Shown );
+            }
         }
         if( Sequence* sequence = prop.Entity->TryGetComponent<Sequence>(); sequence && marker->Speed != 1.f )
         {
@@ -2844,9 +2867,8 @@ void VenueShow::UpdateFigures( double inSeconds, float inDeltaTime )
         {
             continue;
         }
-        // A story group hides what is under it by scale: a figure shrunk away isn't drawn or
-        // posed at all (twenty people waiting for their scene would each be a skinned draw).
-        const bool shown = figure.Entity->GetComponent<Transform>().GetWorldScale().y > 0.01f;
+        const bool shown = marker->IsEnabled() && figure.Entity->IsActiveInHierarchy()
+            && figure.Entity->GetComponent<Transform>().GetWorldScale().y > 0.01f;
         figure.Body.Show( shown );
         if( !shown )
         {
@@ -2989,9 +3011,9 @@ void VenueShow::CarrySpots( float inDeltaTime )
             continue;
         }
         Transform& spot = entity->GetComponent<Transform>();
-        // Hidden with what carries it (a story group shrunk away, the rig gone at the wreck): the
-        // member stays where they were last.
-        if( spot.GetWorldScale().y < 0.5f )
+        // Leave the member in place while their carrier is hidden or fading out.
+        const VenueSpot* marker = entity->TryGetComponent<VenueSpot>();
+        if( !marker || !marker->IsEnabled() || !entity->IsActiveInHierarchy() || spot.GetWorldScale().y < 0.5f )
         {
             continue;
         }
@@ -3331,7 +3353,7 @@ void VenueShow::UpdateStoryStretch( double inSeconds )
 void VenueShow::UpdateHolds()
 {
     // The VenueHold markers on show: each has its member's hand (a later one in the scene takes
-    // it from an earlier one). One under a hidden VenueStory group is scaled away with it.
+    // it from an earlier one). A hidden group disables its holds.
     m_band.ReleaseHolds();
     if( !m_scene.IsLoaded() )
     {
@@ -3340,7 +3362,7 @@ void VenueShow::UpdateHolds()
     for( const EntityHandle& entity : m_scene.GetMarkers().Holds )
     {
         const VenueHold* hold = entity ? entity->TryGetComponent<VenueHold>() : nullptr;
-        if( !hold || !entity->IsActiveInHierarchy() )
+        if( !hold || !hold->IsEnabled() || !entity->IsActiveInHierarchy() )
         {
             continue;
         }
@@ -3416,7 +3438,7 @@ bool VenueShow::PullOnScreen( Vector3& outScreen )
 void VenueShow::UpdateStoryTaken( double inSeconds )
 {
     // The taken_ flags: the house goes a guest at a time, toward what pulls (Crowd::SetTaking).
-    if( !m_crowd.Taking() || !m_crowdFloor || !m_crowdFloor->IsActiveSelf() )
+    if( !m_crowd.Taking() || !m_crowdFloor || m_crowdShown == 0.f || !m_crowdFloor->IsActiveSelf() )
     {
         return;
     }
@@ -3494,7 +3516,7 @@ void VenueShow::UpdateStoryCrowd( double inSeconds, float inDeltaTime )
         m_crowdShown = target > m_crowdShown ? std::min( target, m_crowdShown + step ) : std::max( target, m_crowdShown - step );
     }
     const float eased = m_crowdShown * m_crowdShown * ( 3.f - 2.f * m_crowdShown );
-    m_crowdFloor->GetComponent<Transform>().SetScale( Vector3( std::max( eased, 0.0001f ) ) );
+    m_crowdFloor->GetComponent<Transform>().SetScale( Vector3( eased > 0.f ? eased : 1.f ) );
     const bool off = m_crowdShown <= 0.f;
     if( m_crowdFloor->IsActiveSelf() == off )
     {

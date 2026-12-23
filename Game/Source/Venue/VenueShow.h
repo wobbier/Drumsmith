@@ -277,6 +277,7 @@ private:
     void CarrySpots( float inDeltaTime );
     struct StoryProp
     {
+        std::shared_ptr<VenueVisualGroup> Visuals;
         EntityHandle Entity;
         std::string Flag;
         std::string Unless;     // a flag that takes Flag back while it is set (VenueStory::Unless)
@@ -296,8 +297,8 @@ private:
         // Mode Clock: run at the song's rush_ flags (VenueStory::Rush).
         bool Rush = false;
     };
-    // A ParticleSystem under Show props: it emits only while every one of them is shown (a hidden
-    // prop is only scaled away, which would leave its fire burning at its pivot), and starts over
+    // A ParticleSystem under Show props: it emits only while every one of them is shown (so a hidden
+    // prop cannot leave its fire burning at its pivot), and starts over
     // when they show, so a one-shot burst goes off as its flag lands.
     struct StoryParticles
     {

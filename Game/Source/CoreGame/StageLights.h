@@ -146,8 +146,8 @@ private:
     std::vector<EntityHandle> m_props;
     EntityHandle m_camera;
     Transform* m_root = nullptr;
-    // Strobe bars on the trusses (lamp faces only), and the laser fans over the crowd: each a
-    // thin bright bar from its projector, hidden (scaled to nothing) while the lasers are off.
+    // Strobe bars on the trusses (lamp faces only) and laser fans over the crowd.
+    // Each laser ray is a thin bright bar, inactive between cues.
     std::vector<EntityHandle> m_strobes;
     struct Laser
     {

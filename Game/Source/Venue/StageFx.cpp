@@ -1,5 +1,6 @@
 #include "Venue/StageFx.h"
 #include "Venue/VenueKit.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/VenuePlan.h"
 #include "Venue/VenueTiming.h"
 #include "Core/CommandLine.h"
@@ -163,9 +164,8 @@ StageFx::Pot StageFx::MakePot( VenueKit& inKit, Transform& inParent, const Vecto
     {
         inKit.Box( pot.Base + Vector3( 0.f, 0.1f, 0.f ), Vector3( 0.4f, 0.2f, 0.4f ) * inSize, Vector3( 0.03f, 0.03f, 0.03f ), &inParent );
     }
-    // (Hidden by scale until it burns: Update.)
     pot.Flame = inKit.Piece( Shape::Capsule, pot.Base, Vector3( 0.3f, 3.f, 0.3f ) * inSize, Vector3( 0.f, 0.f, 0.f ), &inParent, Vector3( 40.f, 16.f, 3.f ), false );
-    if( pot.Flame ) pot.Flame->GetComponent<Transform>().SetScale( Vector3( 0.0001f, 0.0001f, 0.0001f ) );
+    VenueDisplay::SetShown( pot.Flame, false );
     pot.Fire = Emitter( inKit, inParent, "Flame", pot.Base + Vector3( 0.f, 0.25f, 0.f ), up );
     if( ParticleSystem* fire = SystemOf( pot.Fire ) )
     {
@@ -701,22 +701,13 @@ void StageFx::Update( double inSeconds, float inDeltaTime, bool inGentle, float 
         hottest = std::max( hottest, burn );
         const float flicker = 0.85f + 0.15f * std::sin( static_cast<float>( inSeconds ) * 31.f + static_cast<float>( i ) * 2.f );
         const float height = 3.4f * burn * flicker * pot.Size;
-        if( pot.Flame )
+        VenueDisplay::SetShown( pot.Flame, height > 0.05f );
+        if( pot.Flame && height > 0.05f )
         {
             Transform& flame = pot.Flame->GetComponent<Transform>();
-            if( height > 0.05f )
-            {
-                const float width = ( 0.16f + 0.16f * burn ) * pot.Size;
-                flame.SetPosition( pot.Base + Vector3( 0.f, 0.2f + height * 0.5f, 0.f ) );
-                flame.SetScale( VenueKit::ScaleFor( Shape::Capsule, Vector3( width, height, width ) ) );
-            }
-            else
-            {
-                // Out of sight inside its base, wherever the pot stands (a raised one would
-                // show a column parked under it).
-                flame.SetPosition( pot.Base );
-                flame.SetScale( Vector3( 0.0001f, 0.0001f, 0.0001f ) );
-            }
+            const float width = ( 0.16f + 0.16f * burn ) * pot.Size;
+            flame.SetPosition( pot.Base + Vector3( 0.f, 0.2f + height * 0.5f, 0.f ) );
+            flame.SetScale( VenueKit::ScaleFor( Shape::Capsule, Vector3( width, height, width ) ) );
         }
         SetRate( pot.Fire, burn > 0.04f ? kFlameRate * std::min( 1.f, burn * 1.6f ) : 0.f );
         if( ParticleSystem* fire = SystemOf( pot.Fire ) )

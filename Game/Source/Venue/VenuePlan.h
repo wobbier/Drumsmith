@@ -238,13 +238,11 @@ struct VenuePlan
         // right. 0 keeps the picture level.
         float Roll = 0.f;
         // The marker it was read from, and the size that marker was carried at then (its world
-        // scale's largest axis; VenueScene::Collect). A place that isn't on show is scaled away
-        // (a story group hidden by VenueShow::UpdateStory, a VenueMood prop), and its spots with it.
+        // scale's largest axis, VenueScene::Collect). A hidden place disables its spots.
         // A spot with no marker (a plan built in code) is always there.
         EntityHandle Marker;
         float RestScale = 0.f;
-        // False while the spot's marker is scaled to under half that size: the director treats
-        // the spot as absent (it films a place that isn't there).
+        // Skip inactive spots and places still below half size during a transition.
         bool Shown() const;
         // The size a marker is carried at: its world scale's largest axis.
         static float ScaleOf( Transform& inMarker );

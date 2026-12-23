@@ -1,6 +1,7 @@
 #include "Venue/Crowd.h"
 #include "Venue/People.generated.h"
 #include "Venue/VenueKit.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/VenueTiming.h"
 #include "Components/Transform.h"
 #include <algorithm>
@@ -906,6 +907,13 @@ void Crowd::Take( const Vector3& inToward, double inSeconds )
         {
             continue;
         }
+        // Returning to any earlier point in the flight must bring this figure back.
+        VenueDisplay::SetShown( root->Parent, since < leaving.Flight );
+        if( since >= leaving.Flight )
+        {
+            leaving.Moved = true;
+            continue;
+        }
         const bool posed = i < m_people.size();
         MobFigure* figure = posed ? nullptr : &m_mob[i - m_people.size()];
         if( since < -kTakenStrain )
@@ -966,7 +974,7 @@ void Crowd::Take( const Vector3& inToward, double inSeconds )
             const float end = std::max( 0.f, ( u - 0.85f ) / 0.15f );
             const float across = std::max( ( 1.f - 0.9f * std::pow( u, 1.5f ) ) * ( 1.f - 0.97f * end ), 0.002f );
             const float length = std::max( ( 1.f + ( kTakenStretch - 1.f ) * u * u * align ) * ( 1.f - 0.95f * end ), 0.02f );
-            size = u >= 1.f ? glm::vec3( 0.0001f ) : leaving.Size * glm::vec3( across, length, across );
+            size = leaving.Size * glm::vec3( across, length, across );
         }
         // (The root is at the feet: they turn about their middle.)
         root->SetRotation( Quaternion( turned ) );

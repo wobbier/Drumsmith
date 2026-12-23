@@ -4,6 +4,7 @@
 #include "Components/Venue/VenueMarkers.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/StageFx.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/VenueScene.h"
 #include "ECS/ComponentDetail.h"
 #include "Engine/World.h"
@@ -52,6 +53,56 @@ namespace
 
         Transform& SceneRoot() { return Scene->GetComponent<Transform>(); }
     };
+}
+
+
+TEST_CASE( "Venue runtime props keep their own visibility under a hidden parent" )
+{
+    MiniVenue venue;
+    const EntityHandle prop = AddAt( *venue.Owner, venue.SceneRoot(), "Percussion", Vector3( 0.f ) );
+    const EntityHandle piece = AddAt( *venue.Owner, prop->GetComponent<Transform>(), "Jingle", Vector3( 0.f ) );
+    VenueDisplay::SetShown( prop, false );
+    venue.Owner->Simulate();
+    CHECK_FALSE( prop->IsActiveSelf() );
+    CHECK( piece->IsActiveSelf() );
+    CHECK_FALSE( piece->IsActiveInHierarchy() );
+
+    venue.Scene->SetActive( false );
+    VenueDisplay::SetShown( prop, true );
+    venue.Owner->Simulate();
+    CHECK( prop->IsActiveSelf() );
+    CHECK_FALSE( piece->IsActiveInHierarchy() );
+    venue.Scene->SetActive( true );
+    venue.Owner->Simulate();
+    CHECK( piece->IsActiveInHierarchy() );
+
+    venue.Scene->SetActive( false );
+    venue.Owner->Simulate();
+    VenueDisplay::SetShown( prop, false );
+    venue.Scene->SetActive( true );
+    venue.Owner->Simulate();
+    CHECK_FALSE( piece->IsActiveInHierarchy() );
+}
+
+
+TEST_CASE( "Venue runtime props leave the draw hierarchy after flight and return on seek" )
+{
+    MiniVenue venue;
+    const EntityHandle prop = AddAt( *venue.Owner, venue.SceneRoot(), "Wedge", Vector3( 0.f ) );
+    Transform& transform = prop->GetComponent<Transform>();
+    const Vector3 base( 0.3f, 0.17f, 0.225f );
+    VenueDisplay::SetSize( transform, 0.5f, base );
+    venue.Owner->Simulate();
+    CHECK( prop->IsActiveInHierarchy() );
+    CHECK( transform.GetScale().InternalVector == base.InternalVector * 0.5f );
+    VenueDisplay::SetSize( transform, 0.f, base );
+    venue.Owner->Simulate();
+    CHECK_FALSE( prop->IsActiveInHierarchy() );
+    CHECK( transform.GetScale().InternalVector == base.InternalVector * 0.5f );
+    VenueDisplay::SetSize( transform, 1.f, base );
+    venue.Owner->Simulate();
+    CHECK( prop->IsActiveInHierarchy() );
+    CHECK( transform.GetScale().InternalVector == base.InternalVector );
 }
 
 

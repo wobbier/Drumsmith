@@ -165,7 +165,11 @@ def person(s, parent, label, who, pos, yaw=0.0, pose='stand', bounce=None, pump=
     legs = BY + f'{who}_Legs_79.obj' if seated else PEOPLE + f'{who}/Legs.obj'
     s.entity('Legs', body).add({'Type': 'Model', 'ModelPath': legs})
     torso = s.entity('Torso', body, (0, .57 if seated else .8763, 0), (-4 if seated else 0, 0, 0))
-    torso.add({'Type': 'Model', 'ModelPath': PEOPLE + f'{who}/Torso.obj'})
+    torso_model = {'Type': 'Model', 'ModelPath': PEOPLE + f'{who}/Torso.obj'}
+    if pump:
+        # Keep the sequence and its arm bindings live while the torso renderer is hidden.
+        torso_model['Compact'] = True
+    torso.add(torso_model)
     s.entity('Head', torso, (0, .5727, -.0242)).add({'Type': 'Model', 'ModelPath': PEOPLE + f'{who}/Head.obj'})
     arm_rot = {'stand': ((4, 0, -6), (4, 0, 6)), 'arms_up': ((0, 0, -150), (0, 0, 150)),
                'seated': ((-38, 0, -8), (-38, 0, 8)), 'wave': ((4, 0, -6), (0, 0, 160))}[pose]

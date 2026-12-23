@@ -4,6 +4,7 @@
 #include "Venue/People.generated.h"
 #include "Venue/Puppet.h"
 #include "Venue/VenueKit.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/WindMotion.h"
 #include "Animation/IKSolver.h"
 #include "Components/Graphics/Mesh.h"
@@ -129,10 +130,7 @@ Transform* Performer::Root() const
 
 void Performer::Show( bool inShown )
 {
-    if( m_root && m_root->IsActiveSelf() != inShown )
-    {
-        m_root->SetActive( inShown );
-    }
+    VenueDisplay::SetShown( m_root, inShown );
 }
 
 
@@ -206,10 +204,7 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
         m_mouthTilt = kIdentity;
         m_mouth = inKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ), Vector3( 0.05f, 0.006f, 0.012f ), Vector3( 0.09f, 0.02f, 0.02f ), &root );
     }
-    if( m_mouth )
-    {
-        m_mouth->GetComponent<Transform>().SetScale( Vector3( 0.001f, 0.001f, 0.001f ) );
-    }
+    VenueDisplay::SetShown( m_mouth, false );
     m_body = inKit.Group( "Body", &root );
     if( !m_body )
     {
@@ -373,7 +368,7 @@ bool Performer::Bind( Model& inModel )
         joint( fur.RightEar, "FoxEar.R" );
         joint( fur.Crest, "FoxCrest" );
         joint( fur.Jaw, "FoxJaw" );
-        // These rigid pieces have their own pivots buried inside the chest and ear.
+        // The suit is a single skinned draw. These private joints deform that mesh in place.
         const auto hide = [&]( const char* name ) {
             if( Transform* node = inModel.GetNodeTransform( inModel.FindNode( name ) ) ) node->SetScale( 0.0001f );
         };
@@ -891,13 +886,14 @@ void Performer::Apply( const Pose& inPose )
     if( m_fur ) m_fur->Voice.Target = inPose.Mouth;
     if( m_mouth )
     {
-        // Hidden (shrunk) while shut: the face has its own closed mouth.
+        // The face has its own closed mouth.
         const float open = std::clamp( inPose.Mouth, 0.f, 1.f );
+        VenueDisplay::SetShown( m_mouth, open > 0.02f );
+        if( open <= 0.02f ) return;
         // The shaped mouth is its full width and depth already, a unit tall, leaning with the face.
         const float height = 0.006f + 0.028f * open;
         Puppet::PlacePiece( m_mouth, m_bones[Head].Position + m_headRotation * m_look.Mouth.InternalVector, m_headRotation * m_mouthTilt );
-        m_mouth->GetComponent<Transform>().SetScale( open <= 0.02f ? Vector3( 0.001f, 0.001f, 0.001f )
-            : m_mouthShaped ? Vector3( 1.f, height, 1.f )
+        m_mouth->GetComponent<Transform>().SetScale( m_mouthShaped ? Vector3( 1.f, height, 1.f )
             : VenueKit::ScaleFor( Moonlight::MeshType::Cube, Vector3( 0.05f, height, 0.012f ) ) );
     }
 }

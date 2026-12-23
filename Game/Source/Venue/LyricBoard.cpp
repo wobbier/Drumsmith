@@ -1,6 +1,7 @@
 #include "Venue/LyricBoard.h"
 #include "Venue/LyricFont.generated.h"
 #include "Venue/VenueKit.h"
+#include "Venue/VenueDisplay.h"
 #include "Components/Transform.h"
 #include "Materials/StandardMaterial.h"
 #include "Resource/ResourceCache.h"
@@ -82,8 +83,9 @@ void LyricBoard::Build( VenueKit& inKit, Transform& inRoot, const Vector3& inCen
         row.Glyphs.reserve( Lyrics::kMaxLine + 8 );
         for( size_t i = 0; i < Lyrics::kMaxLine + 8; ++i )
         {
-            EntityHandle glyph = inKit.Piece( Moonlight::MeshType::Plane, Vector3( 0.f, row.Y, 0.f ), Vector3( 0.001f, 1.f, 0.001f ), Vector3( 0.f, 0.f, 0.f ), &group, Vector3( 0.f, 0.f, 0.f ), false, "Glyph" );
+            EntityHandle glyph = inKit.Piece( Moonlight::MeshType::Plane, Vector3( 0.f, row.Y, 0.f ), Vector3( 1.f ), Vector3( 0.f, 0.f, 0.f ), &group, Vector3( 0.f, 0.f, 0.f ), false, "Glyph" );
             if( !glyph ) continue;
+            VenueDisplay::SetShown( glyph, false );
             // The plane lies in XZ facing +y: stand it up facing the crowd (-z).
             glyph->GetComponent<Transform>().SetRotation( Quaternion::FromEulerDegrees( Vector3( -90.f, 0.f, 0.f ) ) );
             if( StandardMaterial* material = VenueKit::MaterialOf( glyph ) )
@@ -149,15 +151,21 @@ void LyricBoard::Show( Row& ioRow, const std::string& inText, size_t inLit )
     {
         const EntityHandle& glyph = ioRow.Glyphs[i];
         if( !glyph ) continue;
-        StandardMaterial* material = VenueKit::MaterialOf( glyph );
-        Transform& transform = glyph->GetComponent<Transform>();
         const bool shown = i < inText.size() && inText[i] != ' ';
-        if( i < inText.size() && relayout )
+        if( relayout ) VenueDisplay::SetShown( glyph, shown );
+        if( !shown )
         {
+            if( relayout && i < inText.size() ) pen += GlyphOf( inText[i] ).Advance * height;
+            continue;
+        }
+        StandardMaterial* material = VenueKit::MaterialOf( glyph );
+        if( relayout )
+        {
+            Transform& transform = glyph->GetComponent<Transform>();
             const LyricFont::Glyph& g = GlyphOf( inText[i] );
             const float width = g.Advance * height;
             transform.SetPosition( Vector3( pen + width * 0.5f, ioRow.Y, 0.f ) );
-            transform.SetScale( VenueKit::ScaleFor( Moonlight::MeshType::Plane, shown ? Vector3( width, 1.f, height ) : Vector3( 0.001f, 1.f, 0.001f ) ) );
+            transform.SetScale( VenueKit::ScaleFor( Moonlight::MeshType::Plane, Vector3( width, 1.f, height ) ) );
             pen += width;
             if( material )
             {
@@ -166,13 +174,9 @@ void LyricBoard::Show( Row& ioRow, const std::string& inText, size_t inLit )
                 material->SetOffset( Vector2( g.U, g.V + g.Height ) );
             }
         }
-        else if( !shown && relayout )
-        {
-            transform.SetScale( VenueKit::ScaleFor( Moonlight::MeshType::Plane, Vector3( 0.001f, 1.f, 0.001f ) ) );
-        }
         if( material )
         {
-            material->SetEmissiveColor( !shown ? Vector3( 0.f, 0.f, 0.f ) : ioRow.Next ? kPreview : i < inLit ? kSung : kUnsung );
+            material->SetEmissiveColor( ioRow.Next ? kPreview : i < inLit ? kSung : kUnsung );
         }
     }
 }

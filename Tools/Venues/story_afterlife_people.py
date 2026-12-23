@@ -312,8 +312,7 @@ def frame(s, group, pivot):
 
 def gated(s, parent, name, flag, when_set=True, fade=0.75, pivot=(0, 0, 0), cull=False):
     """A VenueStory group grown from pivot, with a child in venue space to put things under.
-    cull: switched off while it is hidden (venuegen Scene.story), for a place too big to draw
-    shrunk to a point."""
+    Set cull to suspend updates while hidden, as for a whole landscape."""
     return frame(s, s.story(name, parent, flag, when_set, fade, pivot, cull=cull), pivot)
 
 

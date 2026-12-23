@@ -325,7 +325,7 @@ private:
     // Something torn away toward the pull (SetPull), in its parent's space: inSince seconds after
     // the flag that takes it, it lets go at inSnap. Before that it strains toward the pull and
     // shakes (ioPosition moved, false returned: still held); after, it is gone down the line to
-    // the pull, tumbling, and shrinks to nothing (true; outScale its size, 0.001 once gone).
+    // the pull, tumbling, and shrinks to nothing (true, outScale reaches zero at the end of flight).
     // outStrain is how hard it is being pulled before it goes, 0 to 1. inLinger: how many times
     // as long as usual it takes to get there.
     bool Torn( Transform& inParent, float inSince, float inSnap, float inSeed, glm::vec3& ioPosition, glm::quat& ioRotation, float& outScale, float* outStrain = nullptr, float inLinger = 1.f ) const;
@@ -370,8 +370,8 @@ private:
     // How far the singer is a dark shape against the light (the plea's hand up into it, 0 to 1),
     // as last applied.
     float m_backlit = 0.f;
-    // A member's group placed for a story pose (position, euler rotation, scale).
-    void StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vector3& outPosition, Vector3& outRotation, float& outScale, bool inBackline = false ) const;
+    // Place a member's group for a story pose and report whether the pose shows it.
+    bool StoryPlacement( int inIndex, StoryPose inPose, float inSeconds, Vector3& outPosition, Vector3& outRotation, bool inBackline ) const;
     // Adds the StandardMaterials under inRoot that m_ghosted doesn't have yet; true if any were new.
     bool GatherGhosted( Transform& inRoot, bool inSinger = false, Transform* inBody = nullptr );
     float m_ghost = 0.f;

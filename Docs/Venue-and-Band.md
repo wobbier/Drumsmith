@@ -26,6 +26,8 @@ The concert under the note highway: a stage with a band playing the song, a crow
 | `Game/Source/Venue/StageFx.h/.cpp` | Effects, all particle systems: flame pots, spark fountains, CO2 jets, confetti cannons, dry ice, dust, fireworks |
 | `Game/Source/Venue/VenueLayout.h` | The floor plan: venue origin, stage size, member spots, crowd area |
 | `Game/Source/Venue/VenueKit.h/.cpp` | Spawns primitive pieces (full sizes in, primitive scale worked out) and deletes them on `Clear` |
+| `Game/Source/Venue/VenueDisplay.h` | Switches runtime props on and off, including at the end of visible shrink animations |
+| `VenueVisualGroup` in `VenueScene.cpp` | Combines nested story, mood and sequence visibility. Switches render components or legacy model entities only when visibility changes |
 | `Game/Source/Venue/Performer.h/.cpp` | A band member's body: the rigged character posed through its skeleton (spine and head by angles, arms and legs by two-bone IK, hands that turn and grip) |
 | `Assets/Models/People/BodyType1_Rigged.fbx` | A character, one of eight in the folder: Synty Polygon Town figures on one Rigify human skeleton, exported from Blender; their UVs index the Town atlases in `Assets/Models/Venue` |
 | `Assets/Models/People/Demons/BodyType1_Demon_01.fbx` | The demon: a goth succubus built from Mother_02 on the same skeleton by `Game/Tools/MakeDemon.py` (Blender), with horns, wings and a tail that follow the head, chest and hips. Her UVs index her own palette beside her (`_A` pale, `_B` crimson, `_C` ash), not the Town atlases, so she is outside the cast list: a `VenueFigure` names her `Character` and `Atlas` (six stand on the balustrade of hell's staircase). Turnarounds in `Art/People/Demon_01` |

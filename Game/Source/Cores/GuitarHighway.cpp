@@ -157,13 +157,9 @@ void GuitarHighway::SetBeats( const std::vector<std::pair<double, bool>>& inBeat
 
 void GuitarHighway::Remove( EntityHandle& ioEntity )
 {
-    // Gone this frame, not when the deletion is processed next frame.
+    // World::Simulate drains deletions before render prep. A seek spawns fresh visuals.
     if( ioEntity )
     {
-        if( Transform* transform = ioEntity->TryGetComponent<Transform>() )
-        {
-            transform->SetScale( 0.f );
-        }
         ioEntity->MarkForDelete();
     }
     ioEntity = EntityHandle();
@@ -525,9 +521,15 @@ void GuitarHighway::UpdateSustain( double inTimeMs )
         const EntityHandle& tail = m_visuals[static_cast<size_t>( sustaining )].Tails[fret];
         if( tail )
         {
-            Transform& transform = tail->GetComponent<Transform>();
-            transform.SetPosition( Vector3( LaneX( fret ), kTailY, centre ) );
-            transform.SetScale( Vector3( kTailWidth * 1.25f, 0.03f, length ) );
+            // The visual clock can reach the end before the judge, then move back.
+            const bool shown = length > 0.f;
+            if( tail->IsActiveSelf() != shown ) tail->SetActive( shown );
+            if( shown )
+            {
+                Transform& transform = tail->GetComponent<Transform>();
+                transform.SetPosition( Vector3( LaneX( fret ), kTailY, centre ) );
+                transform.SetScale( Vector3( kTailWidth * 1.25f, 0.03f, length ) );
+            }
             m_pads[fret].Flash = std::max( m_pads[fret].Flash, 0.6f );
         }
     }

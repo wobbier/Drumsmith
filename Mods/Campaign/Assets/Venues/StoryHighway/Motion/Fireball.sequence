@@ -77,6 +77,43 @@
      "Interpolation": "SmoothStep"
     }
    ]
+  },
+  {
+   "Binding": "Body",
+   "Component": "VenueVisibility",
+   "Property": "Shown",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Value": [
+      0.0,
+      0,
+      0,
+      0
+     ],
+     "Interpolation": "Hold"
+    },
+    {
+     "Frame": 1,
+     "Value": [
+      1.0,
+      0,
+      0,
+      0
+     ],
+     "Interpolation": "Hold"
+    },
+    {
+     "Frame": 66,
+     "Value": [
+      0.0,
+      0,
+      0,
+      0
+     ],
+     "Interpolation": "Hold"
+    }
+   ]
   }
  ]
 }

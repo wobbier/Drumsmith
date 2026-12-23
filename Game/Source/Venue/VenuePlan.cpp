@@ -2,6 +2,7 @@
 #include "Venue/VenueLayout.h"
 #include "Venue/VenueTiming.h"
 #include "Components/Transform.h"
+#include "Components/Venue/VenueMarkers.h"
 #include "ECS/Entity.h"
 #include <algorithm>
 #include <cmath>
@@ -746,10 +747,12 @@ Vector3 VenuePlan::CameraSpot::RolledUp( const Vector3& inForward, float inRoll 
 
 bool VenuePlan::CameraSpot::Shown() const
 {
-    if( RestScale <= 0.f || !Marker )
+    if( !Marker )
     {
         return true;
     }
+    const VenueCameraSpot* spot = Marker->TryGetComponent<VenueCameraSpot>();
+    if( !Marker->IsActiveInHierarchy() || ( spot && !spot->IsEnabled() ) ) return false;
     Transform* transform = Marker->TryGetComponent<Transform>();
-    return !transform || ScaleOf( *transform ) >= RestScale * 0.5f;
+    return RestScale <= 0.f || !transform || ScaleOf( *transform ) >= RestScale * 0.5f;
 }

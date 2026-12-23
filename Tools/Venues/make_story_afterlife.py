@@ -39,7 +39,7 @@ import story_afterlife_hive as HIVE  # noqa: E402
 import story_afterlife_people as P  # noqa: E402
 import story_afterlife_rescue as RES  # noqa: E402
 import story_afterlife_road as ROAD  # noqa: E402
-from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
+from venuegen import Scene, bind_visibility, look_rotation, venue_folder, visibility_track, write_venue_json  # noqa: E402
 
 # Colours.
 LINE_WHITE = (0.85, 0.85, 0.8)
@@ -1309,11 +1309,12 @@ def highway():
         s.light('Work light', works, mast, 'Spot', (1.0, 0.95, 0.85), 260.0, 30, rot=look_rotation(mast, (0.5, 0.8, z + 2.0)), inner=30, outer=62)
     # The barrels' lamps, every other one, flashing in two alternating sets.
     for phase in (0, 1):
-        on, off = (1, 1, 1), (0.001, 0.001, 0.001)
-        keys = [(0, on), (11, on), (12, off), (23, off), (24, on)] if phase == 0 else [(0, off), (11, off), (12, on), (23, on), (24, off)]
+        shown = visibility_track([(0, phase == 0), (12, phase == 1), (24, phase == 0)])
+        flash_clip = P.clip(V, f'Flasher{phase}', 24, [shown])
         for k in range(phase, 11, 2):
             for side in (-1, 1):
-                flasher = P.looping(s, works, 'Barrel lamp', P.clip(V, f'Flasher{phase}', 24, [P.track('Scale', keys)]), (side * 5.35, 1.12, -4.0 - k * 9.6))
+                flasher = P.looping(s, works, 'Barrel lamp', flash_clip, (side * 5.35, 1.12, -4.0 - k * 9.6))
+                bind_visibility(flasher, shown)
                 s.box('Barrel lamp', flasher, (0, 0, 0), (0.16, 0.2, 0.16), (1, 0.55, 0.0), emissive=(1.0, 0.5, 0.0), emissive_intensity=10.0, shape='Sphere', shadows=False)
     # Keep a pool of light on the asphalt during the jump. The headlamps and
     # stage lights leave the road with the rig, losing the gap under the tyres.
@@ -1338,9 +1339,12 @@ def highway():
     # The explosion: a fireball up off the trailer and gone in two seconds, a ring of fire along
     # the road, and everything it throws.
     boom = add3(W, add3(WRECK_AT, (4.0, 0, 6)))
+    # Frame zero is also the pose held before 'wreck'. Keep the smooth blast curve.
+    shown = visibility_track([(0, False), (1, True), (66, False)])
     ball_clip = P.clip(V, 'Fireball', 66, [P.track('Scale', [(0, (0.05, 0.05, 0.05)), (7, (13, 10, 13)), (30, (10, 12, 10)), (66, (0.01, 0.01, 0.01))], 'SmoothStep'),
-                                           P.track('Position', [(0, (0, 0, 0)), (66, (0, 9, 0))], 'SmoothStep')])
+                                           P.track('Position', [(0, (0, 0, 0)), (66, (0, 9, 0))], 'SmoothStep'), shown])
     ball = P.play(s, world, 'Fireball', 'wreck', ball_clip, (boom[0], 3.0, boom[2]))
+    bind_visibility(ball, shown)
     see_through(s.box('Fireball', ball, (0, 0, 0), (1, 1, 1), FIRE, emissive=FIRE, emissive_intensity=14.0, shape='Sphere', shadows=False), 0.85, additive=True)
     see_through(s.box('Fireball core', ball, (0, 0, 0), (0.62, 0.62, 0.62), (1, 0.9, 0.6), emissive=(1, 0.9, 0.6), emissive_intensity=24.0, shape='Sphere', shadows=False), 1.0, additive=True)
     # The blast's light: there for two seconds (the clip parks it far underground before and after).
@@ -1500,7 +1504,7 @@ def hell():
     # cover_ flags fill the sky as they go up). The set's Earth is a couple of hundred metres down
     # and would stand in front of that cloud: it is hidden from 'earth_lost' (over the tops, once
     # the cloud has closed over it) until 'earth_back' (they have been thrown back down through
-    # it, under its base again). Culled, not only shrunk away: it is gone for over a minute.
+    # it, under its base again). Sleep the simulation for the minute it is gone.
     EARTH_DROP, PLUNGE = 400.0, 5.44
     # Where heaven is: not straight overhead (a camera looking straight up has no horizon: the
     # picture rolled as it tilted, and the gates came out upside down) but GATE_UP degrees up
@@ -1550,8 +1554,7 @@ def hell():
             if f <= f1:
                 return -EARTH_DROP + y0 + (y1 - y0) * (f - f0) / max(f1 - f0, 1)
         return 0.0
-    # (Hidden is shrunk to nothing about its pivot: far below, or a toy Earth would hang at their
-    # feet. At once both ways: it goes inside the cloud, and is back as they come out under it.)
+    # Switch instantly as the cloud closes over the Earth and as they come out below it.
     away = (0, -3000, 0)
     crash = P.frame(s, s.story('The Earth (not from in or over the cloud)', crash, 'earth_lost', False, 0.0, away, unless='earth_back', cull=True), away)
     # (From here on 'crash' is the Earth: everything on it goes down with it and comes back.)
@@ -1665,13 +1668,14 @@ def hell():
     s.light('Refusal', no, (0, 18, 3), 'Point', (1.0, 0.12, 0.06), 7000.0, 70, fog=CIR.FOG)
     # And out of it the bolt, down the way they came up, onto the hand the singer holds against
     # it: lightning, so it is there for a few frames, gone, and strikes again by another path
-    # (two bolts, each shown and shrunk away to the strike by its own clip, 0.6 s in all).
+    # (two bolts, each switched by its own clip, 0.6 s in all).
     struck = (PLEA_EYES[0] + 0.05, PLEA_EYES[1] + 0.35, PLEA_EYES[2] + 0.4)
-    on, off = (1, 1, 1), (0.001, 0.001, 0.001)
-    flickers = (('BoltFirst', 11, [(0, on), (3, on), (4, off), (11, off), (12, on), (17, on), (18, off), (20, off)]),
-                ('BoltAgain', 23, [(0, off), (5, off), (6, on), (10, on), (11, off), (20, off)]))
+    flickers = (('BoltFirst', 11, [(0, True), (4, False), (12, True), (18, False)]),
+                ('BoltAgain', 23, [(0, False), (6, True), (11, False)]))
     for i, (name, seed, keys) in enumerate(flickers):
-        flicker = P.play(s, denied, f'The bolt {i}', 'denied', P.clip(V, name, 20, [P.track('Scale', keys)]), struck)
+        shown = visibility_track(keys)
+        flicker = P.play(s, denied, f'The bolt {i}', 'denied', P.clip(V, name, 20, [shown]), struck)
+        bind_visibility(flicker, shown)
         away = tuple(g - c for g, c in zip(GATE_AT, struck))
         A.model(s, flicker, 'Bolt', A.bolt(V, seed), away, look_rotation(GATE_AT, struck), (1.5, 1.5, math.dist(GATE_AT, struck)),
                 A.mat(V, 'Glow', (0, 0, 0), glow=(1.0, 0.85, 0.8), power=22.0, additive=True, both=True), shadows=False)
@@ -1689,8 +1693,14 @@ def hell():
 
     # The impact ('fell'): they smash through the road. A flash, and the asphalt bursting up and
     # out round them, chunks and dust, as the road goes on up past them.
+    def impact_flash(parent, label, name, peak, end, pos):
+        shown = visibility_track([(0, True), (end, False)])
+        scale = P.track('Scale', [(0, (1, 1, 1)), (peak, (1.3,) * 3), (end - 1, (1.3 / (end - peak),) * 3)])
+        body = P.play(s, parent, label, 'fell', P.clip(V, name, end, [scale, shown]), pos)
+        return bind_visibility(body, shown)
+
     smash = P.between(s, root, 'The impact', 'fell', None, 0.0, (0, 1, 3))
-    flash = P.play(s, smash, 'The impact, its flash', 'fell', P.clip(V, 'ImpactFlash', 18, [P.track('Scale', [(0, (1, 1, 1)), (4, (1.3, 1.3, 1.3)), (18, (0.001, 0.001, 0.001))])]), (0, 1.0, 3))
+    flash = impact_flash(smash, 'The impact, its flash', 'ImpactFlash', 4, 18, (0, 1.0, 3))
     A.glow_card(s, flash, V, 'Impact flash', (0, 0, 0), 9.0, (1.0, 0.85, 0.6), 4.0, (90, 0, 0))
     A.particles(s, smash, 'Asphalt thrown up', (0, 0.6, 3), Shape='Sphere', ShapeRadius=3.0, Lifetime=[1.0, 2.2], Speed=[8, 26], Size=[0.12, 0.45], StartColor=[0.1, 0.1, 0.11],
                 StartColor2=[0.32, 0.3, 0.27], EndColor=[0.06, 0.06, 0.06], Gravity=2.5, Drag=0.3, NoiseStrength=1.0, Blend='Alpha', Lit=False, EmissionRate=0, BurstCount=220,
@@ -2229,7 +2239,7 @@ def hell():
                 Speed=[6, 12], Size=[0.03, 0.06], StartColor=[0.85, 0.93, 1.0], StartColor2=[0.6, 0.78, 1.0], EndColor=[0.4, 0.55, 1.0], Intensity=3.0, Gravity=-30.0,
                 Drag=0.0, Blend='Additive', EmissionRate=220, MaxParticles=90, Alignment='Stretched', StretchFactor=0.06, FadeIn=0.03)
     breaks = P.gated(s, force, 'The kit breaks the road', 'fell', True, 0.0, BIRD_NOSE)
-    burst = P.play(s, breaks, 'Its flash', 'fell', P.clip(V, 'KitImpactFlash', 15, [P.track('Scale', [(0, (1, 1, 1)), (3, (1.3, 1.3, 1.3)), (15, (0.001, 0.001, 0.001))])]), BIRD_NOSE)
+    burst = impact_flash(breaks, 'Its flash', 'KitImpactFlash', 3, 15, BIRD_NOSE)
     A.glow_card(s, burst, V, 'Kit flash', (0, 0, 0), 2.6, (0.9, 0.95, 1.0), 2.2)
     ring = P.play(s, breaks, 'The ring of force', 'fell', P.clip(V, 'ForceRing', 20, [P.track('Scale', [(0, (0.2, 0.2, 0.2)), (6, (6, 6, 6)), (20, (14, 14, 14))])]), (BIRD_NOSE[0], 0.15, BIRD_NOSE[2]))
     def force_ring(m):

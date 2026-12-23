@@ -6,15 +6,15 @@
  "Tracks": [
   {
    "Binding": "Watch",
-   "Component": "Transform",
-   "Property": "Scale",
+   "Component": "VenueVisibility",
+   "Property": "Shown",
    "Keys": [
     {
      "Frame": 0,
      "Value": [
       1.0,
-      1.0,
-      1.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"
@@ -22,9 +22,9 @@
     {
      "Frame": 1,
      "Value": [
-      0.0001,
-      0.0001,
-      0.0001,
+      0.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"
@@ -33,15 +33,15 @@
   },
   {
    "Binding": "Body",
-   "Component": "Transform",
-   "Property": "Scale",
+   "Component": "VenueVisibility",
+   "Property": "Shown",
    "Keys": [
     {
      "Frame": 0,
      "Value": [
-      0.0001,
-      0.0001,
-      0.0001,
+      0.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"
@@ -50,8 +50,8 @@
      "Frame": 1,
      "Value": [
       1.0,
-      1.0,
-      1.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"
@@ -59,9 +59,9 @@
     {
      "Frame": 179,
      "Value": [
-      0.0001,
-      0.0001,
-      0.0001,
+      0.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"
@@ -70,15 +70,15 @@
   },
   {
    "Binding": "Clap",
-   "Component": "Transform",
-   "Property": "Scale",
+   "Component": "VenueVisibility",
+   "Property": "Shown",
    "Keys": [
     {
      "Frame": 0,
      "Value": [
-      0.0001,
-      0.0001,
-      0.0001,
+      0.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"
@@ -87,8 +87,8 @@
      "Frame": 179,
      "Value": [
       1.0,
-      1.0,
-      1.0,
+      0,
+      0,
       0
      ],
      "Interpolation": "Hold"

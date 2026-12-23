@@ -165,7 +165,7 @@ class Bellwoods(unittest.TestCase):
             # The eased loops flank a skinned walk. Never show two mums.
             visible = []
             for slot in ['Watch', 'Body', 'Clap']:
-                key = next(k for k in reversed(tracks[slot,'Scale']) if k['Frame'] <= frame)
+                key = next(k for k in reversed(tracks[slot,'Shown']) if k['Frame'] <= frame)
                 self.assertEqual(key['Interpolation'], 'Hold')
                 if key['Value'][0] > .5:
                     visible.append(slot)

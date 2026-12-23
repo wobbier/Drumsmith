@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+
+import story_afterlife_art as art
 
 VENUE = Path(__file__).resolve().parents[2] / 'Mods/Campaign/Assets/Venues/StoryHighway'
 
@@ -20,6 +23,26 @@ class HighwayRoadTests(unittest.TestCase):
             if 'Model' in parts:
                 name = Path(parts['Model']['ModelPath']).stem
                 cls.locations.setdefault(name, []).append(parts['Transform'])
+
+    def test_mitchtree_recipes_match_the_road_and_keep_other_forests_intact(self):
+        def recipe(venue):
+            with patch.object(art, 'save_bytes') as save:
+                art.tree(venue, name, source, seed, art._forest_lods(venue, edit))
+                return json.loads(save.call_args.args[1])
+
+        with patch.dict(art._TREE_HEIGHT):
+            for name, source, seed, _, edit in art.FOREST_TREES + art.FOREST_BRUSH:
+                with self.subTest(tree=name):
+                    road = recipe('StoryHighway')
+                    self.assertEqual(road, json.loads((VENUE / 'Trees' / (name + '.mtree')).read_text()))
+                    self.assertIn(name, self.locations)
+                    other = recipe('StoryHell')
+                    if road['Leaves']['Kind'] == 'Broadleaf':
+                        self.assertLess(road['Leaves']['PerStem'], other['Leaves']['PerStem'])
+                        self.assertLess(road['Leaves']['ParentCoverage'], other['Leaves']['ParentCoverage'])
+                        for key in ('PerStem', 'ParentCoverage', 'Start'):
+                            road['Leaves'][key] = other['Leaves'][key]
+                    self.assertEqual(road, other)
 
     def test_span_and_street_lights_clear_the_crane(self):
         # Allow for +/- 2.1 m of swerve as the span passes over the kit.

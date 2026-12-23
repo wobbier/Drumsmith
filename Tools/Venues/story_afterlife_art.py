@@ -889,7 +889,18 @@ FOREST_TREES = (('RoadPineA', 'Pine', 11, 3, None), ('RoadPineB', 'Pine', 5, 2, 
 FOREST_BRUSH = (('RoadBrush', 'Presets/Bush', 6, 3, _brush), ('RoadSapling', 'Presets/Spruce', 8, 1, None))
 
 
-def _forest_lods(edit):
+def _highway_foliage(r):
+    """Thin the broadleaf crowns along Kickstart's road without changing the branch silhouettes."""
+    leaves = r['Leaves']
+    if r['Name'] == 'RoadBrush':
+        # The verge bushes alone drew 70% of leaf depth fragments in the wide shot.
+        # Keep cards near the tips and thin the buried ones on the inner limbs.
+        leaves.update(PerStem=5, Start=0.4, ParentCoverage=0.2)
+    elif leaves['Kind'] == 'Broadleaf':
+        leaves.update(PerStem=round(leaves['PerStem'] * 0.8), ParentCoverage=0.3)
+
+
+def _forest_lods(venue, edit):
     """edit, then the levels of detail a forest needs: hundreds stand at once, nearly all of them
     small on screen, so one more level, sooner, and fewer leaf cards at each (scaled up to cover).
     Transition 1.2 (level 1 from the moment a tree is no taller than the screen): at night, in the
@@ -898,6 +909,8 @@ def _forest_lods(edit):
     def apply(r):
         if edit:
             edit(r)
+        if venue == 'StoryHighway':
+            _highway_foliage(r)
         # The nearest trunks are across two lanes, and an individual leaf card
         # covers only a few pixels. Don't bake 1K foliage maps for every species.
         r['BarkTextures']['Resolution'] = 128
@@ -915,7 +928,7 @@ def plant_forest(s, parent, venue, trees, brush=(), seed=5, name='Tree', tall=(8
     for group, spots, label, size in ((FOREST_TREES, trees, name, None), (FOREST_BRUSH, brush, 'Undergrowth', brush_tall)):
         if not spots:
             continue
-        kinds = [tree(venue, n, source, sd, _forest_lods(edit)) for n, source, sd, _, edit in group]
+        kinds = [tree(venue, n, source, sd, _forest_lods(venue, edit)) for n, source, sd, _, edit in group]
         weights = [w for _, _, _, w, _ in group]
         near = min(abs(at[0]) for at in spots)
         for i, at in enumerate(spots):

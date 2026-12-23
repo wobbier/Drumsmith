@@ -311,8 +311,7 @@ void StageLights::Build( World& inWorld, Transform* inParent, const EntityHandle
             m_strobes.push_back( inSpawnBox( position + Vector3( 0.f, 0.f, -0.05f ), Vector3( 0.8f, 0.1f, 0.03f ), kNoColor, kNoColor, inParent ) );
         }
     }
-    // Laser projectors on the back truss; their rays stay scaled to nothing until the show calls
-    // for them.
+    // Laser rays start at their full dimensions and stay inactive until their first cue.
     for( int projector = 0; projector < kLaserProjectors; ++projector )
     {
         const Vector3 origin( kLaserX[projector], truss + 0.38f, kMoverRowZ[2] - 0.1f );
@@ -323,7 +322,8 @@ void StageLights::Build( World& inWorld, Transform* inParent, const EntityHandle
             laser.Origin = origin;
             laser.Projector = projector;
             laser.Ray = ray;
-            laser.Bar = inSpawnBox( origin, Vector3( 0.001f, 0.001f, 0.001f ), kNoColor, kNoColor, inParent );
+            laser.Bar = inSpawnBox( origin, Vector3( kLaserWidth, kLaserWidth, kLaserLength ), kNoColor, kNoColor, inParent );
+            if( laser.Bar ) laser.Bar->SetActive( false );
             m_lasers.push_back( laser );
         }
     }
@@ -1050,22 +1050,10 @@ void StageLights::UpdateLasers( const CueState& inCue, double inSeconds, double 
         {
             continue;
         }
+        const bool shown = m_laserLevel >= 0.02f;
+        if( laser.Bar->IsActiveSelf() != shown ) laser.Bar->SetActive( shown );
+        if( !shown ) continue;
         Transform& bar = laser.Bar->GetComponent<Transform>();
-        if( m_laserLevel < 0.02f )
-        {
-            // Out of the show: switched off, so they aren't drawn at all. (They used to be scaled
-            // to zero here, which Transform::SetScale refuses: after their first use the bars
-            // stayed up at full length with their last faint tint for the rest of the song.)
-            if( laser.Bar->IsActiveSelf() )
-            {
-                laser.Bar->SetActive( false );
-            }
-            continue;
-        }
-        if( !laser.Bar->IsActiveSelf() )
-        {
-            laser.Bar->SetActive( true );
-        }
         // Each projector's fan opens and closes over two measures and tips with the beat; the
         // outer projectors lean outward.
         const float centre = static_cast<float>( laser.Ray ) - static_cast<float>( kLaserRays - 1 ) * 0.5f;
@@ -1076,8 +1064,6 @@ void StageLights::UpdateLasers( const CueState& inCue, double inSeconds, double 
         const Vector3 direction( std::sin( yaw ) * std::cos( pitch ), -std::sin( pitch ), -std::cos( yaw ) * std::cos( pitch ) );
         bar.SetPosition( laser.Origin + direction * ( kLaserLength * 0.5f ) );
         bar.LookDirection( direction );
-        // The engine's cube spans [-1, 1]: half sizes.
-        bar.SetScale( Vector3( kLaserWidth * 0.5f, kLaserWidth * 0.5f, kLaserLength * 0.5f ) );
         if( m_tint )
         {
             // Green is the classic; the song's clashing pair takes over measure by measure.

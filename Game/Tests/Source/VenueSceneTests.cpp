@@ -2,6 +2,9 @@
 #include <cmath>
 #include <limits>
 #include "Components/Camera.h"
+#include "Components/Animation/Sequence.h"
+#include "Components/Graphics/Model.h"
+#include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/PostProcess.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
@@ -30,7 +33,7 @@ namespace
 
 TEST_CASE( "Venue markers: every component is in the registry under its name" )
 {
-    for( const char* name : { "VenueInfo", "VenueSpot", "VenueFigure", "VenueCrowdArea", "VenueCameraSpot", "VenueScreen", "VenueShowLight", "VenueHold" } )
+    for( const char* name : { "VenueInfo", "VenueVisibility", "VenueSpot", "VenueFigure", "VenueCrowdArea", "VenueCameraSpot", "VenueScreen", "VenueShowLight", "VenueHold" } )
     {
         auto it = FindComponentInfo( name );
         REQUIRE( it != GetComponentRegistry().end() );
@@ -397,7 +400,92 @@ TEST_CASE( "Venue scene: markers become a plan in venue space" )
 }
 
 
-TEST_CASE( "Venue scene: a camera spot under a group scaled away isn't on show (DRU-92)" )
+TEST_CASE( "Venue scene: cues, reactions and sequence keys share visibility without pausing clocks" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& root = venue->GetComponent<Transform>();
+    EntityHandle scene = AddMarker( *world, root, "Scene", Vector3( 0.f ) );
+    Transform& stage = scene->GetComponent<Transform>();
+    scene->AddComponent<VenueInfo>();
+    AddMarker( *world, stage, "Drummer", Vector3( 0.f, 1.f, 5.f ) )->AddComponent<VenueSpot>();
+    EntityHandle road = AddMarker( *world, stage, "Road", Vector3( 0.f ) );
+    road->AddComponent<VenueStory>().Flag = "traffic";
+    EntityHandle legacy = AddMarker( *world, road->GetComponent<Transform>(), "Legacy", Vector3( 0.f ) );
+    legacy->AddComponent<Model>().Deserialize( json{ { "ModelPath", "" }, { "Compact", false } } );
+    EntityHandle reaction = AddMarker( *world, road->GetComponent<Transform>(), "Reaction", Vector3( 0.f ) );
+    reaction->AddComponent<VenueMood>().Show = VenueMood::Shown::Good;
+    EntityHandle car = AddMarker( *world, reaction->GetComponent<Transform>(), "Car", Vector3( 0.f ) );
+    car->AddComponent<VenueVisibility>().Shown = 0.f;
+    car->AddComponent<Sequence>().Loop = true;
+    car->AddComponent<Model>();
+    // A material-free model mesh also works in the headless test world.
+    car->AddComponent<Mesh>( Moonlight::MeshType::Model, nullptr );
+    car->AddComponent<VenueHold>();
+    car->AddComponent<Light>();
+    car->AddComponent<VenueCameraSpot>().SetEnabled( false );
+    EntityHandle moon = AddMarker( *world, stage, "Moon", Vector3( 0.f ) );
+    moon->AddComponent<Light>().LightType = Moonlight::LightType::Directional;
+    moon->AddComponent<VenueStory>().Flag = "night";
+    world->Simulate();
+
+    VenueScene loaded;
+    std::string problem;
+    REQUIRE( loaded.Adopt( { scene }, root, problem ) );
+    auto story = road->GetComponent<VenueStory>().Visuals.lock();
+    auto mood = reaction->GetComponent<VenueMood>().Visuals.lock();
+    REQUIRE( story );
+    REQUIRE( mood );
+    CHECK_FALSE( car->GetComponent<Model>().IsEnabled() );
+    CHECK_FALSE( car->GetComponent<Mesh>().IsEnabled() );
+    CHECK_FALSE( car->GetComponent<Light>().IsEnabled() );
+    CHECK_FALSE( car->GetComponent<VenueHold>().IsEnabled() );
+    CHECK( car->GetComponent<Sequence>().IsEnabled() );
+    CHECK( car->IsActiveInHierarchy() );
+    moon->GetComponent<VenueStory>().Visuals.lock()->SetShown( false );
+    CHECK( moon->GetComponent<Light>().IsEnabled() );
+
+    SequenceTrack track;
+    track.Target = car;
+    track.Component = "VenueVisibility";
+    track.Property = "Shown";
+    SequenceKey key;
+    key.Interpolation = SequenceInterpolation::Hold;
+    key.Value = Vector4( 0.f, 0.f, 0.f, 0.f );
+    track.SetKey( key );
+    key.Frame = 10;
+    key.Value.x = 1.f;
+    track.SetKey( key );
+    story->SetShown( false );
+    // Imported mesh entities can arrive after a legacy model was already hidden.
+    EntityHandle part = AddMarker( *world, legacy->GetComponent<Transform>(), "Imported part", Vector3( 0.f ) );
+    world->Simulate();
+    CHECK_FALSE( legacy->IsActiveSelf() );
+    CHECK_FALSE( part->IsActiveInHierarchy() );
+    mood->SetShown( false );
+    REQUIRE( track.Apply( 10.f ) );
+    story->SetShown( true );
+    world->Simulate();
+    CHECK( part->IsActiveInHierarchy() );
+    CHECK_FALSE( car->GetComponent<Model>().IsEnabled() );
+    mood->SetShown( true );
+    CHECK( car->GetComponent<Model>().IsEnabled() );
+    CHECK( car->GetComponent<Mesh>().IsEnabled() );
+    CHECK( car->GetComponent<VenueHold>().IsEnabled() );
+    CHECK( car->GetComponent<Light>().IsEnabled() );
+    CHECK_FALSE( car->GetComponent<VenueCameraSpot>().IsEnabled() );
+    REQUIRE( track.Apply( 9.f ) );
+    CHECK_FALSE( car->GetComponent<Model>().IsEnabled() );
+    REQUIRE( track.Apply( 10.f ) );
+    CHECK( car->GetComponent<Model>().IsEnabled() );
+    story->SetShown( false );
+    loaded.Clear();
+    CHECK( car->GetComponent<Model>().IsEnabled() );
+    CHECK_FALSE( car->GetComponent<VenueCameraSpot>().IsEnabled() );
+}
+
+
+TEST_CASE( "Venue scene: a camera spot follows its group and its fade (DRU-92)" )
 {
     auto world = MakeVenueWorld();
     EntityHandle venue = MakeVenueRoot( *world );
@@ -408,12 +496,13 @@ TEST_CASE( "Venue scene: a camera spot under a group scaled away isn't on show (
     AddMarker( *world, sceneRoot, "Info", Vector3( 0.f, 0.f, 0.f ) )->AddComponent<VenueInfo>();
     AddMarker( *world, sceneRoot, "Drummer", Vector3( 0.f, 0.5f, 5.f ) )->AddComponent<VenueSpot>();
     AddMarker( *world, sceneRoot, "Always there", Vector3( 0.f, 2.f, -8.f ) )->AddComponent<VenueCameraSpot>().Shot = VenueCameraSpot::Kind::Custom;
-    // A place that comes and goes with the story (VenueShow shrinks a hidden group to 0.0001).
+    // A place that comes and goes with the story.
     EntityHandle floor = AddMarker( *world, sceneRoot, "Floor of hell", Vector3( 0.f, 0.f, 0.f ) );
     EntityHandle lake = AddMarker( *world, floor->GetComponent<Transform>(), "Lake", Vector3( -8.f, 0.6f, -4.f ) );
     VenueCameraSpot& lakeSpot = lake->AddComponent<VenueCameraSpot>();
     lakeSpot.Shot = VenueCameraSpot::Kind::Custom;
     lakeSpot.Tag = "lake";
+    world->Simulate();
 
     VenueScene::Markers markers;
     std::string problem;
@@ -427,9 +516,16 @@ TEST_CASE( "Venue scene: a camera spot under a group scaled away isn't on show (
     CHECK( spots[1].Shown() );
 
     Transform& floorTransform = floor->GetComponent<Transform>();
-    floorTransform.SetScale( Vector3( 0.0001f, 0.0001f, 0.0001f ) );
+    lakeSpot.SetEnabled( false );
     CHECK( spots[0].Shown() );
     CHECK_FALSE( spots[1].Shown() );
+    lakeSpot.SetEnabled( true );
+    floor->SetActive( false );
+    world->Simulate();
+    CHECK_FALSE( spots[1].Shown() );
+    floor->SetActive( true );
+    world->Simulate();
+    CHECK( spots[1].Shown() );
     // Fading back in: on show from half its size.
     floorTransform.SetScale( Vector3( 0.4f, 0.4f, 0.4f ) );
     CHECK_FALSE( spots[1].Shown() );
@@ -439,7 +535,7 @@ TEST_CASE( "Venue scene: a camera spot under a group scaled away isn't on show (
     CHECK( spots[1].Shown() );
 
     // Gone with the scene, or never from one: there (nothing to ask), whatever its group says.
-    floorTransform.SetScale( Vector3( 0.0001f, 0.0001f, 0.0001f ) );
+    lakeSpot.SetEnabled( false );
     lake->MarkForDelete();
     world->Simulate();
     CHECK( spots[1].Shown() );

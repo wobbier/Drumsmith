@@ -212,6 +212,8 @@ namespace
 NoteHighwayCore::NoteHighwayCore()
     : Base( ComponentFilter().Requires<Transform>().Requires<NoteTrigger>() )
 {
+    // Sample animated visibility before posing a figure or swapping it for a static double.
+    RunsAfter( "SequenceCore" );
 }
 
 
@@ -1107,10 +1109,9 @@ void NoteHighwayCore::AddDecoration( NoteState& ioState, Transform* inLane, cons
 
 void NoteHighwayCore::HideNote( NoteState& ioNote )
 {
-    // Gone this frame, not when the deletion is processed next frame.
+    // World::Simulate drains deletions before render prep, including during editor scrubs.
     if( ioNote.Note )
     {
-        ioNote.Note->GetComponent<Transform>().SetScale( 0.f );
         ioNote.Note->MarkForDelete();
         ioNote.Note = EntityHandle();
     }
@@ -1118,7 +1119,6 @@ void NoteHighwayCore::HideNote( NoteState& ioNote )
     {
         if( decoration.Piece )
         {
-            decoration.Piece->GetComponent<Transform>().SetScale( 0.f );
             decoration.Piece->MarkForDelete();
         }
     }
@@ -1230,7 +1230,6 @@ void NoteHighwayCore::UpdateWindow( double inTimeMs, bool inRecheck )
             BeatLine& line = m_beatLines[i];
             if( line.Line )
             {
-                line.Line->GetComponent<Transform>().SetScale( 0.f );
                 line.Line->MarkForDelete();
                 line.Line = EntityHandle();
             }
