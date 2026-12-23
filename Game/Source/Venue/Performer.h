@@ -218,6 +218,7 @@ private:
     Look m_look;
     EntityHandle m_root;
     EntityHandle m_body;       // carries the Model
+    EntityHandle m_glasses;
     EntityHandle m_mouth;
     bool m_mouthShaped = false;    // the character's own (People::Person::MouthModel), not a box
     glm::quat m_mouthTilt{ 1.f, 0.f, 0.f, 0.f };

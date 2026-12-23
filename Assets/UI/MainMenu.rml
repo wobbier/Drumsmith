@@ -50,6 +50,12 @@
                         <span class="roster-row-value"><span class="roster-swatch" data-style-background-color="roster_eyes_color"></span><span id="roster-eyes-value">{{roster_eyes}}</span></span>
                         <button id="roster-eyes-next" class="roster-arrow nav-skip" data-event-click="roster_eyes(1)">&gt;</button>
                     </div>
+                    <div id="roster-glasses-row" class="roster-step roster-row" data-if="roster_fox > 0" nav-adjust="" data-event-adjust="roster_glasses(ev.delta)">
+                        <span class="roster-row-label">GLASSES</span>
+                        <button id="roster-glasses-prev" class="roster-arrow nav-skip" data-event-click="roster_glasses(-1)">&lt;</button>
+                        <span id="roster-glasses-value" class="roster-row-value">{{roster_glasses}}</span>
+                        <button id="roster-glasses-next" class="roster-arrow nav-skip" data-event-click="roster_glasses(1)">&gt;</button>
+                    </div>
                     <div id="roster-neck-row" class="roster-step roster-row" data-if="roster_fox > 0" nav-adjust="" data-event-adjust="roster_neck(ev.delta)">
                         <span class="roster-row-label">NECK</span>
                         <button id="roster-neck-prev" class="roster-arrow nav-skip" data-event-click="roster_neck(-1)">&lt;</button>

@@ -994,7 +994,8 @@ const std::vector<const char*>& Hideout::Events()
         "band_name_save", "band_name_cancel", "band_name_roll", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
         "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "gig_open", "gig_song_pick", "gig_line_pick", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
-        "roster_cancel", "roster_hair", "roster_eyes", "roster_scarf", "roster_neck", "roster_cuffs", "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
+        "roster_cancel", "roster_hair", "roster_eyes", "roster_glasses", "roster_scarf", "roster_neck", "roster_cuffs",
+        "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
 }
 
@@ -1028,6 +1029,7 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     inUi.ModelSetNumber( inModel, "roster_player", 0 );
     inUi.ModelSetNumber( inModel, "roster_fox", 0 );
     inUi.ModelSetNumber( inModel, "roster_has_scarf", 0 );
+    inUi.ModelSetString( inModel, "roster_glasses", "" );
     inUi.ModelSetString( inModel, "roster_neck", "" );
     inUi.ModelSetString( inModel, "roster_cuffs", "" );
     for( const char* key : { "roster_hair", "roster_eyes", "roster_scarf" } )
@@ -2452,6 +2454,8 @@ void Hideout::FillRoster( RmlUiCore& inUi, const char* inModel )
         inUi.ModelSetString( inModel, "roster_skin", std::string( skin.Name ) + "  " + std::to_string( index + 1 ) + "/" + std::to_string( skins.Count ) );
         const int neck = Fursuit::Selected( Fursuit::kNeckwear, draft.Attachments );
         const int cuffs = Fursuit::Selected( Fursuit::kCuffs, draft.Attachments );
+        const int glasses = Fursuit::Selected( Fursuit::kGlasses, draft.Attachments );
+        inUi.ModelSetString( inModel, "roster_glasses", Fursuit::kGlasses[glasses].Name );
         inUi.ModelSetNumber( inModel, "roster_has_scarf", Fursuit::kNeckwear[neck].Visible ? 1 : 0 );
         inUi.ModelSetString( inModel, "roster_neck", Fursuit::kNeckwear[neck].Name );
         inUi.ModelSetString( inModel, "roster_cuffs", Fursuit::kCuffs[cuffs].Name );
@@ -3961,14 +3965,15 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             selected = Fursuit::kSwatches[step( Fursuit::SwatchIndex( selected ), static_cast<int>( std::size( Fursuit::kSwatches ) ) )].Name;
             preview();
         }
-        else if( m_rosterDraft.Body == Fursuit::kBody && ( inEvent == "roster_neck" || inEvent == "roster_cuffs" ) )
+        else if( m_rosterDraft.Body == Fursuit::kBody && ( inEvent == "roster_neck" || inEvent == "roster_cuffs" || inEvent == "roster_glasses" ) )
         {
             const auto choose = [&]( const auto& options ) {
                 auto& ids = m_rosterDraft.Attachments;
                 Fursuit::Select( options, step( Fursuit::Selected( options, ids ), static_cast<int>( std::size( options ) ) ), ids );
             };
             if( inEvent == "roster_neck" ) choose( Fursuit::kNeckwear );
-            else choose( Fursuit::kCuffs );
+            else if( inEvent == "roster_cuffs" ) choose( Fursuit::kCuffs );
+            else choose( Fursuit::kGlasses );
             preview();
         }
         else if( inEvent == "roster_default" )

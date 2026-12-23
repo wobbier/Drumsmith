@@ -117,7 +117,7 @@ public:
         std::string Name;       // what the player calls them; empty: the candidate's name
         std::string Body;       // a People model name ("BodyType1_Mother_02"); empty: the candidate's
         std::string Skin;       // a skin name ("PolygonTown_03_B"); empty: the candidate's
-        // Accessory IDs in the order added. The fox uses these for neckwear and ear cuffs.
+        // Accessory IDs in the order added. The fox uses these for glasses, neckwear and ear cuffs.
         // Keep unfamiliar IDs intact when editing the look.
         std::vector<std::string> Attachments;
         SkinColors Colors;

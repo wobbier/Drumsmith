@@ -1,0 +1,59 @@
+# Use a scratch profile with the starting player and no pending notices. KEEP IT saves to this profile.
+# Havana --scene Assets/MainMenu.lvl --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --hideout-roster hover:drums --profile <scratch.json> --editor-exec Assets/Scenes/Tests/FursuitGlasses.edscript
+play
+wait-log entities, loaded in | 3000
+wait 5
+ui-assert-focused #roster-member-0
+input-press Gamepad/South
+wait 2
+ui-assert-focused #roster-body-row
+ui-assert-visible #roster-glasses-row | 0
+input-press Gamepad/DPadRight
+wait 5
+ui-assert-visible #roster-glasses-row | 1
+ui-assert-text #roster-glasses-value | None
+input-press Gamepad/DPadDown
+wait 2
+input-press Gamepad/DPadDown
+wait 2
+input-press Gamepad/DPadDown
+wait 2
+input-press Gamepad/DPadDown
+wait 2
+ui-assert-focused #roster-glasses-row
+input-press Gamepad/DPadRight
+wait 2
+ui-assert-text #roster-glasses-value | Flat top
+ui-click #roster-glasses-next
+wait 2
+ui-assert-text #roster-glasses-value | Round
+ui-click #roster-glasses-next
+wait 2
+ui-assert-text #roster-glasses-value | Browline
+ui-click #roster-glasses-next
+wait 2
+ui-assert-text #roster-glasses-value | Aviator
+ui-click #roster-glasses-next
+wait 2
+ui-assert-text #roster-glasses-value | Rectangle
+ui-click #roster-glasses-next
+wait 2
+ui-assert-text #roster-glasses-value | None
+ui-click #roster-glasses-prev
+wait 2
+ui-assert-text #roster-glasses-value | Rectangle
+ui-click #roster-save
+wait 2
+ui-click #roster-member-0
+wait 2
+ui-assert-text #roster-glasses-value | Rectangle
+ui-click #roster-glasses-next
+wait 2
+ui-assert-text #roster-glasses-value | None
+ui-click #roster-cancel
+wait 2
+ui-click #roster-member-0
+wait 2
+ui-assert-text #roster-glasses-value | Rectangle
+stop
+quit

@@ -53,6 +53,9 @@ and **Scarf** each offer ten colors. Set any row to **Match skin** to use
 the preset's color for that detail. A color you choose stays put when you
 change skins.
 
+* **Glasses** starts at **None**. Choose [**Flat top**, **Round**, **Browline**,
+  **Aviator** or **Rectangle**](../../../../Art/People/Fursuit_01/Glasses.jpg).
+  All five have black frames and open rims so you can see the eyes.
 * **Neck** offers **Scarf + bolt**, **Plain scarf** or **None**. Taking
   the scarf off hides its color row and keeps the chosen color for later.
 * **Cuffs** offers **Match skin**, **Gold**, **Silver**, **Rose gold**,
@@ -94,3 +97,8 @@ This writes the Blender file, FBX, twelve PNGs and
 `Game/Source/Venue/FursuitSkins.generated.h`. Edit the presets in
 `MakeFursuit.py` so the PNGs and the customizable palettes stay in sync.
 The letter keys are part of saved skin names.
+
+Run `blender -b --python Game/Tools/MakeFursuitGlasses.py` to rebuild the
+five frame meshes from their outlines. The tool reads the head pivot from
+the suit's Blender file. Each OBJ uses `Glasses.mtl` and follows the posed
+head as a single rigid piece.

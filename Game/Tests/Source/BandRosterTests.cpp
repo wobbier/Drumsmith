@@ -193,6 +193,7 @@ TEST_CASE( "BandRoster: fox accessories belong to one member and leave other att
             member.Attachments = { "chain" };
             Fursuit::Select( Fursuit::kNeckwear, 1, member.Attachments );
             Fursuit::Select( Fursuit::kCuffs, 1, member.Attachments );
+            Fursuit::Select( Fursuit::kGlasses, 2, member.Attachments );
             Fursuit::Select( Fursuit::kCuffs, 2, member.Attachments );
         }
         REQUIRE( BandRoster::Keep( member, profile ) );
@@ -203,9 +204,10 @@ TEST_CASE( "BandRoster: fox accessories belong to one member and leave other att
     REQUIRE( members.size() == 2 );
     CHECK( members[0].Attachments.empty() );
     auto& bass = members[1];
-    CHECK( bass.Attachments.size() == 3 );
+    CHECK( bass.Attachments.size() == 4 );
     CHECK( Fursuit::Selected( Fursuit::kNeckwear, bass.Attachments ) == 1 );
     CHECK( Fursuit::Selected( Fursuit::kCuffs, bass.Attachments ) == 2 );
+    CHECK( Fursuit::Selected( Fursuit::kGlasses, bass.Attachments ) == 2 );
     for( const auto& skin : Fursuit::kSkins )
     {
         auto silver = skin.Colors;
@@ -220,7 +222,33 @@ TEST_CASE( "BandRoster: fox accessories belong to one member and leave other att
 }
 
 
-TEST_CASE( "Fursuit: removing both accessories and restoring the preset" )
+TEST_CASE( "BandRoster: glasses replace one another and None restores the original fox" )
+{
+    PlayerProfile profile( "" );
+    auto drummer = BandRoster::Player( profile );
+    drummer.Body = Fursuit::kBody;
+    drummer.Skin = BandRoster::SkinsFor( drummer.Body ).First;
+    const auto& frames = Fursuit::kGlasses;
+    CHECK( Fursuit::Selected( frames, drummer.Attachments ) == 0 );
+    CHECK( frames[0].Model == nullptr );
+    for( int i = 1; i < static_cast<int>( std::size( frames ) ); ++i )
+    {
+        REQUIRE( frames[i].Model != nullptr );
+        Fursuit::Select( frames, i, drummer.Attachments );
+        REQUIRE( BandRoster::Keep( drummer, profile ) );
+        PlayerProfile read( "" );
+        read.FromJson( profile.ToJson() );
+        drummer = BandRoster::Player( read );
+        CHECK( drummer.Attachments == std::vector<std::string>{ frames[i].Id } );
+        CHECK( Fursuit::Selected( frames, drummer.Attachments ) == i );
+    }
+    Fursuit::Select( frames, 0, drummer.Attachments );
+    REQUIRE( BandRoster::Keep( drummer, profile ) );
+    CHECK_FALSE( profile.ToJson()["PlayerLook"].contains( "Attachments" ) );
+}
+
+
+TEST_CASE( "Fursuit: removing neckwear and cuffs and restoring the preset" )
 {
     std::vector<std::string> ids;
     Fursuit::Select( Fursuit::kNeckwear, 2, ids );

@@ -65,9 +65,23 @@ namespace Fursuit
         { "Match skin", "" }, { "Gold", "fox-cuffs-gold", 0xffbe35 }, { "Silver", "fox-cuffs-silver", 0xc6d9f2 },
         { "Rose gold", "fox-cuffs-rose", 0xff9686 }, { "Black", "fox-cuffs-black", 0x201d30 }, { "None", "fox-cuffs-off", 0, false }
     };
+    struct Glasses
+    {
+        const char* Name;
+        const char* Id;
+        const char* Model;
+    };
+    inline constexpr Glasses kGlasses[] = {
+        { "None",      "",                      nullptr },
+        { "Flat top",  "fox-glasses-flat",      "Assets/Models/People/Fursuits/GlassesFlat.obj" },
+        { "Round",     "fox-glasses-round",     "Assets/Models/People/Fursuits/GlassesRound.obj" },
+        { "Browline",  "fox-glasses-browline",  "Assets/Models/People/Fursuits/GlassesBrowline.obj" },
+        { "Aviator",   "fox-glasses-aviator",   "Assets/Models/People/Fursuits/GlassesAviator.obj" },
+        { "Rectangle", "fox-glasses-rectangle", "Assets/Models/People/Fursuits/GlassesRectangle.obj" }
+    };
 
-    template<size_t N>
-    int Selected( const Option (&options)[N], const std::vector<std::string>& ids )
+    template<typename T, size_t N>
+    int Selected( const T (&options)[N], const std::vector<std::string>& ids )
     {
         for( size_t i = 1; i < N; ++i )
         {
@@ -76,8 +90,8 @@ namespace Fursuit
         return 0;
     }
 
-    template<size_t N>
-    void Select( const Option (&options)[N], int index, std::vector<std::string>& ids )
+    template<typename T, size_t N>
+    void Select( const T (&options)[N], int index, std::vector<std::string>& ids )
     {
         for( size_t i = 1; i < N; ++i ) std::erase( ids, options[i].Id );
         if( index > 0 && index < static_cast<int>( N ) ) ids.push_back( options[index].Id );
@@ -85,7 +99,7 @@ namespace Fursuit
 
     inline bool IsAccessory( const std::string& id )
     {
-        return id.starts_with( "fox-neck-" ) || id.starts_with( "fox-cuffs-" );
+        return id.starts_with( "fox-neck-" ) || id.starts_with( "fox-cuffs-" ) || id.starts_with( "fox-glasses-" );
     }
 
     inline Palette Customize( const Skin& inSkin, const SkinColors& inColors, const std::vector<std::string>& inAttachments = {} )

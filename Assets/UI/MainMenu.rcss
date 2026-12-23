@@ -464,7 +464,7 @@ body.basement #hideout-radio .radio-row { font-family: Permanent Marker; font-we
 #roster-rows { margin-top: 8dp; }
 #roster-rows .roster-row { box-sizing: border-box; width: 100%; margin: 0 0 6dp; padding: 6dp 10dp; text-align: left; }
 #roster-rows .roster-step { display: flex; align-items: center; justify-content: flex-start; tab-index: auto; background-color: #ffffff10; border-left: 3dp #ffffff30; }
-#roster-rows .roster-row-label { display: block; width: 90dp; font-size: 18dp; font-weight: bold; letter-spacing: 1dp; }
+#roster-rows .roster-row-label { display: block; width: 98dp; font-size: 18dp; font-weight: bold; letter-spacing: 1dp; }
 #roster-rows .roster-row-value { display: block; flex: 1; text-align: center; }
 #roster-rows .roster-arrow { width: 40dp; height: 32dp; line-height: 32dp; font-size: 20dp; }
 #roster-rows .roster-swatch { display: inline-block; width: 16dp; height: 16dp; margin-right: 8dp; border: 1dp #00000088; border-radius: 8dp; vertical-align: middle; }
@@ -486,6 +486,13 @@ body.basement #hideout-radio .radio-row { font-family: Permanent Marker; font-we
     #roster-rows .roster-step { font-size: 18dp; }
     #roster-rows .roster-arrow { height: 27dp; line-height: 27dp; }
     #roster-panel #roster-close { margin-top: 2dp; padding: 4dp 10dp; }
+}
+/* Keep the face in view and the arrows clear of the radio in a narrow game view. */
+@media (max-width: 980dp) {
+    #roster-panel { max-width: 47vw; padding-left: 12dp; padding-right: 12dp; }
+    #roster-rows .roster-row-label { width: 84dp; font-size: 16dp; letter-spacing: 0; }
+    #roster-rows .roster-arrow { width: 32dp; padding: 0; }
+    #roster-rows .roster-row-value { font-size: 16dp; }
 }
 #roster-rows .roster-step:focus { background-color: #ff993350; border-left-color: #ff9933; }
 #roster-rows .roster-step:adjusting { background-color: #ff9933; border-left-color: #ffffff; color: #1a1408; }

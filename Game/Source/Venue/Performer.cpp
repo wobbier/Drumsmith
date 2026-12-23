@@ -176,6 +176,7 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
     root.SetRotation( Vector3( 0.f, inYawDegrees, 0.f ) );
     root.SetScale( Vector3( inLook.Height, inLook.Height, inLook.Height ) );
     // The fox uses a hinged jaw. Keep the microphone target on the upper muzzle.
+    m_glasses = {};
     m_mouth = {};
     m_mouthShaped = false;
     m_mouthTilt = kIdentity;
@@ -194,6 +195,11 @@ void Performer::Build( VenueKit& inKit, Transform* inParent, const Vector3& inFe
     if( inLook.ModelPath == Fursuit::kModel )
     {
         m_look.Mouth = Vector3( 0.f, -0.018f, 0.275f );
+        const auto& glasses = Fursuit::kGlasses[Fursuit::Selected( Fursuit::kGlasses, inLook.Attachments )];
+        if( glasses.Model )
+        {
+            m_glasses = inKit.Part( glasses.Model, &root, "Glasses" );
+        }
     }
     else if( !m_mouthShaped )
     {
@@ -377,6 +383,7 @@ bool Performer::Bind( Model& inModel )
         else if( neck != 0 ) hide( "FoxBolt" );
         if( !Fursuit::kCuffs[cuffs].Visible ) hide( "FoxCuffs" );
         if( m_look.TuckTail ) hide( "FoxTail" );
+        Puppet::PlacePiece( m_glasses, m_bones[Head].BindPosition, kIdentity );
     }
     m_bound = true;
     m_stood = false;
@@ -776,6 +783,8 @@ void Performer::PoseBody( const Pose& inPose )
     Turn( m_bones[Neck1], m_spine * Part( headTurn, 0.2f ) * m_bones[Neck1].BindWorld );
     Turn( m_bones[Neck2], m_spine * Part( headTurn, 0.5f ) * m_bones[Neck2].BindWorld );
     Turn( m_bones[Head], m_headRotation * m_bones[Head].BindWorld );
+    // The frames pivot at the head joint, independent of the jaw, ears and crest.
+    Puppet::PlacePiece( m_glasses, m_bones[Head].Position, m_headRotation );
 
     // The breastbone, and the chest giving under a press on it: its bone goes back into the body
     // and the belly's comes up, the ribs, shoulders and neck staying where they are.
