@@ -1,0 +1,449 @@
+{
+ "AssetGUID": "05602c2931fd8f9f",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "0aeb1185c4df0351",
+   "Name": "On Air Lamp",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1663fd266724ba24",
+   "Name": "Lamp Housing",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -0.045
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.075,
+      0.045
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.08,
+       0.08,
+       0.09
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3c6a95194628340f",
+   "Name": "Lamp Face",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -0.092
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.21,
+      0.06,
+      0.002
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.05,
+       0.04
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.08,
+       0.05
+      ],
+      "EmissiveIntensity": 3.5
+     }
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.12,
+      0.08
+     ],
+     "Intensity": 1.5,
+     "Range": 2.2,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "225633677e479e87",
+   "Name": "On Air",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.002,
+      -0.096
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "ON AIR",
+     "Size": 0.075,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      1.0,
+      0.92,
+      0.88
+     ],
+     "Opacity": 1.0,
+     "Lit": false,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "34965f5d5c8413c4",
+   "Name": "Lamp Cord",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.26,
+      -0.225,
+      -0.015
+     ],
+     "Rotation": [
+      169.8426,
+      82.875,
+      0.0
+     ],
+     "Scale": [
+      0.004,
+      0.2286,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "00ae20dedbc2e368",
+   "Name": "Shelf",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.22,
+      -0.07
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.18,
+      0.01,
+      0.07
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.3,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0a2dea4c26e8c5bd",
+   "Name": "Bracket -0.14",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.14,
+      -0.25,
+      -0.03
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.01,
+      0.025,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.42,
+       0.43,
+       0.45
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "21fd5cc63ee580f8",
+   "Name": "Bracket 0.14",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.14,
+      -0.25,
+      -0.03
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.01,
+      0.025,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.42,
+       0.43,
+       0.45
+      ],
+      "Metallic": 0.7,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2e8c04706d927f64",
+   "Name": "Tape Box",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.04,
+      -0.12,
+      -0.07
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "Scale": [
+      0.095,
+      0.095,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.82,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.8
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5202044bc7d25abe",
+   "Name": "Tape Label",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.04,
+      -0.1,
+      -0.084
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      4.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "PLEDGE DRIVE\n3 AM SHIFT\nthe drummer",
+     "Size": 0.018,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.12,
+      0.16,
+      0.42
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "7fa885328e87a2ba",
+   "Name": "Reel",
+   "DestroyOnLoad": true,
+   "Parent": "0aeb1185c4df0351",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      -0.15,
+      -0.075
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/PledgeTapeReel.obj"
+    }
+   ]
+  }
+ ]
+}

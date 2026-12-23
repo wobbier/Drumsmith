@@ -1,0 +1,114 @@
+{
+ "AssetGUID": "751155f6065b9cd7",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "58087032a9c1cccc",
+   "Name": "Gold Record",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "42eda0c71a29c8b5",
+   "Name": "Frame",
+   "DestroyOnLoad": true,
+   "Parent": "58087032a9c1cccc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.2,
+      0.17
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "38feb93a6b955cf6",
+   "Name": "Record",
+   "DestroyOnLoad": true,
+   "Parent": "58087032a9c1cccc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.02,
+      0.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "Scale": [
+      0.13,
+      0.005,
+      0.13
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.78,
+       0.3
+      ],
+      "Metallic": 1.0,
+      "Roughness": 0.15
+     }
+    }
+   ]
+  }
+ ]
+}

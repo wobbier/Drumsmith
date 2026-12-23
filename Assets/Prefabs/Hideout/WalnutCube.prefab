@@ -1,0 +1,278 @@
+{
+ "AssetGUID": "452129ddc7fa63d3",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "7adb9bdb9dcf0c38",
+   "Name": "Walnut 1x1",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "776691aae84a1077",
+   "Name": "Plinth",
+   "DestroyOnLoad": true,
+   "Parent": "7adb9bdb9dcf0c38",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.03,
+      0.21
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.175,
+      0.03,
+      0.17
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.06,
+       0.05,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "508f616c22b8f799",
+   "Name": "Back",
+   "DestroyOnLoad": true,
+   "Parent": "7adb9bdb9dcf0c38",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.265,
+      0.374
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.205,
+      0.205,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.19,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.55
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0ac96bfbfd366090",
+   "Name": "Side 0",
+   "DestroyOnLoad": true,
+   "Parent": "7adb9bdb9dcf0c38",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1925,
+      0.265,
+      0.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0125,
+      0.205,
+      0.19
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.19,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0d7bde74e191be44",
+   "Name": "Side 1",
+   "DestroyOnLoad": true,
+   "Parent": "7adb9bdb9dcf0c38",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1925,
+      0.265,
+      0.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0125,
+      0.205,
+      0.19
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.19,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "666cd85ea8198865",
+   "Name": "Board 0",
+   "DestroyOnLoad": true,
+   "Parent": "7adb9bdb9dcf0c38",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0725,
+      0.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.205,
+      0.0125,
+      0.19
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.19,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "34c6b0c0b55b4ebe",
+   "Name": "Board 1",
+   "DestroyOnLoad": true,
+   "Parent": "7adb9bdb9dcf0c38",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.4575,
+      0.19
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.205,
+      0.0125,
+      0.19
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.19,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  }
+ ]
+}

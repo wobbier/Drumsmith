@@ -1,7 +1,7 @@
 """The running row of passes under the gig flyers. Run with ImageMagick 7 to print the atlas."""
 import random
 
-from hideoutgen import WHITE, journey, material, textured
+from hideoutgen import WHITE, journey, material, prefab, textured
 
 # The ticket stock is 112 x 176 inside each 128 x 256 cell. Gutters keep the
 # colours of neighbouring stubs out of the reduced textures in the overview.
@@ -31,7 +31,11 @@ def origin(i):
 
 def tour_passes(s, parent, center, yaw):
     """Center is on the cork face. Local +x follows the row and -z faces the room."""
-    row = s.entity("Tour Passes", parent, center, (0, yaw, 0))
+    return prefab(s, parent, "TourPasses", center, (0, yaw, 0))
+
+
+def tour_pass_pieces(s, row):
+    """One pinned pass per story set, including the gates that reveal them."""
     rnd = random.Random(820)
     for i, (story, title, _, _) in enumerate(PASSES):
         at = ((i - 6) * .1, rnd.uniform(-.003, .003), -.012)

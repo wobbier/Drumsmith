@@ -1,0 +1,174 @@
+{
+ "AssetGUID": "283b6aa560210cb5",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "107a81fbdb80acbe",
+   "Name": "Boombox",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CassetteRadio.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "1d260b42345f3779",
+   "Name": "Display",
+   "DestroyOnLoad": true,
+   "Parent": "107a81fbdb80acbe",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.112,
+      0.095,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.017,
+      0.12
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.02,
+       0.05,
+       0.03
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.05,
+       0.25,
+       0.12
+      ],
+      "EmissiveIntensity": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "19dee761bc154071",
+   "Name": "Now Playing",
+   "DestroyOnLoad": true,
+   "Parent": "107a81fbdb80acbe",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.116,
+      0.095,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.024,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.55,
+      1.0,
+      0.7
+     ],
+     "Opacity": 1.0,
+     "Lit": false,
+     "Font": "Assets/Fonts/JetBrainsMono-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "NowPlaying",
+     "Line": 0,
+     "Prefix": "",
+     "MaxLetters": 13,
+     "Upper": true,
+     "Scroll": 0.22
+    }
+   ]
+  },
+  {
+   "GUID": "5215ce4826865130",
+   "Name": "Boombox Handle",
+   "DestroyOnLoad": true,
+   "Parent": "107a81fbdb80acbe",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.17,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.01,
+      0.22,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  }
+ ]
+}

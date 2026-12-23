@@ -18,13 +18,14 @@ import random
 
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
-from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display,
-                        clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene,
+                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import laptop_page, later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
+from hideoutgen import later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
 from hideoutgen import journey, slot_machine, zone  # noqa: E402
 from records_dress import (CARDBOARD, PLANK, cinder_block, ledge_wall, record_face_out, record_milk_crate, record_row, shoebox,  # noqa: E402
                            tape_pile)
+from shared_props import boombox, gold_record, laptop, metronome, mic_sleeves, portable_crt, wall_clock
 from tour_passes import tour_passes
 from story_items import place_all  # noqa: E402
 
@@ -205,11 +206,7 @@ def workbench(s, geo, items, stations, lights):
     s.box("Pad", pad, (-H + 0.34, 0.94, bz), (0.3, 0.03, 0.3), (0.12, 0.12, 0.12), shape="Cylinder", rough=0.9)
     s.box("Pad Rim", pad, (-H + 0.34, 0.93, bz), (0.32, 0.02, 0.32), (0.75, 0.1, 0.1), shape="Cylinder", rough=0.6)
     rod(s, pad, "Pad Stick L", (-H + 0.2, 0.965, bz + 0.05), (-H + 0.58, 0.965, bz - 0.05), 0.014, (0.86, 0.72, 0.46))
-    met = slot(s, items, "Metronome", "Metronome")
-    s.box("Metronome", met, (-H + 0.32, 1.01, bz + 0.38), (0.1, 0.18, 0.08), (0.45, 0.12, 0.08), rough=0.6)
-    arm = s.entity("Metronome Arm", met, (-H + 0.32, 0.95, bz + 0.34))
-    motion(arm, "Sway", amount=25.0, speed=0.0, axis=(1, 0, 0), music=True)
-    s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
+    metronome(s, items, (-H + 0.32, 1.01, bz + 0.38))
     lava_lamp(s, items, (-H + 0.3, 0.92, bz + 0.75))
     # Two shop lights that work (mostly).
     for i, (x, z, flicker) in enumerate(((-H + 0.6, bz, False), (1.4, 2.2, True))):
@@ -248,9 +245,7 @@ def left_side(s, geo, items, stations):
     for dx in (-0.35, 0.35):
         rod(s, items, f"Table Leg {dx}", (cx + dx, 0.0, cz - 0.2), (cx + dx, 0.71, cz + 0.2), 0.02, STEEL, metallic=0.7)
         rod(s, items, f"Table Leg B {dx}", (cx + dx, 0.0, cz + 0.2), (cx + dx, 0.71, cz - 0.2), 0.02, STEEL, metallic=0.7)
-    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (cx, 0.745, cz - 0.02))
-    laptop_page(textured(s.box("Laptop Screen", stations, (cx, 0.863, cz + 0.113), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
-                   shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1))
+    laptop(s, stations, (cx, 0.745, cz - 0.02))
     station(s, stations, "Laptop", "Laptop", (cx, 0.85, cz), (0.35, 0.5, -0.95), 40)
     s.prop("Chair", items, "Assets/Venues/Backyard/Models/PatioChair.obj", (cx - 0.25, 0.0, cz - 0.6), yaw=32.0)
     s.prop("Scratch Recording Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (cx + 0.282, 0.735, cz + 0.045))
@@ -269,15 +264,8 @@ def right_side(s, geo, items, stations, lights):
     rod(s, tail, "Curled Tail", (0, 0, 0), (0.07, -0.015, 0.10), 0.035, (0.64, 0.29, 0.08))
     # The boombox on its shelf over the couch.
     s.slab("Radio Shelf", geo, H - 0.36, H, 1.44, 1.48, 2.0, 3.0, WOOD, rough=0.8)
-    radio = slot(s, items, "Radio", "Radio")
     rx, ry, rz = H - 0.18, 1.62, 2.5
-    s.prop("Boombox", radio, "Assets/Hideout/Models/CassetteRadio.obj", (rx, ry, rz))
-    boombox_display(s, radio, (rx - 0.112, ry + 0.095, rz), "-x")
-    rod(s, radio, "Boombox Handle", (rx, ry + 0.17, rz - 0.22), (rx, ry + 0.17, rz + 0.22), 0.02, CHROME, metallic=0.9)
-    for i, z in enumerate((rz - 0.2, rz + 0.2)):
-        cone = s.entity(f"Speaker {i}", radio, (rx - 0.112, ry - 0.01, z))
-        motion(cone, "Bob", amount=0.012, speed=2.0, axis=(-1, 0, 0), music=True)
-        s.box("Cone", cone, (0.0, 0.0, 0.0), (0.18, 0.012, 0.18), (0.06, 0.06, 0.06), rot=(0, 0, 90), shape="Cylinder", rough=0.7)
+    boombox(s, items, (rx, ry, rz))
     # The same boombox, new batteries, off the floor: a little more bass and top, less honk.
     speaker(station(s, stations, "Radio", "Radio", (rx, ry, rz), (-1.45, 0.05, -0.35), 40),
             low_cut=120.0, high_cut=8000.0, honk=3.5, honk_at=1200.0, width=0.45, drive=0.1)
@@ -285,21 +273,8 @@ def right_side(s, geo, items, stations, lights):
     # the camcorder.
     tv = s.group("TV", items, (3.52, 0.0, 6.55))
     s.prop("Cooler", tv, "Assets/Models/Venue/Cooler.obj", (0.0, 0.0, 0.0), yaw=90.0, scale=0.85)
-    body = s.group("TV Body", tv, (0.0, 0.0, 0.0))
-    body.components[0]["Rotation"] = [0.0, -150.0, 0.0]
-    s.prop("TV Housing", body, "Assets/Hideout/Models/PortableCRT.obj", (0.0, 0.62, 0.0))
-    screen = s.box("Screen", body, (0.0, 0.632, 0.244), (0.42, 0.32, 0.01), (1, 1, 1), rough=0.1, shadows=False)
-    feed = "Assets/Hideout/Camcorder.rendertexture"
-    m = screen.components[-1]["Material"]
-    m["Textures"] = {"Diffuse": {"Path": feed}, "Emissive": {"Path": feed}}
-    m["EmissiveColor"] = [0.85, 0.9, 1.0]
-    m["EmissiveIntensity"] = 1.3
-    m["Tiling"] = [1.0, -1.0]
-    m["Offset"] = [0.0, 1.0]
-    light(s, body, "TV Spill", (0.0, 0.66, 0.38), color=(0.50, 0.72, 0.95), intensity=1.4, range_=2.5)
-    motion(screen, "Flicker", amount=0.35, speed=3.0)
-    for side in (-1, 1):
-        rod(s, body, f"Rabbit Ear {side}", (0.0, 0.84, -0.05), (side * 0.22, 1.22, -0.08), 0.008, CHROME, metallic=0.9)
+    body = portable_crt(s, tv, 0.62, -150.0, antenna_lift=0.01)
+    light(s, body, "TV Spill", (0.0, 0.04, 0.38), color=(0.50, 0.72, 0.95), intensity=1.4, range_=2.5)
     # The dartboard (darts in it, and in the wall round it).
     s.prop("Dart Cabinet", items, "Assets/Hideout/Models/FromVenues/Dartboard.obj", (H - 0.04, 1.72, 3.85), yaw=90, scale=0.7)
     for i, (y, z) in enumerate(((1.75, 3.8), (1.62, 3.95), (2.05, 4.2))):
@@ -333,12 +308,8 @@ def right_side(s, geo, items, stations, lights):
     band = slot(s, items, "Band Poster", "PosterA")
     poster(s, band, "Poster", "PosterGhostNotes", (H - 0.012, 1.55, wz - 0.4), 0.4, 0.6, "-x", tilt=-2.0)
     for slot_name, z in (("PlaqueA", wz + 0.65), ("PlaqueB", wz + 0.95)):
-        p = slot(s, items, slot_name, slot_name)
-        s.box("Plaque", p, (H - 0.03, 1.85, z), (0.03, 0.3, 0.24), WOOD, rough=0.6)
-        s.box("Plate", p, (H - 0.05, 1.85, z), (0.01, 0.16, 0.16), GOLD, metallic=0.9, rough=0.25)
-    rec = slot(s, items, "Gold Record", "GoldRecord")
-    s.box("Frame", rec, (H - 0.03, 2.2, wz + 0.25), (0.03, 0.4, 0.34), BLACK, rough=0.5)
-    s.box("Record", rec, (H - 0.05, 2.22, wz + 0.25), (0.26, 0.01, 0.26), GOLD, rot=(0, 0, 90), shape="Cylinder", metallic=1.0, rough=0.15)
+        slot(s, items, slot_name, slot_name, (H - 0.03, 1.85, z), prop="Plaque")
+    gold_record(s, items, (H - 0.03, 2.2, wz + 0.25))
     head = slot(s, items, "Signed Snare Head", "WallLeft")
     s.box("Signed Head", head, (H - 0.03, 2.25, wz - 0.4), (0.3, 0.01, 0.3), WHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.6)
     shelf = slot(s, items, "Vinyl Shelf", "Shelf")
@@ -403,13 +374,7 @@ def stand_ins(s, items):
     tally(s, items, (H - 0.012, 1.1, wz + 0.62), "-x")
     # A clock over the shelves, on the player's time.
     cx, cy, cz = 2.75, 2.45, D - 0.02
-    s.box("Clock", items, (cx, cy, cz), (0.32, 0.03, 0.32), OFFWHITE, rot=(90, 0, 0), shape="Cylinder", rough=0.5)
-    s.box("Clock Rim", items, (cx, cy, cz + 0.005), (0.35, 0.02, 0.35), BLACK, rot=(90, 0, 0), shape="Cylinder", rough=0.5)
-    for k in range(12):
-        a = math.radians(k * 30)
-        s.box(f"Clock Tick {k}", items, (cx + 0.13 * math.sin(a), cy + 0.13 * math.cos(a), cz - 0.016), (0.006, 0.02 if k % 3 == 0 else 0.01, 0.003),
-              BLACK, rot=(0, 0, -k * 30), shadows=False)
-    clock_hands(s, items, (cx, cy, cz - 0.016), "-z", 0.15)
+    wall_clock(s, items, (cx, cy, cz), large=True, yaw=90)
 
 
 def moving_in(s, items):
@@ -665,10 +630,7 @@ def arrivals(s, items):
             seat="bass", candidate="ness")
     journey(s.prop("Rory's Strap", items, "Assets/Hideout/Models/FrayedStrap.obj", (2.16, 0, 4.52)),
             seat="guitar", candidate="rory")
-    for who, colour in (("kit", PLASTIC_RED), ("sol", (.98, .57, .1))):
-        sleeve = journey(s.entity("Mic Sleeve", items, (-.91, 0, 4.20), (0, 155, 0)), seat="vocals", candidate=who)
-        rod(s, sleeve, "Grip Tape", (0, 1.486, -.001), (0, 1.513, -.075), .054, colour)
-        rod(s, sleeve, "Stand Tape", (0, .885, 0), (0, 1.013, 0), .025, colour)
+    mic_sleeves(s, items, (-0.91, 0, 4.20), 155, PLASTIC_RED)
 
 
 def build_garage():

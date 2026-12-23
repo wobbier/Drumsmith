@@ -1,0 +1,157 @@
+{
+ "AssetGUID": "3612c7e7c9437a14",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "4d5a4b1dfbd1d3cd",
+   "Name": "Signed Kick Head",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5893dc68ced43d2a",
+   "Name": "Hoop",
+   "DestroyOnLoad": true,
+   "Parent": "4d5a4b1dfbd1d3cd",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/SignedHeadHoop.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "7e58619f6bcaecdc",
+   "Name": "Signed Head",
+   "DestroyOnLoad": true,
+   "Parent": "4d5a4b1dfbd1d3cd",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      -0.024
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.28,
+      0.002,
+      0.28
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/KickHeadSigned.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5580e98aac105026",
+   "Name": "Nail",
+   "DestroyOnLoad": true,
+   "Parent": "4d5a4b1dfbd1d3cd",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.31,
+      -0.01
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.008,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.42,
+       0.43,
+       0.45
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  }
+ ]
+}

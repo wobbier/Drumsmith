@@ -22,13 +22,17 @@ Directions: a wall is named by the way its pictures look ('-z' the back wall, '-
 """
 import math
 
-from hideoutgen import PEN, light, look_rotation, milk_crate, record_display, scrawl, textured
+from hideoutgen import PEN, light, look_rotation, milk_crate, prefab, record_display, scrawl, textured
 
 LP = (0.31, 0.31, 0.006)          # a 12" sleeve: across, high, thick
 LP_CRATE = (0.3, 0.3, 0.006)      # a sleeve in a milk crate, as the library's crate has them
 TAPE = (0.109, 0.069, 0.017)      # a cassette case (the builder's own size)
 
 CARDBOARD = (0.62, 0.45, 0.28)
+SHOEBOX_CAPACITY = 17
+SHOEBOX_LABEL = "SIZE 10"
+SHOEBOX_WALL = 0.005
+SHOEBOX_SPACING = 0.022
 SHOEBOX = (0.55, 0.16, 0.1)       # an orange-red trainer box
 SHOEBOX_LID = (0.6, 0.18, 0.11)
 CINDER = (0.5, 0.5, 0.48)
@@ -64,18 +68,26 @@ def tape_pile(s, parent, name, base, unit="tape-stack", capacity=3):
                           covers=0)
 
 
-def shoebox(s, parent, name, base, unit="tape-shoebox", capacity=17, yaw=0.0, label="SIZE 10"):
+def shoebox(s, parent, name, base, unit="tape-shoebox", capacity=SHOEBOX_CAPACITY, yaw=0.0, label=SHOEBOX_LABEL):
     """The bottom of a trainer box, lid off beside it, the tapes standing in it front to back, J-cards
     to the front. base: the floor (or shelf) under the box's middle; yaw turns the box (0: the
     tapes face -z, at the camera)."""
     along = _yawed(yaw)
     # Fanned back like a hand flipping through them, so from above each J-card shows over the next.
-    spacing, lean = 0.022, 38.0
-    length = capacity * spacing + 0.08
-    wide, high, wall = 0.15, 0.05, 0.005
-    e = record_display(s, parent, name, _add(_add(base, (0.0, wall, 0.0)), along, -0.01), mode="Tapes", unit=unit, capacity=capacity,
-                       along=along, spacing=spacing, lean=lean, covers=0)
-    box = s.entity("Shoebox", e, (along[0] * 0.01, -wall, along[2] * 0.01), (0.0, yaw, 0.0))
+    e = record_display(s, parent, name, _add(_add(base, (0.0, SHOEBOX_WALL, 0.0)), along, -0.01), mode="Tapes",
+                       unit=unit, capacity=capacity, along=along, spacing=SHOEBOX_SPACING, lean=38.0, covers=0)
+    pos = (along[0] * 0.01, -SHOEBOX_WALL, along[2] * 0.01)
+    if capacity == SHOEBOX_CAPACITY and label == SHOEBOX_LABEL:
+        prefab(s, e, "TapeShoebox", pos, (0, yaw, 0))
+    else:
+        shoebox_pieces(s, s.entity("Shoebox", e, pos, (0, yaw, 0)), capacity, label)
+    return e
+
+
+def shoebox_pieces(s, box, capacity=SHOEBOX_CAPACITY, label=SHOEBOX_LABEL):
+    """The box and loose lid, measured from the floor under the box's centre."""
+    length = capacity * SHOEBOX_SPACING + 0.08
+    wide, high, wall = 0.15, 0.05, SHOEBOX_WALL
     s.box("Box Bottom", box, (0.0, wall / 2, 0.0), (wide, wall, length), SHOEBOX, rough=0.85)
     for side in (-1, 1):
         s.box(f"Box Side {side}", box, (side * (wide - wall) / 2, high / 2, 0.0), (wall, high, length), SHOEBOX, rough=0.85)
@@ -87,7 +99,6 @@ def shoebox(s, parent, name, base, unit="tape-shoebox", capacity=17, yaw=0.0, la
     for side in (-1, 1):
         s.box(f"Lid Rim {side}", box, (wide + 0.03 + side * (wide / 2), 0.016, 0.02), (0.004, 0.028, length + 0.01), SHOEBOX_LID,
               rot=(0.0, 7.0, 0.0), rough=0.85)
-    return e
 
 
 def tape_run(s, parent, name, base, facing, unit, capacity, covers=8, lean=4.0):
@@ -135,11 +146,13 @@ def record_face_out(s, parent, name, base, facing, unit, capacity, spacing=0.016
 
 def cinder_block(s, parent, name, centre, yaw=0.0):
     """A 39 x 19 x 19 cm concrete block lying with its two holes to the front (yaw 0: to -z)."""
-    b = s.entity(name, parent, centre, (0.0, yaw, 0.0))
+    return prefab(s, parent, "CinderBlock", centre, (0, yaw, 0), instance_name=name)
+
+
+def cinder_block_pieces(s, b):
     s.box("Block", b, (0.0, 0.0, 0.0), (0.39, 0.19, 0.19), CINDER, rough=0.98)
     for dx in (-0.1, 0.1):
         s.box(f"Hole {dx}", b, (dx, 0.0, -0.0955), (0.13, 0.12, 0.002), CINDER_HOLE, rough=1.0, shadows=False)
-    return b
 
 
 def plank_shelf(s, parent, name, centre, length, facing="-z", levels=2, depth=0.24, block_gap=None):
@@ -163,29 +176,33 @@ def plank_shelf(s, parent, name, centre, length, facing="-z", levels=2, depth=0.
     return tops
 
 
-def steel_bay(s, parent, name, centre, wide, facing="-x", shelves=(0.12, 0.5, 0.88, 1.26), depth=0.36, top=1.62):
-    """A boltless steel shelving bay against a wall (rehearsal space): angle-iron uprights, chipboard
-    shelves. centre is the floor at the middle of the bay's front edge. Shelf tops are the heights
-    given (the board's top). Returns them."""
-    yaw = YAW_OF[facing]
-    g = s.entity(name, parent, centre, (0.0, yaw, 0.0))
+# Shelf heights are also used to position the records themselves in rehearsal.py.
+BAY_SHELVES = (0.1, 0.6, 0.95, 1.3)
+
+
+def steel_bay_pieces(s, g):
+    """The rehearsal room's steel bay, measured from the middle of its front edge."""
+    wide, depth, top = 0.7, 0.4, BAY_SHELVES[-1] + 0.02
     # Built facing -z: the wall behind at +z (depth), the front edge at z = 0.
     for sx in (-1, 1):
         for sz in (0.015, depth - 0.015):
             s.box(f"Upright {sx} {sz}", g, (sx * (wide / 2 - 0.015), top / 2, sz), (0.03, top, 0.03), STEEL_SHELF, metallic=0.5, rough=0.5)
-    for i, h in enumerate(shelves):
+    for i, h in enumerate(BAY_SHELVES):
         s.box(f"Shelf {i}", g, (0.0, h - 0.009, depth / 2), (wide - 0.01, 0.018, depth - 0.01), CHIPBOARD, rough=0.85)
         s.box(f"Shelf Lip {i}", g, (0.0, h - 0.03, 0.006), (wide, 0.04, 0.012), STEEL_SHELF, metallic=0.5, rough=0.5)
-    return list(shelves)
 
 
-def walnut_cubes(s, parent, name, centre, columns, rows, facing="-x", cell=0.36, depth=0.38, board=0.025, plinth=0.06):
-    """A walnut cube unit (the studio's): columns x rows open cells cell metres square inside,
-    against a wall, on a plinth. centre is the floor at the middle of its front edge. Returns
-    (bottom of each row's cell, centre across of each column) in the unit's own frame, built facing
-    -z with its front at z = 0 and +x to the room's right."""
-    yaw = YAW_OF[facing]
-    g = s.entity(name, parent, centre, (0.0, yaw, 0.0))
+# Cube dimensions and the height of each unit's plinth. Only the two-wide
+# single row sits on another unit. The studio uses these to place the records.
+CELL, BOARD = 0.36, 0.025
+SHELF_PLINTH = 0.002
+WALNUT_UNITS = {(1, 1): ("WalnutCube", 0.06), (2, 1): ("WalnutShelf", SHELF_PLINTH), (2, 3): ("WalnutWall", 0.06)}
+
+
+def walnut_pieces(s, g, columns, rows):
+    """The studio's open-front units, measured from their front edge."""
+    cell, board, depth = CELL, BOARD, 0.38
+    _, plinth = WALNUT_UNITS[columns, rows]
     wide = columns * cell + (columns + 1) * board
     high = rows * cell + (rows + 1) * board
     s.box("Plinth", g, (0.0, plinth / 2, depth / 2 + 0.02), (wide - 0.06, plinth, depth - 0.04), (0.06, 0.05, 0.045), rough=0.7)
@@ -193,14 +210,9 @@ def walnut_cubes(s, parent, name, centre, columns, rows, facing="-x", cell=0.36,
     for c in range(columns + 1):
         x = -wide / 2 + board / 2 + c * (cell + board)
         s.box(f"Side {c}", g, (x, plinth + high / 2, depth / 2), (board, high, depth), WALNUT, rough=0.5)
-    bottoms = []
     for r in range(rows + 1):
         y = plinth + board / 2 + r * (cell + board)
         s.box(f"Board {r}", g, (0.0, y, depth / 2), (wide, board, depth), WALNUT, rough=0.5)
-        if r < rows:
-            bottoms.append(round(y + board / 2, 4))
-    centres = [round(-wide / 2 + board + cell / 2 + c * (cell + board), 4) for c in range(columns)]
-    return bottoms, centres
 
 
 # ---- most played --------------------------------------------------------------------------------
@@ -245,16 +257,22 @@ def picture_light(s, parent, name, at, facing, width=0.3, intensity=1.6, reach=0
     Its bar glows and a spot washes down the frame under it."""
     yaw = YAW_OF[facing]
     out = OUT_OF[facing]
-    g = s.entity(name, parent, at, (0.0, yaw, 0.0))
+    if width == 0.3:
+        prefab(s, parent, "PictureLight", at, (0, yaw, 0), instance_name=name)
+    else:
+        picture_light_pieces(s, s.entity(name, parent, at, (0, yaw, 0)), width)
+    eye = _add(_add(at, out, 0.13), (0.0, 0.02, 0.0))
+    target = _add(_add(at, out, 0.0), (0.0, -reach, 0.0))
+    return light(s, parent, name + " Spot", eye, kind="Spot", color=(1.0, 0.86, 0.66), intensity=intensity, range_=1.4,
+                 rot=look_rotation(eye, target), inner=30.0, outer=58.0)
+
+
+def picture_light_pieces(s, g, width=0.3):
     s.box("Mount", g, (0.0, 0.0, -0.008), (0.05, 0.04, 0.016), BRASS_LAMP, metallic=0.6, rough=0.35)
     s.box("Arm", g, (0.0, 0.025, -0.06), (0.012, 0.012, 0.1), BRASS_LAMP, rot=(-25.0, 0.0, 0.0), metallic=0.6, rough=0.35)
     s.box("Hood", g, (0.0, 0.045, -0.115), (width, 0.035, 0.05), BRASS_LAMP, metallic=0.6, rough=0.35)
     s.box("Tube", g, (0.0, 0.026, -0.112), (width * 0.92, 0.008, 0.02), (1.0, 0.9, 0.7), emissive=(1.0, 0.82, 0.55),
           emissive_intensity=6.0, shadows=False)
-    eye = _add(_add(at, out, 0.13), (0.0, 0.02, 0.0))
-    target = _add(_add(at, out, 0.0), (0.0, -reach, 0.0))
-    return light(s, parent, name + " Spot", eye, kind="Spot", color=(1.0, 0.86, 0.66), intensity=intensity, range_=1.4,
-                 rot=look_rotation(eye, target), inner=30.0, outer=58.0)
 
 
 def turntable_record(s, parent, name, top, across=0.3):

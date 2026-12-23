@@ -1,0 +1,330 @@
+{
+ "AssetGUID": "4787e7516b1f5aa5",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "0aab44e1562a0e09",
+   "Name": "Cat",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4d77a88c4dc5436e",
+   "Name": "Cat Body",
+   "DestroyOnLoad": true,
+   "Parent": "0aab44e1562a0e09",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.08,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.085,
+      0.22
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.48,
+       0.2
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Breathe",
+     "Amount": 0.07,
+     "Speed": 0.22,
+     "Axis": [
+      0.3,
+      1.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "05ac976060ce9f16",
+   "Name": "Cat Head",
+   "DestroyOnLoad": true,
+   "Parent": "0aab44e1562a0e09",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.02,
+      0.1,
+      -0.24
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.085,
+      0.07,
+      0.075
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.48,
+       0.2
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "18b3de9f5e7f3cbc",
+   "Name": "Cat Ear -1",
+   "DestroyOnLoad": true,
+   "Parent": "0aab44e1562a0e09",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.03,
+      0.18,
+      -0.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      45.0
+     ],
+     "Scale": [
+      0.025,
+      0.025,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.799,
+       0.4512,
+       0.188
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "72d0a8399cabe582",
+   "Name": "Cat Ear 1",
+   "DestroyOnLoad": true,
+   "Parent": "0aab44e1562a0e09",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.07,
+      0.18,
+      -0.25
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      45.0
+     ],
+     "Scale": [
+      0.025,
+      0.025,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.799,
+       0.4512,
+       0.188
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "367ce74858e8d3a0",
+   "Name": "Cat Tail Root",
+   "DestroyOnLoad": true,
+   "Parent": "0aab44e1562a0e09",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.05,
+      0.03,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Sway",
+     "Amount": 14.0,
+     "Speed": 0.13,
+     "Axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "662dfe307cba7729",
+   "Name": "Cat Tail",
+   "DestroyOnLoad": true,
+   "Parent": "367ce74858e8d3a0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.085,
+      -0.005,
+      0.06
+     ],
+     "Rotation": [
+      92.7513,
+      54.7824,
+      0.0
+     ],
+     "Scale": [
+      0.02,
+      0.1042,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.799,
+       0.4512,
+       0.188
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4d6cfed13c2feca6",
+   "Name": "Cat Stripes",
+   "DestroyOnLoad": true,
+   "Parent": "0aab44e1562a0e09",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.15,
+      0.05
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.1,
+      0.02,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.3,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  }
+ ]
+}

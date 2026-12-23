@@ -1,0 +1,442 @@
+{
+ "AssetGUID": "4e5deb5be3aa650c",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "678f71c614591f36",
+   "Name": "Shoebox",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4ba972cddd6459e8",
+   "Name": "Box Bottom",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.0025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "137e9a6e4e870009",
+   "Name": "Box Side -1",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0725,
+      0.025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "47e826b301e73ea7",
+   "Name": "Box End -1",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2245
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.025,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "63f3a7716708c92a",
+   "Name": "Box Side 1",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0725,
+      0.025,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0025,
+      0.025,
+      0.227
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "185de667edf9a9b5",
+   "Name": "Box End 1",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      0.2245
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.075,
+      0.025,
+      0.0025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.55,
+       0.16,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1f71ed968a5a650f",
+   "Name": "Box Label",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2282
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.0175,
+      0.0008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.93,
+       0.92,
+       0.88
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "06641525cd35fa4f",
+   "Name": "Box Label Text",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.025,
+      -0.2295
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "SIZE 10",
+     "Size": 0.014,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.1,
+      0.1,
+      0.12
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "5bbe13664e114860",
+   "Name": "Lid Top",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.18,
+      0.002,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.08,
+      0.002,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "257c1b40026ae7a8",
+   "Name": "Lid Rim -1",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.105,
+      0.016,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.014,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "024fb3cd27505c2f",
+   "Name": "Lid Rim 1",
+   "DestroyOnLoad": true,
+   "Parent": "678f71c614591f36",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.255,
+      0.016,
+      0.02
+     ],
+     "Rotation": [
+      0.0,
+      7.0,
+      0.0
+     ],
+     "Scale": [
+      0.002,
+      0.014,
+      0.232
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.6,
+       0.18,
+       0.11
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  }
+ ]
+}

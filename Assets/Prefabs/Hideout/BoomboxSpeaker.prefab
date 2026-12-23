@@ -1,0 +1,86 @@
+{
+ "AssetGUID": "49cede062e9a42e4",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "56c047f90569490c",
+   "Name": "Speaker",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Bob",
+     "Amount": 0.012,
+     "Speed": 2.0,
+     "Axis": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "25c6b77045b5aa69",
+   "Name": "Cone",
+   "DestroyOnLoad": true,
+   "Parent": "56c047f90569490c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "Scale": [
+      0.09,
+      0.006,
+      0.09
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.06,
+       0.06,
+       0.06
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.7
+     }
+    }
+   ]
+  }
+ ]
+}

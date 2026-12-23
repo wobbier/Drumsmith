@@ -71,7 +71,8 @@ flowchart LR
 | `Game/Source/Components/Hideout/HideoutMarkers.h/.cpp` | `HideoutStation`, `HideoutItemSlot`, `HideoutView`, `HideoutMotion`, `HideoutDrummer`, `HideoutMember`, `HideoutSpeaker`, `HideoutBandName`, `HideoutWhen`, `HideoutReadout`, `HideoutRecords` |
 | `Assets/Hideout/Basement.lvl`, `Garage.lvl`, `Rehearsal.lvl`, `Studio.lvl` | The rooms (generated) |
 | `Tools/Hideout/make_hideout.py` | Writes the rooms with `Tools/Venues/venuegen.py`: `basement.py`, `garage.py`, `rehearsal.py` and `studio.py` in `Tools/Hideout`, with helpers from `hideoutgen.py` |
-| `Tools/Hideout/make_prefabs.py` | Writes the props every room has the same as prefabs in `Assets/Prefabs/Hideout/` (busking crate, first tip, espresso tin, tally, setlist, kick head logo) from their builders; `make_hideout.py` runs it first and the rooms place instances (`hideoutgen.prefab`) |
+| `Tools/Hideout/make_prefabs.py` | Lists the shared props in `PROPS`. Writes their builders' output to `Assets/Prefabs/Hideout/` before `make_hideout.py` places linked instances in the rooms |
+| `Tools/Hideout/shared_props.py` | Builds shared equipment and decorations, including the laptop, clocks, metronome, and TV. Placement helpers also apply the differences between rooms |
 | `Tools/Hideout/make_textures.py` | Draws `Assets/Hideout/Textures/*.png` with ImageMagick: concrete, wood, cardboard, egg cartons, foam, blankets, rugs, the banners, the posters, the flyers, the screens, the whiteboard, the windows by day and night |
 | `Tools/Hideout/make_sounds.py` | Synthesises the room tone in `Assets/Hideout/Sounds/*.wav` with ffmpeg |
 | `Assets/Fonts/PermanentMarker-Regular.ttf`, `GochiHand-Regular.ttf` | The handwriting: marker and pen, in the textures, the world text and the labels (Apache 2.0 and OFL; their licences beside them) |
@@ -660,7 +661,11 @@ So the rooms hold 20, 40, 80 and 160 tapes, and as many vinyl. The story moves t
 
 **A story set or audition:** edit `Design/Story-Mode-Setlists.json` and run `python3 Tools/Story/make_story.py`. The shipped-story test checks the ids, rooms and items resolve, every set has five songs, and one set rolls the credits. A set's `Meter` block is its crowd meter tuning; a test checks no set is more forgiving than the one before it.
 
-**A story keepsake:** the set's reward in `Design/Story-Mode-Setlists.json` (then `make_story.py`), a builder in `Tools/Hideout/story_items.py`, and a spot in the `place_all()` of the room it's won in and of every room after; rerun `make_hideout.py`. The item-places test fails until every room has it. An item every room has the same can be a prefab: list it in `story_items.PREFABS` and `make_prefabs.PROPS`, and `place()` puts an instance under its slot (one built with options is still built in place).
+**Editing a shared hideout prop.** Find the prefab in `Tools/Hideout/make_prefabs.py` and edit its Python builder. For the disco ball, change `mirror_ball()` in `Tools/Hideout/story_items.py`. The Garage, Rehearsal and Studio builders each supply a ceiling position for `mirror-ball`. Run `python3 Tools/Hideout/make_hideout.py` to refresh the prefab and all its room instances, then `python3 Tools/Hideout/test_hideout.py` to check them. Regeneration overwrites direct edits to generated prefabs. The hand-authored `LavaLamp.prefab` is kept as-is.
+
+**Adding a shared prop.** Build its pieces relative to one root, register the builder in `make_prefabs.PROPS`, and place it with `hideoutgen.prefab()`. Keep station labels and camera offsets in the room. For an unlockable assembly, `slot(..., prop="Metronome")` puts the unlock marker on the instance root. The item tour averages the positions of every descendant of the slot, including empty groups, so an extra parent can shift the view.
+
+**Adding a story keepsake.** Add the set's reward in `Design/Story-Mode-Setlists.json`, run `make_story.py`, then add its builder to `story_items.BUILDERS` and a position to `place_all()` in each room from the one where it's earned. Register shared forms in `story_items.PREFABS` and rerun `make_hideout.py`. The prefab writer reads that table automatically. The rolled bar rug uses a shared form in Rehearsal and Studio while the Garage places its rug and key separately.
 
 **A gig, an item, a lesson step, a milestone, a venue gate:** add it to `Progression.json`. No code. The shipped-journey test (`ProgressionTests.cpp`) checks that names resolve and that every gig opens when played straight through.
 

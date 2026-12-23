@@ -1,0 +1,114 @@
+{
+ "AssetGUID": "54e044ede4017681",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "32cf52631b4b1471",
+   "Name": "Mic Sleeve",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0535f05974f8cc78",
+   "Name": "Grip Tape",
+   "DestroyOnLoad": true,
+   "Parent": "32cf52631b4b1471",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.4995,
+      -0.038
+     ],
+     "Rotation": [
+      69.9548,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.027,
+      0.0394,
+      0.027
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.98,
+       0.57,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2392677365269eee",
+   "Name": "Stand Tape",
+   "DestroyOnLoad": true,
+   "Parent": "32cf52631b4b1471",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.949,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0125,
+      0.064,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.98,
+       0.57,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  }
+ ]
+}

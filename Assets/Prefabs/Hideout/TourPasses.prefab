@@ -1,0 +1,1787 @@
+{
+ "AssetGUID": "03ccd9576dcc25d6",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "12bd2d5afe936bbb",
+   "Name": "Tour Passes",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "332945f8ffc833b6",
+   "Name": "Basement Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.6,
+      -0.0017,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      2.4997
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s01-basement"
+    }
+   ]
+  },
+  {
+   "GUID": "502ad3bc36982b65",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "332945f8ffc833b6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.0078125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2e92b8b7aae547b9",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "332945f8ffc833b6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "48859349fbfbb2e5",
+   "Name": "Last Train Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.5,
+      -0.0001,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      2.8568
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s02-busking"
+    }
+   ]
+  },
+  {
+   "GUID": "67397a6c3332e77b",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "48859349fbfbb2e5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.1328125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "349b1f55bfe66398",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "48859349fbfbb2e5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4dd4698045e117b5",
+   "Name": "Coffee Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.4,
+      -0.0019,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -1.6567
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s03-coffee-shop"
+    }
+   ]
+  },
+  {
+   "GUID": "00c359a7e414ce44",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "4dd4698045e117b5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.2578125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "20feeec7c5bb1b5b",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "4dd4698045e117b5",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "121409b651f0c16e",
+   "Name": "Dead End Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.3,
+      -0.0015,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.4004
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s04-dive-bar"
+    }
+   ]
+  },
+  {
+   "GUID": "0f355a235bf0218a",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "121409b651f0c16e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.3828125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "35f343e21703fc07",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "121409b651f0c16e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4a4616dab4715b14",
+   "Name": "Legion Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.2,
+      0.0022,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -1.7596
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s05-legion"
+    }
+   ]
+  },
+  {
+   "GUID": "6c9bc844db5ab87d",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "4a4616dab4715b14",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.5078125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7706df68fefc10b0",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "4a4616dab4715b14",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3c40c4d70bb9fc12",
+   "Name": "All Skate Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      -0.0026,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.8743
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s06-roller-rink"
+    }
+   ]
+  },
+  {
+   "GUID": "73767b5702280522",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "3c40c4d70bb9fc12",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.6328125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "05dc8b381cd46da6",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "3c40c4d70bb9fc12",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "654fc9c27ad1e191",
+   "Name": "Night Shift Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.0012,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.7191
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s07-pledge-drive"
+    }
+   ]
+  },
+  {
+   "GUID": "0780228bbd1643d5",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "654fc9c27ad1e191",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.7578125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0e743f14f1853400",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "654fc9c27ad1e191",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6f0a59e846a33407",
+   "Name": "Food Court Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      -0.0002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.7444
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s08-food-court"
+    }
+   ]
+  },
+  {
+   "GUID": "021924dad1609be3",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "6f0a59e846a33407",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.8828125,
+       0.421875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0faf76d24d9ed5af",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "6f0a59e846a33407",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2a2ba0ebdf7593f3",
+   "Name": "Drive In Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.2,
+      0.0004,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -0.4561
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s09-drive-in"
+    }
+   ]
+  },
+  {
+   "GUID": "45b3036e7c9f0b77",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "2a2ba0ebdf7593f3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.0078125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2142011f3f2f35da",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "2a2ba0ebdf7593f3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "11c26d5de3012040",
+   "Name": "Steel Mill Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.3,
+      -0.0014,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.3767
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s10-steel-mill"
+    }
+   ]
+  },
+  {
+   "GUID": "365968a863230cc8",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "11c26d5de3012040",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.1328125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "17c1f7423d858027",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "11c26d5de3012040",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2e12e2a0662aaf24",
+   "Name": "Gardens Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.4,
+      0.0002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.7808
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s11-gardens"
+    }
+   ]
+  },
+  {
+   "GUID": "4c4912270b511303",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "2e12e2a0662aaf24",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.2578125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2c40b91b9eb6db93",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "2e12e2a0662aaf24",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "08cefd061f92a19f",
+   "Name": "Stadium Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.5,
+      0.0027,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -1.3397
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s12-stadium"
+    }
+   ]
+  },
+  {
+   "GUID": "1bf3464218a95bc8",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "08cefd061f92a19f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.3828125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "291c7cefb06123f5",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "08cefd061f92a19f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6520acc719792061",
+   "Name": "Horizon Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.6,
+      -0.002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -2.6023
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s13-event-horizon"
+    }
+   ]
+  },
+  {
+   "GUID": "68cd71aee742fbe4",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "6520acc719792061",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.5078125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73cdb2245a0050f4",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "6520acc719792061",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  }
+ ]
+}

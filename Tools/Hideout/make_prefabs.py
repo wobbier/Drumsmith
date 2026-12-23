@@ -1,59 +1,59 @@
-"""Writes the hideout props every room has the same as prefabs, Assets/Prefabs/Hideout/<File>.prefab,
-from their builders, so the rooms place instances of them (hideoutgen.prefab()) rather than copies.
-make_hideout.py runs it before writing the rooms; run it alone to refresh just the prefabs.
+"""Write the shared hideout props to Assets/Prefabs/Hideout/<File>.prefab.
 
-Each prefab is one root at its builder's origin, in the builder's own frame. A prefab keeps its
-"AssetGUID" (the engine's asset identity) across rewrites; a new one gets one from its path.
-LavaLamp.prefab is not written here.
+make_hideout.py runs this before it places the instances in the rooms. Run this
+script alone to refresh just the prefabs. LavaLamp.prefab is hand-authored.
 """
-import hashlib
-import json
-import os
-import sys
+from functools import partial
 
-sys.path.insert(0, os.path.dirname(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "Venues"))
-from venuegen import Scene, repo_root  # noqa: E402
-from hideoutgen import PREFABS, kick_logo_pieces, setlist_pieces, tally_pieces  # noqa: E402
-from story_items import busking_crate, espresso_tin, loonie_and_transfer  # noqa: E402
+import records_dress
+import shared_props
+import story_items
+from hideoutgen import (PREFABS, Scene, cat_pieces, kick_logo_pieces, setlist_pieces,
+                        slot_machine_pieces, tally_pieces)
+from tour_passes import tour_pass_pieces
 
 # File name -> (root's name, builder(s, root)).
 PROPS = {
-    "BuskingCrate": ("Busking Crate", busking_crate),
-    "FirstTip": ("First Tip", loonie_and_transfer),
-    "EspressoTin": ("Espresso Tin", espresso_tin),
+    **{file: story_items.BUILDERS[item] for item, file in story_items.PREFABS.items()},
     "Tally": ("Tally", tally_pieces),
     "Setlist": ("Setlist", setlist_pieces),
     "KickLogo": ("Kick Head Logo", kick_logo_pieces),
+    "TourPasses": ("Tour Passes", tour_pass_pieces),
+    "SlotMachine": ("Slot Machine", slot_machine_pieces),
+    "TapeShoebox": ("Shoebox", records_dress.shoebox_pieces),
+    "CinderBlock": ("Cinder Block", records_dress.cinder_block_pieces),
+    "SteelBay": ("Steel Bay", records_dress.steel_bay_pieces),
+    "PictureLight": ("Picture Light", records_dress.picture_light_pieces),
+    **{file: (f"Walnut {cols}x{rows}", partial(records_dress.walnut_pieces, columns=cols, rows=rows))
+       for (cols, rows), (file, _) in records_dress.WALNUT_UNITS.items()},
+    "Cat": ("Cat", cat_pieces),
+    "Laptop": ("Laptop Base", shared_props.laptop_pieces),
+    "Metronome": ("Metronome", shared_props.metronome_pieces),
+    "PracticePadStand": ("Practice Pad Stand", shared_props.pad_stand_pieces),
+    "Plaque": ("Plaque", shared_props.plaque_pieces),
+    "GoldRecord": ("Gold Record", shared_props.gold_record_pieces),
+    "PortableCRT": ("TV Body", shared_props.crt_pieces),
+    "Boombox": ("Boombox", shared_props.boombox_pieces),
+    "BoomboxSpeaker": ("Speaker", shared_props.speaker_pieces),
+    "StickBag": ("Stick Bag", shared_props.stick_bag_pieces),
+    "MicSleeve": ("Mic Sleeve", shared_props.mic_sleeve_pieces),
+    "Gobo": ("Gobo", shared_props.gobo_pieces),
+    "PATop": ("PA Top", shared_props.pa_top_pieces),
+    "WallClock": ("Wall Clock", shared_props.clock_pieces),
+    "LargeWallClock": ("Large Wall Clock", partial(shared_props.clock_pieces, large=True)),
 }
 
 
-def asset_guid(path, asset):
-    """The prefab's AssetGUID as it is on disk, else a new one from its path."""
-    if os.path.exists(path):
-        with open(path) as f:
-            guid = json.load(f).get("AssetGUID")
-        if guid:
-            return guid
-    h = hashlib.sha1(f"prefab:{asset}".encode()).hexdigest()[:16]
-    return format(int(h, 16) & 0x7FFFFFFFFFFFFFFF, "016x")
-
-
-def write_prefab(asset, name, build):
-    path = os.path.join(repo_root(), asset)
-    s = Scene("prefab:" + asset)
-    build(s, s.entity(name))
-    # AssetGUID first: the engine's asset scan reads only the top of a prefab for it.
-    data = {"AssetGUID": asset_guid(path, asset), **s.to_json()}
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", newline="\n") as f:
-        json.dump(data, f, indent=1)
-        f.write("\n")
+def build_prefab(asset, name, build):
+    scene = Scene("prefab:" + asset)
+    build(scene, scene.entity(name))
+    return scene
 
 
 def main():
     for file, (name, build) in PROPS.items():
-        write_prefab(PREFABS + file + ".prefab", name, build)
+        asset = PREFABS + file + ".prefab"
+        build_prefab(asset, name, build).write_prefab(asset)
     print("wrote", len(PROPS), "prefabs in", PREFABS)
 
 

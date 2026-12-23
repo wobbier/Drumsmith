@@ -1,4 +1,5 @@
 """Run with python3 Tools/Hideout/test_hideout.py. Builds rooms in memory only."""
+from itertools import islice
 import json
 from pathlib import Path
 import re
@@ -8,6 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import content_paths
 import make_hideout
+import make_prefabs
 
 
 def load_progression(name):
@@ -31,6 +33,90 @@ class HideoutTest(unittest.TestCase):
                 # Avoid a multi-megabyte diff for a stale scene.
                 self.assertTrue(level == json.dumps(scene.to_json(), indent=1) + "\n",
                                 "Regenerate with python3 Tools/Hideout/make_hideout.py")
+
+    def test_generated_prefabs(self):
+        # The room builders read the files on disk. Check those files against
+        # their builders too, so a stale prefab and room can't pass together.
+        guids = set()
+        for file, (name, build) in make_prefabs.PROPS.items():
+            asset = make_prefabs.PREFABS + file + ".prefab"
+            with self.subTest(asset=asset):
+                data = json.loads(Path(content_paths.physical(asset)).read_text(encoding="utf-8"))
+                guid = data.pop("AssetGUID")
+                self.assertTrue(guid)
+                self.assertNotIn(guid, guids)
+                guids.add(guid)
+                expected = make_prefabs.build_prefab(asset, name, build).to_json()
+                self.assertTrue(data == expected, "Regenerate with python3 Tools/Hideout/make_hideout.py")
+
+    def test_prefab_instances(self):
+        sources = {}
+        for room, entities in self.rooms.items():
+            with self.subTest(room=room):
+                self.assertEqual(len({e["GUID"] for e in entities}), len(entities))
+                remaining = iter(entities)
+                for root in remaining:
+                    link = root.get("Prefab")
+                    if not link:
+                        continue
+                    asset = link["Asset"]
+                    if asset not in sources:
+                        path = Path(content_paths.physical(asset))
+                        sources[asset] = json.loads(path.read_text(encoding="utf-8"))["Entities"]
+                    first, *children = sources[asset]
+                    self.assertEqual(link["Source"], first["GUID"])
+                    # Scene.prop_prefab emits each instance together in source order.
+                    # Compare the links and parents, allowing room-specific overrides.
+                    parts = list(islice(remaining, len(children)))
+                    self.assertEqual(len(parts), len(children))
+                    ids = {first["GUID"]: root["GUID"]}
+                    for original, part in zip(children, parts):
+                        self.assertEqual(part.get("Prefab"), {"Asset": asset, "Source": original["GUID"]})
+                        self.assertEqual(part["Parent"], ids[original["Parent"]])
+                        ids[original["GUID"]] = part["GUID"]
+
+    def test_interactive_props(self):
+        # A cabinet can be dimmed without dimming the playable display.
+        screens = {"SlotMachine": "SlotMachineController", "Laptop": "DLCMenuController"}
+        for file, controller in screens.items():
+            asset = make_prefabs.PREFABS + file + ".prefab"
+            source = json.loads(Path(content_paths.physical(asset)).read_text(encoding="utf-8"))["Entities"]
+            for room, entities in self.rooms.items():
+                with self.subTest(room=room, asset=asset):
+                    screen, = [e for e in entities if any(c["Type"] == controller for c in e["Components"])]
+                    self.assertEqual(screen["Prefab"]["Asset"], asset)
+                    original, = [e for e in source if e["GUID"] == screen["Prefab"]["Source"]]
+                    self.assertEqual(screen["Components"][1:], original["Components"][1:])
+
+    def test_bar_rug_forms(self):
+        for room, entities in self.rooms.items():
+            with self.subTest(room=room):
+                slots = [e for e in entities if any(c.get("Slot") == "bar-rug" for c in e["Components"])]
+                if room == "garage":
+                    self.assertEqual([e["Name"] for e in slots], ["Bar Rug", "Garage Key"])
+                    self.assertTrue(all("Prefab" not in e for e in slots))
+                elif room in ("rehearsal", "studio"):
+                    rug, = slots
+                    self.assertEqual(rug["Prefab"]["Asset"], "Assets/Prefabs/Hideout/RolledBarRug.prefab")
+                    self.assertTrue(any(e["Name"] == "Key" and e.get("Parent") == rug["GUID"] for e in entities))
+
+    def test_mirror_ball(self):
+        for room, entities in self.rooms.items():
+            with self.subTest(room=room):
+                parts = [e for e in entities if e.get("Prefab", {}).get("Asset") == "Assets/Prefabs/Hideout/MirrorBall.prefab"]
+                spins = [e for e in entities if e["Name"] == "Ball Spin"]
+                if room == "basement":
+                    self.assertFalse(parts or spins)
+                    continue
+                self.assertTrue(parts)
+                self.assertTrue(any(c.get("Slot") == "mirror-ball" and c.get("RequireDefinition")
+                                    for c in parts[0]["Components"]))
+                spin, = spins
+                self.assertIn(spin, parts)
+                self.assertTrue(any(c.get("Motion") == "Spin" for c in spin["Components"]))
+                specks = [e for e in parts if e.get("Parent") == spin["GUID"]
+                          and any(c.get("LightType") == "Spot" for c in e["Components"])]
+                self.assertEqual(len(specks), 3)
 
     def test_progression_gates(self):
         sets = {s["Id"]: len(s["Songs"]) for s in self.story["Sets"]}

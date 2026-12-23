@@ -22,12 +22,13 @@ import random
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
-                        clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import laptop_page, later, menu_only, record_crate, records, records_station  # noqa: E402
+from hideoutgen import prefab, later, menu_only, record_crate, records, records_station  # noqa: E402
 from hideoutgen import slot_machine, zone, journey  # noqa: E402
-from records_dress import (CARDBOARD, framed_wall, record_face_out, record_milk_crate, record_row, shoebox, steel_bay, tape_pile,  # noqa: E402
+from records_dress import (BAY_SHELVES, CARDBOARD, framed_wall, record_face_out, record_milk_crate, record_row, shoebox, tape_pile,  # noqa: E402
                            tape_run)
+from shared_props import gold_record, laptop, metronome, stick_bag, wall_clock
 from tour_passes import tour_passes
 from story_items import place_all  # noqa: E402
 
@@ -150,10 +151,7 @@ def riser_and_kit(s, geo, items, stations, lights):
                          "FoamWedge", (0.5, 0.5))
     # The setlist taped to the riser's carpet, the stick bag, the spare cymbal.
     setlist(s, items, (0.75, RISER + 0.019, 5.42), -15.0)
-    bag = slot(s, items, "Stick Bag", "StickBag")
-    s.box("Bag", bag, (0.72, RISER + 0.45, 6.05), (0.06, 0.42, 0.15), (0.1, 0.1, 0.12), rough=0.9)
-    for i in range(4):
-        rod(s, bag, f"Bag Stick {i}", (0.72, RISER + 0.5, 6.0 + i * 0.03), (0.72, RISER + 0.75, 6.0 + i * 0.03), 0.014, (0.86, 0.72, 0.46))
+    stick_bag(s, items, (0.72, RISER + 0.45, 6.05))
     spare = slot(s, items, "Spare Cymbal", "CymbalStand")
     rod(s, spare, "Stand", (-1.15, RISER, 6.9), (-1.15, RISER + 1.3, 6.9), 0.025, CHROME, metallic=0.9)
     s.box("Cymbal", spare, (-1.15, RISER + 1.32, 6.9), (0.46, 0.012, 0.46), BRASS, rot=(-16, 0, 0), shape="Cylinder", metallic=0.9, rough=0.25)
@@ -225,11 +223,7 @@ def amps(s, geo, items, stations, lights):
             a = math.radians(120 * k + 30)
             rod(s, items, f"PA Leg {side} {k}", (base[0] + 0.35 * math.cos(a), 0.0, base[2] + 0.35 * math.sin(a)), (base[0], 0.6, base[2]), 0.02, BLACK)
         rod(s, items, f"PA Pole {side}", (base[0], 0.6, base[2]), (base[0], 1.55, base[2]), 0.035, BLACK, metallic=0.5)
-        top = s.group(f"PA Top {side}", items, (base[0], 1.95, base[2]))
-        top.components[0]["Rotation"] = [0.0, round(180.0 - side * 18.0, 3), 0.0]
-        s.prop("Box", top, "Assets/Hideout/Models/RoadPA.obj", (0, 0, 0), yaw=180)
-        led = s.box("Power LED", top, (0.17, -0.32, 0.222), (0.012, 0.012, 0.006), (0.1, 1.0, 0.2), shape="Sphere", emissive=(0.1, 1.0, 0.2),
-                    emissive_intensity=10.0, shadows=False)
+        prefab(s, items, "PATop", (base[0], 1.95, base[2]), (0, 180 - side * 18, 0), instance_name=f"PA Top {side}")
     # The mixer on a road case, right of the riser: the settings.
     mx, mz = 2.45, 5.0
     road_case(s, items, "Mixer Case", (mx, 0.0, mz), (0.75, 0.62, 0.6))
@@ -315,10 +309,7 @@ def left_wall(s, geo, items, stations, lights):
     # The practice corner: a pad on a snare stand, a chair, a music stand with the rudiments.
     px, pz = -2.55, 1.9
     station(s, stations, "Practice Pad", "PracticePad", (px, 0.78, pz), (1.35, 0.6, -0.75), 40)
-    rod(s, items, "Pad Stand", (px, 0.0, pz), (px, 0.7, pz), 0.025, CHROME, metallic=0.9)
-    for k in range(3):
-        a = math.radians(120 * k)
-        rod(s, items, f"Pad Stand Leg {k}", (px + 0.25 * math.cos(a), 0.0, pz + 0.25 * math.sin(a)), (px, 0.25, pz), 0.018, CHROME, metallic=0.9)
+    prefab(s, items, "PracticePadStand", (px, 0, pz))
     pad = slot(s, items, "Practice Pad", "PracticePad")
     s.box("Pad", pad, (px, 0.74, pz), (0.32, 0.035, 0.32), (0.12, 0.12, 0.12), shape="Cylinder", rough=0.9)
     s.box("Pad Rim", pad, (px, 0.725, pz), (0.34, 0.025, 0.34), (0.1, 0.25, 0.7), shape="Cylinder", rough=0.6)
@@ -338,22 +329,12 @@ def left_wall(s, geo, items, stations, lights):
     light(s, lights, "Stand Light", (lamp[0], lamp[1] - 0.02, lamp[2]), kind="Spot", color=(1.0, 0.86, 0.66), intensity=3.5, range_=1.8,
           rot=look_rotation(lamp, (ms[0], 1.0, ms[2] + 0.05)), inner=30.0, outer=55.0)
     light(s, lights, "Practice Corner", (px + 0.3, 1.9, pz - 0.3), color=(1.0, 0.8, 0.6), intensity=2.0, range_=2.8)
-    met = slot(s, items, "Metronome", "Metronome")
-    s.box("Metronome", met, (ms[0] + 0.32, 0.9, ms[2] - 0.05), (0.1, 0.18, 0.08), (0.45, 0.12, 0.08), rough=0.6)
-    s.box("Metronome Shelf", met, (ms[0] + 0.32, 0.8, ms[2] - 0.05), (0.2, 0.02, 0.16), BLACK)
-    rod(s, met, "Metronome Shelf Pole", (ms[0] + 0.32, 0.0, ms[2] - 0.05), (ms[0] + 0.32, 0.8, ms[2] - 0.05), 0.015, BLACK)
-    arm = s.entity("Metronome Arm", met, (ms[0] + 0.32, 0.84, ms[2] - 0.09))
-    motion(arm, "Sway", amount=25.0, speed=0.0, axis=(0, 0, 1), music=True)
-    s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
+    met = metronome(s, items, (ms[0] + 0.32, 0.9, ms[2] - 0.05), sideways=True)
+    s.box("Metronome Shelf", met, (0, -0.1, 0), (0.2, 0.02, 0.16), BLACK)
+    rod(s, met, "Metronome Shelf Pole", (0, -0.9, 0), (0, -0.1, 0), 0.015, BLACK)
     # The clock, a cheap office one.
     cz = 0.4
-    s.box("Clock", items, (-H + 0.02, 2.25, cz), (0.3, 0.03, 0.3), OFFWHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.5)
-    s.box("Clock Rim", items, (-H + 0.015, 2.25, cz), (0.33, 0.02, 0.33), BLACK, rot=(0, 0, 90), shape="Cylinder", rough=0.5)
-    for k in range(12):
-        a = math.radians(k * 30)
-        s.box(f"Clock Tick {k}", items, (-H + 0.036, 2.25 + 0.125 * math.cos(a), cz - 0.125 * math.sin(a)), (0.003, 0.02 if k % 3 == 0 else 0.01, 0.006),
-              BLACK, rot=(-k * 30, 0, 0), shadows=False)
-    clock_hands(s, items, (-H + 0.036, 2.25, cz), "+x", 0.14)
+    wall_clock(s, items, (-H + 0.02, 2.25, cz))
     # The floor lamp right in the corner, a red shade, behind the slot cabinet.
     fl = (-3.55, 0.0, 7.05)
     rod(s, items, "Floor Lamp Pole", fl, (fl[0], 1.55, fl[2]), 0.025, BRASS, metallic=0.8)
@@ -381,9 +362,7 @@ def lounge(s, geo, items, stations, lights):
     # its screen to the doorway. Its tag sits over the screen.
     lx, lz = LAPTOP
     top = LAPTOP_CASE[1] + 0.01
-    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (lx, top + 0.01, lz - 0.12))
-    laptop_page(textured(s.box("Laptop Screen", stations, (lx, top + 0.128, lz + 0.013), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2,
-                   shadows=False), "LaptopScreen", emissive=True, emissive_intensity=1.1))
+    laptop(s, stations, (lx, top + 0.01, lz - 0.12))
     station(s, stations, "Laptop", "Laptop", (lx, top + 0.13, lz), (-0.2, 0.45, -0.8), 40, label_at=(lx, top + 0.42, lz))
     # Fairy lights along the wall over the couch, warm white.
     prev = None
@@ -459,12 +438,8 @@ def lounge(s, geo, items, stations, lights):
     band = slot(s, items, "Band Poster", "PosterA")
     poster(s, band, "Poster", "PosterGhostNotes", (H - 0.012, 1.55, tz - 0.4), 0.4, 0.6, "-x", tilt=-2.0)
     for slot_name, z in (("PlaqueA", tz + 0.75), ("PlaqueB", tz + 1.05)):
-        p = slot(s, items, slot_name, slot_name)
-        s.box("Plaque", p, (H - 0.03, 1.95, z), (0.03, 0.3, 0.24), WOOD, rough=0.6)
-        s.box("Plate", p, (H - 0.05, 1.95, z), (0.01, 0.16, 0.16), GOLD, metallic=0.9, rough=0.25)
-    rec = slot(s, items, "Gold Record", "GoldRecord")
-    s.box("Frame", rec, (H - 0.03, 2.15, tz + 0.3), (0.03, 0.4, 0.34), BLACK, rough=0.5)
-    s.box("Record", rec, (H - 0.05, 2.17, tz + 0.3), (0.26, 0.01, 0.26), GOLD, rot=(0, 0, 90), shape="Cylinder", metallic=1.0, rough=0.15)
+        slot(s, items, slot_name, slot_name, (H - 0.03, 1.95, z), prop="Plaque")
+    gold_record(s, items, (H - 0.03, 2.15, tz + 0.3))
     head = slot(s, items, "Signed Snare Head", "WallLeft")
     s.box("Signed Head", head, (H - 0.03, 1.2, tz + 0.85), (0.33, 0.01, 0.33), WHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.6)
     scrawl(s, head, "Signature", (H - 0.04, 1.2, tz + 0.85), "rock on!\n- T.", 0.04, (0.1, 0.1, 0.12), facing="-x", font=MARKER, tilt=12.0)
@@ -570,8 +545,6 @@ def band(s, items):
 INTO = -1.0                 # into the room from the bays' wall (the right wall, COLLECTION's)
 BAY_FRONT = H - 0.5         # the steel bays' front edge
 BAY_MID = BAY_FRONT - 0.2 * INTO   # the middle of their shelves' depth
-BAY_WIDE = 0.7
-BAY_SHELVES = (0.1, 0.6, 0.95, 1.3)
 FRAME_SILVER = (0.74, 0.75, 0.78)   # cheap silver-effect plastic: reads on the black block
 BAY_Z = (3.55, 4.27, 4.99)  # the three bays' middles, front to back: past the fridge, short of the library's shelf
 
@@ -615,7 +588,7 @@ def collection(s, items):
     # The first bay: the tapes and records carried over from the basement.
     at = (BAY_MID + INTO * 0.03, BAY_SHELVES[3], z_a + 0.2)
     first = room_space(s, tape_pile(s, shows, "Tape Pile", at), at)
-    steel_bay(s, first, "First Bay", (BAY_FRONT, 0.0, z_a), BAY_WIDE, facing="-x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    prefab(s, first, "SteelBay", (BAY_FRONT, 0.0, z_a), (0, 90, 0), instance_name="First Bay")
     bay_lamp(s, first, "First Bay Lamp", z_a)
     shoebox(s, shows, "Shoebox Of Tapes", (BAY_MID, BAY_SHELVES[2], z_a - 0.08), yaw=90.0)
     record_face_out(s, shows, "Records Leant", (BAY_MID, BAY_SHELVES[1], z_a - 0.12), "-x", "vinyl-lean", 5)
@@ -624,14 +597,14 @@ def collection(s, items):
     # The second: the tape crate's and the record cabinet's worth.
     at = (BAY_MID, BAY_SHELVES[2], z_b)
     second = room_space(s, tape_run(s, shows, "Tapes Second Bay", at, "-x", "tape-crate", 20), at)
-    steel_bay(s, second, "Second Bay", (BAY_FRONT, 0.0, z_b), BAY_WIDE, facing="-x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    prefab(s, second, "SteelBay", (BAY_FRONT, 0.0, z_b), (0, 90, 0), instance_name="Second Bay")
     bay_lamp(s, second, "Second Bay Lamp", z_b)
     cable_box(s, second, "Cable Box", (BAY_MID, BAY_SHELVES[0], z_b), "XLR\n+ 1/4")
     record_row(s, shows, "Records Second Bay", (BAY_MID, BAY_SHELVES[1], z_b), (0.0, 0.0, -1.0), "vinyl-cabinet", 20, spacing=0.015)
     # The third: the rack and the shelves, full height.
     at = (BAY_MID, BAY_SHELVES[3], z_c)
     third = room_space(s, tape_run(s, shows, "Tapes Third Bay Top", at, "-x", "tape-rack", 20), at)
-    steel_bay(s, third, "Third Bay", (BAY_FRONT, 0.0, z_c), BAY_WIDE, facing="-x", shelves=BAY_SHELVES, depth=0.4, top=BAY_SHELVES[-1] + 0.02)
+    prefab(s, third, "SteelBay", (BAY_FRONT, 0.0, z_c), (0, 90, 0), instance_name="Third Bay")
     bay_lamp(s, third, "Third Bay Lamp", z_c)
     tape_run(s, shows, "Tapes Third Bay", (BAY_MID, BAY_SHELVES[2], z_c), "-x", "tape-rack", 20)
     record_row(s, shows, "Records Third Bay", (BAY_MID, BAY_SHELVES[1], z_c), (0.0, 0.0, -1.0), "vinyl-shelves", 20, spacing=0.015)

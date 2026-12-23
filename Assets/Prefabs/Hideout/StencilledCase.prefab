@@ -1,0 +1,563 @@
+{
+ "AssetGUID": "67e4fb39b508aa16",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "27c6ed42831b085d",
+   "Name": "Stencilled Case",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "36c7a5a77ed14847",
+   "Name": "Body",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/TourRoadCase.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "3be01689ace2d28a",
+   "Name": "Tape 0",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.622,
+      -0.2
+     ],
+     "Rotation": [
+      0.0,
+      -3.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.0015,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.95,
+       0.92
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "708f07e371b65b14",
+   "Name": "Tape Name 0",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6245,
+      -0.2
+     ],
+     "Rotation": [
+      90.0,
+      -3.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "THE DIMMERS",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "3ae89f095face2b8",
+   "Name": "Tape 1",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.622,
+      -0.1
+     ],
+     "Rotation": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.0015,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.82,
+       0.2
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "79011b954fa885dd",
+   "Name": "Tape Name 1",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6245,
+      -0.1
+     ],
+     "Rotation": [
+      90.0,
+      2.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "GLUE TRAP",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "570ba41e4777ed39",
+   "Name": "Tape 2",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.622,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.0015,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.2,
+       0.18
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "53075e00fe7ca53c",
+   "Name": "Tape Name 2",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6245,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      -1.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "HALF STACK",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "036d7b14dc56dfa7",
+   "Name": "Tape 3",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.622,
+      0.1
+     ],
+     "Rotation": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.0015,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.25,
+       0.5,
+       0.85
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "539e03246cc351e6",
+   "Name": "Tape Name 3",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6245,
+      0.1
+     ],
+     "Rotation": [
+      90.0,
+      4.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "MONDAY SOCIETY",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "0d755dcf233fbf4a",
+   "Name": "Tape 4",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.622,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      -2.5,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.0015,
+      0.025
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.35,
+       0.7,
+       0.35
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1eeceb3f9063f001",
+   "Name": "Tape Name 4",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6245,
+      0.2
+     ],
+     "Rotation": [
+      90.0,
+      -2.5,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "NO SOUNDCHECK",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.08,
+      0.08,
+      0.1
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  },
+  {
+   "GUID": "684b3deb101cb899",
+   "Name": "Stencil",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.248,
+      -0.286
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "",
+     "Size": 0.075,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.95,
+      0.92
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    },
+    {
+     "Type": "HideoutReadout",
+     "Show": "BandName",
+     "Line": 0,
+     "Prefix": "",
+     "MaxLetters": 16,
+     "Upper": true,
+     "Scroll": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "13bbe92d75cdaf6d",
+   "Name": "Fragile",
+   "DestroyOnLoad": true,
+   "Parent": "27c6ed42831b085d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.124,
+      -0.286
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "HANDLE WITH CARE",
+     "Size": 0.03,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.95,
+      0.95,
+      0.92
+     ],
+     "Opacity": 1.0,
+     "Lit": true,
+     "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"
+    }
+   ]
+  }
+ ]
+}

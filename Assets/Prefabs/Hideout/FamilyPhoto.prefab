@@ -1,0 +1,222 @@
+{
+ "AssetGUID": "173b112fbee2c1f6",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "7a72d139e559e338",
+   "Name": "Family Photo",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "284c351720ef8b1e",
+   "Name": "Request Slip",
+   "DestroyOnLoad": true,
+   "Parent": "7a72d139e559e338",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.07,
+      -0.01,
+      -0.003
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      8.0
+     ],
+     "Scale": [
+      0.05,
+      0.0625,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/RequestSlip.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "458b636c3b77ed9e",
+   "Name": "Photo",
+   "DestroyOnLoad": true,
+   "Parent": "7a72d139e559e338",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.02,
+      0.0,
+      -0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      -3.0
+     ],
+     "Scale": [
+      0.09,
+      0.065,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/FamilyPhoto.png"
+       }
+      },
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "208877e621f6505d",
+   "Name": "Photo Pin L",
+   "DestroyOnLoad": true,
+   "Parent": "7a72d139e559e338",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.055,
+      -0.01
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.008,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.85,
+       0.12,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3b5b1eaa47370d3f",
+   "Name": "Photo Pin R",
+   "DestroyOnLoad": true,
+   "Parent": "7a72d139e559e338",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.11,
+      0.045,
+      -0.01
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.008,
+      0.008,
+      0.008
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.95,
+       0.8,
+       0.15
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  }
+ ]
+}

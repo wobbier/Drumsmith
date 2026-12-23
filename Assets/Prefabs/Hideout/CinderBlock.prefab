@@ -1,0 +1,155 @@
+{
+ "AssetGUID": "121aae9e0cc241b3",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "5636bfd57198d339",
+   "Name": "Cinder Block",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "6fa1a7e74a8ebf0f",
+   "Name": "Block",
+   "DestroyOnLoad": true,
+   "Parent": "5636bfd57198d339",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.195,
+      0.095,
+      0.095
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.5,
+       0.5,
+       0.48
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.98
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "31f77a6c07b1909a",
+   "Name": "Hole -0.1",
+   "DestroyOnLoad": true,
+   "Parent": "5636bfd57198d339",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.0,
+      -0.0955
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.06,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.16,
+       0.16,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ed186ca08b1d109",
+   "Name": "Hole 0.1",
+   "DestroyOnLoad": true,
+   "Parent": "5636bfd57198d339",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      0.0,
+      -0.0955
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.06,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.16,
+       0.16,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 1.0
+     }
+    }
+   ]
+  }
+ ]
+}

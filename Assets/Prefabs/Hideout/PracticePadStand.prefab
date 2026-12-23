@@ -1,0 +1,196 @@
+{
+ "AssetGUID": "0155734f2b59af53",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "66deb9f9e8eb0868",
+   "Name": "Practice Pad Stand",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "20badee37e44e206",
+   "Name": "Pad Stand",
+   "DestroyOnLoad": true,
+   "Parent": "66deb9f9e8eb0868",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.35,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0125,
+      0.35,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "670a4f9176b8ee37",
+   "Name": "Pad Stand Leg 0",
+   "DestroyOnLoad": true,
+   "Parent": "66deb9f9e8eb0868",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.125,
+      0.125,
+      0.0
+     ],
+     "Rotation": [
+      45.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.009,
+      0.1768,
+      0.009
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "685fd6199dd1ca30",
+   "Name": "Pad Stand Leg 1",
+   "DestroyOnLoad": true,
+   "Parent": "66deb9f9e8eb0868",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0625,
+      0.125,
+      0.1083
+     ],
+     "Rotation": [
+      45.0,
+      150.0,
+      0.0
+     ],
+     "Scale": [
+      0.009,
+      0.1768,
+      0.009
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1b3a4ae16fb42642",
+   "Name": "Pad Stand Leg 2",
+   "DestroyOnLoad": true,
+   "Parent": "66deb9f9e8eb0868",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.0625,
+      0.125,
+      -0.1083
+     ],
+     "Rotation": [
+      45.0,
+      30.0,
+      0.0
+     ],
+     "Scale": [
+      0.009,
+      0.1768,
+      0.009
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  }
+ ]
+}

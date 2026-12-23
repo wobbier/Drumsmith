@@ -1,0 +1,109 @@
+{
+ "AssetGUID": "64433fd5410a2f0d",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "165d687411922f96",
+   "Name": "PA Top",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "027f2913f06ecba6",
+   "Name": "Box",
+   "DestroyOnLoad": true,
+   "Parent": "165d687411922f96",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/RoadPA.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "5bb7510bfea07d45",
+   "Name": "Power LED",
+   "DestroyOnLoad": true,
+   "Parent": "165d687411922f96",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.17,
+      -0.32,
+      0.222
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.006,
+      0.006,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.1,
+       1.0,
+       0.2
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.1,
+       1.0,
+       0.2
+      ],
+      "EmissiveIntensity": 10.0
+     }
+    }
+   ]
+  }
+ ]
+}

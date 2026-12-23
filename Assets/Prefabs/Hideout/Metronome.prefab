@@ -1,0 +1,153 @@
+{
+ "AssetGUID": "0c5ec261c3d8dbdc",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "09b54036fbb25ca8",
+   "Name": "Metronome",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5aa2c76b85ad8882",
+   "Name": "Metronome",
+   "DestroyOnLoad": true,
+   "Parent": "09b54036fbb25ca8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.05,
+      0.09,
+      0.04
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.45,
+       0.12,
+       0.08
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "43e8c7f98a0abe12",
+   "Name": "Metronome Arm",
+   "DestroyOnLoad": true,
+   "Parent": "09b54036fbb25ca8",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.06,
+      -0.04
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Sway",
+     "Amount": 25.0,
+     "Speed": 0.0,
+     "Axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "469ab8c1f394cff5",
+   "Name": "Arm",
+   "DestroyOnLoad": true,
+   "Parent": "43e8c7f98a0abe12",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.08,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.003,
+      0.08,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  }
+ ]
+}

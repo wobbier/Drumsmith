@@ -66,13 +66,14 @@ def espresso_tin(s, g):
 
 # ---- the garage's: the dive bar, the legion, the roller rink ----------------------------------
 
-def bar_rug(s, g, rolled=False):
-    """s04: the bar's threadbare rug. Laid out under the kit (the origin is the rug's middle on the
-    floor, 1.7 x 2.2 m; the garage key goes on its own, garage_key()), or rolled up later (a roll
-    along x, tied, the key's tag on the string)."""
-    if not rolled:
-        textured(s.box("Bar Rug", g, (0.0, 0.006, 0.0), (1.7, 0.01, 2.2), (1, 1, 1), rough=1.0, shadows=False), "RugBar")
-        return
+def bar_rug(s, g):
+    """s04: the bar's threadbare rug laid under the kit, centred on the floor.
+    In the garage the key hangs separately on a nail."""
+    textured(s.box("Bar Rug", g, (0.0, 0.006, 0.0), (1.7, 0.01, 2.2), (1, 1, 1), rough=1.0, shadows=False), "RugBar")
+
+
+def rolled_bar_rug(s, g):
+    """The tied roll and its key travel together in the rehearsal space and studio."""
     roll = s.box("Rolled Rug", g, (0.0, 0.11, 0.0), (0.22, 1.7, 0.22), (1, 1, 1), rot=(0, 0, 90), shape="Cylinder", rough=1.0)
     textured(roll, "RugBar", (1.0, 0.3))
     for x in (-0.5, 0.5):
@@ -241,6 +242,7 @@ BUILDERS = {
     "drilled-loonie": ("First Tip", loonie_and_transfer),
     "espresso-tin": ("Espresso Tin", espresso_tin),
     "bar-rug": ("Bar Rug", bar_rug),
+    "rolled-bar-rug": ("Bar Rug", rolled_bar_rug),
     "family-photo": ("Family Photo", family_photo),
     "mirror-ball": ("Mirror Ball", mirror_ball),
     "on-air-lamp": ("On Air Lamp", on_air_lamp),
@@ -253,31 +255,45 @@ BUILDERS = {
 }
 
 
-# The items every room has the same, as Assets/Prefabs/Hideout/<file>.prefab (make_prefabs.py
-# writes them from their builders above): item id -> prefab file name.
+# Shared keepsakes. make_prefabs.py uses the same table as place() and looks up the
+# name and builder in BUILDERS. Both rug forms use the same progression slot.
 PREFABS = {
     "milk-crate": "BuskingCrate",
     "drilled-loonie": "FirstTip",
     "espresso-tin": "EspressoTin",
+    "rolled-bar-rug": "RolledBarRug",
+    "family-photo": "FamilyPhoto",
+    "mirror-ball": "MirrorBall",
+    "on-air-lamp": "OnAirLamp",
+    "signed-kick-head": "SignedKickHead",
+    "amber-lamp": "AmberLamp",
+    "stencilled-case": "StencilledCase",
 }
 
 
-def place(s, parent, item, pos, yaw=0.0, view=None, key=None, key_yaw=0.0, **options):
+# These original prefabs are already framed with their root under the slot.
+# In particular the tin is just a model, with no child pieces of its own.
+UNDER_SLOT = {"milk-crate", "drilled-loonie", "espresso-tin"}
+
+
+def place(s, parent, item, pos, yaw=0.0, view=None, key=None, key_yaw=0.0, rolled=False, **options):
     """item's keepsake at pos (room space), turned by yaw (see the module's note), under a
     HideoutItemSlot named for the item. view: the tour camera's place from the item's middle,
     for one the room hides from its doorway (a slot's ViewOffset); None works it out. key (the
     bar rug laid out): where the garage key hangs, in room space, facing key_yaw; it has a slot of
     its own, after the rug's, so the tour still frames the rug."""
-    name, build = BUILDERS[item]
-    e = slot(s, parent, name, item, pos, view)
+    form = "rolled-bar-rug" if item == "bar-rug" and rolled else item
+    name, build = BUILDERS[form]
+    prop = PREFABS.get(form) if not options else None
+    e = slot(s, parent, name, item, pos, view, prop=None if form in UNDER_SLOT else prop)
     # Without the campaign there is no item definition. An unclaimed slot would
     # otherwise put every souvenir in a new player's room.
     e.components[-1]["RequireDefinition"] = True
     e.components[0]["Rotation"] = [0.0, round(yaw, 4), 0.0]
-    if item in PREFABS and not options:
-        prefab(s, e, PREFABS[item])
-    else:
+    if not prop:
         build(s, e, **options)
+    elif form in UNDER_SLOT:
+        prefab(s, e, prop)
     if key is not None:
         k = slot(s, parent, "Garage Key", item, key)
         k.components[-1]["RequireDefinition"] = True
@@ -291,5 +307,4 @@ def place_all(s, parent, places):
     for item, spec in places.items():
         pos, yaw = spec[0], spec[1]
         options = spec[2] if len(spec) > 2 else {}
-        view = options.pop("view", None) if options else None
-        place(s, parent, item, pos, yaw, view, **options)
+        place(s, parent, item, pos, yaw, **options)

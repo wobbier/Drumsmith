@@ -1,0 +1,846 @@
+{
+ "AssetGUID": "3a64b47f42daef71",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "2e39c91a3859bc95",
+   "Name": "Large Wall Clock",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "261356f161193b1d",
+   "Name": "Clock",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "Scale": [
+      0.16,
+      0.015,
+      0.16
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.82,
+       0.8,
+       0.74
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "401c68053be0cdd9",
+   "Name": "Clock Rim",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.005,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      90.0
+     ],
+     "Scale": [
+      0.175,
+      0.01,
+      0.175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6723a714d58a97c3",
+   "Name": "Clock Tick 0",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.13,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.01,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "135039474c9b5785",
+   "Name": "Clock Tick 1",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.1126,
+      -0.065
+     ],
+     "Rotation": [
+      -30.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2cddea072bd4f2b2",
+   "Name": "Clock Tick 2",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.065,
+      -0.1126
+     ],
+     "Rotation": [
+      -60.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "46f7e80ac04f6cc2",
+   "Name": "Clock Tick 3",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.0,
+      -0.13
+     ],
+     "Rotation": [
+      -90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.01,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "40542b408dd3c465",
+   "Name": "Clock Tick 4",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      -0.065,
+      -0.1126
+     ],
+     "Rotation": [
+      -120.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "291c346db248ee56",
+   "Name": "Clock Tick 5",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      -0.1126,
+      -0.065
+     ],
+     "Rotation": [
+      -150.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7d2f5e12da7f7a70",
+   "Name": "Clock Tick 6",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      -0.13,
+      0.0
+     ],
+     "Rotation": [
+      -180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.01,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "11de5486529ba90f",
+   "Name": "Clock Tick 7",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      -0.1126,
+      0.065
+     ],
+     "Rotation": [
+      -210.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0451885f56743d7d",
+   "Name": "Clock Tick 8",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      -0.065,
+      0.1126
+     ],
+     "Rotation": [
+      -240.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f425699fcbc1249",
+   "Name": "Clock Tick 9",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.0,
+      0.13
+     ],
+     "Rotation": [
+      -270.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.01,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5cca78fe582f05ca",
+   "Name": "Clock Tick 10",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.065,
+      0.1126
+     ],
+     "Rotation": [
+      -300.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2c5601385b1dbe83",
+   "Name": "Clock Tick 11",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.016,
+      0.1126,
+      0.065
+     ],
+     "Rotation": [
+      -330.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.005,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5a38ee46095f1577",
+   "Name": "Hour Hand",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.02,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Hour",
+     "Amount": 1.0,
+     "Speed": 1.0,
+     "Axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "25e1a7c3a06d7307",
+   "Name": "Hour Hand Bar",
+   "DestroyOnLoad": true,
+   "Parent": "5a38ee46095f1577",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.033,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.0413,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.05,
+       0.05,
+       0.05
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3e55320384e4a442",
+   "Name": "Minute Hand",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.023,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Minute",
+     "Amount": 1.0,
+     "Speed": 1.0,
+     "Axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "215422df7f218f12",
+   "Name": "Minute Hand Bar",
+   "DestroyOnLoad": true,
+   "Parent": "3e55320384e4a442",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.051,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.0638,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.05,
+       0.05,
+       0.05
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "595e4b25c40e3ea6",
+   "Name": "Second Hand",
+   "DestroyOnLoad": true,
+   "Parent": "2e39c91a3859bc95",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.026,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Second",
+     "Amount": 1.0,
+     "Speed": 1.0,
+     "Axis": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "3afd6a3f9fbd48bc",
+   "Name": "Second Hand Bar",
+   "DestroyOnLoad": true,
+   "Parent": "595e4b25c40e3ea6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.054,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0015,
+      0.0675,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.08,
+       0.06
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  }
+ ]
+}

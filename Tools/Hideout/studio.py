@@ -20,12 +20,13 @@ import random
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
-                        clock_hands, couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
-from hideoutgen import laptop_page, later, menu_only, records, records_station  # noqa: E402
+from hideoutgen import prefab, later, menu_only, records, records_station  # noqa: E402
 from hideoutgen import journey, slot_machine, zone  # noqa: E402
-from records_dress import (framed_wall, picture_light, record_face_out, record_row, tape_pile, tape_run, turntable_record,  # noqa: E402
-                           walnut_cubes)
+from records_dress import (BOARD, CELL, SHELF_PLINTH, WALNUT_UNITS, framed_wall, picture_light, record_face_out, record_row,
+                           tape_pile, tape_run, turntable_record)
+from shared_props import laptop, metronome, mic_sleeves, stick_bag, wall_clock
 from tour_passes import tour_passes
 from story_items import place_all  # noqa: E402
 from studio_props import CANOPIES
@@ -158,12 +159,7 @@ def kit(s, geo, items, stations, lights):
     s.prop("Headphones", items, "Assets/Hideout/Models/Headphones.obj", (-1.4, 1.2, 6.9), yaw=24.0)
     # Gobos either side, on wheels.
     for side, yaw in ((-1, -25.0), (1, 25.0)):
-        g = s.group(f"Gobo {side}", items, (kx + side * 2.0, 0.0, 6.4))
-        g.components[0]["Rotation"] = [0.0, yaw, 0.0]
-        textured(s.box("Gobo Panel", g, (0.0, 0.955, 0.0), (1.05, 1.58, 0.1), (1, 1, 1), rough=1.0), "FabricTeal")
-        textured(s.box("Gobo Frame", g, (0.0, 0.955, 0.0), (1.15, 1.68, 0.08), WHITE, rough=0.6), "WoodDark")
-        for dx in (-0.45, 0.45):
-            s.box(f"Gobo Wheel {dx}", g, (dx, 0.06, 0.0), (0.1, 0.04, 0.1), BLACK, rot=(0, 0, 90), shape="Cylinder")
+        prefab(s, items, "Gobo", (kx + side * 2.0, 0.0, 6.4), (0, yaw, 0), instance_name=f"Gobo {side}")
     # The Edison bulbs on their cords, swaying a little.
     pendants = []
     for i, (x, z, drop) in enumerate(((kx - 1.3, 5.6, 1.1), (0.26, 3.75, CENTER_DROP), (kx + 1.35, 5.4, 1.2))):
@@ -181,10 +177,7 @@ def kit(s, geo, items, stations, lights):
           inner=18.0, outer=36.0, shadows=True, volumetric=1.0)
     # The setlist (taped to the rug's edge), the stick bag, the spare cymbal.
     setlist(s, items, (kx + 0.9, 0.013, 4.75), -10.0)
-    bag = slot(s, items, "Stick Bag", "StickBag")
-    s.box("Bag", bag, (kx + 0.72, 0.45, 6.25), (0.06, 0.42, 0.15), (0.35, 0.2, 0.1), rough=0.8)
-    for i in range(4):
-        rod(s, bag, f"Bag Stick {i}", (kx + 0.72, 0.5, 6.2 + i * 0.03), (kx + 0.72, 0.75, 6.2 + i * 0.03), 0.014, (0.86, 0.72, 0.46))
+    stick_bag(s, items, (kx + 0.72, 0.45, 6.25), leather=True)
     spare = slot(s, items, "Spare Cymbal", "CymbalStand")
     rod(s, spare, "Stand", (kx - 1.15, 0.0, 7.1), (kx - 1.15, 1.35, 7.1), 0.025, CHROME, metallic=0.9)
     s.box("Cymbal", spare, (kx - 1.15, 1.37, 7.1), (0.5, 0.012, 0.5), BRASS, rot=(-16, 0, 0), shape="Cylinder", metallic=0.9, rough=0.25)
@@ -341,11 +334,7 @@ def lounge(s, geo, items, stations, lights):
     # corner (front_end_menu()), its screen to the overview.
     lx, lz = LAPTOP
     back = (math.sin(math.radians(LAPTOP_YAW)), math.cos(math.radians(LAPTOP_YAW)))
-    s.prop("Laptop Base", stations, "Assets/Hideout/Models/LaptopDeck.obj", (lx, LAPTOP_TOP + 0.01, lz), yaw=LAPTOP_YAW)
-    scr = s.group("Laptop Lid", stations, (round(lx + back[0] * 0.14, 4), LAPTOP_TOP + 0.128, round(lz + back[1] * 0.14, 4)))
-    scr.components[0]["Rotation"] = [0.0, LAPTOP_YAW, 0.0]
-    laptop_page(textured(s.box("Laptop Screen", scr, (0.0, 0.0, 0.0), (0.34, 0.22, 0.012), (1, 1, 1), rot=(12, 0, 0), rough=0.2, shadows=False), "LaptopScreen",
-             emissive=True, emissive_intensity=1.1))
+    laptop(s, stations, (lx, LAPTOP_TOP + 0.01, lz), yaw=LAPTOP_YAW, screen_offset=(0, 0, 0.007))
     station(s, stations, "Laptop", "Laptop", (lx, LAPTOP_TOP + 0.075, lz), (-back[0] * 0.95, 0.5, -back[1] * 0.95), 40,
             label_at=(lx, LAPTOP_TOP + 0.7, lz))
     s.prop("Listening Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (tx + 0.10, 0.425, tz + 0.17), yaw=90)
@@ -466,10 +455,7 @@ def practice_corner(s, items, stations):
     here too, though it stands in the lounge (BAND's part of the room)."""
     px, pz = -2.6, 2.3
     station(s, stations, "Practice Pad", "PracticePad", (px, 0.78, pz), (1.35, 0.6, -0.75), 40)
-    rod(s, items, "Pad Stand", (px, 0.0, pz), (px, 0.7, pz), 0.025, CHROME, metallic=0.9)
-    for k in range(3):
-        a = math.radians(120 * k)
-        rod(s, items, f"Pad Stand Leg {k}", (px + 0.25 * math.cos(a), 0.0, pz + 0.25 * math.sin(a)), (px, 0.25, pz), 0.018, CHROME, metallic=0.9)
+    prefab(s, items, "PracticePadStand", (px, 0, pz))
     pad = slot(s, items, "Practice Pad", "PracticePad")
     s.box("Pad", pad, (px, 0.74, pz), (0.32, 0.035, 0.32), (0.12, 0.12, 0.12), shape="Cylinder", rough=0.9)
     s.box("Pad Rim", pad, (px, 0.725, pz), (0.34, 0.025, 0.34), (0.75, 0.1, 0.1), shape="Cylinder", rough=0.6)
@@ -478,13 +464,9 @@ def practice_corner(s, items, stations):
     s.box("Bare Basket", bare, (px, 0.71, pz), (0.3, 0.02, 0.3), CHROME, shape="Cylinder", metallic=0.9)
     s.prop("Practice Stool", items, "Assets/Models/Venue/Stool.obj", (px + 0.45, 0.0, pz - 0.1), scale=0.8)
     light(s, stations, "Practice Corner", (px + 0.4, 1.9, pz - 0.4), color=(1.0, 0.88, 0.72), intensity=6.0, range_=3.5)
-    met = slot(s, items, "Metronome", "Metronome")
-    s.box("Metronome Table", met, (px - 0.5, 0.6, pz + 0.1), (0.35, 0.03, 0.35), WALNUT)
-    rod(s, met, "Metronome Table Leg", (px - 0.5, 0.0, pz + 0.1), (px - 0.5, 0.6, pz + 0.1), 0.03, BLACK)
-    s.box("Metronome", met, (px - 0.5, 0.71, pz + 0.1), (0.1, 0.18, 0.08), (0.45, 0.12, 0.08), rough=0.6)
-    arm = s.entity("Metronome Arm", met, (px - 0.5, 0.65, pz + 0.05))
-    motion(arm, "Sway", amount=25.0, speed=0.0, axis=(0, 0, 1), music=True)
-    s.box("Arm", arm, (0.0, 0.08, 0.0), (0.006, 0.16, 0.006), CHROME, metallic=0.9, shadows=False)
+    met = metronome(s, items, (px - 0.5, 0.71, pz + 0.1), sideways=True, arm_z=-0.05)
+    s.box("Metronome Table", met, (0, -0.11, 0), (0.35, 0.03, 0.35), WALNUT)
+    rod(s, met, "Metronome Table Leg", (0, -0.71, 0), (0, -0.11, 0), 0.03, BLACK)
     # The wishlist: on the chart stand at the lounge's near end, where the band would read it,
     # turned to the overview.
     ms = (WISHLIST[0], 0.0, WISHLIST[1])
@@ -542,7 +524,6 @@ def band(s, items):
 # a module's column 0, on the left as seen, is its +z end); into a cell is +x, from the cubes'
 # front edge XF to the wall.
 
-CELL, BOARD = 0.36, 0.025
 TAPE_LAYER = 0.125           # a tape cell's insert shelves, a layer this far apart
 SPINE = (0.9, 0.88, 0.84)
 REEL_BOX = (0.5, 0.36, 0.22)
@@ -555,7 +536,7 @@ def _at(across, y, into):
 
 
 def _cells(columns, rows, plinth):
-    """walnut_cubes' cells, worked out before it is built: (bottom of each row from the module's
+    """The walnut unit's cells: (bottom of each row from the module's
     floor, the middle across of each column in its own frame, + the room's right as it faces it)."""
     wide = columns * CELL + (columns + 1) * BOARD
     bottoms = [plinth + BOARD + r * (CELL + BOARD) for r in range(rows)]
@@ -566,7 +547,7 @@ def _cells(columns, rows, plinth):
 def _module_cells(z, y, columns, rows):
     """Each cell's (middle across in room z, floor y) for a module whose front edge's middle is at
     room z, standing at height y; [row][column], row 0 the bottom, column 0 on the left as seen."""
-    plinth = 0.06 if y == 0.0 else 0.002
+    _, plinth = WALNUT_UNITS[columns, rows]
     bottoms, centres = _cells(columns, rows, plinth)
     return [[(round(z - centres[c], 4), round(y + bottoms[r], 4)) for c in range(columns)] for r in range(rows)]
 
@@ -577,7 +558,8 @@ def _local(marker_at, at):
 
 def _module(s, marker, marker_at, name, z, y, columns, rows):
     """The unit's walnut cubes, under its first marker (positions under a marker are its own)."""
-    walnut_cubes(s, marker, name, _local(marker_at, _at(z, y, 0.0)), columns, rows, facing="-x", plinth=0.06 if y == 0.0 else 0.002)
+    prop, _ = WALNUT_UNITS[columns, rows]
+    prefab(s, marker, prop, _local(marker_at, _at(z, y, 0.0)), (0, 90, 0), instance_name=name)
 
 
 def _tape_inserts(s, marker, marker_at, cell, name, layers=3):
@@ -673,7 +655,7 @@ def collection(s, items):
     e, at = _tape_cell(s, shows, "tape-crate", crate[0], (10, 10), "Crate Tapes")
     _module(s, e, at, "Tape Crate Cubes", tz, y1, 2, 1)
     _reel_boxes(s, e, at, crate[1], "Crate")
-    y2 = round(y1 + 0.002 + CELL + 2 * BOARD, 4)
+    y2 = round(y1 + SHELF_PLINTH + CELL + 2 * BOARD, 4)
     rack = _module_cells(tz, y2, 2, 1)[0]
     e, at = _tape_cell(s, shows, "tape-rack", rack[0], (14, 13, 13), "Rack Tapes")
     _module(s, e, at, "Tape Rack Cubes", tz, y2, 2, 1)
@@ -875,10 +857,7 @@ def demos(s, items):
             seat="guitar", candidate="rory")
     journey(s.prop("Bea's Lead", deck, "Assets/Models/Venue/CableCoil.obj", (-0.51, 0, 0.47), scale=0.76),
             seat="guitar", candidate="bea")
-    for singer, colour in (("kit", (0.89, 0.1, 0.09)), ("sol", (0.98, 0.57, 0.1))):
-        grip = journey(s.entity("Mic Sleeve", items, MIC, (0, 180, 0)), seat="vocals", candidate=singer)
-        rod(s, grip, "Grip Tape", (0, 1.486, -0.001), (0, 1.513, -0.075), 0.054, colour)
-        rod(s, grip, "Stand Tape", (0, 0.885, 0), (0, 1.013, 0), 0.025, colour)
+    mic_sleeves(s, items, MIC, 180, (0.89, 0.1, 0.09))
 
 
 def hometown(s, items, pendant):
@@ -946,13 +925,7 @@ def build_studio():
     dust(s, lights, "Dust", (0.4, 1.6, 5.0), (4.0, 2.6, 3.2), count=200, rate=24.0)
     # The clock over the control room glass.
     cz, cy = 4.6, 2.95
-    s.box("Clock", items, (-H + 0.02, cy, cz), (0.32, 0.03, 0.32), OFFWHITE, rot=(0, 0, 90), shape="Cylinder", rough=0.5)
-    s.box("Clock Rim", items, (-H + 0.015, cy, cz), (0.35, 0.02, 0.35), BLACK, rot=(0, 0, 90), shape="Cylinder", rough=0.5)
-    for k in range(12):
-        a = math.radians(k * 30)
-        s.box(f"Clock Tick {k}", items, (-H + 0.036, cy + 0.13 * math.cos(a), cz - 0.13 * math.sin(a)), (0.003, 0.02 if k % 3 == 0 else 0.01, 0.006),
-              BLACK, rot=(-k * 30, 0, 0), shadows=False)
-    clock_hands(s, items, (-H + 0.036, cy, cz), "+x", 0.15)
+    wall_clock(s, items, (-H + 0.02, cy, cz), large=True)
     tone = s.group("Room Tone", root)
     sound(s, tone, "Air", (0.0, TOP - 0.2, 3.0), "StudioAir", volume=0.2, near=1.0, far=10.0)
     sound(s, tone, "Leslie", (1.4, 0.9, D - 0.5), "AmpHum", volume=0.12, near=0.5, far=4.0)

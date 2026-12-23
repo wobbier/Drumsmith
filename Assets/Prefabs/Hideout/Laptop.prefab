@@ -1,0 +1,126 @@
+{
+ "AssetGUID": "5c0d34e8d4f3193a",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "7bf608c47ccad342",
+   "Name": "Laptop Base",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/LaptopDeck.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "419688c8866364ad",
+   "Name": "Laptop Screen",
+   "DestroyOnLoad": true,
+   "Parent": "7bf608c47ccad342",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.118,
+      0.133
+     ],
+     "Rotation": [
+      12.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.17,
+      0.11,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.2,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/LaptopScreen.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/LaptopScreen.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 1.1,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    },
+    {
+     "Type": "UIDocument",
+     "FilePath": "Assets/UI/DLC.rml",
+     "Visible": false,
+     "SortOrder": 0
+    },
+    {
+     "Type": "UISurface",
+     "Resolution": [
+      1600.0,
+      1035.0
+     ],
+     "Face": "-Z",
+     "DpRatio": 1.25,
+     "ClearColor": [
+      0.086,
+      0.094,
+      0.125
+     ],
+     "Interactive": true,
+     "ShowOnDiffuse": true,
+     "ShowOnEmissive": true
+    },
+    {
+     "Type": "DLCMenuController",
+     "StandAlone": false
+    }
+   ]
+  }
+ ]
+}

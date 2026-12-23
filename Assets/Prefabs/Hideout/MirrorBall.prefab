@@ -1,0 +1,449 @@
+{
+ "AssetGUID": "3810dab53ce2dfda",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "215c2d7731ba869b",
+   "Name": "Mirror Ball",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0f1fbb6d37ac2ce9",
+   "Name": "Chain",
+   "DestroyOnLoad": true,
+   "Parent": "215c2d7731ba869b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.15,
+      0.0
+     ],
+     "Rotation": [
+      180.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.004,
+      0.15,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.42,
+       0.43,
+       0.45
+      ],
+      "Metallic": 0.8,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "03867252d0845760",
+   "Name": "Motor",
+   "DestroyOnLoad": true,
+   "Parent": "215c2d7731ba869b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.33,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.04,
+      0.03,
+      0.04
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.12,
+       0.12,
+       0.13
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "47de6d99af13b085",
+   "Name": "Ball Spin",
+   "DestroyOnLoad": true,
+   "Parent": "215c2d7731ba869b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.53,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Spin",
+     "Amount": 1.0,
+     "Speed": 24.0,
+     "Axis": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "3c99fd0282ecd171",
+   "Name": "Mirror Ball",
+   "DestroyOnLoad": true,
+   "Parent": "47de6d99af13b085",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.145,
+      0.15
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.95,
+      "Roughness": 0.12,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/MirrorTiles.png"
+       }
+      },
+      "Tiling": [
+       2.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "31d15f531e91997f",
+   "Name": "Dent",
+   "DestroyOnLoad": true,
+   "Parent": "47de6d99af13b085",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      -0.06,
+      -0.09
+     ],
+     "Rotation": [
+      20.0,
+      45.0,
+      0.0
+     ],
+     "Scale": [
+      0.045,
+      0.035,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.3,
+       0.3,
+       0.32
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "092134a4d4b00677",
+   "Name": "Speck 0",
+   "DestroyOnLoad": true,
+   "Parent": "47de6d99af13b085",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      -19.29,
+      15.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.96,
+      0.9
+     ],
+     "Intensity": 5.0,
+     "Range": 5.0,
+     "InnerConeAngle": 2.0,
+     "OuterConeAngle": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "5b44e033754ac334",
+   "Name": "Speck 1",
+   "DestroyOnLoad": true,
+   "Parent": "47de6d99af13b085",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      -2.8624,
+      135.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.96,
+      0.9
+     ],
+     "Intensity": 5.0,
+     "Range": 5.0,
+     "InnerConeAngle": 2.0,
+     "OuterConeAngle": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "52cdd44ea88afb97",
+   "Name": "Speck 2",
+   "DestroyOnLoad": true,
+   "Parent": "47de6d99af13b085",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      14.0362,
+      -105.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.96,
+      0.9
+     ],
+     "Intensity": 5.0,
+     "Range": 5.0,
+     "InnerConeAngle": 2.0,
+     "OuterConeAngle": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "41f9bce9515e4012",
+   "Name": "Pin Spot",
+   "DestroyOnLoad": true,
+   "Parent": "215c2d7731ba869b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.45,
+      -0.05,
+      -0.35
+     ],
+     "Rotation": [
+      -50.0,
+      135.0,
+      0.0
+     ],
+     "Scale": [
+      0.035,
+      0.06,
+      0.035
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.04,
+       0.04,
+       0.045
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6d37d049c89e9c07",
+   "Name": "Pin Spot Light",
+   "DestroyOnLoad": true,
+   "Parent": "215c2d7731ba869b",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.45,
+      -0.05,
+      -0.35
+     ],
+     "Rotation": [
+      40.0966,
+      -52.125,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Spot",
+     "Color": [
+      1.0,
+      0.95,
+      0.85
+     ],
+     "Intensity": 6.0,
+     "Range": 2.0,
+     "InnerConeAngle": 6.0,
+     "OuterConeAngle": 10.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  }
+ ]
+}

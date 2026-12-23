@@ -1,0 +1,220 @@
+{
+ "AssetGUID": "346275888d4d43b0",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "64f2e1a18bb9dcad",
+   "Name": "TV Body",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "15f3723cc503327a",
+   "Name": "TV Housing",
+   "DestroyOnLoad": true,
+   "Parent": "64f2e1a18bb9dcad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/PortableCRT.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "4c6d0d5be265e176",
+   "Name": "Screen",
+   "DestroyOnLoad": true,
+   "Parent": "64f2e1a18bb9dcad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.012,
+      0.244
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.21,
+      0.16,
+      0.005
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.1,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Camcorder.rendertexture"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Camcorder.rendertexture"
+       }
+      },
+      "EmissiveColor": [
+       0.85,
+       0.9,
+       1.0
+      ],
+      "EmissiveIntensity": 1.3,
+      "Tiling": [
+       1.0,
+       -1.0
+      ],
+      "Offset": [
+       0.0,
+       1.0
+      ]
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Flicker",
+     "Amount": 0.35,
+     "Speed": 3.0,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": false
+    }
+   ]
+  },
+  {
+   "GUID": "48f2891729dc6fb6",
+   "Name": "Rabbit Ear -1",
+   "DestroyOnLoad": true,
+   "Parent": "64f2e1a18bb9dcad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.11,
+      0.4,
+      -0.065
+     ],
+     "Rotation": [
+      30.298,
+      -97.7652,
+      0.0
+     ],
+     "Scale": [
+      0.004,
+      0.2201,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "56bf97d51fcb9ae1",
+   "Name": "Rabbit Ear 1",
+   "DestroyOnLoad": true,
+   "Parent": "64f2e1a18bb9dcad",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.11,
+      0.4,
+      -0.065
+     ],
+     "Rotation": [
+      30.298,
+      97.7652,
+      0.0
+     ],
+     "Scale": [
+      0.004,
+      0.2201,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.75,
+       0.75,
+       0.78
+      ],
+      "Metallic": 0.9,
+      "Roughness": 0.6
+     }
+    }
+   ]
+  }
+ ]
+}

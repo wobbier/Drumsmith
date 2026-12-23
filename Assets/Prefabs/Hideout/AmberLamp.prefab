@@ -1,0 +1,214 @@
+{
+ "AssetGUID": "5df97790ea9b1c5d",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "2e852f523dbe440f",
+   "Name": "Amber Lamp",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "26ea929ffd8bfb23",
+   "Name": "Lamp Stand",
+   "DestroyOnLoad": true,
+   "Parent": "2e852f523dbe440f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Hideout/Models/CountInLamp.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "588e22b4c434675c",
+   "Name": "Amber Lens",
+   "DestroyOnLoad": true,
+   "Parent": "2e852f523dbe440f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.5,
+      -0.062
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.065,
+      0.005,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.6,
+       0.1
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.55,
+       0.08
+      ],
+      "EmissiveIntensity": 6.0
+     }
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Pulse",
+     "Amount": 0.12,
+     "Speed": 0.4,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "72cbeeadb1336c33",
+   "Name": "Amber Glow",
+   "DestroyOnLoad": true,
+   "Parent": "2e852f523dbe440f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.5,
+      -0.15
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.6,
+      0.15
+     ],
+     "Intensity": 2.5,
+     "Range": 2.5,
+     "VolumetricMultiplier": 0.0
+    },
+    {
+     "Type": "HideoutMotion",
+     "Motion": "Pulse",
+     "Amount": 0.9,
+     "Speed": 0.4,
+     "Axis": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "Phase": 0.0,
+     "Music": true
+    }
+   ]
+  },
+  {
+   "GUID": "3e5f6a2974eae118",
+   "Name": "Count In",
+   "DestroyOnLoad": true,
+   "Parent": "2e852f523dbe440f",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.405,
+      -0.061
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "TextRenderer",
+     "Text": "COUNT IN",
+     "Size": 0.016,
+     "Alignment": "Center",
+     "Anchor": "Middle",
+     "Color": [
+      0.9,
+      0.85,
+      0.7
+     ],
+     "Opacity": 1.0,
+     "Lit": false,
+     "Font": "Assets/Fonts/GochiHand-Regular.ttf"
+    }
+   ]
+  }
+ ]
+}

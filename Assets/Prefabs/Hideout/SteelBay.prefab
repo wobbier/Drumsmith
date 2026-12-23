@@ -1,0 +1,524 @@
+{
+ "AssetGUID": "3039b95c4ec62ff1",
+ "Version": 2,
+ "Cores": [],
+ "Entities": [
+  {
+   "GUID": "3a83720ae98fbba4",
+   "Name": "Steel Bay",
+   "DestroyOnLoad": true,
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "616f2ee4edc9584b",
+   "Name": "Upright -1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "58a0e5c4e7fb07c9",
+   "Name": "Upright -1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6ffa29f7185b6226",
+   "Name": "Upright 1 0.015",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.015
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1338baf3e8386458",
+   "Name": "Upright 1 0.385",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.335,
+      0.66,
+      0.385
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.015,
+      0.66,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6236ecc4333aea6c",
+   "Name": "Shelf 0",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.091,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2a6671bfb90149ac",
+   "Name": "Shelf Lip 0",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.07,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f3d04bc9109ff9a",
+   "Name": "Shelf 1",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.591,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6bbcf4736c667519",
+   "Name": "Shelf Lip 1",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.57,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0d81ded3073889f6",
+   "Name": "Shelf 2",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.941,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2458b979f68e1cb1",
+   "Name": "Shelf Lip 2",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.92,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "494f3101c7785373",
+   "Name": "Shelf 3",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.291,
+      0.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.345,
+      0.009,
+      0.195
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.58,
+       0.47,
+       0.33
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "60f118760612f3f8",
+   "Name": "Shelf Lip 3",
+   "DestroyOnLoad": true,
+   "Parent": "3a83720ae98fbba4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.27,
+      0.006
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.35,
+      0.02,
+      0.006
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.33,
+       0.34,
+       0.36
+      ],
+      "Metallic": 0.5,
+      "Roughness": 0.5
+     }
+    }
+   ]
+  }
+ ]
+}

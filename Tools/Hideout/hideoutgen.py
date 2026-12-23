@@ -60,10 +60,12 @@ def speaker(e, low_cut=20.0, high_cut=20000.0, honk=0.0, honk_at=1500.0, width=1
     return e
 
 
-def slot(s, parent, name, slot_name, pos=(0, 0, 0), view=None):
+def slot(s, parent, name, slot_name, pos=(0, 0, 0), view=None, prop=None):
     """An item's place. view: where the new items' tour camera stands, from the middle of the
-    item's pieces (None: worked out, back toward the doorway)."""
-    e = s.entity(name, parent, pos)
+    item's pieces (None: worked out, back toward the doorway). For a prop with a
+    grouping root, use that root as the slot. An extra transform below the slot
+    would count as another piece when Hideout measures the tour camera target."""
+    e = prefab(s, parent, prop, pos, instance_name=name) if prop else s.entity(name, parent, pos)
     comp = {"Type": "HideoutItemSlot", "Slot": slot_name}
     if view:
         comp["ViewOffset"] = [round(v, 4) for v in view]
@@ -74,15 +76,17 @@ def slot(s, parent, name, slot_name, pos=(0, 0, 0), view=None):
 PREFABS = "Assets/Prefabs/Hideout/"
 
 
-def prefab(s, parent, name, pos=(0, 0, 0), rot=(0, 0, 0)):
-    """An instance of Assets/Prefabs/Hideout/<name>.prefab: the props every room has the same
-    (Tools/Hideout/make_prefabs.py writes them from their builders, before the rooms)."""
-    return s.prop_prefab(PREFABS + name + ".prefab", parent, pos, rot)
+def prefab(s, parent, name, pos=(0, 0, 0), rot=(0, 0, 0), instance_name=None):
+    """Place a shared prop from Assets/Prefabs/Hideout, with its local hierarchy and links."""
+    root = s.prop_prefab(PREFABS + name + ".prefab", parent, pos, rot)
+    if instance_name is not None:
+        root.name = instance_name
+    return root
 
 
 def lava_lamp(s, parent, base):
     lamp = slot(s, parent, "Lava Lamp", "Lamp")
-    return s.prop_prefab("Assets/Prefabs/Hideout/LavaLamp.prefab", lamp, base)
+    return prefab(s, lamp, "LavaLamp", base)
 
 
 def records(s, parent, name, base, mode="Shelf", along=(0, 0, 1), out=(-1, 0, 0), spacing=0.035, slots=13,
@@ -293,9 +297,35 @@ def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0, station
     keeps it under the turned cabinet (the rooms not yet re-dressed for the front-end menu).
     label_at (with station_parent): where its tag and hover light go, in room space (over the
     cabinet's top, say, so the tag doesn't cover the screen); None: on the screen."""
+    root = prefab(s, parent, "SlotMachine", pos, (0, yaw, 0), instance_name=name)
+    if glow != 1.0:
+        # The basement dims the cabinet lighting. The interactive screen stays
+        # equally bright everywhere, including its attract card.
+        for part in root.prefab_parts:
+            if any(c["Type"] == "UISurface" for c in part["Components"]):
+                continue
+            for c in part["Components"]:
+                if c["Type"] == "Light":
+                    c["Intensity"] = _r(c["Intensity"] * glow)
+                if c["Type"] == "Mesh" and "EmissiveIntensity" in c["Material"]:
+                    mat = c["Material"]
+                    mat["EmissiveIntensity"] = _r(mat["EmissiveIntensity"] * glow)
+    if station_parent is None:
+        station(s, root, name + " Station", "Slots", (0, 1.16, -0.19), (0.15, 0.25, -1.3), 40)
+    else:
+        # The screen's middle in room space: the cabinet's local (0, 1.16, -0.19) turned by yaw
+        # (left-handed, y up: local +z turns toward +x). The view offset is room space either way.
+        a = math.radians(yaw)
+        at = (pos[0] - 0.19 * math.sin(a), pos[1] + 1.16, pos[2] - 0.19 * math.cos(a))
+        station(s, station_parent, name + " Station", "Slots", at, (0.15, 0.25, -1.3), 40, label_at=label_at)
+    return root
+
+
+def slot_machine_pieces(s, root):
+    """The cabinet, animated lighting and playable screen. The room owns the station."""
+    name = root.name
     body = (0.17, 0.1, 0.3)
     trim = (0.95, 0.74, 0.2)
-    root = s.entity(name, parent, pos, (0, yaw, 0))
     s.box(name + " Plinth", root, (0, 0.03, 0), (0.68, 0.06, 0.6), BLACK, rough=0.6)
     s.box(name + " Base", root, (0, 0.42, 0.02), (0.62, 0.72, 0.52), body, rough=0.55)
     s.box(name + " Head", root, (0, 1.2, 0.08), (0.62, 0.84, 0.4), body, rough=0.55)
@@ -305,10 +335,10 @@ def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0, station
     s.box(name + " Deck", root, (0, 0.81, -0.13), (0.66, 0.06, 0.34), (0.1, 0.09, 0.12), rough=0.35, metallic=0.4)
     s.box(name + " Deck Trim", root, (0, 0.81, -0.303), (0.66, 0.065, 0.008), trim, rough=0.3, metallic=0.9)
     motion(s.box(name + " Spin Button", root, (0.0, 0.85, -0.2), (0.13, 0.03, 0.13), (1, 0.82, 0.25), shape="Cylinder", rough=0.3,
-                 emissive=(1, 0.75, 0.15), emissive_intensity=1.2 * glow, shadows=False), "Pulse", 0.5, 1.0, music=True)
+                 emissive=(1, 0.75, 0.15), emissive_intensity=1.2, shadows=False), "Pulse", 0.5, 1.0, music=True)
     for i, colour in enumerate(((1, 0.25, 0.3), (0.3, 1, 0.55), (0.35, 0.6, 1))):
         s.box(f"{name} Button {i}", root, (-0.24 + i * 0.075, 0.848, -0.2), (0.05, 0.02, 0.05), colour, shape="Cylinder", rough=0.3,
-              emissive=colour, emissive_intensity=0.7 * glow, shadows=False)
+              emissive=colour, emissive_intensity=0.7, shadows=False)
     s.box(name + " Tray", root, (0, 0.5, -0.27), (0.34, 0.05, 0.12), (0.08, 0.08, 0.09), rough=0.3, metallic=0.7)
     s.box(name + " Tray Lip", root, (0, 0.53, -0.327), (0.34, 0.06, 0.008), trim, rough=0.3, metallic=0.9)
     for i, (dx, dz) in enumerate(((-0.08, -0.26), (0.03, -0.285), (0.09, -0.25))):
@@ -331,22 +361,13 @@ def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0, station
     screen.add({"Type": "SlotMachineController"})
     # The marquee, lit from behind, its bulbs chasing; a little of its light on the cabinet's front.
     motion(textured(s.box(name + " Marquee", root, (0, 1.535, -0.15), (0.6, 0.15, 0.02), (1, 1, 1), rough=0.4, shadows=False),
-                    "SlotMarquee", emissive=True, emissive_intensity=1.5 * glow), "Pulse", 0.25, 1.0, music=True)
+                    "SlotMarquee", emissive=True, emissive_intensity=1.5), "Pulse", 0.25, 1.0, music=True)
     s.box(name + " Cap", root, (0, 1.64, 0.04), (0.66, 0.05, 0.5), trim, rough=0.3, metallic=0.9)
     for i in range(7):
         bulb = s.box(f"{name} Bulb {i}", root, (-0.27 + i * 0.09, 1.635, -0.225), (0.035, 0.035, 0.035), (1, 0.9, 0.6), shape="Sphere", rough=0.3,
-                     emissive=(1, 0.8, 0.35), emissive_intensity=2.2 * glow, shadows=False)
+                     emissive=(1, 0.8, 0.35), emissive_intensity=2.2, shadows=False)
         motion(bulb, "Blink", 1.0, 1.6, phase=i / 7.0)
-    motion(s.light(name + " Glow", root, (0, 1.72, -0.5), color=(1.0, 0.55, 0.7), intensity=0.5 * glow, range_=2.2), "Pulse", 0.3, 1.0, music=True)
-    if station_parent is None:
-        station(s, root, name + " Station", "Slots", (0, 1.16, -0.19), (0.15, 0.25, -1.3), 40)
-    else:
-        # The screen's middle in room space: the cabinet's local (0, 1.16, -0.19) turned by yaw
-        # (left-handed, y up: local +z turns toward +x). The view offset is room space either way.
-        a = math.radians(yaw)
-        at = (pos[0] - 0.19 * math.sin(a), pos[1] + 1.16, pos[2] - 0.19 * math.cos(a))
-        station(s, station_parent, name + " Station", "Slots", at, (0.15, 0.25, -1.3), 40, label_at=label_at)
-    return root
+    motion(s.light(name + " Glow", root, (0, 1.72, -0.5), color=(1.0, 0.55, 0.7), intensity=0.5, range_=2.2), "Pulse", 0.3, 1.0, music=True)
 
 
 def poster(s, parent, name, texture, center, width, height, facing, tilt=0.0, glow=0.0, thick=0.004):
@@ -633,11 +654,15 @@ def tally(s, parent, centre, facing="-x"):
     return prefab(s, parent, "Tally", centre, (0.0, FACING[facing][1], 0.0))
 
 
-def cat(s, parent, pos, yaw=0.0, fur=(0.85, 0.48, 0.2), stripes=(0.6, 0.3, 0.1)):
+def cat(s, parent, pos, yaw=0.0):
     """The cat, asleep (breathing, its tail flicking). It moves with the band from room to room.
     pos: where it lies; yaw turns it (0: its head toward -z)."""
-    group = s.group("Cat", parent, pos)
-    group.components[0]["Rotation"] = [0.0, yaw, 0.0]
+    return prefab(s, parent, "Cat", pos, (0, yaw, 0))
+
+
+def cat_pieces(s, group):
+    fur = (0.85, 0.48, 0.2)
+    stripes = (0.6, 0.3, 0.1)
     body = s.box("Cat Body", group, (0.0, 0.08, 0.0), (0.3, 0.17, 0.44), fur, shape="Sphere", rough=0.95)
     motion(body, "Breathe", amount=0.07, speed=0.22, axis=(0.3, 1.0, 0.0))
     s.box("Cat Head", group, (0.02, 0.1, -0.24), (0.17, 0.14, 0.15), fur, shape="Sphere", rough=0.95)
@@ -648,7 +673,6 @@ def cat(s, parent, pos, yaw=0.0, fur=(0.85, 0.48, 0.2), stripes=(0.6, 0.3, 0.1))
     motion(tail, "Sway", amount=14.0, speed=0.13, axis=(0, 1, 0))
     rod(s, tail, "Cat Tail", (0.0, 0.0, 0.0), (0.17, -0.01, 0.12), 0.04, tuple(c * 0.94 for c in fur))
     s.box("Cat Stripes", group, (0.0, 0.15, 0.05), (0.2, 0.04, 0.3), stripes, shape="Sphere", rough=0.95, shadows=False)
-    return group
 
 
 def flyer_name(s, parent, centre, facing, tilt=0.0, ink=(0.7, 0.06, 0.08)):
