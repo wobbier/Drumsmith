@@ -34861,7 +34861,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.6,
+      -0.611,
       -0.0017,
       -0.012
      ],
@@ -35008,7 +35008,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.5,
+      -0.517,
       -0.0001,
       -0.012
      ],
@@ -35155,7 +35155,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.4,
+      -0.423,
       -0.0019,
       -0.012
      ],
@@ -35302,7 +35302,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.3,
+      -0.329,
       -0.0015,
       -0.012
      ],
@@ -35449,7 +35449,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.2,
+      -0.235,
       0.0022,
       -0.012
      ],
@@ -35596,7 +35596,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.1,
+      -0.141,
       -0.0026,
       -0.012
      ],
@@ -35743,7 +35743,7 @@
     {
      "Type": "Transform",
      "Position": [
-      0.0,
+      -0.047,
       -0.0012,
       -0.012
      ],
@@ -35890,7 +35890,7 @@
     {
      "Type": "Transform",
      "Position": [
-      0.1,
+      0.047,
       -0.0002,
       -0.012
      ],
@@ -36029,15 +36029,15 @@
    }
   },
   {
-   "GUID": "b1a1c4daf2876c57",
-   "Name": "Drive In Pass",
+   "GUID": "58b126a83b99e82d",
+   "Name": "Savior Pass",
    "DestroyOnLoad": true,
    "Parent": "435346dbc6283faf",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.2,
+      0.141,
       0.0004,
       -0.012
      ],
@@ -36055,19 +36055,19 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s09-drive-in"
+     "Id": "s08b-savior"
     }
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
-    "Source": "2a2ba0ebdf7593f3"
+    "Source": "0308f66ef9b9cde2"
    }
   },
   {
    "GUID": "ac13d13947afd733",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "b1a1c4daf2876c57",
+   "Parent": "58b126a83b99e82d",
    "Components": [
     {
      "Type": "Transform",
@@ -36134,7 +36134,7 @@
    "GUID": "a382033e25f62706",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "b1a1c4daf2876c57",
+   "Parent": "58b126a83b99e82d",
    "Components": [
     {
      "Type": "Transform",
@@ -36176,15 +36176,15 @@
    }
   },
   {
-   "GUID": "3a547b4df81f21eb",
-   "Name": "Steel Mill Pass",
+   "GUID": "ad2e0198c66a7dfa",
+   "Name": "Drive In Pass",
    "DestroyOnLoad": true,
    "Parent": "435346dbc6283faf",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.3,
+      0.235,
       -0.0014,
       -0.012
      ],
@@ -36202,19 +36202,19 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s10-steel-mill"
+     "Id": "s09-drive-in"
     }
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
-    "Source": "11c26d5de3012040"
+    "Source": "16100b59edaafb69"
    }
   },
   {
    "GUID": "9237ee88a3981e98",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "3a547b4df81f21eb",
+   "Parent": "ad2e0198c66a7dfa",
    "Components": [
     {
      "Type": "Transform",
@@ -36281,7 +36281,7 @@
    "GUID": "87a90d0c5710fe19",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "3a547b4df81f21eb",
+   "Parent": "ad2e0198c66a7dfa",
    "Components": [
     {
      "Type": "Transform",
@@ -36323,15 +36323,15 @@
    }
   },
   {
-   "GUID": "ab6e0befce54973a",
-   "Name": "Gardens Pass",
+   "GUID": "18ecd8da85286857",
+   "Name": "Steel Mill Pass",
    "DestroyOnLoad": true,
    "Parent": "435346dbc6283faf",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.4,
+      0.329,
       0.0002,
       -0.012
      ],
@@ -36349,19 +36349,19 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s11-gardens"
+     "Id": "s10-steel-mill"
     }
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
-    "Source": "2e12e2a0662aaf24"
+    "Source": "5a371b86191a63f4"
    }
   },
   {
    "GUID": "43607e35745387f4",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "ab6e0befce54973a",
+   "Parent": "18ecd8da85286857",
    "Components": [
     {
      "Type": "Transform",
@@ -36428,7 +36428,7 @@
    "GUID": "4e8211e3b7102814",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "ab6e0befce54973a",
+   "Parent": "18ecd8da85286857",
    "Components": [
     {
      "Type": "Transform",
@@ -36470,15 +36470,15 @@
    }
   },
   {
-   "GUID": "b31893289475d431",
-   "Name": "Stadium Pass",
+   "GUID": "b6bb73476aec0216",
+   "Name": "Gardens Pass",
    "DestroyOnLoad": true,
    "Parent": "435346dbc6283faf",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.5,
+      0.423,
       0.0027,
       -0.012
      ],
@@ -36496,19 +36496,19 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s12-stadium"
+     "Id": "s11-gardens"
     }
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
-    "Source": "08cefd061f92a19f"
+    "Source": "2df816c2adee89af"
    }
   },
   {
    "GUID": "39fb79b7fa3bdcae",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "b31893289475d431",
+   "Parent": "b6bb73476aec0216",
    "Components": [
     {
      "Type": "Transform",
@@ -36575,7 +36575,7 @@
    "GUID": "9002b3362f7caf48",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "b31893289475d431",
+   "Parent": "b6bb73476aec0216",
    "Components": [
     {
      "Type": "Transform",
@@ -36617,15 +36617,15 @@
    }
   },
   {
-   "GUID": "9a3d225ba2fe92d5",
-   "Name": "Horizon Pass",
+   "GUID": "164133b3272dd05c",
+   "Name": "Stadium Pass",
    "DestroyOnLoad": true,
    "Parent": "435346dbc6283faf",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.6,
+      0.517,
       -0.002,
       -0.012
      ],
@@ -36643,19 +36643,19 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s13-event-horizon"
+     "Id": "s12-stadium"
     }
    ],
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
-    "Source": "6520acc719792061"
+    "Source": "5ce23b0a92b0c032"
    }
   },
   {
    "GUID": "1cfdf7c88c68b43b",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "9a3d225ba2fe92d5",
+   "Parent": "164133b3272dd05c",
    "Components": [
     {
      "Type": "Transform",
@@ -36722,7 +36722,7 @@
    "GUID": "51206f55b9b9ff6b",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "9a3d225ba2fe92d5",
+   "Parent": "164133b3272dd05c",
    "Components": [
     {
      "Type": "Transform",
@@ -36761,6 +36761,153 @@
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
     "Source": "73cdb2245a0050f4"
+   }
+  },
+  {
+   "GUID": "571131b4f2140e74",
+   "Name": "Horizon Pass",
+   "DestroyOnLoad": true,
+   "Parent": "435346dbc6283faf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.611,
+      0.0002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.4591
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s13-event-horizon"
+    }
+   ],
+   "Prefab": {
+    "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
+    "Source": "30a6a6c3b0488c21"
+   }
+  },
+  {
+   "GUID": "d9ed9b0589b4fe6c",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "571131b4f2140e74",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.6328125,
+       0.921875
+      ]
+     }
+    }
+   ],
+   "Prefab": {
+    "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
+    "Source": "30219c8498d7c7dd"
+   }
+  },
+  {
+   "GUID": "4887871ee91aa427",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "571131b4f2140e74",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ],
+   "Prefab": {
+    "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
+    "Source": "36e1e585e4991937"
    }
   }
  ]

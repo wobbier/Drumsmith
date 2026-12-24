@@ -17,6 +17,7 @@ PASSES = (
     ("s06-roller-rink", "All Skate", "#45287c", "#ff8129"),
     ("s07-pledge-drive", "Night Shift", "#20244c", "#f73962"),
     ("s08-food-court", "Food Court", "#832e29", "#ffcb48"),
+    ("s08b-savior", "Savior", "#201530", "#ff5992"),
     ("s09-drive-in", "Drive In", "#203550", "#ff7759"),
     ("s10-steel-mill", "Steel Mill", "#362c2e", "#fba026"),
     ("s11-gardens", "Gardens", "#193979", "#65baf2"),
@@ -38,7 +39,7 @@ def tour_pass_pieces(s, row):
     """One pinned pass per story set, including the gates that reveal them."""
     rnd = random.Random(820)
     for i, (story, title, _, _) in enumerate(PASSES):
-        at = ((i - 6) * .1, rnd.uniform(-.003, .003), -.012)
+        at = ((i - (len(PASSES) - 1) / 2) * .094, rnd.uniform(-.003, .003), -.012)
         stub = journey(s.entity(title + " Pass", row, at, (0, 0, rnd.uniform(-3, 3))), story=story)
         ticket = s.box("Card", stub, (0, 0, 0), (.086, .136, .003), WHITE, shadows=False)
         x, y = origin(i)
@@ -86,6 +87,10 @@ def illustration(i):
         "A polygon 16,42 94,42 56,110 P roundrectangle 15,32 96,48 7,7 "
         "D circle 42,57 50,57 circle 69,60 76,60 circle 54,80 62,80 "
         "P polygon 31,27 23,17 39,23 polygon 73,26 88,17 81,28",
+        # The broken heart on the club marquee.
+        "A polygon 56,106 14,62 14,44 28,30 43,30 56,43 69,30 84,30 98,44 98,62 "
+        "D polygon 56,39 41,70 58,70 49,101 74,60 56,60 66,30 "
+        "P polygon 59,28 45,67 63,67 52,93 71,63 52,63 65,28",
         # Drive-in screen and tail lights.
         "P rectangle 15,28 97,84 D rectangle 19,32 93,79 A circle 56,66 80,66 "
         "D rectangle 22,59 90,61 rectangle 17,69 94,72 rectangle 13,79 99,87 "
@@ -117,7 +122,7 @@ def print_atlas():
 
     rnd = random.Random(129)
     args = []
-    for i, (_, name, dark, accent) in enumerate(PASSES):
+    for i, (story, name, dark, accent) in enumerate(PASSES):
         x, y = origin(i)
         art = illustration(i).replace("P ", f"fill '{PAPER}' ").replace("D ", f"fill '{dark}' ").replace("A ", f"fill '{accent}' ")
         # Perforations, hand lettering, the little admission barcode and a bent corner.
@@ -132,7 +137,7 @@ def print_atlas():
             drawing += [f"fill '#ffedc77e' rectangle {a},{b} {a+rnd.randrange(3)},{b}"]
         left = x - ATLAS[0] // 2
         args += ["-draw", " ".join(drawing), "-fill", dark, "-pointsize", 14, "-annotate",
-                 f"{left+W//2:+d}+{y+121}", name.upper(), "-pointsize", 18, "-annotate", f"{left+87:+d}+{y+151}", f"{i+1:02d}"]
+                 f"{left+W//2:+d}+{y+121}", name.upper(), "-pointsize", 18, "-annotate", f"{left+87:+d}+{y+151}", story.split("-")[0][1:].upper()]
     magick("-size", f"{ATLAS[0]}x{ATLAS[1]}", f"xc:{PAPER}", "-font", MARKER, "-gravity", "North",
            *args, "-depth", 8, "-strip", "-colors", 256, "-define", "png:exclude-chunks=date,time", out("TourPasses"))
 

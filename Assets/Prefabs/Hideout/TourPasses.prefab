@@ -37,7 +37,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.6,
+      -0.611,
       -0.0017,
       -0.012
      ],
@@ -172,7 +172,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.5,
+      -0.517,
       -0.0001,
       -0.012
      ],
@@ -307,7 +307,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.4,
+      -0.423,
       -0.0019,
       -0.012
      ],
@@ -442,7 +442,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.3,
+      -0.329,
       -0.0015,
       -0.012
      ],
@@ -577,7 +577,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.2,
+      -0.235,
       0.0022,
       -0.012
      ],
@@ -712,7 +712,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -0.1,
+      -0.141,
       -0.0026,
       -0.012
      ],
@@ -847,7 +847,7 @@
     {
      "Type": "Transform",
      "Position": [
-      0.0,
+      -0.047,
       -0.0012,
       -0.012
      ],
@@ -982,7 +982,7 @@
     {
      "Type": "Transform",
      "Position": [
-      0.1,
+      0.047,
       -0.0002,
       -0.012
      ],
@@ -1109,15 +1109,15 @@
    ]
   },
   {
-   "GUID": "2a2ba0ebdf7593f3",
-   "Name": "Drive In Pass",
+   "GUID": "0308f66ef9b9cde2",
+   "Name": "Savior Pass",
    "DestroyOnLoad": true,
    "Parent": "12bd2d5afe936bbb",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.2,
+      0.141,
       0.0004,
       -0.012
      ],
@@ -1135,7 +1135,7 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s09-drive-in"
+     "Id": "s08b-savior"
     }
    ]
   },
@@ -1143,7 +1143,7 @@
    "GUID": "45b3036e7c9f0b77",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "2a2ba0ebdf7593f3",
+   "Parent": "0308f66ef9b9cde2",
    "Components": [
     {
      "Type": "Transform",
@@ -1206,7 +1206,7 @@
    "GUID": "2142011f3f2f35da",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "2a2ba0ebdf7593f3",
+   "Parent": "0308f66ef9b9cde2",
    "Components": [
     {
      "Type": "Transform",
@@ -1244,15 +1244,15 @@
    ]
   },
   {
-   "GUID": "11c26d5de3012040",
-   "Name": "Steel Mill Pass",
+   "GUID": "16100b59edaafb69",
+   "Name": "Drive In Pass",
    "DestroyOnLoad": true,
    "Parent": "12bd2d5afe936bbb",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.3,
+      0.235,
       -0.0014,
       -0.012
      ],
@@ -1270,7 +1270,7 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s10-steel-mill"
+     "Id": "s09-drive-in"
     }
    ]
   },
@@ -1278,7 +1278,7 @@
    "GUID": "365968a863230cc8",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "11c26d5de3012040",
+   "Parent": "16100b59edaafb69",
    "Components": [
     {
      "Type": "Transform",
@@ -1341,7 +1341,7 @@
    "GUID": "17c1f7423d858027",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "11c26d5de3012040",
+   "Parent": "16100b59edaafb69",
    "Components": [
     {
      "Type": "Transform",
@@ -1379,15 +1379,15 @@
    ]
   },
   {
-   "GUID": "2e12e2a0662aaf24",
-   "Name": "Gardens Pass",
+   "GUID": "5a371b86191a63f4",
+   "Name": "Steel Mill Pass",
    "DestroyOnLoad": true,
    "Parent": "12bd2d5afe936bbb",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.4,
+      0.329,
       0.0002,
       -0.012
      ],
@@ -1405,7 +1405,7 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s11-gardens"
+     "Id": "s10-steel-mill"
     }
    ]
   },
@@ -1413,7 +1413,7 @@
    "GUID": "4c4912270b511303",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "2e12e2a0662aaf24",
+   "Parent": "5a371b86191a63f4",
    "Components": [
     {
      "Type": "Transform",
@@ -1476,7 +1476,7 @@
    "GUID": "2c40b91b9eb6db93",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "2e12e2a0662aaf24",
+   "Parent": "5a371b86191a63f4",
    "Components": [
     {
      "Type": "Transform",
@@ -1514,15 +1514,15 @@
    ]
   },
   {
-   "GUID": "08cefd061f92a19f",
-   "Name": "Stadium Pass",
+   "GUID": "2df816c2adee89af",
+   "Name": "Gardens Pass",
    "DestroyOnLoad": true,
    "Parent": "12bd2d5afe936bbb",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.5,
+      0.423,
       0.0027,
       -0.012
      ],
@@ -1540,7 +1540,7 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s12-stadium"
+     "Id": "s11-gardens"
     }
    ]
   },
@@ -1548,7 +1548,7 @@
    "GUID": "1bf3464218a95bc8",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "08cefd061f92a19f",
+   "Parent": "2df816c2adee89af",
    "Components": [
     {
      "Type": "Transform",
@@ -1611,7 +1611,7 @@
    "GUID": "291c7cefb06123f5",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "08cefd061f92a19f",
+   "Parent": "2df816c2adee89af",
    "Components": [
     {
      "Type": "Transform",
@@ -1649,15 +1649,15 @@
    ]
   },
   {
-   "GUID": "6520acc719792061",
-   "Name": "Horizon Pass",
+   "GUID": "5ce23b0a92b0c032",
+   "Name": "Stadium Pass",
    "DestroyOnLoad": true,
    "Parent": "12bd2d5afe936bbb",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.6,
+      0.517,
       -0.002,
       -0.012
      ],
@@ -1675,7 +1675,7 @@
     {
      "Type": "HideoutWhen",
      "Show": "Story",
-     "Id": "s13-event-horizon"
+     "Id": "s12-stadium"
     }
    ]
   },
@@ -1683,7 +1683,7 @@
    "GUID": "68cd71aee742fbe4",
    "Name": "Card",
    "DestroyOnLoad": true,
-   "Parent": "6520acc719792061",
+   "Parent": "5ce23b0a92b0c032",
    "Components": [
     {
      "Type": "Transform",
@@ -1746,7 +1746,142 @@
    "GUID": "73cdb2245a0050f4",
    "Name": "Drawing Pin",
    "DestroyOnLoad": true,
-   "Parent": "6520acc719792061",
+   "Parent": "5ce23b0a92b0c032",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.061,
+      -0.002
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0055,
+      0.0055,
+      0.004
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.8,
+       0.52,
+       0.15
+      ],
+      "Metallic": 0.55,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "30a6a6c3b0488c21",
+   "Name": "Horizon Pass",
+   "DestroyOnLoad": true,
+   "Parent": "12bd2d5afe936bbb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.611,
+      0.0002,
+      -0.012
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.4591
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "HideoutWhen",
+     "Show": "Story",
+     "Id": "s13-event-horizon"
+    }
+   ]
+  },
+  {
+   "GUID": "30219c8498d7c7dd",
+   "Name": "Card",
+   "DestroyOnLoad": true,
+   "Parent": "30a6a6c3b0488c21",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.043,
+      0.068,
+      0.0015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/TourPasses.png"
+       }
+      },
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.13,
+      "Tiling": [
+       0.1094,
+       -0.3438
+      ],
+      "Offset": [
+       0.6328125,
+       0.921875
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "36e1e585e4991937",
+   "Name": "Drawing Pin",
+   "DestroyOnLoad": true,
+   "Parent": "30a6a6c3b0488c21",
    "Components": [
     {
      "Type": "Transform",

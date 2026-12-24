@@ -1747,6 +1747,245 @@
       "DurationSeconds": 1008
     },
     {
+      "Id": "s08b-savior",
+      "Act": 3,
+      "Title": "Savior",
+      "VenueBase": "Club",
+      "BuildCost": "High",
+      "VenueWork": "A brick club above a wet street. Follow two people from the curb to the bar and back to the street at dawn.",
+      "KitLook": "Touring kit under the pink neon heart",
+      "OnStage": [
+        "drums",
+        "bass",
+        "guitar",
+        "vocals"
+      ],
+      "OptionalOnStage": [],
+      "PassAccuracy": 0.72,
+      "Meter": {
+        "Start": 0.5,
+        "Danger": 0.25,
+        "Perfect": 0.085,
+        "Great": 0.068,
+        "Good": 0.051,
+        "Miss": 0.077,
+        "GraceSeconds": 8
+      },
+      "NotesPerSecond": [
+        4.5,
+        8.0
+      ],
+      "Requires": {
+        "Sets": [
+          "s08-food-court"
+        ],
+        "Members": [
+          "bass",
+          "guitar",
+          "vocals"
+        ]
+      },
+      "Premise": "It’s emo night upstairs. Down at the streetcar stop, someone’s been waiting on the curb for an hour in the rain. The band is tuning up. One more streetcar is due.",
+      "Songs": [
+        {
+          "Spotify": "https://open.spotify.com/track/1fBl642IhJOE5U319Gy2Go",
+          "Artist": "Neon Trees",
+          "Title": "Animal",
+          "DurationSeconds": 214,
+          "Charted": false,
+          "ChartStatus": "imported",
+          "PlayingNote": "Settle into the kick pattern and listen for the tom break.",
+          "StateBefore": [],
+          "Cue": {
+            "On": "first_chorus",
+            "Shot": "wide",
+            "Do": "Two umbrellas meet under the marquee."
+          },
+          "StateAfter": [
+            "two_umbrellas"
+          ],
+          "OnStage": [
+            "drums",
+            "bass",
+            "guitar",
+            "vocals"
+          ],
+          "GuestCast": {},
+          "Moments": [
+            {
+              "On": "start",
+              "StateAfter": [
+                "waiting"
+              ]
+            }
+          ]
+        },
+        {
+          "Spotify": "https://open.spotify.com/track/4MN4F98TybO9fczbPFSdw7",
+          "Artist": "Escape the Fate",
+          "Title": "Something",
+          "DurationSeconds": 217,
+          "Charted": false,
+          "ChartStatus": "stand-in",
+          "PlayingNote": "Hold the backbeat steady under the vocal.",
+          "StateBefore": [
+            "two_umbrellas"
+          ],
+          "Cue": {
+            "On": "first_chorus",
+            "Shot": "wide",
+            "Do": "Two drinks wait together at the end of the bar."
+          },
+          "StateAfter": [
+            "two_umbrellas",
+            "two_drinks"
+          ],
+          "OnStage": [
+            "drums",
+            "bass",
+            "guitar",
+            "vocals"
+          ],
+          "GuestCast": {}
+        },
+        {
+          "Spotify": "https://open.spotify.com/track/72phhQtfwZcRweweRxxkmU",
+          "Artist": "Orianthi",
+          "Title": "According To You",
+          "DurationSeconds": 198,
+          "Charted": false,
+          "ChartStatus": "imported",
+          "PlayingNote": "Keep the hi-hat even and leave room for the guitar.",
+          "StateBefore": [
+            "two_umbrellas",
+            "two_drinks"
+          ],
+          "Cue": {
+            "On": "bridge",
+            "Shot": "wide",
+            "Do": "One glass remains. The lights swing back to the band."
+          },
+          "StateAfter": [
+            "two_umbrellas",
+            "two_drinks",
+            "last_glass"
+          ],
+          "OnStage": [
+            "drums",
+            "bass",
+            "guitar",
+            "vocals"
+          ],
+          "GuestCast": {}
+        },
+        {
+          "Spotify": "https://open.spotify.com/track/4RVwu0g32PAqgUiJoXsdF8",
+          "Artist": "Billie Eilish",
+          "Title": "Happier Than Ever",
+          "DurationSeconds": 296,
+          "Charted": false,
+          "ChartStatus": "imported",
+          "PlayingNote": "Listen through the quiet opening. Come in on the crash with the band.",
+          "StateBefore": [
+            "two_umbrellas",
+            "two_drinks",
+            "last_glass"
+          ],
+          "Cue": {
+            "On": "drums_in",
+            "Shot": "wide",
+            "Do": "The floor fills up and the full stage lights come on at the drum entrance."
+          },
+          "StateAfter": [
+            "two_umbrellas",
+            "two_drinks",
+            "last_glass",
+            "full_volume"
+          ],
+          "OnStage": [
+            "drums",
+            "bass",
+            "guitar",
+            "vocals"
+          ],
+          "GuestCast": {},
+          "Moments": [
+            {
+              "On": "start",
+              "StateAfter": [
+                "crowd_gone",
+                "message"
+              ]
+            },
+            {
+              "On": "time:54",
+              "StateAfter": [
+                "empty_floor"
+              ]
+            },
+            {
+              "On": "drums_in-8",
+              "StateAfter": [
+                "count_in"
+              ]
+            },
+            {
+              "On": "drums_in-2",
+              "StateAfter": [
+                "crowd_back"
+              ]
+            }
+          ]
+        },
+        {
+          "Spotify": "https://open.spotify.com/track/1vcxF91pWs9uNwDROuiCPB",
+          "Artist": "Rise Against",
+          "Title": "Savior",
+          "DurationSeconds": 248,
+          "Charted": false,
+          "ChartStatus": "imported",
+          "PlayingNote": "Save some energy for the last fast chorus and land the final hit together.",
+          "StateBefore": [
+            "two_umbrellas",
+            "two_drinks",
+            "last_glass",
+            "full_volume"
+          ],
+          "Cue": {
+            "On": "last_note",
+            "Shot": "wide",
+            "Do": "The neon goes out. The first light of day falls on the empty curb."
+          },
+          "StateAfter": [
+            "two_umbrellas",
+            "two_drinks",
+            "last_glass",
+            "full_volume",
+            "daybreak"
+          ],
+          "OnStage": [
+            "drums",
+            "bass",
+            "guitar",
+            "vocals"
+          ],
+          "GuestCast": {},
+          "OutroSeconds": 6
+        }
+      ],
+      "Reward": null,
+      "AuditionAfter": null,
+      "StateFlags": [
+        "two_umbrellas",
+        "two_drinks",
+        "last_glass",
+        "full_volume",
+        "daybreak"
+      ],
+      "DurationSeconds": 1173,
+      "Venue": "StorySavior"
+    },
+    {
       "Id": "s09-drive-in",
       "Act": 3,
       "Title": "Midnight at the FM Drive In",

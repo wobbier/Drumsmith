@@ -390,6 +390,22 @@ The mall closes Sunday. On Saturday the skate shop spends the last of its promo 
 
 **Reward.** Hang the signed kick head over the spare stands in the rehearsal room. The skate-shop manager gets your kit onto the truck for the next out-of-town show.
 
+## 08B  Savior
+
+It’s emo night upstairs. Down at the streetcar stop, someone’s been waiting on the curb for an hour in the rain. The band is tuning up. One more streetcar is due.
+
+**Booking.** Optional Act 3 show after Food Court · 19:33 · pass at 72% average. The Drive In stays open even if you skip this show.
+
+**On stage.** Drums, bass, guitar and vocals.
+
+1. Neon Trees — [Animal](https://open.spotify.com/track/1fBl642IhJOE5U319Gy2Go). Settle into the kick pattern and listen for the tom break. Two umbrellas meet under the marquee.
+2. Escape the Fate — [Something](https://open.spotify.com/track/4MN4F98TybO9fczbPFSdw7). Hold the backbeat steady under the vocal. Two drinks wait together at the end of the bar.
+3. Orianthi — [According To You](https://open.spotify.com/track/72phhQtfwZcRweweRxxkmU). Keep the hi-hat even and leave room for the guitar. One glass remains. The lights swing back to the band.
+4. Billie Eilish — [Happier Than Ever](https://open.spotify.com/track/4RVwu0g32PAqgUiJoXsdF8). Listen through the quiet opening. Come in on the crash with the band. The floor fills up and the full stage lights come on at the drum entrance.
+5. Rise Against — [Savior](https://open.spotify.com/track/1vcxF91pWs9uNwDROuiCPB). Save some energy for the last fast chorus and land the final hit together. The neon goes out. The first light of day falls on the empty curb.
+
+**At the club.** The camera follows the pair under the marquee. For Happier Than Ever, the singer has the room to themselves until the camera swings over to the kit. Completing the booking pins a pink tour pass to the board.
+
 ## 09  Midnight at the FM Drive In
 
 The regional electronic festival sends your kit out over FM. It’s your first booking away from town. A quilt and a battered hatchback mark the pair whose shadows will end up forty feet tall.

@@ -1,0 +1,19 @@
+{
+ "Title": "Something",
+ "Artist": "Escape the Fate",
+ "Album": "Story mode stand-in",
+ "Genre": "Story: Savior",
+ "Year": 0,
+ "Icon": "",
+ "AlbumArtFileName": "",
+ "DLCSource": "story-stub",
+ "NoteSpeed": 10.0,
+ "Duration": 217.0,
+ "BPM": 120.0,
+ "TrackFileName": "song.ogg",
+ "PreviewPercent": 0.25,
+ "Links": {
+  "Spotify": "https://open.spotify.com/track/4MN4F98TybO9fczbPFSdw7"
+ },
+ "NoteCount": 1272
+}
