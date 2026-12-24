@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <g id="live">
+      <path d="M0 0H58V149H119V200H0ZM130 0H189V200H130ZM196 0H254L277 132L301 0H359L313 200H243ZM369 0H500V49H427V75H492V123H427V151H500V200H369Z"/>
+    </g>
+    <path id="star" d="M0-61L14-20L58-19L22 7L36 49L0 24L-36 49L-22 7L-58-19L-14-20Z"/>
+    <path id="beam" d="M0 0L-47-440H47Z"/>
+    <g id="beams">
+      <use xlink:href="#beam"/>
+      <use xlink:href="#beam" transform="rotate(22.5)"/>
+      <use xlink:href="#beam" transform="rotate(45)"/>
+      <use xlink:href="#beam" transform="rotate(67.5)"/>
+    </g>
+    <g id="lug">
+      <path d="M-11-133H11V-163H25V-177H-25V-163H-11Z" fill="#fff4d6" stroke="#18264b" stroke-width="6"/>
+      <path d="M-4-169H14" stroke="#f13639" stroke-width="6"/>
+    </g>
+    <g id="lugs">
+      <use xlink:href="#lug"/>
+      <use xlink:href="#lug" transform="rotate(36)"/>
+      <use xlink:href="#lug" transform="rotate(72)"/>
+      <use xlink:href="#lug" transform="rotate(108)"/>
+      <use xlink:href="#lug" transform="rotate(144)"/>
+    </g>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(-36)">
+      <path d="M0 3H10" stroke="#18264b" stroke-width="5"/>
+    </pattern>
+    <g id="spot">
+      <g fill="#fff7b7">
+        <use xlink:href="#star" transform="translate(71 364) rotate(-22) scale(.52)"/>
+        <use xlink:href="#star" transform="translate(514 308) rotate(16) scale(.42)"/>
+        <use xlink:href="#star" transform="translate(540 531) rotate(22) scale(.44)"/>
+        <use xlink:href="#star" transform="translate(66 589) rotate(-12) scale(.34)"/>
+        <use xlink:href="#star" transform="translate(304 468) rotate(4) translate(2 -15)" fill="none" stroke="#fff7b7" stroke-width="7"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#ffcb27"/>
+  <g transform="translate(303 479)" fill="#fff4d6">
+    <use xlink:href="#beams"/>
+    <use xlink:href="#beams" transform="rotate(90)"/>
+    <use xlink:href="#beams" transform="rotate(180)"/>
+    <use xlink:href="#beams" transform="rotate(270)"/>
+  </g>
+  <path d="M0 0H600V205L0 302Z" fill="#ffcb27"/>
+  <g transform="translate(61 75) rotate(-5) skewX(-7)">
+    <use xlink:href="#live" x="-3" y="18" fill="#f13639"/>
+    <use xlink:href="#live" x="-2" y="10" fill="#fff4d6"/>
+    <use xlink:href="#live" fill="#18264b"/>
+  </g>
+  <path d="M0 653L600 609V629L0 673Z" fill="url(#hatch)"/>
+  <!-- Kick drum -->
+  <g transform="translate(304 468) rotate(4)">
+    <path d="M-127 50L-179 211M137 52L187 212" stroke="#18264b" stroke-width="15"/>
+    <path d="M-199 208H-162V225H-199ZM169 208H208V225H169Z" fill="#18264b"/>
+    <circle cx="-31" cy="-8" r="163" fill="#18264b"/>
+    <circle r="163" fill="#f13639" stroke="#18264b" stroke-width="12"/>
+    <circle r="138" fill="#fff4d6" stroke="#18264b" stroke-width="7"/>
+    <use xlink:href="#lugs"/>
+    <use xlink:href="#lugs" transform="rotate(180)"/>
+    <circle r="127" fill="none" stroke="#18264b" stroke-width="4"/>
+    <circle r="113" fill="#18264b"/>
+    <use xlink:href="#star" transform="translate(0 -4) scale(1.55)" fill="#f13639"/>
+    <use xlink:href="#star" transform="translate(2 -15) scale(1.52)" fill="#ffcb27"/>
+    <circle cx="79" cy="55" r="14" stroke="#fff4d6" stroke-width="6" fill="#18264b"/>
+  </g>
+  <g fill="#f13639">
+    <use xlink:href="#star" transform="translate(71 364) rotate(-22) scale(.84)"/>
+    <use xlink:href="#star" transform="translate(514 308) rotate(16) scale(.68)"/>
+    <use xlink:href="#star" transform="translate(540 531) rotate(22) scale(.73)"/>
+    <use xlink:href="#star" transform="translate(66 589) rotate(-12) scale(.57)"/>
+  </g>
+  <path d="M0 684L600 640V800H0Z" fill="#18264b"/>
+  <path d="M0 780L600 736V800H0Z" fill="#f13639"/>
+  <text transform="translate(300 737) rotate(-4.15) scale(.86 1)" font-family="DejaVu Sans" font-size="59" font-weight="bold" fill="#fff4d6" text-anchor="middle" letter-spacing="-1">ONE NIGHT ONLY</text>
+</svg>

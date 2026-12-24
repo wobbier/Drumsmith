@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <g id="sprig" fill="#442e32">
+      <path d="M0 0Q-48-50-58-124" stroke="#442e32" stroke-width="5" fill="none"/>
+      <path d="M-50-87Q-113-85-113-145Q-68-143-50-87ZM-22-44Q-66-103-15-137Q4-83-22-44ZM-18-20Q-79-42-95-8Q-64 7-18-20ZM-56-121Q-82-171-43-197Q-12-146-56-121Z"/>
+      <path d="M-45-91Q-96-151-129-82Q-106-66-45-91ZM-22-40Q-55-79-115-58Q-89-12-22-40Z" fill="#84c7b1"/>
+    </g>
+    <g id="spark">
+      <path d="M0-25Q2-2 17 0Q2 2 0 25Q-2 2-17 0Q-2-2 0-25Z"/>
+    </g>
+    <g id="spot">
+      <g fill="#fffce7">
+        <use xlink:href="#spark" transform="translate(173 367) scale(.61)"/>
+        <use xlink:href="#spark" transform="translate(456 352) scale(.96)"/>
+        <use xlink:href="#spark" transform="translate(493 376) scale(.48)"/>
+        <use xlink:href="#spark" transform="translate(400 432) scale(1.07)"/>
+        <use xlink:href="#spark" transform="translate(206 393) scale(.89)"/>
+        <path d="M263 448C308 403 169 396 256 300C225 372 330 389 263 448ZM290 431C349 397 221 357 321 302C267 363 381 390 290 431ZM344 403C367 378 299 350 369 323C334 352 396 379 344 403Z"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#fff1ce"/>
+  <path fill="#84c7b1" d="M28 590V296a272 272 0 0 1 544 0V590Z"/>
+  <path fill="none" stroke="#442e32" stroke-width="2" d="M19 590V296a281 281 0 0 1 562 0V590Z"/>
+  <path fill="#fff1ce" d="M45 590V303a255 255 0 0 1 510 0V590Z"/>
+  <g font-family="DejaVu Sans" font-weight="bold" text-anchor="middle" fill="#442e32">
+    <text x="301" y="87" font-size="19" letter-spacing="5">LIVE AT</text>
+    <text x="300" y="287" font-size="20" letter-spacing="5.5">COFFEE · TOAST · RECORDS</text>
+  </g>
+  <g font-family="DejaVu Serif" font-weight="bold" text-anchor="middle" letter-spacing="-7">
+    <text transform="translate(295 180) scale(.777 .92)" font-size="112" fill="#442e32">Second</text>
+    <text transform="translate(293 250) scale(.93 .8)" font-size="109" font-style="italic" fill="#dd513d">Pour</text>
+  </g>
+  <path fill="#84c7b1" d="M74 221H124v6H74ZM472 221H522v6H472Z"/>
+  <g fill="#dd513d">
+    <use xlink:href="#spark" x="150" y="225"/>
+    <use xlink:href="#spark" x="440" y="225"/>
+  </g>
+  <circle cx="299" cy="507" r="184" fill="#f8b16d"/>
+  <use xlink:href="#sprig" transform="translate(161 579) rotate(-19) scale(.83 1.17)"/>
+  <use xlink:href="#sprig" transform="translate(435 577) scale(-.85 1) rotate(-27)"/>
+  <path d="M0 580H600V800H0Z" fill="#84c7b1"/>
+  <path d="M0 580H600M0 590H600" stroke="#442e32" stroke-width="3"/>
+  <g transform="translate(275 466) rotate(5)">
+    <!-- A 45 on the saucer, coffee for two in one cup. -->
+    <ellipse cx="40" cy="154" rx="237" ry="48" fill="#442e32"/>
+    <ellipse cy="143" rx="217" ry="46" fill="#fff1ce" stroke="#442e32" stroke-width="5"/>
+    <ellipse cy="145" rx="173" ry="30" fill="#dd513d"/>
+    <path d="M138 14C262-53 290 93 143 117L121 94C227 96 234 4 143 46Z" fill="#fff1ce" stroke="#442e32" stroke-width="6"/>
+    <path d="M161 112Q215 94 233 59Q206 106 138 110Z" fill="#442e32"/>
+    <path d="M-159 0Q-147 158 0 162Q153 161 159 0Z" fill="#fff1ce" stroke="#442e32" stroke-width="7"/>
+    <path d="M-150 28Q-88 149 99 126Q43 164-25 155Q-132 133-150 28Z" fill="#dd513d"/>
+    <path d="M-153 22Q-84 115 127 95" stroke="#dd513d" stroke-width="6" fill="none"/>
+    <ellipse rx="160" ry="50" fill="#fff1ce" stroke="#442e32" stroke-width="6"/>
+    <ellipse cy="3" rx="146" ry="39" fill="#442e32"/>
+    <g fill="none" stroke="#fff1ce" stroke-width="1.5">
+      <ellipse cy="3" rx="131" ry="33"/>
+      <ellipse cy="3" rx="119" ry="29"/>
+      <ellipse cy="3" rx="93" ry="24"/>
+      <ellipse cy="3" rx="80" ry="20"/>
+    </g>
+    <path fill="#fff1ce" d="M-52-32L-32-4L-119-19ZM128 21L42 6L64 38Z"/>
+    <ellipse cy="3" rx="48" ry="16" fill="#84c7b1"/>
+    <ellipse cy="3" rx="9" ry="4" fill="#442e32"/>
+  </g>
+  <path fill="#fff1ce" d="M263 448C308 403 169 396 256 300C225 372 330 389 263 448ZM290 431C349 397 221 357 321 302C267 363 381 390 290 431ZM344 403C367 378 299 350 369 323C334 352 396 379 344 403Z"/>
+  <g fill="#442e32">
+    <use xlink:href="#spark" transform="translate(173 367) scale(.88)"/>
+    <use xlink:href="#spark" transform="translate(456 352) scale(1.3)"/>
+    <use xlink:href="#spark" transform="translate(493 376) scale(.62)"/>
+  </g>
+  <g fill="#fff1ce">
+    <use xlink:href="#spark" transform="translate(400 432) scale(.7)"/>
+    <use xlink:href="#spark" transform="translate(206 393) scale(.53)"/>
+  </g>
+  <g fill="#442e32" text-anchor="middle">
+    <text x="300" y="720" font-family="DejaVu Serif" font-style="italic" font-weight="bold" font-size="35" letter-spacing="-1">One drummer, two brushes.</text>
+    <path d="M43 744H558" stroke="#442e32" stroke-width="2"/>
+    <text x="300" y="776" font-family="DejaVu Sans" font-weight="bold" font-size="19" letter-spacing="3">11 AM TILL THE BEANS RUN OUT</text>
+  </g>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <title>Backyard Party</title>
+  <defs>
+    <g id="bulb" stroke="#352148" stroke-width="4">
+      <ellipse cy="19" rx="10" ry="13"/><path d="M-4 0V9H4V0" fill="#352148"/>
+    </g>
+    <path id="spark" d="M0-25L5-6 18-3 6 4 3 26-3 5-15 2-5-3Z"/>
+    <pattern id="fence" patternUnits="userSpaceOnUse" width="45" height="200" y="525">
+      <path d="M1 200V23L21 3 41 23V200Z"/>
+      <circle cx="21" cy="40" r="4" fill="#fff5c2"/>
+    </pattern>
+    <path id="stick" d="M-7 5L-4-129C-12-155 12-155 4-129L7 5Q0 15-7 5Z" fill="#fff5c2" stroke="#352148" stroke-width="7"/>
+    <g id="cup" stroke="#352148" stroke-width="6">
+      <path fill="#ff644d" d="M-23 0H23L18 64H-18Z"/>
+      <path fill="#fff5c2" d="M-26 8V-1Q0-11 26-1V8Q0 1-26 8Z"/>
+      <path fill="none" d="M-19 32Q0 23 19 32"/>
+    </g>
+    <g id="spot">
+      <!-- Lights on the string, then the tips of the sticks. -->
+      <g fill="#fffab8">
+        <ellipse transform="translate(30 18) rotate(19)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(87 40) rotate(6)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(150 54) rotate(-8)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(215 57) rotate(-9)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(280 51) rotate(-6)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(340 61) rotate(10)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(395 70) rotate(-18)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(478 65) rotate(-16)" cy="20" rx="7" ry="10"/>
+        <ellipse transform="translate(551 45) rotate(-28)" cy="20" rx="7" ry="10"/>
+        <use xlink:href="#spark" transform="translate(549 451) rotate(17) scale(1.4)"/>
+        <use xlink:href="#spark" transform="translate(103 458) scale(.88)"/>
+        <use xlink:href="#spark" transform="translate(466 439) scale(.66)"/>
+      </g>
+      <path d="M44 411L21 382M65 399L57 368M94 412L107 384M486 397L469 365M516 393L536 366M532 410L568 403" stroke="#ff6946" stroke-width="6"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#fff5c2"/>
+  <!-- Crooked patio festoons over the invite. -->
+  <path d="M-9 0Q153 87 300 47Q469 114 616 7" fill="none" stroke="#352148" stroke-width="6"/>
+  <g fill="#ff644d">
+    <use xlink:href="#bulb" transform="translate(30 18) rotate(19)"/>
+    <use xlink:href="#bulb" transform="translate(150 54) rotate(-8)"/>
+    <use xlink:href="#bulb" transform="translate(280 51) rotate(-6)"/>
+    <use xlink:href="#bulb" transform="translate(395 70) rotate(-18)"/>
+    <use xlink:href="#bulb" transform="translate(551 45) rotate(-28)"/>
+  </g>
+  <g fill="#53cfc2">
+    <use xlink:href="#bulb" transform="translate(87 40) rotate(6)"/>
+    <use xlink:href="#bulb" transform="translate(215 57) rotate(-9)"/>
+    <use xlink:href="#bulb" transform="translate(340 61) rotate(10)"/>
+    <use xlink:href="#bulb" transform="translate(478 65) rotate(-16)"/>
+  </g>
+  <g stroke-width="7" stroke-linejoin="round" font-family="DejaVu Sans" font-weight="bold" text-anchor="middle">
+    <text transform="translate(298 193) rotate(-2) scale(.83 1.03)" font-size="114" letter-spacing="-6" fill="#352148" stroke="#352148">BACKYARD</text>
+    <text transform="translate(306 321) rotate(-4) scale(1.01 .99)" font-size="140" letter-spacing="-3" fill="#352148" stroke="#352148">PARTY!</text>
+    <text transform="translate(299 310) rotate(-4) scale(1.01 .99)" font-size="140" letter-spacing="-3" fill="#ff644d" stroke="#ff644d">PARTY!</text>
+  </g>
+  <path fill="#53cfc2" d="M0 422Q94 360 179 433Q213 368 308 413Q335 304 513 372Q563 332 600 354V701H0Z"/>
+  <path fill="url(#fence)" d="M0 526H600V695H0Z"/>
+  <path fill="#352148" d="M0 578H600V593H0ZM0 662H600V687H0Z"/>
+  <!-- Striped tail, a borrowed pair of sticks and an improvised snare. -->
+  <path d="M363 612Q416 655 455 597C479 564 466 503 523 486C592 464 625 574 541 661Q483 718 372 678Z" fill="#fff5c2" stroke="#352148" stroke-width="10"/>
+  <path d="M473 545Q516 522 580 586Q602 510 553 486Q502 468 473 545ZM457 597Q501 583 551 644L511 682Q471 624 423 637Z" fill="#352148"/>
+  <path d="M167 688Q120 522 291 486Q432 486 453 684Z" fill="#352148"/>
+  <g transform="rotate(7 293 488)" stroke-linejoin="round" fill="#53cfc2" stroke="#352148" stroke-width="9">
+    <path d="M180 419Q135 321 237 391Q287 372 335 391Q447 324 393 437L429 468 410 466 444 494Q332 595 161 516L131 497 159 479 135 480Z"/>
+    <path d="M183 468Q225 439 269 469Q291 486 312 462Q362 425 409 473L430 498Q295 582 150 497Z" fill="#fff5c2" stroke="none"/>
+    <path d="M174 416Q248 407 278 466Q242 503 163 481ZM301 465Q338 418 391 427L420 480Q348 509 301 465ZM188 397L181 377 218 395ZM354 398L394 376 386 408Z" stroke="none" fill="#352148"/>
+    <path d="M212 460Q226 435 246 454M332 455Q351 432 370 463" fill="none" stroke-linecap="round" stroke="#fff5c2"/>
+    <path d="M269 481Q282 472 307 480Q289 510 269 481Z" fill="#352148"/>
+    <path d="M264 503Q289 518 315 503Q294 553 264 503Z" fill="#ff644d" stroke-width="6"/>
+    <path d="M186 501L211 498M384 501L409 497" fill="none" stroke="#ff644d" stroke-width="12"/>
+    <path d="M225 393L245 310 310 383Z" fill="#ff644d" stroke-width="6"/>
+    <path d="M239 344L264 338M234 370L282 357" fill="none" stroke="#fff5c2" stroke-width="10"/>
+    <circle cx="244" cy="311" r="12" fill="#fff5c2" stroke-width="6"/>
+  </g>
+  <use xlink:href="#stick" transform="translate(139 563) rotate(-31) scale(1.06)"/>
+  <use xlink:href="#stick" transform="translate(414 582) rotate(33) scale(1.32)"/>
+  <path d="M209 549L158 572Q102 582 101 524Q95 487 141 495Q151 476 165 503L168 530 208 521ZM372 514L421 526Q419 495 442 501Q478 495 487 529Q478 591 389 579Z" fill="#352148"/>
+  <path d="M112 514L124 534M126 507L140 529M142 509L154 525M474 522L462 544M460 517L448 539M445 519L434 537" fill="none" stroke="#fff5c2" stroke-width="5" stroke-linecap="round"/>
+  <g stroke="#352148" stroke-width="8">
+    <path d="M161 619H404L390 741H173Z" fill="#53cfc2"/>
+    <ellipse cx="282" cy="615" rx="130" ry="41" fill="#fff5c2"/>
+    <path d="M172 617Q272 555 393 610M191 656L193 684M222 660L226 699M263 665V693M309 666L307 697M353 662L348 688" fill="none"/>
+    <path d="M213 619L220 599 266 614 292 594 307 615 356 608 321 634 224 635Z" fill="#ff644d" stroke="none"/>
+  </g>
+  <path d="M44 411L21 382M65 399L57 368M94 412L107 384M486 397L469 365M516 393L536 366M532 410L568 403" fill="none" stroke="#352148" stroke-width="9"/>
+  <use xlink:href="#cup" transform="translate(61 593) rotate(-9)"/>
+  <use xlink:href="#cup" transform="translate(76 630) rotate(96)"/>
+  <use xlink:href="#spark" transform="translate(128 404)" fill="#ff644d"/>
+  <use xlink:href="#spark" transform="translate(549 451) rotate(17)" fill="#fff5c2"/>
+  <path d="M-8 694L616 665V807H-8Z" fill="#352148"/>
+  <g transform="translate(300 730) rotate(-2)" font-family="DejaVu Sans" font-weight="bold" text-anchor="middle">
+    <text font-size="25" fill="#fff5c2">BRING A CHAIR. BRING A FRIEND.</text>
+    <text y="43" font-size="19" fill="#53cfc2" letter-spacing="5">LAST HOUSE AWAKE</text>
+  </g>
+</svg>

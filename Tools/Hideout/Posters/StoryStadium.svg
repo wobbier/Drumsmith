@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <title>The Retractable Roof Is Open</title>
+  <defs>
+    <pattern id="phones" width="38" height="21" patternUnits="userSpaceOnUse">
+      <path d="M1 6h4m10 7h3m12 5h3" stroke="#65d4ee" stroke-width="2"/>
+      <path d="M6 18h3M24 3h4" stroke="#fff3ce" stroke-width="3"/>
+    </pattern>
+    <pattern id="lights" width="12" height="12" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="4" fill="#fff3ce"/>
+    </pattern>
+    <path id="flash" d="M0-30L4-4 25 0 4 4 0 30-4 4-25 0-4-4Z"/>
+    <g id="bowl">
+      <path d="M0 319L139 450 176 549 0 625Z" fill="#174eaf"/>
+      <path d="M0 320L132 466 0 419ZM0 453L160 520 20 539ZM0 579L164 541 0 592Z" fill="#0d1d48"/>
+      <path d="M0 330L128 465 0 410ZM0 466L145 519 4 529Z" fill="url(#phones)"/>
+      <path d="M0 420L164 486V496L0 435ZM0 540L154 528V533L0 559Z" fill="#ffb43f"/>
+      <path d="M0 317L137 453M0 452L149 510M0 571L163 536" fill="none" stroke="#65d4ee" stroke-width="4"/>
+      <g transform="matrix(.89 .86 0 1 5 266)">
+        <path d="M-10 0H109V47H-10Z" fill="#0d1d48" stroke="#65d4ee" stroke-width="4"/>
+        <path d="M-10 4H105V44H-10Z" fill="url(#lights)"/>
+      </g>
+    </g>
+    <g id="spot">
+      <!-- The upper deck answers the lights on the field. -->
+      <g fill="#ffffed">
+        <use xlink:href="#flash" transform="translate(41 309) scale(1.21)"/>
+        <use xlink:href="#flash" transform="translate(541 470) scale(1.33)"/>
+        <use xlink:href="#flash" transform="translate(84 399) scale(.44)"/>
+        <use xlink:href="#flash" transform="translate(568 325) scale(.61)"/>
+        <use xlink:href="#flash" transform="translate(147 608) scale(.54)"/>
+        <use xlink:href="#flash" transform="translate(430 575) scale(.41)"/>
+      </g>
+      <path d="M28 385h6m-9 24h5m70 24h5M18 495h8m46 10h5M503 420h6m30-30h5m23 6h7m-42 118h6M127 628h6m60-59h5m29-4h6m24 14h4m65-15h6m45 15h6m13-9h6m66 39h5m28 23h7" stroke="#ffec97" stroke-width="5"/>
+      <path d="M230 500h6m-6 9h6m108-12h8m-8 11h8m-83-17h5m-5 10h5" stroke="#fff3ce" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#0d1d48"/>
+  <g font-family="DejaVu Sans" font-weight="bold" fill="#fff3ce">
+    <path d="M0 36H232M368 36H600" stroke="#65d4ee" stroke-width="4"/>
+    <text x="300" y="68" text-anchor="middle" font-size="21" letter-spacing="7">THE RETRACTABLE</text>
+    <g transform="translate(300 224) scale(.90 1.29)" font-size="147" text-anchor="middle" letter-spacing="-7">
+      <text y="10" fill="#174eaf">ROOF IS</text>
+      <text>ROOF IS</text>
+    </g>
+    <g transform="translate(300 404) scale(.99 1.32)" font-size="166" text-anchor="middle" letter-spacing="-7">
+      <text y="10" stroke="#0d1d48" stroke-width="7" fill="#174eaf">OPEN</text>
+      <text fill="#ffb43f">OPEN</text>
+    </g>
+  </g>
+  <path d="M0 311L256 571 0 571ZM600 311L344 571 600 571Z" fill="#174eaf"/>
+  <!-- The six searchlights over the retracted panels. -->
+  <path fill="#65d4ee" d="M0 310L278 567 298 567 0 260ZM119 416L274 550 145 416ZM216 422L278 555 233 422ZM600 310L322 567 302 567 600 260ZM481 416L326 550 455 416ZM384 422L322 555 367 422Z"/>
+  <circle cx="300" cy="502" r="76" fill="#fff3ce"/>
+  <path fill="#0d1d48" d="M131 548H150V509H163V512H174V489H195V530H201V516H219V506H226V487H240V523H256V501H263V499H267V474H276V501H280V521H287L295 486V479L285 475V470H293L298 465 300 411 302 465 307 470H315V475L305 479V486L313 521H319V495H332V504H342V481H348V476H351V481H356V511H368V532H383V498H398V489H407V519H421V502H448V557H131Z"/>
+  <path d="M204 522h12m13-30h8m32-11h5m50 18h5m15-11h9m35 18h5m37 2h11m-270 12h8" stroke="#ffb43f" stroke-width="4"/>
+  <use xlink:href="#bowl"/><use xlink:href="#bowl" transform="translate(600 0) scale(-1 1)"/>
+  <path fill="#65d4ee" d="M0 629L116 590 154 542 243 532H357L446 542 484 590 600 629V652H0Z"/>
+  <path fill="#0d1d48" d="M-6 651L130 598 172 549 244 539H356L428 549 470 598 606 651V691H-6Z"/>
+  <path fill="url(#phones)" d="M22 650L137 596 182 553 244 544H356L418 553 463 596 578 650Z"/>
+  <path d="M110 653L214 585 243 584 164 652ZM490 653L386 585 357 584 436 652Z" fill="#174eaf"/>
+  <!-- The old subway bucket with crossed sticks, on the home stand's cards. -->
+  <path fill="#ffb43f" d="M-4 660H604V757H-4Z"/>
+  <path fill="#0d1d48" d="M-4 670H604V747H-4Z"/>
+  <g fill="#fff3ce" font-family="TeX Gyre Heros Cn" font-size="71" font-weight="bold" text-anchor="middle" letter-spacing="2">
+    <text x="123" y="735">HOME</text><text x="477" y="735">TOWN</text>
+  </g>
+  <g stroke="#0d1d48" fill="#ffb43f">
+    <circle cx="300" cy="682" r="76" stroke-width="10"/>
+    <path d="M263 664L275 721Q300 731 325 721L337 664Z" stroke-width="6"/>
+    <ellipse cx="300" cy="664" rx="40" ry="10" stroke-width="6" fill="#fff3ce"/>
+    <path d="M302 663L254 623M298 663L342 621" stroke-width="8" stroke-linecap="round"/>
+    <path d="M268 681Q300 717 332 681" stroke-width="4" fill="none"/>
+  </g>
+  <g fill="#fff3ce">
+    <use xlink:href="#flash" transform="translate(41 309) scale(.9)"/>
+    <use xlink:href="#flash" transform="translate(541 470)"/>
+    <use xlink:href="#flash" transform="translate(61 511) scale(.5)"/>
+    <use xlink:href="#flash" transform="translate(468 403) scale(.55)"/>
+  </g>
+  <text x="300" y="787" fill="#fff3ce" font-family="DejaVu Sans" font-weight="bold" font-size="17" letter-spacing="4" text-anchor="middle">ONE NIGHT ONLY  /  THE STADIUM</text>
+</svg>

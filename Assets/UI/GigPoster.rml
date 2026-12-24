@@ -1,0 +1,63 @@
+<rml>
+<head>
+    <title>Open poster</title>
+    <link type="text/rcss" href="GigBoard.rcss"/>
+</head>
+<!-- The other leaf of the print. Only the selected set is bound. The kit
+     enters a separate scope for PLAY / PRACTISE. The backstage slip is mouse only. -->
+<body class="poster" data-model="main_menu" data-style-background-color="poster_paper" data-style-color="poster_ink">
+    <div class="cover">
+        <img class="art" data-attr-src="poster_print"/>
+        <img class="light" data-attr-src="poster_light"/>
+        <div class="fold"></div>
+    </div>
+    <div class="foot" data-style-background-color="poster_ink" data-style-color="poster_paper">
+        <button class="nav-skip" id="poster-back" data-event-click="gig_back">{{gig_level == 2 ? '&lt; Songs' : '&lt; Board'}}</button>
+        <span>{{menu_kit > 0 ? 'TOMS move   /   SNARE picks' : 'UP + DOWN    /    ENTER'}}</span>
+    </div>
+    <div id="order" nav-scope="" data-class-long="poster_long > 0">
+        <div class="edition" data-style-background-color="poster_ink" data-style-color="poster_paper">
+            <span>{{poster_edition}}</span><span class="stamp" data-style-color="poster_accent">{{poster_state}}</span>
+        </div>
+        <div class="story">
+            <div class="headline">{{poster_name}}</div>
+            <p class="patter">{{poster_description}}</p>
+            <div class="rule" data-style-background-color="poster_accent">{{poster_detail}}</div>
+            <div class="need" data-if="poster_need != ''">To get booked, {{poster_need}}.</div>
+        </div>
+        <div class="bill">
+            <div data-for="song : gig_songs">
+                <button class="song" data-attr-id="'gig-song-' + gig_open + '-' + song.index"
+                    data-class-nav-skip="gig_level != 1 || poster_kind != 'set'" data-class-chosen="song.index == gig_song"
+                    data-class-beaten="song.beaten > 0" data-class-shut="poster_kind == 'set' && song.open == 0 && song.practise == 0"
+                    data-attrif-autofocus="gig_level == 1 && poster_kind == 'set' && song.index == gig_song_at" data-event-click="gig_song_pick(song.index)">
+                    <span class="ordinal">{{song.number}}</span>
+                    <span class="track"><span class="title">{{song.title}}</span><span class="artist">{{song.artist}}</span><span class="note" data-if="song.detail != ''">{{song.detail}}</span></span>
+                    <span class="state">{{song.state != '' ? song.state : song.open > 0 ? song.play : ''}}</span>
+                </button>
+            </div>
+            <button class="take" data-for="person : gig_candidates" data-attr-id="'gig-take-' + gig_open + '-' + person.index" data-attrif-autofocus="person.index == 0" data-event-click="audition_pick(gig_open, person.index)">
+                <span class="hire">TAKE {{person.name}}</span><span class="leans">{{person.leans}}</span>
+                <span class="bio">{{person.description}}</span><span class="pitch">“{{person.pitch}}”</span>
+            </button>
+            <button class="action" id="gig-skip" data-if="poster_skip > 0" data-event-click="audition_skip(gig_open)">KEEP THE SEAT EMPTY</button>
+            <button class="action" data-attr-id="'gig-play-' + gig_open" data-if="poster_play > 0" data-attrif-autofocus="poster_play > 0" data-event-click="gig_play(gig_open)">{{poster_kind == 'campaign' ? 'GET THE CAMPAIGN' : 'PLAY THE GIG'}}</button>
+            <button class="action" id="put-back" data-if="poster_play == 0 && gig_songs.size == 0 && gig_candidates.size == 0" data-attrif-autofocus="poster_play == 0 && gig_songs.size == 0 && gig_candidates.size == 0" data-event-click="gig_back">BACK TO THE BOARD</button>
+        </div>
+        <div class="backstage" data-if="debug_allowed > 0 && poster_kind == 'set' && gig_level == 1">
+            <div data-if="poster_debug > 0"><span>DEBUG PLAY</span><button class="nav-skip" data-for="jump : gig_songs" data-attr-id="'debug-jump-' + jump.index" data-event-click="gig_song(gig_open, jump.index)">{{jump.index + 1}}</button></div>
+            <div data-if="poster_can_mark > 0"><span>MARK BEATEN</span><span data-for="mark : gig_songs"><button class="nav-skip" data-if="mark.beaten == 0" data-attr-id="'debug-beat-' + mark.index" data-event-click="debug_gig_complete(poster_id, mark.index)">{{mark.index + 1}}</button></span></div>
+        </div>
+        <div id="choice" data-if="gig_level == 2" nav-scope="" data-style-background-color="poster_ink">
+            <div data-for="pick : gig_songs">
+                <div class="options" data-if="pick.index == gig_song">
+                    <button class="action" data-attr-id="'gig-choice-play-' + gig_open + '-' + pick.index" data-if="pick.open > 0" data-attrif-autofocus="pick.index == gig_song && pick.open > 0" data-event-click="gig_pick(gig_open, pick.index)">{{pick.play}}</button>
+                    <button class="action" data-attr-id="'gig-choice-practise-' + gig_open + '-' + pick.index" data-if="pick.practise > 0" data-attrif-autofocus="pick.index == gig_song && pick.open == 0" data-event-click="gig_practise(gig_open, pick.index)">PRACTISE</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="message" data-if="hideout_status != ''">{{hideout_status}}</div>
+    <img class="grain" src="img/gigs/Grain.png"/>
+</body>
+</rml>

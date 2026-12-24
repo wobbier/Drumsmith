@@ -1,0 +1,37 @@
+# This writes story progress. Use a fresh scratch profile and the campaign.
+# Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/GigBoardDebugFlow.edscript --profile <scratch Profile.json> --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --frame-time 0.06667
+preference GameView.MaximizeOnPlay | true
+play
+wait-log entities, loaded in | 3000
+wait 12
+input-press Back
+wait 6
+input-press Back
+wait 6
+ui-click #menu-item-gigs
+wait 22
+ui-assert-focused #gig-head-0
+ui-click #gig-head-0
+wait 10
+ui-assert-focused #gig-song-0-0
+ui-assert-visible #debug-jump-4 | 1
+# The first song unlocks a prop. The next mark must still be reachable.
+ui-click #debug-beat-0
+wait 5
+ui-assert-visible #debug-beat-0 | 0
+ui-assert-visible #debug-beat-1 | 1
+ui-assert-class #gig-song-0-0 | beaten | 1
+ui-click #debug-beat-1
+wait 5
+ui-assert-class #gig-song-0-1 | beaten | 1
+ui-assert-visible #debug-beat-2 | 1
+ui-click #poster-back
+wait 6
+ui-assert-focused #gig-head-0
+# New rewards come home as the board closes.
+ui-click #leave
+wait 10
+ui-assert-visible #hideout-notice | 1
+stop
+wait 4
+quit

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <title>Arena Headline</title>
+  <defs>
+    <path id="star" d="M0-25L6-7 25-7 10 5 16 24 0 13-16 24-10 5-25-7-6-7Z"/>
+    <pattern id="rules" patternUnits="userSpaceOnUse" width="13" height="13" patternTransform="rotate(32)">
+      <rect width="4" height="13" fill="#b22937"/>
+    </pattern>
+    <pattern id="barcode" width="41" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 0V16H8V0ZM11 0V16H16V0ZM20 0V16H22V0ZM25 0V16H32V0ZM37 0V16H39V0Z" fill="#34142e"/>
+    </pattern>
+    <g id="wing" stroke="#34142e" stroke-width="5">
+      <path d="M287 389L249 532 35 426 60 425 20 380 39 383 14 338 29 343 9 290 24 295 9 237Z" fill="#34142e"/>
+      <path d="M303 354L12 229Q19 273 41 284L262 378ZM247 386L25 292Q31 326 50 339L242 417ZM234 422L44 348Q48 382 76 393L232 451ZM222 460L78 405Q86 428 115 443L226 487ZM219 493L128 459Q130 485 170 499L216 513Z" fill="#edb641"/>
+      <path d="M35 253L193 328M49 312L168 363M67 366L168 409M108 429L197 462" fill="none" stroke="#ffefc5" stroke-width="6"/>
+    </g>
+    <g id="face">
+      <circle r="130" stroke="#34142e" stroke-width="19" fill="#edb641"/>
+      <circle r="122" stroke="#ffefc5" stroke-width="2" fill="none"/>
+      <path d="M0 0L-101-77Q-62-126-12-125ZM0 0L101 77Q62 126 12 125ZM0 0L-123-14-123-26ZM0 0L123 14 123 26Z" fill="#ffefc5"/>
+      <g fill="none" stroke="#34142e">
+        <circle r="115" stroke-width="3"/>
+        <circle r="110" stroke-width="2"/>
+        <circle r="105"/>
+        <circle r="98"/>
+        <circle r="92" stroke-width="2"/>
+        <circle r="88" stroke-width="2"/>
+        <circle r="83" stroke-width="2"/>
+        <circle r="77"/>
+        <circle r="71"/>
+        <circle r="66" stroke-width="3"/>
+      </g>
+      <circle r="57" fill="#34142e"/>
+      <circle r="48" fill="#b22937" stroke="#ffefc5" stroke-width="3"/>
+      <use xlink:href="#star" transform="scale(1.5)" fill="#ffefc5"/>
+      <circle r="7" fill="#34142e"/>
+    </g>
+    <path id="glint" d="M-30 0L-5-5 0-41 5-5 30 0 5 5 0 41-5 5Z" fill="#ffefc5"/>
+    <g id="spot">
+      <use xlink:href="#glint" transform="translate(190 311) rotate(-16) scale(1.52)"/>
+      <use xlink:href="#glint" transform="translate(408 462) rotate(13) scale(1.24)"/>
+      <g transform="translate(300 389)" stroke="#fff9ce" fill="none">
+        <path d="M-99-28A103 103 0 0 1 -18-101M18 101A103 103 0 0 0 99 28" stroke-width="5"/>
+        <path d="M-68-18A70 70 0 0 1 -10-69M10 69A70 70 0 0 0 68 18" stroke-width="3"/>
+      </g>
+      <g fill="#fff9ce">
+        <use xlink:href="#star" transform="translate(157 70) scale(.55)"/>
+        <use xlink:href="#star" transform="translate(226 65) scale(.76)"/>
+        <use xlink:href="#star" transform="translate(300 65) scale(.9)"/>
+        <use xlink:href="#star" transform="translate(374 65) scale(.76)"/>
+        <use xlink:href="#star" transform="translate(443 70) scale(.55)"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#ffefc5"/>
+  <path fill="#34142e" d="M14 15H586V659H14Z"/>
+  <path fill="url(#rules)" d="M25 247H575V520H25Z"/>
+  <path fill="none" stroke="#edb641" stroke-width="4" d="M26 247V28H237M363 28H574V247M26 489V647H574V489"/>
+  <path stroke="#edb641" stroke-width="3" d="M35 75H133M467 75H565M35 86H109M491 86H565"/>
+  <g fill="#edb641">
+    <use xlink:href="#star" transform="translate(157 70) scale(.55)"/>
+    <use xlink:href="#star" transform="translate(226 65) scale(.76)"/>
+    <use xlink:href="#star" transform="translate(300 65) scale(.9)"/>
+    <use xlink:href="#star" transform="translate(374 65) scale(.76)"/>
+    <use xlink:href="#star" transform="translate(443 70) scale(.55)"/>
+  </g>
+  <g font-family="TeX Gyre Heros Cn" font-weight="bold" font-size="172" letter-spacing="-4" text-anchor="middle">
+    <text transform="translate(304 235) scale(1.04 1.0)" stroke="#b22937" stroke-width="11" fill="#b22937">ARENA</text>
+    <text transform="translate(300 227) scale(1.04 1.0)" stroke="#ffefc5" stroke-width="4" fill="#ffefc5">ARENA</text>
+  </g>
+  <!-- Gold pressing, double wings and spotlights over the house. -->
+
+  <path d="M127 528L230 248H310L449 529H399L281 285 187 529ZM30 529L422 247H534L79 529ZM570 529L178 247H66L521 529Z" fill="#b22937"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(600 0) scale(-1 1)"/>
+  <use xlink:href="#face" transform="translate(300 389)"/>
+  <use xlink:href="#glint" transform="translate(190 311) rotate(-16)"/>
+  <use xlink:href="#glint" transform="translate(408 462) rotate(13) scale(.75)"/>
+  <path d="M21 529H579V640H21Z" fill="#34142e"/>
+  <text transform="translate(300 618) scale(1.19 1.17)" font-family="TeX Gyre Heros Cn" font-weight="bold" font-size="100" fill="#edb641" text-anchor="middle">HEADLINE</text>
+  <!-- Perforated admission stub. -->
+  <path d="M0 674H600" stroke="#34142e" stroke-width="3" stroke-dasharray="9 5"/>
+  <path d="M381 694H575V762H381Z" fill="url(#barcode)"/>
+  <path d="M25 696H362V780H25Z" fill="#b22937"/>
+  <g font-family="DejaVu Sans" font-weight="bold" text-anchor="middle">
+    <text x="194" y="739" font-size="43" fill="#ffefc5">ADMIT ONE</text>
+    <text x="195" y="767" font-size="17" letter-spacing="3" fill="#ffefc5">FLOOR / STANDING</text>
+    <text x="478" y="781" font-size="14" letter-spacing="4" fill="#34142e">NO. 0049782</text>
+  </g>
+</svg>

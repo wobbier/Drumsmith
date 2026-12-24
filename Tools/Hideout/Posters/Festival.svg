@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <title>Festival Slot</title>
+  <defs>
+    <path id="ray" d="M-22-90Q2-128-23-181Q12-166 14-123L18-88Z"/>
+    <g id="rays">
+      <use xlink:href="#ray"/>
+      <use xlink:href="#ray" transform="rotate(20)"/>
+      <use xlink:href="#ray" transform="rotate(40)"/>
+      <use xlink:href="#ray" transform="rotate(60)"/>
+      <use xlink:href="#ray" transform="rotate(80)"/>
+      <use xlink:href="#ray" transform="rotate(100)"/>
+      <use xlink:href="#ray" transform="rotate(120)"/>
+      <use xlink:href="#ray" transform="rotate(140)"/>
+      <use xlink:href="#ray" transform="rotate(160)"/>
+    </g>
+    <path id="shine" d="M0-32Q3-2 23 0Q1 3 0 32Q-3 2-23 0Q-1-3 0-32"/>
+    <g id="flower" fill="#fff2be">
+      <ellipse cy="-11" rx="7" ry="13"/>
+      <ellipse cy="-11" rx="7" ry="13" transform="rotate(60)"/>
+      <ellipse cy="-11" rx="7" ry="13" transform="rotate(120)"/>
+      <ellipse cy="-11" rx="7" ry="13" transform="rotate(180)"/>
+      <ellipse cy="-11" rx="7" ry="13" transform="rotate(240)"/>
+      <ellipse cy="-11" rx="7" ry="13" transform="rotate(300)"/>
+      <circle r="8" fill="#ff8155"/>
+    </g>
+    <!-- Each letter follows the curve of the stage canopy. -->
+    <g id="fest">
+      <path d="M33 701Q54 670 47 571Q44 529 24 526Q19 488 142 467Q166 467 157 543C146 568 130 538 122 526Q86 515 94 581Q117 575 122 553Q143 543 138 599T118 621Q115 602 94 609Q88 659 111 666Q124 691 61 709Q30 720 33 701Z"/>
+      <path d="M163 485Q142 454 219 450L278 443Q304 449 289 514C276 542 264 488 242 488Q220 482 223 535Q239 532 249 511Q268 501 263 553Q260 610 243 578Q234 557 222 567Q218 613 232 615C261 622 273 552 292 579Q306 648 281 653Q204 653 179 667Q150 675 158 645Q181 625 171 515Z"/>
+      <path d="M350 592C329 541 289 547 305 485C317 438 365 432 412 458C445 481 407 540 390 506C381 468 354 468 359 498C366 525 432 533 427 607C423 681 329 662 310 635C295 612 306 560 327 585Q358 642 367 614Q369 602 350 592Z"/>
+      <path d="M434 487Q432 452 454 462Q515 475 556 495Q582 504 569 574C555 605 542 555 534 540Q521 513 521 566L528 650Q529 670 546 691Q558 723 489 699Q442 688 452 664Q472 642 465 574Q463 479 444 534Q422 571 429 510Z"/>
+    </g>
+    <g id="spot">
+      <g fill="#fffabf">
+        <use xlink:href="#shine" transform="translate(61 210) scale(1.27)"/>
+        <use xlink:href="#shine" transform="translate(531 232) scale(1.62)"/>
+        <use xlink:href="#shine" transform="translate(484 195) scale(.83)"/>
+        <use xlink:href="#shine" transform="translate(222 238) scale(.77)"/>
+        <use xlink:href="#shine" transform="translate(370 251) scale(.52)"/>
+        <!-- A split reflection in the sunglasses. -->
+        <path transform="translate(300 266)" d="M-48 12L-18-23-30 7ZM47 10L75-26 65 1Z"/>
+      </g>
+      <path d="M38 753a5 5 0 1 0 .1 0M563 753a5 5 0 1 0 .1 0" fill="#fffabf"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#341b55"/>
+  <path fill="#ff8155" d="M0 0H600V390Q547 303 476 380Q359 469 243 406Q64 322 0 419Z"/>
+  <path fill="#ffb62f" d="M0 75C102 200 154 78 311 81C401 83 475 171 600 45V359H0Z"/>
+  <path fill="#ff8155" d="M0 109C143 212 170 97 310 97C426 91 472 209 600 89V345H0Z"/>
+  <path fill="#61c4bb" d="M0 128C103 241 187 110 314 119C419 120 477 228 600 113V399H0Z"/>
+  <text x="302" y="69" font-family="DejaVu Sans" text-anchor="middle" font-weight="bold" font-size="23" letter-spacing="6" fill="#341b55">ARTIST ACCESS</text>
+  <g transform="translate(300 266)">
+    <g fill="#ffb62f" stroke="#341b55" stroke-width="4">
+      <use xlink:href="#rays"/><use xlink:href="#rays" transform="rotate(180)"/>
+    </g>
+    <circle r="113" fill="#ff8155" stroke="#341b55" stroke-width="5"/>
+    <circle r="100" fill="#ffb62f" stroke="#341b55" stroke-width="4"/>
+    <!-- A sunny afternoon, reflected in retro shades. -->
+    <path d="M-95-38Q-60-46-9-36H9Q60-46 95-38V-23L88-22C80 41 13 26 8-13Q0-25-8-13C-13 26-80 41-88-22L-95-23Z" fill="#341b55"/>
+    <path d="M-69-29L-40-31-69-4ZM-60 5L-27-27-50 7ZM30-29L58-31 27-4ZM36 5L69-27 46 8Z" fill="#fff2be"/>
+    <path d="M-38 37Q8 71 38 30M-43 43L-35 31M33 25L45 34" stroke="#341b55" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <circle cx="-64" cy="33" r="11" fill="#ff8155"/><circle cx="65" cy="29" r="11" fill="#ff8155"/>
+  </g>
+  <g fill="#fff2be">
+    <use xlink:href="#shine" transform="translate(61 210) scale(.9)"/>
+    <use xlink:href="#shine" transform="translate(121 254) scale(.6)"/>
+    <use xlink:href="#shine" transform="translate(531 232) scale(1.24)"/>
+    <use xlink:href="#shine" transform="translate(484 195) scale(.55)"/>
+  </g>
+  <path fill="#341b55" d="M0 296Q56 314 122 383L139 345 233 418 283 430 343 421 427 360 479 379 537 335 583 318 600 269V528H0Z"/>
+  <path fill="#ff8155" d="M0 345C111 348 162 427 260 413C356 396 461 425 600 337V566H0Z"/>
+  <path fill="#ffb62f" d="M0 365C103 373 74 422 256 421C419 405 469 452 600 375V544H0Z"/>
+  <path fill="#341b55" d="M0 388C204 541 201 363 600 430V799H0Z"/>
+  <use xlink:href="#fest" transform="translate(4 12)" fill="#ff8155" stroke="#341b55" stroke-width="10"/>
+  <use xlink:href="#fest" fill="#fff2be" stroke="#341b55" stroke-width="4"/>
+  <use xlink:href="#flower" transform="translate(38 758) scale(1.25)"/>
+  <use xlink:href="#flower" transform="translate(563 758) scale(1.25)"/>
+  <use xlink:href="#flower" transform="translate(62 436) scale(.8)"/>
+  <use xlink:href="#flower" transform="translate(545 458) scale(.6)"/>
+  <g text-anchor="middle" font-family="DejaVu Sans" font-weight="bold">
+    <text x="301" y="725" font-size="38" fill="#61c4bb" letter-spacing="3">3:15 PM</text>
+    <text x="301" y="771" font-size="34" fill="#fff2be" letter-spacing="8">SECOND STAGE</text>
+  </g>
+</svg>

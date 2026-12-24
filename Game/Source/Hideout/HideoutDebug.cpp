@@ -482,12 +482,10 @@ bool Hideout::DebugEvent( const std::string& inEvent, const json& inArgs, RmlUiC
         }
         if( fromBoard )
         {
-            const auto unlocks = progression.Evaluate( profile );
+            // Save each mark immediately. Back from the wall brings new props
+            // home so a reward never pulls the next debug button out of reach.
+            progression.Evaluate( profile );
             profile.Save();
-            if( std::any_of( unlocks.begin(), unlocks.end(), []( const ProgressionUnlock& unlock ) { return unlock.Kind == "tier" || unlock.Kind == "item"; } ) )
-            {
-                Reload( false );
-            }
             FillGigs( inUi, inModel );
             return true;
         }

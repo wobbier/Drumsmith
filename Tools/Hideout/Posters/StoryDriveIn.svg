@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800" font-family="DejaVu Sans" text-anchor="middle" font-weight="bold">
+  <defs>
+    <path id="spark" d="M0-21 4-4 18 0 4 4 0 21-4 4-18 0-4-4Z"/>
+    <path id="pine" d="M0-90-15-59-8-62-24-34-12-39-33-9-3-14-3 5 3 5 3-14 33-9 12-39 24-34 8-62 15-59Z"/>
+    <pattern id="quilt" width="50" height="50" patternUnits="userSpaceOnUse">
+      <path d="M0 0h50v50H0Z" fill="#65dace"/>
+      <path d="M0 0h25v25ZM50 50H25V25Z" fill="#fff0cb"/>
+      <path d="M25 25V0h25v25H0v25h25Z" fill="#ea5353"/>
+      <path d="M50 0 25 25h25ZM0 50l25-25H0Z" fill="#ffae54"/>
+      <path d="M0 0 50 50M50 0 0 50M25 0v50M0 25h50" fill="none" stroke="#162449" stroke-width="2"/>
+    </pattern>
+    <clipPath id="screen"><path d="M100 181H500V422H100Z"/></clipPath>
+    <g id="shadows" fill="#983951">
+      <path d="M205 411q17-62 10-92-38-9-44-60l-6-46q-13-19-6-25l16 15 8-38 8 1-3 36 10-12 6 5-6 23 3 31q3 22 31 30 24-19 53 2l20 37 29-35q17-17 42-4l35-28 9-29 1-33 9 2 1 15 14-27 6 7-7 20 14-10 4 6-17 25-9 44-49 45 11 91Z"/>
+      <circle cx="254" cy="257" r="26"/><circle cx="350" cy="251" r="31"/>
+    </g>
+    <text id="title" x="0" y="0" font-family="DejaVu Serif" font-style="italic" font-size="115" letter-spacing="-5">Drive In</text>
+    <g id="spot">
+      <g fill="#fffadd">
+        <path d="M105 48 109 70 126 74 109 78 105 100 101 78 84 74 101 70ZM554 188 558 210 575 214 558 218 554 240 550 218 533 214 550 210Z"/>
+        <path d="M52 273 56 293 70 297 56 301 52 321 48 301 34 297 48 293Z"/>
+      </g>
+      <path d="M85 515h94v36H85zM419 515h96v36H419Z" fill="#ffae54" opacity=".4"/>
+      <path d="M90 520h73v28H90zM436 520h74v28H436Z" fill="#fff585" opacity=".6"/>
+      <path d="M96 523h69v20H96zM433 523h69v20h-69Z" fill="#fff"/>
+      <path d="M96 525 6 533 96 541ZM502 525 592 533 502 541Z" fill="#ffae54" opacity=".65"/>
+      <path d="M115 511 121 529 144 533 121 537 115 555 109 537 83 533 109 529ZM483 511 489 529 515 533 489 537 483 555 477 537 454 533 477 529Z" fill="#fff6dc"/>
+    </g>
+  </defs>
+  <path fill="#162449" d="M0 0h600v800H0z"/>
+  <g fill="#65dace">
+    <use xlink:href="#spark" x="105" y="74"/><use xlink:href="#spark" x="554" y="214"/>
+    <use xlink:href="#spark" x="433" y="26"/><use xlink:href="#spark" x="52" y="297"/>
+    <circle cx="494" cy="109" r="3"/><circle cx="401" cy="31" r="3"/>
+    <circle cx="494" cy="45" r="4"/><circle cx="45" cy="115" r="4"/>
+    <circle cx="528" cy="143" r="3"/><circle cx="51" cy="161" r="3"/>
+    <circle cx="76" cy="245" r="3"/><circle cx="555" cy="278" r="3"/>
+    <path d="M24 148h552v3H24zM185 346 0 397v115l600 1V340l-231-71Z"/>
+  </g>
+  <g fill="#fff0cb" font-size="63" font-style="italic" letter-spacing="-3">
+    <text x="300" y="109">MIDNIGHT</text>
+    <text x="302" y="142" font-size="19" font-style="normal" letter-spacing="6" fill="#65dace">AT THE FM</text>
+    <path d="M213 148h174v3H213z" fill="#162449"/>
+  </g>
+  <g fill="#162449">
+    <use xlink:href="#pine" x="8" y="420"/><use xlink:href="#pine" x="37" y="452"/>
+    <use xlink:href="#pine" x="77" y="428"/><use xlink:href="#pine" x="111" y="458"/>
+    <use xlink:href="#pine" x="554" y="395"/><use xlink:href="#pine" x="518" y="464"/>
+    <use xlink:href="#pine" x="594" y="419"/>
+    <path d="M0 418 79 433 263 435 438 420 600 380v164H0Z"/>
+    <path d="M91 173h418v257H91z" stroke="#65dace" stroke-width="3"/>
+  </g>
+  <g clip-path="url(#screen)">
+    <path d="M100 181H500V422H100Z" fill="#ea5353"/>
+    <circle cx="300" cy="364" r="168" fill="#ffae54"/>
+    <circle cx="300" cy="364" r="123" fill="#fff0cb"/>
+    <path d="M100 315h400m-400 20h400m-400 20h400m-400 20h400m-400 20h400m-400 20h400" stroke="#ea5353" stroke-width="7"/>
+    <use xlink:href="#shadows"/>
+    <path d="M100 391h400v50H100z" fill="#162449"/>
+  </g>
+  <path d="M92 179 0 152v93l92 176Zm417 0 91-56v91l-91 207Z" fill="#65dace" opacity=".16"/>
+  <path d="M21 454H577M0 485h600m-600 53h600M92 454 0 478m511-24 89 24m-371-24L0 560m372-106 228 107" fill="none" stroke="#65dace" stroke-width="3"/>
+  <g stroke="#162449" stroke-width="7" stroke-linejoin="round">
+    <path d="M133 416h334l44 97 3 82h-51l-12-33H145l-6 34H86l4-83Z" fill="#ea5353"/>
+    <path d="M149 426h302l25 65H123Z" fill="#162449"/>
+    <path d="M156 430h83l-85 56h-24zm106 0h34l-85 56h-34Z" fill="#65dace" stroke="none"/>
+    <path d="M85 551h432v20H85Z" fill="#65dace"/>
+    <path d="M90 520h424v30H90Z" fill="#ffae54"/>
+    <path d="M96 523h69v20H96zM433 523h69v20h-69Z" fill="#fff0cb" stroke="none"/>
+    <path d="M183 519h234v31H183Z" fill="#162449"/>
+    <text x="300" y="542" fill="#fff0cb" stroke="none" font-size="20" font-family="DejaVu Sans Mono" letter-spacing="4">TUNE IN</text>
+    <path d="M119 448 59 342" fill="none" stroke="#ffae54" stroke-width="4"/>
+
+    <path d="M218 375q20-44 61-36l25 24 23-24q41-18 60 36l-2 39-162-3Z" fill="#162449"/>
+    <path d="M245 344A26 26 0 1 1 280 344" fill="#162449" stroke="#65dace" stroke-width="3"/>
+    <path d="M328 338A27 27 0 1 1 365 338" fill="#162449" stroke="#ffae54" stroke-width="3"/>
+    <path d="M245 344Q227 352 221 369" stroke="#65dace" fill="none" stroke-width="4"/>
+    <path d="M365 338Q382 345 390 367" stroke="#ffae54" fill="none" stroke-width="4"/>
+    <path d="M207 365 339 397 415 359 449 441 397 466 196 444Z" fill="url(#quilt)"/>
+  </g>
+  <g transform="translate(295 689)">
+    <use xlink:href="#title" x="4" y="6" fill="#ea5353"/>
+    <use xlink:href="#title" fill="#fff0cb"/>
+  </g>
+  <g fill="#ffae54">
+    <path d="M27 720h132v4H27zm0 14h92v4H27zm0 14h132v4H27zm414-28h132v4H441zm40 14h92v4H481zm-40 14h132v4H441z"/>
+    <text x="300" y="754" font-size="51" letter-spacing="-2">88.9 FM</text>
+  </g>
+</svg>

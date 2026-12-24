@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <pattern id="screen" patternUnits="userSpaceOnUse" width="9" height="9" patternTransform="rotate(25)">
+      <circle fill="#241925" r="2.4" cx="4" cy="4"/>
+    </pattern>
+    <g id="tab">
+      <path d="M0 0H58V161H0Z" fill="#fff0c9"/>
+      <path d="M6 0H53V151H6Z" fill="#ff6994"/>
+      <path d="M15 12H44L29 25Z" fill="#241925"/>
+      <text transform="translate(37 143) rotate(-90)" font-family="DejaVu Sans Mono" font-size="22" font-weight="bold" fill="#241925">555-0142</text>
+    </g>
+    <g id="bolt">
+      <path fill="#fff0c9" d="M0 0L52-63L58-30L140-81L64 8L64-15Z" stroke="#241925" stroke-linejoin="round" stroke-width="8"/>
+    </g>
+    <g id="spot">
+      <path d="M15-14L49-53L55-21L116-63L67-6L67-22Z" fill="#ffff43" transform="translate(441 292) rotate(-7) scale(1 .92)"/>
+      <path d="M15-14L49-53L55-21L116-63L67-6L67-22Z" fill="#ffff43" transform="translate(458 328) rotate(34) scale(.787)"/>
+      <path d="M15-14L49-53L55-21L116-63L67-6L67-22Z" fill="#ffff43" transform="translate(442 365) rotate(65) scale(.9)"/>
+      <g transform="translate(282 341) rotate(-13) scale(.97 .92)">
+        <path d="M110-111Q194 1 109 112Q169-11 110-111Z" fill="#fff29c"/>
+        <ellipse cx="97" rx="7" ry="22" fill="#ff9354"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#ff6994"/>
+  <path fill="url(#screen)" d="M0 297L600 132V515L0 582ZM0 251L395 215L0 267Z"/>
+  <path fill="#ff7c35" d="M-5 266L167 297L136 241L261 289L318 208L322 247L476 108L451 272L600 242V429L426 389L590 533L444 492L414 526L317 460L81 580L146 462L-7 476L105 403Z"/>
+  <g transform="translate(282 341) rotate(-13) scale(.97 .92)" stroke="#241925" stroke-width="9" stroke-linejoin="round">
+    <!-- The curled lead loops into the handle. -->
+    <path fill="none" d="M-217-2C-329 22-204 178-124 127C-95 109-177 91-144 143C-119 185-53 179-108 63"/>
+    <path d="M-99 0L-79 42L-48 42L-49 73L-80 72L-69 151L-119 148L-145 21Z" fill="#fff0c9"/>
+    <path d="M-131 59L-115 139L-93 140L-115 59Z" fill="#241925"/>
+    <rect x="-222" y="-47" width="122" height="93" rx="24" fill="#fff0c9"/>
+    <path d="M-194-22V22M-177-22V22M-160-22V22"/>
+    <path d="M-131-57Q5-57 108-142V134Q-4 52-131 52Z" fill="#fff0c9"/>
+    <path d="M-125 1Q32 9 113 57V129Q19 58-125 46Z" fill="url(#screen)" stroke="none"/>
+    <path d="M-125 25Q-19 28 66 78M-110-31Q-46-31 6-50" stroke-width="7" fill="none"/>
+    <ellipse cx="105" rx="63" ry="143" fill="#fff0c9"/>
+    <ellipse cx="111" rx="43" ry="118" fill="#241925"/>
+    <path d="M110-111Q194 1 109 112Q169-11 110-111Z" fill="#ff7c35" stroke-width="0"/>
+    <path d="M68-35L99-23Q116-1 99 26L68 38Z" fill="#ff6994" stroke-width="5"/>
+    <ellipse cx="97" rx="7" ry="22" fill="#241925" stroke="none"/>
+    <path fill="#ff6994" d="M-144-59H-107V57H-144Z"/>
+    <path d="M-139 31H-112M-139 14H-112" stroke-width="6"/>
+  </g>
+  <use xlink:href="#bolt" transform="translate(441 292) rotate(-7) scale(1 .92)"/>
+  <use xlink:href="#bolt" transform="translate(458 328) rotate(34) scale(.787)"/>
+  <use xlink:href="#bolt" transform="translate(442 365) rotate(65) scale(.9)"/>
+  <g font-family="DejaVu Sans" font-weight="bold" text-anchor="middle" fill="#241925">
+    <text transform="translate(298 61) rotate(-1)" font-size="24" letter-spacing="7">OPEN AUDITIONS</text>
+    <path d="M7 87L169 78L159 87L437 62L419 70L589 57L584 96L590 162L578 175L279 191L302 181L46 211L49 196L0 211Z"/>
+    <text transform="translate(300 173) rotate(-3) scale(.666 .9)" font-size="125" letter-spacing="-5" fill="#ff7c35">BAND MATE</text>
+    <path d="M-9 474L124 474L106 466L270 474L306 464L435 474L508 469L487 479L609 485L600 611L570 608L575 619L416 606L308 618L293 608L154 609L184 596L15 609L27 595L4 595Z"/>
+    <text transform="translate(301 589) rotate(1) scale(.757 .94)" font-size="147" fill="#fff0c9" letter-spacing="-5">WANTED</text>
+  </g>
+  <!-- Tear-offs. Same line as the basement's bassist flyer. -->
+  <path d="M0 633H600V800H0Z" fill="#241925"/>
+  <use xlink:href="#tab" x="1" y="639"/>
+  <use xlink:href="#tab" x="61" y="639"/>
+  <use xlink:href="#tab" x="121" y="639"/>
+  <use xlink:href="#tab" x="181" y="639"/>
+  <use xlink:href="#tab" x="241" y="639"/>
+  <use xlink:href="#tab" x="301" y="639"/>
+  <use xlink:href="#tab" x="361" y="639"/>
+  <use xlink:href="#tab" x="421" y="639"/>
+  <use xlink:href="#tab" x="481" y="639"/>
+  <use xlink:href="#tab" x="541" y="639"/>
+  <path fill="none" stroke="#241925" stroke-width="4" stroke-dasharray="12 8" d="M0 624H600"/>
+</svg>

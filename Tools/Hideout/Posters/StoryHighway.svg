@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <title>Highway to the Afterlife</title>
+  <defs>
+    <g id="lamp">
+      <path d="M-7 0L-5-154Q-4-184 29-187H55V-180H29Q6-177 5-154L7 0Z" fill="#101830"/>
+      <path d="M35-176V-191H69V-176Z" fill="#101830"/>
+      <path d="M38-178H66V-172H38Z" fill="#fff3d4"/>
+    </g>
+    <g id="lanes">
+      <path d="M-7 550L275 528H300L-7 780Z" fill="#101830"/>
+      <path d="M-9 605L267 537 0 627ZM-9 554L216 540 0 564Z" fill="#ff7949"/>
+      <path d="M0 672L103 627 112 629 0 688ZM161 600L214 571 221 572 169 600ZM238 559L265 544 264 547 244 559Z" fill="#fff3d4"/>
+      <use xlink:href="#lamp" transform="translate(51 575) scale(1.21)"/>
+      <use xlink:href="#lamp" transform="translate(147 553) scale(.71)"/>
+      <use xlink:href="#lamp" transform="translate(205 544) scale(.34)"/>
+      <use xlink:href="#lamp" transform="translate(242 539) scale(.18)"/>
+    </g>
+    <path id="flame" d="M0 132Q-19 88-1 49Q6 26-1 0Q33 30 21 82Q38 70 41 39Q53 65 49 86Q46 117 68 137Z"/>
+    <g id="spot">
+      <g fill="#fffac6">
+        <path d="M189 406L262 386 238 405ZM410 406L338 386 362 405Z"/>
+        <path d="M63 364L109 360 114 349 119 360 165 364 119 367 114 386 109 367ZM537 364L491 360 486 349 481 360 435 364 481 367 486 386 491 367Z"/>
+        <path d="M157 429L184 426 211 429 184 434ZM443 429L416 426 389 429 416 434Z"/>
+      </g>
+      <path d="M96 365L73 444 148 452 131 365ZM504 365L527 444 452 452 469 365Z" fill="#ffe87b" fill-opacity=".42"/>
+      <path d="M-1 785Q28 751 6 715Q38 744 24 769Q42 760 38 749Q63 771 50 791ZM596 778Q575 756 589 702Q566 728 566 754Q553 742 552 725Q532 761 550 785Z" fill="#ffbe45"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#101830"/>
+  <path d="M0 202H600V583H0Z" fill="#ff7949"/>
+  <path d="M0 224H600V307H0ZM0 325H600V345H0ZM0 371H600V384H0ZM0 416H600V423H0Z" fill="#ab3845"/>
+  <circle cx="300" cy="437" r="186" fill="#ffbe45"/>
+  <path d="M0 350L311 340 0 358ZM600 413L267 409 600 399ZM0 447L371 448 0 464Z" fill="#ff7949"/>
+  <!-- Skull in the setting sun, the first mile of the road in its teeth. -->
+  <g stroke="#101830" stroke-width="8" stroke-linejoin="round">
+    <path d="M242 510L238 472Q172 473 195 426C146 336 206 274 299 272C398 271 453 344 405 426C428 473 380 473 362 470L353 518 302 531Z" fill="#fff3d4"/>
+    <path d="M219 368Q237 340 268 372Q293 390 279 415Q258 438 224 420Q203 403 219 368ZM381 368Q363 340 332 372Q307 390 321 415Q342 438 376 420Q397 403 381 368ZM286 447L300 424 315 446 302 441Z" fill="#101830"/>
+    <path d="M275 282L296 300 286 308 304 324M248 457L265 473V510M335 512V472L343 457M283 512V468M316 512V468M300 512V468" fill="none" stroke-width="5"/>
+  </g>
+  <path fill="#ff7949" d="M189 406L262 386 238 405ZM410 406L338 386 362 405Z"/>
+  <path d="M0 533L0 419 85 474 112 435 160 472 187 457 240 497 291 520 323 520 370 479 403 485 456 424 504 481 600 401V541L300 531Z" fill="#ab3845"/>
+  <path d="M0 516L80 490 106 517 181 500 234 529 302 526 342 530 414 502 439 492 487 516 600 455V646H0Z" fill="#101830"/>
+  <use xlink:href="#lanes"/><use xlink:href="#lanes" transform="translate(600 0) scale(-1 1)"/>
+  <path d="M297 536L266 725H290L299 536ZM303 536L334 725H310L301 536Z" fill="#ffbe45"/>
+  <path d="M9 551L200 538M591 551L400 538" stroke="#fff3d4" stroke-width="3"/>
+  <!-- The overpass sign. -->
+  <rect x="14" y="21" width="572" height="211" rx="15" fill="#07584e" stroke="#fff3d4" stroke-width="6"/>
+  <path d="M44 64Q71 56 96 62Q116 56 144 64Q158 135 96 157Q34 135 44 64Z" fill="#101830" stroke="#fff3d4" stroke-width="5"/>
+  <path d="M46 66Q72 58 96 65Q116 58 142 66L143 80H45Z" fill="#ff7949"/>
+  <g fill="#fff3d4" font-family="TeX Gyre Heros Cn" font-weight="bold" text-anchor="middle">
+    <text x="94" y="130" font-size="64">66</text>
+    <text transform="translate(363 114) scale(1.1 1.01)" font-size="88" letter-spacing="1">HIGHWAY</text>
+    <text x="94" y="198" font-size="29">TO THE</text>
+    <text transform="translate(363 203) scale(1.03 1.08)" font-size="86">AFTERLIFE</text>
+  </g>
+  <g fill="#ab3845">
+    <use xlink:href="#flame" transform="translate(0 638) scale(1.8 1.25)"/>
+    <use xlink:href="#flame" transform="translate(88 701)"/>
+    <use xlink:href="#flame" transform="translate(600 634) scale(-2 1.32)"/>
+    <use xlink:href="#flame" transform="translate(522 683) scale(-1 1)"/>
+  </g>
+  <g fill="#ff7949">
+    <use xlink:href="#flame" transform="translate(0 692) scale(1.2 1)"/>
+    <use xlink:href="#flame" transform="translate(57 735) scale(1 .5)"/>
+    <use xlink:href="#flame" transform="translate(592 685) scale(-1.25 1)"/>
+    <use xlink:href="#flame" transform="translate(526 741) scale(-1 .52)"/>
+  </g>
+  <rect x="123" y="688" width="354" height="90" rx="9" fill="#ffbe45" stroke="#101830" stroke-width="7"/>
+  <text x="144" y="752" font-family="TeX Gyre Heros Cn" font-size="52" font-weight="bold" fill="#101830">NEXT EXIT</text>
+  <path d="M389 756L424 722H403V708H450V755H436V733L401 768Z" fill="#101830"/>
+</svg>

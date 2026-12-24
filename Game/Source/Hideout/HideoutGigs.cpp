@@ -1,0 +1,477 @@
+#include "Hideout/Hideout.h"
+#include "Hideout/GigPosterLayout.h"
+#include "Engine/World.h"
+
+#include "Components/Transform.h"
+#include "Components/UI/UIDocument.h"
+#include "Components/UI/UISurface.h"
+#include "Config/PlayerProfile.h"
+#include "CoreGame/Progression.h"
+#include "Cores/UI/RmlUiCore.h"
+#include "Materials/StandardMaterial.h"
+#include "UI/TrackRadioUtils.h"
+#include <RmlUi/Core.h>
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+
+namespace
+{
+    // Clear the wax seal on the Studio's invitation as well as the thumbtacks.
+    constexpr float kFace = -0.024f;
+
+    // Original plates in Tools/Hideout/Posters. The same inks carry across
+    // the fold onto the live running order. Width is the pinned print in px.
+    struct Print
+    {
+        const char* Venue;
+        const char* Ink;
+        const char* Paper;
+        const char* Accent;
+        int Width;
+        int Tilt;
+    };
+
+    const Print& Plate( const std::string& inVenue )
+    {
+        static constexpr Print prints[] = {
+            { "StoryBasement",     "#1b1b21", "#fff1cf", "#ffd32e", 157, -4 },
+            { "StorySubway",       "#132842", "#fff0ca", "#f39537", 162,  2 },
+            { "StoryCoffeeShop",   "#442e32", "#fff1ce", "#84c7b1", 148, -2 },
+            { "StoryDiveBar",      "#111f23", "#ffefc0", "#54cb86", 164,  5 },
+            { "StoryLegion",       "#1d2a49", "#fff2da", "#e7bc69", 153, -1 },
+            { "StoryRollerRink",   "#30144e", "#fff9ce", "#64f6ee", 174, -4 },
+            { "StoryRadioStation", "#181d2b", "#fff1cf", "#ffca46", 156,  2 },
+            { "StoryFoodCourt",    "#18151e", "#fff3dd", "#bbfb59", 168, -3 },
+            { "StorySavior",       "#151329", "#f9dae6", "#ff4a89", 152,  4 },
+            { "StoryDriveIn",      "#162449", "#fff0cb", "#ffae54", 172, -2 },
+            { "StorySteelMill",    "#1b1b20", "#eedfc4", "#ff672e", 166,  3 },
+            { "StoryGardens",      "#143669", "#fff6de", "#86cfe5", 174, -3 },
+            { "StoryStadium",      "#0d1d48", "#fff3ce", "#ffb43f", 179,  1 },
+            { "StoryEventHorizon", "#0b1121", "#fff2ce", "#edb86d", 181, -2 },
+            { "StoryHighway",      "#101830", "#fff3d4", "#ff7949", 162,  4 },
+            { "Backyard",          "#352148", "#fff5c2", "#ff644d", 145, -5 },
+            { "Club",              "#191524", "#f9efdc", "#ff3949", 155,  3 },
+            { "Festival",          "#341b55", "#fff2be", "#ff8155", 166, -3 },
+            { "Arena",             "#34142e", "#ffefc5", "#edb641", 177,  2 },
+            { "Audition",          "#241925", "#fff0c9", "#ff7c35", 173,  4 },
+            { "Campaign",          "#112140", "#ffefc3", "#6be0d0", 177, -3 },
+        };
+        for( const Print& print : prints )
+        {
+            if( print.Venue == inVenue ) return print;
+        }
+        static constexpr Print fallback{ "OpenCall", "#18264b", "#fff4d6", "#ffcb27", 158, 2 };
+        return fallback;
+    }
+
+    std::string Art( const Print& inPrint )
+    {
+        return std::string( "img/gigs/" ) + inPrint.Venue + ".png";
+    }
+
+    std::string Number( int inValue )
+    {
+        return ( inValue < 10 ? "0" : "" ) + std::to_string( inValue );
+    }
+
+}
+
+
+void Hideout::BuildGigBoard( Station& inStation )
+{
+    const Vector3& view = inStation.ViewOffset;
+    const float yaw = std::abs( view.x ) > std::abs( view.z ) ? ( view.x > 0.f ? -90.f : 90.f ) : ( view.z > 0.f ? 180.f : 0.f );
+    EntityHandle frame = m_gigKit.Group( "Gig board prints", nullptr, inStation.Position + Vector3( 0.f, 0.068f, 0.f ) );
+    if( !frame ) return;
+    Transform& parent = frame->GetComponent<Transform>();
+    parent.SetRotation( Vector3( 0.f, yaw, 0.f ) );
+
+    // From across the room the next show and two local fliers are real paper,
+    // above the player's keepsakes. No offscreen UI targets needed at rest.
+    const Progression& progression = Progression::GetInstance();
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    const auto pin = [&]( const std::string& venue, float x, float w ) {
+        const Print& print = Plate( venue );
+        auto texture = DisplayArt( "Assets/UI/" + Art( print ), 192 );
+        if( !texture ) return EntityHandle();
+        EntityHandle paper = m_gigKit.Piece( Moonlight::MeshType::Cube, Vector3( x, 0.238f, 0.001f ),
+            Vector3( w, w * 4.f / 3.f, 0.001f ), Vector3( 1.f, 1.f, 1.f ), &parent, Vector3( 0.f, 0.f, 0.f ), false, "Handbill" );
+        if( StandardMaterial* stock = VenueKit::MaterialOf( paper ) )
+        {
+            paper->GetComponent<Transform>().SetRotation( Vector3( 0.f, 0.f, static_cast<float>( print.Tilt ) ) );
+            // The record display loader binds the art upright once it arrives.
+            m_pendingArt.push_back( { paper, texture, Vector3( 1.f, 1.f, 1.f ), false } );
+            stock->SetRoughness( 1.f );
+        }
+        m_gigKit.Piece( Moonlight::MeshType::Sphere, Vector3( x, 0.238f + w * 0.56f, -0.004f ),
+            Vector3( 0.014f, 0.014f, 0.012f ), Vector3( 0.85f, 0.055f, 0.025f ), &parent, Vector3( 0.f, 0.f, 0.f ), false, "Thumbtack" );
+        return paper;
+    };
+    std::string next = progression.HasStory() ? "OpenCall" : "Campaign";
+    for( const auto& set : progression.StorySets() )
+    {
+        if( !progression.StoryPassed( set, profile ) && progression.StoryOpen( set, profile )
+            && ( !set.PostCredits || progression.StoryFinished( profile ) ) )
+        {
+            next = set.Venue;
+            break;
+        }
+    }
+    inStation.Handbill = pin( progression.PendingAudition( profile ) ? "Audition" : next, 0.f, 0.155f );
+    const auto& gigs = progression.Gigs();
+    if( !gigs.empty() ) pin( gigs.front().Venue, -0.17f, 0.13f );
+    if( gigs.size() > 1 ) pin( gigs[1].Venue, 0.17f, 0.132f );
+
+    // A single context for all the pinned fliers, whatever the size of the
+    // campaign. Only the opened poster gets another surface, in front of it.
+    const auto surface = [&]( const char* name, const char* page, float width, float height, Vector2 pixels ) {
+        EntityHandle piece = m_gigKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, kFace ),
+            Vector3( width, height, 0.002f ), Vector3( 0.38f, 0.38f, 0.38f ), &parent, Vector3( 0.82f, 0.82f, 0.82f ), false, name );
+        if( !piece ) return piece;
+        if( StandardMaterial* material = VenueKit::MaterialOf( piece ) )
+        {
+            material->SetTiling( Vector2( 1.f, -1.f ) );
+            material->SetOffset( Vector2( 0.f, 1.f ) );
+            material->SetRoughness( 1.f );
+        }
+        UISurface& face = piece->AddComponent<UISurface>();
+        face.Resolution = pixels;
+        face.Interactive = false;
+        piece->AddComponent<UIDocument>( std::string( page ) ).Visible = false;
+        piece->SetActive( false );
+        return piece;
+    };
+    inStation.Screen = surface( "Gig board", "Assets/UI/GigBoard.rml", GigPosterLayout::WallWidth, GigPosterLayout::WallHeight, Vector2( 1920.f, 960.f ) );
+    inStation.Poster = surface( "Open poster", "Assets/UI/GigPoster.rml", GigPosterLayout::PaperWidth, GigPosterLayout::PaperHeight, Vector2( 1600.f, 1000.f ) );
+}
+
+
+void Hideout::UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* inModel )
+{
+    const bool visiting = m_chosen >= 0 && m_chosen < static_cast<int>( m_stations.size() )
+        && m_stations[m_chosen].Screen && m_stations[m_chosen].Poster && !m_library;
+    const bool reading = visiting && m_panel == "gigs";
+    const bool opened = reading && m_gigNav.Level() > 0;
+    const bool interactive = reading && !m_debugOpen && !m_noticeShown && !m_freeLook;
+    inUi.ModelSetNumber( inModel, "gig_active", visiting ? 1 : 0 );
+    for( Station& station : m_stations )
+    {
+        if( !station.Poster || !station.Screen ) continue;
+        const bool here = visiting && &station == &m_stations[m_chosen];
+        UIDocument& wall = station.Screen->GetComponent<UIDocument>();
+        if( wall.Visible != here )
+        {
+            if( here ) FillGigs( inUi, inModel );
+            wall.Visible = here;
+            station.Screen->SetActive( here );
+        }
+        station.Screen->GetComponent<UISurface>().Interactive = here && interactive && !opened;
+        UIDocument& poster = station.Poster->GetComponent<UIDocument>();
+        if( poster.Visible != ( here && opened ) )
+        {
+            poster.Visible = here && opened;
+            station.Poster->SetActive( poster.Visible );
+            m_posterTime = 0.f;
+        }
+        station.Poster->GetComponent<UISurface>().Interactive = here && interactive && opened;
+        if( !poster.Visible ) continue;
+        // Lift off the pin, settle, then move just a few mm. The mesh carries
+        // the hit plane with it. Neither camera nor individual lines bob.
+        m_posterTime += inDeltaTime;
+        const float enter = std::exp( -m_posterTime * 14.f );
+        const float wave = std::sin( m_posterTime * 1.45f );
+        Transform& transform = station.Poster->GetComponent<Transform>();
+        transform.SetPosition( Vector3( 0.f, -0.026f * enter, kFace - GigPosterLayout::Lift * ( 1.f - 0.72f * enter ) + 0.0015f * wave ) );
+        transform.SetRotation( Vector3( 4.f * enter, 0.35f * wave, -1.8f * enter - 0.25f ) );
+    }
+    if( !visiting ) return;
+    inUi.ModelSetNumber( inModel, "gig_level", m_gigNav.Level() );
+    inUi.ModelSetNumber( inModel, "gig_open", m_gigNav.OpenSet() );
+    inUi.ModelSetNumber( inModel, "gig_song", m_gigNav.OpenSong() );
+    inUi.ModelSetNumber( inModel, "gig_at", m_gigNav.RowAt() );
+    inUi.ModelSetNumber( inModel, "gig_song_at", m_gigNav.SongAt() );
+    // Fresh surface contexts have no navigation history. Land before the
+    // next hit so a snare always picks and the first tom always moves.
+    if( interactive && m_gigFocus >= 0 )
+    {
+        Rml::Context* context = inUi.GetInputContext();
+        if( !context || context == inUi.GetContext() ) return;
+        const char* selector = m_gigFocus == 0 ? "#wall [autofocus]" : m_gigFocus == 1 ? "#order [autofocus]" : "#choice [autofocus]";
+        Rml::Element* target = context->GetRootElement()->QuerySelector( selector );
+        if( target && target->IsVisible( true ) && target->Focus( true ) ) m_gigFocus = -1;
+    }
+}
+
+
+void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
+{
+    const PlayerProfile& profile = PlayerProfile::GetInstance();
+    const Progression& progression = Progression::GetInstance();
+    const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    // Hold the place through a debug completion, unless the booking itself
+    // changed (an audition arrived, a new set unlocked after the credits).
+    const int previous = m_gigNav.RowAt();
+    const auto* oldSet = previous < static_cast<int>( m_board.size() ) ? m_board[previous].Story : nullptr;
+    m_board.clear();
+    std::vector<GigBoardNav::Row> rows;
+    if( const ProgressionAudition* audition = progression.PendingAudition( profile ) )
+    {
+        BoardRow& card = m_board.emplace_back();
+        card.Audition = audition;
+        card.Print = "Audition";
+        card.Name = "Auditions for " + audition->Seat;
+        card.Description = audition->Description;
+        card.Edition = "AUDITION";
+        card.Detail = audition->Optional ? "Pick one to join the band, or keep the seat empty." : "Pick one to join the band.";
+        card.State = "NOW";
+        card.Booked = true;
+        rows.push_back( { GigBoardNav::RowKind::Audition } );
+    }
+    if( !progression.HasStory() )
+    {
+        BoardRow& card = m_board.emplace_back();
+        card.GetCampaign = true;
+        card.Print = "Campaign";
+        card.Name = "Story mode";
+        card.Description = "Follow the band from a basement to the end of everything. Hold auditions, fill the empty seats and take the show on the road.";
+        card.Edition = "CAMPAIGN";
+        card.Detail = "Story mode is a separate download. Find it in the store on the laptop.";
+        card.State = "GET IT";
+        card.Booked = true;
+        rows.push_back( { GigBoardNav::RowKind::SideGig, false, true } );
+    }
+
+    const auto addSet = [&]( const ProgressionStorySet& set, bool proposed ) {
+        BoardRow& card = m_board.emplace_back();
+        card.Story = &set;
+        card.Setlist = progression.StorySetlist( set, tracks );
+        card.Print = set.Venue;
+        card.Name = set.Name;
+        card.Description = set.Description;
+        card.Proposed = proposed;
+        card.Edition = proposed ? "PROPOSED" : set.PostCredits ? "ENCORE" : "ACT " + Number( set.Act );
+        card.Booked = progression.StoryOpen( set, profile );
+        const int count = static_cast<int>( set.Songs.size() );
+        const bool passed = progression.StoryPassed( set, profile );
+        const int missing = static_cast<int>( std::count( card.Setlist.begin(), card.Setlist.end(), -1 ) );
+        if( !card.Booked ) card.Need = progression.Describe( set.Requires, profile );
+        card.State = passed ? "PASSED" : !card.Booked ? "LOCKED" : missing ? "NO CHART" : "BOOKED";
+        char text[160];
+        if( set.OneSitting )
+        {
+            std::snprintf( text, sizeof( text ), "%d songs %s. Hit %.0f%% on every song. Miss the mark and the run ends with nothing kept.",
+                count, set.Continuous ? "in one continuous show" : "in one sitting", set.PassAccuracy );
+        }
+        else if( set.Continuous )
+        {
+            std::snprintf( text, sizeof( text ), "%d songs in one show. Hit %.0f%% on each to keep the show going.", count, set.PassAccuracy );
+        }
+        else
+        {
+            std::snprintf( text, sizeof( text ), "%d songs. Score %.0f%% or better on each to open the next.", count, set.PassAccuracy );
+        }
+        card.Detail = text;
+        int beaten = 0;
+        for( int s = 0; s < count; ++s )
+        {
+            const ProgressionStorySong& song = set.Songs[s];
+            GigSong& line = card.Songs.emplace_back();
+            line.Title = song.Title;
+            line.Artist = song.Artist;
+            line.Beaten = progression.StorySongBeaten( set, s, profile );
+            beaten += line.Beaten ? 1 : 0;
+            const double best = progression.StorySongBest( set, s, profile );
+            const bool chart = card.Setlist[s] >= 0;
+            const bool open = set.OneSitting ? s == 0 : progression.StorySongOpen( set, s, profile );
+            line.Open = card.Booked && open && missing == 0;
+            line.Practise = card.Booked && chart && TrackRadioUtils::CanPractise( card.Setlist[s] );
+            if( line.Open )
+            {
+                line.Play = !set.OneSitting ? ( line.Beaten ? "PLAY AGAIN" : "PLAY" ) : set.Continuous ? "START THE SHOW" : "START THE RUN";
+            }
+            if( !chart )
+            {
+                line.State = "NO CHART";
+                line.Detail = "Missing from your library. The set needs every chart.";
+            }
+            else if( !card.Booked )
+            {
+                line.State = "LOCKED";
+            }
+            else if( line.Beaten )
+            {
+                line.State = "BEATEN";
+                if( best >= 0.0 )
+                {
+                    std::snprintf( text, sizeof( text ), "BEATEN  %.1f%%", best );
+                    line.State = text;
+                }
+            }
+            else if( !open )
+            {
+                line.State = set.OneSitting ? "IN RUN" : "LOCKED";
+                if( !set.OneSitting && s > 0 ) line.Detail = "Beat " + set.Songs[s - 1].Title + " first.";
+            }
+            else if( best >= 0.0 )
+            {
+                std::snprintf( text, sizeof( text ), "Best so far %.1f%%. It takes %.0f%%.", best, set.PassAccuracy );
+                line.Detail = text;
+            }
+        }
+        if( card.Booked && !passed && !set.OneSitting && beaten > 0 )
+        {
+            card.Detail += " " + std::to_string( beaten ) + " of " + std::to_string( count ) + " beaten.";
+        }
+        if( card.Booked && missing > 0 )
+        {
+            card.Detail += " Missing " + std::to_string( missing ) + ( missing == 1 ? " chart." : " charts." );
+        }
+        if( card.Booked && !set.OneSitting )
+        {
+            card.NextSong = std::clamp( progression.StoryNextSong( set, profile ), 0, std::max( 0, count - 1 ) );
+        }
+        rows.push_back( { GigBoardNav::RowKind::StorySet, card.Booked, passed, missing == 0 } );
+    };
+    const bool finished = progression.StoryFinished( profile );
+    for( const auto& set : progression.StorySets() )
+    {
+        if( !set.PostCredits || finished ) addSet( set, false );
+    }
+    if( DebugAllowed() )
+    {
+        for( const auto& set : progression.ProposedStorySets() ) addSet( set, true );
+    }
+    for( const ProgressionGig& gig : progression.Gigs() )
+    {
+        BoardRow& card = m_board.emplace_back();
+        card.Gig = &gig;
+        card.Print = gig.Venue;
+        card.Name = gig.Name;
+        card.Description = gig.Description;
+        card.Edition = "SIDE GIG";
+        card.Booked = progression.GigOpen( gig, profile );
+        const bool done = profile.CompletedGigs.count( gig.Id ) > 0;
+        card.State = done ? "PLAYED" : card.Booked ? "BOOKED" : "LOCKED";
+        char text[160];
+        std::snprintf( text, sizeof( text ), "%d songs at %s. Pass with an average of %.0f%%.", gig.Songs, gig.Venue.c_str(), gig.PassAccuracy );
+        card.Detail = text;
+        if( card.Booked )
+        {
+            card.Setlist = progression.Setlist( gig, tracks );
+            for( int track : card.Setlist )
+            {
+                GigSong& line = card.Songs.emplace_back();
+                line.Title = tracks[track].m_trackName;
+                line.Artist = tracks[track].m_artistName;
+            }
+            if( card.Setlist.empty() )
+            {
+                card.Detail += " No songs available in your library yet.";
+                card.State = "NO SONGS";
+            }
+        }
+        else
+        {
+            card.Need = progression.Describe( gig.Requires, profile );
+        }
+        rows.push_back( { GigBoardNav::RowKind::SideGig, !card.Setlist.empty(), done } );
+    }
+
+    const int count = static_cast<int>( m_board.size() );
+    const int next = GigBoardNav::NextUp( rows );
+    if( next >= 0 )
+    {
+        // Hiring and debug completions can change the next show without reloading the room.
+        for( const Station& station : m_stations )
+        {
+            if( station.Handbill )
+            {
+                m_pendingArt.erase( std::remove_if( m_pendingArt.begin(), m_pendingArt.end(), [&]( const PendingArt& item ) {
+                    return item.Piece == station.Handbill;
+                } ), m_pendingArt.end() );
+                auto art = DisplayArt( "Assets/UI/" + Art( Plate( m_board[next].Print ) ), 192 );
+                m_pendingArt.push_back( { station.Handbill, art, Vector3( 1.f, 1.f, 1.f ), false } );
+            }
+        }
+    }
+    if( m_panel != "gigs" || !oldSet || previous >= count || oldSet != m_board[previous].Story )
+    {
+        m_gigNav.Reset( next );
+    }
+    m_gigFocus = m_gigNav.Level();
+    inUi.ModelSetString( inModel, "gig_band", profile.BandName );
+    inUi.ModelSetListCount( inModel, "gigs", count );
+    for( int i = 0; i < count; ++i )
+    {
+        const BoardRow& card = m_board[i];
+        const Print& print = Plate( card.Print );
+        const auto placement = GigPosterLayout::Place( i, count, print.Width );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "index", i );
+        // The rack only needs thumbnails. Reserve full-resolution art for the open sheet.
+        inUi.ModelSetItemString( inModel, "gigs", i, "art", Art( print ) + ( count <= 7 ? "#image-448" : "#image-320" ) );
+        inUi.ModelSetItemString( inModel, "gigs", i, "state", card.Proposed ? "PROPOSED" : card.State );
+        inUi.ModelSetItemString( inModel, "gigs", i, "left", std::to_string( placement.Left ) + "px" );
+        inUi.ModelSetItemString( inModel, "gigs", i, "top", std::to_string( placement.Top ) + "px" );
+        inUi.ModelSetItemString( inModel, "gigs", i, "width", std::to_string( placement.Width ) + "px" );
+        inUi.ModelSetItemString( inModel, "gigs", i, "height", std::to_string( placement.Height ) + "px" );
+        inUi.ModelSetItemString( inModel, "gigs", i, "tilt", "rotate(" + std::to_string( print.Tilt ) + "deg)" );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "locked", !card.Booked );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "done", rows[i].Done && !card.GetCampaign );
+    }
+    if( count > 0 ) FillPoster( inUi, inModel, m_gigNav.RowAt() );
+}
+
+
+void Hideout::FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex ) const
+{
+    const BoardRow& card = m_board[inIndex];
+    const Print& print = Plate( card.Print );
+    inUi.ModelSetString( inModel, "poster_name", card.Name );
+    inUi.ModelSetString( inModel, "poster_kind", card.Story ? "set" : card.Gig ? "gig" : card.Audition ? "audition" : "campaign" );
+    inUi.ModelSetString( inModel, "poster_print", Art( print ) );
+    inUi.ModelSetString( inModel, "poster_light", std::string( "img/gigs/" ) + print.Venue + "Light.png" );
+    inUi.ModelSetString( inModel, "poster_ink", print.Ink );
+    inUi.ModelSetString( inModel, "poster_paper", print.Paper );
+    inUi.ModelSetString( inModel, "poster_accent", print.Accent );
+    inUi.ModelSetString( inModel, "poster_description", card.Description );
+    inUi.ModelSetString( inModel, "poster_edition", card.Edition + "   /   " + Number( inIndex + 1 ) );
+    inUi.ModelSetString( inModel, "poster_detail", card.Detail );
+    inUi.ModelSetString( inModel, "poster_state", card.State );
+    inUi.ModelSetString( inModel, "poster_need", card.Need );
+    inUi.ModelSetString( inModel, "poster_id", card.Story ? card.Story->Id : "" );
+    inUi.ModelSetNumber( inModel, "poster_play", card.GetCampaign || ( card.Gig && !card.Setlist.empty() ) );
+    inUi.ModelSetNumber( inModel, "poster_can_mark", card.Booked && std::any_of( card.Songs.begin(), card.Songs.end(), []( const GigSong& line ) { return !line.Beaten; } ) );
+    inUi.ModelSetNumber( inModel, "poster_skip", card.Audition && card.Audition->Optional );
+    inUi.ModelSetNumber( inModel, "poster_long", card.Description.size() > 255 );
+    const bool debug = DebugAllowed() && card.Story && !card.Songs.empty() && card.Setlist.size() == card.Songs.size()
+        && std::find( card.Setlist.begin(), card.Setlist.end(), -1 ) == card.Setlist.end();
+    inUi.ModelSetNumber( inModel, "poster_debug", debug );
+    const int count = static_cast<int>( card.Songs.size() );
+    inUi.ModelSetListCount( inModel, "gig_songs", count );
+    for( int i = 0; i < count; ++i )
+    {
+        const GigSong& song = card.Songs[i];
+        inUi.ModelSetItemNumber( inModel, "gig_songs", i, "index", i );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "number", Number( i + 1 ) );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "title", song.Title );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "artist", song.Artist );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "state", song.State );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "detail", song.Detail );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "play", song.Play );
+        inUi.ModelSetItemNumber( inModel, "gig_songs", i, "open", song.Open );
+        inUi.ModelSetItemNumber( inModel, "gig_songs", i, "beaten", song.Beaten );
+        inUi.ModelSetItemNumber( inModel, "gig_songs", i, "practise", song.Practise );
+    }
+    const int candidates = card.Audition ? static_cast<int>( card.Audition->Candidates.size() ) : 0;
+    inUi.ModelSetListCount( inModel, "gig_candidates", candidates );
+    for( int i = 0; i < candidates; ++i )
+    {
+        const auto& person = card.Audition->Candidates[i];
+        inUi.ModelSetItemNumber( inModel, "gig_candidates", i, "index", i );
+        inUi.ModelSetItemString( inModel, "gig_candidates", i, "name", person.Name );
+        inUi.ModelSetItemString( inModel, "gig_candidates", i, "leans", person.Leans );
+        inUi.ModelSetItemString( inModel, "gig_candidates", i, "description", person.Description );
+        inUi.ModelSetItemString( inModel, "gig_candidates", i, "pitch", person.Pitch );
+    }
+}

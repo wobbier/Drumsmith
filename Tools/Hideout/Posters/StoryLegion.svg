@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <path id="leaf" d="M0 0Q-7-34 29-46Q25-20 0 0Z" fill="#e7bc69"/>
+    <g id="flower">
+      <path d="M0 0C-93-7-40-68-10-33C3-82 72-41 25-10C91-10 50 64 9 32C-7 92-75 25 0 0Z" fill="#ae3242" stroke="#1d2a49" stroke-width="3"/>
+      <path d="M-12-17Q-37-33-37-13M4-22Q16-42 28-28M20 2Q43 7 34 18M-2 23Q-6 40-19 34" fill="none" stroke="#e7bc69" stroke-width="2"/>
+      <circle r="18" fill="#1d2a49"/>
+      <circle r="10" fill="none" stroke="#e7bc69" stroke-width="5" stroke-dasharray="2 4"/>
+    </g>
+    <g id="spray">
+      <path d="M245 616Q69 614 82 291M187 604Q26 495 124 307" fill="none" stroke="#e7bc69" stroke-width="3"/>
+      <use xlink:href="#leaf" transform="translate(81 350) rotate(-60) scale(.78 1.3)"/>
+      <use xlink:href="#leaf" transform="translate(82 350) scale(.74 1.1)"/>
+      <use xlink:href="#leaf" transform="translate(84 392) rotate(-65)"/>
+      <use xlink:href="#leaf" transform="translate(95 455) rotate(-13) scale(.68 1)"/>
+      <use xlink:href="#leaf" transform="translate(119 521) rotate(-55) scale(-.7 1.3)"/>
+      <use xlink:href="#leaf" transform="translate(128 534) rotate(-16) scale(.85 1.4)"/>
+      <use xlink:href="#leaf" transform="translate(159 570) rotate(-25)"/>
+      <use xlink:href="#leaf" transform="translate(190 595) rotate(-99) scale(-1 1.25)"/>
+      <use xlink:href="#leaf" transform="translate(161 579) rotate(-81) scale(-.95 1.45)"/>
+      <use xlink:href="#leaf" transform="translate(109 494) rotate(-82) scale(.9 1.3)"/>
+      <use xlink:href="#flower" transform="translate(82 293) scale(.35)"/>
+      <use xlink:href="#leaf" transform="translate(124 308) rotate(-15) scale(.64)"/>
+      <use xlink:href="#flower" transform="translate(94 419) rotate(5) scale(.83)"/>
+      <use xlink:href="#flower" transform="translate(111 538) rotate(-20) scale(.6)"/>
+      <use xlink:href="#flower" transform="translate(197 604) rotate(58) scale(.6)"/>
+    </g>
+    <pattern id="parquet" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="scale(1 .46) rotate(45)">
+      <path d="M0 0H30V30H0V0M0 15H30M15 0V30M0 5H15M0 10H15M15 20H30M15 25H30M5 15V30M10 15V30M20 0V15M25 0V15" stroke="#e7bc69" stroke-width="1" fill="none"/>
+    </pattern>
+    <path id="shoe" d="M0 0Q4 26 6 35H11Q8 0 26 27Q31 35 39 35H64Q66 26 42 21Q20 24 10 0Z"/>
+    <g id="spot">
+      <g fill="#fff8cf">
+        <path d="M83 76L86 60L89 76L86 92ZM77 76L86 73L95 76L86 79ZM511 76L514 60L517 76L514 92ZM505 76L514 73L523 76L514 79Z"/>
+        <path d="M290 619L300 615L310 619L300 623ZM296 619L300 599L304 619L300 639Z"/>
+        <circle cx="94" cy="419" r="8"/>
+        <circle cx="506" cy="419" r="8"/>
+        <circle cx="111" cy="538" r="6"/>
+        <circle cx="489" cy="538" r="6"/>
+        <circle cx="197" cy="604" r="6"/>
+        <circle cx="403" cy="604" r="6"/>
+      </g>
+      <path d="M211 404V392A89 89 0 0 1 389 392V404" fill="none" stroke="#fffae5" stroke-width="6"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#1d2a49"/>
+  <path fill="none" stroke="#e7bc69" stroke-width="4" d="M53 20H547Q547 53 580 53V747Q547 747 547 780H53Q53 747 20 747V53Q53 53 53 20Z"/>
+  <path fill="none" stroke="#e7bc69" stroke-width="1.5" d="M62 29H538Q538 62 571 62V738Q538 738 538 771H62Q62 738 29 738V62Q62 62 62 29Z"/>
+  <g fill="#fff2da" font-family="DejaVu Serif" text-anchor="middle">
+    <text x="302" y="85" font-size="27" letter-spacing="6">THE</text>
+    <text transform="translate(300 189) scale(.9 1.1)" letter-spacing="-2" fill="#e7bc69" font-weight="bold" font-size="105">LEGION</text>
+    <text transform="translate(298 255) rotate(-3) scale(.9 1)" font-size="59" letter-spacing="-3" font-style="italic">Cheers, Dad</text>
+  </g>
+  <path d="M93 76H227M373 76H507M79 76L86 71L93 76L86 81ZM507 76L514 71L521 76L514 81Z" stroke="#e7bc69" fill="#e7bc69" stroke-width="2"/>
+  <!-- Keep his chair empty and leave a square of parquet. -->
+  <path d="M198 545V392A102 102 0 0 1 402 392V545Z" fill="#e7bc69"/>
+  <path d="M211 532V392A89 89 0 0 1 389 392V532Z" fill="none" stroke="#fff2da" stroke-width="2"/>
+  <ellipse cx="300" cy="541" rx="136" ry="39" fill="#fff2da"/>
+  <ellipse cx="300" cy="541" rx="136" ry="39" fill="url(#parquet)"/>
+  <path d="M243 544Q293 508 388 528L335 542L317 534Z" fill="#e7bc69"/>
+  <g stroke="#1d2a49" stroke-linecap="round">
+    <g fill="none" stroke-width="10">
+      <path d="M310 519L256 383Q249 361 276 353L316 346Q339 342 348 371L400 521M254 541L291 441M331 538L370 436"/>
+      <path d="M260 525L333 520M306 507L392 504" stroke-width="6"/>
+    </g>
+    <path fill="#1d2a49" d="M256 385Q285 361 345 368L357 401Q300 394 267 416ZM232 458Q251 446 290 444L371 435L337 460L326 466L233 477Z"/>
+    <path fill="#ae3242" d="M231 454L276 441L370 432L327 458L233 467Z" stroke-width="4"/>
+    <path fill="none" stroke="#e7bc69" stroke-width="2" d="M267 389Q299 372 340 376"/>
+  </g>
+  <use xlink:href="#shoe" transform="translate(189 505) rotate(7) scale(.98)" fill="#ae3242" stroke="#1d2a49" stroke-width="2"/>
+  <use xlink:href="#shoe" transform="translate(222 519) rotate(-3) scale(.98)" fill="#ae3242" stroke="#1d2a49" stroke-width="2"/>
+  <use xlink:href="#spray"/>
+  <use xlink:href="#spray" transform="translate(600 0) scale(-1 1)"/>
+  <path d="M222 619H378M294 619L300 613L306 619L300 625Z" stroke="#e7bc69" fill="#e7bc69" stroke-width="2"/>
+  <g text-anchor="middle" fill="#fff2da">
+    <text x="302" y="681" font-family="DejaVu Serif" font-size="29" letter-spacing="2">CELEBRATION OF LIFE</text>
+    <text x="302" y="730" font-family="DejaVu Sans" font-weight="bold" font-size="19" letter-spacing="2" fill="#e7bc69">BRANCH 112   ·   ALL WELCOME</text>
+  </g>
+</svg>

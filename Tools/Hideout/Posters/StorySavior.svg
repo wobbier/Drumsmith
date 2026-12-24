@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800" font-family="DejaVu Serif" text-anchor="middle">
+  <defs>
+    <pattern id="rain" width="143" height="153" patternUnits="userSpaceOnUse" patternTransform="skewX(-19)">
+      <path d="M0 18v40M7 141v8M26 74v34M31 4v17M97 48v7m-36 12v67M80 9v23M103 116v21M119 45v38m17-20v60m-75-107v6" stroke="#85ebff" stroke-width="2"/>
+    </pattern>
+    <pattern id="windows" width="74" height="34" patternUnits="userSpaceOnUse">
+      <path d="M5 4h17v23H5zM37 4h10v23H37zM52 4h10v23H52z" fill="#151329"/>
+    </pattern>
+    <path id="heart" d="M293 422 163 299C92 216 211 122 300 230 393 122 511 216 437 299L320 410"/>
+    <path id="split" d="M326 177 261 312 318 301 270 457"/>
+    <g id="couple">
+      <path fill="#151329" d="M223 586 221 520Q187 506 208 482L208 463H245V492Q259 492 262 520L268 583 281 631 262 633 235 563 239 628 220 632ZM344 547 333 487Q322 472 336 452L373 443 390 493 369 506 369 552 389 624 370 627 351 569 337 625 321 626Z"/>
+      <path d="M216 632h24m24-1 22-4m29-2h21m34 1h24" fill="none" stroke="#151329" stroke-width="10" stroke-linecap="round"/>
+      <path d="M215 509 240 540 277 525M359 526 327 533 313 502" fill="none" stroke="#151329" stroke-width="14" stroke-linecap="round"/>
+      <path d="M197 573 211 505H253L271 569Z" fill="#151329"/>
+      <path d="M278 526 243 425M309 505 353 410" stroke="#151329" stroke-width="6"/>
+      <path d="M209 523 200 569 212 566m9 11-1 35" stroke="#85ebff" fill="none" stroke-width="3"/>
+      <path d="M366 511 366 551 383 613" stroke="#ff4a89" fill="none" stroke-width="3"/>
+      <g transform="translate(230 425) rotate(-10)">
+        <path d="M0-4v-13" stroke="#85ebff" stroke-width="5"/>
+        <path d="M-101 74Q-88-4 0-5Q84-2 96 74Q77 59 49 73 23 56 0 73-30 56-47 74-79 58-101 74Z" fill="#85ebff" stroke="#151329" stroke-width="4"/>
+        <path d="M-47 70Q-44 13-4 0-36 19-47 70M45 68Q35 20 6-1 43 17 45 68M1 65V4L-6 65" fill="#337b9a"/>
+      </g>
+      <g transform="translate(358 407) rotate(10)">
+        <path d="M0-3v-13" stroke="#ff4a89" stroke-width="5"/>
+        <path d="M-101 74Q-88-4 0-5Q84-2 96 74Q77 59 49 73 23 56 0 73-30 56-47 74-79 58-101 74Z" fill="#ff4a89" stroke="#151329" stroke-width="4"/>
+        <path d="M-47 70Q-44 13-4 0-36 19-47 70M45 68Q35 20 6-1 43 17 45 68M1 65V4L-6 65" fill="#802a58"/>
+      </g>
+    </g>
+    <g id="spot">
+      <g fill="none" stroke-linecap="round">
+        <path d="M326 178 261 312 318 301 289 392" stroke="#85ebff" opacity=".23" stroke-width="20"/>
+        <path d="M326 178 261 312 318 301 289 392" stroke="#fcffff" stroke-width="5"/>
+        <path d="M147 260Q134 226 168 195M424 190Q471 220 449 280" stroke="#ff82ae" stroke-width="16" opacity=".45"/>
+        <path d="M117 648h53m20 17h39m147-26h69m-5 20h37" stroke="#fff5fa" stroke-width="4"/>
+      </g>
+    </g>
+  </defs>
+  <path d="M0 0h600v800H0z" fill="#151329"/>
+  <path d="M0 359h73v-55h48v54h22v61h79v33h170v-46h62v-67h48v-64h98v372H0Z" fill="#49305b"/>
+  <path d="M0 384h80v-63h37v60h22v115h31v54h263v-95h35V352h36v-45h96v302H0Z" fill="url(#windows)"/>
+  <path d="M0 573h600v66H0Z" fill="#615172"/>
+  <path d="M0 560h600v5H0zM0 577h600v3H0zM0 620h600v5H0z" fill="#151329"/>
+  <path d="M0 165h600v462H0z" fill="url(#rain)" opacity=".42"/>
+  <g fill="none">
+    <path d="M-1 185Q186 412 611 193M-1 327Q220 469 606 300" stroke="#49305b" stroke-width="4"/>
+    <path d="M88 256V594M531 225V588" stroke="#151329" stroke-width="10"/>
+    <path d="M94 272V589M536 241V581" stroke="#85ebff" stroke-width="2"/>
+    <path d="M67 308h43v67H67Z" fill="#ff4a89" stroke="#151329" stroke-width="6"/>
+    <path d="M78 321h21v24H78Zm-1 32 5-7m12 0 6 7M89 320v-6" stroke="#f9dae6" stroke-width="3"/>
+    <use xlink:href="#heart" stroke="#ff4a89" stroke-width="25" opacity=".22"/>
+    <use xlink:href="#heart" stroke="#ff4a89" stroke-width="14"/>
+    <use xlink:href="#heart" stroke="#f9dae6" stroke-width="4"/>
+    <use xlink:href="#split" stroke="#151329" stroke-width="25"/>
+    <use xlink:href="#split" stroke="#85ebff" stroke-width="10"/>
+  </g>
+  <use xlink:href="#couple"/>
+  <path d="M70 637h179l-100 4 44 9-90 4 150 2-32 9 66 4-98 3-20-6-86-5 39-12ZM349 649l119 4-124 8 39 6-78 5 39-11-56-3Z" fill="#85ebff"/>
+  <path d="M292 640h228l-69 7 64 12-99 14-51-3 60-9-43-4 30-6-104-4ZM246 651l54 1-14 8h-59l30-4Z" fill="#ff4a89"/>
+  <path d="M27 80V19H240M360 19h213v61M27 715v56h546v-56" stroke="#ff4a89" fill="none" stroke-width="2"/>
+  <text x="300" y="131" letter-spacing="-1" font-size="119" fill="#f9dae6">SAVIOR</text>
+  <text x="305" y="164" font-family="DejaVu Sans" font-weight="bold" font-size="19" letter-spacing="9" fill="#85ebff">EMO NIGHT</text>
+  <text x="300" y="718" fill="#f9dae6" font-size="30" font-style="italic">One more streetcar.</text>
+  <text x="304" y="750" fill="#ff4a89" font-size="17" font-family="DejaVu Sans Mono" font-weight="bold" letter-spacing="6">LIVE UPSTAIRS</text>
+</svg>

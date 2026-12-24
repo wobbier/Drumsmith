@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <pattern id="floor" y="758" patternUnits="userSpaceOnUse" width="42" height="42">
+      <path d="M0 0H21V21H0ZM21 21H42V42H21Z" fill="#fff9ce"/>
+    </pattern>
+    <path id="glint" d="M0-37Q2-2 25 0Q2 2 0 37Q-2 2-25 0Q-2-2 0-37Z"/>
+    <g id="wheels" stroke="#30144e" stroke-width="7">
+      <path d="M-23-44A44 44 0 0 0-23 44H2V-44Z" fill="#f93198"/>
+      <circle r="44" fill="#ff8631"/>
+      <circle r="31" fill="#64f6ee"/>
+      <circle r="12" fill="#fff9ce"/>
+      <path d="M-28 26A38 38 0 0 0 29 24" stroke="#fff9ce" stroke-width="4" fill="none"/>
+      <path d="M-23-4A23 23 0 0 1-8-22" stroke="#fff9ce" stroke-width="6" fill="none"/>
+    </g>
+    <g id="lace">
+      <circle r="9" fill="#30144e"/>
+      <path d="M0 0L46-3" fill="none" stroke="#30144e" stroke-width="15" stroke-linecap="round"/>
+      <path d="M0 0L46-3" fill="none" stroke="#fff9ce" stroke-width="8" stroke-linecap="round"/>
+    </g>
+    <g id="sign" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="137" letter-spacing="-6">
+      <text transform="translate(-33 0) skewX(-19) scale(.86 1)">ROLLER</text>
+      <text transform="translate(82 107) scale(.933 1) skewX(-19) scale(.87 1)">RINK</text>
+    </g>
+    <g id="spot">
+      <g fill="#fffbf7">
+        <use xlink:href="#glint" transform="translate(92 258) rotate(45) scale(.76)"/>
+        <use xlink:href="#glint" transform="translate(152 225) scale(.89)"/>
+        <use xlink:href="#glint" transform="translate(528 308) rotate(45) scale(.72)"/>
+        <use xlink:href="#glint" transform="translate(468 346) scale(.98)"/>
+        <use xlink:href="#glint" transform="translate(132 549) scale(1.04)"/>
+        <use xlink:href="#glint" transform="translate(524 519) rotate(45) scale(.73)"/>
+        <g transform="translate(329 454) scale(.98) rotate(-14)">
+          <use xlink:href="#glint" transform="translate(154 -6) scale(1.36)"/>
+          <use xlink:href="#glint" transform="translate(-98 106) rotate(14) scale(.75)"/>
+          <use xlink:href="#glint" transform="translate(96 113) rotate(14) scale(.75)"/>
+        </g>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#30144e"/>
+  <!-- Skate lane -->
+  <g fill="none" stroke-width="35">
+    <path d="M-15 168Q95 412 272 436" stroke="#f93198"/>
+    <path d="M-15 252Q96 458 272 470" stroke="#ff8631"/>
+    <path d="M-15 333Q84 487 272 505" stroke="#fff9ce"/>
+    <path d="M-15 401Q74 518 272 537" stroke="#64f6ee"/>
+  </g>
+  <g transform="translate(300 152) rotate(-6) scale(.98 .91)">
+    <use xlink:href="#sign" x="9" y="25" fill="#f93198" stroke="#f93198" stroke-width="6"/>
+    <use xlink:href="#sign" x="6" y="16" fill="#64f6ee" stroke="#64f6ee" stroke-width="7"/>
+    <use xlink:href="#sign" fill="#fff9ce" stroke="#30144e" stroke-width="10"/>
+    <use xlink:href="#sign" fill="#fff9ce"/>
+  </g>
+  <g fill="#fff9ce">
+    <use xlink:href="#glint" transform="translate(92 258) scale(1.24)"/>
+    <use xlink:href="#glint" transform="translate(152 225) scale(.53)"/>
+    <use xlink:href="#glint" transform="translate(528 308)"/>
+    <use xlink:href="#glint" transform="translate(468 346) scale(.62)"/>
+    <use xlink:href="#glint" transform="translate(132 549) scale(.72)"/>
+    <use xlink:href="#glint" transform="translate(524 519) scale(1.1)"/>
+  </g>
+  <!-- Orange rentals. -->
+  <g transform="translate(329 454) scale(.98) rotate(-14)" stroke="#30144e" stroke-width="8" stroke-linejoin="round">
+    <path d="M-143 49L110 66L118 117H70L41 89H-83L-98 111H-140Z" fill="#64f6ee"/>
+    <path d="M110 36L139 85H163L185 76L157 35Z" fill="#f93198"/>
+    <path d="M128 85L172 62L188 90L142 112Z" fill="#64f6ee"/>
+    <path d="M-149 21H-36L-54 74H-149Z" fill="#f93198"/>
+    <path d="M-143-148L-40-155L-9-47Q6-18 108-8C162-1 179 15 171 44S104 86 21 70L-76 39L-154 35Q-164-12-139-55Z" fill="#fff9ce"/>
+    <path d="M-149-164L-40-167L-8-64Q10-35 110-25C153-20 181 1 171 28S104 70 21 53L-76 23L-154 19Q-164-28-140-66Z" fill="#ff8631"/>
+    <path d="M-143-61L-29-105L-23-83L-154-36ZM-155-25L-18-72L-4-52L-159 2Z" fill="#f93198" stroke-width="0"/>
+    <path d="M-142-66L-26-104M-160-8L-10-61" stroke="#fff9ce" stroke-width="5"/>
+    <path d="M-149-172L-37-173L-32-145L-150-137Z" fill="#64f6ee"/>
+    <path d="M-149-167L-38-169" stroke="#fff9ce" stroke-width="5"/>
+    <path d="M59-31Q77-6 42 57C93 65 151 58 168 36Q208-18 59-31Z" fill="#fff9ce"/>
+    <path d="M-138-24Q-81-18-88 19M-85 15Q16 57 38 46" fill="none" stroke-width="4" stroke-dasharray="7 4"/>
+    <path d="M70 46Q145 55 161 19Q119 40 70 46Z" fill="#f93198" stroke-width="0"/>
+    <g fill="none" stroke="#fff9ce" stroke-width="6" stroke-linecap="round">
+      <path d="M-35-140C41-163-28-200-35-140C-9-79 63-134-35-140Q8-150 32-111"/>
+    </g>
+    <use xlink:href="#lace" transform="translate(-78 -125) rotate(-6)"/>
+    <use xlink:href="#lace" transform="translate(-68 -99) rotate(-6)"/>
+    <use xlink:href="#lace" transform="translate(-60 -73) rotate(-9)"/>
+    <use xlink:href="#lace" transform="translate(-47 -46) rotate(-21)"/>
+    <use xlink:href="#lace" transform="translate(-24 -24) rotate(-33)"/>
+    <use xlink:href="#lace" transform="translate(3 -10) rotate(-41)"/>
+    <use xlink:href="#lace" transform="translate(32 -5) rotate(-51)"/>
+    <use xlink:href="#wheels" x="-98" y="106"/>
+    <use xlink:href="#wheels" x="96" y="113"/>
+    <use xlink:href="#glint" transform="translate(154 -6) scale(1.1)" fill="#fff9ce" stroke-width="0"/>
+  </g>
+  <g transform="translate(96 405) rotate(-12) scale(.98)" fill="#30144e">
+    <circle r="67" fill="#f93198" stroke="#30144e" stroke-width="6"/>
+    <circle r="57" fill="#64f6ee" stroke="#30144e" stroke-width="4"/>
+    <text font-size="47" font-family="DejaVu Sans" font-weight="bold" text-anchor="middle" x="-1" y="17" letter-spacing="-4">21+</text>
+  </g>
+  <g text-anchor="middle" font-family="DejaVu Sans" font-weight="bold">
+    <text transform="translate(296 702) skewX(-15) scale(.79 1)" fill="#f93198" font-size="86" letter-spacing="-4">ADULTS ONLY</text>
+    <text x="300" y="744" font-size="25" letter-spacing="4" fill="#64f6ee">THURSDAY   9 PM – 1 AM</text>
+  </g>
+  <path fill="url(#floor)" d="M0 758H600V800H0Z"/>
+</svg>

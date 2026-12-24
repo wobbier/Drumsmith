@@ -3,8 +3,10 @@ from itertools import islice
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import content_paths
@@ -171,6 +173,25 @@ class HideoutTest(unittest.TestCase):
         for level in self.levels.values():
             for path in set(re.findall(r'"(Assets/Hideout/[^"]+)"', level)):
                 self.assertTrue(Path(content_paths.physical(path)).is_file(), path)
+
+    def test_gig_board_prints(self):
+        plates = Path(__file__).resolve().parent / "Posters"
+        textures = Path(content_paths.assets("UI", "img", "gigs"))
+        gigs = self.story["Sets"] + self.story.get("ProposedSets", []) + self.progression["Gigs"]
+        names = {gig["Venue"] for gig in gigs} | {"Audition", "Campaign", "OpenCall"}
+        self.assertEqual(names, {plate.stem for plate in plates.glob("*.svg")})
+        for name in sorted(names):
+            with self.subTest(name=name):
+                source = ET.parse(plates / (name + ".svg")).getroot()
+                self.assertEqual(source.get("viewBox"), "0 0 600 800")
+                self.assertEqual(len(source.findall("{*}defs/{*}g[@id='spot']")), 1)
+                for suffix in (".png", "Light.png"):
+                    with (textures / (name + suffix)).open("rb") as png:
+                        header = png.read(26)
+                    self.assertEqual(header[:8], b"\x89PNG\r\n\x1a\n")
+                    self.assertEqual(struct.unpack(">II", header[16:24]), (600, 800))
+                    if suffix == "Light.png":
+                        self.assertEqual(header[25], 6)  # RGBA, clear outside the lights
 
 
 if __name__ == "__main__":

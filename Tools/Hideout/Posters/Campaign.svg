@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <path id="star" d="M0-52L10-12L43 0L10 10L0 52L-10 10L-43 0L-10-12Z"/>
+    <path id="little" fill="#ffefc3" d="M0-17Q1 0 12 0Q0 2 0 17Q-2 0-12 0Q0 0 0-17Z"/>
+    <g id="stand" stroke="#112140" stroke-width="6" stroke-linecap="round">
+      <path d="M0 0V235M-35 258L0 214L35 258" fill="none"/>
+      <path d="M-5 162H5V228H-5Z"/>
+      <path d="M-3 87H9V95H-3Z"/>
+    </g>
+    <g id="tom" fill="#112140">
+      <path d="M-40-24H40V24H-40Z"/>
+      <path d="M-45-30H45V-25H-45ZM-45 25H45V30H-45Z"/>
+      <path d="M-34-17V10M-24-17V1" stroke="#ffefc3" stroke-width="3"/>
+    </g>
+    <g id="headline" font-family="DejaVu Sans" font-weight="bold" font-size="148" letter-spacing="-6" text-anchor="middle">
+      <text transform="scale(.927 1)">STORY</text>
+      <text transform="translate(0 122) scale(1.01 1)">MODE</text>
+    </g>
+    <g id="spot">
+      <radialGradient id="bulb">
+        <stop stop-color="#ffffef"/>
+        <stop offset=".4" stop-color="#ffdc9d" stop-opacity=".65"/>
+        <stop offset="1" stop-color="#ff9858" stop-opacity="0"/>
+      </radialGradient>
+      <g fill="url(#bulb)">
+        <circle cx="56" cy="359" r="26"/>
+        <circle cx="109" cy="398" r="26"/>
+        <circle cx="174" cy="414" r="26"/>
+        <circle cx="526" cy="381" r="26"/>
+        <circle cx="575" cy="369" r="26"/>
+      </g>
+      <g fill="#fffdea">
+        <use xlink:href="#star" transform="translate(449 313) rotate(36) scale(.71 .64)"/>
+        <use xlink:href="#star" transform="translate(225 427) rotate(12) scale(.41)"/>
+        <use xlink:href="#star" transform="translate(303 616) scale(.56)"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#112140"/>
+  <!-- Two strings of bare bulbs in the basement. -->
+  <g fill="#ffefc3">
+    <path d="M-3 248Q84 429 219 392Q343 379 454 321Q538 396 604 319" fill="none" stroke="#6be0d0" stroke-width="3"/>
+    <path d="M56 334V353M109 372V391M174 389V407M526 354V375M575 340V363" stroke="#6be0d0" stroke-width="6"/>
+    <circle cx="56" cy="359" r="9"/>
+    <circle cx="109" cy="398" r="9"/>
+    <circle cx="174" cy="414" r="9"/>
+    <circle cx="526" cy="381" r="9"/>
+    <circle cx="575" cy="369" r="9"/>
+  </g>
+  <g fill="#6be0d0">
+    <path d="M0 797L0 600L442 315Z"/>
+    <use xlink:href="#star" transform="translate(449 313) rotate(36) scale(1 .91)"/>
+  </g>
+  <path d="M14 742L89 609L295 346Z" fill="#ff7058"/>
+  <path d="M12 619L361 322L90 610Z" fill="#ffefc3"/>
+  <path d="M0 529L227 427L0 578Z" fill="#ff7058"/>
+  <path d="M158 689L630 385L630 519Z" fill="#6be0d0"/>
+  <path d="M0 761L459 395L352 636Z" fill="#ffefc3"/>
+  <path d="M0 769L600 474V598Z" fill="#ff7058"/>
+  <use xlink:href="#star" transform="translate(225 427) rotate(12) scale(.6)" fill="#ff7058"/>
+  <use xlink:href="#star" transform="translate(463 392) rotate(28) scale(.58)" fill="#ffefc3"/>
+  <use xlink:href="#star" transform="translate(358 322) rotate(25) scale(.41)" fill="#ffefc3"/>
+  <use xlink:href="#little" x="45" y="443"/>
+  <use xlink:href="#little" x="56" y="311"/>
+  <use xlink:href="#little" x="158" y="307"/>
+  <use xlink:href="#little" x="292" y="322"/>
+  <use xlink:href="#little" x="508" y="301"/>
+  <use xlink:href="#little" x="546" y="429"/>
+  <use xlink:href="#little" x="391" y="395"/>
+  <circle cx="115" cy="427" r="3" fill="#6be0d0"/>
+  <circle cx="110" cy="308" r="4" fill="#6be0d0"/>
+  <circle cx="204" cy="358" r="5" fill="#6be0d0"/>
+  <circle cx="481" cy="355" r="3" fill="#6be0d0"/>
+  <circle cx="529" cy="407" r="4" fill="#6be0d0"/>
+  <circle cx="569" cy="293" r="6" fill="#6be0d0"/>
+  <g transform="translate(302 151) scale(1 .9)">
+    <use xlink:href="#headline" fill="#ff7058" y="10"/>
+    <use xlink:href="#headline" fill="#ffefc3"/>
+  </g>
+  <!-- Hand-me-down kit against the stage lights. -->
+  <circle cx="300" cy="637" r="191" fill="#ff7058"/>
+  <circle cx="300" cy="637" r="177" fill="#ffefc3"/>
+  <path d="M0 605Q302 687 600 537V708H0Z" fill="#6be0d0"/>
+  <path d="M0 668H600V810H0Z" fill="#112140"/>
+  <path d="M0 659H600V667H0Z" fill="#ffefc3"/>
+  <path d="M0 706H600M0 717H600" stroke="#ff7058" stroke-width="5"/>
+  <g fill="#112140">
+    <use xlink:href="#stand" transform="translate(148 468) scale(.85 .79)"/>
+    <g transform="translate(148 484) rotate(15) scale(.78 1)">
+      <ellipse rx="89" ry="8"/>
+      <ellipse cy="-4" rx="19" ry="9"/>
+      <path d="M-3-10V-27H3V-10Z"/>
+    </g>
+    <use xlink:href="#stand" transform="translate(446 439) scale(.96 .89)"/>
+    <g transform="translate(446 473) rotate(-11) scale(.79 1)">
+      <ellipse rx="91" ry="7"/>
+      <ellipse cy="-4" rx="19" ry="8"/>
+      <path d="M-4-8V-27H4V-8Z"/>
+    </g>
+    <use xlink:href="#tom" transform="translate(255 516) rotate(11) scale(.9 .93)"/>
+    <use xlink:href="#tom" transform="translate(356 513) rotate(-11)"/>
+    <use xlink:href="#tom" transform="translate(174 591) scale(1.35 1.66)"/>
+    <use xlink:href="#tom" transform="translate(412 563) rotate(-4) scale(.98 .63)"/>
+    <path d="M129 630V676M221 625V674M407 568V674M406 620L377 667M408 617L434 670" stroke="#112140" stroke-width="7"/>
+    <circle cx="303" cy="616" r="84"/>
+    <circle cx="303" cy="616" r="70" fill="#ffefc3"/>
+    <circle cx="303" cy="616" r="61"/>
+    <use xlink:href="#star" transform="translate(303 616) scale(.82)" fill="#6be0d0"/>
+  </g>
+  <text x="302" y="765" font-family="DejaVu Sans" font-size="23" font-weight="bold" text-anchor="middle" letter-spacing="3" fill="#ffefc3">FROM BASEMENT TO STARS</text>
+</svg>

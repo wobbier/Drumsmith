@@ -1,0 +1,54 @@
+# A clean session with the campaign and a fresh scratch profile.
+# Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/GigBoardFlow.edscript --profile <scratch Profile.json> --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --frame-time 0.06667
+# The same four actions as the drum kit. Enter through the room so this also
+# covers both handoffs between the overlay and the world surfaces.
+preference GameView.MaximizeOnPlay | true
+play
+wait-log entities, loaded in | 3000
+wait 12
+input-press Back
+wait 12
+input-press Back
+wait 8
+ui-assert-focused #menu-item-gigs
+input-press Gamepad/South
+wait 22
+ui-assert-focused #gig-head-0
+input-press Gamepad/South
+wait 10
+ui-assert-focused #gig-song-0-0
+input-press Gamepad/South
+wait 6
+ui-assert-focused #gig-choice-play-0-0
+input-press Gamepad/DPadDown
+wait 4
+ui-assert-focused #gig-choice-practise-0-0
+input-press Back
+wait 5
+ui-assert-focused #gig-song-0-0
+input-press Back
+wait 6
+ui-assert-focused #gig-head-0
+# Read the next booking even though it is locked. A snare on its first
+# song must leave the player on that line.
+input-press Gamepad/DPadDown
+wait 4
+ui-assert-focused #gig-head-1
+input-press Gamepad/South
+wait 10
+ui-assert-focused #gig-song-1-0
+input-press Gamepad/South
+wait 4
+ui-assert-focused #gig-song-1-0
+input-press Back
+wait 6
+ui-assert-focused #gig-head-1
+input-press Gamepad/DPadUp
+wait 4
+ui-assert-focused #gig-head-0
+input-press Back
+wait 15
+ui-assert-focused #menu-item-gigs
+stop
+wait 4
+quit

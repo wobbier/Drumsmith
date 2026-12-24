@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drumsmith • Print room</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; background: #17151a; color: #fcedd4; font: 16px/1.4 system-ui,sans-serif }
+main { margin: 0 auto; max-width: 1500px; padding: 3vw }
+h1,h2,h3,p { margin: 0 }
+h1 { font: 900 clamp(36px,6vw,88px)/.95 system-ui; letter-spacing: -.066em }
+h1 i { color: #ff6549 }
+h2,small,strong,em,button b { font: 700 12px/1.4 monospace; letter-spacing: .09em; text-transform: uppercase }
+small { display: block; color: #f9ab64 }
+header,section > div:first-child,footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap }
+header { padding: 5px 0 22px; border-bottom: 2px solid }
+header strong { background: #cbe96f; color: #202117; padding: 6px 12px; border-radius: 40px }
+header strong:before { content: ""; display: inline-block; border-radius: 50%; width: 9px; height: 9px; background: currentColor; margin-right: 8px; animation: blink 2s ease-in-out infinite alternate }
+@keyframes blink { to { opacity: .35 }
+ }
+#lead { display: grid; grid-template-columns: 1.8fr 1fr; gap: 32px; margin: 26px 0 34px }
+#press { min-height: 320px; background: repeating-linear-gradient(110deg,#28242b,#28242b 6px,#232128 6px,#232128 9px); display: flex; justify-content: center; align-items: center; overflow: hidden; gap: 1%; padding: 18px 0 }
+#press button { width: 30%; transform: rotate(-3deg); box-shadow: 4px 10px 14px #0007 }
+#press button:nth-child(2) { transform: rotate(4deg); z-index: 1 }
+#press button.wide { width: 100%; transform: none }
+#press button:hover { transform: scale(1.04); z-index: 2 }
+img { width: 100%; display: block }
+#progress { font: 900 58px/1 system-ui; letter-spacing: -.05em }
+aside h2 { color: #cbe96f; margin: 6px 0 18px }
+aside { align-self: center }
+#bars { display: flex; gap: 3px; margin-top: 16px }
+#bars span { background: #474149; flex: 1; height: 12px; transform: skewX(-18deg) }
+#bars .ok { background: #cbe96f }
+#feed { margin: 0; padding: 0; list-style: none }
+li { padding: 10px 0 10px 22px; border-top: 1px solid #46404a; font-size: 15px; color: #cbbfc3; position: relative }
+li:before { position: absolute; left: 0; content: "+"; font-weight: bold; color: #ff6549 }
+li:first-child { color: #fff1da; font-weight: 650 }
+section { margin-bottom: 30px }
+section > div:first-child { background: #f6e6cb; color: #1c1a1c; padding: 9px 14px; margin-bottom: 18px }
+#wall,#shots,#extras { display: grid; gap: 22px 16px; grid-template-columns: repeat(auto-fill,minmax(182px,1fr)) }
+#shots { grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)) }
+button { cursor: pointer; background: none; color: inherit; border: 0; padding: 0; text-align: left; font: inherit; transition: .2s }
+button:hover { color: #cbe96f; transform: translateY(-3px) }
+button:disabled { cursor: auto; color: #a799a4; transform: none }
+button b { display: block; margin: 10px 0 3px; color: #f6ac64 }
+button span { display: block; font-size: 15px; line-height: 1.25; font-weight: 700 }
+button div { display: grid; place-content: center; height: auto; aspect-ratio: 3/4; background: #221f25; border: 1px dashed #605965; color: #877a89; font-size: 42px; font-weight: 900 }
+dialog { width: min(96vw,1440px); border: 1px solid #71646a; background: #211e24; color: inherit; padding: 18px }
+dialog::backdrop { background: #080708ee }
+dialog p { margin-top: 10px; font-size: 15px; max-width: 820px }
+footer { padding: 16px 0 0 }
+footer button { font-weight: 700; padding: 9px; background: #cbe96f; color: #1c171c }
+footer button:hover { color: black }
+h3 { flex: 1 }
+#empty[hidden] { display: none }
+@media(max-width: 780px) { #lead { grid-template-columns: 1fr; gap: 16px }
+#press { min-height: 160px }
+#wall,#extras { grid-template-columns: repeat(2,minmax(0,1fr)) }
+ }
+@media(prefers-reduced-motion: reduce) { * { animation: none!important; transition: none!important }
+ }
+#shots button, #wall button, #extras button { align-self: start; }
+#press button.wide { box-shadow: none; }
+#press:has(.wide) { padding: 0; background: none; }
+#press button.wide:hover { transform: scale(1.01); }
+nav, #checks { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+nav { margin: 14px 0 0; }
+nav a { color: #f9ab64; text-underline-offset: 4px; font-weight: bold; }
+nav a:hover { color: #fff1da; }
+#checks { margin-bottom: 26px; color: #cbe96f; font: bold 14px/1.6 monospace; }
+#checks:empty { display: none; }
+#checks .failed { color: #ff856e; }
+section { scroll-margin-top: 18px; }
+#extras { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 720px; }
+#art { position: relative; }
+#art img { height: 68vh; object-fit: contain; }
+#spot { position: absolute; inset: 0; animation: light 2.25s cubic-bezier(.65,0,.35,1) infinite alternate; }
+#spot[hidden] { display: none; }
+@keyframes light { from { opacity: 0; } to { opacity: .65; } }
+#light { color: inherit; background: #433644; }
+#light:hover { color: #fff; }
+#light[aria-pressed=false] { text-decoration: line-through; }
+footer button { min-width: 44px; min-height: 44px; text-align: center; }
+@media (max-width: 640px) {
+    #art img { height: 54vh; }
+    footer { gap: 6px; }
+    h3 { flex-basis: 100%; order: -1; }
+    #extras { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { #spot { opacity: .65; } }
+</style>
+</head>
+<body>
+<main>
+    <header>
+        <div>
+            <small>Drumsmith &nbsp; / &nbsp; The hideout</small>
+            <h1>Gig board <i>print room</i></h1>
+        </div>
+        <strong id="live">Connecting</strong>
+    </header>
+    <nav aria-label="Print room">
+        <a href="#tour">Venue posters</a>
+        <a href="#other">Extra prints</a>
+        <a href="#empty" id="capture-link">Game captures</a>
+    </nav>
+    <div id="lead">
+        <div id="press"></div>
+        <aside>
+            <div id="progress"></div>
+            <div id="bars"></div>
+            <h2>Venue posters drawn</h2>
+            <ol id="feed" aria-live="polite"></ol>
+        </aside>
+    </div>
+    <div id="checks" aria-live="polite" aria-label="Editor checks"></div>
+    <section id="empty" hidden>
+        <div><h2>In the room</h2><em>Engine captures</em></div>
+        <div id="shots"></div>
+    </section>
+    <section id="tour">
+        <div><h2>The tour</h2><em>Open a print to see it light up</em></div>
+        <div id="wall"></div>
+    </section>
+    <section id="other">
+        <div><h2>Off the bill</h2><em>Extra prints</em></div>
+        <div id="extras"></div>
+    </section>
+    <dialog aria-labelledby="detail">
+        <div id="art"><img id="base" alt=""><img id="spot" alt="" hidden></div>
+        <footer>
+            <button id="prev" aria-label="Previous">←</button>
+            <h3 id="detail"></h3>
+            <button id="next" aria-label="Next">→</button>
+            <button id="light" aria-pressed="true">Lights</button>
+            <button id="close">Close</button>
+        </footer>
+        <p></p>
+    </dialog>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const dialog = $('dialog');
+let last = '', group = [], index = 0;
+
+function show(i) {
+    index = (i + group.length) % group.length;
+    const item = group[index];
+    $('#base').src = item.img + '?' + item.time;
+    $('#base').alt = $('#detail').textContent = item.name;
+    $('dialog p').textContent = item.note || '';
+    $('#light').hidden = !item.light;
+    $('#spot').hidden = !item.light || $('#light').getAttribute('aria-pressed') === 'false';
+    if (item.light) $('#spot').src = item.light + '?' + item.time;
+    if (!dialog.open) dialog.showModal();
+}
+$('#prev').onclick = () => show(index - 1);
+$('#next').onclick = () => show(index + 1);
+$('#close').onclick = () => dialog.close();
+$('#light').onclick = () => {
+    $('#spot').hidden = !$('#spot').hidden;
+    $('#light').setAttribute('aria-pressed', String(!$('#spot').hidden));
+};
+dialog.onkeydown = e => {
+    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') show(index + 1);
+};
+
+function cell(tag, text) {
+    const element = document.createElement(tag);
+    if (text) element.textContent = text;
+    return element;
+}
+
+function draw(target, items, gallery = items) {
+    const ready = gallery.filter(item => item.img);
+    $(target).replaceChildren(...items.map((item, i) => {
+        const button = cell('button');
+        const number = String(i + 1).padStart(2, '0');
+        if (item.img) {
+            const image = cell('img');
+            image.src = item.img + '?' + item.time;
+            image.alt = item.name;
+            button.append(image);
+            button.onclick = () => {
+                group = ready;
+                show(group.indexOf(item));
+            };
+            if (!item.act) button.className = 'wide';
+        } else {
+            button.disabled = true;
+            button.append(cell('div', number));
+        }
+        if (target !== '#press') {
+            button.append(cell('b', item.act ? number + ' / ' + item.act : 'In game'), cell('span', item.name));
+        }
+        return button;
+    }));
+}
+
+function update(data) {
+    $('#live').textContent = location.protocol === 'file:' ? 'Snapshot' : 'Live';
+    const key = JSON.stringify(data);
+    if (key === last) return;
+    last = key;
+    const {art, captures, feed, extras, checks = []} = data;
+    const ready = art.filter(item => item.img);
+    $('#progress').textContent = ready.length + ' / ' + art.length;
+    $('#bars').replaceChildren(...art.map(item => {
+        const bar = cell('span');
+        if (item.img) bar.className = 'ok';
+        return bar;
+    }));
+    $('#feed').replaceChildren(...feed.slice(0, 4).map(note => cell('li', note)));
+    $('#checks').replaceChildren(...checks.map(check => {
+        const result = cell('span', (check.passed ? '✓ ' : 'Failed · ') + check.name);
+        if (!check.passed) result.className = 'failed';
+        return result;
+    }));
+    $('#empty').hidden = $('#capture-link').hidden = !captures.length;
+    if (captures.length) draw('#press', captures.slice(0, 1), captures);
+    else draw('#press', ready.sort((a, b) => b.time - a.time).slice(0, 3), art);
+    draw('#wall', art);
+    draw('#shots', captures);
+    draw('#extras', extras || []);
+    if (dialog.open) {
+        const current = group[index].img;
+        const gallery = [art, captures, extras || []].find(list => list.some(item => item.img === current));
+        if (gallery) {
+            group = gallery.filter(item => item.img);
+            show(group.findIndex(item => item.img === current));
+        }
+    }
+}
+
+function refresh() {
+    const script = cell('script');
+    script.src = 'state.js?' + Date.now();
+    script.onerror = () => {
+        $('#live').textContent = 'Paused';
+        script.remove();
+    };
+    script.onload = () => script.remove();
+    document.head.append(script);
+}
+refresh();
+if (location.protocol !== 'file:') setInterval(refresh, 3500);
+</script>
+</body>
+</html>

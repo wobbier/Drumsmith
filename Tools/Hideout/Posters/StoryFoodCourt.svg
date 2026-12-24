@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800" font-family="DejaVu Sans" font-weight="bold">
+  <defs>
+    <pattern id="checks" patternUnits="userSpaceOnUse" width="62" height="62">
+      <path d="M0 0h31v31H0zM31 31h31v31H31z" fill="#18151e"/>
+    </pattern>
+    <text id="food" x="0" y="0" font-size="104" letter-spacing="-5" transform="scale(.74 1)" text-anchor="middle">FOOD COURT</text>
+    <text id="bye" x="0" y="0" font-size="95" letter-spacing="-5" transform="scale(.875 1)" text-anchor="middle">FAREWELL</text>
+    <g id="wheel">
+      <circle r="25" fill="#fc498f" stroke="#18151e" stroke-width="8"/>
+      <circle r="9" fill="#18151e"/><path d="M-13-7l6-6" fill="none" stroke="#fff3dd" stroke-width="4"/>
+    </g>
+    <path id="star" d="M0-29 7-6 30 2 6 9-5 27-8 8-28 2-9-4Z"/>
+    <g id="spot">
+      <g fill="#fff7b7">
+        <path d="M391 283 396 299 410 304 395 309 388 322 386 308 373 305 385 300Z"/>
+        <path d="M538 535 543 550 557 555 542 560 535 573 533 559 520 556 532 551Z"/>
+      </g>
+      <g transform="translate(344 559) rotate(-13)" fill="none" stroke="#fffcec" stroke-linecap="round" stroke-width="6">
+        <path d="M-125 46Q-124 31-108 29M93 46Q94 31 110 29"/>
+        <path d="M191-19Q189-6 171 0" stroke-width="4"/>
+      </g>
+      <path transform="translate(22 -43)" d="M413 339 415 350 427 352 415 355 413 368 410 355 398 352 410 350Z" fill="white"/>
+    </g>
+  </defs>
+  <path fill="#bbfb59" d="M0 0h600v800H0z"/>
+  <path fill="url(#checks)" d="M0 0h600v62H0zM0 738h600v62H0z"/>
+  <g transform="translate(300 91) rotate(-4)" text-anchor="middle" stroke-linejoin="round">
+    <path d="M-233-46h466v44h-466z" fill="#18151e"/>
+    <text y="-17" font-size="19" fill="#fff3dd" letter-spacing="1">DROP-IN SKATE SUPPLY PRESENTS</text>
+    <g fill="#18151e" stroke="#18151e" stroke-width="20">
+      <use xlink:href="#food" y="90"/><use xlink:href="#bye" y="175"/>
+    </g>
+    <g fill="#fc498f" stroke="#18151e" stroke-width="13">
+      <use xlink:href="#food" y="83"/><use xlink:href="#bye" y="168"/>
+    </g>
+    <g fill="#fff3dd">
+      <use xlink:href="#food" y="83"/><use xlink:href="#bye" y="168" fill="#fc498f"/>
+    </g>
+  </g>
+  <path d="M0 430 127 417 99 362 225 398 205 324 282 379 487 275 451 335 600 283 517 398 600 385 522 466 594 478 447 538 511 557 378 574 272 646 230 581 57 649 117 558 0 586 84 511 3 509 61 475Z" fill="#fc498f"/>
+  <g stroke="#18151e" stroke-linecap="round" fill="none">
+    <path d="M54 339l70 33m-40-59 47 41m-81 13 48 15m-77 158 113-8m-37 23 62-12m353-95 65 3m-82 11 52 13" stroke-width="7"/>
+    <path d="M109 615l61-11m-119 8 42-6m30 36 42-15m-99 1 62-9" stroke-width="5"/>
+  </g>
+  <use xlink:href="#star" x="391" y="303" fill="#18151e"/>
+  <use xlink:href="#star" x="538" y="554" fill="#18151e"/>
+  <use xlink:href="#star" x="64" y="465" fill="#fff3dd"/>
+  <g transform="translate(344 559) rotate(-13)" stroke="#18151e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-123 45v-53h30v53M95 45v-53h30v53" fill="#18151e"/>
+    <use xlink:href="#wheel" x="-108" y="46"/><use xlink:href="#wheel" x="110" y="46"/>
+    <path d="M-175-20q-17-18-24-3c-8 16 30 41 57 41h281c31 0 69-28 60-42-7-10-15-9-27 2Q157-5 138-5H-126Q-158-6-175-20Z" fill="#fff3dd"/>
+    <path d="M-71-59h107l36 32Q108-24 110-7h-76L13-38m-77 10-51 2q-20 3-26 19h75l31-48" fill="#18151e" stroke-width="17"/>
+    <path d="M-103-32l4 7m10-8 4 7M69-32l-4 7m18-7-4 7" fill="none" stroke="#fff3dd" stroke-width="5"/>
+  </g>
+  <g transform="translate(287 407) rotate(14)" stroke="#18151e" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M78-3Q162 4 152-66M-83-4Q-161-30-154 50" fill="none" stroke-width="17"/>
+    <g fill="#fff3dd" stroke-width="8">
+      <path d="M-170 36q-24 4-19 28-7 22 8 25 6 17 25 8 23 2 20-22 20-7 7-25-17-19-41-14Z"/>
+      <path d="M143-56q-27-2-33-26-4-16 12-11l7 6-9-39q0-19 15-12l15 35q12-10 22 2l11-39q11-12 18 0l-8 51q-6 37-50 33Z"/>
+      <path d="M-102-62h198L65 106H-73Z"/>
+      <path d="M-52-83v-30l-60 6-4-19 87-12v55Z"/>
+      <path d="M-107-79h12l6-15H84l3 15h11l7 22h-217Z"/>
+      <path d="M-103-80H78M-179 84l1-14m21 21V74m294-161 19 7-12 14m12-28 7 12m10-10 4 12" fill="none" stroke-width="6"/>
+    </g>
+    <path d="M-95-47H89L73 46H-81Z" fill="#fc498f" stroke="none"/>
+    <path d="M-103-56H96L65 106H-73Z" fill="none" stroke-width="9"/>
+    <path d="M-61-23l24 23m-24 0 24-23M9-26 34 0M8 0l26-24" fill="none" stroke-width="11"/>
+    <path d="M-57 17Q-16 41 44 10Q36 84-6 79Q-39 78-57 17Z" fill="#18151e" stroke-width="8"/>
+    <path d="M-24 66q2-17 18-9Q-2 43 17 56Q1 85-24 66Z" fill="#fc498f" stroke="none"/>
+    <path d="M-40 26Q8 35 36 20l-7 14Q-18 48-35 38Z" fill="#fff3dd" stroke="none"/>
+  </g>
+  <g transform="translate(300 712) rotate(-3)" text-anchor="middle">
+    <path d="M-272-49 253-62 270-53 264-42 278-23 271 3 277 28 142 30 108 24-258 29-270 12-260-5-276-11Z" fill="#18151e"/>
+    <text y="-11" font-size="43" letter-spacing="-1" fill="#fff3dd">SAT 2PM • ALL AGES</text>
+    <text y="16" font-size="19" letter-spacing="3" fill="#bbfb59">SIGN THE KICK HEAD!</text>
+  </g>
+</svg>

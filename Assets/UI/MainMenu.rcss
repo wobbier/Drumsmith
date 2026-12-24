@@ -94,61 +94,6 @@ body.main-menu-page.hideout { decorator: none; }
 .main-menu-page .nav-skip { tab-index: none; }
 /* The radio widget's own buttons and seek bar are the mouse's on this page: the kit has the RADIO panel. */
 .main-menu-page #track-radio button, .main-menu-page #track-radio input { tab-index: none; }
-/* The guitarist's seat on the gig board (Docs/Guitar.md). */
-#guitar-seat { margin-top: 10dp; }
-#guitar-seat .seat-button { display: inline-block; margin: 0 8dp 6dp 0; padding: 6dp 12dp; font-size: 18dp; font-weight: bold; color: #ff9933; background-color: #ffffff14; }
-#guitar-seat .seat-button:hover, #guitar-seat .seat-button:focus { background-color: #ffffff30; }
-#guitar-seat .seat-button.listening { color: #ffffff; background-color: #ff993360; }
-#guitar-seat .seat-button.joined { color: #5fe08a; }
-#hideout-focus #guitar-seat .seat-note { margin: 2dp 0 0; font-size: 15dp; color: #ffffffa8; }
-.gig-card { margin-top: 14dp; padding: 12dp 14dp; background-color: #ffffff10; border-left: 3dp #ff9933; }
-.gig-card.locked { border-left-color: #ffffff40; color: #ffffff80; }
-.gig-card.opened { border-left-color: #ffd166; background-color: #ffffff18; }
-/* A card's heading: the row for a story set (Accept opens its songs) or a side gig not open. */
-.gig-card .gig-head { display: flex; justify-content: space-between; box-sizing: border-box; width: 100%; margin: 0; padding: 2dp 6dp; text-align: left; font-size: 24dp; font-weight: bold; tab-index: none; border-bottom: 0; }
-.gig-card .gig-head.row { tab-index: auto; }
-.gig-card .gig-head .gig-name { display: block; flex: 1; }
-.gig-card .gig-head.row:hover, .gig-card .gig-head.row:focus { color: #1a1408; background-color: #ffd166; }
-.gig-card .gig-head.row:hover .gig-state, .gig-card .gig-head.row:focus .gig-state { color: #1a1408; }
-.gig-card .gig-state { font-size: 14dp; letter-spacing: 2dp; color: #66ff99; padding-top: 6dp; }
-.gig-card.locked .gig-state { color: #ffffff70; }
-#hideout-focus .gig-card p { margin: 4dp 0; font-size: 16dp; }
-#hideout-focus .gig-card .gig-detail { color: #ffd166; }
-#hideout-focus .gig-card .gig-songs { color: #ffffffa8; white-space: pre-line; }
-.gig-card .gig-play { display: block; margin-top: 8dp; padding: 8dp 12dp; font-size: 20dp; font-weight: bold; text-align: center; color: #000000; background-color: #66ff99; }
-.gig-card .gig-play:hover, .gig-card .gig-play:focus { background-color: #a6ffc6; }
-.gig-card .gig-skip { background-color: #ffffff30; color: #ffffff; }
-.gig-debug { display: flex; margin-top: 6dp; font-size: 14dp; color: #ff6b6b; }
-.gig-debug span { padding: 6dp 8dp 0 0; letter-spacing: 1dp; }
-.gig-debug button { margin-right: 6dp; padding: 4dp 10dp; font-size: 16dp; color: #000000; background-color: #ff9a9a; }
-.gig-debug button:hover { background-color: #ffd0d0; }
-/* A story set's songs, a line each under its card: beaten (ticked, playable again), open to play,
-   or locked behind the one before it. */
-.gig-song { padding: 7dp 14dp 7dp 14dp; background-color: #ffffff10; border-left: 3dp #ff9933; border-top: 1dp #ffffff20; }
-.gig-song.beaten { border-left-color: #66ff99; }
-.gig-song.locked { border-left-color: #ffffff40; color: #ffffff80; }
-.gig-song .song-title { display: flex; align-items: center; }
-.gig-song.of-open { background-color: #ffffff1c; border-left-color: #ffd166; }
-/* A song's row (Accept: plays it, or gives PLAY / PRACTISE below it). */
-.gig-song .song-row { display: flex; flex: 1; align-items: center; box-sizing: border-box; margin: 0; padding: 3dp 4dp; text-align: left; font-size: 18dp; border-bottom: 0; }
-.gig-song .song-row:hover, .gig-song .song-row:focus, .gig-song .song-row.chosen { background-color: #ffffff30; }
-.gig-song .song-row:focus { color: #1a1408; background-color: #ffd166; }
-.gig-song .song-row:focus .song-state { color: #1a1408; }
-.gig-song .song-box { display: block; width: 18dp; height: 18dp; margin-right: 10dp; font-size: 15dp; line-height: 18dp; text-align: center; color: #66ff99; border: 2dp #ffffff80; }
-.gig-song.locked .song-box { border-color: #ffffff40; }
-.gig-song .song-name { display: block; flex: 1; }
-.gig-song .song-state { display: block; margin-left: 10dp; font-size: 13dp; letter-spacing: 2dp; color: #66ff99; }
-.gig-song.locked .song-state { color: #ffffff70; }
-.gig-song .song-play { display: block; width: auto; margin-left: 10dp; border-bottom: 0; padding: 4dp 12dp; font-size: 15dp; font-weight: bold; letter-spacing: 1dp; color: #000000; background-color: #66ff99; }
-.gig-song .song-play:hover, .gig-song .song-play:focus { background-color: #a6ffc6; }
-.gig-song .song-play:focus { border: 2dp #ffffff; padding: 2dp 10dp; }
-.gig-song.beaten .song-play { color: #ffffff; background-color: #ffffff30; }
-.gig-song.beaten .song-play:hover, .gig-song.beaten .song-play:focus { color: #000000; background-color: #a6ffc6; }
-/* Song practice of a beaten or next-up song (Hideout gig_practise): slowed down, looped, nothing recorded. */
-.gig-song .song-practise, .gig-song.beaten .song-practise { color: #ffffff; background-color: #8a4fd0; }
-.gig-song .song-practise:hover, .gig-song .song-practise:focus, .gig-song.beaten .song-practise:hover, .gig-song.beaten .song-practise:focus { color: #ffffff; background-color: #a46ce8; }
-#hideout-focus .gig-song .song-note { margin: 3dp 0 0 30dp; font-size: 15dp; color: #ffd166; }
-#hideout-focus .gig-song.locked .song-note { color: #ffffff80; }
 #hideout-focus .hideout-status { color: #ff6666; }
 #hideout-corner { position: absolute; left: 3vw; bottom: 3vh; }
 #hideout-corner .corner-link { display: inline-block; tab-index: none; margin-right: 18dp; padding: 6dp 14dp; font-size: 22dp; font-weight: bold; color: #ffffffc0; background-color: #00000080; }
@@ -277,7 +222,7 @@ body.basement #hideout-notice p { font-family: Gochi Hand; font-size: 24dp; }
 body.basement #hideout-reveal span { font-family: Permanent Marker; font-weight: normal; }
 body.basement #band-name-panel input { font-family: Permanent Marker; font-weight: normal; }
 body.basement #hideout-focus h1 { font-family: Permanent Marker; font-weight: normal; }
-body.basement .wish-row .wish-title, body.basement .gig-card .gig-head { font-family: Permanent Marker; font-weight: normal; }
+body.basement .wish-row .wish-title { font-family: Permanent Marker; font-weight: normal; }
 body.basement #hideout-focus .wish-row p { font-family: Gochi Hand; font-size: 17dp; }
 body.basement #hideout-corner .corner-link { font-family: Permanent Marker; }
 /* The labels grow up with the room: duct tape in the garage, gaffer tape and paint pen in the

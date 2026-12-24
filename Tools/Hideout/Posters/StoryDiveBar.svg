@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <pattern id="half" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(16)">
+      <circle cx="3" cy="3" r="1.8" fill="#111f23"/>
+    </pattern>
+    <path id="d" fill-rule="evenodd" d="M-33 0H12L32 21V104L11 124H-33L-26 113V11ZM-4 20V104H4L11 96V27L4 20Z"/>
+    <path id="e" d="M-32 0H29V34L18 21H-4V51H12L20 43V80L12 72H-4V103H17L30 89V124H-32L-25 113V11Z"/>
+    <path id="a" fill-rule="evenodd" d="M-35 124L-30 115L-16 10L-22 0H18L34 115L39 124H5L10 114L7 98H-6L-8 114L-4 124ZM-5 80H6L0 25Z"/>
+    <path id="n" d="M-33 0H-6L10 65V11L5 0H35L30 11V124H9L-9 58V113L-4 124H-33L-28 113V11Z"/>
+    <g id="type">
+      <use xlink:href="#d" transform="translate(53 105) skewY(-25)"/>
+      <use xlink:href="#e" transform="translate(127 76) skewY(-16)"/>
+      <use xlink:href="#a" transform="translate(202 60) skewY(-9)"/>
+      <use xlink:href="#d" transform="translate(282 52) skewY(-1)"/>
+      <use xlink:href="#e" transform="translate(397 60) skewY(9)"/>
+      <use xlink:href="#n" transform="translate(473 76) skewY(16)"/>
+      <use xlink:href="#d" transform="translate(548 105) skewY(25)"/>
+    </g>
+    <g id="wing">
+      <path fill="#ffefc0" stroke="#111f23" stroke-width="7" d="M204 465Q132 519 86 490L108 469Q70 470 51 433L74 423Q25 403 22 362L48 373Q10 342 11 289Q53 326 138 321Q181 317 209 384Z"/>
+      <path fill="#111f23" d="M25 326Q51 357 126 350L161 397Q104 383 76 355Q39 352 25 326ZM47 392Q102 429 172 420L152 404Q80 403 47 392ZM71 439Q145 464 187 431L158 425Q114 444 71 439ZM111 482Q148 497 189 451L172 448Q148 471 111 482Z"/>
+      <path fill="#54cb86" d="M111 364Q125 359 149 359Q173 364 184 405Q141 401 111 364Z" stroke="#111f23" stroke-width="6"/>
+      <path d="M39 375L77 385L70 396ZM70 424L111 431L83 437ZM105 470L132 460L121 475Z" fill="#111f23"/>
+      <path d="M27 326Q80 352 144 332Q110 366 27 326Z" fill="url(#half)"/>
+    </g>
+    <g id="cue" stroke="#111f23" stroke-width="5">
+      <path d="M-8 0H8L17 602H-17Z" fill="#ffefc0"/>
+      <path d="M-12 399L0 475L12 399L16 594H-16Z" fill="#54cb86"/>
+      <path d="M-16 547H16M-16 555H16M-16 567H16M-8 12H8"/>
+      <path d="M-16 576H16V605H-16Z" fill="#ff593e"/>
+    </g>
+    <path id="star" d="M0-22L6-7L23-6L10 5L14 21L0 12L-14 21L-10 5L-23-6L-6-7Z"/>
+    <g id="spot">
+      <g fill="#d8ffb3">
+        <use xlink:href="#star" transform="translate(129 251) scale(.61)"/>
+        <use xlink:href="#star" transform="translate(471 251) scale(.61)"/>
+        <use xlink:href="#star" transform="translate(47 521) scale(.8)"/>
+        <use xlink:href="#star" transform="translate(553 521) scale(.8)"/>
+        <g transform="translate(300 406) rotate(-17)">
+          <path d="M-125 0A125 125 0 0 1 25-122A157 157 0 0 0-125 0Z"/>
+          <path d="M-82 87Q14 158 107 46Q27 178-82 87Z"/>
+        </g>
+      </g>
+      <path transform="translate(300 406) rotate(-17) translate(98 -63) rotate(17)" d="M0-45Q5-4 32 0Q5 4 0 45Q-5 4-32 0Q-5-4 0-45Z" fill="#fffedf"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#111f23"/>
+  <path fill="#54cb86" d="M23 79Q109 26 222 20Q126 38 23 79ZM577 79Q491 26 378 20Q474 38 577 79Z"/>
+  <use xlink:href="#type" fill="#ff593e" y="9" x="3"/>
+  <use xlink:href="#type" fill="#ffefc0" stroke="#111f23" stroke-width="2"/>
+  <path fill="none" stroke="#54cb86" stroke-width="3" d="M18 270Q300 116 582 270M19 277Q300 123 581 277"/>
+  <circle cx="300" cy="420" r="204" fill="#ff593e"/>
+  <path fill="url(#half)" d="M300 216a204 204 0 0 1 0 408Z"/>
+  <g fill="#54cb86">
+    <use xlink:href="#star" transform="translate(129 251) scale(.61)"/>
+    <use xlink:href="#star" transform="translate(471 251) scale(.61)"/>
+    <use xlink:href="#star" transform="translate(47 521) scale(.8)"/>
+    <use xlink:href="#star" transform="translate(553 521) scale(.8)"/>
+  </g>
+  <use xlink:href="#cue" transform="translate(58 249) rotate(-55) scale(1 .97)"/>
+  <use xlink:href="#cue" transform="translate(542 249) rotate(55) scale(1 .97)"/>
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="translate(600 0) scale(-1 1)"/>
+  <g transform="translate(300 406) rotate(-17)">
+    <circle r="147" fill="#54cb86" stroke="#111f23" stroke-width="10"/>
+    <circle r="135" fill="#111f23"/>
+    <path d="M-125 0A125 125 0 0 1 25-122A157 157 0 0 0-125 0Z" fill="#54cb86"/>
+    <path d="M-82 87Q14 158 107 46Q27 178-82 87Z" fill="#54cb86"/>
+    <circle cy="-13" r="82" fill="#ffefc0"/>
+    <text x="0" y="37" font-family="DejaVu Sans" font-size="139" font-weight="bold" text-anchor="middle" fill="#111f23">8</text>
+    <ellipse cx="98" cy="-63" rx="9" ry="25" transform="rotate(-31 98 -63)" fill="#ffefc0"/>
+  </g>
+  <path d="M33 602H567L586 651L567 705H33L14 651Z" stroke="#54cb86" stroke-width="4" fill="#111f23"/>
+  <path d="M57 610H543M57 697H543" stroke="#54cb86" stroke-width="2"/>
+  <g font-weight="bold" text-anchor="middle">
+    <text transform="translate(300 686) scale(.83 1)" font-family="DejaVu Serif" letter-spacing="0" font-size="93" fill="#ffefc0">DIVE BAR</text>
+    <text x="300" y="759" font-family="DejaVu Sans" font-size="23" fill="#54cb86" letter-spacing="2">LIVE AFTER THE LAST GAME</text>
+  </g>
+  <use xlink:href="#star" transform="translate(48 749) scale(.56)" fill="#ff593e"/>
+  <use xlink:href="#star" transform="translate(552 749) scale(.56)" fill="#ff593e"/>
+</svg>

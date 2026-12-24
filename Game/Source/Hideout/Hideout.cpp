@@ -1,4 +1,5 @@
 #include "Hideout/Hideout.h"
+#include "Hideout/GigPosterLayout.h"
 #include "Hideout/BandNames.h"
 #include <optick.h>
 #include "Mathf.h"
@@ -993,7 +994,7 @@ const std::vector<const char*>& Hideout::Events()
     static const std::vector<const char*> kEvents = { "station", "station_hover", "hideout_back", "dismiss_notice", "gig_play", "gig_pick", "gig_practise", "gig_song", "audition_pick", "audition_skip", "debug_story", "debug_gig_complete", "band_name_edit",
         "band_name_save", "band_name_cancel", "band_name_roll", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
-        "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "gig_open", "gig_song_pick", "gig_line_pick", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
+        "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "gig_open", "gig_song_pick", "gig_focus", "gig_back", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
         "roster_cancel", "roster_hair", "roster_eyes", "roster_glasses", "roster_scarf", "roster_neck", "roster_cuffs",
         "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
@@ -1046,7 +1047,19 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     }
     inUi.ModelSetListCount( inModel, "roster_members", 0 );
     inUi.ModelSetListCount( inModel, "records", 0 );
-    inUi.ModelSetListCount( inModel, "gigs", 0 );
+    for( const char* list : { "gigs", "gig_songs", "gig_candidates" } )
+    {
+        inUi.ModelSetListCount( inModel, list, 0 );
+    }
+    for( const char* key : { "gig_band", "poster_name", "poster_kind", "poster_print", "poster_light", "poster_ink", "poster_paper",
+                            "poster_accent", "poster_description", "poster_edition", "poster_detail", "poster_state", "poster_need", "poster_id" } )
+    {
+        inUi.ModelSetString( inModel, key, "" );
+    }
+    for( const char* key : { "gig_active", "poster_play", "poster_skip", "poster_can_mark", "poster_debug", "poster_long" } )
+    {
+        inUi.ModelSetNumber( inModel, key, 0 );
+    }
     inUi.ModelSetListCount( inModel, "wishes", 0 );
     // The panels' lists for four pads (Docs/Hideout-and-Progression.md → The panels from the
     // kit): the gig board's level (0 the rows, 1 a set's songs, 2 a song's PLAY / PRACTISE), the
@@ -1641,10 +1654,16 @@ bool Hideout::Load( bool inEvaluate )
     {
         m_overlayHidden = true;
     }
+    m_gigKit.Begin( inWorld );
     // A laptop station's screen, and a slot machine's: the nearest surface within reach of it
     // showing its kind of page (the store's, the machine's).
     for( Station& station : m_stations )
     {
+        if( station.Kind == static_cast<int>( HideoutStation::Kind::GigBoard ) )
+        {
+            BuildGigBoard( station );
+            continue;
+        }
         const bool laptop = station.Kind == static_cast<int>( HideoutStation::Kind::Laptop );
         const bool slots = station.Kind == static_cast<int>( HideoutStation::Kind::Slots );
         if( !laptop && !slots )
@@ -1900,6 +1919,10 @@ void Hideout::Clear()
     m_hasDrummer = false;
     m_bandTrack = reinterpret_cast<const void*>( 1 );
     m_bandShown = true;
+    m_gigKit.Clear();
+    m_board.clear();
+    m_gigNav.Reset( 0 );
+    m_gigFocus = -1;
     m_stations.clear();
     m_slots.clear();
     m_motions.clear();
@@ -1969,14 +1992,26 @@ bool Hideout::PoseOfScreen( const Station& inStation, Pose& outPose ) const
     }
     // Straight on, so the page reads, at the distance where it fills 90% of the picture's
     // height or width, whichever runs out first.
-    constexpr float kFill = 0.9f;
+    const bool reading = inStation.Poster && m_panel == "gigs" && m_gigNav.Level() > 0;
+    if( reading )
+    {
+        // Ease closer to the unfolded print. Frame the resting plane, independent of
+        // the small motion of the paper, so the camera never chases the animation.
+        rect.Center = rect.Center + rect.Normal * GigPosterLayout::Lift;
+        rect.HalfWidth = GigPosterLayout::PaperWidth / 2.f;
+        rect.HalfHeight = GigPosterLayout::PaperHeight / 2.f;
+    }
+    const float fill = inStation.Poster ? 0.955f : 0.9f;
     const float fov = inStation.FieldOfView;
     const float tanHalf = std::tan( fov * 0.5f * 0.01745329f );
     const float aspect = std::max( WindowAspect(), 0.1f );
-    const float distance = std::max( rect.HalfHeight / ( tanHalf * kFill ), rect.HalfWidth / ( tanHalf * aspect * kFill ) );
+    const float halfFrame = std::max( rect.HalfHeight, rect.HalfWidth / aspect ) / fill;
+    // The slot cabinet stands across the Basement's right corner. Keep the
+    // eye inside the gap and fit by angle, even in a narrow window.
+    const float distance = inStation.Poster ? ( reading ? 0.32f : 0.46f ) : halfFrame / tanHalf;
     outPose.Target = rect.Center;
     outPose.Eye = rect.Center + rect.Normal * distance;
-    outPose.FieldOfView = fov;
+    outPose.FieldOfView = inStation.Poster ? 2.f * std::atan( halfFrame / distance ) / 0.01745329f : fov;
     return true;
 }
 
@@ -2543,8 +2578,20 @@ bool Hideout::Back()
         // records' actions.
         if( m_panel == "gigs" && m_gigNav.Back() )
         {
+            m_gigFocus = m_gigNav.Level();
             m_status.clear();
             return true;
+        }
+        if( m_panel == "gigs" )
+        {
+            // The board can earn several items in one visit. Deliver the
+            // pending rewards together when the last poster is put away.
+            const PlayerProfile& profile = PlayerProfile::GetInstance();
+            if( !profile.NewItems.empty() || profile.HideoutTier > profile.SeenTier )
+            {
+                Reload( false );
+                return true;
+            }
         }
         if( m_panel == "collection" && m_collectionActions )
         {
@@ -3225,287 +3272,6 @@ void Hideout::FillRecords( RmlUiCore& inUi, const char* inModel ) const
 }
 
 
-void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
-{
-    const PlayerProfile& profile = PlayerProfile::GetInstance();
-    const Progression& progression = Progression::GetInstance();
-    const std::vector<TrackData>& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
-    const size_t boardSize = m_board.size();
-    m_board.clear();
-    if( const ProgressionAudition* audition = progression.PendingAudition( profile ) )
-    {
-        m_board.push_back( { audition, nullptr, nullptr, {} } );
-    }
-    // Story mode is the campaign mod (Mods/Campaign). Without it the board says where to get it.
-    if( !progression.HasStory() )
-    {
-        m_board.push_back( { nullptr, nullptr, nullptr, {}, true } );
-    }
-    // The story's bookings; the bonus after the credits shows once they've rolled.
-    const bool finished = progression.StoryFinished( profile );
-    for( const ProgressionStorySet& set : progression.StorySets() )
-    {
-        if( !set.PostCredits || finished )
-        {
-            m_board.push_back( { nullptr, &set, nullptr, progression.StorySetlist( set, tracks ) } );
-        }
-    }
-    // Sets not placed in the campaign yet (Progression::ProposedStorySets), to play them through
-    // while they're built: debug builds only, always booked.
-    if( DebugAllowed() )
-    {
-        for( const ProgressionStorySet& set : progression.ProposedStorySets() )
-        {
-            m_board.push_back( { nullptr, &set, nullptr, progression.StorySetlist( set, tracks ) } );
-        }
-    }
-    for( const ProgressionGig& gig : progression.Gigs() )
-    {
-        m_board.push_back( { nullptr, nullptr, &gig, progression.GigOpen( gig, profile ) ? progression.Setlist( gig, tracks ) : std::vector<int>() } );
-    }
-    // The board as the page lists it: a card for each row of m_board, and under a booked story
-    // set's card a line per song (m_gigSongs). For the kit the cards are the list (about twenty
-    // rows); a set opened makes its songs the list, a song chosen its PLAY / PRACTISE.
-    struct Card
-    {
-        std::string Kind = "gig";
-        std::string Name;
-        std::string Description;
-        std::string Detail;
-        std::string Songs;
-        std::string State;
-        std::string Play = "PLAY THE GIG";
-        bool Open = false;
-        bool Booked = false;
-        bool Head = false;      // the card's heading is its row (a story set, a side gig not open)
-        std::vector<std::string> Candidates;
-    };
-    std::vector<Card> cards;
-    std::vector<GigBoardNav::Row> navRows;
-    m_gigSongs.assign( m_board.size(), {} );
-    m_gigNextSong.assign( m_board.size(), 0 );
-    for( int i = 0; i < static_cast<int>( m_board.size() ); ++i )
-    {
-        const BoardRow& row = m_board[i];
-        Card card;
-        GigBoardNav::Row navRow;
-        char text[256];
-        if( row.Audition )
-        {
-            // The candidates each get a row; their pitch is the songs line.
-            const ProgressionAudition& audition = *row.Audition;
-            card.Kind = "audition";
-            card.Name = "Auditions for " + audition.Seat;
-            card.Description = audition.Description;
-            card.Detail = audition.Optional ? "Pick one to join the band, or keep the seat empty." : "Pick one to join the band.";
-            for( const ProgressionCandidate& candidate : audition.Candidates )
-            {
-                card.Songs += ( card.Songs.empty() ? "" : "\n" ) + candidate.Name + " (" + candidate.Leans + "): " + candidate.Description + " \"" + candidate.Pitch + "\"";
-                card.Candidates.push_back( "TAKE " + candidate.Name );
-            }
-            card.State = "NOW";
-            navRow.Kind = GigBoardNav::RowKind::Audition;
-        }
-        else if( row.GetCampaign )
-        {
-            // The board doesn't land on it (NextUp passes a done side gig by); its button is the row.
-            card.Kind = "campaign";
-            card.Name = "Story mode";
-            card.Description = "The band's story: thirteen sets from a basement to the end of everything, with auditions for the band between them.";
-            card.Detail = "Story mode is the campaign, a separate download. Get it from the store on the laptop.";
-            card.Play = "GET THE CAMPAIGN";
-            card.Open = true;
-            card.Booked = true;
-            card.State = "NOT INSTALLED";
-            navRow.Kind = GigBoardNav::RowKind::SideGig;
-            navRow.Done = true;
-        }
-        else if( row.Story )
-        {
-            const ProgressionStorySet& set = *row.Story;
-            const int count = static_cast<int>( set.Songs.size() );
-            const bool passed = progression.StoryPassed( set, profile );
-            const bool booked = progression.StoryOpen( set, profile );
-            const int missing = static_cast<int>( std::count( row.Setlist.begin(), row.Setlist.end(), -1 ) );
-            const bool proposed = std::any_of( progression.ProposedStorySets().begin(), progression.ProposedStorySets().end(), [&set]( const ProgressionStorySet& inSet ) { return &inSet == &set; } );
-            card.Kind = "set";
-            card.Head = true;
-            card.Booked = booked;
-            card.Name = proposed ? "PROPOSED: " + set.Name : set.Name;
-            card.Description = set.Description;
-            // The pass mark is each song's: what a run needs to beat it.
-            if( set.OneSitting )
-            {
-                std::snprintf( text, sizeof( text ), "%s%d songs %s. Play every one at %.0f%% or better: a song under that ends the run, and nothing is kept.",
-                    set.PostCredits ? "After the credits. " : "", count, set.Continuous ? "as one continuous show" : "in one sitting", set.PassAccuracy );
-            }
-            else if( set.Continuous )
-            {
-                std::snprintf( text, sizeof( text ), "%d songs as one continuous show. %.0f%% or better beats a song; a song under that stops the show.", count, set.PassAccuracy );
-            }
-            else
-            {
-                std::snprintf( text, sizeof( text ), "Act %d. %d songs, one at a time. Play a song at %.0f%% or better to beat it and open the next.", set.Act, count, set.PassAccuracy );
-            }
-            card.Detail = text;
-            if( booked )
-            {
-                // A line for each song: beaten (with its best, and playable again), open to
-                // play, or locked behind the one before it. The set can't start while the
-                // library lacks any of its songs, so nothing is playable then, and each missing
-                // song says so.
-                int beatenCount = 0;
-                for( int s = 0; s < count; ++s )
-                {
-                    const ProgressionStorySong& song = set.Songs[s];
-                    const bool beaten = progression.StorySongBeaten( set, s, profile );
-                    const bool open = progression.StorySongOpen( set, s, profile );
-                    const double best = progression.StorySongBest( set, s, profile );
-                    beatenCount += beaten ? 1 : 0;
-                    GigSong line;
-                    line.Name = std::to_string( s + 1 ) + ". " + song.Artist + " - " + song.Title;
-                    line.Beaten = beaten;
-                    if( beaten )
-                    {
-                        line.State = "BEATEN";
-                        if( best >= 0.0 )
-                        {
-                            // One decimal, as the results screen prints it: 59.6 must not read as the mark.
-                            std::snprintf( text, sizeof( text ), "BEATEN  %.1f%%", best );
-                            line.State = text;
-                        }
-                    }
-                    if( row.Setlist[s] < 0 )
-                    {
-                        line.State = "NO CHART";
-                        line.Detail = "Not in your library yet. The set can't start without it.";
-                        line.Locked = true;
-                    }
-                    else if( set.OneSitting )
-                    {
-                        // Played from the top, every time: only its first song starts it.
-                        line.Open = s == 0 && missing == 0;
-                    }
-                    else if( open )
-                    {
-                        line.Open = missing == 0;
-                        if( !beaten && best >= 0.0 )
-                        {
-                            std::snprintf( text, sizeof( text ), "Best so far %.1f%%. It takes %.0f%%.", best, set.PassAccuracy );
-                            line.Detail = text;
-                        }
-                    }
-                    else
-                    {
-                        line.State = "LOCKED";
-                        line.Detail = "Beat " + set.Songs[s - 1].Title + " first.";
-                        line.Locked = true;
-                    }
-                    if( line.Open )
-                    {
-                        line.Play = !set.OneSitting ? ( beaten ? "PLAY AGAIN" : "PLAY" ) : set.Continuous ? "START THE SHOW" : "START THE RUN";
-                    }
-                    line.Practise = row.Setlist[s] >= 0 && TrackRadioUtils::CanPractise( row.Setlist[s] );
-                    m_gigSongs[i].push_back( std::move( line ) );
-                }
-                if( !passed && !set.OneSitting && beatenCount > 0 )
-                {
-                    card.Detail += " " + std::to_string( beatenCount ) + " of " + std::to_string( count ) + " beaten.";
-                }
-                m_gigNextSong[i] = std::clamp( progression.StoryNextSong( set, profile ), 0, std::max( 0, count - 1 ) );
-            }
-            card.State = passed ? "PASSED" : !booked ? "LOCKED" : missing > 0 ? "NEEDS " + std::to_string( missing ) + ( missing == 1 ? " CHART" : " CHARTS" ) : "";
-            navRow.Kind = GigBoardNav::RowKind::StorySet;
-            navRow.Booked = booked;
-            navRow.Done = passed;
-            navRow.Complete = missing == 0;
-        }
-        else
-        {
-            const ProgressionGig& gig = *row.Gig;
-            const bool gigOpen = progression.GigOpen( gig, profile );
-            for( int track : row.Setlist )
-            {
-                card.Songs += ( card.Songs.empty() ? "" : ", " ) + tracks[track].m_trackName;
-            }
-            if( gigOpen && card.Songs.empty() )
-            {
-                card.Songs = "No songs in your library yet.";
-            }
-            std::snprintf( text, sizeof( text ), "Side gig. %d songs at %s. Pass with an average of %.0f%%.", gig.Songs, gig.Venue.c_str(), gig.PassAccuracy );
-            card.Name = gig.Name;
-            card.Description = gig.Description;
-            card.Detail = text;
-            card.Open = gigOpen && !row.Setlist.empty();
-            card.Booked = gigOpen;
-            // An open gig's row is its PLAY THE GIG; one that can't be played is its heading.
-            card.Head = !card.Open;
-            card.State = profile.CompletedGigs.count( gig.Id ) > 0 ? "PLAYED" : gigOpen ? "" : "LOCKED";
-            navRow.Kind = GigBoardNav::RowKind::SideGig;
-            navRow.Booked = card.Open;
-            navRow.Done = profile.CompletedGigs.count( gig.Id ) > 0;
-        }
-        cards.push_back( std::move( card ) );
-        navRows.push_back( navRow );
-    }
-    // The list is the board's lines: each card, then under a story set's card a line per song
-    // ("song" >= 0; "index" is the card's board row on both kinds), so every set shows its songs.
-    int lines = static_cast<int>( cards.size() );
-    for( const std::vector<GigSong>& songs : m_gigSongs )
-    {
-        lines += static_cast<int>( songs.size() );
-    }
-    inUi.ModelSetListCount( inModel, "gigs", lines );
-    int at = 0;
-    for( int i = 0; i < static_cast<int>( cards.size() ); ++i )
-    {
-        const Card& card = cards[i];
-        const BoardRow& row = m_board[i];
-        const int songCount = static_cast<int>( m_gigSongs[i].size() );
-        for( int song = -1; song < songCount; ++song, ++at )
-        {
-            const bool head = song < 0;
-            const GigSong* line = head ? nullptr : &m_gigSongs[i][song];
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "index", i );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "song", song );
-            inUi.ModelSetItemString( inModel, "gigs", at, "kind", card.Kind );
-            inUi.ModelSetItemString( inModel, "gigs", at, "set_id", row.Story ? row.Story->Id : "" );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "open", ( head ? card.Open : line->Open ) ? 1 : 0 );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "booked", card.Booked ? 1 : 0 );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "head", head && card.Head ? 1 : 0 );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "locked", ( head ? card.State == "LOCKED" : line->Locked ) ? 1 : 0 );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "beaten", !head && line->Beaten ? 1 : 0 );
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "practise", !head && line->Practise ? 1 : 0 );
-            inUi.ModelSetItemString( inModel, "gigs", at, "name", head ? card.Name : line->Name );
-            inUi.ModelSetItemString( inModel, "gigs", at, "description", head ? card.Description : std::string() );
-            inUi.ModelSetItemString( inModel, "gigs", at, "detail", head ? card.Detail : line->Detail );
-            // A story set's songs are its lines below; a side gig's are named on its card.
-            inUi.ModelSetItemString( inModel, "gigs", at, "songs", head && songCount == 0 ? card.Songs : std::string() );
-            inUi.ModelSetItemString( inModel, "gigs", at, "state", head ? card.State : line->State );
-            inUi.ModelSetItemString( inModel, "gigs", at, "play", head ? card.Play : line->Play );
-            // An audition's rows: up to three candidates, and a pass for an optional seat.
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "candidates", head ? static_cast<double>( card.Candidates.size() ) : 0.0 );
-            for( int c = 0; c < 3; ++c )
-            {
-                inUi.ModelSetItemString( inModel, "gigs", at, "candidate" + std::to_string( c ), head && c < static_cast<int>( card.Candidates.size() ) ? card.Candidates[c] : std::string() );
-            }
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "can_skip", head && row.Audition && row.Audition->Optional ? 1 : 0 );
-            // The debug menu's song buttons: any song of a story set whose songs are all there, locked or not.
-            const bool debugSongs = head && row.Story && !row.Story->Songs.empty() && DebugAllowed()
-                && std::find( row.Setlist.begin(), row.Setlist.end(), -1 ) == row.Setlist.end() && row.Setlist.size() == row.Story->Songs.size();
-            inUi.ModelSetItemNumber( inModel, "gigs", at, "story_songs", debugSongs ? static_cast<double>( row.Story->Songs.size() ) : 0.0 );
-        }
-    }
-    // The board opens on its rows, on what's next. Filled again while it is up with the same rows
-    // (the debug menu marked a song), the open set and song stay.
-    const bool refill = m_panel == "gigs" && boardSize == m_board.size() && m_gigNav.OpenSet() < static_cast<int>( m_board.size() );
-    if( !refill )
-    {
-        m_gigNav.Reset( GigBoardNav::NextUp( navRows ) );
-    }
-}
-
-
 std::string Hideout::NextGoal() const
 {
     const PlayerProfile& profile = PlayerProfile::GetInstance();
@@ -3750,13 +3516,7 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
     const bool labelled = label != m_panelLabels.end() && !label->second.first.empty();
     inUi.ModelSetString( inModel, "hideout_title", !chosen ? std::string() : labelled ? label->second.first : m_stations[m_chosen].Label );
     inUi.ModelSetString( inModel, "hideout_hint", !chosen ? std::string() : labelled && !label->second.second.empty() ? label->second.second : std::string( KindHint( m_stations[m_chosen].Kind ) ) );
-    // The panels' lists for four pads: the gig board's level and where each list lands, the
-    // records' actions, the wishlist's row.
-    inUi.ModelSetNumber( inModel, "gig_level", m_gigNav.Level() );
-    inUi.ModelSetNumber( inModel, "gig_open", m_gigNav.OpenSet() );
-    inUi.ModelSetNumber( inModel, "gig_song", m_gigNav.OpenSong() );
-    inUi.ModelSetNumber( inModel, "gig_at", m_gigNav.RowAt() );
-    inUi.ModelSetNumber( inModel, "gig_song_at", m_gigNav.SongAt() );
+    UpdateGigBoard( inDeltaTime, inUi, inModel );
     inUi.ModelSetNumber( inModel, "coll_actions", m_collectionActions ? 1 : 0 );
     inUi.ModelSetNumber( inModel, "coll_at", m_collectionAt );
     inUi.ModelSetNumber( inModel, "wish_at", m_wishAt );
@@ -3829,8 +3589,9 @@ Hideout::Action Hideout::Update( float inDeltaTime, RmlUiCore& inUi, const char*
         m_panel = "records";
         return Action::None;
     case HideoutStation::Kind::GigBoard:
-        FillGigs( inUi, inModel );
+        // The pins are already visible on the way in. Hand input over on arrival.
         m_panel = "gigs";
+        m_gigFocus = 0;
         return Action::None;
     case HideoutStation::Kind::Wishlist:
         // Fresh from the menu it lands on its first row; back from SHOW ME, on the row it left.
@@ -4092,47 +3853,32 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         BandSession::GetInstance().CycleDifficulty();
         return true;
     }
-    if( inEvent == "gig_open" )
+    if( inEvent == "gig_back" )
     {
-        // A story set's heading (Accept, or a click): it opens to its songs, its next one to land
-        // on; again, it closes. A side gig's heading (one that can't be played) says why.
-        const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
-        const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
-        if( !row )
-        {
-            return true;
-        }
-        m_status.clear();
-        if( row->Gig && row->Setlist.empty() )
-        {
-            m_status = Progression::GetInstance().GigOpen( *row->Gig, PlayerProfile::GetInstance() ) ? "That gig needs songs you don't have yet." : "That gig isn't open yet.";
-        }
-        else if( row->Story && m_gigSongs[index].empty() )
-        {
-            m_status = "That set isn't booked yet.";
-        }
-        else if( row->Story )
-        {
-            m_gigNav.OpenSetAt( index, m_gigNextSong[index] );
-        }
+        Back();
         return true;
     }
-    if( inEvent == "gig_line_pick" )
+    if( inEvent == "gig_open" || inEvent == "gig_focus" )
     {
-        // A song's line picked (Accept on it in the open set, or a click on any set's): its set
-        // opens when it isn't the open one, then as gig_song_pick.
-        const int set = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
-        const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
-        if( set < 0 || set >= static_cast<int>( m_gigSongs.size() ) || song < 0 || song >= static_cast<int>( m_gigSongs[set].size() ) )
+        const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        if( m_panel != "gigs" || m_gigNav.Level() != 0 || index < 0 || index >= static_cast<int>( m_board.size() ) )
         {
             return true;
         }
-        if( m_gigNav.OpenSet() != set )
+        if( index != m_gigNav.RowAt() )
         {
-            m_gigNav.Reset( set );
-            m_gigNav.OpenSetAt( set, song );
+            m_status.clear();
+            m_gigNav.Reset( index );
+            FillPoster( inUi, inModel, index );
         }
-        return HandleEvent( "gig_song_pick", json::array( { song } ), inUi, inModel );
+        // A locked booking is still a poster to read. All launches happen inside a print.
+        if( inEvent == "gig_open" )
+        {
+            m_status.clear();
+            m_gigNav.OpenSetAt( index, m_board[index].NextSong );
+            m_gigFocus = 1;
+        }
+        return true;
     }
     if( inEvent == "gig_song_pick" )
     {
@@ -4140,11 +3886,11 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         // practised gives PLAY / PRACTISE as rows; a locked one says why.
         const int set = m_gigNav.OpenSet();
         const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
-        if( set < 0 || set >= static_cast<int>( m_gigSongs.size() ) || song < 0 || song >= static_cast<int>( m_gigSongs[set].size() ) )
+        if( set < 0 || set >= static_cast<int>( m_board.size() ) || song < 0 || song >= static_cast<int>( m_board[set].Songs.size() ) )
         {
             return true;
         }
-        const GigSong& line = m_gigSongs[set][song];
+        const GigSong& line = m_board[set].Songs[song];
         m_status.clear();
         switch( GigBoardNav::OnSong( line.Open, line.Practise ) )
         {
@@ -4152,9 +3898,13 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             return HandleEvent( "gig_pick", json::array( { set, song } ), inUi, inModel );
         case GigBoardNav::SongAction::Choose:
             m_gigNav.ChooseSong( song );
+            m_gigFocus = 2;
             break;
         case GigBoardNav::SongAction::None:
-            m_status = line.Detail.empty() ? "That song isn't open yet." : line.Detail;
+            if( !line.Detail.empty() ) m_status = line.Detail;
+            else if( !m_board[set].Booked ) m_status = "Get booked for this gig first.";
+            else if( m_board[set].Story && m_board[set].Story->OneSitting ) m_status = "This run starts with the first song.";
+            else m_status = "The set needs every chart before you can play.";
             break;
         }
         return true;
@@ -4175,14 +3925,13 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
             }
             return true;
         }
-        if( !row || row->Audition || row->Setlist.empty() || std::find( row->Setlist.begin(), row->Setlist.end(), -1 ) != row->Setlist.end() )
+        if( !row || !row->Gig || !row->Booked || row->Setlist.empty() )
         {
             m_status = "That gig isn't open yet.";
             return true;
         }
         GigSession& session = GigSession::GetInstance();
-        const bool begun = row->Story ? session.BeginStory( *row->Story, row->Setlist, PlayerProfile::GetInstance(), Progression::GetInstance().UnlockAll ) : session.Begin( *row->Gig, row->Setlist );
-        if( !begun || !session.LaunchCurrent() )
+        if( !session.Begin( *row->Gig, row->Setlist ) || !session.LaunchCurrent() )
         {
             session.End();
             m_status = "Couldn't start the gig.";
@@ -4196,7 +3945,8 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         const int index = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
         const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
         const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
-        const int track = row && row->Story && song >= 0 && song < static_cast<int>( row->Setlist.size() ) ? row->Setlist[song] : -1;
+        const int track = row && row->Story && song >= 0 && song < static_cast<int>( row->Songs.size() )
+            && row->Songs[song].Practise ? row->Setlist[song] : -1;
         PracticeRequest request;
         request.TrackIndex = track;
         request.ReturnToHideout = true;
@@ -4215,7 +3965,8 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         const BoardRow* row = index >= 0 && index < static_cast<int>( m_board.size() ) ? &m_board[index] : nullptr;
         const Progression& progression = Progression::GetInstance();
         const PlayerProfile& profile = PlayerProfile::GetInstance();
-        if( !row || !row->Story || !progression.StorySongOpen( *row->Story, song, profile ) )
+        if( !row || !row->Story || song < 0 || song >= static_cast<int>( row->Songs.size() ) || !row->Songs[song].Open
+            || !progression.StorySongOpen( *row->Story, song, profile ) )
         {
             m_status = "That song isn't open yet.";
             return true;

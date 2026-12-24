@@ -1,0 +1,44 @@
+<rml>
+<head>
+    <title>Gig board</title>
+    <link type="text/rcss" href="GigBoard.rcss"/>
+</head>
+<!-- A single surface on the cork. The kit walks the prints in reading order,
+     followed by the guitar seat when connected. The front sheet takes over on Accept. -->
+<body class="cork" data-model="main_menu">
+    <div id="wall" nav-scope="">
+        <div class="mast"><span>Gig Board</span></div>
+        <div class="band" data-if="gig_band != '' && guitar_seat == 0"><span>{{gig_band}}</span></div>
+        <button id="leave" class="nav-skip return" data-event-click="gig_back">&lt; Hideout</button>
+        <div class="rack">
+            <button class="pinup" data-for="gig : gigs" data-attr-id="'gig-head-' + gig.index" data-attrif-autofocus="gig.index == gig_at"
+                data-class-picked="gig.index == gig_at" data-class-locked="gig.locked > 0" data-class-done="gig.done > 0"
+                data-style-left="gig.left" data-style-top="gig.top" data-style-width="gig.width" data-style-height="gig.height"
+                data-event-click="gig_open(gig.index)" data-event-focus="gig_focus(gig.index)">
+                <div class="angle" data-style-transform="gig.tilt">
+                    <div class="flier">
+                        <div class="shadow"></div>
+                        <div class="outline"></div>
+                        <img class="plate" data-attr-src="gig.art"/>
+                        <div class="wash"></div>
+                        <div class="tag"><span>{{gig.state}}</span></div>
+                        <div class="pin"><div></div></div>
+                    </div>
+                </div>
+            </button>
+        </div>
+        <div id="guitar-seat" data-if="guitar_seat > 0">
+            <button id="guitar-seat-join" data-class-listening="guitar_seat_state == 1" data-class-joined="guitar_seat_state == 2" data-event-click="guitar_seat">{{guitar_seat_label}}</button>
+            <button id="guitar-seat-difficulty" data-if="guitar_seat_state == 2" data-event-click="guitar_seat_difficulty">Guitar {{guitar_seat_difficulty}}</button>
+            <p data-if="guitar_seat_state == 2">Guitar joins where charted. Drums decide the gig.</p>
+        </div>
+        <div class="ticket" data-if="gigs.size > 0">
+            <div class="ticket-label" data-style-background-color="poster_ink" data-style-color="poster_paper">{{poster_edition}}</div>
+            <div class="ticket-title">{{poster_name}}</div>
+            <button class="inspect nav-skip" data-event-click="gig_open(gig_at)" data-style-background-color="poster_accent" data-style-color="poster_ink">Read poster &gt;</button>
+        </div>
+        <div class="legend" data-if="hideout_status == ''">{{menu_kit > 0 ? 'TOMS   Move      /      SNARE   Pick      /      CRASH   Back' : 'UP + DOWN   Browse      /      ENTER   Pick      /      ESC   Back'}}</div>
+        <div class="legend" data-if="hideout_status != ''">{{hideout_status}}</div>
+    </div>
+</body>
+</rml>

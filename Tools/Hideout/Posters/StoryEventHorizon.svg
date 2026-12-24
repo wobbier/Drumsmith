@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <title>The Drummer Hall of Fame at the Event Horizon</title>
+  <defs>
+    <path id="star" d="M0-13L2-2 10 0 2 2 0 13-2 2-10 0-2-2Z"/>
+    <pattern id="stars" width="113" height="116" patternUnits="userSpaceOnUse" patternTransform="rotate(26)">
+      <path d="M2 1h2M89 41h1M27 61h1M64 86h2M15 96h1" stroke="#fff2ce" stroke-width="2"/>
+      <use xlink:href="#star" transform="translate(40 32) scale(.4)" fill="#edb86d"/>
+    </pattern>
+    <path id="rays" d="M0-110V-240M0-112L9-190M0-114L23-213M0-110L35-228M0-113L45-198M0-112L54-196M0-116L65-209" fill="none" stroke="#edb86d"/>
+    <g id="half-rays">
+      <use xlink:href="#rays"/><use xlink:href="#rays" transform="rotate(18)"/>
+      <use xlink:href="#rays" transform="rotate(36)"/><use xlink:href="#rays" transform="rotate(54)"/>
+      <use xlink:href="#rays" transform="rotate(72)"/><use xlink:href="#rays" transform="rotate(90)"/>
+      <use xlink:href="#rays" transform="rotate(108)"/><use xlink:href="#rays" transform="rotate(126)"/>
+      <use xlink:href="#rays" transform="rotate(144)"/><use xlink:href="#rays" transform="rotate(162)"/>
+    </g>
+    <g id="portal" stroke="#edb86d" stroke-width="2">
+      <path d="M18 780V20H212L236 44H287M28 562V45H40V73H64V96H118" fill="none"/>
+      <path d="M22 681V511L48 500V395L90 420V463L127 486V504L184 521V533H212V544L274 563V579H22Z" fill="#0b1121"/>
+      <path d="M26 554L274 572M26 526L185 548V530M26 503L94 521V480M35 508V554M53 513V555M72 516V557M94 526V557M118 535V559M147 541V561M178 547V564M215 556V566M54 413L83 431 82 445 54 429ZM56 437V491M66 443V493M77 446V496" fill="none"/>
+      <path d="M29 569V770H167M38 738V759H155M48 742V749H141" fill="none"/>
+      <path d="M26 23H183V29H26Z" fill="#edb86d"/>
+      <path fill="#edb86d" d="M16 320L27 285 38 320 27 355Z"/>
+    </g>
+    <g id="spot">
+      <g transform="translate(300 321)" fill="#fffbdc">
+        <use xlink:href="#star" transform="translate(-128 39) scale(4.1)"/>
+        <use xlink:href="#star" transform="translate(165 -109) scale(2.2)"/>
+        <use xlink:href="#star" transform="translate(-165 -57) scale(1.2)"/>
+        <use xlink:href="#star" transform="translate(123 94) scale(1.45)"/>
+        <path transform="rotate(-14)" d="M-270 0Q-119-20-55-8T132-14L266-1Q164-9 112-1T-47-1Q-120-14-270 0Z"/>
+        <path d="M-115-17A116 116 0 0 1 50-104M-78 90A119 119 0 0 0 89 77" fill="none" stroke="#ffcf6b" stroke-width="5"/>
+      </g>
+      <use xlink:href="#star" transform="translate(300 510) scale(3.6)" fill="#fffbdc"/>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#0b1121"/>
+  <rect x="30" y="81" width="540" height="467" fill="url(#stars)"/>
+  <!-- Five brass rings around the singularity. -->
+  <g transform="translate(300 321)">
+    <g opacity=".49"><use xlink:href="#half-rays"/><use xlink:href="#half-rays" transform="rotate(180)"/></g>
+    <g fill="none" stroke="#edb86d">
+      <circle r="225" stroke-width="1.5"/>
+      <circle r="200" stroke-width="4"/>
+      <circle r="177" stroke-width="2.5" stroke-dasharray="1 4"/>
+      <circle r="157" stroke-width="2"/>
+      <circle r="136" stroke-width="5"/>
+    </g>
+    <path d="M-146 148L146-148M-146-148L146 148" stroke="#fff2ce" stroke-width="1.5"/>
+    <g fill="#fff2ce">
+      <use xlink:href="#star" x="128" y="-130"/><use xlink:href="#star" x="-128" y="-130"/>
+      <use xlink:href="#star" x="128" y="130"/><use xlink:href="#star" x="-128" y="130"/>
+      <use xlink:href="#star" transform="translate(0 -221) scale(1.7)"/>
+    </g>
+    <!-- The disc folds over its own shadow. -->
+    <g transform="rotate(-14)">
+      <circle r="114" fill="#0b1121" stroke="#ef6539" stroke-width="10"/>
+      <circle r="108" fill="none" stroke="#fff2ce" stroke-width="4"/>
+      <path d="M-310 0Q-157-12-129-56C-81-156 80-166 128-56Q152-14 307 0Q132 18 120 58C76 136-87 154-127 54Q-142 20-310 0Z" fill="#ef6539"/>
+      <path d="M-280 0C-116-2-121-99-28-108C-117-79-100-7-224 1ZM-239 7C-121 2-118 105-16 112C-121 83-90 11-239 7ZM50 101C103 78 102 29 145 21C102 49 120 75 50 101ZM-157-16C-110-29-121-116 9-115C92-114 102-58 141-37C112-57 125-122 9-123C-119-125-120-36-157-16Z" fill="#edb86d"/>
+      <circle r="94" fill="#0b1121" stroke="#fff2ce" stroke-width="5"/>
+      <circle r="86" fill="none" stroke="#edb86d" stroke-width="1"/>
+      <path d="M-289 0C-157-5-138-30-111-62C-120-30-110-23-60-17C44-3 110-22 119-46Q145-10 300 0C130 14 134 45 101 59C109 42 67 21-10 18Q-99 15-123 44Q-153 11-289 0Z" fill="#edb86d"/>
+      <path d="M-289 0C-207-1-138-23-103-16C55 17 120-41 158-20L304 0C155-15 131 19-32 6C-104 1-145-13-289 0Z" fill="#fff2ce"/>
+      <path d="M-204 1C-125 0 54 30 191 5C109 13 1 8-38 5C-90 1-146-6-204 1Z" fill="#ef6539"/>
+    </g>
+    <use xlink:href="#star" transform="translate(-128 39) scale(2.8)" fill="#fff2ce"/>
+    <use xlink:href="#star" transform="translate(165 -109) scale(1.3)" fill="#fff2ce"/>
+  </g>
+  <rect x="16" y="571" width="568" height="204" fill="#0b1121"/>
+  <use xlink:href="#portal"/><use xlink:href="#portal" transform="translate(600 0) scale(-1 1)"/>
+  <path d="M18 781H582M295 415V575M305 415V575" stroke="#edb86d" stroke-width="2"/>
+  <use xlink:href="#star" transform="translate(300 510) scale(2.3)" fill="#fff2ce"/>
+  <g text-anchor="middle">
+    <text x="301" y="74" font-family="DejaVu Sans" fill="#fff2ce" font-weight="bold" font-size="18" letter-spacing="4">THE DRUMMER HALL OF FAME</text>
+    <g font-family="TeX Gyre Termes" fill="#fff2ce" font-size="112">
+      <text transform="translate(304 648) scale(1.11 .83)" letter-spacing="6">EVENT</text>
+      <text transform="translate(300 728) scale(1.02 .93)">HORIZON</text>
+    </g>
+    <text x="302" y="762" font-family="DejaVu Sans" fill="#edb86d" font-weight="bold" font-size="15" letter-spacing="3">INDUCTION GALA</text>
+  </g>
+</svg>

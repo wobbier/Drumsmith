@@ -166,6 +166,8 @@ private:
         float FieldOfView = 45.f;
         // A screen at the station with a page on it (UISurface): the camera frames it instead.
         EntityHandle Screen;
+        EntityHandle Poster;    // GigBoard only, the open print in front of the cork.
+        EntityHandle Handbill;  // The next booking, visible from across the room.
     };
     struct Pose
     {
@@ -229,7 +231,9 @@ private:
     void UpdateReadouts( float inDeltaTime );
     void FillRecords( RmlUiCore& inUi, const char* inModel ) const;
     void FillGigs( RmlUiCore& inUi, const char* inModel );
-    // The open set's songs (gig_songs) for the gig board's second list.
+    void BuildGigBoard( Station& inStation );
+    void UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* inModel );
+    void FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex ) const;
     // The wishlist: every item, whether it's in, and how to get the ones that aren't.
     void FillWishlist( RmlUiCore& inUi, const char* inModel ) const;
     std::string NextGoal() const;
@@ -253,9 +257,18 @@ private:
     std::string m_panel;
     std::vector<std::string> m_notices;
     bool m_noticeShown = false;
-    // The gig board's rows, top to bottom: an audition to hold, the story sets (or, with no
-    // campaign installed, a card pointing at the store), then the side gigs. Each row is one of
-    // those; a set's or gig's setlist is filled when it's open.
+    // The wall and the lifted print are surfaces that share the same navigation and booking.
+    VenueKit m_gigKit;
+    GigBoardNav m_gigNav;
+    float m_posterTime = 0.f;
+    int m_gigFocus = -1;       // level waiting for its surface and autofocus row
+    struct GigSong
+    {
+        std::string Title, Artist, State, Detail, Play;
+        bool Open = false;
+        bool Beaten = false;
+        bool Practise = false;
+    };
     struct BoardRow
     {
         const ProgressionAudition* Audition = nullptr;
@@ -263,25 +276,13 @@ private:
         const ProgressionGig* Gig = nullptr;
         std::vector<int> Setlist;
         bool GetCampaign = false;
+        std::string Print, Name, Description, Edition, Detail, State, Need;
+        bool Booked = false;
+        bool Proposed = false;
+        std::vector<GigSong> Songs;
+        int NextSong = 0;
     };
     std::vector<BoardRow> m_board;
-    // A booked story set's songs as the board lists them, per board row (empty for the others),
-    // and the song each set lands on when it opens (its next one).
-    struct GigSong
-    {
-        std::string Name;
-        std::string State;
-        std::string Detail;
-        std::string Play;       // the PLAY row's words ("PLAY", "PLAY AGAIN", "START THE RUN")
-        bool Open = false;      // it can be played from here
-        bool Beaten = false;
-        bool Locked = false;
-        bool Practise = false;  // it can be practised (TrackRadioUtils::CanPractise)
-    };
-    std::vector<std::vector<GigSong>> m_gigSongs;
-    std::vector<int> m_gigNextSong;
-    // The board's lists for four pads: the rows, a set's songs, a song's PLAY / PRACTISE.
-    GigBoardNav m_gigNav;
     // The menu's labels and hints by station kind (SetPanelLabels).
     std::map<int, std::pair<std::string, std::string>> m_panelLabels;
     // The wishlist's SHOW ME: the row it was pressed on, and the panel comes back to it once the

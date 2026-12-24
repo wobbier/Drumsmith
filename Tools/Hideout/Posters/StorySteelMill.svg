@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800" font-family="DejaVu Sans" font-weight="bold" text-anchor="middle">
+  <defs>
+    <pattern id="caution" width="35" height="28" patternUnits="userSpaceOnUse" patternTransform="skewX(-32)">
+      <path d="M0 0h18v28H0Z" fill="#1b1b20"/>
+    </pattern>
+    <pattern id="grid" width="15" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 0h10v14H0Z" fill="#ffcf55"/>
+    </pattern>
+    <path id="e" d="M0 0H62L55 23H23V49H53L46 72H23V98H62L55 121H0Z"/>
+    <path id="l" d="M0 0H24V98H62L55 121H0Z"/>
+    <g id="steel">
+      <path d="M0 0H65L58 23H29V46L67 55V104L51 121H6V87H29V99H44V74L6 65V16ZM68 0H141L134 23H115V121H91V23H79Z"/>
+      <use xlink:href="#e" x="142"/><use xlink:href="#e" x="209"/><use xlink:href="#l" x="276"/>
+      <path d="M355 0H382L395 46 408 0H435V121H412V54L395 100 378 54V121H355ZM443 0H467V121H443Z"/>
+      <use xlink:href="#l" x="475"/><use xlink:href="#l" x="541"/>
+    </g>
+    <g id="teeth">
+      <path id="tooth" d="M-15-152-13-177H13L15-152Z"/>
+      <use xlink:href="#tooth" transform="rotate(18)"/><use xlink:href="#tooth" transform="rotate(36)"/>
+      <use xlink:href="#tooth" transform="rotate(54)"/><use xlink:href="#tooth" transform="rotate(72)"/>
+    </g>
+    <g id="half">
+      <path d="M0 470 24 434V323H43V414L59 403V245H90V391L174 357V619H0Z" fill="#1b1b20"/>
+      <path d="M58 253H92M58 263H92M58 280H92M58 300H92M58 318H92M58 337H92M24 332H44" stroke="#ff672e" stroke-width="5"/>
+      <path d="M10 459 156 395V500H10Z" fill="url(#grid)"/>
+      <path d="M-5 529H180M-5 541H180M-5 581H180M-5 594H180" stroke="#ff672e" stroke-width="5"/>
+      <path d="M0 543 23 579 49 543 74 579 97 543 121 579 145 543" fill="none" stroke="#ff672e" stroke-width="5"/>
+      <path d="M13 368 98 237M96 329 144 296M94 390 144 357" fill="none" stroke="#1b1b20" stroke-width="3"/>
+    <path d="M14 417V230H144V346" fill="none" stroke="#1b1b20" stroke-width="5"/>
+    </g>
+    <path id="stick" d="M-9 222-7-122Q-6-177-3-194C-16-210-5-227 0-227S16-210 3-194Q6-177 7-122L9 222Q0 228-9 222Z" fill="#eedfc4" stroke="#1b1b20" stroke-width="6"/>
+    <path id="spark" d="M0 0-9-35-1-18 6-54 14-21 36-35 24-14 48-8 13-5 17 21Z"/>
+    <g id="spot">
+      <g fill="#fff5bc">
+        <path d="M305 353 296 318 304 335 311 299 319 332 341 318 329 339 353 345 318 348 322 374Z"/>
+        <path d="M287 337 260 317 272 318ZM345 329 368 310 365 319ZM324 302 332 282 333 296Z"/>
+        <path d="M30 450h10v14H30ZM75 432h10v14H75ZM60 468h10v14H60ZM545 450h10v14H545ZM515 432h10v14H515ZM560 468h10v14H560Z"/>
+      </g>
+      <path d="M250 378H389" stroke="#fff" stroke-width="6" opacity=".8"/>
+    </g>
+  </defs>
+  <path d="M0 0h600v800H0z" fill="#ff672e"/>
+  <path d="M0 0h600v22H0ZM0 774h600v26H0Z" fill="url(#caution)"/>
+  <path d="M249 0h106l-17 25H232Z" fill="#ff672e"/>
+  <circle cx="300" cy="419" r="218" fill="#ffcf55"/>
+  <path d="M0 49h600v175H0Z" fill="#1b1b20"/>
+  <use xlink:href="#steel" transform="translate(26 67) scale(.91 .93)" fill="#ff672e"/>
+  <use xlink:href="#steel" transform="translate(24 64) scale(.91 .93)" fill="#eedfc4"/>
+  <path d="M24 103h553v4H24ZM0 222H600V235H0Z" fill="#1b1b20"/>
+  <text x="307" y="220" letter-spacing="16" font-size="29" fill="#ffcf55">TOUR</text>
+  <path d="M26 208H205M395 208H574" stroke="#ffcf55" stroke-width="4"/>
+  <path d="M0 235h600v8H0Z" fill="#ff672e"/>
+  <use xlink:href="#half"/><use xlink:href="#half" transform="translate(600) scale(-1 1)"/>
+  <g transform="translate(300 430)" fill="#1b1b20">
+    <circle r="188" fill="#ff672e" stroke="#1b1b20" stroke-width="6"/>
+    <use xlink:href="#teeth"/><use xlink:href="#teeth" transform="rotate(90)"/>
+    <use xlink:href="#teeth" transform="rotate(180)"/><use xlink:href="#teeth" transform="rotate(270)"/>
+    <circle r="159"/>
+    <circle r="141" stroke="#ffcf55" stroke-width="3" stroke-dasharray="1 5"/>
+    <circle r="128" fill="#ff672e"/>
+    <circle r="119"/>
+    <use xlink:href="#stick" transform="rotate(-48)"/><use xlink:href="#stick" transform="rotate(48)"/>
+    <path d="M-120-55H-59V-68H102V-28L74-24Q38-20 43 13L52 40 88 55V76H-76V55L-32 36Q-15-6-36-17Q-84-18-120-55Z" fill="#ffcf55" stroke="#1b1b20" stroke-linejoin="round" stroke-width="8"/>
+    <path d="M-105-50H-52V-60H96V-45H-47Q-46-30-40-24L-69-30Z" fill="#eedfc4"/>
+    <path d="M-52-44H95V-35H-52Zm12 103H70v6H-40Z"/>
+    <path d="M13-24-14 14H7L-6 48 37 2H13L26-24Z"/>
+    <use xlink:href="#spark" x="5" y="-77" fill="#ff672e"/>
+  </g>
+  <path d="M0 618H600V753H0Z" fill="#1b1b20"/>
+  <g fill="#eedfc4">
+    <text x="300" y="651" font-size="33" letter-spacing="-1">ONE NIGHT • FIVE BANDS</text>
+    <text x="300" y="682" font-size="20" letter-spacing=".1" fill="#ffcf55">SLAG CHOIR / COLDWATER STATIC</text>
+    <text x="300" y="708" font-size="19" letter-spacing="-.3" fill="#ffcf55">NINTH SHIFT / HOLLOW ANVIL / EMBER UNION</text>
+    <text x="304" y="741" font-family="DejaVu Sans Mono" font-size="19" letter-spacing="7">ROLLING MILL NO. 3</text>
+  </g>
+</svg>

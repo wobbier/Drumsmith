@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(-32)">
+      <circle cx="3" cy="3" r="2.2" fill="#1b1b21"/>
+    </pattern>
+    <g id="stick" stroke="#1b1b21" stroke-width="6">
+      <path fill="#fff1cf" d="M0 1q14 0 8 20l-2 6q11 155 9 380c0 20-30 20-30 0q-2-225 9-380l-2-6Q-14 1 0 1Z"/>
+      <path d="M-13 80l22-9M-13 91l22-9M-13 102l22-9M-13 113l22-9M-13 124l22-9M-13 135l22-9M-13 146l22-9M-13 157l22-9M-13 168l22-9"/>
+    </g>
+    <g id="lug">
+      <path d="M-8 0h16v98H-8Z" fill="#1b1b21"/>
+      <path d="M-3 1h5v64h-5Z" fill="#fff1cf"/>
+      <path d="M-14 44l5-6H9l5 6v24l-6 10H-8l-6-10Z" fill="#fff1cf" stroke="#1b1b21" stroke-width="6"/>
+      <path d="M0 43h12v22l-5 8H0Z" fill="#1b1b21"/>
+    </g>
+    <g id="spot">
+      <radialGradient id="recording">
+        <stop stop-color="#fffbe3"/>
+        <stop offset=".29" stop-color="#ffbd75"/>
+        <stop offset=".48" stop-color="#ff473b" stop-opacity=".91"/>
+        <stop offset="1" stop-color="#ff322a" stop-opacity="0"/>
+      </radialGradient>
+      <g transform="translate(409 31) rotate(-3) scale(.89)">
+        <circle cy="12" r="31" fill="url(#recording)"/>
+        <circle cy="12" r="9" fill="#fffce9"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#fff1cf"/>
+  <path fill="#1b1b21" d="M15 16L585 12L589 620L16 680Z"/>
+  <path fill="#ffd32e" d="M16 214l562-12 10 425-565 44-5-95 5-28-9-30Z"/>
+  <path fill="url(#dots)" d="M16 214l562-12 10 425-565 44-5-95 5-28-9-30Z"/>
+  <path fill="#1b1b21" d="M-5 218L97 214L29 174L280 160L250 177L605 148V237L438 260L445 253L80 277L130 265L-6 267Z"/>
+  <!-- Knockout headline, cut and pasted by hand. -->
+  <g fill="#fff1cf" font-family="DejaVu Sans" font-weight="bold">
+    <text x="34" y="74" font-size="32" transform="rotate(-3 34 74)">IN THE</text>
+    <g transform="translate(302 211) rotate(-4) scale(.638 1.3)">
+      <text text-anchor="middle" font-size="145" letter-spacing="-8" fill="#ff483b" x="8" y="9">BASEMENT</text>
+      <text text-anchor="middle" font-size="145" letter-spacing="-8">BASEMENT</text>
+    </g>
+  </g>
+  <path d="M288 295L355 227L336 290L480 185L433 303L584 244L483 362L603 348L513 428L587 477L492 491L604 646L462 564L471 660L370 585L279 677L252 594L82 717L149 570L-9 643L78 525L-24 482L120 449L40 393L139 391L-20 184L195 321L190 245Z" fill="#ff483b"/>
+  <path d="M215 342L197 292L292 365L400 281L360 357L540 291L427 412L580 463L432 481L516 555L369 514L447 605L259 551L105 633L188 491L25 478L166 429L76 410L175 404L38 253Z" fill="#ffd32e"/>
+  <use xlink:href="#stick" transform="translate(102 233) rotate(-47) scale(1.15 1.24)"/>
+  <use xlink:href="#stick" transform="translate(496 212) rotate(44) scale(1.15 1.32)"/>
+  <path d="M255 348l-39-87 31 20 4-35 40 114-37-40Zm58 2l-4-52 25 8 3-32 22 9-25 52-12-13Z" fill="#1b1b21"/>
+  <!-- Snare, with the near lugs drawn over the rim. -->
+  <g transform="translate(288 420) rotate(-14)" stroke="#1b1b21">
+    <path d="M-199-3h398V111a199 68 0 0 1-398 0Z" stroke-width="12" fill="#fff1cf"/>
+    <path d="M-195 9h390v83a195 67 0 0 1-390 0Z" fill="#ff483b" stroke-width="9"/>
+    <path d="M-192 9H-55V155q-136-17-137-63Z" fill="url(#dots)"/>
+    <path d="M-194 0h38v130l-19-6-18-16ZM111 20l48-9v121l-48 16Z" fill="#1b1b21"/>
+    <ellipse rx="199" ry="68" fill="#fff1cf" stroke-width="10"/>
+    <ellipse rx="171" ry="48" fill="#1b1b21"/>
+    <ellipse cy="6" rx="162" ry="39" fill="#fff1cf" stroke="none"/>
+    <path d="M8-12l55 2-73 6 23 10-79 5 20-7-46 1 70-7-22-6Z" fill="url(#dots)" stroke="none"/>
+    <use xlink:href="#lug" transform="translate(-110 56)"/>
+    <use xlink:href="#lug" transform="translate(7 67)"/>
+    <use xlink:href="#lug" transform="translate(122 54)"/>
+    <use xlink:href="#lug" transform="translate(186 24) scale(.68 1)"/>
+  </g>
+  <!-- Camcorder marks from the hideout CRT. -->
+  <g stroke="#1b1b21" fill="none" stroke-width="11">
+    <path d="M47 363v-57h56M552 355v-63h-58M554 534v56h-62M50 547v66h57"/>
+  </g>
+  <g transform="translate(409 31) rotate(-3) scale(.89)" fill="#fff1cf">
+    <circle r="13" cy="12" fill="#ff483b"/>
+    <text x="23" y="24" font-family="DejaVu Sans Mono" font-weight="bold" font-size="35">REC</text>
+    <path d="M109 0h34v24h-34zM143 7h4v10h-4Z" stroke="#fff1cf" fill="none" stroke-width="3"/>
+    <path d="M113 5h6v14h-6Z"/>
+  </g>
+  <g transform="rotate(-4 300 700)">
+    <path d="M9 646L575 637L582 653L571 658L589 661L580 733L15 742L25 731L7 715Z" fill="#1b1b21"/>
+    <text fill="#fff1cf" x="0" y="0" transform="translate(302 715) scale(.778 1)" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" letter-spacing="-3" font-size="69">WITH MY AIRPODS</text>
+  </g>
+  <text x="561" y="773" text-anchor="end" fill="#1b1b21" font-family="DejaVu Sans Mono" font-weight="bold" font-size="23">SP  0:04:17  /  CH 3</text>
+</svg>

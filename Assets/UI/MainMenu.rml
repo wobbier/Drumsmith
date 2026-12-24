@@ -110,9 +110,9 @@
         </div>
         <!-- The station panels (Hideout::Fill*). From the kit (Docs/Hideout-and-Progression.md → The
              panels from the kit) each panel is a list (nav-scope) worked with Up, Down, Accept and
-             Back: the gig board and the records drill in, one list active at a time. < Back and
+             Back: the records drill in, one list active at a time. < Back and
              the debug buttons are the mouse's (nav-skip). -->
-        <div id="hideout-focus" data-if="hideout_focus >= 0" data-class-wide="hideout_panel == 'collection'">
+        <div id="hideout-focus" data-if="hideout_focus >= 0 && gig_active == 0" data-class-wide="hideout_panel == 'collection'">
             <h1>{{hideout_title}}</h1>
             <p>{{hideout_hint}}</p>
             <!-- STATS: read-only; the section headings are the stops, so Up and Down scroll a section at a time. -->
@@ -125,47 +125,6 @@
                     <div class="wish-title"><span class="wish-box">{{wish.got > 0 ? 'X' : ''}}</span><span class="wish-name">{{wish.name}}</span><span class="wish-show">SHOW ME</span></div>
                     <p class="wish-how" data-if="wish.how != ''">{{wish.how}}</p>
                     <p class="wish-description">{{wish.description}}</p>
-                </div>
-            </div>
-            <!-- GIGS: every card, and under a story set's card a line for each of its songs. One list
-                 for the kit, whose rows change with gig_level (the rest carry nav-skip): 0 the cards
-                 (an audition's candidates, a set's heading, a side gig's PLAY THE GIG); Accept on a
-                 set makes its songs the rows (1); Accept on a song that can be practised makes its
-                 PLAY / PRACTISE the rows (2). The pointer clicks any song's buttons at any time. -->
-            <div id="hideout-gigs" class="hideout-panel" nav-scope="" data-if="hideout_panel == 'gigs'">
-                <div id="guitar-seat" data-if="guitar_seat > 0">
-                    <button id="guitar-seat-join" class="seat-button" data-class-nav-skip="gig_level != 0" data-class-listening="guitar_seat_state == 1" data-class-joined="guitar_seat_state == 2" data-event-click="guitar_seat"><span>{{guitar_seat_label}}</span></button>
-                    <button id="guitar-seat-difficulty" class="seat-button joined" data-if="guitar_seat_state == 2" data-class-nav-skip="gig_level != 0" data-event-click="guitar_seat_difficulty"><span>Guitar: {{guitar_seat_difficulty}}</span></button>
-                    <p class="seat-note" data-if="guitar_seat_state == 2">The guitarist plays along where a song has a guitar part. The gig is still won or lost on the drums.</p>
-                </div>
-                <div class="gig-line" data-for="gig : gigs">
-                    <div class="gig-card" data-if="gig.song < 0" data-attr-id="'gig-' + gig.index" data-class-locked="gig.locked > 0" data-class-opened="gig.index == gig_open">
-                        <button class="gig-head" data-attr-id="'gig-head-' + gig.index" data-class-row="gig.head > 0 && gig_level == 0" data-attrif-autofocus="gig.head > 0 && gig.index == gig_at && gig_level == 0" data-event-click="gig_open(gig.index)"><span class="gig-name">{{gig.name}}</span><span class="gig-state" data-if="gig.state != ''">{{gig.state}}</span></button>
-                        <p>{{gig.description}}</p>
-                        <p class="gig-detail">{{gig.detail}}</p>
-                        <p class="gig-songs" data-if="gig.songs != ''">{{gig.songs}}</p>
-                        <button class="gig-play" data-attr-id="'gig-play-' + gig.index" data-if="gig.open > 0" data-class-nav-skip="gig_level != 0" data-attrif-autofocus="gig.index == gig_at && gig_level == 0" data-event-click="gig_play(gig.index)">{{gig.play}}</button>
-                        <button class="gig-play" data-attr-id="'gig-take-' + gig.index + '-0'" data-if="gig.candidates > 0" data-class-nav-skip="gig_level != 0" data-attrif-autofocus="gig.index == gig_at && gig_level == 0" data-event-click="audition_pick(gig.index, 0)">{{gig.candidate0}}</button>
-                        <button class="gig-play" data-attr-id="'gig-take-' + gig.index + '-1'" data-if="gig.candidates > 1" data-class-nav-skip="gig_level != 0" data-event-click="audition_pick(gig.index, 1)">{{gig.candidate1}}</button>
-                        <button class="gig-play" data-attr-id="'gig-take-' + gig.index + '-2'" data-if="gig.candidates > 2" data-class-nav-skip="gig_level != 0" data-event-click="audition_pick(gig.index, 2)">{{gig.candidate2}}</button>
-                        <button class="gig-play gig-skip" data-attr-id="'gig-skip-' + gig.index" data-if="gig.can_skip > 0" data-class-nav-skip="gig_level != 0" data-event-click="audition_skip(gig.index)">KEEP THE SEAT EMPTY</button>
-                        <div class="gig-debug" data-if="debug_allowed > 0 && gig.story_songs > 0"><span>DEBUG: PLAY SONG</span>
-                            <button class="nav-skip" data-if="gig.story_songs > 0" data-event-click="gig_song(gig.index, 0)">1</button>
-                            <button class="nav-skip" data-if="gig.story_songs > 1" data-event-click="gig_song(gig.index, 1)">2</button>
-                            <button class="nav-skip" data-if="gig.story_songs > 2" data-event-click="gig_song(gig.index, 2)">3</button>
-                            <button class="nav-skip" data-if="gig.story_songs > 3" data-event-click="gig_song(gig.index, 3)">4</button>
-                            <button class="nav-skip" data-if="gig.story_songs > 4" data-event-click="gig_song(gig.index, 4)">5</button></div>
-                    </div>
-                    <!-- A set's song: beaten (ticked), open to play, or locked behind the one before. -->
-                    <div class="gig-song" data-if="gig.song >= 0" data-class-beaten="gig.beaten > 0" data-class-locked="gig.locked > 0" data-class-of-open="gig.index == gig_open">
-                        <div class="song-title">
-                            <button class="song-row" data-attr-id="'gig-song-' + gig.index + '-' + gig.song" data-class-nav-skip="gig_level != 1 || gig.index != gig_open" data-class-chosen="gig.index == gig_open && gig.song == gig_song" data-attrif-autofocus="gig_level == 1 && gig.index == gig_open && gig.song == gig_song_at" data-event-click="gig_line_pick(gig.index, gig.song)"><span class="song-box">{{gig.beaten > 0 ? 'X' : ''}}</span><span class="song-name">{{gig.name}}</span><span class="song-state" data-if="gig.state != ''">{{gig.state}}</span></button>
-                            <button class="song-play" data-attr-id="gig.index == gig_open && gig.song == gig_song ? 'gig-choice-play-' + gig.index : ''" data-if="gig.open > 0" data-class-nav-skip="gig_level != 2 || gig.index != gig_open || gig.song != gig_song" data-attrif-autofocus="gig_level == 2 && gig.index == gig_open && gig.song == gig_song" data-event-click="gig_pick(gig.index, gig.song)">{{gig.play}}</button>
-                            <button class="song-play song-practise" data-attr-id="gig.index == gig_open && gig.song == gig_song ? 'gig-choice-practise-' + gig.index : ''" data-if="gig.practise > 0" data-class-nav-skip="gig_level != 2 || gig.index != gig_open || gig.song != gig_song" data-attrif-autofocus="gig_level == 2 && gig.index == gig_open && gig.song == gig_song && gig.open == 0" data-event-click="gig_practise(gig.index, gig.song)">PRACTISE</button>
-                        </div>
-                        <p class="song-note" data-if="gig.detail != ''">{{gig.detail}}</p>
-                        <div class="gig-debug" data-if="debug_allowed > 0 && gig.beaten == 0"><button class="nav-skip" data-event-click="debug_gig_complete(gig.set_id, gig.song)">DEBUG: MARK COMPLETE</button></div>
-                    </div>
                 </div>
             </div>
             <!-- RECORDS (the records station, Hideout::FillCollection): the covers are the list, across
@@ -567,8 +526,8 @@
         </div>
         <p id="settings-status">{{settings_status}}</p>
     </div>
-    <div id="track-radio-hover" data-event-mouseover="radio_show"></div>
-    <div id="track-radio" data-if="radio_available" data-class-visible="radio_visible" data-event-mouseover="radio_show">
+    <div id="track-radio-hover" data-if="gig_active == 0" data-event-mouseover="radio_show"></div>
+    <div id="track-radio" data-if="radio_available && gig_active == 0" data-class-visible="radio_visible" data-event-mouseover="radio_show">
         <img class="radio-art" data-attr-src="radio_art"/>
         <div class="radio-details">
             <div class="radio-caption" data-if="radio_locked == 0">NOW PLAYING</div>

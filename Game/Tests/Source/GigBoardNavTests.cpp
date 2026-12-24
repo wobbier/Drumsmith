@@ -1,9 +1,42 @@
 #include <doctest/doctest.h>
 #include "Hideout/GigBoardNav.h"
+#include "Hideout/GigPosterLayout.h"
 #include <vector>
 
 using Row = GigBoardNav::Row;
 using Kind = GigBoardNav::RowKind;
+
+TEST_CASE( "Gig posters: the rack follows kit order, fits two rows and grows for mods" )
+{
+    using GigPosterLayout::Place;
+    CHECK( Place( 0, 0, 157 ).Width == 0 );
+    CHECK( Place( -1, 5, 157 ).Width == 0 );
+    CHECK( Place( 5, 5, 157 ).Width == 0 );
+    // Campaign absent, partial tour, full tour with audition and proposed
+    // set, then extra bookings. Include the smallest and largest prints.
+    for( int count : { 1, 5, 7, 8, 17, 18, 19, 20, 21, 49 } )
+    {
+        GigPosterLayout::Rect prev = {};
+        for( int i = 0; i < count; ++i )
+        {
+            const auto rect = Place( i, count, i % 2 ? 145 : 181 );
+            CHECK( rect.Left >= 0 );
+            CHECK( rect.Left + rect.Width <= 1860 );
+            CHECK( rect.Top >= 0 );
+            CHECK( rect.Width * 4 / 3 == rect.Height );
+            if( i < 20 ) CHECK( rect.Top + rect.Height + 36 <= 654 );
+            else CHECK( rect.Top > 654 );
+            if( i > 0 )
+            {
+                const bool across = rect.Left >= prev.Left + prev.Width;
+                const bool below = rect.Top >= prev.Top + prev.Height + 36;
+                CHECK( ( across || below ) );
+            }
+            prev = rect;
+        }
+    }
+    CHECK( Place( 0, 5, 157 ).Width > Place( 0, 18, 157 ).Width );
+}
 
 TEST_CASE( "GigBoardNav: the board lands on what's next" )
 {

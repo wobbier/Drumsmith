@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="800" viewBox="0 0 600 800">
+  <defs>
+    <g id="lamp">
+      <circle r="22" fill="#132842"/>
+      <circle r="17" fill="#fff0ca"/>
+      <circle r="10" fill="#f39537"/>
+      <circle r="7" fill="#fff0ca"/>
+    </g>
+    <pattern id="dot" width="4" height="4" patternUnits="userSpaceOnUse">
+      <circle r="1" cx="2" cy="2" fill="#132842"/>
+    </pattern>
+    <pattern id="tile" width="28" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 0H28M0 9H28M14 0V9M0 9V18" stroke="#132842"/>
+    </pattern>
+    <g id="spot">
+      <radialGradient id="headlamp">
+        <stop stop-color="#ffffea"/>
+        <stop offset=".3" stop-color="#fffddc"/>
+        <stop offset=".52" stop-color="#ffb956" stop-opacity=".67"/>
+        <stop offset="1" stop-color="#f39537" stop-opacity="0"/>
+      </radialGradient>
+      <g transform="translate(31 426) rotate(-10)">
+        <circle cx="36" cy="190" r="48" fill="url(#headlamp)"/>
+        <circle cx="181" cy="190" r="48" fill="url(#headlamp)"/>
+        <path d="M-4 190H76M141 190H221" stroke="#fffce0" stroke-width="4"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="600" height="800" fill="#132842"/>
+  <!-- Bellwoods line roundel and departure type -->
+  <g fill="#fff0ca" font-family="DejaVu Sans" font-weight="bold">
+    <text x="37" y="56" font-size="20" letter-spacing="6">BELLWOODS</text>
+    <text x="564" y="56" text-anchor="end" font-size="20" letter-spacing="4">WESTBOUND</text>
+    <path d="M37 74H562" stroke="#fff0ca" stroke-width="4"/>
+    <g font-size="132" letter-spacing="-3">
+      <text transform="translate(24 192) scale(1.024 1)">LAST</text>
+      <text transform="translate(34 304) scale(.835 1)">TRAIN</text>
+    </g>
+    <circle cx="485" cy="165" r="72" fill="#f39537"/>
+    <text x="483" y="206" text-anchor="middle" font-size="109" fill="#132842">2</text>
+    <text x="485" y="280" text-anchor="middle" font-family="DejaVu Sans Mono" font-size="37">00:07</text>
+  </g>
+  <!-- Light at the bend, platform and rails. -->
+  <circle fill="#f39537" r="217" cx="338" cy="550"/>
+  <path fill="#438595" d="M0 430L600 301L600 312L0 450ZM0 461L600 319L600 325L0 473ZM0 489L600 330V333L0 494Z"/>
+  <path fill="#fff0ca" d="M600 452L600 502L129 633L266 550Z"/>
+  <path d="M600 492L40 690H600Z" fill="#438595"/>
+  <path d="M600 492L600 545L127 694H0Z" fill="#132842"/>
+  <path d="M600 555L285 690H343L600 563ZM600 576L419 690H460L600 584Z" fill="#132842"/>
+  <path d="M600 516L289 633L350 627L600 523Z" fill="#f39537"/>
+  <path d="M600 534L406 615L426 613L600 537Z" fill="#fff0ca"/>
+  <!-- Cars foreshortened toward the tunnel. -->
+  <g transform="translate(31 426) rotate(-10)">
+    <path d="M151 0L587 20V160L205 278H15V75Z" fill="#132842" stroke="#132842" stroke-width="7"/>
+    <path d="M216 253V21Q215-1 192-1L375 8L387 16V202L216 258ZM398 201V15L406 10L506 14L511 22V166ZM519 163V18L524 14L593 17V139Z" fill="#438595"/>
+    <path d="M215 175L387 136V159L215 203ZM398 134L511 112V129L398 156ZM519 110L586 98V112L519 128Z" fill="#f39537"/>
+    <path fill="#132842" d="M231 44L273 42V235L231 249ZM312 40L340 39V215L312 224ZM408 38L438 36V189L408 199ZM489 34L506 34V166L489 172ZM526 32H549V152L526 159Z"/>
+    <path fill="#fff0ca" d="M236 53L249 52V153L236 155ZM255 52L268 52V150L255 152ZM284 54L304 53V140L284 145ZM317 51H323V138L317 139ZM329 51H336V135L329 137ZM349 50L379 49V125L349 132ZM412 47H420V118L412 120ZM426 46H434V116L426 117ZM444 46H460V110L444 113ZM466 45H482V106L466 109ZM493 44H501V103L493 105ZM530 43H543V97L530 99ZM556 42H567V93L556 95ZM572 41H581V90L572 92Z"/>
+    <rect x="0" y="0" width="219" height="264" rx="31" stroke="#132842" stroke-width="7" fill="#fff0ca"/>
+    <path d="M0 172H218V209H0Z" fill="#f39537"/>
+    <rect x="11" y="13" width="194" height="143" rx="21" fill="#132842"/>
+    <path d="M25 47H98V141H25ZM116 47H191V141H116Z" fill="#438595"/>
+    <path d="M31 48H56L26 90V55ZM73 48H82L26 126V113ZM134 48H171L116 124V72ZM179 48H185L117 141H116V135Z" fill="#fff0ca"/>
+    <path d="M29 138L72 98M118 138L161 98" stroke="#132842" stroke-width="5"/>
+    <rect x="51" y="21" width="116" height="16" rx="5" fill="#f39537"/>
+    <path d="M57 28H134M139 28H159" stroke="url(#dot)" stroke-width="12"/>
+    <use xlink:href="#lamp" x="36" y="190"/>
+    <use xlink:href="#lamp" x="181" y="190"/>
+    <path stroke="#132842" stroke-width="4" d="M80 183H134M80 191H134M80 199H134M18 237H198"/>
+    <rect x="73" y="227" width="73" height="23" rx="4" fill="#132842"/>
+  </g>
+  <!-- Tiled busking permit -->
+  <path fill="#fff0ca" d="M0 690H600V800H0Z"/>
+  <path fill="url(#tile)" opacity=".17" d="M0 694H600V800H0Z"/>
+  <path fill="#f39537" d="M0 690H600V706H0Z"/>
+  <path d="M38 772L86 724H45V716H104V775H94V733L49 780Z" fill="#132842"/>
+  <text transform="translate(129 772) scale(.9 1)" fill="#132842" font-family="DejaVu Sans" font-size="49" font-weight="bold" letter-spacing="-2">BUSKING PITCH 4</text>
+</svg>

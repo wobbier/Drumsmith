@@ -1,0 +1,158 @@
+/* Physical pixels on two fixed-resolution print surfaces. The camera
+   fits the paper to the viewport. No window-sized layout or HUD chrome. */
+body {
+    width: 100%; height: 100%; margin: 0; overflow: hidden;
+    color: #231c22; font-family: Inter; font-size: 26px;
+}
+div, p { display: block; margin: 0; }
+button {
+    display: block; padding: 0; margin: 0; border: 0px #00000000;
+    font-weight: bold; font-size: 26px;
+    cursor: pointer; tab-index: auto; nav: auto; background-color: transparent;
+}
+button.nav-skip { tab-index: none; }
+scrollbarvertical { width: 9px; margin-left: 4px; }
+scrollbarvertical slidertrack { background-color: #1b121133; }
+scrollbarvertical sliderbar { background-color: #372328; min-height: 45px; }
+scrollbarvertical sliderarrowdec, scrollbarvertical sliderarrowinc { display: none; }
+
+body.cork { background-color: #8c542f; decorator: image(../Hideout/Textures/Cork.png cover); }
+#wall { position: relative; width: 100%; height: 100%; background-color: #2a121040; }
+.mast {
+    position: absolute; top: 22px; left: 60px; padding: 0 36px 3px;
+    transform: rotate(-2deg); color: #fff2c8; background-color: #191821;
+    font-family: Permanent Marker; font-size: 61px;
+}
+.band {
+    position: absolute; top: 33px; left: 496px; width: 950px;
+    color: #1b161c; text-align: center; font-family: Gochi Hand; font-size: 53px;
+    transform: rotate(1deg); overflow: hidden; white-space: nowrap;
+}
+.band span { padding: 0 42px; background-color: #f8e6bedf; }
+.return {
+    position: absolute; top: 30px; right: 53px; background-color: #f9e4b5; color: #242027;
+    padding: 8px 30px; font-family: Permanent Marker; font-weight: normal; font-size: 35px; transform: rotate(3deg);
+}
+.return:hover, .return:focus { color: #fff2c8; background-color: #191821; }
+.rack { position: absolute; left: 30px; top: 117px; width: 1860px; height: 654px; overflow: hidden auto; }
+.pinup { position: absolute; }
+.pinup .angle, .pinup .flier, .pinup .plate, .pinup .wash {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.flier { transition: transform 0.16s quadratic-out; }
+.shadow { position: absolute; top: 6px; left: 5px; width: 100%; height: 100%; background-color: #200e0e80; transform: rotate(1deg); }
+.outline { position: absolute; left: -3px; top: -3px; right: -3px; bottom: -3px; background-color: #f5e2c2; }
+.pinup.locked .wash { background-color: #180f1a45; }
+.tag {
+    position: absolute; top: 100%; left: 1%; width: 98%; height: 36px; margin-top: -3px;
+    text-align: center; font-size: 21px; line-height: 36px; background-color: #ffe177; color: #21171a;
+}
+.locked .tag { color: #f4dfbc; background-color: #21181e; }
+.done .tag { color: #162723; background-color: #79e6ab; }
+.pin { position: absolute; top: -5px; left: 50%; margin-left: -10px; width: 20px; height: 20px; background-color: #ae1813; border-radius: 10px; border-bottom: 4px #611814; }
+.pin div { margin: 3px 0 0 4px; width: 6px; height: 6px; border-radius: 3px; background-color: #ffffffb0; }
+.pinup:hover .wash { background-color: #fff5ce24; }
+.pinup:hover .tag { text-decoration: underline; }
+.pinup.picked { z-index: 3; }
+.pinup.picked .flier { transform: translateY(-7px) scale(1.06); }
+.pinup.picked .wash { background-color: transparent; }
+.pinup.picked .outline {
+    top: -11px; left: -11px; right: -11px; bottom: -42px;
+    background-color: #ffe34b; border: 4px #291921;
+}
+.pinup.picked .tag { background-color: #ffe34b; color: #1d1011; }
+.pinup.picked .shadow { left: 16px; top: 22px; height: 115%; }
+#guitar-seat { position: absolute; top: 21px; left: 448px; width: 1150px; text-align: center; }
+#guitar-seat button { display: inline-block; font-size: 24px; padding: 9px 24px; color: #fff0ca; background-color: #191821; margin-right: 10px; }
+#guitar-seat button.joined { color: #92ffcc; }
+#guitar-seat button:hover, #guitar-seat button:focus { color: #191821; background-color: #ffe34b; }
+#guitar-seat p { color: #ffefd2; font-size: 22px; font-weight: bold; }
+.ticket { position: absolute; left: 58px; right: 58px; top: 782px; height: 90px; background-color: #fbebce; transform: rotate(-0.5deg); }
+.ticket-label, .inspect {
+    position: absolute; height: 90px; line-height: 90px; width: 300px; text-align: center;
+    font-weight: bold; font-size: 27px; letter-spacing: 1px;
+}
+.ticket-title { position: absolute; left: 330px; top: 0; width: 1135px; line-height: 90px; font-size: 40px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.inspect { right: 0; font-family: Permanent Marker; font-weight: normal; font-size: 33px; }
+.inspect:hover { text-decoration: underline; }
+.legend {
+    position: absolute; top: 892px; left: 155px; right: 155px; height: 50px; line-height: 50px; text-align: center;
+    background-color: #191821; color: #ffebca; font-size: 24px; font-weight: bold; white-space: pre;
+}
+
+/* Open gatefold. The left leaf is a borderless 3:4 print. The right leaf
+   takes its type, stock and spot colour from that venue. */
+.cover { position: absolute; top: 0; left: 0; width: 684px; height: 912px; overflow: hidden; }
+.cover .art { display: block; width: 100%; height: 100%; }
+.cover .light {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0;
+    animation: 2.25s cubic-in-out infinite alternate lamplight;
+}
+@keyframes lamplight {
+    from { opacity: 0; }
+    to { opacity: 0.65; }
+}
+.cover .fold { position: absolute; top: 0; right: 0; width: 6px; height: 100%; background-color: #1a0c1338; }
+.grain { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0.045; pointer-events: none; }
+.foot { position: absolute; left: 0; bottom: 0; width: 684px; height: 88px; display: flex; align-items: center; justify-content: space-around; }
+.foot button { font-family: Permanent Marker; font-size: 34px; font-weight: normal; }
+.foot button:hover { text-decoration: underline; }
+.foot span { font-size: 22px; font-weight: bold; white-space: pre; }
+#order {
+    position: absolute; left: 684px; top: 0; width: 916px; height: 1000px;
+    display: flex; flex-direction: column; border-left: 3px #1a0c1326; box-sizing: border-box;
+}
+.edition {
+    display: flex; flex-shrink: 0; align-items: center; justify-content: space-between;
+    height: 64px; padding: 0 42px; font-weight: bold; font-size: 24px; letter-spacing: 4px;
+}
+.story { flex-shrink: 0; margin: 0 38px; }
+.headline { font-family: Permanent Marker; font-size: 48px; line-height: 50px; margin-top: 20px; }
+.patter { font-size: 25px; line-height: 31px; margin-top: 15px; margin-bottom: 18px; }
+.long .patter { font-size: 23px; line-height: 28px; }
+.long .headline { font-size: 41px; line-height: 45px; }
+.rule, .need { padding: 10px 16px; font-size: 24px; line-height: 30px; font-weight: bold; }
+.need { border-bottom: 3px #25152370; }
+.bill { flex: 1; overflow: hidden auto; margin: 10px 32px 18px 32px; min-height: 0; }
+.song {
+    display: flex; align-items: center; text-align: left; box-sizing: border-box; width: 100%;
+    padding: 12px 10px; border-bottom: 2px #25152342;
+}
+.ordinal { display: block; width: 66px; font-size: 32px; font-family: Gochi Hand; font-weight: normal; }
+.track { display: block; flex: 1; }
+.title, .artist, .note { display: block; }
+.title { font-size: 29px; line-height: 34px; }
+.artist { font-size: 23px; font-weight: normal; line-height: 29px; }
+.note { font-size: 21px; font-weight: normal; line-height: 25px; }
+.state { display: block; margin: 0 10px; font-size: 21px; letter-spacing: 1px; }
+.song.beaten .state { color: #155741; }
+.song.shut { opacity: 0.78; }
+.song.nav-skip { pointer-events: none; cursor: default; }
+.song:hover .title, .take:hover .hire, .action:hover { text-decoration: underline; }
+.song:focus, .song.chosen, .take:focus {
+    color: #fff3d9; background-color: #191721; opacity: 1;
+}
+.song:focus .state, .song.chosen .state, .song:focus .ordinal, .song.chosen .ordinal { color: #ffe56a; }
+.take { box-sizing: border-box; width: 100%; text-align: left; padding: 16px; border-bottom: 3px #25152342; }
+.hire { font-size: 31px; }
+.leans { margin-left: 22px; font-size: 22px; }
+.bio, .pitch { display: block; font-weight: normal; font-size: 25px; margin-top: 6px; }
+.pitch { font-family: Gochi Hand; font-size: 30px; }
+.action {
+    display: block; margin: 18px 0 0; background-color: #26212a; color: #ffefca;
+    padding: 16px 32px; font-size: 28px; text-align: center; font-weight: bold;
+}
+.action:focus { background-color: #ffdd47; color: #191721; }
+.backstage {
+    display: flex; flex-shrink: 0; justify-content: space-between; align-items: center;
+    background-color: #24182317; color: #442125; font-size: 17px; font-weight: bold; padding: 10px 27px;
+}
+.backstage button { display: inline-block; width: 43px; height: 43px; margin-left: 6px; line-height: 43px; font-size: 22px; background-color: #421d2a; color: #ffead3; text-align: center; }
+.backstage button:hover { background-color: #962833; }
+#choice { flex-shrink: 0; }
+.options { display: flex; align-items: center; justify-content: center; padding: 15px; }
+.options .action { margin: 0 10px; width: 352px; border: 2px #ffefca; }
+.message {
+    position: absolute; bottom: 90px; left: 18px; width: 602px; padding: 14px 20px;
+    background-color: #701d24; color: #fff2cc; font-weight: bold; text-align: center; font-size: 24px;
+}
