@@ -23,9 +23,10 @@ Linux development
 Install Nix and VS Code's C/C++ extension, initialize the engine submodules, and open this folder. F5 enters the engine-owned environment, generates build files, builds, and starts the debugger.
 
 ```bash
-Engine/Tools/DevShell.sh
-Engine/Tools/BuildProject.sh Havana editor_debug
-Engine/Tools/NixEnv.sh ./.build/Editor_Debug/Havana
+Engine/Tools/BuildProject.sh Havana editor_release
+Engine/Tools/NixEnv.sh ./.build/Editor_Release/Havana
 ```
 
-Drumsmith's Node and ALSA additions live in `devshell.nix`. The engine owns the shared package lock. See [the environment guide](Engine/Docs/Development-Environment.md).
+For everyday edits, `Engine/Tools/BuildProject.sh Havana editor_debug` skips release optimizations. Both build commands enter the pinned SDK and regenerate the project. To skip generation between edits to existing files, run `Engine/Tools/DevShell.sh` once and use `make -f Drumsmith.make Havana config=editor_release -j"$(nproc)"` inside it. Run `BuildProject.sh` again after adding or removing sources or changing build settings.
+
+Drumsmith's Node and ALSA additions live in `devshell.nix`. The engine owns the shared package lock. See [the environment guide](Engine/Docs/Development-Environment.md) for incremental builds and caching.
