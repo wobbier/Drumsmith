@@ -12,6 +12,7 @@ from mathutils import Vector
 
 OUT = Path("Assets/Models/People/Fursuits")
 EYES = 1712
+FRONT = -200  # One flat plane across both eyes, just clear of the muzzle.
 
 
 def sweep(sections, closed=False):
@@ -27,11 +28,6 @@ def sweep(sections, closed=False):
             mesh.faces.new((a[i-1], a[i], b[i], b[i-1]))
 
 
-def front(x, h):
-    # Wrap around the temples and pitch the lower rim forward over the muzzle.
-    return -204 + .0022*x*x + .135*h
-
-
 def rim(outer, inner):
     """Matching outside and inside contours. Chamfer the front of both edges."""
     assert len(outer) == len(inner)
@@ -40,29 +36,35 @@ def rim(outer, inner):
         for (x, h), (u, v) in zip(outer, inner):
             def point(t, inset):
                 a, b = x + (u-x)*t, h + (v-h)*t
-                return (side*a, front(a, b) + inset, EYES + b)
+                return (side*a, FRONT + inset, EYES + b)
 
             sections.append([point(0, 11), point(0, 2), point(.15, 0),
                              point(.85, 0), point(1, 2), point(1, 11)])
         sweep(sections, closed=True)
 
 
-def bridge(half):
-    # Each station gives the distance from the centre, bottom and top.
-    stations = [(-x, lo, hi) for x, lo, hi in half[:0:-1]] + half
-    sweep([[(x, front(x, h)+d, EYES+h) for h, d in
+def front_bar(stations):
+    # Stand 1 mm proud of the rims to avoid coplanar faces at the joints.
+    sweep([[(x, FRONT+d, EYES+h) for h, d in
             ((lo, 10), (lo, 2), (lo+2, -1), (hi-2, -1), (hi, 2), (hi, 10))]
            for x, lo, hi in stations])
 
 
+def bridge(half):
+    # Each station gives the distance from the centre, bottom and top.
+    front_bar([(-x, lo, hi) for x, lo, hi in half[:0:-1]] + half)
+
+
 def temples(start, height):
-    # Flared endpieces at the hinges, then taper into the fur behind each ear.
+    # Square endpieces. The arms run straight back from the hinges, then
+    # turn into the fur behind each ear.
     for side in (-1, 1):
+        front_bar([(side*start, height-12, height+12),
+                   (side*179, height-10, height+10),
+                   (side*200, height-10, height+10)])
         rows = []
         for x, y, dx, dy, h, half in [
-                (start, front(start, height)+5, 0, 6, height, 10),
-                (177, -126, 2, 8, height, 12), (190, -111, 5, 5, height, 11),
-                (194, -91, 6, 0, height, 10), (194, 4, 5, 0, 17, 8),
+                (194, FRONT+8, 5, 0, height, 9), (194, 4, 5, 0, height, 8),
                 (185, 50, 5, -2, 12, 8), (152, 81, 3, -4, -9, 6)]:
             rows.append([(side*(x+dx*t), y-dy*t, EYES+h+z) for t, z in
                          ((-1, -half), (.7, -half), (1, 2-half), (1, half-2), (.7, half), (-1, half))])
