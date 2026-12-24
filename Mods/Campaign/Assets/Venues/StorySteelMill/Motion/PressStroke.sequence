@@ -1,0 +1,65 @@
+{
+ "Version": 1,
+ "Name": "PressStroke",
+ "FrameRate": 30,
+ "DurationFrames": 30,
+ "Tracks": [
+  {
+   "Binding": "Die",
+   "Component": "Transform",
+   "Property": "Position",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0,
+      2.87,
+      0,
+      0
+     ]
+    },
+    {
+     "Frame": 2,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0,
+      2.87,
+      0,
+      0
+     ]
+    },
+    {
+     "Frame": 14,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0,
+      4.22,
+      0,
+      0
+     ]
+    },
+    {
+     "Frame": 23,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0,
+      4.22,
+      0,
+      0
+     ]
+    },
+    {
+     "Frame": 30,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0,
+      2.87,
+      0,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

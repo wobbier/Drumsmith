@@ -137,12 +137,20 @@ def tour_drop():
     magick(out(name), "-fill", "rgb(236,104,22)", *teeth, "-draw", f"circle {cx},{cy} {cx + r0 + 4},{cy}",
            "-fill", "rgb(10,10,12)", "-draw", f"circle {cx},{cy} {cx + 150},{cy}", out(name))
     magick(out(name), "-fill", "rgb(236,104,22)", "-draw", "polygon " + " ".join(f"{1024 + (x - 1025) * .75:.0f},{cy + (y - 470) * .75:.0f}" for x, y in
-           [(880,380),(1170,380),(1130,440),(1090,440),(1090,520),(1150,560),(900,560),(960,520),(960,440),(900,420)]),
+           [(880, 380), (1170, 380), (1130, 440), (1090, 440), (1090, 520), (1150, 560), (900, 560), (960, 520), (960, 440), (900, 420)]),
            out(name))
-    magick(out(name), "-font", BOLD, "-pointsize", 190, "-fill", "rgb(236,104,22)", "-gravity", "south",
-           "-annotate", "+0+150", "STEEL MILL TOUR", out(name))
-    magick(out(name), "-font", COND, "-pointsize", 64, "-fill", "rgb(150,180,215)", "-gravity", "south",
-           "-annotate", "+0+60", "ONE NIGHT  /  FIVE BANDS  /  ONE KIT", out(name))
+    # Keep the lockup inside the two forge presses even from the pit corners.
+    for side in (-1, 1):
+        for k in range(3):
+            x = cx + side * (270 + k * 21)
+            y = cy + k * 32
+            end = cx + side * (790 - 62 * k)
+            magick(out(name), "-fill", "rgb(176,71,19)", "-draw",
+                   f"polygon {x},{y} {end},{y} {end-side*13},{y+15} {x},{y+15}", out(name))
+    magick(out(name), "-font", BOLD, "-pointsize", 120, "-fill", "rgb(236,104,22)", "-gravity", "south",
+           "-annotate", "+0+192", "STEEL MILL TOUR", out(name))
+    magick(out(name), "-font", COND, "-pointsize", 45, "-fill", "rgb(150,180,215)", "-gravity", "south",
+           "-annotate", "+0+126", "ONE NIGHT  /  FIVE BANDS  /  ONE KIT", out(name))
     # Scuffs: the drop has done forty nights in sheds like this one.
     scuffs = []
     import random

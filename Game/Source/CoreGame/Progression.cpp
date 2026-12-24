@@ -376,6 +376,10 @@ void Progression::LoadStory( const json& inRoot )
                 {
                     song.GuestCast.push_back( { guest.value( "Seat", std::string() ), guest.value( "Body", std::string() ), guest.value( "Clothes", std::string() ) } );
                 }
+                for( const json& cameo : Entries( value, "NotSelected" ) )
+                {
+                    song.NotSelected.push_back( { cameo.value( "Seat", std::string() ), cameo.at( "Id" ).get<std::string>() } );
+                }
                 set.Songs.push_back( std::move( song ) );
             }
         }

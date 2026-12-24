@@ -1697,13 +1697,13 @@ TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items
             CHECK( progression.StorySongOpen( set, song, profile ) == ( &set == &progression.StorySets().front() && song == 0 ) );
             CHECK_FALSE( progression.StorySongBeaten( set, song, profile ) );
             // An invalid body or outfit drops the guest when the show is booked.
-            CHECK( GigSession::MakeStage( set, song ).Guests.size() == set.Songs[song].GuestCast.size() );
+            CHECK( GigSession::MakeStage( set, song, &profile ).Guests.size() == set.Songs[song].GuestCast.size() );
         }
     }
 }
 
 
-TEST_CASE( "Story: Steel Mill trios fill open seats and keep the saved lineup" )
+TEST_CASE( "Story: Steel Mill trios fill open seats, keep the saved lineup and bring the visiting bassist for one song" )
 {
     std::filesystem::path root = std::filesystem::current_path();
     while( !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path() )
@@ -1727,7 +1727,7 @@ TEST_CASE( "Story: Steel Mill trios fill open seats and keep the saved lineup" )
     for( int song = 0; song < 5; ++song )
     {
         CAPTURE( song );
-        const auto stage = GigSession::MakeStage( *mill, song );
+        const auto stage = GigSession::MakeStage( *mill, song, &profile );
         REQUIRE( stage.Guests.size() == 3 );
         std::set<int> playing;
         for( const auto& guest : stage.Guests )
@@ -1736,6 +1736,8 @@ TEST_CASE( "Story: Steel Mill trios fill open seats and keep the saved lineup" )
             looks.emplace( guest.Body, guest.Skin );
         }
         CHECK( playing == seats );
+        CHECK_FALSE( stage.Has( "cameo_jules" ) );
+        CHECK_FALSE( stage.Has( "cameo_ness" ) );
     }
     CHECK( looks.size() == 15 );
     // A booked show has all three hires. Use the same body with different skins
@@ -1757,7 +1759,7 @@ TEST_CASE( "Story: Steel Mill trios fill open seats and keep the saved lineup" )
     for( int song = 0; song < 5; ++song )
     {
         CAPTURE( song );
-        const auto stage = GigSession::MakeStage( *mill, song );
+        const auto stage = GigSession::MakeStage( *mill, song, &booked );
         VenuePlan plan;
         plan.Members[VenueData::Keys].Present = false;
         VenueShow::CastBand( band, plan, {}, stage, roster );
@@ -1780,25 +1782,34 @@ TEST_CASE( "Story: Steel Mill trios fill open seats and keep the saved lineup" )
         }
     }
     profile.BandMembers["bass"] = "ness";
-    const auto secondSong = GigSession::MakeStage( *mill, 1 );
+    const auto withJules = GigSession::MakeStage( *mill, 1, &profile );
+    CHECK( withJules.AtCue.count( "cameo_jules" ) == 1 );
+    CHECK_FALSE( withJules.Has( "cameo_ness" ) );
     VenuePlan plan;
     const auto partial = BandRoster::Members( progression, profile );
-    VenueShow::CastBand( band, plan, {}, secondSong, partial );
+    VenueShow::CastBand( band, plan, {}, withJules, partial );
     REQUIRE( partial.size() == 2 );
     for( const auto& member : partial )
     {
         CHECK( band.Picks[BandRoster::StageMember( member.Seat )].Model == member.Body );
     }
-    for( const auto& guest : secondSong.Guests )
+    for( const auto& guest : withJules.Guests )
     {
         if( guest.Member != VenueData::Bass ) CHECK( band.Picks[guest.Member].Model == guest.Body );
     }
+    profile.BandMembers["bass"] = "jules";
+    const auto withNess = GigSession::MakeStage( *mill, 1, &profile );
+    CHECK( withNess.AtCue.count( "cameo_ness" ) == 1 );
+    CHECK_FALSE( withNess.Has( "cameo_jules" ) );
+    const auto next = GigSession::MakeStage( *mill, 2, &profile );
+    CHECK( next.Flags.count( "sheet_two" ) == 1 );
+    CHECK_FALSE( next.Has( "cameo_ness" ) );
     auto broken = *mill;
     auto& cast = broken.Songs.front().GuestCast;
     cast[0].Seat = BandRoster::kPlayerSeat;
     cast[1].Body = "missing";
     cast[2].Clothes = "missing";
-    CHECK( GigSession::MakeStage( broken, 0 ).Guests.empty() );
+    CHECK( GigSession::MakeStage( broken, 0, &profile ).Guests.empty() );
 }
 
 

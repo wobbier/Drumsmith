@@ -139,7 +139,7 @@ struct ProgressionStorySong
     // kind: "sheetmusic", "chartgen", "original"; TrackDatabase::EffectiveVersion). Empty: the
     // one the player's chart preference and the song's default pick.
     std::string Version;
-    // A continuous show: the venue plays on at least this long after the song's last note before
+    // The venue plays on at least this long after the song's last note before results or
     // the next song takes over, however short the recording's tail is (the wreck burning, the
     // bodies on the road). Its moments can land in it ("last_note+6"). 0: as the recording ends.
     double OutroSeconds = 0.0;
@@ -148,12 +148,18 @@ struct ProgressionStorySong
     // on to its end and the venue has the rest of it to itself (the player watches). Empty: the
     // whole chart.
     std::string NotesUntil;
-    // A touring act can fill these vacant seats for this song.
+    // A touring act can fill these vacant seats for this song. A candidate who
+    // lost their audition may watch from the wing on this song's cue.
     struct Guest
     {
         std::string Seat, Body, Clothes;
     };
+    struct Cameo
+    {
+        std::string Seat, Id;
+    };
     std::vector<Guest> GuestCast;
+    std::vector<Cameo> NotSelected;
 };
 
 // A booking of story mode (Design/Story-Mode-Setlists.md): five songs at one venue, opened one

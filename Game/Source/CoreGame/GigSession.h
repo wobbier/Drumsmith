@@ -59,7 +59,7 @@ public:
     // songs before it from the start, its own at its cue. A song out of range clears it.
     static void StageStory( const ProgressionStorySet& inSet, int inSong );
     // What StageStory stages: the flags set before inSong of inSet, and its own cue and moments.
-    static VenueRegistry::StoryStage MakeStage( const ProgressionStorySet& inSet, int inSong );
+    static VenueRegistry::StoryStage MakeStage( const ProgressionStorySet& inSet, int inSong, const PlayerProfile* inProfile = nullptr );
     // Plays from song inSong instead (the gig board's song rows). False when there is no such
     // song, or it is a story song that isn't open (SongOpen). inForce skips that check and takes
     // the locks off for the rest of the session (the debug menu's song buttons, --story-song):

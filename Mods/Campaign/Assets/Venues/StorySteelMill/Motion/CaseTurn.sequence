@@ -1,0 +1,82 @@
+{
+ "Version": 1,
+ "Name": "CaseTurn",
+ "FrameRate": 30,
+ "DurationFrames": 39,
+ "Tracks": [
+  {
+   "Binding": "Swivel",
+   "Component": "Transform",
+   "Property": "Rotation",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0.0,
+      1.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "Frame": 32,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0.0,
+      -0.0436194,
+      0.0,
+      0.9990482
+     ]
+    },
+    {
+     "Frame": 39,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "Binding": "Roll",
+   "Component": "Transform",
+   "Property": "Position",
+   "Keys": [
+    {
+     "Frame": 0,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    {
+     "Frame": 32,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0.36,
+      0,
+      -0.47,
+      0
+     ]
+    },
+    {
+     "Frame": 39,
+     "Interpolation": "SmoothStep",
+     "Value": [
+      0.35,
+      0,
+      -0.45,
+      0
+     ]
+    }
+   ]
+  }
+ ]
+}

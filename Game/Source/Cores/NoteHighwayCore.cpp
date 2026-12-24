@@ -4837,7 +4837,12 @@ void NoteHighwayCore::Update( const UpdateContext& context )
     else if( m_songState == SongState::Playing && ( m_practiceDone || judgeTime > lastWindowMs ) )
     {
         const double lengthMs = static_cast<double>( m_currentTrackPack.GetLength() );
-        if( m_practiceDone || !m_currentTrackPack.IsPlaying() || m_songTimeMs > lengthMs + 2000.0 )
+        // A last song or a standalone story booking goes straight to results,
+        // bypassing UpdateShowTail. Give its closing shot the same minimum tail.
+        const GigSession& gig = GigSession::GetInstance();
+        const auto* song = !HasNoStakes() && gig.CurrentTrack() == m_trackIndex ? gig.CurrentStorySong() : nullptr;
+        const bool inOutro = song && song->OutroSeconds > 0.0 && m_songTimeMs < m_lastNoteMs + song->OutroSeconds * 1000.0;
+        if( m_practiceDone || ( !inOutro && ( !m_currentTrackPack.IsPlaying() || m_songTimeMs > lengthMs + 2000.0 ) ) )
         {
             // A practice loop that runs to the song's end, on a recording that stops before the
             // loop's own end comes round: the pass is over all the same, and the next one starts.

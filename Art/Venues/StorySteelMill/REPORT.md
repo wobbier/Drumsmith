@@ -1,69 +1,43 @@
-# StorySteelMill: report
+# One Night on the Steel Mill Tour
 
-Set 10, "One Night on the Steel Mill Tour" (`s10-steel-mill`). Venue id `StorySteelMill`.
-`python3 Tools/Venues/check_venue.py Assets/Venues/StorySteelMill`: ok (1824 entities).
-
-## Files
-
-- `Tools/Venues/make_story_steel_mill.py`: the generator. It is deterministic. `--textures` redraws the PNGs, and the generator also redraws them when they are missing.
-- `Tools/Venues/story_steel_mill_textures.py` draws the textures with ImageMagick: set sheets 1-5, the DRUMS road-case stencil, the STEEL MILL TOUR drop, the ROLLING MILL No. 3 header plate, the changeover board, hazard stripes, the crane's SWL plate, corrugated wall and mill windows. The PNGs are stored flipped vertically because the cube faces sample them that way. Each redraw deletes the stale `.dds` twin.
-- `Tools/Venues/story_steel_mill_people.py` builds rigid figures from the crowd's low pieces, re-skinned with each character's manifest atlas. It also writes five looping Sequences: WingNod, WingSway, HornsUp, Wave and Point.
-- `Assets/Venues/StorySteelMill/` holds `venue.json`, `StorySteelMill.lvl`, `Preview.jpg`, `Textures/`, `Motion/`, `Models/People/<Body>_<atlas>/` (copied crowd pieces with their own `.mtl`) and `Models/README.md` (provenance; the owner's Synty licence). The ambience is the shared `Assets/Sounds/crowd.mp3`.
-- `Art/Venues/StorySteelMill/Previews/` holds the previews. `NEEDS.md` holds the framework requests.
+The campaign books `StorySteelMill` for `s10-steel-mill`. [Watch the in-game reel](Previews/SteelMillTour.mp4) or compare the [opening](Previews/wide_song1_start.png), [third act](Previews/wide_song3.png) and [finale](Previews/wide_song5_end.png). The five lamps above the stage count the acts. The sheets on the drum riser carry each act's name, colour and handwritten notes.
 
 ## The room
 
-A festival stage stands inside a decommissioned rolling mill.
+The [arrival](Previews/arrive.png) starts at the rolling door, travels up the aisle to the right of the sound booth and rises over the floor. The crane bridge carries the cab and ladle above the pit. A guarded roller line runs along the right wall. Opposite it, the coil store sits below a gallery with a staircase and railings.
 
-- **Walls and roof:** I-section columns run down both corrugated walls, with crane runways on corbels. Roof trusses carry a shallow gable roof with skylights. The roof casts no shadow, so the moon gets in. High mill windows glow steel-blue, and sodium high-bay lamps hang under the trusses.
-- **Cranes:** there are two gantry cranes.
-  - The rusted crane over the stage carries both lighting trusses on chains.
-  - The yellow crane over the pit hangs an old ladle full of orange light. The ladle drips sparks all night and pours a burst on peaks (a `VenueAccent` particle system).
-- **Mill dressing:** down the right wall, a roller table runs through two rusted roll stands with a glowing slab on it. On the left are steel coils, scrap skips and a catwalk crowd.
-- **Stage:** a rusted girder portal frames the stage, with the ROLLING MILL No. 3 plate on it. Line arrays hang either side, subs sit on the floor, there is a steel barricade, and front of house stands mid-floor.
-- **Changeover wing:** stage left (the crowd's left), on the same deck. It has work tubes, a worklight, road-case stacks and a changeover board naming the five acts. All the band names are made up.
+The seven crowd areas request 1,123 people. The [view from the kit](Previews/audience.png) shows the rail, circle pit, rear floor and gallery. A full-detail test placed 110 posed figures at the barrier and 1,009 instanced spectators. Placement leaves room for the pit, the mix platform, the aisle and the two drive motors. The operators at the console are separate from the audience.
 
-## What each flag does
+The two presses strike on alternate beats. Each stroke holds against the hot billet, lifts and drops again. The chart controls steam, cutting sparks and four apron jets. On a peak, the [ladle](Previews/pour.png) tips through its trunnions and pours sparks from its moving spout, then rights itself over eight beats. The molten surface stays level. The moon casts the room's single shadow map. The show controls 31 lights.
 
-| Flag | Change |
-|------|--------|
-| `sheet_one` | Sheet 1 (white, SLAG CHOIR) is taped to the riser face by the floor tom. Act lamp 1 of five on the portal header comes on (amber glow and a light). |
-| `sheet_two` | Sheet 2 (blue) and lamp 2. The opener's bass player stands in the wing with a white towel round their neck, beside their case. |
-| `sheet_three` | Sheet 3 and lamp 3. The first two acts watch from the wing, with a roll of gaffer tape on the wing monitor. The crew stop clearing: the dolly with a case and the KEEP CLEAR A-frame leave, and stools, a cooler and cans arrive. |
-| `sheet_four` | Sheet 4 and lamp 4. A yellow tripod work lamp comes on beyond the sheets with the big drum case under it, stencil turned to the back wall. The mill crew chief points at it, and act 3 joins the wing. |
-| `case_faces_house` | The case turns into the work light, with an extra key light on it, so "DRUMS / HOUSE KIT - STEEL MILL TOUR" and the five bands' tape read from the house. Sheet 5 and lamp 5 arrive. The singers of acts 1-4 leave the wing and come out beside the sheets (horns up or waving). Act 4's bass and guitar take their place in the wing. |
+## Changeovers
 
-The five act lamps across the top of the portal are the wide-shot read of the sheets. The sheets themselves sit lower-centre on the riser face.
+The drummer keeps the [house kit](Previews/drummer.png). Hired musicians take their usual spots. Each of the five touring trios supplies stand-ins for any open spots on its song and appears in its own clothes in the wing.
 
-## Band, crowd, cameras, lights
+| Song | Cue | Shot and action |
+| --- | --- | --- |
+| 1 | `drums_in` | Start on the first sheet and rise to the drummer. |
+| 2 | `Chorus 1` or `first_chorus` | Push into the wing to find the opener's bassist wearing a towel. If the player hired Ness, [Jules](Previews/jules.png) brings the café case. If the player hired Jules, [Ness](Previews/ness.png) joins the tech with a white strap on the case. The guest leaves after this song. |
+| 3 | `verse` | Track across the first two bands. The dolly and sign give way to stools and a cooler. A tape roll appears on the wedge. |
+| 4 | `solo` | The third act joins the [wing](Previews/wing_song4.png). The crew chief points out a [case under the work lamp](Previews/worklight.png), still facing away. |
+| 5 | `last_note` | The same case turns on its casters over 1.3 seconds. Pull back past the [DRUMS stencil and returning singers](Previews/beat.png) to include the fifth singer at the mic and all five sheets. The booking reserves 5.6 seconds before results. |
 
-- **Spots** match OnStage: Drummer on the riser, Bass, Guitar and Vocals. There is no Keys spot.
-- The drummer keeps the [house kit](Previews/drummer.png). Hired musicians take their usual spots. Each of the five touring trios supplies stand-ins for any open spots on its song and appears in its own clothes in the wing.
-- **Crowd** is about 890 heads:
-  - 96 Posed figures in the pit, with DanceFloor on.
-  - Mob areas on the pit edges, the floor, and around and behind front of house.
-  - 32 on the catwalk.
-- **Cameras:**
-  - Wide `mill-wide`, Crane `crane-over-the-pit`, Desk `foh-long-lens` and Close `kit-close`.
-  - Custom shots: `the-sheets-and-the-case`, `from-the-wing`, `the-wing-from-the-house`, `catwalk` and `ladle-and-girders`.
-  - An `arrival/01..06` walk comes in through the rolling door, under the ladle, to the barricade.
-- **Lights:** 31 `VenueShowLight`s:
-  - 8 Wash, 8 Beam, 4 Spot, 4 Blinder and 6 Strobe.
-  - 1 Static: the moon, a directional light and the only shadowed light.
-  - The other 31 lights are plain practicals: the ladle, slab heat, high-bays, column uplights, drop wash, wing tubes and worklight, house fills, plus the story lights (five act lamps, the work lamp and the key on the case). No show light is under a story group.
+The 44 camera markers include eight arrival points and 17 story points. The other 19 cover the stage, kit, wings, crowd and machinery. The wing and case cutaways become available with their story props. The first four story moves leave room for the playable highway.
 
-## Previews (960x540)
+## Rebuild and check
 
-- `wide_song1_start.png`: the empty mill stage as the set opens, with no sheets and dark lamps.
-- `wide_song3.png`: three sheets and three lamps lit, with people in the wing.
-- `wide_song5_end.png`: the payoff, with all five lamps lit, the singers out and the case lit. It is also `Preview.jpg`.
-- `drummer.png`: the house kit on the riser rug.
-- `beat.png`: the five sheets, the four singers, the DRUMS case under the work lamp, and the wing full of bands.
-- `wing_song4.png`: the wing from the house at song 4, with the case still turned away and the changeover board.
+Run these commands from the project root.
 
-## What I couldn't do, and known issues
+```sh
+python3 -B Tools/Venues/make_story_steel_mill.py
+python3 -B Tools/Venues/check_venue.py Mods/Campaign/Assets/Venues/StorySteelMill
+python3 -B -m unittest discover -s Tools/Venues -p 'test_story_steel_mill.py'
+```
 
-- **Stale textures in four previews.** `wide_song1_start`, `wide_song3`, `drummer` and `wing_song4` were shot while a stale cooked `.dds` was still in use. Their header and drop text shows upside down. The cooked twins have since been rebuilt and `beat` / `wide_song5_end` show it correctly. I did not reshoot the four to stay inside the capture budget. The drum rug was scaled down after `drummer.png` was taken.
-- **Wing camera blocked.** In `wing_song4.png` the portal column partly blocks the wing. The `the-wing-from-the-house` camera has since been moved to clear it, but that version was not captured.
-- **No cameos.** The conditional song-2 cameos (Jules, Ness) are not built, because story groups can't see audition choices (see `NEEDS.md`).
-- **No real-GPU check.** The scene has 62 lights and haze, and has only been seen in headless lavapipe.
+Use `--textures` with the generator to redraw the paint with ImageMagick 7. The adjacent `story_steel_mill_*.py` modules build the models, cast, motion, camera paths and textures. After changing the campaign manifest, regenerate the story data with `python3 -B Tools/Story/make_story.py`. The venue scene and assets live in `Mods/Campaign/Assets/Venues/StorySteelMill`.
+
+For a booked run, use `--gig s10-steel-mill --story-song 5` from the main menu. For a gameplay preview with a test chart, use `--venue StorySteelMill --story s10-steel-mill --story-song 2 --story-cue-at 14`. Use `--venue-shot spot:peak/01` to inspect the pour.
+
+The installed charts triggered the five story moves at 6.9, 69.6, 53.5, 142.2 and 264.8 seconds respectively. The second cue looks for the capitalized `Chorus 1` prefix in `Chorus 1A`, then falls back to the generic first chorus on other charts.
+
+The silent reel uses fixed-step, 960×540 Vulkan captures at 24 fps with a 120 BPM test chart. The shots are edited together and cue times are shortened for review. A separate autoplay check used the campaign's last-note cue with the recording ending 50 ms after that note.

@@ -78,7 +78,7 @@ def song(entry):
         out["Moments"] = moments
     if scene_there(entry.get("Venue")):
         out["Venue"] = entry["Venue"]
-    # A continuous show holds the venue this long after the last note before the next song.
+    # Hold the venue this long after the last note before results or the next song.
     if entry.get("OutroSeconds"):
         out["OutroSeconds"] = entry["OutroSeconds"]
     # The chart stops at this cue: no notes after it in this set (the player watches the rest).
@@ -106,7 +106,7 @@ def meter(entry):
     return {key: block[key] for key in METER_KEYS if key in block}
 
 
-def stage_cast(entry, song_data, characters):
+def stage_cast(entry, song_data, characters, seats):
     """Export stand-ins for open seats. The Drive In's electronics rig uses the keys spot."""
     for role, name in entry.get("GuestCast", {}).items():
         seat = "keys" if role == "guest-electronics" else role.removeprefix("guest-")
@@ -115,9 +115,14 @@ def stage_cast(entry, song_data, characters):
         look = characters[name]["Look"]
         song_data.setdefault("GuestCast", []).append({
             "Id": name, "Seat": seat, "Body": look["Body"], "Clothes": look["Clothes"]})
+    for cameo in entry.get("Cameos", []):
+        name = cameo["Character"]
+        if cameo["If"] != "not_selected" or name not in seats:
+            sys.exit(f"{entry['Title']}: expected a not_selected audition candidate for {name}")
+        song_data.setdefault("NotSelected", []).append({"Id": name, "Seat": seats[name]})
 
 
-def story_set(entry, characters):
+def story_set(entry, characters, seats):
     reward = entry.get("Reward") or {}
     requires = entry.get("Requires") or {}
     out = {
@@ -136,7 +141,7 @@ def story_set(entry, characters):
     # Opt in per set. Some venues still supply their own baked-in guest musicians.
     if entry.get("StageCast"):
         for source, target in zip(entry["Songs"], out["Songs"]):
-            stage_cast(source, target, characters)
+            stage_cast(source, target, characters, seats)
     out["Rewards"] = [reward["Item"]] if reward.get("Item") else []
     for key in ("Credits", "PostCredits", "OneSitting", "Continuous"):
         if entry.get(key):
@@ -180,10 +185,15 @@ def main():
         manifest = json.load(f)
     sets = manifest["Sets"]
     characters = {c["Id"]: c for c in manifest.get("Characters", [])}
+    seats = {}
+    for audition_data in manifest.get("Auditions", []):
+        for candidate in audition_data.get("Candidates", []):
+            characters[candidate["Id"]] = candidate
+            seats[candidate["Id"]] = audition_data["Seat"]
     out = {
         "Generated": "by Tools/Story/make_story.py from Design/Story-Mode-Setlists.json: edit those, not this",
-        "Sets": [story_set(s, characters) for s in sets],
-        "ProposedSets": [story_set(s, characters) for s in manifest.get("ProposedSets", [])],
+        "Sets": [story_set(s, characters, seats) for s in sets],
+        "ProposedSets": [story_set(s, characters, seats) for s in manifest.get("ProposedSets", [])],
         "Auditions": [audition(a) for a in manifest.get("Auditions", [])],
         "Items": [item(s) for s in sets if (s.get("Reward") or {}).get("Item")],
     }

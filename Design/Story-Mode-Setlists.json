@@ -2030,7 +2030,7 @@
           "PlayingNote": "The opening drum figure has to establish the pulse before the voices enter.",
           "StateBefore": [],
           "Cue": {
-            "On": "intro",
+            "On": "drums_in",
             "Shot": "band",
             "Do": "The first set sheet is taped to the riser. The opener’s singer walks to the mic on the drum entrance. Bare mill girders frame the crowd behind them."
           },
@@ -2065,7 +2065,7 @@
             "sheet_one"
           ],
           "Cue": {
-            "On": "first_chorus",
+            "On": "section:Chorus 1|first_chorus",
             "Shot": "wide",
             "Do": "A blue sheet joins the first. The opening act’s bass player stays in the wing with a towel around their neck. The next act takes the lights."
           },
@@ -2187,6 +2187,7 @@
             "https://open.spotify.com/track/4A1jq5W97gi5ok44CgZiab"
           ],
           "PlayingNote": "Sustained fast kicks and thrash accents close the shift on the house kit.",
+          "OutroSeconds": 5.6,
           "StateBefore": [
             "sheet_one",
             "sheet_two",
@@ -2194,7 +2195,7 @@
             "sheet_four"
           ],
           "Cue": {
-            "On": "song_end",
+            "On": "last_note",
             "Shot": "wide",
             "Do": "After the cutoff, all five singers come out beside the five sheets. The case turns into the work light so the name on it reads from the back rows."
           },

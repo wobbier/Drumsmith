@@ -454,7 +454,7 @@ A metal package tour needs one drummer for five changeovers. Each act gets one s
 
 1. Alexisonfire — [This Could Be Anywhere In The World](https://open.spotify.com/track/0pmdgnrTrUUR60u69LE5GR). The opening drum figure has to establish the pulse before the voices enter.
 
-   **Intro · band shot.** The first set sheet is taped to the riser. The opener’s singer walks to the mic on the drum entrance. Bare mill girders frame the crowd behind them.
+   **Drum entrance · band shot.** The first set sheet is taped to the riser. The opener’s singer walks to the mic on the drum entrance. Bare mill girders frame the crowd behind them.
 
    **Alternates.** Alexisonfire — [Boiled Frogs](https://open.spotify.com/track/3DkKnCfBZUpPJCCxJ5MhJ4) or Alexisonfire — [Drunks, Lovers, Sinners And Saints](https://open.spotify.com/track/0kmy5uZgh0RihS6hUxbHF8).
 
@@ -478,7 +478,7 @@ A metal package tour needs one drummer for five changeovers. Each act gets one s
 
 5. Bullet For My Valentine — [Scream Aim Fire](https://open.spotify.com/track/4wLjoYQXQ44tgllqYjiCPL). Sustained fast kicks and thrash accents close the shift on the house kit.
 
-   **Song end · wide shot.** After the cutoff, all five singers come out beside the five sheets. The case turns into the work light so the name on it reads from the back rows.
+   **Last note · wide shot.** After the cutoff, all five singers come out beside the five sheets. The case turns into the work light so the name on it reads from the back rows.
 
    **Alternates.** Bullet For My Valentine — [Waking the Demon](https://open.spotify.com/track/5MQyCfrUIB7NPDKzWlc9hj) or Metallica — [Battery](https://open.spotify.com/track/4A1jq5W97gi5ok44CgZiab).
 

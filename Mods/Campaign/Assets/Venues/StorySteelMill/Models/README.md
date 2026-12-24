@@ -6,5 +6,7 @@ The people are the crowd's low pieces (`Assets/Models/People/Crowd/<Body>/*_Lo.o
 (`Assets/Models/Venue/PolygonTown_<atlas>.png`, referenced in place). Licence: the owner's Synty
 licence. Written by `Tools/Venues/story_steel_mill_people.py`; no geometry is changed.
 
-Everything else in the venue is engine primitives or models referenced in place from
-`Assets/Models/Venue/` (see that folder's README).
+The ironwork, forging presses, crane, trunk, bass cases, stage towel, mix console and
+pit barrier are original procedural models from `Tools/Venues/story_steel_mill_models.py`. They share Mill.png
+and the mesh and palette writer in `story_afterlife_mesh.py`. The remaining props
+and the sound crew and visitors use the game assets in place.

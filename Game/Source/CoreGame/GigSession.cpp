@@ -147,7 +147,7 @@ void GigSession::StageStory( const ProgressionStorySet& inSet, int inSong )
 }
 
 
-VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSet, int inSong )
+VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSet, int inSong, const PlayerProfile* inProfile )
 {
     VenueRegistry::StoryStage stage;
     if( inSong < 0 || inSong >= static_cast<int>( inSet.Songs.size() ) )
@@ -208,6 +208,17 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
         if( member >= 0 && guest.Seat != BandRoster::kPlayerSeat && BandRoster::BodyWears( body, skin ) )
         {
             stage.Guests.push_back( { member, body, skin } );
+        }
+    }
+    // A pending audition has no runner-up. These flags never carry to the
+    // next song, even when the principal changeover flag stays set.
+    for( const auto& cameo : song.NotSelected )
+    {
+        const auto& seats = ( inProfile ? *inProfile : PlayerProfile::GetInstance() ).BandMembers;
+        const auto hired = seats.find( cameo.Seat );
+        if( hired != seats.end() && !hired->second.empty() && hired->second != cameo.Id )
+        {
+            stage.AtCue.insert( "cameo_" + cameo.Id );
         }
     }
     for( const ProgressionStorySong::Moment& moment : song.Moments )
