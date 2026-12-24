@@ -513,6 +513,26 @@ TEST_CASE( "MIDI import: Phase Shift SysEx phrases open the hi-hat, put it under
 }
 
 
+TEST_CASE( "BeatGrid: a long intro can start two bars before any drum hit" )
+{
+    TrackData chart;
+    chart.m_bpm = 120.f;
+    CHECK( BeatGrid::DrumStart( chart ) == 0.0 );
+    chart.m_noteData.resize( 2 );
+    chart.m_noteData[0].m_triggerTime = 30.f;
+    chart.m_noteData[1].m_triggerTime = 4.f;
+    CHECK( BeatGrid::DrumStart( chart ) == 0.0 );
+    chart.m_noteData[1].m_triggerTime = 20.f;
+    CHECK( BeatGrid::DrumStart( chart ) == doctest::Approx( 16.0 ) );
+    // The first playable downbeat is rounded slightly earlier in the map.
+    chart.m_beats = { { 12.f, true }, { 15.f, true }, { 17.5f, true }, { 19.9999f, true } };
+    CHECK( BeatGrid::DrumStart( chart ) == doctest::Approx( 15.0 ) );
+    // Even on a fast chart leave enough time to read the notes.
+    chart.m_beats = BeatGrid::Generate( 240.f, 4, 0, 32 );
+    CHECK( BeatGrid::DrumStart( chart ) == doctest::Approx( 17.0 ) );
+}
+
+
 TEST_CASE( "BeatGrid: snapping follows a tempo change" )
 {
     // Two beats at 120 BPM, then beats a second apart.

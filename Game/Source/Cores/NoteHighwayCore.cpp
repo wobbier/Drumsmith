@@ -2,6 +2,7 @@
 #include <Components/Transform.h>
 #include "Events/GameEvents.h"
 #include "CoreGame/TrackList.h"
+#include "CoreGame/BeatGrid.h"
 #include "Engine/World.h"
 #include "Components/NoteTrigger.h"
 #include "Core/Assert.h"
@@ -249,6 +250,7 @@ void NoteHighwayCore::OnAddedToWorld()
         else if( event.TrackIndex >= 0 && event.TrackIndex < static_cast<int>( tracks.size() ) )
         {
             SetupTrack( PlayChart( event.TrackIndex, event.Version ), event.TrackIndex );
+            m_drumStartPending = event.StartAtDrums && m_drumStartMs > 0.0;
         }
         return true;
     } );
@@ -395,6 +397,7 @@ void NoteHighwayCore::OnStart()
                 PracticeSession::Request( request );
             }
             SetupTrack( PlayChart( index, CommandLine::GetString( "--play-version" ) ), index );
+            m_drumStartPending = CommandLine::Has( "--start-at-drums" ) && m_drumStartMs > 0.0;
         }
     }
     // --practice <lesson index> [--practice-bpm <bpm>] starts a practice lesson the same way.
@@ -520,6 +523,11 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     {
         PracticeSession::ClearRequest();
     }
+    const GigSession& session = GigSession::GetInstance();
+    m_drumStartPending = false;
+    m_drumStartMs = !inContinue && !inTrackData.m_practice && !m_calibrating && !m_songPractice.IsActive()
+                    && !m_guitar.IsActive() && !session.IsContinuous() && !session.RetryStartsOver()
+                    ? BeatGrid::DrumStart( inTrackData ) * 1000.0 : 0.0;
     // A play: the venue's ambience (a crowd waiting) runs through the load and count-in. A show
     // carries straight on: nobody is waiting.
     m_venueShow.SetAmbienceWanted( !inContinue );
@@ -2443,6 +2451,13 @@ void NoteHighwayCore::UpdateSongClock( float inDeltaTime )
         if( m_currentTrackPack.IsReady() )
         {
             m_songState = SongState::LeadIn;
+            if( m_drumStartPending )
+            {
+                m_drumStartPending = false;
+                m_countInMs = m_firstNoteMs;
+                SeekTo( m_drumStartMs, true );
+                break;
+            }
             // A practice loop goes straight to its count-in.
             if( m_practiceStartPending )
             {
@@ -3005,7 +3020,14 @@ double NoteHighwayCore::SongLengthMs() const
 }
 
 
-void NoteHighwayCore::SeekTo( double inTimeMs )
+bool NoteHighwayCore::CanRetryAtDrums() const
+{
+    // The first campaign performance plays the opening in full.
+    return m_drumStartMs > 0.0 && ( !GigSession::GetInstance().IsActive() || m_songTimeMs >= m_firstNoteMs );
+}
+
+
+void NoteHighwayCore::SeekTo( double inTimeMs, bool inDrumStart )
 {
     const double lengthMs = SongLengthMs();
     if( !m_trackData || lengthMs <= 0.0 || m_songState == SongState::Idle || m_songState == SongState::Loading || m_songState == SongState::Failed || m_songState == SongState::Finished )
@@ -3017,7 +3039,9 @@ void NoteHighwayCore::SeekTo( double inTimeMs )
     MarkPerformance( "seek", target );
     // Skipping ahead leaves notes unjudged, so the run's result isn't a fair one to keep. Going
     // back (a resume's run-up, a retry of a passage) is fine.
-    m_skippedAhead = m_skippedAhead || target > m_songTimeMs + 1000.0;
+    // A fresh start before the first playable note leaves every judgement intact.
+    const bool intro = inDrumStart && m_songState == SongState::LeadIn && target < m_firstNoteMs && !m_guitar.IsActive();
+    m_skippedAhead = m_skippedAhead || ( !intro && target > m_songTimeMs + 1000.0 );
     if( m_songState == SongState::LeadIn )
     {
         // (Stems a practice pass was holding for its lead-in are playing already.)

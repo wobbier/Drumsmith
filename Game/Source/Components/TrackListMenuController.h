@@ -43,7 +43,7 @@ private:
     void SelectTrack( int inTrackIndex );
     void PreviewTrack( int inTrackIndex );
     // Starts the song; false when LaunchTrack refused it (it is previewed instead).
-    bool PlayTrack( int inTrackIndex );
+    bool PlayTrack( int inTrackIndex, bool inStartAtDrums = false );
     // The details panel's PRACTISE: song practice of the campaign's next-up song (Lock::NextUp).
     void PractiseTrack( int inTrackIndex );
     void ToggleFavorite( int inTrackIndex );

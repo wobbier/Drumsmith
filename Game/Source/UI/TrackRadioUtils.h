@@ -64,7 +64,7 @@ public:
     // practice request (PracticeSession), so it can't turn this play into practice.
     // inVersion names one chart of a song with several (a version id or a chart kind); empty
     // plays the one the player's chart preference and the song's default pick.
-    static bool LaunchTrack( int inTrackIndex, TrackLaunch inHow = TrackLaunch::Library, const std::string& inVersion = {} );
+    static bool LaunchTrack( int inTrackIndex, TrackLaunch inHow = TrackLaunch::Library, const std::string& inVersion = {}, bool inStartAtDrums = false );
     // Whether the library or the radio may start the track: Progression::SongPlayable, or it is
     // the song a gig in progress is on.
     static bool CanLaunch( int inTrackIndex );

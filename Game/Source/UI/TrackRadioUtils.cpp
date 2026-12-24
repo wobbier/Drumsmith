@@ -287,7 +287,7 @@ std::string TrackRadioUtils::LockedLine( const ProgressionCampaignSong& inPlace 
 }
 
 
-bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow, const std::string& inVersion )
+bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow, const std::string& inVersion, bool inStartAtDrums )
 {
     const auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
     if( inTrackIndex < 0 || inTrackIndex >= static_cast<int>( tracks.size() ) )
@@ -313,12 +313,13 @@ bool TrackRadioUtils::LaunchTrack( int inTrackIndex, TrackLaunch inHow, const st
     TrackRadio::GetInstance().Stop();
     LoadSceneEvent event;
     event.Level = "Assets/Example.lvl";
-    event.Callback = [trackId, inTrackIndex, inVersion]()
+    event.Callback = [trackId, inTrackIndex, inVersion, inStartAtDrums]()
     {
         LaunchPlayTrackEvent play;
         play.TrackID = trackId;
         play.TrackIndex = inTrackIndex;
         play.Version = inVersion;
+        play.StartAtDrums = inStartAtDrums;
         play.Fire();
     };
     event.Queue();

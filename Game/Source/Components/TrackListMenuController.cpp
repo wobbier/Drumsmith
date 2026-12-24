@@ -13,6 +13,7 @@
 #include <Events/SceneEvents.h>
 #include "CoreGame/TrackList.h"
 #include "CoreGame/ChartAdvice.h"
+#include "CoreGame/BeatGrid.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/PracticeSession.h"
 #include "Events/GameEvents.h"
@@ -332,7 +333,7 @@ void TrackListMenuController::PopulateModel()
         indices.push_back( index );
     }
     ui->ModelEnsure( "song_library" );
-    for( const char* event : { "play", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise", "download_songs", "refresh_songs", "chart_pref", "play_version", "default_version", "open_card", "close_card", "open_options", "close_options", "options_go", "options_back", "jump", "list_key" } )
+    for( const char* event : { "play", "play_drums", "preview", "select", "sort", "filter", "toggle_filters", "back", "stats", "favorite", "favorites_only", "clear_search", "edit", "remove", "remove_confirm", "remove_cancel", "listen", "issue_filter", "perfect", "band_guitar", "band_difficulty", "practise", "download_songs", "refresh_songs", "chart_pref", "play_version", "default_version", "open_card", "close_card", "open_options", "close_options", "options_go", "options_back", "jump", "list_key" } )
         ui->ModelRegisterEvent( "song_library", event );
     if( !m_modelReady )
     {
@@ -362,6 +363,7 @@ void TrackListMenuController::PopulateModel()
         }
         ui->ModelSetNumber( "song_library", "detail_year", 0 );
         ui->ModelSetNumber( "song_library", "detail_notes", 0 );
+        ui->ModelSetNumber( "song_library", "detail_drum_start", 0 );
         ui->ModelSetNumber( "song_library", "detail_favorite", 0 );
         ui->ModelSetString( "song_library", "search", m_search );
         ui->ModelSetListCount( "song_library", "advice", 0 );
@@ -538,6 +540,16 @@ void TrackListMenuController::ShowCharts( int inTrackIndex )
     ui->ModelSetString( "song_library", "detail_charts", several ? "Charts: " + charts : std::string() );
     ui->ModelSetString( "song_library", "detail_chart_playing", several ? "Plays: " + TrackDatabase::ChartLabel( playing ) : std::string() );
     ui->ModelSetNumber( "song_library", "detail_notes", playing.m_noteCount );
+    if( m_cardOpen )
+    {
+        // Read the selected version only on opening the card or changing charts, never while scrolling.
+        TrackData chart = playing;
+        if( chart.m_noteData.empty() )
+        {
+            chart.LoadNoteData();
+        }
+        ui->ModelSetNumber( "song_library", "detail_drum_start", BeatGrid::DrumStart( chart ) > 0.0 );
+    }
     // The player's best: the song's, or with several charts the one that will play's own.
     const PlayerProfile& profile = PlayerProfile::GetInstance();
     const std::string key = TrackDatabase::FavoriteKey( track );
@@ -938,11 +950,11 @@ void TrackListMenuController::PreviewTrack( int inTrackIndex )
 }
 
 
-bool TrackListMenuController::PlayTrack( int inTrackIndex )
+bool TrackListMenuController::PlayTrack( int inTrackIndex, bool inStartAtDrums )
 {
     // A locked song (a campaign song not beaten yet) only plays on the radio: a click on its row
     // plays it there instead.
-    if( TrackRadioUtils::LaunchTrack( inTrackIndex ) )
+    if( TrackRadioUtils::LaunchTrack( inTrackIndex, TrackLaunch::Library, {}, inStartAtDrums ) )
     {
         return true;
     }
@@ -1023,10 +1035,10 @@ void TrackListMenuController::Update( float inDeltaTime )
     {
         const json arguments = json::parse( ui->ModelLastEventArgs( "song_library" ), nullptr, false );
         const int index = arguments.is_array() && !arguments.empty() && arguments[0].is_number() ? arguments[0].get<int>() : -1;
-        if( event == "play" )
+        if( event == "play" || event == "play_drums" )
         {
             // Refused (a locked song) the page stays.
-            if( PlayTrack( index ) ) return;
+            if( PlayTrack( index, event == "play_drums" ) ) return;
         }
         else if( event == "practise" ) { PractiseTrack( index ); return; }
         else if( event == "back" ) m_closeRequested = true;
@@ -1184,6 +1196,7 @@ void TrackListMenuController::OpenCard( int inTrackIndex )
     }
     SelectTrack( inTrackIndex );
     m_cardOpen = true;
+    ShowCharts( inTrackIndex );
     INFO_FMT( "[Library]", "card: %s", TrackDatabase::GetInstance().m_trackList.m_tracks[static_cast<size_t>( inTrackIndex )].m_trackName.c_str() );
     m_cardLand = 3;
     ui->ModelSetNumber( "song_library", "card_open", 1 );

@@ -8,6 +8,9 @@
 // carried on at the edge tempo before the first and after the last.
 namespace BeatGrid
 {
+    // Seconds into a loaded chart for Start at Drums. Zero keeps the full song.
+    double DrumStart( const TrackData& inTrack );
+
     struct Line
     {
         double Time = 0.0;

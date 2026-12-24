@@ -85,7 +85,8 @@
             </div>
             <!-- The card's list, in this order: PLAY (or what a locked song has instead), PRACTISE, FAVOURITE,
                  PREVIEW, STATS, REMOVE, LIST OPTIONS. card_land marks where a freshly opened card lands. -->
-            <button id="play-selected" class="detail-play" data-if="detail_lock != 1" data-attrif-autofocus="card_land > 0" data-event-click="play(selected)">PLAY</button>
+            <button id="play-selected" class="detail-play" data-if="detail_lock != 1" data-attrif-autofocus="card_land > 0" data-event-click="play(selected)">{{detail_drum_start && band_state != 2 ? 'PLAY FULL SONG' : 'PLAY'}}</button>
+            <button id="play-drums" class="detail-play practise secondary" data-if="detail_lock != 1 && detail_drum_start && band_state != 2" data-event-click="play_drums(selected)">START AT DRUMS</button>
             <!-- A campaign song not beaten yet plays on the radio only; the campaign's next one can be practised, like any
                  song the library plays (slowed down, looping sections, nothing recorded). -->
             <button id="practise-selected" class="detail-play practise" data-class-secondary="detail_lock != 1" data-if="detail_lock != 1 || detail_next_up > 0" data-attrif-autofocus="card_land > 0 && detail_lock == 1" data-event-click="practise(selected)">PRACTISE</button>

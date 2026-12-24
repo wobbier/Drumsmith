@@ -18,6 +18,7 @@ public:
     // The chart version to play (a version id or a chart kind, TrackDatabase::EffectiveVersion);
     // empty for the one the song plays by itself.
     std::string Version;
+    bool StartAtDrums = false;
     std::function<void( AudioSource* )> Callback;
 };
 

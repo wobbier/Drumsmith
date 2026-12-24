@@ -273,11 +273,12 @@ void InGameMenuController::Update( float inDeltaTime )
     if( !m_modelReady )
     {
         ui->ModelEnsure( "in_game" );
-        for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_empty_meter", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise",
+        for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "retry_drums", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_empty_meter", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise",
             "practice_open", "practice_back", "practice_go", "practice_speed", "practice_section", "practice_whole", "practice_restart", "practice_pitch", "practice_setup_again",
             "set_step", "player_step", "set_open", "set_close", "opt_tab", "opt_enter" } )
             ui->ModelRegisterEvent( "in_game", event );
         ui->ModelSetString( "in_game", "status", "" );
+        ui->ModelSetNumber( "in_game", "can_retry_drums", 0 );
         // Options: its two sections are tabs (opt_tab: 0 Game, 1 Graphics), the kit's list until
         // one is picked (opt_in), and the row whose choices are open under it ('' none).
         ui->ModelSetString( "in_game", "set_open", "" );
@@ -405,6 +406,9 @@ void InGameMenuController::Update( float inDeltaTime )
     const bool menuKey = MenuKeyPressed( GetEngine().GetInput() );
     const bool calibration = ui->ModelGetNumber( "in_game", "calibration" ) != 0;
     const bool gig = GigSession::GetInstance().IsActive() && ui->ModelGetNumber( "in_game", "gig" ) != 0;
+    const NoteHighwayCore* current = HighwayCore();
+    const bool canRetryDrums = current && current->CanRetryAtDrums();
+    ui->ModelSetNumber( "in_game", "can_retry_drums", canRetryDrums );
     if( finished && menuKey && gig )
     {
         // A gig's results: on to the next song, or home after the last.
@@ -546,7 +550,7 @@ void InGameMenuController::Update( float inDeltaTime )
                 LeaveGig();
             }
         }
-        else if( event == "retry" )
+        else if( event == "retry" || ( event == "retry_drums" && canRetryDrums ) )
         {
             // (A song practice run keeps its request: Retry and Restart practise again.)
             const int trackIndex = static_cast<int>( ui->ModelGetNumber( "in_game", "track_index" ) );
@@ -560,13 +564,14 @@ void InGameMenuController::Update( float inDeltaTime )
                 continue;
             }
             // The same chart again, whichever of the song's was up.
-            const NoteHighwayCore* highway = HighwayCore();
-            const std::string version = highway ? highway->TrackVersion() : std::string();
-            load.Callback = [trackIndex, practice, calibration, version]()
+            const std::string version = current ? current->TrackVersion() : std::string();
+            const bool startAtDrums = event == "retry_drums";
+            load.Callback = [trackIndex, practice, calibration, version, startAtDrums]()
             {
                 LaunchPlayTrackEvent play;
                 play.TrackIndex = trackIndex;
                 play.Version = version;
+                play.StartAtDrums = startAtDrums;
                 if( calibration )
                 {
                     play.TrackID = Calibration::kTrackId;

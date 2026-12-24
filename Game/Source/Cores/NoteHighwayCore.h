@@ -89,6 +89,7 @@ public:
 	// version id or a chart kind) when given, else the one a story set pins for it, else the
 	// player's chart preference and the song's default (TrackDatabase::PlayVersion).
 	TrackData& PlayChart( int inTrackIndex, const std::string& inRequested = {} ) const;
+	bool CanRetryAtDrums() const;
 	// The id of the chart being played (TrackData::VersionId); empty with no library song up.
 	// Retry asks for it again, so the same chart plays.
 	const std::string& TrackVersion() const { return m_trackVersion; }
@@ -380,7 +381,7 @@ private:
 	void SetDrumsAudible( bool inAudible );
 	// The debug scrubber: the song, the clock and the notes to inTimeMs (notes before it are
 	// cleared without counting, notes after it are armed again).
-	void SeekTo( double inTimeMs );
+	void SeekTo( double inTimeMs, bool inDrumStart = false );
 	// SeekTo for the debug scrubber and --seek: in song practice it also drops the pass in hand,
 	// and a jump out of the loop starts the loop over.
 	void ScrubTo( double inTimeMs );
@@ -429,6 +430,8 @@ private:
 	std::chrono::steady_clock::time_point m_songClockStamp{};
 	double m_lastNoteMs = 0.0;
 	double m_firstNoteMs = 0.0;
+	double m_drumStartMs = 0.0;
+	bool m_drumStartPending = false;
 	// What the countdown counts in to: the first note, or the chart's start marker when that
 	// comes first (TrackData::m_startTime).
 	double m_countInMs = 0.0;

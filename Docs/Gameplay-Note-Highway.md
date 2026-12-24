@@ -56,6 +56,12 @@ Speed is the chart's `NoteSpeed` times the player's **Highway Speed** (`GameSett
 
 Colours come from `PadUtils::GetNoteColor`, pushed away from grey (`Vivid`). A note shows its colour as a glow (`EmissiveColor`), since the scene has no lights; its material colour stays near white and only lights the pale base. Every colour goes through `Tint`, which applies it once the mesh's model has bound: binding (`Mesh::BindModelMesh`) rebuilds the material from the prefab's saved one, which would undo an earlier colour.
 
+### Starting at the drums
+
+For a song with at least 15 seconds before the first drum hit, the free play card offers **Play Full Song** and **Start at Drums**. The normal play action keeps the full recording. A campaign booking plays its opening in full. Once the first hit has arrived, the pause and results menus also offer a restart at the drums. Practice, calibration, a guitarist playing alongside the drummer and uninterrupted shows keep their own starts.
+
+`BeatGrid::DrumStart` counts back two measure lines before the selected chart’s first hit. It leaves at least three seconds to read the highway and uses eight beats if the chart has no usable bar markers. `NoteHighwayCore` moves the stems together as soon as they are ready. This initial position preserves every playable note and the run’s score eligibility. Debug scrubbing keeps its usual scoring rules. To check a chart directly, run the gameplay scene with `--play-track N --start-at-drums --highway-log`.
+
 ### Note shapes
 
 | Note | Shape |

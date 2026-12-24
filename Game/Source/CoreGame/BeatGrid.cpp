@@ -22,6 +22,35 @@ namespace
 }
 
 
+double BeatGrid::DrumStart( const TrackData& inTrack )
+{
+    if( inTrack.m_noteData.empty() )
+    {
+        return 0.0;
+    }
+    const auto first = std::min_element( inTrack.m_noteData.begin(), inTrack.m_noteData.end(),
+        []( const NoteData& a, const NoteData& b ) { return a.m_triggerTime < b.m_triggerTime; } );
+    const double hit = first->m_triggerTime;
+    if( hit < 15.0 || !std::isfinite( hit ) )
+    {
+        return 0.0;
+    }
+    // Ignore a downbeat on the hit itself, including rounding in imported beat maps.
+    // Keep at least three seconds to read the first notes even at a very fast tempo.
+    int measures = 0;
+    for( auto it = inTrack.m_beats.rbegin(); it != inTrack.m_beats.rend(); ++it )
+    {
+        if( it->m_measure && it->m_time < hit - 0.01 && ++measures >= 2 && hit - it->m_time >= 3.0 )
+        {
+            return std::max( 0.0, static_cast<double>( it->m_time ) );
+        }
+    }
+    // No bar markers. Count back eight beats using the tempo map or the song BPM.
+    const double beat = BeatOfTime( inTrack.m_beats, inTrack.m_bpm, hit );
+    return std::clamp( TimeOfBeat( inTrack.m_beats, inTrack.m_bpm, beat - 8.0 ), 0.0, hit - 3.0 );
+}
+
+
 double BeatGrid::BeatOfTime( const std::vector<BeatData>& inBeats, float inBpm, double inSeconds )
 {
     double beat = 0.0;
