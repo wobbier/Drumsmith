@@ -2,6 +2,7 @@
   "Duration": 257.904,
   "LeadIn": 8.0,
   "Credits": {
+    "take": { "Label": "THE BASEMENT", "Name": "Take one" },
     "creator": { "Label": "A GAME BY", "Name": "Mitch Andrews" },
     "thanks": { "Label": "SPECIAL THANKS", "Name": "Our first playtesters" },
     "home": { "Label": "WITH LOVE TO", "Name": "Everyone upstairs" }
@@ -9,17 +10,19 @@
   "Stops": [
     {
       "Set": "s01-basement",
-      "Through": 3,
+      "Through": 0,
       "Shots": [
         { "At": 0, "Land": "campaign_finale" },
-        { "At": 3.62, "Tag": "camcorder", "Land": "tape_rolling", "Label": "THE BASEMENT", "Name": "Take one" },
+        { "At": 2.00, "Tag": "finale/earbuds", "Focus": 0.75, "Right": true },
+        { "At": 3.62, "Tag": "finale/tally", "Land": "tape_rolling", "Focus": 1.03, "Credit": "take" },
+        { "At": 6.06, "Tag": "finale/first-bucket", "Focus": 0.74, "Credit": "take" },
         { "At": 8.31, "Seat": "drums", "Label": "DRUMS", "Right": true }
       ]
     },
     {
       "Hideout": "basement",
       "Shots": [
-        { "At": 16.35, "Tag": "hideout/band" }
+        { "At": 16.35, "Tag": "hideout/collection" }
       ]
     },
     {
@@ -103,16 +106,22 @@
       "Set": "s09-drive-in",
       "Shots": [
         { "At": 130.89, "Tag": "hillside-of-headlights" },
+        { "At": 132.49, "Tag": "over-the-roofs", "Right": true },
         { "At": 133.86, "Seat": "keys", "Label": "KEYS", "Right": true, "Tag": "down-the-beam" },
         { "At": 142.01, "Tag": "quilt-on-the-roof", "Land": "quilt_on_roof" },
-        { "At": 145.18, "Tag": "shadows-on-the-screen", "Land": "hands_on_screen", "Right": true }
+        { "At": 143.58, "Tag": "down-the-beam", "Right": true },
+        { "At": 145.16, "Tag": "shadows-on-the-screen", "Land": "hands_on_screen", "Right": true },
+        { "At": 146.74, "Tag": "kit-and-pads" }
       ]
     },
     {
       "Set": "s10-steel-mill",
       "Shots": [
         { "At": 148.34, "Tag": "cutaway/rolling-line" },
-        { "At": 151.50, "Land": "case_faces_house" }
+        { "At": 149.91, "Tag": "over-the-floor-tom", "Right": true },
+        { "At": 151.50, "Land": "case_faces_house" },
+        { "At": 153.09, "Tag": "guitar-at-the-rail" },
+        { "At": 154.69, "Tag": "crane-over-the-pit", "Right": true }
       ]
     },
     {
@@ -122,7 +131,9 @@
       "Shots": [
         { "At": 155.36, "Seat": "vocals", "Label": "VOCALS", "Land": "hood_surf" },
         { "At": 164.76, "Tag": "own/drums_and_pursuit", "Land": "ramp_ahead" },
+        { "At": 166.00, "Tag": "own/chase_bumper", "Right": true },
         { "At": 167.56, "Land": "cop_nods" },
+        { "At": 169.17, "Tag": "own/tandem" },
         { "At": 170.76, "Land": "big_air" }
       ]
     },
@@ -131,7 +142,9 @@
       "Song": 2,
       "Flags": ["fell", "landed", "thaw_1", "thaw_2", "thaw_3", "thaw_4", "thawed"],
       "Shots": [
-        { "At": 174.00, "Land": "encore_called" }
+        { "At": 174.00, "Land": "encore_called" },
+        { "At": 177.11, "Tag": "behind", "Right": true },
+        { "At": 178.71, "Tag": "high" }
       ]
     },
     {
@@ -140,6 +153,7 @@
       "Flags": ["touchdown", "choir"],
       "Shots": [
         { "At": 180.36, "Land": "angels_turn" },
+        { "At": 183.63, "Tag": "behind", "Right": true },
         { "At": 185.21, "Land": "angels_part" }
       ]
     },
@@ -148,6 +162,7 @@
       "Shots": [
         { "At": 188.46, "Tag": "goal-lamp", "Land": "goal_lamp_on" },
         { "At": 190.06, "Tag": "wave", "Land": "board_wave" },
+        { "At": 191.68, "Tag": "kid" },
         { "At": 193.26, "Tag": "banner", "Land": "banner_dropped", "Label": "IN THE RAFTERS", "Band": true, "Right": true }
       ]
     },
@@ -161,10 +176,17 @@
       "Set": "s12-stadium",
       "Shots": [
         { "At": 206.07, "Tag": "open-roof", "Credit": "creator" },
+        { "At": 209.27, "Tag": "upper-crane", "Credit": "creator" },
         { "At": 210.86, "Tag": "upper-deck-phones", "Land": "upper_deck_lit", "Credit": "creator" },
+        { "At": 212.47, "Tag": "desk-long", "Credit": "creator" },
+        { "At": 214.06, "Tag": "sticks", "Credit": "creator" },
         { "At": 215.65, "Tag": "loonie-swing", "Land": "loonie_on_screen", "Credit": "thanks", "Right": true },
+        { "At": 217.27, "Tag": "stands-dialogue", "Credit": "thanks", "Right": true },
+        { "At": 218.87, "Tag": "barricade-mug", "Credit": "thanks", "Right": true },
         { "At": 220.44, "Tag": "bucket-answer", "Land": "bucket_answered", "Credit": "thanks", "Right": true },
-        { "At": 225.24, "Tag": "foh-wide", "Credit": "home" }
+        { "At": 223.64, "Tag": "upper-crane", "Credit": "thanks", "Right": true },
+        { "At": 225.24, "Tag": "foh-wide", "Credit": "home" },
+        { "At": 228.42, "Tag": "upper-deck-phones", "Credit": "home" }
       ]
     },
     {
@@ -173,7 +195,9 @@
       "Shots": [
         { "At": 231.85, "Tag": "stand-and-lamp" },
         { "At": 236.04, "Tag": "bass-locks-eyes", "Right": true },
+        { "At": 239.97, "Tag": "conductor" },
         { "At": 241.95, "Tag": "under-the-rings", "Land": "fifth_ring_armed" },
+        { "At": 243.91, "Tag": "gallery-crane", "Right": true },
         { "At": 245.91, "Wide": true, "Name": "thanks for playing! <3", "Delay": 5.10, "End": true }
       ]
     }

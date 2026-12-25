@@ -8,7 +8,10 @@ wait-log chosen by the campaign finale | 800
 wait-log to story/campaign_finale/ | 500
 wait 45
 ui-assert-visible #hud-countdown | 0
-wait-log to finale/spot/camcorder | 400
+wait-log to finale/spot/finale/earbuds | 400
+wait-log to finale/spot/finale/tally | 80
+wait-log to finale/spot/finale/first-bucket | 80
+ui-assert-text #finale-name | Take one
 wait-log to finale/drums | 400
 wait-log Finale: Hideout/basement live | 400
 wait-log Finale: StorySubway live | 400
@@ -56,6 +59,8 @@ ui-assert-visible #finale | 1
 ui-assert-text #finale-label | A GAME BY
 wait-log to finale/spot/upper-deck-phones | 100
 ui-assert-text #finale-label | A GAME BY
+wait-log to finale/spot/sticks | 80
+ui-assert-text #finale-label | A GAME BY
 wait-log to finale/spot/loonie-swing | 100
 wait 24
 ui-assert-text #finale-label | SPECIAL THANKS
@@ -64,15 +69,19 @@ ui-assert-text #finale-label | SPECIAL THANKS
 wait-log to finale/spot/foh-wide | 400
 wait-log Finale: StoryEventHorizon live | 400
 wait-log to finale/wide/ | 400
-wait 20
+wait 55
 ui-assert-visible #finale | 0
 ui-assert-visible #album | 0
-wait 60
+wait 11
+ui-assert-visible #album | 1
+ui-assert-visible #finale | 0
+wait 26
 ui-assert-visible #album | 1
 ui-assert-visible #memory6 | 1
+ui-assert-visible #signature0 | 1
 ui-assert-visible #finale | 1
 ui-assert-text #finale-name | thanks for playing! &lt;3
-wait 34
+wait 22
 ui-assert-visible #memory6 | 1
 ui-assert-visible #finale | 1
 stop

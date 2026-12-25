@@ -1922,7 +1922,9 @@ def hell():
     # level, up), the bodies holding their line; each ring a few layers a little above one another,
     # out of step, for a flock rather than a disc.
     flap = P.clip(V, 'BatsFlap', 8, [P.track('Scale', [(0, (1, 1, 1)), (3, (1, -1.1, 1)), (8, (1, 1, 1))], 'SmoothStep')])
-    for i, (y, r, sp, tilt) in enumerate(((17, 15, 1.0, 6), (23, 24, -0.7, -9), (13, 9, 1.5, 12), (29, 32, 0.5, 4))):
+    # The 24 m orbit crosses the encore dolly. Bank its throne side up so even
+    # the lowest layer clears the lens and Satan's face throughout the push in.
+    for i, (y, r, sp, tilt) in enumerate(((17, 15, 1.0, 6), (28.5, 24, -0.7, 8), (13, 9, 1.5, 12), (29, 32, 0.5, 4))):
         ring = P.looping(s, s.entity('Bats', burning, (0, y, 2), (tilt, 0, tilt * 0.5)), 'Circling', spin, speed=sp)
         # (One ring of six is drawn once, A.prop's cache, and each layer turned round from the last.)
         for k, dy in enumerate((-0.9, 0.0, 0.8)):

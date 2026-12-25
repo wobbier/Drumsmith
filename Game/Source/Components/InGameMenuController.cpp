@@ -311,6 +311,8 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetNumber( "in_game", "album_shown", 0 );
         ui->ModelSetString( "in_game", "album_shade", "0" );
         ui->ModelSetListCount( "in_game", "prints", 0 );
+        ui->ModelSetListCount( "in_game", "signatures", 0 );
+        ui->ModelSetString( "in_game", "autograph_slide", "translateY(0vh)" );
         ui->ModelSetString( "in_game", "finale_label", "" );
         ui->ModelSetString( "in_game", "finale_name", "" );
         ui->ModelSetString( "in_game", "finale_alpha", "0" );

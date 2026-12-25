@@ -4,6 +4,7 @@
 #include "CoreGame/TrackList.h"
 #include "Venue/CampaignFinale.h"
 #include "Venue/FinaleAlbum.h"
+#include "Venue/Fursuit.h"
 #include <algorithm>
 #include <fstream>
 #include <set>
@@ -111,6 +112,8 @@ TEST_CASE( "Campaign finale: broken edits fail before a room changes" )
     REQUIRE( edit.Parse( data, 0., campaign, profile, problem ) );
     SUBCASE( "out of order" ) { data["Stops"][1]["Shots"][0]["At"] = 5; }
     SUBCASE( "negative lead-in" ) { data["LeadIn"] = -1; }
+    SUBCASE( "focus without a camera" ) { data["Stops"][0]["Shots"][0]["Focus"] = 1.; }
+    SUBCASE( "inside the lens" ) { data["Stops"][1]["Shots"][1].update( { { "Tag", "close" }, { "Focus", 0.1 } } ); }
     SUBCASE( "invalid lead-in" ) { data["LeadIn"] = "long"; }
     SUBCASE( "empty stop" ) { data["Stops"][0]["Shots"].clear(); }
     SUBCASE( "unknown credit" ) { data["Credits"].clear(); }
@@ -129,6 +132,31 @@ TEST_CASE( "Campaign finale: broken edits fail before a room changes" )
     CHECK_FALSE( problem.empty() );
     CHECK( edit.StopAt( 0. ) == -1 );
     CHECK( edit.At( 1. ).Picture == nullptr );
+}
+
+
+TEST_CASE( "Campaign finale: autograph order follows the photograph and the paw follows the costume" )
+{
+    std::vector<BandRoster::Member> band( 5 );
+    CHECK( FinaleAlbum::Signatures( {} ).empty() );
+    for( int i = 0; i < 5; ++i ) band[i].Name = std::to_string( i );
+    band[4].Body = Fursuit::kBody;
+    auto names = FinaleAlbum::Signatures( band );
+    REQUIRE( names.size() == 5 );
+    CHECK( names[0].Name == "2" );
+    CHECK( names[1].Name == "1" );
+    CHECK( names[2].Name == "0" );
+    CHECK( names[3].Name == "4" );
+    CHECK( names[4].Name == "3" );
+    for( int i = 0; i < 5; ++i ) CHECK( names[i].Paw == ( i == 3 ) );
+    band.resize( 4 );
+    band[0].Body = Fursuit::kBody;
+    names = FinaleAlbum::Signatures( band );
+    REQUIRE( names.size() == 4 );
+    CHECK( names[1].Name == "0" );
+    CHECK( names[1].Paw );
+    band.resize( 1 );
+    CHECK( FinaleAlbum::Signatures( band ).front().Name == "0" );
 }
 
 
@@ -230,7 +258,9 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     CHECK( edit.At( -8. ).Progress == 0.f );
     CHECK( edit.At( -4. ).Progress == doctest::Approx( 0.5 ) );
     CHECK( edit.At( 0. ).Progress == 1.f );
-    CHECK( edit.At( 3.62 ).Picture->Tag == "camcorder" );
+    CHECK( edit.At( 3.62 ).Picture->Tag == "finale/tally" );
+    CHECK( edit.At( 3.62 ).Picture->Focus > 0.f );
+    CHECK( edit.At( 6.06 ).Opacity == 1.f );
     REQUIRE( basement.Moments.size() >= 2 );
     CHECK( basement.Moments[0].Flags.count( "campaign_finale" ) == 1 );
     CHECK( basement.Moments[1].Flags.count( "tape_rolling" ) == 1 );
@@ -238,13 +268,13 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     CHECK( edit.At( 55. ).Picture->Member == VenueData::Bass );
     CHECK( edit.At( 139. ).Picture->Member == VenueData::Keys );
     CHECK_FALSE( edit.At( 139. ).Picture->Name.empty() );
-    // A single uninterrupted card across each pair of stadium camera angles.
-    for( double t : { 207., 210.85, 210.86, 210.87, 214.9 } )
+    // The credits stay at full strength through the faster stadium cuts.
+    for( double t : { 207., 209.27, 210.85, 210.86, 210.87, 212.47, 214.06, 214.9 } )
     {
         CHECK( edit.At( t ).Picture->Name == "Mitch Andrews" );
         CHECK( edit.At( t ).Opacity == 1.f );
     }
-    for( double t : { 216.5, 220.43, 220.44, 220.45, 224.5 } )
+    for( double t : { 216.5, 217.27, 218.87, 220.43, 220.44, 220.45, 223.64, 224.5 } )
     {
         CHECK( edit.At( t ).Picture->Label == "SPECIAL THANKS" );
         CHECK( edit.At( t ).Opacity == 1.f );

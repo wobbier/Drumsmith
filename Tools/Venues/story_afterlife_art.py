@@ -1613,11 +1613,12 @@ def bats(venue, count=14, seed=3, part='Bodies'):
             fwd = (-math.sin(a), 0, math.cos(a))
             out = (math.cos(a), 0, math.sin(a))
             sz = rng.uniform(0.018, 0.03)
+            # Both meshes must advance the same random stream for every bat.
+            lift = rng.uniform(0.35, 0.8) * sz
             if part == 'Bodies':
                 m.blob(add(c, mul(fwd, sz * 0.1)), sz * 0.35, 'black', 0)
                 m.blob(add(c, mul(fwd, sz * 0.5)), sz * 0.2, 'black', 0)        # the head
                 continue
-            lift = rng.uniform(0.35, 0.8) * sz                                  # the tips' rest above the body
             for side in (-1, 1):
                 wrist = add(c, add(mul(out, side * sz * 0.8), (0, lift * 0.55, 0)))
                 tip = add(c, add(mul(out, side * sz * 1.7), (0, lift, 0)))

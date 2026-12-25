@@ -8,19 +8,41 @@
 // or a pause never starts a second UI animation clock.
 namespace FinaleCredits
 {
-    inline void Update( RmlUiCore& ui, const CampaignFinale::Frame& frame, bool playing, bool photosReady,
-        double seconds, double lastNote, bool cleanCapture, const std::string& band )
+    inline void SignPhoto( RmlUiCore& ui, const FinaleAlbum& album )
+    {
+        const auto& signatures = album.Autographs();
+        const int count = static_cast<int>( signatures.size() );
+        const float spacing = 86.f / std::max( 3, count );
+        for( int i = 0; i < count; ++i )
+        {
+            const auto& autograph = signatures[i];
+            const auto split = autograph.Name.find( ' ' );
+            const auto first = autograph.Name.substr( 0, split );
+            const auto last = split == std::string::npos ? std::string() : autograph.Name.substr( split + 1 );
+            const auto left = 40.f + ( i - ( count - 1 ) * 0.5f ) * spacing;
+            ui.ModelSetItemString( "in_game", "signatures", i, "first", first );
+            ui.ModelSetItemString( "in_game", "signatures", i, "last", last );
+            ui.ModelSetItemString( "in_game", "signatures", i, "left", std::to_string( left ) + "%" );
+            ui.ModelSetItemNumber( "in_game", "signatures", i, "paw", autograph.Paw );
+            ui.ModelSetItemNumber( "in_game", "signatures", i, "length", std::max( first.size(), last.size() ) );
+        }
+        ui.ModelSetListCount( "in_game", "signatures", count );
+    }
+
+    inline void Update( RmlUiCore& ui, const CampaignFinale::Frame& frame, bool playing, const FinaleAlbum* photos,
+        double seconds, double lastNote, const std::string& band )
     {
         constexpr auto model = "in_game";
         const auto* card = frame.Picture;
         const bool end = card && card->End;
-        const double clearAt = cleanCapture ? 0.0 : lastNote + 0.24;
-        const bool album = end && playing && photosReady && seconds >= clearAt;
+        // Stay on the band while the final crash rings out, even in a capture
+        // without lanes. The last note includes the end of a co-op sustain.
+        constexpr double kRingOutSeconds = 1.5;
+        const double clearAt = lastNote + kRingOutSeconds;
+        const bool album = end && playing && photos && seconds >= clearAt;
         float alpha = frame.Opacity;
         if( album )
         {
-            // The film has the whole last wide to lay out the photos. In game,
-            // leave both highways clear through the final judgement window.
             const double start = std::max( clearAt, card->At );
             const double span = std::max( 1.45, card->At + card->Delay - start - 0.15 );
             const float t = static_cast<float>( ( seconds - start ) / span );
@@ -42,7 +64,13 @@ namespace FinaleCredits
                     ui.ModelSetItemString( model, "prints", i, "caption", caption );
                     ui.ModelSetItemNumber( model, "prints", i, "small", group && caption.size() > 18 );
                 }
-                ui.ModelSetItemString( model, "prints", i, "slide", "translateY(" + std::to_string( ( 1.f - arrived ) * ( group ? 9.f : -6.f ) ) + "vh)" );
+                const auto slide = "translateY(" + std::to_string( ( 1.f - arrived ) * ( group ? 9.f : -6.f ) ) + "vh)";
+                ui.ModelSetItemString( model, "prints", i, "slide", slide );
+                if( group )
+                {
+                    if( i >= previous ) SignPhoto( ui, *photos );
+                    ui.ModelSetString( model, "autograph_slide", slide );
+                }
                 ++count;
             }
             ui.ModelSetListCount( model, "prints", count );
@@ -50,6 +78,8 @@ namespace FinaleCredits
             alpha = std::min( alpha, VenueTiming::Smooth( static_cast<float>( ( seconds - start - span - 0.2 ) / 0.9 ) ) );
         }
         else if( ui.ModelGetListCount( model, "prints" ) ) ui.ModelSetListCount( model, "prints", 0 );
+        if( ui.ModelGetListCount( model, "prints" ) < FinaleAlbum::Count && ui.ModelGetListCount( model, "signatures" ) )
+            ui.ModelSetListCount( model, "signatures", 0 );
         const bool shown = playing && card && alpha > 0.f && ( !end || seconds >= clearAt );
         ui.ModelSetNumber( model, "album_shown", album );
         ui.ModelSetNumber( model, "finale_active", card != nullptr );

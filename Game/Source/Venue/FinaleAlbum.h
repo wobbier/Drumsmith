@@ -11,6 +11,13 @@ class FinaleAlbum
 public:
     static constexpr int Count = 7;
     static std::string PrintPath( int inIndex );
+    struct Signature
+    {
+        std::string Name;
+        bool Paw;
+    };
+    static std::vector<Signature> Signatures( const std::vector<BandRoster::Member>& inBand );
+    const std::vector<Signature>& Autographs() const { return m_autographs; }
 
     void Begin( World& inWorld, std::vector<BandRoster::Member> inBand );
     void Develop();
@@ -23,6 +30,7 @@ private:
 
     VenueKit m_cast, m_scenery;
     std::vector<BandRoster::Member> m_band;
+    std::vector<Signature> m_autographs;
     std::vector<Performer> m_people;
     EntityHandle m_camera;
     std::array<SharedPtr<Moonlight::Texture>, Count> m_prints;

@@ -27,6 +27,28 @@ class FinaleEdit(unittest.TestCase):
     def test_shipped_edit(self):
         self.assertEqual(self.check(), sum(len(s["Shots"]) for s in self.stops))
 
+    def test_opening_closeups_need_a_camera_and_a_focus_distance(self):
+        self.assertEqual(self.stops[0]["Through"], 0)
+        shots = self.stops[0]["Shots"]
+        self.assertEqual([cut["Tag"] for cut in shots if "Focus" in cut],
+                         ["finale/earbuds", "finale/tally", "finale/first-bucket"])
+        for value in (-1, 0.1, True, 201, "near", float("nan")):
+            shots[1]["Focus"] = value
+            with self.assertRaisesRegex(ValueError, "invalid Focus"):
+                self.check()
+        shots[1]["Focus"] = 0.75
+        self.first["Focus"] = 1.0
+        with self.assertRaisesRegex(ValueError, "invalid Focus"):
+            self.check()
+
+    def test_second_half_cuts_faster_before_the_final_hold(self):
+        from statistics import median
+        times = [cut["At"] for stop in self.stops for cut in stop["Shots"]]
+        middle = self.edit["Duration"] / 2
+        early = [b - a for a, b in zip(times, times[1:]) if b <= middle]
+        late = [b - a for a, b in zip(times, times[1:]) if a >= middle]
+        self.assertLess(median(late), median(early) * 0.6)
+
     def test_photos_have_time_after_the_last_note(self):
         story = deepcopy(self.story)
         song = story["Sets"][-1]["Songs"][-1]

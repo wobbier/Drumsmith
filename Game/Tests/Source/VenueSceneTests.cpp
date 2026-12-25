@@ -951,6 +951,35 @@ TEST_CASE( "Venue scene: a front-end visit keeps its cameras, drummer and settle
 }
 
 
+TEST_CASE( "Venue scene: the first basement memory predates the band" )
+{
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& root = venue->GetComponent<Transform>();
+    auto home = AddMarker( *world, root, "Basement", Vector3( 0.f ) );
+    Transform& frame = home->GetComponent<Transform>();
+    AddMarker( *world, frame, "Overview", Vector3( 0.f ) )->AddComponent<HideoutView>();
+    AddMarker( *world, frame, "Kit", Vector3( 0.f ) )->AddComponent<HideoutDrummer>();
+    auto seat = AddMarker( *world, frame, "Sofa", Vector3( 1.f, 0.f, 0.f ) );
+    seat->AddComponent<HideoutMember>().Seat = "bass";
+    auto sheet = AddMarker( *world, frame, "TBD", Vector3( 0.f ) );
+    sheet->AddComponent<HideoutBandName>().Show = HideoutBandName::When::Unnamed;
+    auto sign = AddMarker( *world, frame, "Band", Vector3( 0.f ) );
+    sign->AddComponent<HideoutBandName>().Show = HideoutBandName::When::Named;
+
+    VenueRegistry::StoryStage stage;
+    stage.Set = "Hideout/basement";
+    VenueScene::Markers markers;
+    std::string problem;
+    REQUIRE( VenueScene::Collect( { home }, root, markers, problem, &stage, true ) );
+    CHECK( markers.Spots == 1 );
+    CHECK( markers.Plan.HasMember( VenueData::Drums ) );
+    CHECK_FALSE( seat->TryGetComponent<VenueFigure>() );
+    CHECK( sheet->IsActiveSelf() );
+    CHECK_FALSE( sign->IsActiveSelf() );
+}
+
+
 TEST_CASE( "Venue scene: a scene loses its code, cameras and cores before it's instanced" )
 {
     json scene = json::parse( R"({

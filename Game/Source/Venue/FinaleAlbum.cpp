@@ -1,4 +1,5 @@
 #include "Venue/FinaleAlbum.h"
+#include "Venue/Fursuit.h"
 #include "Components/Camera.h"
 #include "Components/Graphics/PostProcess.h"
 #include "Components/Lighting/Light.h"
@@ -174,6 +175,12 @@ namespace
 
     // People are built once in roster order. A smaller band still gets all seven
     // compositions, with no invented friends and no one appearing twice in a print.
+    int FirstInFrame( int print, int available )
+    {
+        // Rotate the group so the player stands in the middle of the last print.
+        return print == Family ? available - available / 2 : print == Roof ? 3 : print * 2;
+    }
+
     int GroupSize( int print, int available )
     {
         return std::min( available, print == Family ? available : print == Summit || print == Camp || print == Van ? 3 : 2 );
@@ -277,10 +284,25 @@ std::string FinaleAlbum::PrintPath( int inIndex )
 }
 
 
+std::vector<FinaleAlbum::Signature> FinaleAlbum::Signatures( const std::vector<BandRoster::Member>& inBand )
+{
+    std::vector<Signature> result;
+    const int count = static_cast<int>( inBand.size() );
+    // The camera looks back down -Z. World +X is the left edge of the print.
+    for( int i = count - 1; i >= 0; --i )
+    {
+        const auto& member = inBand[( FirstInFrame( Family, count ) + i ) % count];
+        result.push_back( { member.Name, member.Body == Fursuit::kBody } );
+    }
+    return result;
+}
+
+
 void FinaleAlbum::Begin( World& inWorld, std::vector<BandRoster::Member> inBand )
 {
     Clear();
     if( inBand.empty() ) return;
+    m_autographs = Signatures( inBand );
     m_cast.Begin( inWorld );
     m_band = std::move( inBand );
     m_people.reserve( m_band.size() );
@@ -302,6 +324,7 @@ void FinaleAlbum::Strike()
 void FinaleAlbum::Clear()
 {
     Strike();
+    m_autographs.clear();
     m_prints = {};
     m_print = -1;
 }
@@ -359,7 +382,7 @@ void FinaleAlbum::Arrange()
 {
     const int available = static_cast<int>( m_people.size() );
     const int count = GroupSize( m_print, available );
-    const int first = m_print == Family ? available - count / 2 : m_print == Roof ? 3 : m_print * 2;
+    const int first = FirstInFrame( m_print, available );
     for( int i = 0; i < available; ++i )
     {
         auto& person = m_people[( first + i ) % available];

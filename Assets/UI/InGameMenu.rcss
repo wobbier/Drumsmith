@@ -100,7 +100,7 @@
 #memory3 { left: 75.5%; top: 30.4%; transform: rotate(-3deg); }
 #memory4 { left: 2.3%; top: 63.6%; transform: rotate(-3.4deg); }
 #memory5 { left: 74.6%; top: 63.7%; transform: rotate(3.8deg); }
-#memory6 { left: 26.4%; top: 6.3%; width: 47.2%; height: 70.4%; transform: rotate(-1.75deg); }
+#memory6, #autographs { position: absolute; left: 26.4%; top: 6.3%; width: 47.2%; height: 70.4%; transform: rotate(-1.75deg); }
 #memory6 .print { background-color: #fff3dd; }
 #memory6 .inscription { font-family: Permanent Marker; font-size: 4.95vh; }
 #memory6 .inscription.small { font-size: 3.25vh; top: 89.2%; }
@@ -109,10 +109,39 @@
 #memory2 .tape { left: 3%; transform: rotate(-9deg); }
 #memory3 .tape { left: 68%; transform: rotate(11deg); }
 #memory5 .tape { left: 4%; transform: rotate(6deg); }
+/* Paint directly on the bottom of the group photo. The names move with the print. */
+#ink-layer { position: absolute; width: 100%; height: 100%; }
+.autograph { position: absolute; top: 69%; width: 20%; height: 16%; text-align: center; white-space: nowrap;
+    font-family: Allura; font-size: 4.45vh; color: #ffdb99; line-height: 0.9; transform: rotate(-9deg);
+    font-effect: shadow( 1dp 1dp #1b0b1de6 ); }
+.autograph .given { margin-left: -10%; }
+.autograph .family { margin-left: 6%; }
+#signature1 { font-family: Marck Script; top: 68%; font-size: 3.75vh; color: #ffeedd; transform: rotate(5deg); }
+#signature2 { font-family: Kaushan Script; top: 70%; font-size: 3.6vh; color: #ffc0a4; transform: rotate(-6deg); }
+#signature3 { font-family: Nothing You Could Do; top: 66.8%; font-size: 3.05vh; color: #a2eced; transform: rotate(-7deg); }
+#signature4 { font-family: Sacramento; top: 69.5%; font-size: 4.15vh; color: #ffe8ae; transform: rotate(7deg); }
+.autograph.compact .given, .autograph.compact .family { font-size: 0.8em; }
+#signature3.compact .given, #signature3.compact .family { font-size: 0.96em; }
+.autograph.long .given, .autograph.long .family { font-size: 0.53em; }
+.autograph.mono .given { margin-left: 0; }
+.autograph.mono .family { display: none; }
+.paw { position: relative; width: 1.24em; height: 1.04em; margin: 0.14em auto 0; transform: rotate(18deg); }
+.paw div { position: absolute; background-color: #a2eced; border-radius: 9dp; }
+.pad { left: 20%; width: 60%; top: 45%; height: 51%; border-radius: 18dp 18dp 9dp 9dp; }
+.toe { width: 19%; height: 31%; }
+.toe.a { left: 0; top: 25%; transform: rotate(-28deg); }
+.toe.b { left: 24%; top: 2%; transform: rotate(-12deg); }
+.toe.c { left: 51%; top: 0; transform: rotate(10deg); }
+.toe.d { left: 76%; top: 23%; transform: rotate(28deg); }
 @media (max-aspect-ratio: 16/9) {
     .inscription { font-size: 1.76vw; }
     #memory6 .inscription { font-size: 2.78vw; }
     #memory6 .inscription.small { font-size: 1.83vw; }
+    .autograph { font-size: 2.5vw; }
+    #signature1 { font-size: 2.1vw; }
+    #signature2 { font-size: 2.02vw; }
+    #signature3 { font-size: 1.72vw; }
+    #signature4 { font-size: 2.33vw; }
 }
 /* A story moment's caption. Upright: only Inter Regular is loaded, and an italic face that isn't there draws nothing. */
 #hud-caption { position: absolute; top: 120dp; left: 50%; width: 900dp; max-width: 60vw; transform: translateX(-50%); text-align: center; font-size: 30dp; color: #ffe2c8; font-effect: outline( 2dp #000000e0 ); }

@@ -144,7 +144,7 @@ public:
     static constexpr int kFinaleWide = -3;
     static constexpr int kFinaleOff = -2;
     static constexpr int kFinaleRoom = -1;
-    void SetFinaleShot( int inMember, float inProgress, bool inRight = false, const std::string& inTag = {} );
+    void SetFinaleShot( int inMember, float inProgress, bool inRight = false, const std::string& inTag = {}, float inFocus = 0.f );
     int StoryShotCount() const { return static_cast<int>( m_storyShots.size() ); }
     bool HasPeakShots() const { return !m_peakSpots.empty(); }
     const EntityHandle& FeedCamera() const { return m_feed; }
@@ -405,6 +405,7 @@ private:
     {
         int Member = kFinaleOff;
         float Progress = 0.f;
+        float Focus = 0.f;
         bool Right = false;
         std::string Tag;
     };

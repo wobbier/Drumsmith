@@ -1102,7 +1102,7 @@ void Director::AddSpotCuts()
         if( spot.Shot != VenuePlan::CameraSpot::Kind::Close && spot.Shot != VenuePlan::CameraSpot::Kind::Custom ) continue;
         if( spot.Shot == VenuePlan::CameraSpot::Kind::Custom && ( StartsWith( spot.Tag, "peak/" ) || StartsWith( spot.Tag, "story/" ) ) ) continue;
         // A guest's spot is only for the footage the guests shoot (BuildGuestCuts).
-        if( StartsWith( spot.Tag, "guest/" ) ) continue;
+        if( StartsWith( spot.Tag, "guest/" ) || StartsWith( spot.Tag, "finale/" ) ) continue;
         if( spot.Shot == VenuePlan::CameraSpot::Kind::Custom && StartsWith( spot.Tag, "cutaway/" ) )
         {
             cutaways.push_back( static_cast<int>( i ) );
@@ -2734,7 +2734,7 @@ float Director::BlurFor( const Plan& inPlan )
     case Framing::DrumLow: return 7.f;
     case Framing::LowHero: return 6.f;
     case Framing::LongLens: return 8.f;
-    case Framing::Finale: return inPlan.Subjects.empty() ? 0.f : 10.f;
+    case Framing::Finale: return inPlan.Subjects.empty() ? inPlan.Blur : 10.f;
     case Framing::Story: return inPlan.Blur;
     default: return 0.f;
     }
@@ -2893,12 +2893,13 @@ void Director::ApplyCloseGlow( const Vector3& inEye, const Vector3& inTarget, fl
 }
 
 
-void Director::SetFinaleShot( int inMember, float inProgress, bool inRight, const std::string& inTag )
+void Director::SetFinaleShot( int inMember, float inProgress, bool inRight, const std::string& inTag, float inFocus )
 {
     // A seat on a story move identifies the name only. The singer on the truck is
     // an authored stunt double, while the playing singer's driver spot is hidden.
     m_finale.Member = inMember >= 0 && StartsWith( inTag, "story/" ) ? kFinaleRoom : inMember;
     m_finale.Progress = std::clamp( inProgress, 0.f, 1.f );
+    m_finale.Focus = inFocus;
     m_finale.Right = inRight;
     m_finale.Tag = inTag;
 }
@@ -2946,6 +2947,7 @@ bool Director::ChooseFinale( Plan& outPlan )
             }
         }
         outPlan.Bolted = true;
+        outPlan.Blur = m_finale.Focus > 0.f && outPlan.FinaleSpot ? 17.f : 0.f;
         m_shotName = wide ? "finale/wide/" : "finale/spot/";
         if( outPlan.FinaleSpot ) m_shotName += outPlan.FinaleSpot->Tag;
     }
@@ -3319,6 +3321,14 @@ void Director::Update( double inSeconds, float inDeltaTime )
         // the optical axis is shorter than the distance to the face off to one side.
         const Vector3 forward = ( target - eye ).Normalized();
         subject = eye + forward * ( m_band->HeadOf( plan.Subjects[0] ) - eye ).Dot( forward );
+    }
+    // At arm's length the band's centre is several metres behind the subject.
+    // Project the marked distance onto the final axis after making room for the lanes.
+    if( plan.Frame == Framing::Finale && plan.FinaleSpot && m_finale.Focus > 0.f )
+    {
+        const auto& spot = *plan.FinaleSpot;
+        const auto axis = ( target - eye ).Normalized();
+        subject = eye + axis * ( spot.Forward.Dot( axis ) * m_finale.Focus );
     }
     ApplyFocus( plan, eye, subject, fov, cut, dt );
     ApplyCloseGlow( eye, target, fov, cut, dt );

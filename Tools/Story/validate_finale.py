@@ -141,7 +141,7 @@ def validate(edit, story, markers=venue_markers):
         for i, shot in enumerate(shots, 1):
             where = f"{stop.get('Set', 'Hideout')} / {venue} shot {i}"
             require(isinstance(shot, dict), f"{where} must be an object")
-            unknown = shot.keys() - TEXT - SWITCHES - {"At", "Delay"}
+            unknown = shot.keys() - TEXT - SWITCHES - {"At", "Delay", "Focus"}
             require(not unknown, f"{where} unknown fields {sorted(unknown)}")
             for key in TEXT & shot.keys():
                 require(text(shot[key]), f"{where} needs nonempty text for {key}")
@@ -155,6 +155,9 @@ def validate(edit, story, markers=venue_markers):
             times.append((at, delay, where))
 
             seat, tag, flag = shot.get("Seat"), shot.get("Tag"), shot.get("Land")
+            if "Focus" in shot:
+                focus = shot["Focus"]
+                require(tag and not seat and number(focus) and 0.3 <= focus <= 200, f"{where} invalid Focus")
             if seat:
                 require(seat in SEATS and SEATS[seat] in spots, f"{where} no VenueSpot for Seat {seat}")
                 require(not shot.get("Wide"), f"{where} Wide would override the portrait")

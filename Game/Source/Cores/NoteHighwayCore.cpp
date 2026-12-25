@@ -4559,9 +4559,8 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     // Read the frame actually directed, including any late scenery or venue preview offset.
     // Rml text nodes keep custom names as text. Seek and pause need no separate animation clock.
     const bool capture = m_songState == SongState::Capture;
-    FinaleCredits::Update( *ui, m_venueShow.FinaleFrame(), m_songState == SongState::Playing || capture, m_venueShow.FinaleAlbumReady(),
-        ( capture ? m_songTimeMs : VisualTimeMs() ) / 1000.0, m_lastNoteMs / 1000.0,
-        capture && !CommandLine::Has( "--venue-capture-highway" ), PlayerProfile::GetInstance().BandName );
+    FinaleCredits::Update( *ui, m_venueShow.FinaleFrame(), m_songState == SongState::Playing || capture, m_venueShow.DevelopedAlbum(),
+        ( capture ? m_songTimeMs : VisualTimeMs() ) / 1000.0, m_lastNoteMs / 1000.0, PlayerProfile::GetInstance().BandName );
     // The story has switched the picture off (tv_off): the HUD goes dark with it.
     ui->ModelSetNumber( kModel, "picture_off", m_songState != SongState::Idle && m_venueShow.PictureOff( VisualTimeMs() / 1000.0 ) );
     // The title card shows over the lead-in; the count runs down to the first note, not the

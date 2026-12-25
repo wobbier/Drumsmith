@@ -116,6 +116,12 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
                 if( !std::isfinite( shot.At ) || ( last < 0.0 && shot.At != 0.0 ) || shot.At <= last || shot.At >= duration ) return false;
                 last = shot.At;
                 shot.Tag = cut.value( "Tag", "" );
+                if( cut.contains( "Focus" ) )
+                {
+                    outProblem = "Focus needs a camera tag and a distance between 0.3 and 200 metres";
+                    shot.Focus = cut.at( "Focus" ).get<float>();
+                    if( shot.Tag.empty() || cut.contains( "Seat" ) || !( shot.Focus >= 0.3f && shot.Focus <= 200.f ) ) return false;
+                }
                 shot.Right = cut.value( "Right", false );
                 shot.Wide = cut.value( "Wide", false );
                 shot.End = cut.value( "End", false );

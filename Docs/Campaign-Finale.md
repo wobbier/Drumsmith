@@ -13,7 +13,7 @@
 | Live cuts, cast, staging and teardown | [VenueShow.cpp](../Game/Source/Venue/VenueShow.cpp), [VenueScene.cpp](../Game/Source/Venue/VenueScene.cpp), [Crowd.cpp](../Game/Source/Venue/Crowd.cpp) |
 | Composition, lens and grade | [FinaleCamera.h](../Game/Source/Venue/FinaleCamera.h) and [Director.cpp](../Game/Source/Venue/Director.cpp) |
 | Offstage sets, poses and photo exposures | [FinaleAlbum.cpp](../Game/Source/Venue/FinaleAlbum.cpp) and [the seven render targets](../Assets/Textures/Finale) |
-| Photo captions, reveal and sign-off | [FinaleCredits.h](../Game/Source/UI/FinaleCredits.h) |
+| Photo captions, autographs, reveal and sign-off | [FinaleCredits.h](../Game/Source/UI/FinaleCredits.h) |
 | Title placement, type and colour | [InGameMenu.rml](../Assets/UI/InGameMenu.rml) and [InGameMenu.rcss](../Assets/UI/InGameMenu.rcss). Look for `#finale`. [NoteHighwayCore.cpp](../Game/Source/Cores/NoteHighwayCore.cpp) sends the directed shot to the HUD. |
 
 ### Personal credits
@@ -24,12 +24,12 @@ Cast names come from `BandRoster::Find` and the same save as the stage performer
 
 ## The cut
 
-The edit has 52 shots across all 17 campaign venues and four front-end rooms. The following times are approximate seconds from the start of the 257.904 s development chart. The downbeats and section changes are landmarks for editing. A different recording duration scales the cut times, delays and flag cues. A different arrangement needs another timing pass.
+The edit has 75 shots across all 17 campaign venues and four front-end rooms. The following times are approximate seconds from the start of the 257.904 s development chart. The downbeats and section changes are landmarks for editing. A different recording duration scales the cut times, delays and flag cues. A different arrangement needs another timing pass.
 
 | Start | Room | What to preserve when dressing the room |
 | ---: | --- | --- |
-| −8.00 | Basement | Start tight on the dark glass. Pull back past the bezel and pan to the drummer, keeping the TV right of the lanes. Start the recording at zero. Cut to the camcorder at 3.62 s. Give the drummer the first portrait. |
-| 16.35 | Basement hideout | From the band's menu angle, see everyone gathered around the kit at home. |
+| −8.00 | Basement | Start tight on the dark glass. Pull back past the bezel and pan to the drummer, keeping the TV right of the lanes. Start the recording at zero. Focus on the guitar and earbuds at 2.00 s, the camcorder at 3.62 s and the sticks on the old bucket at 6.06 s. Hold “Take one” over the last two shots. Return to the drummer for the first portrait at 8.31 s. |
+| 16.35 | Basement hideout | Look past the kit from the collection menu angle. Keep the drummer on the left and the empty sofa on the right. |
 | 21.08 | Subway | Family on the platform, then the first dollar in the case. The coin returns at the stadium. |
 | 35.42 | Coffee shop | Come in over the hats. The laptop goes down. Somebody takes the spare chair. |
 | 48.31 | Dive bar | The mirror makes the size of this audience clear. Reveal the bassist in the first verse. |
@@ -41,26 +41,26 @@ The edit has 52 shots across all 17 campaign venues and four front-end rooms. Th
 | 103.50 | Food court | Full lineup, then the signed kick head. |
 | 118.06 | Savior | Two umbrellas, then the room at daybreak. Let the two existing story moves play without any type. |
 | 130.89 | Drive-in | The horizon opens up. Keys, if hired. Find the quilt, then the enormous shadows. |
-| 148.34 | Steel mill | Come in over the rolling line, then turn the case toward the house. |
+| 148.34 | Steel mill | Cut on the downbeats across the rolling line, floor tom, case, guitar at the rail and pit. |
 | 155.36 | Highway | Name the singer on the hood as the camera moves around the cab. Look back from the drums at the pursuit, catch the cop nodding in time, then take the jump. |
 | 174.00 | Hell | Arrive in the thawed arena as the crowd turns to the throne. |
 | 180.36 | Heaven | The choir turns to the drummer. The wings begin to part. |
 | 188.46 | Gardens | Hit the goal lamp. Follow the wave up to the banner. Use the save's band name here. |
 | 201.26 | Studio hideout | Hold the last room the band moved into after the Gardens. |
-| 206.07 | Stadium | Carry the byline across the open roof and upper deck. Hold the special thanks over the loonie and bucket. Give the last dedication a wide shot. |
+| 206.07 | Stadium | Hold the byline and special thanks for about 9.6 seconds each. Each spans five shots, with most cuts a bar apart. Slow back down for the last dedication. |
 | 231.85 | Event Horizon | Return to the lamp. Look across the stage to the bassist, bring up the fifth ring. Start pulling back before the last crash. Hold the photos still as the thank-you fades in. |
 
 The opening uses the closer's own `campaign_finale` cue in the basement. [The basement generator](../Tools/Venues/make_story_basement.py) keeps the CRT by the couch for this visit. Its picture, power light and blue spill stay off until `tape_rolling`. Contact's `tv_off` stays behind in the hall so the player can see the incoming notes.
 
-`LeadIn` gives the camera eight seconds before the recording starts. The move begins on the glass at −8.00 s, settles on the kit at zero and holds until the camcorder cut at 3.62 s. The reference file already has about two seconds of silence at its head, so the first sound comes about ten seconds into a complete capture. Preserve that silence to keep the cut and the chart together. The extra time comes from the song clock's silent lead-in, both after Contact and on a direct start. Pausing holds the camera and the clock together. The direct start omits the song title over the TV and keeps the countdown to the first note. Turning venues off removes the extra wait.
+`LeadIn` gives the camera eight seconds before the recording starts. The move begins on the glass at −8.00 s, settles on the kit at zero and holds until the guitar cut at 2.00 s. The reference file already has about two seconds of silence at its head, so the first sound comes about ten seconds into a complete capture. Preserve that silence to keep the cut and the chart together. The extra time comes from the song clock's silent lead-in, both after Contact and on a direct start. Pausing holds the camera and the clock together. The direct start omits the song title over the TV and keeps the countdown to the first note. Turning venues off removes the extra wait.
 
 ## How the edit is read
 
 - `Stops` follows the order of `Story.json`'s `Sets`. Each `Set` is a booking ID. For a multi-room show, repeat that ID once per change of venue. Use the one-based `Song` that starts each visit to resolve its venue override. The two songs in Heaven share one stop. The credits song itself returns to the first room and needs no extra stop. The registry and VFS locate each live scene. There is no finale level, baked screenshot, camera transform list or copied model directory. Rebuilding a venue updates the next play. Restart the song to reread the edit.
-- A `Hideout` stop names a tier in [Progression.json](../Assets/Progression/Progression.json). Visit the first tier after the basement and each new tier after the set that opens it. The same staging slot reads the tier's scene. `hideout/overview` uses its `HideoutView`. A tag such as `hideout/band` uses the corresponding `HideoutZone`. These settled evening visits show earned items and the saved band. The drummer plays, while the other hires sit at their hangout markers. Menu controllers, interactive surfaces and room audio stay off. The visit leaves the player's current tier alone.
+- A `Hideout` stop names a tier in [Progression.json](../Assets/Progression/Progression.json). Visit the first tier after the basement and each new tier after the set that opens it. The same staging slot reads the tier's scene. `hideout/overview` uses its `HideoutView`. A tag such as `hideout/band` uses the corresponding `HideoutZone`. The basement predates the band. Its transient copy uses the unnamed bedsheet, leaves the earned decorations out and seats only the drummer. In the later rooms the drummer plays with earned items on display and the other hires at their hangout markers. Menu controllers, interactive surfaces and room audio stay off. The visit leaves the player's current tier alone.
 - The first shot's `At` is zero. Every `At` is an absolute second in the reference recording, across all rooms. A shot ends at the next `At`. The last runs to `Duration`. Stand-ins scale the cut times to their own running time. The optional `LeadIn` sets the duration of the opening camera move in real seconds. Seeking in either direction selects the current shot directly. The visual song clock drives movement and opacity, so pause and resume do not advance a separate credit roll.
 - `Through` counts completed songs in that room whose ordinary `Flags` form the starting state. The default includes the whole booking for a home venue. A stop with `Song` starts fresh. Set `Through` to zero for the initial room state. Use `Flags` to prepare specific details such as the thawed arena or the choir. The umbrellas in Savior disappear when the later drinks arrive, so we use zero there. The finale ignores the booking's extra `Moments`. Playing all of Contact's destruction beats again would destroy the restored hall.
-- `Land` takes a flag out of that starting state and cues it at the shot's own time. The original room's visibility groups, lights, sequences and figures handle the change. A `Tag` selects a live camera spot. A `Land` with no tag takes the existing `story/<flag>` path including its waypoints and focus pulls. A stationary path can hold its final composition until the next cut. Check for movement ending too early after retiming. Existing chart Story cues can override flag times as in the main show.
+- `Land` takes a flag out of that starting state and cues it at the shot's own time. The original room's visibility groups, lights, sequences and figures handle the change. A `Tag` selects a live camera spot. For a close-up, set `Focus` to the distance in metres along the marker’s forward axis (0.3 to 200). The director keeps the subject in focus when it pans to clear the lanes. The `finale/` prefix reserves these angles for the montage. A `Land` with no tag takes the existing `story/<flag>` path including its waypoints and focus pulls. A stationary path can hold its final composition until the next cut. Check for movement ending too early after retiming. Existing chart Story cues can override flag times as in the main show.
 - On the Highway, `cop_radio` retires the driving pose before `cop_nods` replaces the radio pose. `pedal_jammed` puts the singer on the hood and clears the driver's seat. Keep the `ramp_ahead` cue six seconds before `big_air` in the reference cut so the ramp meets the truck.
 - `Seat` frames a named player. Pair it with `Land` and omit `Tag` to use the authored story move while crediting the member, as on `hood_surf`. If provided, `Tag` on that shot serves as a fallback for an unfilled seat. `Silent` leaves the name off a reprise. `Right` puts the subject and its card to the right of the highway. `Band` uses the current band name. `Wide` takes the final group move toward the room's wide camera. `End` centres the sign-off and keeps it visible through the last frame. `Delay` holds back the text without delaying the camera.
 - Keep the names in the outer thirds. Preview at the player's highway speed and with both instruments. Watch all the way through the last note. A hidden-highway capture alone cannot tell you whether a note, the score or the song title is competing with a face.
@@ -73,7 +73,9 @@ The show builds the saved cast once on a small set outside the live cameras' ran
 
 After the last exposure the set, cast and camera go away. Six 512 × 384 prints and one 960 × 720 portrait stay in memory for the edit. No files go into the save. A missing target or unavailable camera leaves the dedication over the wide shot. A retry takes fresh pictures.
 
-The last wide begins at 245.91 s. A clean film can start laying down the photos immediately. In a playable run, leave both lanes clear through the final note or sustain and another 240 ms. Give the prints at least 1.45 seconds to settle, then fade in “thanks for playing! <3” and hold through the end. The closer's `OutroSeconds` reserves 7.25 seconds after the last note even on a short recording. Seeking and pausing use the same song clock as the credits.
+The centre print carries one signature per person in the saved lineup. The album keeps the names in camera order after the cast leaves. The UI moves the signatures with the print and places a paw under each performer wearing the fox body. [InGameMenu.rcss](../Assets/UI/InGameMenu.rcss) assigns a handwriting style and ink colour to each position. The five faces and their individual OFL licences are in [Assets/Fonts](../Assets/Fonts).
+
+The last wide begins at 245.91 s. During play and in captures, hold on the band for 1.5 seconds after the final note or sustain so the crash can ring out. Give the prints at least 1.45 seconds to settle, then fade in “thanks for playing! <3” and hold through the end. The closer's `OutroSeconds` reserves 7.25 seconds after the last note even on a short recording. Seeking and pausing use the same song clock as the credits.
 
 ## Lifetime of a room
 

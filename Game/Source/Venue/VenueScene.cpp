@@ -127,7 +127,8 @@ namespace
 
     // Work only on the transient instance. These are settled evening visits, with
     // the player's earned decorations. No Hideout::Load, progression or save writes.
-    void DressHideout( const std::vector<Entity*>& entities, Transform& root, const Progression& rules, const PlayerProfile& profile )
+    void DressHideout( const std::vector<Entity*>& entities, Transform& root, const Progression& rules, const PlayerProfile& profile,
+        bool startingOut )
     {
         std::set<std::string> seated;
         for( Entity* entity : entities )
@@ -143,20 +144,21 @@ namespace
                     named = true;
                     unlocked = unlocked || rules.UnlockAll || profile.UnlockedItems.count( "item:" + item.Id );
                 }
-                if( named ? slot->WhenLocked == unlocked : slot->RequireDefinition ) entity->SetActive( false );
+                if( named ? slot->WhenLocked == ( unlocked && !startingOut ) : slot->RequireDefinition ) entity->SetActive( false );
             }
             if( const auto* when = entity->TryGetComponent<HideoutWhen>() )
             {
                 using When = HideoutWhen::When;
                 const auto show = when->Show;
                 const bool earned = show == When::Member || show == When::Gig || show == When::Story;
-                if( show == When::Day || show == When::MovingIn || ( earned && !when->MatchesProgress( rules, profile ) ) )
+                if( show == When::Day || show == When::MovingIn || ( earned && ( startingOut || !when->MatchesProgress( rules, profile ) ) ) )
                     entity->SetActive( false );
             }
             if( const auto* sign = entity->TryGetComponent<HideoutBandName>() )
             {
-                if( ( sign->Show == HideoutBandName::When::Named ) == profile.BandName.empty() ) entity->SetActive( false );
-                if( auto* text = entity->TryGetComponent<TextRenderer>(); text && !profile.BandName.empty() )
+                const bool named = !startingOut && !profile.BandName.empty();
+                if( ( sign->Show == HideoutBandName::When::Named ) != named ) entity->SetActive( false );
+                if( auto* text = entity->TryGetComponent<TextRenderer>(); text && named )
                 {
                     text->Text = profile.BandName;
                     text->Size *= std::min( 1.f, static_cast<float>( std::max( 1, sign->FitLetters ) ) / profile.BandName.size() );
@@ -185,7 +187,7 @@ namespace
                 transform->SetRotation( Vector3( 0.f, drums->Yaw - 180.f, 0.f ) );
                 entity->AddComponent<VenueSpot>().Member = VenueSpot::Role::Drummer;
             }
-            if( const auto* seat = entity->TryGetComponent<HideoutMember>() )
+            if( const auto* seat = entity->TryGetComponent<HideoutMember>(); seat && !startingOut )
             {
                 BandRoster::Member look;
                 const int member = BandRoster::StageMember( seat->Seat );
@@ -302,7 +304,9 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
         else entities.push_back( root.Get() );
     }
 
-    if( inHideout ) DressHideout( entities, inVenueRoot, Progression::GetInstance(), PlayerProfile::GetInstance() );
+    // The first home predates the band. Only the player brings their current look to that memory.
+    if( inHideout ) DressHideout( entities, inVenueRoot, Progression::GetInstance(), PlayerProfile::GetInstance(),
+        inStage && inStage->Set == "Hideout/basement" );
 
     VenueInfo* info = nullptr;
     // Whose spot so far is one with a story flag (VenueSpot::Flag).

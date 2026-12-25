@@ -214,9 +214,9 @@ CampaignFinale::Frame VenueShow::FinaleFrame() const
 }
 
 
-bool VenueShow::FinaleAlbumReady() const
+const FinaleAlbum* VenueShow::DevelopedAlbum() const
 {
-    return m_montage && m_montage->Album.Ready();
+    return m_montage && m_montage->Album.Ready() ? &m_montage->Album : nullptr;
 }
 
 
@@ -865,7 +865,7 @@ void VenueShow::UpdateFinale( double inSeconds )
         m_director.SetFinaleShot( Director::kFinaleRoom, 0.f );
         return;
     }
-    m_director.SetFinaleShot( shot.Wide ? Director::kFinaleWide : shot.Member, reel.Frame.Progress, shot.Right, shot.Tag );
+    m_director.SetFinaleShot( shot.Wide ? Director::kFinaleWide : shot.Member, reel.Frame.Progress, shot.Right, shot.Tag, shot.Focus );
 }
 
 

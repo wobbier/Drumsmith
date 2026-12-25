@@ -23,6 +23,7 @@
 #include <vector>
 
 class World;
+class FinaleAlbum;
 namespace BandRoster { struct Member; }
 
 // The venue under the note highway (Docs/Venue-and-Band.md): a stage with its band, a crowd, the
@@ -36,7 +37,7 @@ public:
     VenueShow();
     ~VenueShow();
     CampaignFinale::Frame FinaleFrame() const;
-    bool FinaleAlbumReady() const;
+    const FinaleAlbum* DevelopedAlbum() const;
     std::string FinaleText() const;
     double FinaleLeadInSeconds() const;
     bool IsOfflineFinaleCapture() const;

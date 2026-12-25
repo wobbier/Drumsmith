@@ -16,6 +16,7 @@ public:
     {
         double At = 0.0;
         double Delay = 0.0;
+        float Focus = 0.f; // metres down a spot's optical axis, zero for the usual focus
         std::string Tag;
         std::string Credit;
         std::string Label;

@@ -158,6 +158,45 @@ class InfernoRigTests(unittest.TestCase):
             if seq and Path(seq['Clip']).stem.startswith('Inferno'):
                 cls.rigs.setdefault(Path(seq['Clip']).stem, []).append(guid)
 
+    def test_bats_clear_the_encore_camera_and_throne(self):
+        from story_afterlife_mesh import rot
+
+        # Free Bird and the credits share this push towards the throne. Check
+        # a full orbit so the test doesn't depend on when the camera arrives.
+        eyes = [parts['Transform']['Position'] for parts in self.parts.values()
+                if parts.get('VenueCameraSpot', {}).get('Tag', '').startswith('story/encore_called/')]
+        self.assertGreaterEqual(len(eyes), 2)
+        front = max(eye[2] for eye in eyes)
+        layers = [guid for guid, parts in self.parts.items()
+                  if parts.get('Model', {}).get('ModelPath', '').endswith('/Bats.obj')]
+        self.assertTrue(layers)
+        for guid in layers:
+            radius = self.parts[guid]['Transform']['Scale'][0]
+            layer = self.entities[guid]['Parent']
+            height = self.parts[layer]['Transform']['Position'][1]
+            hub = self.entities[layer]
+            while hub['Name'] != 'Bats':
+                hub = self.entities[hub['Parent']]
+            orbit = self.parts[hub['GUID']]['Transform']
+            _, y, z = orbit['Position']
+            # Include the outer tips and the lowest point of the wing beat.
+            for angle in map(math.radians, range(360)):
+                tip = (1.02 * radius * math.cos(angle), height - 0.02 * radius, 1.02 * radius * math.sin(angle))
+                _, dy, dz = rot(tip, orbit['Rotation'])
+                if z + dz <= front:
+                    self.assertGreater(y + dy, 26, 'bat between the lens and the top of the seated head')
+
+    def test_wings_are_attached_to_their_bats(self):
+        def vertices(name):
+            lines = (VENUE / 'Models/Set' / (name + '.obj')).read_text().splitlines()
+            return [tuple(map(float, line.split()[1:])) for line in lines if line.startswith('v ')]
+
+        bodies = vertices('Bats')
+        roots = [v for v in vertices('BatWings') if v[1] == 0]
+        self.assertTrue(roots)
+        for root in roots:
+            self.assertLess(min(math.dist(root, body) for body in bodies), 0.01)
+
     def test_actions_match_blender_and_every_binding_resolves(self):
         import story_afterlife_inferno as kit
         names = set(kit.kit()['rigs']) - {'Cerberus'}

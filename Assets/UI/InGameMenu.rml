@@ -62,6 +62,20 @@
                     </div>
                 </div>
             </div>
+            <div id="autographs">
+                <div id="ink-layer" data-style-transform="autograph_slide">
+                    <div class="autograph" data-for="ink : signatures" data-style-left="ink.left"
+                         data-attr-id="'signature' + it_index" data-class-compact="ink.length > 8"
+                         data-class-long="ink.length > 12" data-class-mono="ink.last == ''">
+                        <div class="given">{{ink.first}}</div>
+                        <div class="family">{{ink.last}}</div>
+                        <div class="paw" data-if="ink.paw">
+                            <div class="pad"></div><div class="toe a"></div><div class="toe b"></div>
+                            <div class="toe c"></div><div class="toe d"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <!-- Titles live with the performance. Keep the centre lane and the judgement line free. -->

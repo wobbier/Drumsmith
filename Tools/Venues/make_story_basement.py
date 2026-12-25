@@ -165,6 +165,14 @@ def finale_opening(s, cams):
     ]
     for cue, eye, aim, lens in path:
         s.camera_spot(f"From the TV {cue}", cams, eye, aim, "Custom", lens, f"story/campaign_finale/{cue}")
+    # Keep the guitar by the amp and the camcorder in front of the softly lit drummer.
+    # The closing edit sets focus in metres. Ordinary gigs skip these close-ups.
+    for tag, eye, aim, lens in [
+        ("earbuds", (1.68, 0.90, 3.75), (1.55, 0.91, 4.53), 42),
+        ("tally", (-0.60, 1.11, 2.08), (-0.94, 1.13, 3.12), 30),
+        ("first-bucket", (-0.23, 0.52, 3.72), (-1.0, 0.25, 3.75), 42),
+    ]:
+        s.camera_spot(tag, cams, eye, aim, "Custom", lens, f"finale/{tag}")
 
 
 # ---- the kitchen door at the top of the stairs ------------------------------------------------
