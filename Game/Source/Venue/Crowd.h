@@ -20,8 +20,9 @@ class Crowd
 {
 public:
     // The posed crowd: inCount figures over the plan's Posed areas (shared by their Heads), and the
-    // crowd surfer. The plan's Mob and Clear areas are the caller's, through AddMob and KeepClear.
-    void Build( VenueKit& inKit, Transform* inFloor, const VenuePlan& inPlan, const VenueData& inVenue, const std::vector<BeatData>& inBeats, float inBpm, int inCount );
+    // crowd surfer. The plan's Mob and Clear areas are the caller's, through PlanHouse and FillHouse.
+    // A streamed room reserves the same rows now but leaves the puppets to FillHouse.
+    void Build( VenueKit& inKit, Transform* inFloor, const VenuePlan& inPlan, const VenueData& inVenue, const std::vector<BeatData>& inBeats, float inBpm, int inCount, bool inDeferRows = false );
     void Clear();
     // The characters the crowd is made of (People::kPeople indices): the ones the band isn't
     // using. Set before Build; empty means all of them.
@@ -47,13 +48,10 @@ public:
     bool Clapping( double inSeconds ) const;
     size_t Size() const { return m_people.size(); }
 
-    // The back of the house: cheap figures (a body, a head, sometimes arms and a light, all boxes
-    // that move together) filling a floor area or a tier wherever the posed crowd doesn't stand.
-    // They bob, jump and put their hands or lights up with the crowd's mood. inArea: a plan's Mob
-    // area (its floor height, spacing, density and facing); inMax: at most this many.
-    void AddMob( VenueKit& inKit, Transform* inFloor, const VenuePlan::CrowdArea& inArea, int inMax );
-    // Floor the mob leaves empty (a mixing desk, an aisle).
-    void KeepClear( float inX0, float inX1, float inZ0, float inZ1 ) { m_keepClear.push_back( { inX0, inX1, inZ0, inZ1 } ); }
+    // Plan all the spots once. FillHouse dresses the deferred front rows first, then the
+    // back of the house, in bounded batches. SIZE_MAX dresses the whole room in one call.
+    void PlanHouse( const VenuePlan& inPlan, float inScale );
+    bool FillHouse( VenueKit& inKit, Transform& inFloor, size_t inBudget );
     size_t MobSize() const { return m_mob.size(); }
 
     // The house taken, one at a time, by something that pulls at it (a story's taken_<percent>
@@ -110,8 +108,7 @@ private:
         bool LightUp = false;
     };
 
-    // The rows of one Posed area, inCount figures at most (ioSeed runs on across areas).
-    void BuildRows( VenueKit& inKit, Transform* inFloor, const VenuePlan::CrowdArea& inArea, int inCount, uint32_t& ioSeed );
+    void FillRows( VenueKit& inKit, Transform* inFloor, size_t inBudget );
     void BuildFallbackMoods();
     bool Occupied( float inX, float inZ ) const;
     void UpdateMob( double inBeat, float inSeconds, float inEnergy, bool inLightsUp, bool inClapping );
@@ -137,7 +134,15 @@ private:
     Transform* LeavingRoot( size_t inIndex );
 
     std::vector<int> m_models;
+    struct MobSpot
+    {
+        Vector3 Feet;
+        float Facing;
+        uint32_t Seed;
+    };
+    std::vector<MobSpot> m_waiting;
     std::vector<MobFigure> m_mob;
+    EntityHandle m_mobGroup;
     std::vector<std::array<float, 4>> m_keepClear;
     // Where the posed crowd stands: each Posed area's rows, from its Front edge back to
     // BackDepth (the last row built), widening from its front.
@@ -148,6 +153,13 @@ private:
     };
     std::vector<Rows> m_rows;
 
+    struct PosedSpot
+    {
+        VenuePlan::CrowdArea::RowSpot Spot;
+        float Facing;
+        float DanceLane;
+    };
+    std::vector<PosedSpot> m_waitingRows;
     std::vector<Person> m_people;
     std::vector<TimedCueData> m_moods;
     std::vector<TimedCueData> m_claps;

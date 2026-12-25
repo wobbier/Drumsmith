@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the three venues of "Highway to the Afterlife" (Design/Highway-to-the-Afterlife.md), the
-proposed story set highway-afterlife in Design/Story-Mode-Setlists.json:
+Act 3 story set highway-afterlife in Design/Story-Mode-Setlists.json:
 
     python3 Tools/Venues/make_story_afterlife.py
 

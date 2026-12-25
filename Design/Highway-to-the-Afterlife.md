@@ -2,9 +2,9 @@
 
 Four songs follow one band from a highway chase to an audience with God. On Earth, the whole trip takes only as long as the rescue. The highway cop is the one person who sees the band before the crash and is still there when they wake up.
 
-**Playback.** Starting the set starts one continuous show. The last playable note of each chart leads into the next recording, even across a change of venue; a song can hold the hand-off for an outro of its own (Kickstart My Heart's, below). Save the results screen and the decision about what to play next for after the rescue. Campaign placement and the rules for resuming an interrupted run are open.
+**Playback.** Starting the set starts one continuous show. The last playable note of each chart leads into the next recording, even across a change of venue; a song can hold the hand-off for an outro of its own (Kickstart My Heart's, below). Save the results screen and the decision about what to play next for after the rescue. This is the last booking of Act 3. Passing the Steel Mill opens the chase for the full four-piece band. Beat all four songs in one sitting at 75% each to open the Gardens. Leaving restarts the chase.
 
-**Recordings.** The set is listed under `ProposedSets` in `Story-Mode-Setlists.json`, so it is outside the campaign until it is placed. Every song has a stand-in (a click and a rock beat) in `Assets/DLC/Story/<Artist - Title>/`, tied to the recording by its Spotify link. Put the real song in a folder of its own directly under `Assets/DLC` (Convert Custom DLC reads only those, not `Story/`; Opus stems need Ogg copies first) and give its `TrackData.txt` the same Spotify link; the story takes it over the stand-in. Free Bird and Bat Country share their stand-ins with the Stadium and Steel Mill sets, so they must stay the same recordings.
+**Recordings.** Every song has a stand-in (a click and a rock beat) in `Assets/DLC/Story/<Artist - Title>/`, tied to the recording by its Spotify link. Put the real song in a folder of its own directly under `Assets/DLC` (Convert Custom DLC reads only those, not `Story/`; Opus stems need Ogg copies first) and give its `TrackData.txt` the same Spotify link; the story takes it over the stand-in. Free Bird uses the same recording as the Stadium closer.
 
 | Song | Recording | Length |
 |---|---|---|
@@ -110,13 +110,11 @@ Cut from the set on 2026-11-26: it didn't fit. Free Bird now runs straight into 
 
 - Prepare the next recording, drum chart and opening view while the current song plays. Keep each chart aligned to its own recording. Use the held crash shot, throne gesture, rising smoke and close-up of the sticks to cover the four handoffs. Preserve musical intros and tails. A camera cue that runs late can cut directly to the next opening pose.
 - Run each song’s scoring through its final playable note and carry the result forward in the background. Keep the drum highway readable across cuts, especially during the fall, the explosion and the flashing rescue lights. Restore normal lane visibility before every playable entrance.
-- Bind cues to sections in the selected recordings once the charts are available. In particular, check how much solo remains after the landing in hell and how much lead-in Heart’s drummer gives the player. Playtest all four boundaries in one run and check that the first note after each handoff is visible and audible on time.
-
-**Open decision — interruption and resume.** A one-sitting version would restart at the chase after the player leaves. A resumable version could reopen at a song boundary or at a saved position within a song. Song-boundary resume would restore that song’s opening tableau and the earlier results. Mid-song resume would also need to restore the matching audio position, chart and score state, camera sequence, and current condition of the band, then give the player a playable lead-in. Decide the checkpoint granularity after playing the full sequence. In every version, a player who keeps playing moves straight into the next song.
+- Bind cues to sections in the selected recordings once the charts are available. In particular, check how much solo remains after the landing in hell and how much lead-in Heart’s drummer gives the player. Playtest all three handoffs in one run and check that the first note after each handoff is visible and audible on time.
 
 ## Build status
 
-**Playable now.** `--gig highway-afterlife`, or the gig board's "PROPOSED: Highway to the Afterlife" row in non-Retail builds. The set lives under `ProposedSets` in `Story-Mode-Setlists.json` and `Story.json`: no campaign placement yet. It is `Continuous` (one show, no results screen until My Hero ends) and `OneSitting` (leaving starts over at the chase), which is the one-sitting version of the open decision above.
+**Playable in the campaign.** The gig board lists Highway to the Afterlife in Act 3. The booking keeps the ID `highway-afterlife` for saves and `--gig highway-afterlife`. The finale revisits the flatbed, the firelit arena and the choir between the Steel Mill and the Gardens.
 
 **Venues.** `Tools/Venues/make_story_afterlife.py` builds all three from its own props: meshes and textures drawn by `story_afterlife_mesh.py` / `story_afterlife_art.py` (written into each venue's `Models/Set` and `Textures`), posed figures from `story_afterlife_people.py`, particles and looping clips.
 

@@ -31,7 +31,7 @@ class HighwayCameras(unittest.TestCase):
         cls.spots, cls.holds, cls.forests = {}, {}, defaultdict(list)
         cls.lenses = {}
         story = json.loads((ASSETS / 'Progression/Story.json').read_text(encoding='utf-8'))
-        chase = next(s for s in story['ProposedSets'] if s['Id'] == 'highway-afterlife')
+        chase = next(s for s in story['Sets'] if s['Id'] == 'highway-afterlife')
         cls.cues = {f: m['Cue'] for m in chase['Songs'][0]['Moments'] for f in m['Flags']}
         for entity in json.loads(path.read_text(encoding='utf-8'))['Entities']:
             parts = {c['Type']: c for c in entity['Components']}

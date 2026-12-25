@@ -1,4 +1,4 @@
-"""Contact's ring drive desk (StoryEventHorizon): the singer's station for the last song.
+"""Contact's ring drive desk (StoryEventHorizon): the singer's station for the fourth song.
 
 Contact has nothing to sing after its opening lines (the NASA recording, which the singer
 speaks into the desk's microphone), so for that song the singer stands at a console at the front

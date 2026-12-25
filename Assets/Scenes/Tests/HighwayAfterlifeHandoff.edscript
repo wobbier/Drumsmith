@@ -1,0 +1,15 @@
+# Use the four local charts and a scratch touring profile with bass, guitar and vocals.
+# Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/HighwayAfterlifeHandoff.edscript --profile PROFILE --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --frame-time 0.05 --no-audio --no-fail --highway-autoplay --highway-log --gig highway-afterlife --story-song 1 --show-skip 4
+# Leave time for the wreck and for the recorded tail of Stairway. The silent clock follows wall time.
+preference GameView.MaximizeOnPlay | true
+preference GameView.ShowStats | false
+play
+wait-log --gig highway-afterlife: story set, song 1 | 900
+wait-log hand-off to song 2 of 4 | 4000
+wait-log hand-off to song 3 of 4 | 4000
+wait-log hand-off to song 4 of 4 | 4000
+wait-log set 'highway-afterlife' song 4 | 500
+wait 35
+stop
+wait 6
+quit

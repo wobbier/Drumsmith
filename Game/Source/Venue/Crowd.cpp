@@ -99,6 +99,7 @@ int Crowd::ModelFor( float inNoise ) const
 void Crowd::Clear()
 {
     m_people.clear();
+    m_waitingRows.clear();
     m_moods.clear();
     m_claps.clear();
     m_bonusFx.clear();
@@ -113,6 +114,8 @@ void Crowd::Clear()
     m_surfProgress = -1.f;
     m_surfCount = 0;
     m_mob.clear();
+    m_mobGroup = {};
+    m_waiting.clear();
     m_keepClear.clear();
     m_rows.clear();
     m_surfArea = VenuePlan::CrowdArea();
@@ -125,7 +128,7 @@ void Crowd::Clear()
 }
 
 
-void Crowd::Build( VenueKit& inKit, Transform* inFloor, const VenuePlan& inPlan, const VenueData& inVenue, const std::vector<BeatData>& inBeats, float inBpm, int inCount )
+void Crowd::Build( VenueKit& inKit, Transform* inFloor, const VenuePlan& inPlan, const VenueData& inVenue, const std::vector<BeatData>& inBeats, float inBpm, int inCount, bool inDeferRows )
 {
     Clear();
     m_beats = inBeats;
@@ -165,17 +168,20 @@ void Crowd::Build( VenueKit& inKit, Transform* inFloor, const VenuePlan& inPlan,
         const int count = i + 1 == posed.size() ? inCount - given
             : heads > 0 ? static_cast<int>( std::lround( static_cast<double>( inCount ) * std::max( posed[i]->Heads, 0 ) / heads ) ) : 0;
         given += count;
-        BuildRows( inKit, inFloor, *posed[i], static_cast<int>( m_people.size() ) + count, seed );
-    }
-    for( Person& person : m_people )
-    {
-        if( person.DanceLane >= 0.f )
+        // PlanHouse needs the complete footprint before the first puppet is built. Lay
+        // out each area once so the shared seed advances independently of the batch size.
+        const auto& area = *posed[i];
+        const auto spots = area.LayRows( count, seed );
+        if( spots.empty() ) continue;
+        m_rows.push_back( { area, spots.back().Depth } );
+        for( const auto& spot : spots )
         {
-            const float x = person.Body.Root()->GetPosition().x;
-            person.DanceLane = std::clamp( ( x - danceMinX ) / std::max( 0.1f, danceMaxX - danceMinX ), 0.f, 1.f );
+            const float lane = area.DanceFloor
+                ? std::clamp( ( spot.Feet.x - danceMinX ) / std::max( 0.1f, danceMaxX - danceMinX ), 0.f, 1.f ) : -1.f;
+            m_waitingRows.push_back( { spot, FacingIn( area, spot.Feet.x, spot.Feet.z ), lane } );
         }
     }
-    if( !m_people.empty() )
+    if( !m_waitingRows.empty() )
     {
         // The crowd surfer goes up behind the front rows of the first area and is carried to
         // its front: in a room facing the stage (+z), to the barricade.
@@ -197,28 +203,25 @@ void Crowd::Build( VenueKit& inKit, Transform* inFloor, const VenuePlan& inPlan,
             m_surfFromDepth = std::clamp( first.Depth() - 2.f, 0.f, 10.f );
             m_surfToDepth = 0.f;
         }
-        Puppet::Look look;
-        look.Skin = static_cast<uint32_t>( m_people.size() );
-        look.Model = ModelFor( 0.5f );
-        m_surfer.Build( inKit, inFloor, Vector3( 0.f, -10.f, 0.f ), 0.f, look );
+        m_people.reserve( m_waitingRows.size() );
+        if( !inDeferRows ) FillRows( inKit, inFloor, m_waitingRows.size() );
     }
 }
 
 
-void Crowd::BuildRows( VenueKit& inKit, Transform* inFloor, const VenuePlan::CrowdArea& inArea, int inCount, uint32_t& ioSeed )
+void Crowd::FillRows( VenueKit& inKit, Transform* inFloor, size_t inBudget )
 {
-    // Rows from the front back, widening toward the back of the room and thinning out, around
-    // the area's holes (VenuePlan::CrowdArea::LayRows).
-    Rows rows{ inArea, 0.f };
-    const size_t before = m_people.size();
-    for( const VenuePlan::CrowdArea::RowSpot& spot : inArea.LayRows( inCount - static_cast<int>( m_people.size() ), ioSeed ) )
+    while( m_people.size() < m_waitingRows.size() && inBudget > 0 )
     {
+        --inBudget;
+        const auto& waiting = m_waitingRows[m_people.size()];
+        const auto& spot = waiting.Spot;
         const uint32_t seed = spot.Seed;
         const float depth = spot.Depth;
         const Vector3& feet = spot.Feet;
         Person person;
         // Facing the stage, the singer's spot for those off to the side.
-        const float yaw = FacingIn( inArea, feet.x, feet.z ) + ( VenueTiming::Noise( seed, 4u ) - 0.5f ) * 16.f;
+        const float yaw = waiting.Facing + ( VenueTiming::Noise( seed, 4u ) - 0.5f ) * 16.f;
         Puppet::Look look;
         look.Height = 0.9f + VenueTiming::Noise( seed, 10u ) * 0.2f;
         look.Build = 0.9f + VenueTiming::Noise( seed, 11u ) * 0.25f;
@@ -232,7 +235,7 @@ void Crowd::BuildRows( VenueKit& inKit, Transform* inFloor, const VenuePlan::Cro
         person.Enthusiasm = std::clamp( 0.25f + 0.75f * VenueTiming::Noise( seed, 13u ) + ( depth < 5.f ? 0.25f : 0.f ) - depth * 0.012f, 0.1f, 1.f );
         person.Kind = static_cast<int>( VenueTiming::Noise( seed, 14u ) * 4.f ) % 4;
         person.Depth = depth;
-        if( inArea.DanceFloor ) person.DanceLane = 0.f;
+        person.DanceLane = waiting.DanceLane;
         const float item = VenueTiming::Noise( seed, 15u );
         person.Item = item < 0.07f ? 1 : item < 0.2f ? 2 : 0;
         if( person.Item != 0 )
@@ -242,11 +245,14 @@ void Crowd::BuildRows( VenueKit& inKit, Transform* inFloor, const VenuePlan::Cro
                 Vector3( 0.f, 0.f, 0.f ), person.Body.Root(), lighter ? Vector3( 4.f, 1.6f, 0.3f ) : Vector3( 1.6f, 2.f, 3.f ) );
         }
         m_people.push_back( std::move( person ) );
-        rows.BackDepth = depth;
     }
-    if( m_people.size() > before )
+    if( m_people.size() == m_waitingRows.size() )
     {
-        m_rows.push_back( rows );
+        m_waitingRows.clear();
+        Puppet::Look look;
+        look.Skin = static_cast<uint32_t>( m_people.size() );
+        look.Model = ModelFor( 0.5f );
+        m_surfer.Build( inKit, inFloor, Vector3( 0.f, -10.f, 0.f ), 0.f, look );
     }
 }
 
@@ -568,40 +574,75 @@ bool Crowd::Occupied( float inX, float inZ ) const
 }
 
 
-void Crowd::AddMob( VenueKit& inKit, Transform* inFloor, const VenuePlan::CrowdArea& inArea, int inMax )
+void Crowd::PlanHouse( const VenuePlan& inPlan, float inScale )
 {
-    const float floorY = inArea.FloorY;
-    // Figures far enough back that a silhouette and a bob read as a crowd: four or five boxes
-    // each, moved as one, so filling a room costs a transform a figure a frame.
-    // Two passes over the same spots: count where they'd stand (the area's grid, off its holes and
-    // the floor already stood on), then thin evenly to inMax, so a cap leaves the area sparser
-    // rather than empty at the back.
-    const uint32_t firstSeed = static_cast<uint32_t>( m_mob.size() ) * 7919u + static_cast<uint32_t>( std::fabs( inArea.MaxZ * 31.f + floorY * 7.f ) ) + 17u;
-    const std::vector<std::pair<Vector3, uint32_t>> spots = inArea.MobSpots( firstSeed, [this]( float inX, float inZ ) { return Occupied( inX, inZ ); } );
-    uint32_t seed = firstSeed;
-    const float keep = spots.empty() ? 0.f : std::min( 1.f, static_cast<float>( std::max( inMax, 0 ) ) / static_cast<float>( spots.size() ) );
-    int added = 0;
-    for( const auto& [spot, spotSeed] : spots )
+    for( const auto& area : inPlan.Crowd )
     {
-        seed = spotSeed;
-        if( VenueTiming::Noise( seed, 20u ) >= keep || added >= inMax )
+        if( area.Type == VenuePlan::CrowdArea::Kind::Clear ) m_keepClear.push_back( { area.MinX, area.MaxX, area.MinZ, area.MaxZ } );
+    }
+    for( auto area : inPlan.Crowd )
+    {
+        if( area.Type != VenuePlan::CrowdArea::Kind::Mob ) continue;
+        if( inScale > 1.f ) area.Spacing = std::max( area.Spacing / std::sqrt( inScale ), 0.3f );
+        // Thin evenly so a cap leaves the whole house occupied. Base the next seed on the
+        // accepted count, independent of how many have already been instanced.
+        const int cap = static_cast<int>( area.Heads * inScale );
+        if( cap <= 0 ) continue;
+        const uint32_t firstSeed = static_cast<uint32_t>( m_waiting.size() ) * 7919u + static_cast<uint32_t>( std::fabs( area.MaxZ * 31.f + area.FloorY * 7.f ) ) + 17u;
+        const auto spots = area.MobSpots( firstSeed, [this]( float x, float z ) { return Occupied( x, z ); } );
+        if( spots.empty() ) continue;
+        const float keep = std::min( 1.f, static_cast<float>( cap ) / static_cast<float>( spots.size() ) );
+        int added = 0;
+        for( const auto& [spot, seed] : spots )
         {
-            continue;
+            if( VenueTiming::Noise( seed, 20u ) >= keep ) continue;
+            m_waiting.push_back( { Vector3( spot.x, area.FloorY, spot.z ), FacingIn( area, spot.x, spot.z ), seed } );
+            if( ++added >= cap ) break;
         }
-        const float fx = spot.x;
-        const float fz = spot.z;
+    }
+    m_mob.reserve( m_waiting.size() );
+}
+
+
+bool Crowd::FillHouse( VenueKit& inKit, Transform& inFloor, size_t inBudget )
+{
+    if( !m_waitingRows.empty() )
+    {
+        // Each puppet needs several independently posed parts. Keep their last batch
+        // and the first large batch of background figures on separate frames.
+        if( !inBudget ) return false;
+        const bool all = inBudget == SIZE_MAX;
+        // A 48-person slice has room for eight fully posed puppets. Scale
+        // those rows with the same bounded catch-up budget as the stands.
+        FillRows( inKit, &inFloor, all ? inBudget : std::max<size_t>( 1, inBudget / 6 ) );
+        if( !all ) return m_waitingRows.empty() && m_waiting.empty();
+    }
+    while( m_mob.size() < m_waiting.size() && inBudget > 0 )
+    {
+        --inBudget;
+        const auto& spot = m_waiting[m_mob.size()];
+        const uint32_t seed = spot.Seed;
         MobFigure figure;
-        figure.Base = Vector3( fx, floorY, fz );
+        figure.Base = spot.Feet;
         figure.Phase = VenueTiming::Noise( seed, 24u );
         figure.Enthusiasm = 0.2f + 0.7f * VenueTiming::Noise( seed, 25u );
         figure.Jumper = VenueTiming::Noise( seed, 26u ) < 0.45f;
-        figure.Root = inKit.Group( "Mob", inFloor, figure.Base );
+        // Removing a child preserves sibling order. A flat floor with 5,000 people would
+        // repeatedly scan and compact that entire list at teardown. Keep the groups small
+        // and at identity so Take and UpdateMob continue to work in the floor's coordinates.
+        constexpr size_t kGroupSize = 64;
+        if( m_mob.size() % kGroupSize == 0 )
+        {
+            m_mobGroup = inKit.Group( "Crowd section", &inFloor );
+        }
+        if( m_mobGroup ) figure.Root = inKit.Group( "Mob", &m_mobGroup->GetComponent<Transform>(), figure.Base );
         if( !figure.Root )
         {
-            return;
+            m_waiting.clear();
+            return true;
         }
         Transform* root = &figure.Root->GetComponent<Transform>();
-        root->SetRotation( Vector3( 0.f, FacingIn( inArea, fx, fz ) + ( VenueTiming::Noise( seed, 27u ) - 0.5f ) * 20.f, 0.f ) );
+        root->SetRotation( Vector3( 0.f, spot.Facing + ( VenueTiming::Noise( seed, 27u ) - 0.5f ) * 20.f, 0.f ) );
         const float height = 0.9f + VenueTiming::Noise( seed, 28u ) * 0.2f;
         const float build = 0.9f + VenueTiming::Noise( seed, 29u ) * 0.25f;
         root->SetScale( Vector3( height * build, height, height * build ) );
@@ -628,8 +669,10 @@ void Crowd::AddMob( VenueKit& inKit, Transform* inFloor, const VenuePlan::CrowdA
                 lighter ? Vector3( 4.f, 1.6f, 0.3f ) : Vector3( 1.6f, 2.f, 3.f ) );
         }
         m_mob.push_back( figure );
-        ++added;
     }
+    if( m_mob.size() < m_waiting.size() ) return false;
+    m_waiting.clear();
+    return true;
 }
 
 

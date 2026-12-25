@@ -1,7 +1,10 @@
 #include "Venue/VenueScene.h"
+#include "CoreGame/BandRoster.h"
+#include "CoreGame/Progression.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/VenueRegistry.h"
 #include "Components/Animation/Sequence.h"
+#include "Components/Hideout/HideoutMarkers.h"
 #include "Components/Effects/ParticleSystem.h"
 #include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/Model.h"
@@ -10,11 +13,17 @@
 #include "Components/Transform.h"
 #include "Engine/World.h"
 #include "World/SceneSerializer.h"
+#include "World/InstanceBuilder.h"
+#include "Jobs/BackgroundLane.h"
 #include "World/SceneStreaming.h"
 #include "CLog.h"
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <cmath>
 #include <functional>
+#include <future>
+#include <unordered_set>
 
 namespace
 {
@@ -75,6 +84,119 @@ namespace
     }
 
 
+    // Keep the rest poses of the front-end seats, with everyone's attention on the
+    // drummer. A VenueFigure can share the saved look without bringing an instrument.
+    void SitWithBand( Entity& entity, const HideoutMember& seat, int member, const Vector3& feet )
+    {
+        entity.GetComponent<Transform>().SetRotation( Vector3( 0.f, seat.Yaw, 0.f ) );
+        VenueFigure& figure = entity.AddComponent<VenueFigure>();
+        figure.As = static_cast<VenueFigure::Dress>( member + 1 );
+        const float turn = std::remainder( YawOf( seat.LookAt - feet ) - seat.Yaw, 360.f );
+        figure.HeadTurn = seat.LookAt.IsZero() ? 0.f : std::clamp( turn, -55.f, 55.f );
+        VenueBeat& beat = entity.AddComponent<VenueBeat>();
+        beat.Offset = Vector3( 0.f );
+        beat.Nod = 5.f;
+        beat.Phase = 0.03f * member;
+        if( seat.How == HideoutMember::Rest::Stand ) return;
+        const bool floor = seat.How == HideoutMember::Rest::Floor;
+        const bool perch = seat.How == HideoutMember::Rest::Perch;
+        figure.Stand = VenueFigure::Stance::Seated;
+        figure.SeatHeight = seat.SeatHeight;
+        figure.Lean = floor ? -18.f : perch ? 8.f : -12.f;
+        figure.Bow = perch ? 16.f : 0.f;
+        figure.Nod = perch ? -12.f : floor ? -6.f : 0.f;
+        figure.TuckTail = true;
+        for( int side = 0; side < 2; ++side )
+        {
+            const float sign = side ? 1.f : -1.f;
+            VenueFigure::Leg& leg = side ? figure.RightLeg : figure.LeftLeg;
+            leg.Reach = true;
+            leg.Foot = Vector3( sign * 0.17f, 0.f, ( floor ? 0.4f : perch ? 0.32f : 0.58f ) + side * 0.06f );
+            leg.Knee = Vector3( sign * 0.25f, 1.f, 1.f );
+            VenueFigure::Arm& arm = side ? figure.RightArm : figure.LeftArm;
+            arm.Reach = true;
+            arm.Hand = floor ? Vector3( sign * 0.26f, 0.03f, -0.22f )
+                : perch ? Vector3( sign * 0.07f, seat.SeatHeight - 0.02f, 0.42f )
+                        : Vector3( sign * 0.16f, seat.SeatHeight + 0.09f, 0.32f );
+            arm.Pole = Vector3( sign, -0.4f, -0.6f );
+            arm.Palm = Vector3( 0.f, -1.f, 0.f );
+            arm.Fingers = Vector3( 0.f, 0.f, floor ? -1.f : 1.f );
+        }
+    }
+
+
+    // Work only on the transient instance. These are settled evening visits, with
+    // the player's earned decorations. No Hideout::Load, progression or save writes.
+    void DressHideout( const std::vector<Entity*>& entities, Transform& root, const Progression& rules, const PlayerProfile& profile )
+    {
+        std::set<std::string> seated;
+        for( Entity* entity : entities )
+        {
+            Transform* transform = entity->TryGetComponent<Transform>();
+            if( !transform ) continue;
+            if( const auto* slot = entity->TryGetComponent<HideoutItemSlot>() )
+            {
+                bool named = false, unlocked = false;
+                for( const auto& item : rules.Items() )
+                {
+                    if( item.Slot != slot->Slot ) continue;
+                    named = true;
+                    unlocked = unlocked || rules.UnlockAll || profile.UnlockedItems.count( "item:" + item.Id );
+                }
+                if( named ? slot->WhenLocked == unlocked : slot->RequireDefinition ) entity->SetActive( false );
+            }
+            if( const auto* when = entity->TryGetComponent<HideoutWhen>() )
+            {
+                using When = HideoutWhen::When;
+                const auto show = when->Show;
+                const bool earned = show == When::Member || show == When::Gig || show == When::Story;
+                if( show == When::Day || show == When::MovingIn || ( earned && !when->MatchesProgress( rules, profile ) ) )
+                    entity->SetActive( false );
+            }
+            if( const auto* sign = entity->TryGetComponent<HideoutBandName>() )
+            {
+                if( ( sign->Show == HideoutBandName::When::Named ) == profile.BandName.empty() ) entity->SetActive( false );
+                if( auto* text = entity->TryGetComponent<TextRenderer>(); text && !profile.BandName.empty() )
+                {
+                    text->Text = profile.BandName;
+                    text->Size *= std::min( 1.f, static_cast<float>( std::max( 1, sign->FitLetters ) ) / profile.BandName.size() );
+                }
+            }
+            if( const auto* view = entity->TryGetComponent<HideoutView>() )
+            {
+                auto& info = entity->AddComponent<VenueInfo>();
+                info.Name = "Hideout";
+                info.Exposure = 0.25f;
+                info.AmbientColor = Vector3( 0.015f, 0.012f, 0.01f );
+                info.FogColor = Vector3( 0.1f, 0.105f, 0.125f );
+                auto& camera = entity->AddComponent<VenueCameraSpot>();
+                camera.Tag = "hideout/overview";
+                camera.FieldOfView = view->FieldOfView;
+            }
+            if( const auto* zone = entity->TryGetComponent<HideoutZone>() )
+            {
+                auto& camera = entity->AddComponent<VenueCameraSpot>();
+                camera.Tag = "hideout/" + zone->Zone;
+                camera.Shot = VenueCameraSpot::Kind::Custom;
+                camera.FieldOfView = zone->FieldOfView;
+            }
+            if( const auto* drums = entity->TryGetComponent<HideoutDrummer>() )
+            {
+                transform->SetRotation( Vector3( 0.f, drums->Yaw - 180.f, 0.f ) );
+                entity->AddComponent<VenueSpot>().Member = VenueSpot::Role::Drummer;
+            }
+            if( const auto* seat = entity->TryGetComponent<HideoutMember>() )
+            {
+                BandRoster::Member look;
+                const int member = BandRoster::StageMember( seat->Seat );
+                if( member >= 0 && member != VenueData::Drums && seated.insert( seat->Seat ).second &&
+                    BandRoster::Find( seat->Seat, rules, profile, look ) )
+                    SitWithBand( *entity, *seat, member, PointIn( root, *transform, Vector3( 0.f ) ) );
+            }
+        }
+    }
+
+
     // A marker's unit square (local x and z, -0.5 .. 0.5, scaled, turned and carried by its
     // parents) as seen from above in venue space (DRU-71).
     VenuePlan::Footprint FootprintOf( Transform& inVenueRoot, Transform& inMarker, VenuePlan::Footprint::Shape inForm )
@@ -106,7 +228,7 @@ namespace
 }
 
 
-VenueScene::Stripped VenueScene::Strip( json& ioScene )
+VenueScene::Stripped VenueScene::Strip( json& ioScene, bool inHideout )
 {
     Stripped stripped;
     if( !ioScene.is_object() )
@@ -139,9 +261,13 @@ VenueScene::Stripped VenueScene::Strip( json& ioScene )
         {
             const std::string type = component.is_object() ? component.value( "Type", std::string() ) : std::string();
             if( type == "ScriptComponent" ) { ++stripped.Scripts; continue; }
-            if( type == "UIDocument" ) { ++stripped.Documents; continue; }
+            if( type == "UIDocument" || type == "BasicUIView" ) { ++stripped.Documents; continue; }
             if( type == "AudioListener" ) { ++stripped.Listeners; continue; }
             if( type == "Camera" ) { ++stripped.Cameras; continue; }
+            // The laptop and slot cabinet are scenery here. Never boot their menu
+            // controllers, bind interactive surfaces or start the room audio.
+            if( inHideout && ( type == "DLCMenuController" || type == "SlotMachineController" ||
+                              type == "UISurface" || type == "AudioSource" ) ) continue;
             // A camera's grading and its rigs go with it: without the camera they'd do nothing,
             // or move nothing the director owns.
             if( camera && ( type == "PostProcess" || type == "FlyingCamera" || type == "CameraSway" ) ) continue;
@@ -153,7 +279,8 @@ VenueScene::Stripped VenueScene::Strip( json& ioScene )
 }
 
 
-bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& inVenueRoot, Markers& outMarkers, std::string& outProblem )
+bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& inVenueRoot, Markers& outMarkers, std::string& outProblem,
+    const VenueRegistry::StoryStage* inStage, bool inHideout )
 {
     outMarkers = Markers();
     VenuePlan& plan = outMarkers.Plan;
@@ -174,6 +301,8 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
         if( Transform* transform = root->TryGetComponent<Transform>() ) walk( *transform );
         else entities.push_back( root.Get() );
     }
+
+    if( inHideout ) DressHideout( entities, inVenueRoot, Progression::GetInstance(), PlayerProfile::GetInstance() );
 
     VenueInfo* info = nullptr;
     // Whose spot so far is one with a story flag (VenueSpot::Flag).
@@ -222,7 +351,7 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
             // there it takes the place of their plain one, whichever the scene lists first.
             const bool flagged = !spot->Flag.empty();
             const bool taken = member >= 0 && plan.Members[member].Present;
-            const bool counts = !flagged || VenueRegistry::Story().Has( spot->Flag );
+            const bool counts = !flagged || ( inStage ? *inStage : VenueRegistry::Story() ).Has( spot->Flag );
             if( counts && member >= 0 && ( !taken || ( flagged && !flaggedSpot[member] ) ) )
             {
                 flaggedSpot[member] = flagged;
@@ -528,37 +657,226 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
 }
 
 
-bool VenueScene::Load( World& inWorld, const std::string& inPath, Transform& inVenueRoot, std::string& outProblem )
+struct VenueSceneStream::Slot
+{
+    struct Read
+    {
+        json Scene;
+        VenueScene::Stripped Stripped;
+    };
+
+    std::string Path;
+    bool Hideout = false;
+    std::shared_ptr<std::atomic<bool>> Cancelled = std::make_shared<std::atomic<bool>>( false );
+    std::future<Read> Pending;
+    Read Data;
+    World* Owner = nullptr;
+    std::unique_ptr<SceneSerializer::InstanceBuilder> Builder;
+    std::string Problem;
+    bool Ready = false;
+
+
+    ~Slot()
+    {
+        // Pending jobs capture the path and cancellation token only. Abandoning a packaged_task
+        // future never joins the worker. Keep large JSON tree destruction off the song clock too.
+        Cancelled->store( true );
+        Builder.reset();
+        if( !Data.Scene.is_null() || Pending.valid() )
+        {
+            Jobs::BackgroundLane::Get().Post( "Venue stream discard", [data = std::move( Data ), pending = std::move( Pending )]() {} );
+        }
+    }
+};
+
+
+VenueSceneStream::VenueSceneStream() = default;
+
+
+VenueSceneStream::~VenueSceneStream() = default;
+
+
+VenueSceneStream::VenueSceneStream( VenueSceneStream&& ) noexcept = default;
+
+
+VenueSceneStream& VenueSceneStream::operator=( VenueSceneStream&& ) noexcept = default;
+
+
+void VenueSceneStream::Clear()
+{
+    m_slot.reset();
+}
+
+
+bool VenueSceneStream::Requested( const std::string& inPath ) const
+{
+    return m_slot && m_slot->Path == inPath;
+}
+
+
+bool VenueSceneStream::Ready() const
+{
+    return m_slot && m_slot->Ready;
+}
+
+
+namespace
+{
+    // During a short visit we know every flag that can land. Skip whole Cull groups
+    // that can never wake (e.g. the nine circles during the encore on the lake).
+    // Keep a group if either its flag or its Unless can change its visibility.
+    void OmitSleepingGroups( json& scene, const VenueRegistry::StoryStage& visit )
+    {
+        if( !visit.Active() || !scene.contains( "Entities" ) || !scene["Entities"].is_array() ) return;
+        auto& entities = scene["Entities"];
+        std::unordered_set<std::string> hidden;
+        for( const auto& entity : entities )
+        {
+            if( !entity.contains( "Components" ) || !entity.contains( "GUID" ) ) continue;
+            for( const auto& part : entity["Components"] )
+            {
+                if( part.value( "Type", "" ) != "VenueStory" || !part.value( "Cull", false )
+                    || part.value( "Mode", "Show" ) != "Show" ) continue;
+                const auto flag = part.value( "Flag", "" );
+                const auto unless = part.value( "Unless", "" );
+                if( flag.empty() ) continue;
+                const bool always = visit.Flags.count( flag ) && !visit.Has( unless );
+                const bool never = !visit.Has( flag ) || visit.Flags.count( unless );
+                if( part.value( "WhenSet", true ) ? never : always )
+                    hidden.insert( entity["GUID"].get<std::string>() );
+            }
+        }
+        if( hidden.empty() ) return;
+        // Parent references can point forward in the file.
+        size_t before;
+        do
+        {
+            before = hidden.size();
+            for( const auto& entity : entities )
+                if( hidden.count( entity.value( "Parent", "" ) ) ) hidden.insert( entity.at( "GUID" ).get<std::string>() );
+        }
+        while( hidden.size() != before );
+        entities.erase( std::remove_if( entities.begin(), entities.end(), [&]( const json& e ) {
+            return hidden.count( e.value( "GUID", "" ) ) != 0;
+        } ), entities.end() );
+    }
+}
+
+
+void VenueSceneStream::Request( const std::string& inPath, const VenueRegistry::StoryStage& inVisit, bool inHideout )
+{
+    if( Requested( inPath ) && m_slot->Hideout == inHideout ) return;
+    Clear();
+    if( inPath.empty() ) return;
+
+    m_slot = std::make_unique<Slot>();
+    m_slot->Path = inPath;
+    m_slot->Hideout = inHideout;
+    m_slot->Pending = Jobs::BackgroundLane::Get().Submit( "Venue stream read", [inPath, inVisit, inHideout, cancelled = m_slot->Cancelled] {
+        Slot::Read read;
+        // Scrubbing across several stops can supersede reads still sitting in the queue.
+        if( cancelled->load() ) return read;
+        read.Scene = SceneStreaming::ReadScene( inPath );
+        if( !cancelled->load() ) OmitSleepingGroups( read.Scene, inVisit );
+        if( !cancelled->load() ) read.Stripped = VenueScene::Strip( read.Scene, inHideout );
+        return read;
+    } );
+}
+
+
+void VenueSceneStream::Update( World& inWorld )
+{
+    if( !m_slot || m_slot->Ready ) return;
+    Slot& slot = *m_slot;
+    try
+    {
+        if( slot.Pending.valid() )
+        {
+            if( slot.Pending.wait_for( std::chrono::seconds( 0 ) ) != std::future_status::ready ) return;
+            slot.Data = slot.Pending.get();
+            if( !slot.Data.Scene.contains( "Entities" ) || !slot.Data.Scene["Entities"].is_array() )
+            {
+                slot.Problem = "can't read " + slot.Path;
+                slot.Ready = true;
+                return;
+            }
+            // The asset database and all entity work live on the main thread. Init starts
+            // ordinary resource streaming while the current venue is still on camera.
+            SceneSerializer::RemapAssetReferences( slot.Data.Scene, slot.Path );
+            slot.Owner = &inWorld;
+            slot.Builder = std::make_unique<SceneSerializer::InstanceBuilder>( inWorld, slot.Data.Scene );
+        }
+        if( slot.Owner != &inWorld )
+        {
+            Clear();
+            return;
+        }
+        // A soft budget, checked between small batches. No worker waits, full-scene loops or
+        // global World::IsLoading during play. A single expensive component can still overrun.
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::microseconds( 1500 );
+        do
+        {
+            slot.Ready = slot.Builder->Step( 8 );
+        }
+        while( !slot.Ready && std::chrono::steady_clock::now() < deadline );
+    }
+    catch( const std::exception& e )
+    {
+        slot.Builder.reset();
+        slot.Problem = slot.Path + ": " + e.what();
+        slot.Ready = true;
+    }
+}
+
+
+bool VenueScene::Load( World& inWorld, const std::string& inPath, Transform& inVenueRoot, std::string& outProblem,
+    VenueSceneStream* inStream, const VenueRegistry::StoryStage* inStage, bool inHideout )
 {
     Clear();
-    json scene = SceneStreaming::ReadScene( inPath );
-    if( scene.is_null() || !scene.is_object() )
+    Stripped stripped;
+    if( inStream && inStream->Requested( inPath ) && inStream->Ready() && inStream->m_slot->Hideout == inHideout )
     {
-        outProblem = "can't read " + inPath;
-        return false;
+        auto slot = std::move( inStream->m_slot );
+        if( !slot->Problem.empty() || slot->Owner != &inWorld )
+        {
+            outProblem = slot->Problem.empty() ? "venue was staged in another world" : slot->Problem;
+            return false;
+        }
+        stripped = slot->Data.Stripped;
+        m_entityCount = slot->Data.Scene["Entities"].size();
+        m_roots = slot->Builder->Release( &inVenueRoot );
     }
-    SceneSerializer::RemapAssetReferences( scene, inPath );
-    const Stripped stripped = Strip( scene );
+    else
+    {
+        // The ordinary single-room show and direct starts still load synchronously.
+        if( inStream && inStream->Requested( inPath ) ) inStream->Clear();
+        json scene = SceneStreaming::ReadScene( inPath );
+        if( !scene.is_object() )
+        {
+            outProblem = "can't read " + inPath;
+            return false;
+        }
+        SceneSerializer::RemapAssetReferences( scene, inPath );
+        stripped = Strip( scene, inHideout );
+        m_entityCount = scene.contains( "Entities" ) && scene["Entities"].is_array() ? scene["Entities"].size() : 0;
+        SceneSerializer::LoadOptions options;
+        options.RemapGUIDs = true;
+        options.LoadCores = false;
+        options.Parent = &inVenueRoot;
+        m_roots = SceneSerializer::Deserialize( inWorld, scene, options );
+    }
     if( stripped.Total() > 0 )
     {
         INFO_FMT( "[Venues]", "%s: took out %d core(s), %d script(s), %d UI document(s), %d camera(s), %d audio listener(s)", inPath.c_str(),
             stripped.Cores, stripped.Scripts, stripped.Documents, stripped.Cameras, stripped.Listeners );
     }
-    m_entityCount = scene.contains( "Entities" ) && scene["Entities"].is_array() ? scene["Entities"].size() : 0;
-    // As a prefab is instanced at run time (World::CreateFromPrefab): fresh GUIDs, no cores, each
-    // entity held as loading until its components are all in and initialised.
-    SceneSerializer::LoadOptions options;
-    options.RemapGUIDs = true;
-    options.LoadCores = false;
-    options.Parent = &inVenueRoot;
-    m_roots = SceneSerializer::Deserialize( inWorld, scene, options );
     if( m_roots.empty() )
     {
         outProblem = inPath + " has no entities";
         Clear();
         return false;
     }
-    if( !Collect( m_roots, inVenueRoot, m_markers, outProblem ) )
+    if( !Collect( m_roots, inVenueRoot, m_markers, outProblem, inStage, inHideout ) )
     {
         Clear();
         return false;

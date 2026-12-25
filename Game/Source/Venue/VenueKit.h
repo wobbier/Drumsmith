@@ -21,9 +21,14 @@ class VenueKit
 public:
     VenueKit();
     ~VenueKit();
+    VenueKit( VenueKit&& ) noexcept;
+    VenueKit& operator=( VenueKit&& ) noexcept;
 
     void Begin( World& inWorld );
     void Clear();
+    // For a generated tree last built parent first, retire children before their parents.
+    // Keep the kit alive until the final batch has passed through World::Simulate.
+    bool RetireBatch( size_t inCount );
 
     // An empty transform (a pivot or a group) under inParent.
     EntityHandle Group( const char* inName, Transform* inParent, const Vector3& inPosition = Vector3( 0.f, 0.f, 0.f ) );

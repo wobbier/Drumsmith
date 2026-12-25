@@ -135,6 +135,7 @@ struct ProgressionStorySong
     std::string Cue;                    // where in the song its own flags land ("first_chorus"...)
     std::vector<Moment> Moments;        // flags landing at their own cues, after the song too
     std::string Venue;                  // this song's venue; empty: the set's
+    bool ResetStage = false;            // discard the earlier songs' stage flags from here on
     // Which chart of the song the set plays, for a song with several (a version id or a chart
     // kind: "sheetmusic", "chartgen", "original"; TrackDatabase::EffectiveVersion). Empty: the
     // one the player's chart preference and the song's default pick.
@@ -190,6 +191,9 @@ struct ProgressionStorySet
     std::vector<std::string> Rewards;
     std::string MovesInto;      // a tier id: passing moves the hideout up to it at least
     std::string Audition;       // the audition held once it's passed
+
+    // First song whose stage flags can carry into inSong, including a reset on inSong itself.
+    int StageStart( int inSong ) const;
 };
 
 // Someone trying out for a seat in the band.

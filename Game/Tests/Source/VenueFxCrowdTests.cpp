@@ -5,6 +5,7 @@
 #include "CoreGame/TrackList.h"
 #include "Venue/StageFx.h"
 #include "Venue/VenueDisplay.h"
+#include "Venue/VenueKit.h"
 #include "Venue/VenueScene.h"
 #include "ECS/ComponentDetail.h"
 #include "Engine/World.h"
@@ -53,6 +54,50 @@ namespace
 
         Transform& SceneRoot() { return Scene->GetComponent<Transform>(); }
     };
+}
+
+
+TEST_CASE( "Venue stream: retiring a parked crowd never tears down unprocessed siblings" )
+{
+    auto world = MakeFxWorld();
+    VenueKit kit;
+    kit.Begin( *world );
+    const auto floor = kit.Group( "Floor", nullptr );
+    const auto row = kit.Group( "Row", &floor->GetComponent<Transform>() );
+    const auto first = kit.Group( "First", &row->GetComponent<Transform>() );
+    const auto last = kit.Group( "Last", &row->GetComponent<Transform>() );
+    world->Simulate();
+    CHECK_FALSE( kit.RetireBatch( 0 ) );
+    CHECK_FALSE( kit.RetireBatch( 1 ) );
+    world->Simulate();
+    REQUIRE( first );
+    CHECK( first->IsActiveInHierarchy() );
+    CHECK_FALSE( last );
+    CHECK_FALSE( kit.RetireBatch( 2 ) );
+    world->Simulate();
+    CHECK_FALSE( first );
+    CHECK_FALSE( row );
+    REQUIRE( floor );
+    CHECK( kit.RetireBatch( 2 ) );
+    world->Simulate();
+    CHECK_FALSE( floor );
+    CHECK( kit.RetireBatch( 1 ) );
+}
+
+
+TEST_CASE( "Venue visibility: montage cues and seeks switch whole groups at full size" )
+{
+    using VenueDisplay::StepVisibility;
+    // The kitchen door has a 1.5 s grow in the original show. A cut trades the
+    // closed door for the propped one in the same frame, even at a paused seek.
+    for( const float dt : { 0.f, 1.f / 60.f, 0.1f } )
+    {
+        CHECK( StepVisibility( 0.f, true, dt, 1.5f, true ) == 1.f );
+        CHECK( StepVisibility( 1.f, false, dt, 1.5f, true ) == 0.f );
+    }
+    CHECK( StepVisibility( -1.f, true, 0.f, 1.5f, false ) == 1.f );
+    CHECK( StepVisibility( 0.f, true, 0.15f, 1.5f, false ) == doctest::Approx( 0.1f ) );
+    CHECK( StepVisibility( 1.f, false, 0.15f, 1.5f, false ) == doctest::Approx( 0.9f ) );
 }
 
 

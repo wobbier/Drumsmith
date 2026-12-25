@@ -1,0 +1,181 @@
+{
+  "Duration": 257.904,
+  "LeadIn": 8.0,
+  "Credits": {
+    "creator": { "Label": "A GAME BY", "Name": "Mitch Andrews" },
+    "thanks": { "Label": "SPECIAL THANKS", "Name": "Our first playtesters" },
+    "home": { "Label": "WITH LOVE TO", "Name": "Everyone upstairs" }
+  },
+  "Stops": [
+    {
+      "Set": "s01-basement",
+      "Through": 3,
+      "Shots": [
+        { "At": 0, "Land": "campaign_finale" },
+        { "At": 3.62, "Tag": "camcorder", "Land": "tape_rolling", "Label": "THE BASEMENT", "Name": "Take one" },
+        { "At": 8.31, "Seat": "drums", "Label": "DRUMS", "Right": true }
+      ]
+    },
+    {
+      "Hideout": "basement",
+      "Shots": [
+        { "At": 16.35, "Tag": "hideout/band" }
+      ]
+    },
+    {
+      "Set": "s02-busking",
+      "Through": 2,
+      "Shots": [
+        { "At": 21.08, "Tag": "platform-wide" },
+        { "At": 24.23, "Tag": "family", "Land": "family_at_pitch", "Right": true },
+        { "At": 28.98, "Land": "tip_in_case", "Label": "LAST TRAIN", "Name": "Our first dollar", "Right": true }
+      ]
+    },
+    {
+      "Set": "s03-coffee-shop",
+      "Through": 1,
+      "Shots": [
+        { "At": 35.42, "Tag": "over-the-hats" },
+        { "At": 38.60, "Tag": "laptop-two-top", "Land": "laptop_lowered" },
+        { "At": 43.42, "Tag": "spare-chair", "Land": "spare_chair_filled", "Right": true }
+      ]
+    },
+    {
+      "Set": "s04-dive-bar",
+      "Through": 1,
+      "Shots": [
+        { "At": 48.31, "Tag": "mirror" },
+        { "At": 50.78, "Seat": "bass", "Label": "BASS" }
+      ]
+    },
+    {
+      "Hideout": "garage",
+      "Shots": [
+        { "At": 58.91, "Tag": "hideout/overview" }
+      ]
+    },
+    {
+      "Set": "s05-legion",
+      "Shots": [
+        { "At": 63.07, "Tag": "portrait-piano", "Land": "portrait_on_piano" },
+        { "At": 67.99, "Tag": "dance-floor", "Land": "family_on_floor", "Label": "AT THE LEGION", "Name": "One for Dad", "Right": true }
+      ]
+    },
+    {
+      "Set": "s06-roller-rink",
+      "Through": 1,
+      "Shots": [
+        { "At": 74.56, "Tag": "rail", "Land": "rail_lit" },
+        { "At": 76.20, "Seat": "guitar", "Label": "GUITAR", "Right": true },
+        { "At": 84.32, "Tag": "circle", "Land": "circle_open" }
+      ]
+    },
+    {
+      "Set": "s07-pledge-drive",
+      "Shots": [
+        { "At": 89.08, "Tag": "phone-bank", "Land": "all_phones_lit", "Right": true },
+        { "At": 93.86, "Tag": "rent-o-meter", "Land": "rent_paid", "Label": "ON AIR", "Name": "We made rent" }
+      ]
+    },
+    {
+      "Hideout": "rehearsal",
+      "Shots": [
+        { "At": 98.64, "Tag": "hideout/band" }
+      ]
+    },
+    {
+      "Set": "s08-food-court",
+      "Shots": [
+        { "At": 103.50, "Tag": "food-court-wide" },
+        { "At": 108.37, "Tag": "head-on-the-riser", "Land": "head_on_riser", "Label": "CLOSING DAY", "Name": "Every signature", "Right": true, "Delay": 1.65 },
+        { "At": 114.85, "Tag": "over-the-kit" }
+      ]
+    },
+    {
+      "Set": "s08b-savior",
+      "Through": 0,
+      "Shots": [
+        { "At": 118.06, "Land": "two_umbrellas" },
+        { "At": 122.88, "Land": "daybreak" }
+      ]
+    },
+    {
+      "Set": "s09-drive-in",
+      "Shots": [
+        { "At": 130.89, "Tag": "hillside-of-headlights" },
+        { "At": 133.86, "Seat": "keys", "Label": "KEYS", "Right": true, "Tag": "down-the-beam" },
+        { "At": 142.01, "Tag": "quilt-on-the-roof", "Land": "quilt_on_roof" },
+        { "At": 145.18, "Tag": "shadows-on-the-screen", "Land": "hands_on_screen", "Right": true }
+      ]
+    },
+    {
+      "Set": "s10-steel-mill",
+      "Shots": [
+        { "At": 148.34, "Tag": "cutaway/rolling-line" },
+        { "At": 151.50, "Land": "case_faces_house" }
+      ]
+    },
+    {
+      "Set": "highway-afterlife",
+      "Song": 1,
+      "Flags": ["cop_radio", "pedal_jammed"],
+      "Shots": [
+        { "At": 155.36, "Seat": "vocals", "Label": "VOCALS", "Land": "hood_surf" },
+        { "At": 164.76, "Tag": "own/drums_and_pursuit", "Land": "ramp_ahead" },
+        { "At": 167.56, "Land": "cop_nods" },
+        { "At": 170.76, "Land": "big_air" }
+      ]
+    },
+    {
+      "Set": "highway-afterlife",
+      "Song": 2,
+      "Flags": ["fell", "landed", "thaw_1", "thaw_2", "thaw_3", "thaw_4", "thawed"],
+      "Shots": [
+        { "At": 174.00, "Land": "encore_called" }
+      ]
+    },
+    {
+      "Set": "highway-afterlife",
+      "Song": 3,
+      "Flags": ["touchdown", "choir"],
+      "Shots": [
+        { "At": 180.36, "Land": "angels_turn" },
+        { "At": 185.21, "Land": "angels_part" }
+      ]
+    },
+    {
+      "Set": "s11-gardens",
+      "Shots": [
+        { "At": 188.46, "Tag": "goal-lamp", "Land": "goal_lamp_on" },
+        { "At": 190.06, "Tag": "wave", "Land": "board_wave" },
+        { "At": 193.26, "Tag": "banner", "Land": "banner_dropped", "Label": "IN THE RAFTERS", "Band": true, "Right": true }
+      ]
+    },
+    {
+      "Hideout": "studio",
+      "Shots": [
+        { "At": 201.26, "Tag": "hideout/overview" }
+      ]
+    },
+    {
+      "Set": "s12-stadium",
+      "Shots": [
+        { "At": 206.07, "Tag": "open-roof", "Credit": "creator" },
+        { "At": 210.86, "Tag": "upper-deck-phones", "Land": "upper_deck_lit", "Credit": "creator" },
+        { "At": 215.65, "Tag": "loonie-swing", "Land": "loonie_on_screen", "Credit": "thanks", "Right": true },
+        { "At": 220.44, "Tag": "bucket-answer", "Land": "bucket_answered", "Credit": "thanks", "Right": true },
+        { "At": 225.24, "Tag": "foh-wide", "Credit": "home" }
+      ]
+    },
+    {
+      "Set": "s13-event-horizon",
+      "Through": 4,
+      "Shots": [
+        { "At": 231.85, "Tag": "stand-and-lamp" },
+        { "At": 236.04, "Tag": "bass-locks-eyes", "Right": true },
+        { "At": 241.95, "Tag": "under-the-rings", "Land": "fifth_ring_armed" },
+        { "At": 245.91, "Wide": true, "Name": "thanks for playing! <3", "Delay": 5.10, "End": true }
+      ]
+    }
+  ]
+}

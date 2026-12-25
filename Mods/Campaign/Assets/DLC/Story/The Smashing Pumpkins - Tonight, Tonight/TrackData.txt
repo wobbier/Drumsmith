@@ -1,0 +1,16 @@
+{
+ "Title": "Tonight, Tonight",
+ "Artist": "The Smashing Pumpkins",
+ "Album": "Story mode stand-in",
+ "Genre": "Story: The Drummer Hall of Fame at the Event Horizon",
+ "Year": 0,
+ "Icon": "",
+ "AlbumArtFileName": "",
+ "DLCSource": "story-stub",
+ "NoteSpeed": 10.0,
+ "Duration": 257.0,
+ "BPM": 120.0,
+ "TrackFileName": "song.ogg",
+ "PreviewPercent": 0.25,
+ "NoteCount": 1512
+}

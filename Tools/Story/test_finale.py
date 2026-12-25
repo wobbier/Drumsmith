@@ -1,0 +1,183 @@
+"""Check the live edit and ensure edits that silently lose a shot or credit are caught."""
+from copy import deepcopy
+import unittest
+
+if __package__:
+    from . import validate_finale as finale
+else:
+    import validate_finale as finale
+
+
+class FinaleEdit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.story = finale.read(finale.STORY)
+        cls.original = finale.read(finale.EDIT)
+        cls.rooms = {venue: finale.venue_markers(venue) for _, _, venue in finale.campaign_rooms(cls.story["Sets"])}
+
+    def setUp(self):
+        self.edit = deepcopy(self.original)
+        self.stops = self.edit["Stops"]
+        self.first = self.stops[0]["Shots"][0]
+        self.last = self.stops[-1]["Shots"][-1]
+
+    def check(self, rooms=None):
+        return finale.validate(self.edit, self.story, (rooms or self.rooms).__getitem__)
+
+    def test_shipped_edit(self):
+        self.assertEqual(self.check(), sum(len(s["Shots"]) for s in self.stops))
+
+    def test_photos_have_time_after_the_last_note(self):
+        story = deepcopy(self.story)
+        song = story["Sets"][-1]["Songs"][-1]
+        for outro in (None, 0, 3, "slow"):
+            song["OutroSeconds"] = outro
+            with self.assertRaisesRegex(ValueError, "last playable note"):
+                finale.validate(self.edit, story, self.rooms.__getitem__)
+
+    def test_lead_in_is_real_time_before_the_recording(self):
+        self.assertGreaterEqual(self.edit["LeadIn"], 6)
+        for value in (-1, True, "slow", float("inf")):
+            self.edit["LeadIn"] = value
+            with self.assertRaisesRegex(ValueError, "LeadIn"):
+                self.check()
+
+    def test_front_end_uses_each_rooms_own_framing(self):
+        homes = [s for s in self.stops if "Hideout" in s]
+        self.assertEqual([s["Hideout"] for s in homes], [t["Id"] for t in finale.read(finale.PROGRESSION)["Tiers"]])
+        homes[0]["Shots"][0]["Tag"] = "hideout/missing"
+        with self.assertRaisesRegex(ValueError, "missing camera Tag"):
+            self.check()
+        self.stops.remove(homes[0])
+        with self.assertRaisesRegex(ValueError, "campaign order"):
+            self.check()
+
+    def test_reading_time_and_final_message(self):
+        shots = [cut for stop in self.stops for cut in stop["Shots"]]
+        for cut, following in zip(shots, shots[1:]):
+            if (cut.get("Seat") and not cut.get("Silent")) or cut.get("Band"):
+                self.assertGreaterEqual(following["At"] - cut["At"] - cut.get("Delay", 0), 8, cut)
+        for key in ("creator", "thanks"):
+            indices = [i for i, shot in enumerate(shots) if shot.get("Credit") == key]
+            self.assertEqual(indices, list(range(indices[0], indices[-1] + 1)))
+            self.assertEqual(len({shots[i].get("Right", False) for i in indices}), 1)
+            self.assertGreaterEqual(shots[indices[-1] + 1]["At"] - shots[indices[0]]["At"], 9)
+        self.assertEqual(self.last["Name"], "thanks for playing! <3")
+        self.assertGreaterEqual(self.edit["Duration"] - self.last["At"] - self.last["Delay"], 6)
+
+    def test_booking_order_and_coverage(self):
+        self.stops[1], self.stops[2] = self.stops[2], self.stops[1]
+        with self.assertRaisesRegex(ValueError, "campaign order"):
+            self.check()
+        self.stops.pop(1)
+        with self.assertRaisesRegex(ValueError, "campaign order"):
+            self.check()
+
+    def test_opening_state_belongs_to_the_booking(self):
+        self.stops[0]["Through"] = 0
+        self.check()
+        self.stops[0]["Through"] = 6
+        with self.assertRaisesRegex(ValueError, "invalid Through"):
+            self.check()
+
+    def test_highway_follows_the_three_performance_rooms(self):
+        visits = [s for s in self.stops if s.get("Set") == "highway-afterlife"]
+        self.assertEqual([v["Song"] for v in visits], [1, 2, 3])
+        visits[1]["Flags"].append("wreck")
+        with self.assertRaisesRegex(ValueError, "StoryHell invalid starting Flags"):
+            self.check()
+        visits[1]["Flags"].pop()
+        self.stops.remove(visits[1])
+        with self.assertRaisesRegex(ValueError, "campaign order"):
+            self.check()
+
+    def test_highway_singer_and_jump(self):
+        road = next(s for s in self.stops if s.get("Song") == 1 and s.get("Set") == "highway-afterlife")
+        moves = {shot["Land"]: shot for shot in road["Shots"] if "Land" in shot}
+        self.assertIn("pedal_jammed", road["Flags"])
+        self.assertEqual(moves["hood_surf"]["Seat"], "vocals")
+        self.assertAlmostEqual(moves["big_air"]["At"] - moves["ramp_ahead"]["At"], 6)
+        rooms = {**self.rooms, "StoryHighway": [m for m in self.rooms["StoryHighway"]
+                                                if not finale.story_camera(m, "hood_surf")]}
+        with self.assertRaisesRegex(ValueError, "hood_surf"):
+            self.check(rooms)
+
+    def test_tv_reveal(self):
+        self.assertEqual(self.first.get("Land"), "campaign_finale")
+        self.assertNotIn("Tag", self.first)
+        room = self.rooms[self.story["Sets"][0]["Venue"]]
+        path = {p["Tag"] for p in room if p["Type"] == "VenueCameraSpot" and p["Shot"] == "Custom"}
+        self.assertIn("story/campaign_finale/w1", path)
+        self.assertIn("story/campaign_finale/end", path)
+        # Keep the couch and kit positions mutually exclusive. Only the finale starts with no picture.
+        for flag, unless in [("crt_turned_toward_kit", "campaign_finale"), ("campaign_finale", "tape_rolling")]:
+            gates = [p["WhenSet"] for p in room if p["Type"] == "VenueStory" and p["Flag"] == flag
+                     and p.get("Unless") == unless]
+            self.assertCountEqual(gates, [True, False])
+
+    def test_shot_boundaries_cross_rooms(self):
+        for value in (0.5, False, float("nan")):
+            self.first["At"] = value
+            with self.assertRaisesRegex(ValueError, "invalid At"):
+                self.check()
+        self.first["At"] = 0
+        self.last["At"] = self.edit["Duration"]
+        with self.assertRaisesRegex(ValueError, "invalid At"):
+            self.check()
+        self.stops[1]["Shots"][0]["At"] = self.stops[0]["Shots"][-1]["At"]
+        with self.assertRaisesRegex(ValueError, "shot 1 invalid At"):
+            self.check()
+
+    def test_credit_or_portrait_would_disappear(self):
+        self.last["Delay"] = self.edit["Duration"] - self.last["At"]
+        with self.assertRaisesRegex(ValueError, "Delay hides"):
+            self.check()
+        self.last.pop("Delay")
+        self.first["Credit"] = "missing"
+        with self.assertRaisesRegex(ValueError, "unknown Credit"):
+            self.check()
+        self.first.pop("Credit")
+        self.first["Seat"] = "bassist"
+        with self.assertRaisesRegex(ValueError, "no VenueSpot"):
+            self.check()
+
+    def test_credit_must_be_used_and_named(self):
+        self.edit["Credits"]["new"] = {"Label": "THANKS", "Name": "   "}
+        with self.assertRaisesRegex(ValueError, "Label and Name"):
+            self.check()
+        self.edit["Credits"]["new"]["Name"] = "A friend"
+        with self.assertRaisesRegex(ValueError, "unused Credits"):
+            self.check()
+
+    def test_tag_and_story_flag_resolve_in_the_current_venue(self):
+        shot = self.stops[0]["Shots"][1]
+        shot["Tag"] = "missing-camera"
+        with self.assertRaisesRegex(ValueError, "missing camera Tag"):
+            self.check()
+        shot["Tag"] = self.original["Stops"][0]["Shots"][1]["Tag"]
+        shot["Land"] = "missing-flag"
+        with self.assertRaisesRegex(ValueError, "absent from the booking"):
+            self.check()
+        shot.pop("Land")
+        venue = self.story["Sets"][0]["Venue"]
+        rooms = {**self.rooms, venue: [m for m in self.rooms[venue] if m["Type"] != "VenueStory"]}
+        with self.assertRaisesRegex(ValueError, "missing VenueStory"):
+            self.check(rooms)
+
+    def test_story_move_needs_a_custom_start(self):
+        for kind, tag, expected in [
+            ("Custom", "story/tip", True), ("Custom", "story/tip/4.5/calm", True),
+            ("Wide", "story/tip", False), ("Custom", "story/tip_box/5", False),
+            ("Custom", "story/tip/w1", False), ("Custom", "story/tip/end", False),
+        ]:
+            self.assertEqual(finale.story_camera({"Shot": kind, "Tag": tag}, "tip"), expected)
+        stop, flag = next((s, cut["Land"]) for s in self.stops for cut in s["Shots"]
+                          if "Land" in cut and not any(k in cut for k in ("Tag", "Seat", "Wide")))
+        venue = next(s["Venue"] for s in self.story["Sets"] if s["Id"] == stop["Set"])
+        rooms = {**self.rooms, venue: [m for m in self.rooms[venue] if not finale.story_camera(m, flag)]}
+        with self.assertRaisesRegex(ValueError, f"story/{flag} camera start"):
+            self.check(rooms)
+
+
+if __name__ == "__main__":
+    unittest.main()

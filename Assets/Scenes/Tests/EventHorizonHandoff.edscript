@@ -1,0 +1,18 @@
+# Exercise the continuous show using a scratch touring profile and local campaign charts.
+# Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/EventHorizonHandoff.edscript --profile PROFILE --hideout-room Assets/Hideout/Basement.lvl --no-hideout-intro --frame-time 0.033333 --no-audio --no-fail --highway-autoplay --highway-log --gig s13-event-horizon --story-song 1 --show-skip 5
+# Each song keeps its opening and the last five playable seconds. Contact keeps its entire outro.
+# Wait limits count rendered frames. The silent audio device still follows wall time.
+preference GameView.MaximizeOnPlay | true
+preference GameView.ShowStats | false
+play
+wait-log --gig s13-event-horizon: story set, song 1 | 800
+wait-log hand-off to song 2 of 5 | 14000
+wait-log hand-off to song 3 of 5 | 14000
+wait-log hand-off to song 4 of 5 | 14000
+wait-log hand-off to song 5 of 5 | 32000
+wait-log to story/campaign_finale/ | 400
+wait-log to finale/wide/ | 5000
+wait 110
+stop
+wait 6
+quit

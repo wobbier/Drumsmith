@@ -72,7 +72,7 @@ class HighwayContinuity(unittest.TestCase):
         self.assertLess(visible, 0.1)
 
     def test_wind_follows_the_scrolling_road_and_shaft(self):
-        story = next(s for s in read(ASSETS / 'Progression/Story.json')['ProposedSets']
+        story = next(s for s in read(ASSETS / 'Progression/Story.json')['Sets']
                      if s['Id'] == 'highway-afterlife')
         for entities, venue, clip, song, start, stop in (
                 (self.highway, 'StoryHighway', 'RoadDashes', 'Kickstart My Heart', '', 'wreck'),
@@ -96,6 +96,32 @@ class HighwayContinuity(unittest.TestCase):
         singer, = [c for e in self.highway if e['Name'] == 'Singer on the bonnet'
                    for c in e['Components'] if c['Type'] == 'VenueFigure']
         self.assertEqual(singer['As'], 'Vocals')
+
+    def test_finale_keeps_one_officer_in_the_lead_cruiser(self):
+        edit = read(ASSETS / 'Progression/StoryFinale.json')
+        chase = next(s for s in edit['Stops'] if s.get('Set') == 'highway-afterlife' and s.get('Song') == 1)
+        flags = set(chase.get('Flags', [])) - {s.get('Land') for s in chase['Shots']}
+        parents = {e['GUID']: e for e in self.highway}
+        officers = [e for e in self.descendants(named(self.highway, 'The cop'))
+                    if any(c['Type'] == 'VenueFigure' for c in e['Components'])]
+
+        def visible(actor):
+            while actor:
+                for gate in actor['Components']:
+                    if gate['Type'] == 'VenueStory' and gate.get('Mode', 'Show') == 'Show':
+                        active = gate['Flag'] in flags and gate.get('Unless') not in flags
+                        if active != gate['WhenSet']:
+                            return False
+                actor = parents.get(actor.get('Parent'))
+            return True
+
+        for shot in chase['Shots']:
+            if 'Land' in shot:
+                flags.add(shot['Land'])
+            takes = [component(cop, 'VenueStory')['Flag'] for cop in officers if visible(cop)]
+            self.assertEqual(len(takes), 1, (shot, takes))
+            if shot.get('Land') == 'cop_nods':
+                self.assertEqual(takes, ['cop_nods'])
 
     def test_vehicle_visibility_follows_the_road_cues(self):
         for name, flag, when_set, unless, model in (
@@ -163,7 +189,7 @@ class HighwayContinuity(unittest.TestCase):
                 self.assertEqual(placed['Components'], expected, placed['Name'])
 
     def test_hand_match_reaches_free_bird_before_the_outro_ends(self):
-        song = next(s for s in read(ASSETS / 'Progression/Story.json')['ProposedSets']
+        song = next(s for s in read(ASSETS / 'Progression/Story.json')['Sets']
                     if s['Id'] == 'highway-afterlife')['Songs'][0]
         cue = next(m['Cue'] for m in song['Moments'] if 'bodies' in m['Flags'])
         remaining = song['OutroSeconds'] - float(cue.removeprefix('last_note+'))

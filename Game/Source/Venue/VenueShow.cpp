@@ -1,5 +1,8 @@
 #include "Venue/VenueShow.h"
+#include "Venue/FinaleAlbum.h"
+#include "Components/Hideout/HideoutMarkers.h"
 #include "Venue/VenueLayout.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/VenueRegistry.h"
 #include "Venue/VenueTiming.h"
 #include "Components/Audio/AudioSource.h"
@@ -30,6 +33,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstdlib>
+#include <deque>
 #include <random>
 #include <unordered_map>
 
@@ -47,6 +51,9 @@ namespace
     // It is gone by the top of the screen, fading over this much of the screen's height, so it
     // never runs into the top edge whatever the window's shape.
     constexpr float kHighwayTopFade = 0.3f;
+    // Only the generated audience (transform + mesh trees) can be staged awake. Park it
+    // below every possible venue view, including the story camera's 100 km far plane.
+    const Vector3 kOffstageAudience( -500.f, -131072.f, 0.f );
     // The last of a melting highway (SetHighwayShown below this) fades as a whole.
     constexpr float kHighwayShownSolid = 0.25f;
     // The follow spots' floor: a front light on the band in every look.
@@ -60,6 +67,12 @@ namespace
     using VenueLayout::kArenaTierRise;
     using VenueLayout::kArenaBackWallZ;
     using VenueLayout::kArenaSideStandsX;
+
+    float CaptureFrom()
+    {
+        static const float start = CommandLine::Has( "--venue-only" ) ? CommandLine::GetFloat( "--venue-capture-from", -1.f ) : -1.f;
+        return start;
+    }
 
     // VenueShow::SetOverride's venue, and what its last build came to.
     std::string& OverrideVenue()
@@ -110,7 +123,139 @@ bool VenueShow::OverrideFellBack()
 }
 
 
+struct VenueShow::Montage
+{
+    // No camera, light rig, ambience, or song events until this room goes live. The root
+    // stays inactive even after marker collection. Cancelling a seek drops the entire slot.
+    struct Room
+    {
+        int Index = -1;
+        VenueSceneStream Stream;
+        VenueScene Scene;
+        VenueKit Kit;
+        std::unique_ptr<VenueKit> House;
+        EntityHandle Root, Floor;
+        VenuePlan Plan;
+        Band Players;
+        Crowd Audience;
+        std::vector<Figure> Figures;
+        size_t NextFigure = 0;
+        enum class Phase { Read, Cast, Figures, Rows, Stands, Ready };
+        Phase Step = Phase::Read;
+
+        void Cancel()
+        {
+            Stream.Clear();
+            Scene.Clear();
+            Kit.Clear();
+        }
+    };
+    CampaignFinale Edit;
+    CampaignFinale::Frame Frame;
+    FinaleAlbum Album;
+    double PreviousSeconds = 0.;
+    std::unique_ptr<Room> Next;
+    int Live = 0;
+    std::set<int> Missing;
+
+    // Generated audience parts have no scene scripts, lights, sounds or cameras. Let them
+    // enter render cores in batches, independent of the sleeping venue. At the cut a single
+    // floor transform moves them all. Keep the outgoing mesh owners through the last sync.
+    std::unique_ptr<VenueKit> House;
+    std::deque<std::unique_ptr<VenueKit>> Retiring;
+    bool LastBatch = false;
+
+    void Retire( std::unique_ptr<VenueKit>& house, const EntityHandle& floor )
+    {
+        if( !house ) return;
+        if( floor ) floor->GetComponent<Transform>().SetPosition( kOffstageAudience );
+        Retiring.push_back( std::move( house ) );
+    }
+
+    void Drain()
+    {
+        if( LastBatch ) Retiring.pop_front();
+        LastBatch = !Retiring.empty() && Retiring.front()->RetireBatch( 256 );
+    }
+
+    void CancelNext()
+    {
+        if( !Next ) return;
+        Retire( Next->House, Next->Floor );
+        Next->Cancel();
+        Next.reset();
+    }
+
+    void Clear()
+    {
+        Album.Clear();
+        CancelNext();
+        if( House ) House->Clear();
+        for( auto& house : Retiring ) house->Clear();
+    }
+};
+
+
+VenueShow::VenueShow() = default;
+
+
+VenueShow::~VenueShow() = default;
+
+
+const VenueRegistry::StoryStage& VenueShow::Stage() const
+{
+    return m_montage ? m_montage->Edit.Stops()[m_montage->Live].Stage : VenueRegistry::Story();
+}
+
+
+CampaignFinale::Frame VenueShow::FinaleFrame() const
+{
+    return m_montage ? m_montage->Frame : CampaignFinale::Frame{};
+}
+
+
+bool VenueShow::FinaleAlbumReady() const
+{
+    return m_montage && m_montage->Album.Ready();
+}
+
+
+std::string VenueShow::FinaleText() const
+{
+    return m_montage ? m_montage->Edit.Text() : std::string();
+}
+
+
+double VenueShow::FinaleLeadInSeconds() const
+{
+    // No extra wait when the player has turned venues off.
+    return m_montage && IsActive() ? m_montage->Edit.LeadInSeconds() : 0.0;
+}
+
+
+bool VenueShow::IsOfflineFinaleCapture() const
+{
+    return m_montage && IsActive() && CaptureFrom() >= 0.f && CommandLine::Has( "--no-audio" );
+}
+
+
+double VenueShow::CaptureSeconds() const
+{
+    // A full reel opens on the TV. A positive offset still addresses the recording exactly.
+    return m_captureElapsed + ( CaptureFrom() == 0.f ? -FinaleLeadInSeconds() : CaptureFrom() );
+}
+
+
 void VenueShow::Clear()
+{
+    if( m_montage ) m_montage->Clear();
+    m_montage.reset();
+    m_captureElapsed = 0.;
+    ClearRoom();
+}
+
+
+void VenueShow::ClearRoom()
 {
     // Give the screen back to the highway's camera before the venue's goes.
     if( m_savedHighway && m_highwayCamera && m_highwayCamera->HasComponent<Camera>() )
@@ -141,7 +286,6 @@ void VenueShow::Clear()
     m_lyrics.Clear();
     m_accentPlaying = false;
     m_accentBeat = -10000.;
-    m_captureElapsed = 0.;
     // A preview borrows the open scene. Leave any group we put to sleep awake again.
     for( const StoryProp& prop : m_storyProps )
     {
@@ -193,6 +337,9 @@ void VenueShow::Clear()
     m_storySkyOn = false;
     m_bandStoried = false;
     m_storyCue = -1.0;
+    m_storySeconds = 0.0;
+    m_storyStalled = false;
+    m_moodProps.clear();
     m_venue.Clear();
     m_plan = VenuePlan();
     m_windVelocity = Vector3();
@@ -345,6 +492,18 @@ void VenueShow::Build( World& inWorld, const TrackData& inTrack, const EntityHan
     Clear();
     m_world = &inWorld;
     m_track = &inTrack;
+    StagePreviewStory();
+    if( inStyle < 0 && OverrideVenue().empty() && !CommandLine::Has( "--venue" ) && !CommandLine::Has( "--venue-style" )
+        && VenueRegistry::Story().Has( "campaign_finale" ) && !inTrack.m_practice && !inTrack.m_calibration )
+    {
+        auto reel = std::make_unique<Montage>();
+        if( reel->Edit.Load( inTrack.m_duration ) )
+        {
+            const float start = CaptureFrom();
+            reel->Live = reel->Edit.StopAt( start >= 0.f ? start : CommandLine::GetFloat( "--venue-time", 0.f ) );
+            m_montage = std::move( reel );
+        }
+    }
     if( !Wanted( inTrack ) )
     {
         return;
@@ -387,7 +546,23 @@ void VenueShow::Build( World& inWorld, const TrackData& inTrack, const EntityHan
     {
         // --venue, --venue-style, the song's venue, the player's pick, the VenueStyle setting
         // (VenueRegistry: ChooseVenue), the same pick every time for a song.
-        choice = VenueRegistry::GetInstance().ChooseForSong( inTrack );
+        auto& registry = VenueRegistry::GetInstance();
+        choice = registry.ChooseForSong( inTrack );
+        if( m_montage )
+        {
+            const auto& stop = m_montage->Edit.Stops()[m_montage->Live];
+            const auto* first = registry.Find( stop.Venue );
+            if( first || !stop.HideoutScene.empty() )
+            {
+                choice = {};
+                choice.IsScene = true;
+                choice.Id = stop.Venue;
+                choice.ScenePath = stop.HideoutScene.empty() ? first->ScenePath : stop.HideoutScene;
+                choice.Reason = "the campaign finale";
+            }
+            if( m_montage->Edit.Stops().back().Shots.back().End )
+                m_montage->Album.Begin( inWorld, BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) );
+        }
     }
     BuildChoice( inWorld, inTrack, inHighwayCamera, choice );
 }
@@ -402,7 +577,8 @@ void VenueShow::BuildChoice( World& inWorld, const TrackData& inTrack, const Ent
         m_kit.Begin( inWorld );
         m_root = m_kit.Group( "Venue", nullptr, VenueLayout::kVenueOrigin );
         std::string problem;
-        if( m_root && m_scene.Load( inWorld, choice.ScenePath, m_root->GetComponent<Transform>(), problem ) )
+        const bool hideout = m_montage && !m_montage->Edit.Stops()[m_montage->Live].HideoutScene.empty();
+        if( m_root && m_scene.Load( inWorld, choice.ScenePath, m_root->GetComponent<Transform>(), problem, nullptr, &Stage(), hideout ) )
         {
             m_sceneId = choice.Id;
             if( m_fromOverride )
@@ -412,7 +588,7 @@ void VenueShow::BuildChoice( World& inWorld, const TrackData& inTrack, const Ent
             }
             INFO_FMT( "[Venues]", "Venue: scene \"%s\" (%s), chosen by %s; %d entities in the world before the show", m_scene.GetMarkers().Plan.Name.c_str(), choice.ScenePath.c_str(),
                 choice.Reason.c_str(), static_cast<int>( inWorld.GetEntityCount() ) );
-            if( m_ambienceWanted )
+            if( m_ambienceWanted && !m_montage )
             {
                 StartAmbience( choice.Ambience );
             }
@@ -529,9 +705,172 @@ void VenueShow::CastBand( Band& outBand, VenuePlan& ioPlan, const VenueData& inV
 }
 
 
-void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const EntityHandle& inHighwayCamera, const VenuePlan& inPlan )
+namespace
 {
-    const int setting = GameSettings::GetInstance().Venue;
+    // Both the regular show and the incoming room start with the same plan, band and crowd
+    // settings. Stage lighting and the Director must wait for the actual camera cut.
+    void SeatAudience( VenueKit& kit, Transform* root, const VenuePlan& plan, const Band& band,
+        const TrackData& track, float bpm, Crowd& crowd, EntityHandle& floor, bool staging = false )
+    {
+        if( GameSettings::GetInstance().Venue < 2 || !plan.BuildCrowd ) return;
+        const auto size = plan.SizeCrowd( CommandLine::GetInt( "--crowd-size", -1 ) );
+        crowd.SetModels( band.SpareModels() );
+        floor = kit.Group( "Crowd", root, root ? Vector3( 0.f ) : staging ? kOffstageAudience : VenueLayout::kVenueOrigin );
+        if( !floor ) return;
+        crowd.Build( kit, &floor->GetComponent<Transform>(), plan, track.m_venue, track.m_beats, bpm, size.Posed, staging );
+        crowd.PlanHouse( plan, size.MobScale );
+    }
+}
+
+
+void VenueShow::UpdateFinale( double inSeconds )
+{
+    auto& reel = *m_montage;
+    reel.Drain();
+    // The song clock keeps moving on slow frames. Stage roughly one slice per
+    // 60th of a second, with a cap so a seek never builds a whole room at once.
+    const double elapsed = std::clamp( inSeconds - reel.PreviousSeconds, 0., 0.1 );
+    reel.PreviousSeconds = inSeconds;
+    const int slices = std::max( 1, static_cast<int>( std::lround( elapsed * 60. ) ) );
+    const int batches = std::min( slices, 2 );
+    const auto& stops = reel.Edit.Stops();
+    const int wanted = reel.Edit.StopAt( inSeconds );
+    reel.Frame = reel.Edit.At( inSeconds );
+    if( !m_root ) return; // Venue off. The titles still run.
+    reel.Album.Develop();
+
+    // A seek goes straight to the requested room. A missing or late room never forces the
+    // audio thread to wait. Keep shooting the live one and prepare the next usable stop.
+    int load = wanted == reel.Live ? wanted + 1 : wanted;
+    while( load < static_cast<int>( stops.size() ) && ( reel.Missing.count( load ) || load == reel.Live ) ) ++load;
+    if( reel.Next && reel.Next->Index != load )
+    {
+        reel.CancelNext();
+    }
+    if( load < static_cast<int>( stops.size() ) )
+    {
+        const auto& stop = stops[load];
+        const VenueEntry* entry = VenueRegistry::GetInstance().Find( stop.Venue );
+        std::string problem;
+        const bool hideout = !stop.HideoutScene.empty();
+        if( !entry && !hideout )
+        {
+            problem = "not registered";
+        }
+        else
+        {
+            using Room = Montage::Room;
+            const auto& path = hideout ? stop.HideoutScene : entry->ScenePath;
+            if( !reel.Next )
+            {
+                reel.Next = std::make_unique<Room>();
+                reel.Next->Index = load;
+                reel.Next->Stream.Request( path, stop.Stage, hideout );
+            }
+            Room& next = *reel.Next;
+            switch( next.Step )
+            {
+            case Room::Phase::Read:
+                for( int i = 0; i < slices && !next.Stream.Ready(); ++i )
+                    next.Stream.Update( *m_world );
+                if( !next.Stream.Ready() ) break;
+                next.Kit.Begin( *m_world );
+                next.Root = next.Kit.Group( "Venue", nullptr, VenueLayout::kVenueOrigin );
+                if( !next.Root )
+                {
+                    problem = "could not create a venue root";
+                    break;
+                }
+                next.Root->SetActive( false );
+                if( next.Scene.Load( *m_world, path, next.Root->GetComponent<Transform>(), problem, &next.Stream, &stop.Stage, hideout ) )
+                {
+                    next.Plan = next.Scene.GetMarkers().Plan;
+                    next.Step = Room::Phase::Cast;
+                }
+                break;
+            case Room::Phase::Cast:
+                CastBand( next.Players, next.Plan, m_venue, stop.Stage, BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) );
+                next.Players.Build( next.Kit, &next.Root->GetComponent<Transform>(), next.Plan, m_venue, m_track->m_noteData, m_beats, m_bpm );
+                next.Step = Room::Phase::Figures;
+                break;
+            case Room::Phase::Figures:
+            {
+                // Family, friends and story doubles use their own skinned meshes. Importing
+                // even one cold costume on the cut can cost several frames in the editor.
+                const auto& figures = next.Scene.GetMarkers().Figures;
+                for( int i = 0; i < batches && next.NextFigure < figures.size(); ++i )
+                    BuildFigure( next.Kit, next.Players, figures[next.NextFigure++], next.Figures );
+                if( next.NextFigure == figures.size() ) next.Step = Room::Phase::Rows;
+                break;
+            }
+            case Room::Phase::Rows:
+                next.House = std::make_unique<VenueKit>();
+                next.House->Begin( *m_world );
+                SeatAudience( *next.House, nullptr, next.Plan, next.Players, *m_track, m_bpm, next.Audience, next.Floor, true );
+                next.Step = Room::Phase::Stands;
+                break;
+            case Room::Phase::Stands:
+                if( !next.Floor || next.Audience.FillHouse( *next.House, next.Floor->GetComponent<Transform>(), 48 * std::min( slices, 3 ) ) )
+                    next.Step = Room::Phase::Ready;
+                break;
+            case Room::Phase::Ready:
+                if( load != wanted ) break;
+                {
+                    const auto start = std::chrono::steady_clock::now();
+                    const auto highway = m_highwayCamera;
+                    const float heat = m_hype;
+                    // A new camera defaults to 720p until the next viewport update.
+                    // Keep this cut at the outgoing camera's size and aspect on its first frame.
+                    const auto& outgoing = m_director.MainCamera();
+                    const Vector2 output = outgoing ? outgoing->GetComponent<Camera>().OutputSize : Vector2( 0.f, 0.f );
+                    reel.Retire( reel.House, m_crowdFloor );
+                    ClearRoom();
+                    reel.Live = wanted;
+                    m_sceneId = stop.Venue;
+                    m_root = next.Root;
+                    reel.House = std::move( next.House );
+                    m_crowdFloor = next.Floor;
+                    if( m_crowdFloor ) m_crowdFloor->GetComponent<Transform>().SetPosition( VenueLayout::kVenueOrigin );
+                    m_scene = std::move( next.Scene );
+                    m_kit = std::move( next.Kit );
+                    m_band = std::move( next.Players );
+                    m_crowd = std::move( next.Audience );
+                    m_figures = std::move( next.Figures );
+                    m_root->SetActive( true );
+                    BuildShow( *m_world, *m_track, highway, next.Plan, true );
+                    if( const auto& incoming = m_director.MainCamera(); incoming && !output.IsZero() )
+                        incoming->GetComponent<Camera>().OutputSize = output;
+                    m_hype = heat;
+                    reel.Next.reset();
+                    const auto ms = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - start ).count();
+                    INFO_FMT( "[Venues]", "Finale: %s live at %.3f (cue %.3f), hand-off %.2f ms", stop.Venue.c_str(), inSeconds, stop.At(), ms );
+                }
+                break;
+            }
+        }
+        if( !problem.empty() )
+        {
+            YIKES_FMT( "[Venues] Finale: skipping %s (%s)", stop.Venue.c_str(), problem.c_str() );
+            reel.Missing.insert( load );
+            reel.CancelNext();
+        }
+    }
+
+    // No orphaned cast names or story labels over an unrelated room. Production credits and
+    // the band's sign-off still read if a late-game venue is missing from this installation.
+    const auto& shot = *reel.Frame.Picture;
+    if( wanted != reel.Live || ( shot.Member >= 0 && !m_band.HasMember( shot.Member ) ) )
+    {
+        if( !shot.Independent ) reel.Frame.Opacity = 0.f;
+        m_director.SetFinaleShot( Director::kFinaleRoom, 0.f );
+        return;
+    }
+    m_director.SetFinaleShot( shot.Wide ? Director::kFinaleWide : shot.Member, reel.Frame.Progress, shot.Right, shot.Tag );
+}
+
+
+void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const EntityHandle& inHighwayCamera, const VenuePlan& inPlan, bool inPrepared )
+{
     m_plan = inPlan;
     m_style = static_cast<Style>( std::clamp( inPlan.Style, 0, static_cast<int>( Style::Count ) - 1 ) );
     m_venue = inTrack.m_venue;
@@ -548,7 +887,7 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
         return;
     }
     StagePreviewStory();
-    CastBand( m_band, m_plan, m_venue, VenueRegistry::Story(), BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) );
+    if( !inPrepared ) CastBand( m_band, m_plan, m_venue, Stage(), BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) );
     Transform& root = m_root->GetComponent<Transform>();
     BuildStage( root );
     // Karaoke on the plan's lyric band (the LED wall's lower part, above the drummer's head).
@@ -573,26 +912,26 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
 
     float lastNote = 0.f;
     for( const NoteData& note : inTrack.m_noteData ) lastNote = std::max( lastNote, note.m_triggerTime );
-    m_band.Build( m_kit, &root, m_plan, m_venue, inTrack.m_noteData, m_beats, m_bpm );
     m_carried = {};
-    if( setting >= 2 && m_plan.BuildCrowd )
+    if( !inPrepared )
     {
-        // Each room holds a different crowd: the plan's posed areas' heads, and its mobs'.
-        // --crowd-size sets the posed count and trims or packs the back of the house in
-        // proportion (in a crowd of mobs alone, it counts them).
-        const VenuePlan::CrowdSize size = m_plan.SizeCrowd( CommandLine::GetInt( "--crowd-size", -1 ) );
-        // The crowd is everyone the band isn't.
-        m_crowd.SetModels( m_band.SpareModels() );
-        // On a floor of its own under the venue's root, so that a story can take the whole
-        // house away at once (crowd_gone: UpdateStoryCrowd).
-        m_crowdFloor = m_kit.Group( "Crowd", &root );
-        Transform& floor = m_crowdFloor ? m_crowdFloor->GetComponent<Transform>() : root;
-        m_crowd.Build( m_kit, &floor, m_plan, m_venue, m_beats, m_bpm, size.Posed );
-        FillHouse( floor, size.MobScale );
+        m_band.Build( m_kit, &root, m_plan, m_venue, inTrack.m_noteData, m_beats, m_bpm );
+        if( m_montage )
+        {
+            m_montage->House = std::make_unique<VenueKit>();
+            m_montage->House->Begin( inWorld );
+        }
+        VenueKit& house = m_montage ? *m_montage->House : m_kit;
+        SeatAudience( house, m_montage ? nullptr : &root, m_plan, m_band, inTrack, m_bpm, m_crowd, m_crowdFloor );
+        if( m_crowdFloor ) m_crowd.FillHouse( house, m_crowdFloor->GetComponent<Transform>(), SIZE_MAX );
     }
     m_director.Build( inWorld, m_plan, m_venue, m_beats, m_bpm, std::max( lastNote + 4.f, inTrack.m_duration ), GameSettings::GetInstance().VenueCamera == 1, &m_band );
     float firstNote = lastNote;
     for( const NoteData& note : inTrack.m_noteData ) firstNote = std::min( firstNote, note.m_triggerTime );
+    if( !inPrepared && m_scene.IsLoaded() )
+    {
+        for( const auto& entity : m_scene.GetMarkers().Figures ) BuildFigure( m_kit, m_band, entity, m_figures );
+    }
     BuildStory( std::max( lastNote + 4.f, inTrack.m_duration ), firstNote, lastNote );
     VenueKit* kit = &m_kit;
     const VenueScene::Markers* scene = m_scene.IsLoaded() ? &m_scene.GetMarkers() : nullptr;
@@ -1087,28 +1426,6 @@ void VenueShow::BuildArenaDetail( Transform& inRoot )
 }
 
 
-void VenueShow::FillHouse( Transform& inRoot, float inScale )
-{
-    // The back of the house: cheap figures everywhere the posed crowd doesn't reach, so no shot
-    // finds an empty floor behind the front rows. The floor kept clear first (a desk, the aisles,
-    // the towers' feet), then the plan's mobs in turn.
-    const auto cap = [inScale]( int inCount ) { return static_cast<int>( static_cast<float>( inCount ) * inScale ); };
-    for( const VenuePlan::CrowdArea& area : m_plan.Crowd )
-    {
-        if( area.Type == VenuePlan::CrowdArea::Kind::Clear ) m_crowd.KeepClear( area.MinX, area.MaxX, area.MinZ, area.MaxZ );
-    }
-    for( const VenuePlan::CrowdArea& area : m_plan.Crowd )
-    {
-        if( area.Type != VenuePlan::CrowdArea::Kind::Mob ) continue;
-        // A house packed past its plan stands closer: its grid's spots run out a quarter over
-        // the heads.
-        VenuePlan::CrowdArea packed = area;
-        if( inScale > 1.f ) packed.Spacing = std::max( area.Spacing / std::sqrt( inScale ), 0.3f );
-        m_crowd.AddMob( m_kit, &inRoot, packed, cap( area.Heads ) );
-    }
-}
-
-
 void VenueShow::BuildClub( Transform& inRoot )
 {
     // A sweaty club: brick walls close in, a low ceiling, neon on the walls and a bar at the back.
@@ -1185,6 +1502,7 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
 {
     if( !m_root )
     {
+        if( m_montage ) UpdateFinale( inSongTimeMs / 1000.0 );
         return;
     }
     UpdateAmbience( inSongTimeMs );
@@ -1200,13 +1518,13 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     inSongTimeMs += kPreviewOffset * 1000.0;
     // Offline venue reels may render more slowly than the silent audio device plays.
     // Start on the requested chart time and advance by the capture step for every image.
-    static const float kCaptureFrom = CommandLine::Has( "--venue-only" ) ? CommandLine::GetFloat( "--venue-capture-from", -1.f ) : -1.f;
-    if( kCaptureFrom >= 0.f )
+    if( CaptureFrom() >= 0.f )
     {
-        inSongTimeMs = ( kCaptureFrom + m_captureElapsed ) * 1000.0;
+        inSongTimeMs = CaptureSeconds() * 1000.0;
         m_captureElapsed += inDeltaTime;
     }
     double seconds = inSongTimeMs / 1000.0;
+    if( m_montage ) UpdateFinale( seconds );
     // A look with a frame rate steps the venue: update it on each step's time with the time since
     // the last step, and hold it (skip the update) in between.
     const float stepRate = m_director.FrameRateAt( seconds );
@@ -1683,7 +2001,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     m_storyCaptions.clear();
     m_storyCue = -1.0;
     m_bandStoried = false;
-    VenueRegistry::StoryStage& stage = VenueRegistry::Story();
+    const VenueRegistry::StoryStage& stage = Stage();
     const std::vector<EntityHandle> noMarkers;
     m_beatProps.clear();
     for( const EntityHandle& entity : m_scene.IsLoaded() ? m_scene.GetMarkers().Beats : noMarkers )
@@ -1709,7 +2027,21 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
             m_moodProps.push_back( prop );
         }
     }
-    BuildFigures();
+    // Resolve beat indices only once the live marker list has been filtered.
+    for( auto& figure : m_figures )
+    {
+        for( size_t beat = 0; beat < m_beatProps.size(); ++beat )
+        {
+            if( m_beatProps[beat].Entity && m_beatProps[beat].Entity.Get() == figure.Entity.Get() )
+            {
+                figure.Beat = static_cast<int>( beat );
+            }
+        }
+    }
+    if( !m_figures.empty() )
+    {
+        INFO_FMT( "[Venues]", "Venue: %d skinned figures in the scene", static_cast<int>( m_figures.size() ) );
+    }
     if( ( !m_beatProps.empty() || !m_moodProps.empty() ) && CommandLine::Has( "--highway-log" ) )
     {
         BRUH_FMT( "Venue: %d beat markers", static_cast<int>( m_beatProps.size() ) );
@@ -1953,7 +2285,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     }
     m_crowd.SetTaking( taken );
     m_director.SetStoryShots( landing );
-    BuildSounds( landing );
+    if( !m_montage ) BuildSounds( landing );
     INFO_FMT( "[Venues]", "story: %d props, set '%s' song %d, %d flags set, %d at the cue (%s, %.1f s), %d moments, %d story shots", static_cast<int>( m_storyProps.size() ), stage.Set.c_str(), stage.Song + 1,
         static_cast<int>( stage.Flags.size() ), static_cast<int>( stage.AtCue.size() ), stage.Cue.c_str(), m_storyCue, static_cast<int>( m_storyMoments.size() ), m_director.StoryShotCount() );
     if( CommandLine::Has( "--highway-log" ) )
@@ -1968,7 +2300,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
 
 bool VenueShow::StoryFlagSet( const std::string& inFlag, double inSeconds ) const
 {
-    const VenueRegistry::StoryStage& stage = VenueRegistry::Story();
+    const VenueRegistry::StoryStage& stage = Stage();
     if( stage.Flags.count( inFlag ) > 0 || ( stage.AtCue.count( inFlag ) > 0 && m_storyCue >= 0.0 && inSeconds >= m_storyCue ) )
     {
         return true;
@@ -2039,18 +2371,11 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
             UpdateStoryMotion( prop, set == prop.WhenSet, inSeconds );
             continue;
         }
-        const float target = set == prop.WhenSet ? 1.f : 0.f;
+        const bool visible = set == prop.WhenSet;
         const float previous = prop.Shown;
-        // The first frame, and after a seek, it is where it should be at once.
-        if( prop.Shown < 0.f || prop.Fade <= 0.f || m_storyJumped )
-        {
-            prop.Shown = target;
-        }
-        else
-        {
-            const float step = std::clamp( inDeltaTime, 0.f, 0.25f ) / prop.Fade;
-            prop.Shown = target > prop.Shown ? std::min( target, prop.Shown + step ) : std::max( target, prop.Shown - step );
-        }
+        // Each finale flag lands on the cut. Keep the authored motion clips above,
+        // but have the new props and actors already in place when the camera arrives.
+        prop.Shown = VenueDisplay::StepVisibility( previous, visible, inDeltaTime, prop.Fade, m_montage || m_storyJumped );
         if( previous != prop.Shown )
         {
             FadeVisuals( prop.Visuals, prop.Entity->GetComponent<Transform>(), prop.Scale, previous, prop.Shown );
@@ -2060,7 +2385,7 @@ void VenueShow::UpdateStory( double inSeconds, float inDeltaTime )
             // Large groups can sleep. Warm up the simulation with the visuals still disabled.
             const double soon = inSeconds + kStoryCullLead;
             const bool shownSoon = ( StoryFlagSet( prop.Flag, soon ) && ( prop.Unless.empty() || !StoryFlagSet( prop.Unless, soon ) ) ) == prop.WhenSet;
-            const bool off = prop.Shown <= 0.f && target <= 0.f && !shownSoon;
+            const bool off = prop.Shown <= 0.f && !visible && !shownSoon;
             if( prop.Entity->IsActiveSelf() == off )
             {
                 prop.Entity->SetActive( !off );
@@ -2668,12 +2993,11 @@ void VenueShow::UpdateMoods( float inDeltaTime )
         }
         if( marker->Show != VenueMood::Shown::Always )
         {
-            // Switched on the mood itself (not the followed one), then scaled in or out over a
-            // third of a second, so a good crowd and its bad twin cross over and never both stand.
+            // Ordinary shows cross between reactions over a third of a second.
             const bool good = mood >= marker->Threshold;
-            const float target = ( good == ( marker->Show == VenueMood::Shown::Good ) ) ? 1.f : 0.f;
+            const bool visible = good == ( marker->Show == VenueMood::Shown::Good );
             const float previous = prop.Shown;
-            prop.Shown = prop.Shown < 0.f ? target : target > prop.Shown ? std::min( target, prop.Shown + dt / 0.35f ) : std::max( target, prop.Shown - dt / 0.35f );
+            prop.Shown = VenueDisplay::StepVisibility( previous, visible, dt, 0.35f, m_montage != nullptr );
             if( previous != prop.Shown )
             {
                 FadeVisuals( marker->Visuals.lock(), transform, prop.Scale, previous, prop.Shown );
@@ -2790,46 +3114,35 @@ void VenueShow::UpdateAims( double inSeconds )
 }
 
 
-void VenueShow::BuildFigures()
+void VenueShow::BuildFigure( VenueKit& inKit, const Band& inBand, const EntityHandle& inEntity, std::vector<Figure>& outFigures )
 {
-    m_figures.clear();
-    if( !m_scene.IsLoaded() )
+    const VenueFigure* marker = inEntity ? inEntity->TryGetComponent<VenueFigure>() : nullptr;
+    if( !marker ) return;
+    Performer::Look look;
+    look.ModelPath = marker->Character;
+    look.TexturePath = marker->Atlas;
+    look.Height = std::clamp( marker->Height, 0.2f, 3.f );
+    look.TuckTail = marker->TuckTail;
+    // Inherit a band member's look for doubles, keeping the marker's own for a vacant seat.
+    if( marker->As != VenueFigure::Dress::Own )
     {
-        return;
-    }
-    for( const EntityHandle& entity : m_scene.GetMarkers().Figures )
-    {
-        const VenueFigure* marker = entity ? entity->TryGetComponent<VenueFigure>() : nullptr;
-        if( !marker )
+        const int seat = static_cast<int>( marker->As ) - 1;
+        // In a hideout the others sit around the room without a stage double.
+        if( !inBand.LookOf( seat, look ) && inEntity->HasComponent<HideoutMember>() && seat >= 0 && seat < VenueData::MemberCount )
         {
-            continue;
-        }
-        Performer::Look look;
-        look.ModelPath = marker->Character;
-        look.TexturePath = marker->Atlas;
-        look.Height = std::clamp( marker->Height, 0.2f, 3.f );
-        look.TuckTail = marker->TuckTail;
-        // Dressed as one of the band: whoever plays that part, as cast for the song (their own
-        // look when nobody does).
-        if( marker->As != VenueFigure::Dress::Own )
-        {
-            m_band.LookOf( static_cast<int>( marker->As ) - 1, look );
-        }
-        m_figures.emplace_back();
-        m_figures.back().Entity = entity;
-        for( size_t beat = 0; beat < m_beatProps.size(); ++beat )
-        {
-            if( m_beatProps[beat].Entity && m_beatProps[beat].Entity.Get() == entity.Get() )
+            const auto& pick = inBand.Picks[seat];
+            if( BandRoster::BodyWears( pick.Model, pick.Skin ) )
             {
-                m_figures.back().Beat = static_cast<int>( beat );
+                look.ModelPath = BandRoster::BodyModel( pick.Model );
+                look.TexturePath = BandRoster::SkinTexture( pick.Skin );
+                look.Colors = pick.Colors;
+                look.Attachments = pick.Attachments;
             }
         }
-        m_figures.back().Body.Build( m_kit, &entity->GetComponent<Transform>(), Vector3( 0.f, 0.f, 0.f ), 0.f, look );
     }
-    if( !m_figures.empty() )
-    {
-        INFO_FMT( "[Venues]", "Venue: %d skinned figures in the scene", static_cast<int>( m_figures.size() ) );
-    }
+    auto& figure = outFigures.emplace_back();
+    figure.Entity = inEntity;
+    figure.Body.Build( inKit, &inEntity->GetComponent<Transform>(), Vector3( 0.f, 0.f, 0.f ), 0.f, look );
 }
 
 
@@ -2867,7 +3180,7 @@ void VenueShow::UpdateFigures( double inSeconds, float inDeltaTime )
         {
             continue;
         }
-        const bool shown = marker->IsEnabled() && figure.Entity->IsActiveInHierarchy()
+        const bool shown = marker->IsEnabled() && VenueDisplay::Active( figure.Entity, m_montage != nullptr )
             && figure.Entity->GetComponent<Transform>().GetWorldScale().y > 0.01f;
         figure.Body.Show( shown );
         if( !shown )
@@ -3013,7 +3326,7 @@ void VenueShow::CarrySpots( float inDeltaTime )
         Transform& spot = entity->GetComponent<Transform>();
         // Leave the member in place while their carrier is hidden or fading out.
         const VenueSpot* marker = entity->TryGetComponent<VenueSpot>();
-        if( !marker || !marker->IsEnabled() || !entity->IsActiveInHierarchy() || spot.GetWorldScale().y < 0.5f )
+        if( !marker || !marker->IsEnabled() || !VenueDisplay::Active( entity, m_montage != nullptr ) || spot.GetWorldScale().y < 0.5f )
         {
             continue;
         }
@@ -3054,7 +3367,7 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
 {
     // A moment at zero is visible through the count-in. Hold its one-shot at
     // the start until zero, while keeping previous songs' clips at the end.
-    if( inSet && ioProp.Mode == VenueStory::Motion::Play && inSeconds < 0.0 && ioProp.WhenSet && VenueRegistry::Story().Flags.count( ioProp.Flag ) == 0 )
+    if( inSet && ioProp.Mode == VenueStory::Motion::Play && inSeconds < 0.0 && ioProp.WhenSet && Stage().Flags.count( ioProp.Flag ) == 0 )
     {
         inSet = false;
     }
@@ -3110,7 +3423,7 @@ void VenueShow::UpdateStoryMotion( StoryProp& ioProp, bool inSet, double inSecon
             // A carried flag finished in a previous song. Its clamped time of zero
             // would replay the departure on a pause or seek near the start of this one.
             const float duration = sequence->GetDuration();
-            const bool carried = !ioProp.WhenSet || VenueRegistry::Story().Flags.count( ioProp.Flag ) > 0;
+            const bool carried = !ioProp.WhenSet || Stage().Flags.count( ioProp.Flag ) > 0;
             const double since = carried ? duration : ( inSeconds - StoryFlagTime( ioProp.Flag ) ) * std::max( sequence->Speed, 0.f );
             sequence->Pause();
             sequence->Seek( static_cast<float>( std::clamp( since, 0.0, static_cast<double>( duration ) ) ) );
@@ -3362,7 +3675,7 @@ void VenueShow::UpdateHolds()
     for( const EntityHandle& entity : m_scene.GetMarkers().Holds )
     {
         const VenueHold* hold = entity ? entity->TryGetComponent<VenueHold>() : nullptr;
-        if( !hold || !hold->IsEnabled() || !entity->IsActiveInHierarchy() )
+        if( !hold || !hold->IsEnabled() || !VenueDisplay::Active( entity, m_montage != nullptr ) )
         {
             continue;
         }
@@ -3498,23 +3811,11 @@ void VenueShow::UpdateStoryCrowd( double inSeconds, float inDeltaTime )
     }
     constexpr float kLeaveSeconds = 2.f;
     const bool gone = StoryFlagSet( "crowd_gone", inSeconds ) && !( StoryFlagSet( "crowd_back", inSeconds ) && StoryFlagTime( "crowd_back" ) >= StoryFlagTime( "crowd_gone" ) );
-    const float target = gone ? 0.f : 1.f;
     const bool jumped = inSeconds < m_crowdSeconds - 0.05 || inSeconds - m_crowdSeconds > 1.0;
     m_crowdSeconds = inSeconds;
-    if( m_crowdShown < 0.f || jumped )
-    {
-        // The first frame, and after a seek: where it should be at once.
-        m_crowdShown = target;
-    }
-    else if( m_crowdShown == target )
-    {
-        return;
-    }
-    else
-    {
-        const float step = std::clamp( inDeltaTime, 0.f, 0.25f ) / kLeaveSeconds;
-        m_crowdShown = target > m_crowdShown ? std::min( target, m_crowdShown + step ) : std::max( target, m_crowdShown - step );
-    }
+    const float previous = m_crowdShown;
+    m_crowdShown = VenueDisplay::StepVisibility( previous, !gone, inDeltaTime, kLeaveSeconds, m_montage || jumped );
+    if( previous == m_crowdShown && !jumped ) return;
     const float eased = m_crowdShown * m_crowdShown * ( 3.f - 2.f * m_crowdShown );
     m_crowdFloor->GetComponent<Transform>().SetScale( Vector3( eased > 0.f ? eased : 1.f ) );
     const bool off = m_crowdShown <= 0.f;

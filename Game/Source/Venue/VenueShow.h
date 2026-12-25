@@ -2,6 +2,7 @@
 #include "CoreGame/StageLights.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/Band.h"
+#include "Venue/CampaignFinale.h"
 #include "Venue/Crowd.h"
 #include "Venue/Director.h"
 #include "Venue/LyricBoard.h"
@@ -32,6 +33,15 @@ namespace BandRoster { struct Member; }
 class VenueShow
 {
 public:
+    VenueShow();
+    ~VenueShow();
+    CampaignFinale::Frame FinaleFrame() const;
+    bool FinaleAlbumReady() const;
+    std::string FinaleText() const;
+    double FinaleLeadInSeconds() const;
+    bool IsOfflineFinaleCapture() const;
+    double CaptureSeconds() const;
+
     // The room around the stage. The stage, band and rig are the same in each
     // (VenuePlan::ForStyle).
     enum class Style : int { Arena = 0, Club, Festival, Count };
@@ -164,13 +174,19 @@ private:
     // A crowd stands, posed or mob (a scene's may be all mob).
     bool CrowdUp() const { return m_crowd.Size() + m_crowd.MobSize() > 0; }
     // Build's work once the plan is settled.
-    void BuildShow( World& inWorld, const TrackData& inTrack, const EntityHandle& inHighwayCamera, const VenuePlan& inPlan );
+    void BuildShow( World& inWorld, const TrackData& inTrack, const EntityHandle& inHighwayCamera, const VenuePlan& inPlan, bool inPrepared = false );
     void BuildStage( Transform& inRoot );
     void BuildArena( Transform& inRoot );
     void BuildArenaDetail( Transform& inRoot );
     void BuildClub( Transform& inRoot );
     void BuildFestival( Transform& inRoot );
-    void FillHouse( Transform& inRoot, float inScale );
+    // One song, two roots at most. Private to the show so going back to a room on this tape
+    // never rewrites the actual gig state that progression, scoring and retry read.
+    struct Montage;
+    std::unique_ptr<Montage> m_montage;
+    void UpdateFinale( double inSeconds );
+    void ClearRoom();
+    const VenueRegistry::StoryStage& Stage() const;
     // --highway-log: the venue's main-thread cost, every five seconds.
     void LogUpdateCost( std::chrono::steady_clock::time_point inStarted );
     void BuildScreen( Transform& inRoot, const VenuePlan::Screen& inScreen );
@@ -270,7 +286,7 @@ private:
         float Rock = 0.f;
     };
     std::vector<Figure> m_figures;
-    void BuildFigures();
+    static void BuildFigure( VenueKit& inKit, const Band& inBand, const EntityHandle& inEntity, std::vector<Figure>& outFigures );
     void UpdateFigures( double inSeconds, float inDeltaTime );
     // The band's spots that ride something that moves (a VenueSpot under a swaying trailer):
     // each member goes where their marker is now (Band::Carry).

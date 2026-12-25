@@ -1,11 +1,16 @@
 #include <doctest/doctest.h>
 #include <cmath>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
+#include <thread>
 #include <limits>
 #include "Components/Camera.h"
 #include "Components/Animation/Sequence.h"
 #include "Components/Graphics/Model.h"
 #include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/PostProcess.h"
+#include "Components/Hideout/HideoutMarkers.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "Components/Venue/VenueMarkers.h"
@@ -15,6 +20,7 @@
 #include "Venue/VenueRegistry.h"
 #include "Venue/Band.h"
 #include "Venue/Director.h"
+#include "Venue/FinaleCamera.h"
 #include "Venue/VenueLayout.h"
 #include "ECS/ComponentDetail.h"
 #include "Engine/World.h"
@@ -810,6 +816,141 @@ TEST_CASE( "Venue scene: no drummer or no VenueInfo is no venue" )
 }
 
 
+TEST_CASE( "Venue stream: one isolated slot, local story, cancellation and a failed replacement" )
+{
+    const std::string path = ".tmp/Tests/Venues/Stream.lvl";
+    std::filesystem::create_directories( ".tmp/Tests/Venues" );
+    std::ofstream( path ) << R"({
+        "Version":2,
+        "Entities":[
+            { "GUID":"01", "Name":"Incoming", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueInfo", "Name":"Arrival" },
+                { "Type":"Camera" }, { "Type":"ScriptComponent" } ] },
+            { "GUID":"02", "Name":"Old kit", "Parent":"01", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueSpot", "Member":"Drummer" } ] },
+            { "GUID":"03", "Name":"New kit", "Parent":"01", "Components":[
+                { "Type":"Transform", "Position":[3,0,1] },
+                { "Type":"VenueSpot", "Member":"Drummer", "Flag":"stream_test" } ] },
+            { "GUID":"04", "Name":"Sleeping child", "Parent":"05", "Components":[ { "Type":"Transform" } ] },
+            { "GUID":"05", "Name":"Old road", "Parent":"01", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"stream_test", "WhenSet":false, "Cull":true } ] },
+            { "GUID":"06", "Name":"Future light", "Parent":"01", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"later", "Cull":true } ] },
+            { "GUID":"07", "Name":"Hidden fall", "Parent":"01", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"absent", "Cull":true } ] }
+        ]
+    })";
+
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    venue->SetActive( false );
+    Transform& root = venue->GetComponent<Transform>();
+    VenueSceneStream stream;
+    auto wait = [&]() {
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds( 5 );
+        while( !stream.Ready() && std::chrono::steady_clock::now() < deadline )
+        {
+            stream.Update( *world );
+            world->Simulate();
+            std::this_thread::yield();
+        }
+        REQUIRE( stream.Ready() );
+    };
+    stream.Request( path );
+    stream.Request( path );
+    wait();
+    EntityHandle incoming = world->FindEntityByName( "Incoming" );
+    REQUIRE( incoming );
+    CHECK_FALSE( incoming->HasComponent<Camera>() );
+    CHECK_FALSE( incoming->IsActiveInHierarchy() );
+    CHECK( incoming->IsLoading() );
+    CHECK( world->FindEntityByName( "Sleeping child" ) );
+    stream.Clear();
+    world->Simulate();
+    CHECK_FALSE( incoming );
+    CHECK( world->GetEntityCount() == 1 );
+
+    VenueRegistry::StoryStage stage;
+    stage.Set = "visit";
+    stage.Flags.insert( "stream_test" );
+    stage.Moments.push_back( { "time:3", { "later" } } );
+    stream.Request( path + ".missing" );
+    stream.Request( path, stage );
+    wait();
+    VenueScene scene;
+    std::string problem;
+    REQUIRE( scene.Load( *world, path, root, problem, &stream, &stage ) );
+    CHECK( scene.EntityCount() == 4 );
+    CHECK( world->FindEntityByName( "Future light" ) );
+    CHECK_FALSE( world->FindEntityByName( "Sleeping child" ) );
+    CHECK_FALSE( world->FindEntityByName( "Old road" ) );
+    CHECK_FALSE( world->FindEntityByName( "Hidden fall" ) );
+    CHECK_FALSE( stream.Ready() );
+    CHECK_FALSE( stream.Requested( path ) );
+    world->Simulate();
+    EntityHandle kit = scene.GetMarkers().SpotMarkers[VenueData::Drums];
+    REQUIRE( kit );
+    CHECK( kit->GetName() == "New kit" );
+    CHECK_FALSE( kit->IsActiveInHierarchy() );
+    CHECK_FALSE( VenueRegistry::Story().Has( "stream_test" ) );
+    venue->SetActive( true );
+    world->Simulate();
+    CHECK( kit->IsActiveInHierarchy() );
+
+    stream.Request( path + ".missing" );
+    wait();
+    VenueScene failed;
+    CHECK_FALSE( failed.Load( *world, path + ".missing", root, problem, &stream ) );
+    CHECK_FALSE( problem.empty() );
+    CHECK( kit->IsActiveInHierarchy() );
+    scene.Clear();
+    world->Simulate();
+    CHECK_FALSE( kit );
+    CHECK( world->GetEntityCount() == 1 );
+}
+
+
+TEST_CASE( "Venue scene: a front-end visit keeps its cameras, drummer and settled set dressing without running menus" )
+{
+    json scene = json::parse( R"({"Entities":[{"Components":[
+        {"Type":"Transform"},{"Type":"HideoutView"},{"Type":"AudioSource"},{"Type":"UISurface"},
+        {"Type":"Camera"},{"Type":"UIDocument"},{"Type":"DLCMenuController"},{"Type":"SlotMachineController"}
+    ]}]})" );
+    VenueScene::Strip( scene, true );
+    REQUIRE( scene["Entities"][0]["Components"].size() == 2 );
+    CHECK( scene["Entities"][0]["Components"][1]["Type"] == "HideoutView" );
+
+    auto world = MakeVenueWorld();
+    EntityHandle venue = MakeVenueRoot( *world );
+    Transform& root = venue->GetComponent<Transform>();
+    EntityHandle home = AddMarker( *world, root, "Home", Vector3( 0.f ) );
+    Transform& frame = home->GetComponent<Transform>();
+    AddMarker( *world, frame, "Overview", Vector3( 0.f, 1.6f, -1.3f ) )->AddComponent<HideoutView>().FieldOfView = 59.f;
+    AddMarker( *world, frame, "Band", Vector3( 0.f, 1.6f, -1.f ) )->AddComponent<HideoutZone>().Zone = "band";
+    AddMarker( *world, frame, "Kit", Vector3( 1.f, 0.2f, 5.f ) )->AddComponent<HideoutDrummer>().Yaw = 135.f;
+    auto boxes = AddMarker( *world, frame, "Boxes", Vector3( 0.f ) );
+    boxes->AddComponent<HideoutWhen>().Show = HideoutWhen::When::MovingIn;
+    auto lamp = AddMarker( *world, frame, "Lamp", Vector3( 0.f ) );
+    lamp->AddComponent<HideoutWhen>().Show = HideoutWhen::When::Night;
+
+    VenueScene::Markers markers;
+    std::string problem;
+    CHECK_FALSE( VenueScene::Collect( { home }, root, markers, problem ) );
+    REQUIRE( VenueScene::Collect( { home }, root, markers, problem, nullptr, true ) );
+    CHECK_FALSE( boxes->IsActiveSelf() );
+    CHECK( lamp->IsActiveSelf() );
+    CHECK_FALSE( markers.Plan.BuildStage );
+    CHECK_FALSE( markers.Plan.BuildCrowd );
+    CHECK( markers.Spots == 1 );
+    CHECK( markers.Plan.Members[VenueData::Drums].Feet.x == doctest::Approx( 1.f ) );
+    CHECK( markers.Plan.Members[VenueData::Drums].Yaw == doctest::Approx( 135.f ) );
+    REQUIRE( markers.Plan.Cameras.size() == 2 );
+    CHECK( markers.Plan.Cameras.front().Tag == "hideout/overview" );
+    CHECK( markers.Plan.Cameras.front().FieldOfView == 59.f );
+    CHECK( markers.Plan.Cameras.back().Tag == "hideout/band" );
+}
+
+
 TEST_CASE( "Venue scene: a scene loses its code, cameras and cores before it's instanced" )
 {
     json scene = json::parse( R"({
@@ -968,4 +1109,166 @@ TEST_CASE( "Venue cameras: authored wide spots keep rapid chart cuts and big mom
     plan.Cameras.clear();
     director.Build( *world, plan, venue, {}, 120.f, 4.f, false, nullptr );
     CHECK( director.CutCount() == 3 );
+}
+
+
+TEST_CASE( "Venue cameras: credits stay on the live marker until the edit ends or the marker disappears" )
+{
+    auto world = MakeVenueWorld();
+    VenuePlan plan;
+    VenuePlan::CameraSpot spot;
+    spot.Shot = VenuePlan::CameraSpot::Kind::Custom;
+    spot.Tag = "story/daybreak/10";
+    spot.Eye = Vector3( 2.f, 3.f, -7.f );
+    plan.Cameras.push_back( spot );
+    spot.Tag = "arrival/01";
+    spot.Eye = Vector3( -2.f, 1.f, -4.f );
+    EntityHandle incoming = world->CreateEntity( "Incoming room" );
+    incoming->AddComponent<Transform>();
+    incoming->SetActive( false );
+    spot.Marker = world->CreateEntity( "Arrival" );
+    spot.Marker->AddComponent<Transform>().SetParent( incoming->GetComponent<Transform>() );
+    world->Simulate();
+    plan.Cameras.push_back( spot );
+    VenueData venue;
+    venue.m_cameras = { { 0.f, "directed_all" }, { 1.f, "directed_guitar_cls" } };
+    venue.m_postFx = { { 0.f, Director::kConcertLook } };
+    Director director;
+    director.Build( *world, plan, venue, {}, 120.f, 12.f, false, nullptr );
+    director.SetStoryShots( { { "daybreak", 0. } } );
+    director.OnBigMoment( 0., 3.f );
+    director.Kick( 1.f );
+    director.SetHighwayShown( 1.f );
+    Camera& camera = director.MainCamera()->GetComponent<Camera>();
+    camera.OutputSize = Vector2( 1920.f, 1080.f );
+    Transform& view = director.MainCamera()->GetComponent<Transform>();
+    CHECK( director.FrameRateAt( 0. ) == 12.f );
+    director.SetFinaleShot( Director::kFinaleRoom, 0.f, true, "arrival/01" );
+    CHECK( director.FrameRateAt( 0. ) == 0.f );
+    // The new shot must work on the hand-off frame before the world applies activation.
+    REQUIRE_FALSE( spot.Shown() );
+    incoming->SetActive( true );
+    director.Update( 0., 0.f );
+    CHECK( director.CurrentLook() == "finale" );
+    CHECK( director.CurrentShot() == "finale/spot/arrival/01" );
+    CHECK( ( view.GetPosition() - VenueLayout::kVenueOrigin - spot.Eye ).Length() < 0.001f );
+    // The subject sits above its right-hand caption, even in a wide viewport.
+    const float half = std::tan( camera.GetFOV() * 0.008726646f ) * camera.GetAspectRatio();
+    const float x = 0.5f + 0.5f * view.Right().Dot( spot.Forward ) / ( view.Front().Dot( spot.Forward ) * half );
+    CHECK( x == doctest::Approx( 0.8f ).epsilon( 0.001f ) );
+    director.SetFinaleShot( Director::kFinaleRoom, 1.f, true, "arrival/01" );
+    director.Update( 2., 0.f );
+    CHECK( camera.GetFOV() == doctest::Approx( spot.FieldOfView ) );
+    world->Simulate();
+    incoming->SetActive( false );
+    director.Update( 3., 0.f );
+    CHECK( director.CurrentShot() == "story/daybreak/10" );
+    director.SetFinaleShot( VenueData::Keys, 0.f );
+    director.Update( 4., 0.f );
+    CHECK( director.CurrentShot() == "story/daybreak/10" );
+    // Seat + Land takes the authored move (including its end hold), even when
+    // the live player's spot would point at an off-screen stand-in.
+    director.SetFinaleShot( VenueData::Vocals, 0.99f, false, "story/daybreak" );
+    director.Update( 11., 0.f );
+    CHECK( director.CurrentShot() == "story/daybreak/10" );
+    director.Build( *world, plan, venue, {}, 120.f, 12.f, false, nullptr );
+    CHECK( director.FrameRateAt( 0. ) == 12.f );
+}
+
+
+TEST_CASE( "Venue cameras: the finale leaves the TV before the song and follows the edit on a seek" )
+{
+    auto world = MakeVenueWorld();
+    VenuePlan plan;
+    VenuePlan::CameraSpot spot;
+    spot.Shot = VenuePlan::CameraSpot::Kind::Custom;
+    spot.Eye = Vector3( 2.f, 0.6f, 3.5f );
+    spot.Tag = "story/campaign_finale/3.62/calm";
+    plan.Cameras.push_back( spot );
+    spot.Eye = Vector3( 1.4f, 0.8f, 2.8f );
+    spot.Tag = "story/campaign_finale/w1";
+    plan.Cameras.push_back( spot );
+    spot.Eye = Vector3( 1.f, 1.3f, 2.f );
+    spot.Tag = "story/campaign_finale/end";
+    plan.Cameras.push_back( spot );
+    Director director;
+    director.Build( *world, plan, {}, {}, 120.f, 30.f, false, nullptr );
+    director.SetStoryShots( { { "campaign_finale", 0. } } );
+    const auto check = [&]( double seconds, float progress, size_t marker ) {
+        director.SetFinaleShot( Director::kFinaleRoom, progress, false, "story/campaign_finale" );
+        director.Update( seconds, 0.f );
+        CHECK( director.CurrentShot() == plan.Cameras.front().Tag );
+        const auto eye = director.MainCamera()->GetComponent<Transform>().GetPosition() - VenueLayout::kVenueOrigin;
+        CHECK( ( eye - plan.Cameras[marker].Eye ).Length() < 0.001f );
+    };
+    // A longer recording doubles the time to the cut. The lead-in still lasts eight seconds.
+    check( -8., 0.f, 0 );
+    check( -4., 0.5f, 1 );
+    check( 0., 1.f, 2 );
+    check( 7.24, 1.f, 2 );
+    check( -8., 0.f, 0 );
+}
+
+
+TEST_CASE( "Venue cameras: the credits portrait keeps each face in the upper third and turns with their spot" )
+{
+    VenuePlan plan = VenuePlan::ForStyle( 0 );
+    for( int member = 0; member < VenueData::MemberCount; ++member )
+    {
+        const Vector3 head = plan.SpotOf( member ).Feet + Vector3( 0.f, 1.6f, 0.f );
+        const Vector3 chest = head - Vector3( 0.f, 0.3f, 0.f );
+        plan.Members[member].Yaw = 225.f;
+        const Vector3 front = plan.TurnOffset( member, Vector3( 0.f, 0.f, -1.f ) );
+        const Vector3 side = plan.TurnOffset( member, Vector3( 1.f, 0.f, 0.f ) );
+        for( bool right : { false, true } )
+        {
+            float previous = 100.f;
+            for( float progress : { 0.f, 0.5f, 1.f } )
+            {
+                const auto frame = FinaleCamera::Portrait( plan, member, head, chest, right, progress );
+                const Vector3 arm = frame.Eye - frame.Target;
+                CHECK( arm.Dot( front ) > 1.f );
+                if( member == VenueData::Vocals )
+                {
+                    CHECK( arm.Dot( front ) < 1.15f );
+                    CHECK( frame.Eye.y > head.y );
+                }
+                CHECK( ( arm.Dot( side ) > 0.f ) == right );
+                CHECK( arm.Length() < previous );
+                previous = arm.Length();
+                const float height = Director::FramedHeight( frame.Eye, frame.Target, frame.Fov, 16.f / 9.f, head );
+                REQUIRE( height > 0.f );
+                CHECK( ( head.y - frame.Target.y ) / height > 0.12f );
+                CHECK( ( head.y - frame.Target.y ) / height < 0.23f );
+            }
+        }
+    }
+}
+
+
+TEST_CASE( "Venue cameras: the credits pullback reaches the room's own wide shot and seeks back exactly" )
+{
+    auto world = MakeVenueWorld();
+    VenuePlan plan = VenuePlan::ForStyle( 0 );
+    VenuePlan::CameraSpot last;
+    last.Tag = "wide";
+    last.Eye = Vector3( 0.f, 5.f, -20.f );
+    last.Forward = Vector3( 0.f, 0.2f, 1.f ).Normalized();
+    plan.Cameras.push_back( last );
+    Director director;
+    director.Build( *world, plan, {}, {}, 120.f, 12.f, false, nullptr );
+    Transform& view = director.MainCamera()->GetComponent<Transform>();
+    Camera& camera = director.MainCamera()->GetComponent<Camera>();
+    camera.OutputSize = Vector2( 1920.f, 1080.f );
+    const auto at = [&]( float u ) {
+        director.SetFinaleShot( Director::kFinaleWide, u );
+        director.Update( u * 12., 0.f );
+        return view.GetPosition() - VenueLayout::kVenueOrigin;
+    };
+    const Vector3 first = at( 0.f );
+    CHECK( first.z > last.Eye.z );
+    CHECK( ( at( 1.f ) - last.Eye ).Length() < 0.001f );
+    CHECK( view.Front().Dot( last.Forward ) > 0.999f );
+    CHECK( camera.GetFOV() == doctest::Approx( last.FieldOfView ) );
+    CHECK( ( at( 0.f ) - first ).Length() < 0.001f );
 }

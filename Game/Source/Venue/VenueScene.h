@@ -1,15 +1,41 @@
 #pragma once
 #include "Components/Venue/VenueMarkers.h"
 #include "Venue/VenuePlan.h"
+#include "Venue/VenueRegistry.h"
 #include "ECS/EntityHandle.h"
 #include "Math/Quaternion.h"
 #include "JSON.h"
 #include <array>
+#include <memory>
 #include <string>
 #include <vector>
 
 class Transform;
 class World;
+
+// One lookahead slot. Request is idempotent and a different path cancels the old request.
+// Update once per frame on the main thread. Ready also covers failure, so callers can fall back
+// instead of waiting forever. Load consumes the matching ready slot. Clear before the world dies.
+class VenueSceneStream
+{
+public:
+    VenueSceneStream();
+    ~VenueSceneStream();
+    VenueSceneStream( VenueSceneStream&& ) noexcept;
+    VenueSceneStream& operator=( VenueSceneStream&& ) noexcept;
+
+    // The finale supplies the entire visit's cues so permanently sleeping scenery can stay on disk.
+    void Request( const std::string& inPath, const VenueRegistry::StoryStage& inVisit = {}, bool inHideout = false );
+    bool Requested( const std::string& inPath ) const;
+    void Update( World& inWorld );
+    bool Ready() const;
+    void Clear();
+
+private:
+    friend class VenueScene;
+    struct Slot;
+    std::unique_ptr<Slot> m_slot;
+};
 
 // Each group owns the visuals up to the next visibility marker. Only a change in effective
 // visibility touches components, even when several cues overlap under a hidden parent.
@@ -106,16 +132,19 @@ public:
     };
 
     // Takes out of a scene's JSON what a venue mustn't bring (above). Counts what went.
-    static Stripped Strip( json& ioScene );
+    static Stripped Strip( json& ioScene, bool inHideout = false );
     // Reads the markers under inRoots into a plan, positions and facings relative to inVenueRoot
     // (venue space). False, with the reason, when the scene can't be a venue: no VenueInfo or no
-    // Drummer spot; the caller falls back to a procedural room.
-    static bool Collect( const std::vector<EntityHandle>& inRoots, Transform& inVenueRoot, Markers& outMarkers, std::string& outProblem );
+    // Drummer spot; the caller falls back to a procedural room. For a front-end stop, adapt
+    // the instanced tier's views, drummer and hangout markers without starting its menus.
+    static bool Collect( const std::vector<EntityHandle>& inRoots, Transform& inVenueRoot, Markers& outMarkers, std::string& outProblem,
+        const VenueRegistry::StoryStage* inStage = nullptr, bool inHideout = false );
 
     // Reads, strips and instances the scene at inPath (logical, "Assets/Venues/X/X.lvl") under
     // inVenueRoot, then collects its markers. False, with the reason, when the file can't be read
     // or the scene isn't a venue (whatever was instanced is cleared again).
-    bool Load( World& inWorld, const std::string& inPath, Transform& inVenueRoot, std::string& outProblem );
+    bool Load( World& inWorld, const std::string& inPath, Transform& inVenueRoot, std::string& outProblem,
+        VenueSceneStream* inStream = nullptr, const VenueRegistry::StoryStage* inStage = nullptr, bool inHideout = false );
     // A venue scene that is already in the world (the open scene, played in Havana): its markers
     // read in place, nothing instanced or stripped. Clear leaves those entities alone.
     bool Adopt( const std::vector<EntityHandle>& inRoots, Transform& inVenueRoot, std::string& outProblem );

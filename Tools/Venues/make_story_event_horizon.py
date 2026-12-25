@@ -4,7 +4,7 @@
     python3 Tools/Venues/make_story_event_horizon.py
 
 An orbital Hall of Fame rotunda beside a black hole. Five brass drive rings hang behind and over the
-band, jumbled like a gyroscope; across the five songs each one swings into line until all five
+band, jumbled like a gyroscope; across the first four songs each one swings into line until all five
 stand concentric around the black disc seen through the great window, the Wide shot looking right
 down their axis. Story flags (s13-event-horizon):
 
@@ -18,7 +18,7 @@ down their axis. Story flags (s13-event-horizon):
                        a beam joins the rings' centre to the hole, the clamps let go and the
                        array starts to turn, ring inside ring, like a gyroscope
 
-Contact, the last song, has the singer at the ring drive desk at the front of the stage
+Contact, the fourth song, has the singer at the ring drive desk at the front of the stage
 (story_event_horizon_desk: nothing to sing after the opening lines), who turns the drive up to
 thirteen just before the Hall starts to go. It then has the Hall sucked into the hole piece by piece, and takes the band
 through its horizon, down a wormhole and out into the multiverse (tremor, falling_in, tearing,

@@ -7,14 +7,14 @@
 </head>
 <body data-model="in_game">
     <div id="pause-hint" data-if="!paused && !finished && countdown_intro">{{pause_hint}}</div>
-    <div id="hud-anchor" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && (callout != '' || hud_taking) && !countdown_intro && countdown == 0 && !picture_off">
+    <div id="hud-anchor" data-class-credits="finale_active" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && (callout != '' || hud_taking) && !countdown_intro && countdown == 0 && !picture_off">
         <div id="hud" data-style-opacity="callout_opacity" data-class-m2="multiplier == 2" data-class-m3="multiplier == 3" data-class-m4="multiplier >= 4">
             <div id="callout-text" data-style-transform="callout_transform">{{callout}}</div>
             <div id="hud-score" data-style-transform="score_transform">{{score_text}}</div>
             <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
         </div>
     </div>
-    <div id="guitar-anchor" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro && !picture_off">
+    <div id="guitar-anchor" data-class-credits="finale_active" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro && !picture_off">
         <div id="guitar-hud" data-class-m2="guitar_multiplier == 2" data-class-m3="guitar_multiplier == 3" data-class-m4="guitar_multiplier >= 4">
             <div id="guitar-streak"><span>{{guitar_streak}}</span><span id="guitar-multiplier"> x{{guitar_multiplier}}</span></div>
             <div id="guitar-score">{{guitar_score}}</div>
@@ -48,6 +48,32 @@
         <div id="judgement-text" data-class-miss="judgement == 'MISS'" data-class-early="judgement == 'EARLY'" data-class-late="judgement == 'LATE'">{{judgement}}</div>
         <div id="judgement-timing">{{timing}}</div>
         <div id="judgement-hint" data-if="hint != ''">{{hint}}</div>
+    </div>
+    <div id="album" data-if="album_shown && playing && !paused && !finished && !song_failed && !picture_off">
+        <div id="album-shade" data-style-opacity="album_shade"></div>
+        <div id="scrapbook">
+            <div class="memory" data-for="photo : prints" data-attr-id="'memory' + it_index">
+                <div class="print" data-style-transform="photo.slide">
+                    <div class="print-shadow"></div>
+                    <div class="print">
+                        <viewport data-attr-src="photo.picture"/>
+                        <div class="inscription" data-class-small="photo.small">{{photo.caption}}</div>
+                        <div class="tape"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Titles live with the performance. Keep the centre lane and the judgement line free. -->
+    <div id="finale" data-if="finale_shown && playing && !paused && !finished && !song_failed && !picture_off && !countdown_intro && countdown == 0"
+         data-class-right="finale_right" data-class-signoff="finale_end" data-class-long="finale_long" data-class-on-paper="album_shown"
+         data-style-opacity="finale_alpha" data-style-transform="finale_lift">
+        <div id="dedication">
+            <div id="ink"><div class="wash in"></div><div class="wash out"></div></div>
+            <div id="finale-label">{{finale_label}}</div>
+            <div id="finale-name">{{finale_name}}</div>
+            <div id="finale-line"><div id="finale-pin"></div></div>
+        </div>
     </div>
     <div id="debug-panel" data-if="debug && playing && !finished">
         <div class="debug-row">

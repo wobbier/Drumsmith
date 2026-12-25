@@ -1658,7 +1658,7 @@ TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items
     for( const ProgressionStorySet& set : progression.StorySets() )
     {
         CAPTURE( set.Id );
-        CHECK( set.Songs.size() == 5 );
+        CHECK( set.Songs.size() == ( set.Id == "highway-afterlife" ? 4 : 5 ) );
         credits += set.Credits ? 1 : 0;
         for( const std::string& id : set.Requires.StorySets )
         {
@@ -1677,8 +1677,35 @@ TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items
             CHECK( progression.FindAudition( set.Audition ) );
         }
     }
-    // One set rolls the credits, and only the bonus after them is played in one sitting.
+    // One set rolls the credits.
     CHECK( credits == 1 );
+    const auto* highway = progression.FindStorySet( "highway-afterlife" );
+    const auto* gardens = progression.FindStorySet( "s11-gardens" );
+    REQUIRE( highway );
+    REQUIRE( gardens );
+    REQUIRE( highway->Songs.size() == 4 );
+    CHECK( highway->Act == 3 );
+    CHECK( highway->OneSitting );
+    CHECK( highway->Continuous );
+    CHECK( highway->Songs[0].Venue == "StoryHighway" );
+    CHECK( highway->Songs[1].Venue == "StoryHell" );
+    CHECK( highway->Songs[2].Venue == "StoryHeaven" );
+    CHECK( highway->Songs[3].Venue == "StoryHeaven" );
+    PlayerProfile tour( "" );
+    tour.BandMembers = { { "bass", "jules" }, { "guitar", "rory" }, { "vocals", "kit" } };
+    CHECK_FALSE( progression.StoryOpen( *highway, tour ) );
+    tour.Story["s10-steel-mill"].Passed = true;
+    CHECK( progression.StoryOpen( *highway, tour ) );
+    CHECK_FALSE( progression.StoryOpen( *gardens, tour ) );
+    // An older tour that already banked a Gardens song can resume there.
+    tour.Story[gardens->Id].SetBeaten( 0 );
+    CHECK( progression.StorySongOpen( *gardens, 1, tour ) );
+    tour.BandMembers.erase( "bass" );
+    CHECK_FALSE( progression.StoryOpen( *gardens, tour ) );
+    tour.BandMembers["bass"] = "jules";
+    tour.Story.erase( gardens->Id );
+    tour.Story["highway-afterlife"].Passed = true;
+    CHECK( progression.StoryOpen( *gardens, tour ) );
     for( const ProgressionAudition& audition : progression.Auditions() )
     {
         CAPTURE( audition.Id );
@@ -1700,6 +1727,69 @@ TEST_CASE( "Story: the shipped story names only sets, rooms, auditions and items
             CHECK( GigSession::MakeStage( set, song, &profile ).Guests.size() == set.Songs[song].GuestCast.size() );
         }
     }
+}
+
+
+TEST_CASE( "Story: Event Horizon hands Contact to the campaign credits with a clean stage" )
+{
+    std::filesystem::path root = std::filesystem::current_path();
+    while( !std::filesystem::exists( root / kShippedStory ) && root.has_parent_path() && root != root.parent_path() )
+    {
+        root = root.parent_path();
+    }
+    std::ifstream file( root / kShippedStory );
+    if( !file )
+    {
+        MESSAGE( "Story.json not reachable from the test's working folder; skipped" );
+        return;
+    }
+    Progression progression( Journey() );
+    progression.LoadStory( json::parse( file ) );
+    const auto* hall = progression.FindStorySet( "s13-event-horizon" );
+    REQUIRE( hall );
+    REQUIRE( hall->Songs.size() == 5 );
+    CHECK( hall->Credits );
+    CHECK_FALSE( hall->PostCredits );
+    CHECK( hall->Continuous );
+    CHECK( hall->OneSitting );
+    const std::vector<TrackData> tracks = { Recording( "Led Zeppelin", "Good Times Bad Times" ), Recording( "Muse", "Assassin" ),
+        Recording( "TOOL", "Lateralus" ), Recording( "Snarky Puppy", "What About Me?" ), Recording( "Daft Punk", "Contact" ),
+        Recording( "The Smashing Pumpkins", "Tonight, Tonight" ) };
+    const auto setlist = progression.StorySetlist( *hall, tracks );
+    REQUIRE( setlist == std::vector<int>{ 0, 1, 2, 4, 5 } );
+
+    PlayerProfile profile( "" );
+    profile.BandMembers = { { "guitar", "g" }, { "bass", "b" }, { "vocals", "v" } };
+    CHECK_FALSE( progression.StoryOpen( *hall, profile ) );
+    profile.Story["s12-stadium"].Passed = true;
+    CHECK( progression.StoryOpen( *hall, profile ) );
+    CHECK_FALSE( progression.StoryFinished( profile ) );
+    GigSession session;
+    REQUIRE( session.BeginStory( *hall, setlist, profile ) );
+    for( int song = 0; song < 3; ++song )
+    {
+        CHECK_FALSE( session.RecordSong( setlist[song], 95.0 ) );
+        REQUIRE( session.Advance() == setlist[song + 1] );
+    }
+    const auto contact = VenueRegistry::Story();
+    CHECK( contact.Flags.count( "fourth_ring_charged" ) == 1 );
+    CHECK( contact.AtCue == std::set<std::string>{ "fifth_ring_armed" } );
+    CHECK( contact.Has( "tv_off" ) );
+    CHECK_FALSE( contact.NotesUntil.empty() );
+    CHECK_FALSE( session.RecordSong( setlist[3], 95.0 ) );
+    REQUIRE( session.Advance() == setlist[4] );
+    CHECK( VenueRegistry::GigVenue() == "StoryBasement" );
+    const auto& finale = VenueRegistry::Story();
+    CHECK( finale.Flags.empty() );
+    CHECK( finale.AtCue == std::set<std::string>{ "campaign_finale" } );
+    CHECK( finale.Cue == "start" );
+    CHECK( finale.Moments.empty() );
+    CHECK( finale.NotesUntil.empty() );
+    CHECK( progression.StoryFlags( *hall, 4, profile ).empty() );
+    CHECK( session.RecordSong( setlist[4], 95.0 ) );
+    CHECK( session.Complete( profile ) );
+    CHECK( progression.StoryFinished( profile ) );
+    session.End();
 }
 
 

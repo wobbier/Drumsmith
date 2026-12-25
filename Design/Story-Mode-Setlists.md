@@ -1,16 +1,16 @@
 # Drumsmith story mode setlists
 
-The first time anyone plays along with you, it’s a commuter tapping a travel mug. Four hours later the same rhythm comes back from a stadium stand. By the thirteenth booking, that drummer has to give a count that an entire orbital concert hall can follow.
+The first time anyone plays along with you, it’s a commuter tapping a travel mug. Four hours later the same rhythm comes back from a stadium stand. At the Hall of Fame, that drummer has to give a count that an entire orbital concert hall can follow.
 
-**Passing a booking.** In sets 01–12, finish the five tracks in the printed order. Bank each finished track’s accuracy, then compare the mean of the five percentages with the set’s pass mark. A replay can raise a banked best. Resume at the next unfinished song. If all five are banked below the mark, replay any of them. Award the room move, item and audition once on passing. The next set opens after the previous pass and any required audition choice. The optional keys seat can be left empty. Passing the stadium rolls the credits and ends the story. After the credits, set 13 opens as a post-credits bonus. The Hall of Fame judges one uninterrupted performance of all five songs, and a passing run plays the induction as an epilogue.
+**Passing a booking.** Beat the songs in each booking in order. Each finished run can improve a best. Most bookings keep beaten songs open. After the Steel Mill, play all four songs of Highway to the Afterlife in one sitting to reach the Gardens. Award the room move, item and audition once on passing. The next set opens after the previous pass and any required audition choice. The optional keys seat can stay empty. Passing the stadium opens the Hall of Fame. Beat all five songs there in one sitting. The credits play during Tonight, Tonight.
 
-The existing gig system runs a set back to back and checks its average accuracy. Leaving abandons that run. Story banking and this manifest are a proposed campaign layer. Free play stays open to every library song. Backyard Party, Club Night, Festival Slot and Arena Headline remain independent side gigs with generated setlists.
+The existing gig system runs a set back to back and checks its average accuracy. Leaving abandons that run. Campaign bookings use the pass mark for each song. Free play stays open to every library song. Backyard Party, Club Night, Festival Slot and Arena Headline remain independent side gigs with generated setlists.
 
-**Staging.** Each booking has one gig venue under the note highway. The director catches the change in a wide, band or crowd shot at a marked musical section. Keep the action high or to either side of the highway’s lower centre. At song end, advance the venue state even if the director missed the shot. Sets 01–12 restore it on resume. Set 13 carries it only within the current attempt. The first gig uses the hideout basement itself. From then on, the hideout is where the band lives between dates and where the souvenirs accumulate.
+**Staging.** Each booking has a home venue under the note highway. A song can take the band elsewhere. The closer of set 13 revisits the campaign in order. The director catches the change in a wide, band or crowd shot at a marked musical section. Keep the action high or to either side of the highway’s lower centre. At song end, advance the venue state even if the director missed the shot. Banked sets restore it on resume. Highway to the Afterlife and set 13 carry it only within the current attempt. The first gig uses the hideout basement itself. From then on, the hideout is where the band lives between dates and where the souvenirs accumulate.
 
 **Drum difficulty.** The campaign uses Expert drums. The two numbers on each booking are provisional targets for the median track density in the set, in drum notes per second. Measure each new chart as note count divided by track duration. Openers can sit below the band and closers can go above it. Check the measured medians across bookings when the charts land. The playing notes describe the records’ rhythmic demands. The early acoustic opener especially leaves real space for rests. Kit changes are visual and use the same drum lanes.
 
-All 65 primaries are slated for new campaign charts. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.
+The campaign has 74 song slots across 15 bookings. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.
 
 **Building the band.** An audition offers two written candidates. Choose one for each required seat and adjust their look afterward if desired. Selected members keep their appearance at home and onstage. On session dates, the booked guests fill any open seats for that song. Candidates who took another gig return in the specified wing, opening bill or crowd shot.
 
@@ -502,6 +502,17 @@ A metal package tour needs one drummer for five changeovers. Each act gets one s
 
 **Reward.** The tour crew leaves you the case with five bands’ tape on it. Park it by the rehearsal room’s load-out door with your name facing out.
 
+## 10B  Highway to the Afterlife
+
+The band takes the highway home from the Steel Mill. The whole trip through Hell and Heaven lasts just as long as the rescue back on Earth.
+
+**Booking.** Act 3 · 26:07 continuous · pass at 75% on each song. Play all four in one sitting to open Maple Leaf Gardens. The [scene plan](Highway-to-the-Afterlife.md) covers the chase, the fall and the rescue.
+
+1. Mötley Crüe — [Kickstart My Heart](https://open.spotify.com/track/7GonnnalI2s19OCQO1J7Tf). The band plays on the flatbed with a cruiser in pursuit. Stay on the wreck through the outro.
+2. Lynyrd Skynyrd — [Free Bird](https://open.spotify.com/track/5EWPGh7jbTNO2wakv8LjUI). The cop starts CPR as the band rises above the wreck, then falls through the nine circles. The solo thaws the arena.
+3. Heart — [Stairway to Heaven](https://open.spotify.com/track/6gOgTWY8trzXja4ZfmqFKt). The band lands in Heaven. The angels turn to watch the drummer.
+4. Foo Fighters — [My Hero](https://open.spotify.com/track/4dVbhS6OiYvFikshyaQaCN). Match the drummer’s downstroke to the cop’s hands. Follow the rescue back to Earth.
+
 ## 11  Home Ice at Maple Leaf Gardens
 
 Maple Leaf Gardens, dressed for a dream booking in the old hockey-palace configuration. Five Canadian records. For the first time the promoter asks what your band wants to play. The first goal lamp comes on at soundcheck. By the encore you can see your name in the rafters.
@@ -588,21 +599,21 @@ At your hometown headline, the same bucket sits next to the floor tom. You get a
 
 **What carries forward.** mug on screen → upper deck lit → stands in dialogue → loonie on screen → bucket answered.
 
-**Reward and credits.** Frame the hometown headline ticket beside the first loonie in the studio. Credits roll over the load-out. The last shot is the battered bucket going back in the van. After the credits, the next booking on the board bears the seal of the Drummer Hall of Fame.
+**Reward.** Frame the hometown headline ticket beside the first loonie in the studio. On the gig board, an invitation bears the seal of the Drummer Hall of Fame.
 
 ## 13  The Drummer Hall of Fame at the Event Horizon
 
-*Post-credits bonus. It opens once the credits have rolled after the stadium. The story is already over; this is the encore.*
+*Campaign finale. The invitation arrives after the stadium.*
 
 Your induction concert is already on the air when a black hole starts eating the stars outside the Hall. The orbital station has five brass rings around its hull. The kit is wired to their drive coils. Every strike sends a pulse out through the metal. Across the stage, the house conductor lifts a baton. Your band watches you.
 
-**Booking.** Act 5 · 28:49 continuous · pass at 85% average · target median 8–13 notes/s.
+**Booking.** Act 5 · 26:24 continuous · pass at 85% on each song · target median 8–13 notes/s.
 
-**One sitting.** Start at track one and play straight through the final cutoff. Run the original recordings end to end. Each ending feeds the next opening automatically, with a continuous stage feed and a single results screen after song five. Leaving the gig, closing the game or restarting a song ends the attempt. Start the next attempt at track one with fresh scores and rings. Pass on the mean accuracy of these five performances. The booking card shows the run time before the count-in.
+**One sitting.** Play all five songs in order, hitting the pass mark on each one. The show carries straight through between songs, including the fall after the last hit of Contact. Falling short or leaving the show ends the attempt. The next attempt starts at song one with fresh scores and rings.
 
 **Venue and kit.** Arena base, high build cost. Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. Play the touring kit with five brass contact pickups and the drilled loonie on the hi-hat stand.
 
-**On stage.** Your touring band and the Hall conductor. The vocalist steps back for the last two instrumentals. Keys join if chosen.
+**On stage.** Your touring band and the Hall conductor. The vocalist runs the ring drive desk during Contact. Keys join if chosen.
 
 1. Led Zeppelin — [Good Times Bad Times - 1993 Remaster](https://open.spotify.com/track/0QwZfbw26QeUoIy82Z2jYp). **Independence.** The right foot slips quick doubles underneath an unhurried backbeat. Let the upper body look relaxed enough that the conductor could read the tempo from your shoulders.
 
@@ -620,15 +631,11 @@ Your induction concert is already on the air when a black hole starts eating the
 
    **Verse · wide shot.** The third ring sweeps across the doubled stars. Its shadow passes the music stand at a different point in each phrase. The band stays together as the conductor steps back from the stand.
 
+   **Outro · observation window.** The fourth ring catches white. The house lights dim, the disc swells in the window and the conductor turns to the drummer. Hold the four rings in line into the opening of Contact.
+
    **Alternates.** TOOL — [Forty Six & 2](https://open.spotify.com/track/6AioOohg4bQZFA4jIYQQ2r) or TOOL — [Pneuma](https://open.spotify.com/track/03sEzk1VyrUZSgyhoQR0LZ).
 
-4. Snarky Puppy — [What About Me?](https://open.spotify.com/track/4YpXSKVrp8jhI7EAPV1xpF). **Leading the ensemble.** The funk figure gives everyone a common pulse. Keep it audible through the displaced accents, make a phrase out of the drum feature, and give the ensemble a clear way back in. After a quarter of an hour on the kit, the skill is listening.
-
-   **Outro · band shot.** The horns come up over the Hall speakers. The fourth ring glows white and the black disc swells until it fills the windows. Hold the shot on the drummer through the exposed figures, then widen to catch the whole band taking the closing hits from the sticks. The conductor turns to the drummer for the last entrance.
-
-   **Alternates.** TOOL — [Chocolate Chip Trip](https://open.spotify.com/track/3VcEEhf6NL8oq2e1IxFUVM) or Flying Lotus — [Arkestry](https://open.spotify.com/track/5SZw9E4I8wQfJaVJkVUlaY).
-
-5. Daft Punk — [Contact](https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc). **Crescendo under fatigue.** The last song of the game. Build the rolling snare and cymbals against the repeating synth. As the distortion swallows the attack, keep subdividing all the way to the last hit: the crash that takes you into the wormhole (4:50). Nothing after it is yours to play: the chart stops there and you watch the fall.
+4. Daft Punk — [Contact](https://open.spotify.com/track/2KHRENHQzTIQ001nlP9Gdc). **Crescendo under fatigue.** Build the rolling snare and cymbals against the repeating synth. As the distortion swallows the attack, keep subdividing all the way to the last hit: the crash that takes you into the wormhole (4:50). Nothing after it is yours to play: the chart stops there and you watch the fall.
 
    **The opening · the singer at the ring drive desk.** Contact has nothing to sing after its opening lines, so for this song the singer is at a console at the front of the stage: a master dial that reads to 11, five ring levers, meters. The song opens on the venue (the station from outside, the Hall from the back of the house), and when the NASA recording starts it is the singer's voice, at the desk's microphone, cut against what the lines are about: the bright object in the window, the rings, the dial ("up at about eleven o'clock"), the Hall against the hole ("ten or twelve Earth diameters"), the hole down the rings' axis ("there's something out there").
 
@@ -662,19 +669,17 @@ Your induction concert is already on the air when a black hole starts eating the
 
    **Alternates.** Daft Punk — [Giorgio by Moroder](https://open.spotify.com/track/0oks4FnzhNp5QPTZtoet7c) or Pendulum, Liam Howlett — [Immunize (feat. Liam Howlett)](https://open.spotify.com/track/75Ik1zcZSvXSVCFHPwQr4E).
 
-**What carries through this run.** Each song brings one ring into position. The fifth arms the array on Contact, and the Hall goes into the hole anyway. A missed pass leaves the hole in the window and the nameplate blank.
+5. The Smashing Pumpkins — Tonight, Tonight. **Dynamics and endurance.** Give the quiet stretches room to breathe. Keep enough in reserve for the last big lift.
 
-**Reward and epilogue.** The picture comes back on. The Hall is whole and quiet. The conductor lays the baton across the snare and turns your music stand around. Its brass face now carries your name beside the other inductees. Your band carries it home to the studio as an epilogue. The engraved stand goes beside the practice pad. (The old ending, the rings' pulse pinching the hole shut, is gone with Contact moving to the end; how the Hall is whole again is still to be written.)
+   **Opening.** The black that ends Contact fills the glass of the hideout TV. Pull back until we see the rabbit ears and the milk crate by the couch, then pan left to the kit. When the camcorder starts, the TV shows the take. Carry the performance through the campaign venues in order. Revisit the moments that changed the band and let the players take their bows with their names over the shots.
 
-## Proposed setlist — Highway to the afterlife
+   **Credits.** The names belong to this save’s band. Give the people who made the game and the people they want to thank space alongside those memories. Keep the lanes readable throughout the performance. The show ends on the band together.
 
-Campaign placement is open. The [full scene plan](Highway-to-the-Afterlife.md) covers all five performances, seamless transitions and the open resume decision.
+   **Revisiting the edit.** The [shot list and credits](../Mods/Campaign/Assets/Progression/StoryFinale.json) live separately from the generated set list. Edit the shots there and dress the rooms in their own venue scenes. The reference chart runs 257.904 seconds. The game matches it by artist and title. A development install without that local chart can use the usual story stand-ins. Check the cut with `--gig s13-event-horizon --story-song 5` and then with song 4 to see the transition out of Contact.
 
-1. Mötley Crüe — [Kickstart My Heart](https://open.spotify.com/track/7GonnnalI2s19OCQO1J7Tf). The band plays on the back of a trailer speeding down the highway. Loop the road geometry and cut between the players, a helicopter camera zooming in on the chase, and a dashboard shot of the pursuing cop. His eyes stay on the trailer while his head bobs to the beat. The trailer crashes in a fiery explosion. Hold on the band lying still on the asphalt.
-2. Lynyrd Skynyrd — [Free Bird](https://open.spotify.com/track/5EWPGh7jbTNO2wakv8LjUI). Open on the same patch of asphalt. The band members stand up as ghosts and see their bodies still lying there. As the guitar solo takes off, the road falls away and the ghosts plummet into hell. They land playing at the foot of the steps to Satan’s throne, surrounded by demon babes and grotesque little hellish figures. Their lives ride on the show.
-3. Avenged Sevenfold — [Bat Country](https://open.spotify.com/track/3sHH7lklbfpcraDDvYnjo7). Satan stays for an encore. Frame him straight on like the highway cop and catch the first involuntary head bob. By the final fills he’s air-drumming on the arms of the throne. He calls upstairs so God can hear the band in person. **Backup — Atreyu, [Right Side of the Bed](https://open.spotify.com/track/2cxbNLOKc9CtQ7hcH88ma3).**
-4. Heart — [Stairway to Heaven (Live At The Kennedy Center Honors)](https://open.spotify.com/track/6gOgTWY8trzXja4ZfmqFKt); the build plays it (a ChartGen chart; Led Zeppelin's [original](https://open.spotify.com/track/5CQ30WqJwcep0pYcV4AMNc) is the alternate). Satan sends the band up through the clouds. Stay close beside their faces with a very shallow depth of field. Try hiding the drum lanes through the quiet opening and bring them back with enough lead-in to read the first hit. As the drums enter, pull wide. The band lands on a floor of clouds beneath steps leading to God’s platform. At the choir entrance, reveal the immense, many-eyed angels singing around them. Keep the band in frame to show their scale.
-5. Foo Fighters — [My Hero](https://open.spotify.com/track/4dVbhS6OiYvFikshyaQaCN). Open tight on the drummer in heaven. When the guitar riff comes in, match the downward stroke of a stick to the highway cop’s hands as he gives the drummer CPR in slow motion. Hold the shot long enough to see EMS crews working on the other band members behind him. The trailer is still burning. Red and blue emergency lights sweep across the cop’s face. Cut between the band playing for God and the rescue on the asphalt. At the final chorus, God steps down from the platform and the angels part to let the band go home. After the last hit, come back to the crash at normal speed. The drummer opens their eyes. Across the road the others are stirring too. The drummer taps two fingers against the asphalt, and the cop gives them that same little head bob from the chase.
+**What carries through this run.** The first three songs line up four rings. Contact arms the fifth and takes the Hall into the hole. Let the recording play out after the chart ends. The finale begins with a fresh stage so the picture, kit, crowd and highway all return. A direct jump to song five must start the same way.
+
+**Reward.** An engraved induction stand beside your practice pad. The first page still has the set list from the basement.
 
 ## Venue casting
 

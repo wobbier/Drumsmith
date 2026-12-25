@@ -58,10 +58,15 @@ class VenueLineups(unittest.TestCase):
         for key, gig in story.items():
             booking = design[key]
             lineup = booking['OnStage'] + booking.get('OptionalOnStage', [])
-            expected = {role(seat) for seat in lineup}
             for song in gig['Songs']:
                 venue = song.get('Venue', gig['Venue'])
+                expected = {role(seat) for seat in lineup}
                 with self.subTest(venue=venue, song=song['Title']):
+                    if 'campaign_finale' in song.get('Flags', []):
+                        # The finale borrows the first booking's stage before visiting the rest.
+                        opening = read(CAMPAIGN / 'Progression/StoryFinale.json')['Stops'][0]['Set']
+                        self.assertEqual(venue, story[opening]['Venue'])
+                        expected = {role(seat) for seat in design[opening]['OnStage'] + design[opening].get('OptionalOnStage', [])}
                     if venue not in checked:
                         self.check_spots(CAMPAIGN / 'Venues' / venue, expected)
                         checked[venue] = expected

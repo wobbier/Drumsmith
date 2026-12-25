@@ -134,6 +134,36 @@ namespace
     }
 
 
+    // 5 -> 6: Event Horizon saves its five songs together in play order. Contact closed
+    // the show in v5 and was fourth in the original order. Retire the other slot, keeping
+    // the pass and the four surviving bests. The new fifth best starts empty. A four-entry
+    // bank already migrated through an older build stays as it is. Library records use
+    // song keys, so this never touches a player's plays or bests outside this one booking.
+    void MigrateV5ToV6( json& ioRoot )
+    {
+        if( !ioRoot.contains( "Story" ) || !ioRoot["Story"].contains( "s13-event-horizon" ) )
+        {
+            return;
+        }
+        json& record = ioRoot["Story"]["s13-event-horizon"];
+        // Progression::StoryPassed also accepts five beaten songs with no explicit pass.
+        if( record.contains( "Beaten" ) && record["Beaten"] == json::array( { true, true, true, true, true } ) )
+        {
+            record["Passed"] = true;
+        }
+        const int removed = VersionOf( ioRoot ) == 5 ? 3 : 4;
+        for( const char* key : { "Beaten", "Banked" } )
+        {
+            if( !record.contains( key ) || !record[key].is_array() || record[key].size() != 5 )
+            {
+                continue;
+            }
+            json& slots = record[key];
+            slots.erase( slots.begin() + removed );
+        }
+    }
+
+
     // The migrations, oldest first: kMigrations[n] takes a profile from version n + 1 to n + 2,
     // on the JSON, before anything is read from it. For the next format: raise
     // PlayerProfile::kVersion, write its step above and add it to the end of this list.
@@ -147,6 +177,7 @@ namespace
         MigrateV2ToV3,
         MigrateV3ToV4,
         MigrateV4ToV5,
+        MigrateV5ToV6,
     };
     static_assert( std::size( kMigrations ) == static_cast<size_t>( PlayerProfile::kVersion - 1 ), "one migration for each version before PlayerProfile::kVersion" );
 
@@ -155,10 +186,14 @@ namespace
     // already there, or from a newer build, is left as it is.
     void Migrate( json& ioRoot, int inFromVersion )
     {
+        // Keep the source version available to migrations that distinguish older set lists.
         for( int version = inFromVersion; version < PlayerProfile::kVersion; ++version )
         {
             kMigrations[version - 1]( ioRoot );
-            ioRoot["Version"] = version + 1;
+        }
+        if( inFromVersion < PlayerProfile::kVersion )
+        {
+            ioRoot["Version"] = PlayerProfile::kVersion;
         }
     }
 

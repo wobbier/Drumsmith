@@ -20,15 +20,16 @@ VenueKit::VenueKit() = default;
 VenueKit::~VenueKit() = default;
 
 
+VenueKit::VenueKit( VenueKit&& ) noexcept = default;
+
+
+VenueKit& VenueKit::operator=( VenueKit&& ) noexcept = default;
+
+
 void VenueKit::Begin( World& inWorld )
 {
     Clear();
     m_world = &inWorld;
-    if( !m_template )
-    {
-        m_template = MakeUnique<DiffuseMaterial>();
-        m_template->Init();
-    }
 }
 
 
@@ -40,6 +41,18 @@ void VenueKit::Clear()
     }
     m_entities.clear();
     m_world = nullptr;
+}
+
+
+bool VenueKit::RetireBatch( size_t inCount )
+{
+    while( !m_entities.empty() && inCount-- > 0 )
+    {
+        const EntityHandle& part = m_entities.back();
+        if( part ) part->MarkForDelete();
+        m_entities.pop_back();
+    }
+    return m_entities.empty();
 }
 
 
@@ -220,6 +233,11 @@ EntityHandle VenueKit::Piece( Moonlight::MeshType inShape, const Vector3& inPosi
         return entity;
     }
     entity->GetComponent<Transform>().SetScale( ScaleFor( inShape, inSize ) );
+    if( !m_template )
+    {
+        m_template = MakeUnique<DiffuseMaterial>();
+        m_template->Init();
+    }
     Mesh& mesh = entity->AddComponent<Mesh>( inShape, m_template.get() );
     mesh.CastShadows = inShadows;
     SetColor( entity, inColor, inEmissive );

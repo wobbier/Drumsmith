@@ -19,7 +19,7 @@ def read(path):
 
 
 def descent(path, key):
-    story = next(s for s in read(path)['ProposedSets'] if s['Id'] == 'highway-afterlife')
+    story = next(s for s in read(path)['Sets'] if s['Id'] == 'highway-afterlife')
     song = next(s for s in story['Songs'] if s['Title'] == 'Free Bird')
     moments = song['Moments']
     start = next(i for i, m in enumerate(moments) if 'fell' in m[key])

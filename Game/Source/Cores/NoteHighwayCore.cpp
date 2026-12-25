@@ -27,6 +27,7 @@
 #include "CoreGame/BandSession.h"
 #include "Components/Camera.h"
 #include "Venue/VenueLayout.h"
+#include "UI/FinaleCredits.h"
 #include "ECS/Core.h"
 #include <algorithm>
 #include <cctype>
@@ -533,6 +534,22 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     m_venueShow.SetAmbienceWanted( !inContinue );
     BuildVenue();
 
+    // A silent offline reel can take much longer to draw than the recording lasts. Treat it
+    // as a preview so the mixer, results and score callouts never interrupt the final shot.
+    if( !m_songPractice.IsActive() && m_venueShow.IsOfflineFinaleCapture() )
+    {
+        m_currentTrackPack = AudioPack();
+        if( !CommandLine::Has( "--venue-capture-highway" ) ) ShutdownGuitar();
+        m_songState = SongState::Capture;
+        m_songTimeMs = m_venueShow.CaptureSeconds() * 1000.0;
+        m_previewRearm = true;
+        m_isPaused = false;
+        m_lyrics.Clear();
+        m_lyricsWarmed = false;
+        ResetScore();
+        return;
+    }
+
     // (Still opening, it may be: Loading waits for it.)
     m_currentTrackPack = havePreload ? std::move( preloaded ) : AudioPack( inTrackData );
     if( m_songPractice.IsActive() )
@@ -573,10 +590,14 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     // first note needs to be read.
     // (The lead-in and the countdown are the player's time: at a practice speed they cover less of the song.)
     m_songTimeMs = inContinue ? -std::max( 0.0, kShowReadMs - m_countInMs ) : -std::max( SongMs( kLeadInMs ), SongMs( kCountdownMs ) - m_countInMs );
+    // After Contact the camera leaves the dark TV while the stems are still held. Using
+    // the existing negative song clock preserves pause, seek and the first note's timing.
+    const double opening = m_songPractice.IsActive() ? 0.0 : m_venueShow.FinaleLeadInSeconds();
+    m_songTimeMs = std::min( m_songTimeMs, -opening * 1000.0 );
     m_isPaused = false;
     // The highway fades in for the song's first note (UpdateHighwayRests); a show's next song
-    // finds it as the last one left it.
-    if( !inContinue )
+    // normally finds it as the last one left it. The TV starts with the whole screen.
+    if( !inContinue || opening > 0.0 )
     {
         m_highwayShown = 0.f;
         m_venueShow.SetHighwayShown( 0.f );
@@ -586,7 +607,9 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
         ui->ModelSetString( kModel, "track_title", inTrackData.m_trackName );
         ui->ModelSetString( kModel, "track_artist", inTrackData.m_artistName );
         ui->ModelSetNumber( kModel, "track_index", inTrackIndex );
-        ui->ModelSetNumber( kModel, "total_notes", m_totalNotes );
+        // The results compare the entire show's best streak against all its notes.
+        const int previous = m_songStart.Perfect + m_songStart.Great + m_songStart.Good + m_songStart.Missed;
+        ui->ModelSetNumber( kModel, "total_notes", previous + m_totalNotes );
         ui->ModelSetNumber( kModel, "practice", inTrackData.m_practice );
     }
     m_lyrics.Clear();
@@ -1493,7 +1516,10 @@ void NoteHighwayCore::UpdateShowTail()
         return;
     }
     const bool over = !m_currentTrackPack.IsPlaying() || m_songTimeMs > lengthMs + 2000.0;
-    const bool tooLong = m_songTimeMs > m_lastNoteMs + std::max( kShowMaxTailMs, outroMs );
+    // NotesUntil deliberately gives the rest of the recording to the venue. Contact's
+    // fall continues for roughly 90 seconds after the chart stops, well past the usual cap.
+    const bool playThrough = storySong && !storySong->NotesUntil.empty();
+    const bool tooLong = !playThrough && m_songTimeMs > m_lastNoteMs + std::max( kShowMaxTailMs, outroMs );
     if( !over && !tooLong )
     {
         return;
@@ -2971,7 +2997,6 @@ void NoteHighwayCore::ApplyJudgement( Judgement inJudgement, double inOffsetMs )
         m_calloutAge = 0.f;
     }
     m_maxCombo = std::max( m_maxCombo, m_combo );
-    m_songMaxCombo = std::max( m_songMaxCombo, m_combo );
     m_venueShow.OnStreak( m_combo );
     int points = 0;
     switch( inJudgement )
@@ -2980,6 +3005,9 @@ void NoteHighwayCore::ApplyJudgement( Judgement inJudgement, double inOffsetMs )
     case Judgement::Great: ++m_great; points = 75; break;
     default: ++m_good; points = 50; break;
     }
+    // Keep the live streak across songs, but only bank hits from this chart in its record.
+    const int hits = m_perfect + m_great + m_good - m_songStart.Perfect - m_songStart.Great - m_songStart.Good;
+    m_songMaxCombo = std::max( m_songMaxCombo, std::min( m_combo, hits ) );
     m_score += points * Multiplier( m_combo );
     m_offsetSumMs += inOffsetMs;
     ++m_offsetCount;
@@ -4447,6 +4475,7 @@ void NoteHighwayCore::UpdateLyrics( RmlUiCore& inUi )
             text += m_trackData->m_trackName;
             text += m_trackData->m_artistName;
         }
+        text += m_venueShow.FinaleText();
         inUi.WarmText( text );
     }
     std::string sung;
@@ -4527,17 +4556,25 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
             ui->ModelSetString( kModel, "story_caption", caption );
         }
     }
+    // Read the frame actually directed, including any late scenery or venue preview offset.
+    // Rml text nodes keep custom names as text. Seek and pause need no separate animation clock.
+    const bool capture = m_songState == SongState::Capture;
+    FinaleCredits::Update( *ui, m_venueShow.FinaleFrame(), m_songState == SongState::Playing || capture, m_venueShow.FinaleAlbumReady(),
+        ( capture ? m_songTimeMs : VisualTimeMs() ) / 1000.0, m_lastNoteMs / 1000.0,
+        capture && !CommandLine::Has( "--venue-capture-highway" ), PlayerProfile::GetInstance().BandName );
     // The story has switched the picture off (tv_off): the HUD goes dark with it.
     ui->ModelSetNumber( kModel, "picture_off", m_songState != SongState::Idle && m_venueShow.PictureOff( VisualTimeMs() / 1000.0 ) );
     // The title card shows over the lead-in; the count runs down to the first note, not the
     // song's start, so a long intro doesn't end the countdown long before there's anything to hit.
-    // A show's hand-off has neither: the music never stops.
+    // A show's hand-off has neither. A direct finale start also leaves the TV clear.
     const bool counting = !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing );
     // (In the player's seconds. A practice loop counts in to its own first note, every pass, and
     // shows the title card only before the first.)
     const double toFirstNoteMs = PlayerMs( ( m_songPractice.IsLooping() ? m_songPractice.FirstSpanNoteMs() : m_countInMs ) - m_songTimeMs );
     ui->ModelSetNumber( kModel, "countdown", counting && toFirstNoteMs > 0.0 && toFirstNoteMs <= kCountdownMs ? std::ceil( toFirstNoteMs / 1000.0 ) : 0.0 );
-    ui->ModelSetNumber( kModel, "countdown_intro", !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn ) && m_songPractice.History().empty() );
+    const bool title = !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn )
+        && m_songPractice.History().empty() && ( m_songPractice.IsActive() || m_venueShow.FinaleLeadInSeconds() <= 0.0 );
+    ui->ModelSetNumber( kModel, "countdown_intro", title );
     UpdatePracticeHud( *ui );
     ui->ModelSetNumber( kModel, "score", m_score );
     ui->ModelSetNumber( kModel, "combo", m_combo );
@@ -4690,6 +4727,17 @@ void NoteHighwayCore::Update( const UpdateContext& context )
     {
         // The Track Editor drives: it has the clock, and the MIDI queue for recording.
         UpdatePreview( context.GetDeltaTime() );
+        return;
+    }
+    if( m_songState == SongState::Capture )
+    {
+        MidiDevice::GetInstance().PumpMessages();
+        if( !m_isPaused )
+        {
+            m_songTimeMs = m_venueShow.CaptureSeconds() * 1000.0;
+            m_guitar.UpdateVisuals( m_songTimeMs, m_appliedSpeed, context.GetDeltaTime() );
+            UpdatePreview( context.GetDeltaTime() );
+        }
         return;
     }
     // The guitar is only "playing" (and kept out of the menus) on a frame that judges it.

@@ -19357,7 +19357,8 @@
      "Type": "VenueStory",
      "Flag": "crt_turned_toward_kit",
      "WhenSet": false,
-     "FadeSeconds": 0.9
+     "FadeSeconds": 0.9,
+     "Unless": "campaign_finale"
     }
    ]
   },
@@ -19515,10 +19516,117 @@
    ]
   },
   {
+   "GUID": "7552035817fd72fb",
+   "Name": "TV Off",
+   "DestroyOnLoad": true,
+   "Parent": "32ed5b870bba2e45",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "campaign_finale",
+     "WhenSet": true,
+     "FadeSeconds": 0.0,
+     "Unless": "tape_rolling"
+    }
+   ]
+  },
+  {
+   "GUID": "04eac2cae0c3cf10",
+   "Name": "Dark Glass",
+   "DestroyOnLoad": true,
+   "Parent": "7552035817fd72fb",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.602,
+      0.244
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.21,
+      0.16,
+      0.003
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.006,
+       0.009,
+       0.012
+      ],
+      "Metallic": 0.85,
+      "Roughness": 0.24
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "759100c86eef8f8b",
+   "Name": "TV On",
+   "DestroyOnLoad": true,
+   "Parent": "32ed5b870bba2e45",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "campaign_finale",
+     "WhenSet": false,
+     "FadeSeconds": 0.0,
+     "Unless": "tape_rolling"
+    }
+   ]
+  },
+  {
    "GUID": "1155fd68a3500355",
    "Name": "Picture 0",
    "DestroyOnLoad": true,
-   "Parent": "32ed5b870bba2e45",
+   "Parent": "759100c86eef8f8b",
    "Components": [
     {
      "Type": "Transform",
@@ -19613,7 +19721,7 @@
    "GUID": "01589684868fe49f",
    "Name": "Picture 1",
    "DestroyOnLoad": true,
-   "Parent": "32ed5b870bba2e45",
+   "Parent": "759100c86eef8f8b",
    "Components": [
     {
      "Type": "Transform",
@@ -19790,7 +19898,7 @@
    "GUID": "40a8abaedbc00212",
    "Name": "Power Light",
    "DestroyOnLoad": true,
-   "Parent": "32ed5b870bba2e45",
+   "Parent": "759100c86eef8f8b",
    "Components": [
     {
      "Type": "Transform",
@@ -19837,7 +19945,7 @@
    "GUID": "767b9a193f2dd8a0",
    "Name": "TV Glow",
    "DestroyOnLoad": true,
-   "Parent": "32ed5b870bba2e45",
+   "Parent": "759100c86eef8f8b",
    "Components": [
     {
      "Type": "Transform",
@@ -19899,7 +20007,8 @@
      "Type": "VenueStory",
      "Flag": "crt_turned_toward_kit",
      "WhenSet": true,
-     "FadeSeconds": 0.9
+     "FadeSeconds": 0.9,
+     "Unless": "campaign_finale"
     }
    ]
   },
@@ -25328,6 +25437,166 @@
      "Shot": "Custom",
      "FieldOfView": 60.0,
      "Tag": "arrival/05"
+    }
+   ]
+  },
+  {
+   "GUID": "19e46d81b1915273",
+   "Name": "From the TV 3.62/calm",
+   "DestroyOnLoad": true,
+   "Parent": "22669748ba002615",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.9208,
+      0.602,
+      3.5144
+     ],
+     "Rotation": [
+      0.0,
+      36.8699,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 42.0,
+     "Tag": "story/campaign_finale/3.62/calm"
+    }
+   ]
+  },
+  {
+   "GUID": "3d2a0168a7bacfd9",
+   "Name": "From the TV w1",
+   "DestroyOnLoad": true,
+   "Parent": "22669748ba002615",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.6298,
+      0.627,
+      3.1264
+     ],
+     "Rotation": [
+      1.617,
+      33.252,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 47.0,
+     "Tag": "story/campaign_finale/w1"
+    }
+   ]
+  },
+  {
+   "GUID": "1778d21801aabc0a",
+   "Name": "From the TV w2",
+   "DestroyOnLoad": true,
+   "Parent": "22669748ba002615",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.3838,
+      0.812,
+      2.7984
+     ],
+     "Rotation": [
+      5.6949,
+      17.4185,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 52.0,
+     "Tag": "story/campaign_finale/w2"
+    }
+   ]
+  },
+  {
+   "GUID": "1b6d33b6ebb456db",
+   "Name": "From the TV w3",
+   "DestroyOnLoad": true,
+   "Parent": "22669748ba002615",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.12,
+      1.09,
+      2.44
+     ],
+     "Rotation": [
+      7.1333,
+      8.6371,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 54.0,
+     "Tag": "story/campaign_finale/w3"
+    }
+   ]
+  },
+  {
+   "GUID": "5692932ce8d46064",
+   "Name": "From the TV end",
+   "DestroyOnLoad": true,
+   "Parent": "22669748ba002615",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.94,
+      1.3,
+      1.94
+     ],
+     "Rotation": [
+      8.2177,
+      4.1409,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 52.0,
+     "Tag": "story/campaign_finale/end"
     }
    ]
   }

@@ -78,6 +78,9 @@ def song(entry):
         out["Moments"] = moments
     if scene_there(entry.get("Venue")):
         out["Venue"] = entry["Venue"]
+    # A new scene can start a fresh sequence without inheriting earlier songs' destruction.
+    if entry.get("ResetStage"):
+        out["ResetStage"] = True
     # Hold the venue this long after the last note before results or the next song.
     if entry.get("OutroSeconds"):
         out["OutroSeconds"] = entry["OutroSeconds"]

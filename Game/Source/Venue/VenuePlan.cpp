@@ -1,5 +1,6 @@
 #include "Venue/VenuePlan.h"
 #include "Venue/VenueLayout.h"
+#include "Venue/VenueDisplay.h"
 #include "Venue/VenueTiming.h"
 #include "Components/Transform.h"
 #include "Components/Venue/VenueMarkers.h"
@@ -745,14 +746,15 @@ Vector3 VenuePlan::CameraSpot::RolledUp( const Vector3& inForward, float inRoll 
 }
 
 
-bool VenuePlan::CameraSpot::Shown() const
+bool VenuePlan::CameraSpot::Shown( bool inPendingChanges ) const
 {
     if( !Marker )
     {
         return true;
     }
     const VenueCameraSpot* spot = Marker->TryGetComponent<VenueCameraSpot>();
-    if( !Marker->IsActiveInHierarchy() || ( spot && !spot->IsEnabled() ) ) return false;
+    if( spot && !spot->IsEnabled() ) return false;
     Transform* transform = Marker->TryGetComponent<Transform>();
+    if( !VenueDisplay::Active( Marker, inPendingChanges ) ) return false;
     return RestScale <= 0.f || !transform || ScaleOf( *transform ) >= RestScale * 0.5f;
 }

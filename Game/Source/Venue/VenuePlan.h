@@ -242,8 +242,9 @@ struct VenuePlan
         // A spot with no marker (a plan built in code) is always there.
         EntityHandle Marker;
         float RestScale = 0.f;
-        // Skip inactive spots and places still below half size during a transition.
-        bool Shown() const;
+        // Skip inactive spots and places still below half size during a transition. A room
+        // going live this frame needs the pending hierarchy (before the next World sync).
+        bool Shown( bool inPendingChanges = false ) const;
         // The size a marker is carried at: its world scale's largest axis.
         static float ScaleOf( Transform& inMarker );
         // The camera's up when it looks along inForward rolled inRoll degrees (positive: tipped to

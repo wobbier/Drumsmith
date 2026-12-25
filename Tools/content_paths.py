@@ -26,6 +26,7 @@ CAMPAIGN = os.path.join(ROOT, "Mods", "Campaign")
 # path starting with it ("Assets/Venues/Story" is every Story* venue).
 CAMPAIGN_OWNS = (
     "Assets/Progression/Story.json",
+    "Assets/Progression/StoryFinale.json",
     "Assets/Venues/Story",
     "Assets/DLC/Story/",
     "Assets/Models/CopCar/",

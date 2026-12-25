@@ -1,0 +1,80 @@
+# Use the local Tonight, Tonight index and a disposable touring profile with bass, guitar and vocals.
+# Havana --scene Assets/Example.lvl --play-track INDEX --story s13-event-horizon --story-song 5 --venue-only --venue-capture-highway --venue-capture-from 0 --frame-time 0.1 --no-audio --no-fail --highway-autoplay --highway-log --profile PROFILE --editor-exec Assets/Scenes/Tests/CampaignFinale.edscript
+# The visual clock steps independently of the silent device. Run once to warm the asset cache.
+preference GameView.MaximizeOnPlay | true
+preference GameView.ShowStats | false
+play
+wait-log chosen by the campaign finale | 800
+wait-log to story/campaign_finale/ | 500
+wait 45
+ui-assert-visible #hud-countdown | 0
+wait-log to finale/spot/camcorder | 400
+wait-log to finale/drums | 400
+wait-log Finale: Hideout/basement live | 400
+wait-log Finale: StorySubway live | 400
+wait-log to story/tip_in_case/ | 400
+wait-log Finale: StoryCoffeeShop live | 400
+wait-log Finale: StoryDiveBar live | 400
+wait-log to finale/bass | 400
+wait 24
+ui-assert-visible #finale | 1
+ui-assert-text #finale-label | BASS
+wait-log Finale: Hideout/garage live | 400
+wait-log Finale: StoryLegion live | 400
+wait-log Finale: StoryRollerRink live | 400
+wait-log to finale/guitar | 400
+wait 24
+ui-assert-text #finale-label | GUITAR
+wait-log Finale: StoryRadioStation live | 400
+wait-log Finale: Hideout/rehearsal live | 400
+wait-log Finale: StoryFoodCourt live | 400
+wait-log Finale: StorySavior live | 400
+wait-log to story/daybreak/ | 400
+wait-log Finale: StoryDriveIn live | 400
+# A drive-in without a hired keyboardist uses the beam cutaway.
+wait-log Finale: StorySteelMill live | 400
+wait-log Finale: StoryHighway live | 400
+wait-log to story/hood_surf/ | 100
+wait 24
+ui-assert-text #finale-label | VOCALS
+wait-log to finale/spot/own/drums_and_pursuit | 120
+wait-log to story/cop_nods/ | 100
+wait-log to story/big_air/ | 100
+wait-log Finale: StoryHell live | 100
+wait-log to story/encore_called/ | 100
+wait-log Finale: StoryHeaven live | 100
+wait-log to story/angels_turn/ | 100
+wait-log to story/angels_part/ | 100
+wait-log Finale: StoryGardens live | 400
+wait-log to finale/spot/banner | 400
+wait 24
+ui-assert-text #finale-label | IN THE RAFTERS
+wait-log Finale: Hideout/studio live | 400
+wait-log Finale: StoryStadium live | 400
+wait 15
+ui-assert-visible #finale | 1
+ui-assert-text #finale-label | A GAME BY
+wait-log to finale/spot/upper-deck-phones | 100
+ui-assert-text #finale-label | A GAME BY
+wait-log to finale/spot/loonie-swing | 100
+wait 24
+ui-assert-text #finale-label | SPECIAL THANKS
+wait-log to finale/spot/bucket-answer | 100
+ui-assert-text #finale-label | SPECIAL THANKS
+wait-log to finale/spot/foh-wide | 400
+wait-log Finale: StoryEventHorizon live | 400
+wait-log to finale/wide/ | 400
+wait 20
+ui-assert-visible #finale | 0
+ui-assert-visible #album | 0
+wait 60
+ui-assert-visible #album | 1
+ui-assert-visible #memory6 | 1
+ui-assert-visible #finale | 1
+ui-assert-text #finale-name | thanks for playing! &lt;3
+wait 34
+ui-assert-visible #memory6 | 1
+ui-assert-visible #finale | 1
+stop
+wait 5
+quit

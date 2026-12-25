@@ -38,6 +38,8 @@ KITCHEN = (1.0, 0.78, 0.5)
 STREET = (0.45, 0.6, 1.0)
 CRT_A = ((2.15, 0.0, 3.82), (-0.6, -0.8))       # by the couch, facing the room (the hideout's)
 CRT_B = ((1.62, 0.0, 3.02), None)               # dragged over to the kit, facing the drummer
+GLASS = (0.0, 0.602, 0.244)
+SCREEN_SIZE = (0.42, 0.32, 0.006)
 DRUMMER = (0.0, 0.0, 5.3)
 DRUMMER_HEAD = (0.0, 1.25, 5.25)
 HINGE = (-3.1, TOP + 0.04, -1.72)
@@ -88,7 +90,7 @@ def camcorder(s, items, lights):
 
 # ---- the CRT ---------------------------------------------------------------------------------
 
-def crt(s, parent, name, pos, yaw, pictures, glow=5.0):
+def crt(s, parent, name, pos, yaw, pictures, glow=5.0, finale_opening=False):
     """The TV on its milk crate (the hideout's): the picture is up to `pictures`, a list of
     (story args or None, texture, emissive)."""
     tv = s.group(name, parent, pos)
@@ -96,19 +98,25 @@ def crt(s, parent, name, pos, yaw, pictures, glow=5.0):
     s.box("Console", tv, (0.0, 0.345, 0.0), (0.3, 0.05, 0.22), (0.16, 0.16, 0.18), rough=0.4)
     body = s.entity("TV Body", tv, (0.0, 0.0, 0.0), (0.0, yaw, 0.0))
     s.prop("TV Housing", body, "Assets/Hideout/Models/PortableCRT.obj", (0, 0.59, 0))
+    powered = body
+    if finale_opening:
+        # Contact has just switched this set off. The tape cue brings back the picture and spill together.
+        dark = s.story("TV Off", body, "campaign_finale", fade=0.0, unless="tape_rolling")
+        s.box("Dark Glass", dark, GLASS, SCREEN_SIZE, (0.006, 0.009, 0.012), rough=0.24, metallic=0.85, shadows=False)
+        powered = s.story("TV On", body, "campaign_finale", when_set=False, fade=0.0, unless="tape_rolling")
     for i, (story, texture, emissive) in enumerate(pictures):
-        holder = body
+        holder = powered
         if story:
-            holder = s.story(f"Picture {i}", body, *story, pos=(0.0, 0.602, 0.244))
+            holder = s.story(f"Picture {i}", powered, *story, pos=GLASS)
             at = (0.0, 0.0, 0.0)
         else:
-            at = (0.0, 0.602, 0.244)
-        own_tex(s.box("Screen", holder, at, (0.42, 0.32, 0.006), (1, 1, 1), rough=0.1, shadows=False), texture, emissive)
+            at = GLASS
+        own_tex(s.box("Screen", holder, at, SCREEN_SIZE, (1, 1, 1), rough=0.1, shadows=False), texture, emissive)
     for side in (-1, 1):
         HG.rod(s, body, f"Rabbit Ear {side}", (0.0, 0.8, -0.05), (side * 0.22, 1.18, -0.08), 0.008, HG.CHROME, metallic=0.9)
-    s.box("Power Light", body, (0.18, 0.4, 0.232), (0.012, 0.012, 0.004), (0.1, 1, 0.2), emissive=(0.1, 1.0, 0.2),
+    s.box("Power Light", powered, (0.18, 0.4, 0.232), (0.012, 0.012, 0.004), (0.1, 1, 0.2), emissive=(0.1, 1.0, 0.2),
           emissive_intensity=6.0, shadows=False)
-    glow_at = s.entity("TV Glow", body, (0.0, 0.65, 0.55))
+    glow_at = s.entity("TV Glow", powered, (0.0, 0.65, 0.55))
     glow_at.add({"Type": "Light", "LightType": "Point", "Color": [0.55, 0.7, 1.0], "Intensity": glow, "Range": 3.6,
                  "VolumetricMultiplier": 0.0})
     return tv, body
@@ -116,14 +124,16 @@ def crt(s, parent, name, pos, yaw, pictures, glow=5.0):
 
 def crts(s, items):
     # By the couch, facing the room: snow until the tape rolls, then the take (the hideout's place).
-    a = s.story("CRT By The Couch", items, "crt_turned_toward_kit", when_set=False, fade=0.9, pos=CRT_A[0])
+    a = s.story("CRT By The Couch", items, "crt_turned_toward_kit", when_set=False, fade=0.9, pos=CRT_A[0],
+                unless="campaign_finale")
     crt(s, a, "TV", (0, 0, 0), yaw_of(CRT_A[1]),
-        [(("tape_rolling", False, 0.0), "CrtSnow", 0.7), (("tape_rolling", True, 0.0), "CrtTake", 0.9)])
+        [(("tape_rolling", False, 0.0), "CrtSnow", 0.7), (("tape_rolling", True, 0.0), "CrtTake", 0.9)],
+        finale_opening=True)
     # Dragged to the front of the kit and turned so the drummer can watch the take while playing;
     # at the end it holds the last frame.
     pos = CRT_B[0]
     face = (DRUMMER_HEAD[0] - pos[0], DRUMMER_HEAD[2] - pos[2])
-    b = s.story("CRT Turned To The Kit", items, "crt_turned_toward_kit", fade=0.9, pos=pos)
+    b = s.story("CRT Turned To The Kit", items, "crt_turned_toward_kit", fade=0.9, pos=pos, unless="campaign_finale")
     crt(s, b, "TV", (0, 0, 0), yaw_of(face),
         [(("crate_at_stairs", False, 0.0), "CrtTake", 0.9), (("crate_at_stairs", True, 0.0), "CrtPause", 0.9)], glow=14.0)
     # Its coax, stretched back to the old spot, and the clean square of floor the crate left.
@@ -135,6 +145,26 @@ def crts(s, items):
         dx, dz = (-0.22 + 0.44 * (k % 2), -0.2 + 0.4 * (k // 2))
         s.box(f"Drag Mark {k}", b, (CRT_A[0][0] - pos[0] + dx - 0.25, 0.0012, CRT_A[0][2] - pos[2] + dz - 0.36), (0.02, 0.002, 0.9),
               (0.14, 0.13, 0.12), rot=(0, 34, 0), rough=1.0, shadows=False)
+
+
+def finale_opening(s, cams):
+    """Pull out of the black glass, leaving the TV on the right as we pan left to the kit."""
+    (x, y, z), (dx, dz) = CRT_A
+
+    def from_glass(distance, lift=0.0):
+        depth = GLASS[2] + SCREEN_SIZE[2] / 2 + distance
+        return x + dx * depth, y + GLASS[1] + lift, z + dz * depth
+
+    # Just clear of the 10 cm near plane, tight enough for the glass to fill even a 32:9 frame.
+    path = [
+        ("3.62/calm", from_glass(0.135), from_glass(0), 42),
+        ("w1", from_glass(0.62, 0.025), (1.96, 0.61, 3.63), 47),
+        ("w2", from_glass(1.03, 0.21), (1.72, 0.70, 3.87), 52),
+        ("w3", (1.12, 1.09, 2.44), (1.36, 0.89, 4.02), 54),
+        ("end", (0.94, 1.30, 1.94), (1.10, 0.98, 4.15), 52),
+    ]
+    for cue, eye, aim, lens in path:
+        s.camera_spot(f"From the TV {cue}", cams, eye, aim, "Custom", lens, f"story/campaign_finale/{cue}")
 
 
 # ---- the kitchen door at the top of the stairs ------------------------------------------------
@@ -329,6 +359,7 @@ def build():
             ((-1.5, 1.5, 1.7), (0.0, 1.0, 5.0), 60)]
     for i, (eye, aim, lens) in enumerate(walk):
         s.camera_spot(f"Arrival {i + 1:02}", cams, eye, aim, "Custom", lens, f"arrival/{i + 1:02}")
+    finale_opening(s, cams)
     return s
 
 

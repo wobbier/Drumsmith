@@ -1,6 +1,6 @@
 """Contact's ending for StoryEventHorizon: what is beyond the Hall (make_story_event_horizon.py).
 
-Contact is the set's last song. From 3:17 the Hall is sucked into the black hole; at 4:50 the band
+Contact is the set's fourth song. From 3:17 the Hall is sucked into the black hole; at 4:50 the band
 is through the horizon and falling down a wormhole; at 5:55 they are launched through the multiverse; and
 when they reach another universe’s surface the picture switches off (the story flag tv_off). This is a
 block-out: the shapes, the timing and the cameras, to be dressed later. Story flags

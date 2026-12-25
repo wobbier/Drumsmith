@@ -1071,9 +1071,9 @@ TEST_CASE( "RecordCollection: the shipped rules" )
     // numbers: change both together).
     REQUIRE( tiers == 4 );
     const int holds[4] = { 20, 40, 80, 160 };
-    // The campaign's songs beaten when the story leaves each room (sets 4, 7 and 11 move the
-    // hideout up; 13 sets of 5), and the whole campaign in the last.
-    const int beaten[4] = { 20, 35, 55, 65 };
+    // The Dive Bar, Radio Station and Gardens move the band. Highway adds four
+    // records before the Gardens. The Stadium reprises Free Bird (74 slots, 73 records).
+    const int ownedByMove[4] = { 20, 35, 64, 73 };
     for( int tier = 0; tier < 4; ++tier )
     {
         CAPTURE( tier );
@@ -1081,7 +1081,7 @@ TEST_CASE( "RecordCollection: the shipped rules" )
         CHECK( 100000 - RecordCollection::Store( rules, Counts( 0, 100000, 0 ), tier ).LooseOf( RecordFormat::Vinyl ) == holds[tier] );
         // A campaign player's records are all on show, whether every one is still a tape, every
         // one was pressed to vinyl, or half and half.
-        const int owned = beaten[tier];
+        const int owned = ownedByMove[tier];
         CHECK( RecordCollection::Store( rules, Counts( owned, 0, 0 ), tier ).LooseOf( RecordFormat::Tape ) == 0 );
         CHECK( RecordCollection::Store( rules, Counts( 0, owned, 0 ), tier ).LooseOf( RecordFormat::Vinyl ) == 0 );
         const RecordStorage mixed = RecordCollection::Store( rules, Counts( owned / 2, owned - owned / 2 - 1, 1 ), tier );
@@ -1090,7 +1090,7 @@ TEST_CASE( "RecordCollection: the shipped rules" )
         // The first song beaten in a room (the sixth, in the first) brings out everything that
         // room has for tapes, and pressed to vinyl everything it has for vinyl: the campaign
         // alone reaches every unit.
-        const int arriving = tier == 0 ? 6 : beaten[tier - 1] + 1;
+        const int arriving = tier == 0 ? 6 : ownedByMove[tier - 1] + 1;
         for( const RecordFormat format : { RecordFormat::Tape, RecordFormat::Vinyl } )
         {
             const RecordCounts counts = format == RecordFormat::Tape ? Counts( arriving, 0, 0 ) : Counts( 0, arriving, 0 );

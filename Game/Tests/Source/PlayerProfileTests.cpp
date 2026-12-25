@@ -319,6 +319,41 @@ TEST_CASE( "Profile: a version 1 profile loads as version 2 with its banked song
 }
 
 
+TEST_CASE( "Profile: Event Horizon retains a pass and Contact's best without assigning it to the new finale" )
+{
+    json old = json::parse( R"({
+        "Version": 5,
+        "Story": {
+            "s13-event-horizon": { "Banked": [ 91, 92, 93, 94, 95 ], "Beaten": [ true, true, true, true, true ] },
+            "another": { "Banked": [ 81, 82, 83, 84, 85 ], "Passed": true }
+        },
+        "Songs": { "What About Me?": { "Plays": 7 } }
+    })" );
+    PlayerProfile profile( "" );
+    profile.FromJson( old );
+    const auto* hall = profile.FindStory( "s13-event-horizon" );
+    REQUIRE( hall );
+    CHECK( hall->Passed );
+    CHECK( hall->Banked == std::vector<double>{ 91, 92, 93, 95 } );
+    CHECK( hall->Beaten == std::vector<bool>{ true, true, true, true } );
+    CHECK( profile.FindStory( "another" )->Banked.size() == 5 );
+    CHECK( profile.FindSong( "What About Me?" )->Plays == 7 );
+    // Saving and loading again, even through an older build, keeps the fourth song.
+    json saved = profile.ToJson();
+    saved["Version"] = 5;
+    profile.FromJson( saved );
+    CHECK( profile.FindStory( "s13-event-horizon" )->Banked == std::vector<double>{ 91, 92, 93, 95 } );
+    // The original running order had Contact fourth already.
+    old["Version"] = 4;
+    profile.FromJson( old );
+    CHECK( profile.FindStory( "s13-event-horizon" )->Banked == std::vector<double>{ 91, 92, 93, 94 } );
+    // A new run has a real fifth best to keep.
+    old["Version"] = PlayerProfile::kVersion;
+    profile.FromJson( old );
+    CHECK( profile.FindStory( "s13-event-horizon" )->Banked == std::vector<double>{ 91, 92, 93, 94, 95 } );
+}
+
+
 TEST_CASE( "Profile: a version 1 file is version 2 once saved, and loads the same again" )
 {
     const TempProfile temp( "drumsmith_profile_v1_test.json" );

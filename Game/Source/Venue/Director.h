@@ -137,6 +137,14 @@ public:
     // spot or its end pulls focus to that distance and softens the rest (a rack focus when the two
     // differ). "lin" runs the move at one speed, not eased. Flags with no spot get no shot.
     void SetStoryShots( const std::vector<std::pair<std::string, double>>& inLanding );
+    // The credits edit, set on the song clock before FrameRateAt and Update. A VenueData::Member
+    // gets a live portrait on the same side as their name. Room leaves the venue's own cuts in
+    // charge unless a particular camera tag is requested. Wide pulls out to its first visible
+    // Wide marker (or the named one). Progress runs 0..1 over this take, independent of chart cuts.
+    static constexpr int kFinaleWide = -3;
+    static constexpr int kFinaleOff = -2;
+    static constexpr int kFinaleRoom = -1;
+    void SetFinaleShot( int inMember, float inProgress, bool inRight = false, const std::string& inTag = {} );
     int StoryShotCount() const { return static_cast<int>( m_storyShots.size() ); }
     bool HasPeakShots() const { return !m_peakSpots.empty(); }
     const EntityHandle& FeedCamera() const { return m_feed; }
@@ -196,7 +204,7 @@ private:
         // plan's Variant its index.
         Spot, Arrival,
         // Story: a story shot (SetStoryShots), the plan's Variant its index.
-        Story };
+        Story, Finale };
 
     struct Plan
     {
@@ -224,6 +232,8 @@ private:
         float Blur = 0.f;
         // Who's holding it in a footage venue: 0 the crew, 1 a guest's camcorder, 2 a guest's phone.
         int Device = 0;
+        // Only on Update's local plan, resolved from this frame's visible cameras.
+        const VenuePlan::CameraSpot* FinaleSpot = nullptr;
     };
 
     struct Cut
@@ -321,7 +331,7 @@ private:
     static void Vary( Plan& ioPlan );
     static const char* FramingName( Framing inFraming );
     // Keeps a camera in the room, and out of the audience unless the shot belongs there.
-    void Contain( Vector3& ioEye, bool inAmongCrowd ) const;
+    void Contain( Vector3& ioEye, bool inAmongCrowd, float inCeilingMargin = 2.f ) const;
     // Depth of field for the shot: the background blur it wants (pixels at 1080p; 0: everything sharp).
     static float BlurFor( const Plan& inPlan );
     // The fisheye the shot is seen through (PostProcess::LensDistortion; 0: a straight lens): the
@@ -342,6 +352,7 @@ private:
     // outUp is world up, except for the neck camera, which rolls with the guitar. outRoll: the
     // venue camera spot's Roll (degrees), which Update applies once the aim is final.
     void Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3& outTarget, float& outFov, Vector3* outUp = nullptr, float* outRoll = nullptr ) const;
+    bool ChooseFinale( Plan& outPlan );
     Vector3 SubjectPoint( const Plan& inPlan, bool inHead ) const;
     // Lead room: a one-member shot is turned so its subject stands off to one side, clear of the
     // highway drawn up the middle of the screen, looking across the frame (0: the shot has none).
@@ -390,6 +401,14 @@ private:
         bool Calm = false;
     };
     std::vector<StoryShot> m_storyShots;
+    struct FinaleShot
+    {
+        int Member = kFinaleOff;
+        float Progress = 0.f;
+        bool Right = false;
+        std::string Tag;
+    };
+    FinaleShot m_finale;
     float m_accentPhase = -1.f;
     float m_arrivalElapsed = -1.f;
     double m_arrivalLastSongTime = 0.;

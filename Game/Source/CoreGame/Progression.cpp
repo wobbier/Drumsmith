@@ -175,6 +175,19 @@ bool ProgressionRequirement::Empty() const
 }
 
 
+int ProgressionStorySet::StageStart( int inSong ) const
+{
+    for( int i = std::min( inSong, static_cast<int>( Songs.size() ) - 1 ); i > 0; --i )
+    {
+        if( Songs[i].ResetStage )
+        {
+            return i;
+        }
+    }
+    return 0;
+}
+
+
 Progression::Progression()
 {
     UnlockAll = CommandLine::Has( "--unlock-all" );
@@ -369,6 +382,7 @@ void Progression::LoadStory( const json& inRoot )
                     }
                 }
                 song.Venue = value.value( "Venue", std::string() );
+                song.ResetStage = value.value( "ResetStage", false );
                 song.Version = value.value( "Version", std::string() );
                 song.OutroSeconds = std::clamp( value.value( "OutroSeconds", 0.0 ), 0.0, 60.0 );
                 song.NotesUntil = value.value( "NotesUntil", std::string() );
@@ -732,7 +746,15 @@ bool Progression::GigOpen( const ProgressionGig& inGig, const PlayerProfile& inP
 
 bool Progression::StoryOpen( const ProgressionStorySet& inSet, const PlayerProfile& inProfile ) const
 {
-    return UnlockAll || Holds( inSet.Requires, inProfile );
+    if( UnlockAll || Holds( inSet.Requires, inProfile ) ) return true;
+
+    // Inserting a date into the tour mustn't take away a booking the player has
+    // already started beating. Keep the seats and other requirements in force.
+    const auto* record = inProfile.FindStory( inSet.Id );
+    if( !record || ( !record->Passed && record->BeatenCount() == 0 ) ) return false;
+    auto requiresNow = inSet.Requires;
+    requiresNow.StorySets.clear();
+    return Holds( requiresNow, inProfile );
 }
 
 
@@ -876,7 +898,7 @@ std::vector<std::string> Progression::StoryFlags( const ProgressionStorySet& inS
 {
     // A OneSitting run plays in order, so everything before the song has happened in this run.
     std::set<std::string> flags;
-    for( int i = 0; i < inSong && i < static_cast<int>( inSet.Songs.size() ); ++i )
+    for( int i = inSet.StageStart( inSong ); i < inSong && i < static_cast<int>( inSet.Songs.size() ); ++i )
     {
         if( inSet.OneSitting || StorySongBeaten( inSet, i, inProfile ) )
         {

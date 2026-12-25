@@ -420,7 +420,8 @@ private:
 	// The song clock: ms into the song, negative during the lead-in. It runs on frame time and is
 	// steered toward FMOD's position, which only moves once per mixer block.
 	// Failed: the crowd meter emptied; nothing is judged while the music winds down, then Finished.
-	enum class SongState { Idle, Loading, LeadIn, Playing, Failed, Finished, Preview };
+	// Capture follows the offline finale's frame clock without playing or scoring the chart.
+	enum class SongState { Idle, Loading, LeadIn, Playing, Failed, Finished, Preview, Capture };
 	SongState m_songState = SongState::Idle;
 	double m_songTimeMs = 0.0;
 	unsigned int m_lastAudioPositionMs = 0;

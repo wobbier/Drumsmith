@@ -181,7 +181,7 @@ VenueRegistry::StoryStage GigSession::MakeStage( const ProgressionStorySet& inSe
             }
         }
     };
-    for( int i = 0; i < inSong; ++i )
+    for( int i = inSet.StageStart( inSong ); i < inSong; ++i )
     {
         const ProgressionStorySong& before = inSet.Songs[i];
         carry( before.Flags );

@@ -25,6 +25,7 @@ It is the player's own hideout basement, played as a rehearsal. The drummer is a
 | `window_well_blue` (3, first chorus) | The window well's daylight glass and sun beam fade over 6 s to night glass, a cold streetlamp beam and a passing-car light. The kitchen door at the top of the stairs opens a crack: a narrow light and a stripe down the middle of the treads. |
 | `kitchen_door_ajar` (4, verse) | The door swings wide, propped by a laundry basket with a red sock on top. A mug of tea sits on the top step. The kitchen shows through: lino, cupboards, kettle, pendant lamp. A warm beam floods the stairs, every tread gets a rectangle of light, and a pool spreads at the foot. |
 | `crate_at_stairs` (5, song end) | One orange bucket leaves the kit. A blue milk crate holding the old bucket, three sticks, the phone speaker and a tape tag reading "SAT - SUBWAY" sits lit at the foot of the stairs. The turned CRT switches to the held last frame (PAUSE with a tracking band). |
+| `campaign_finale` (Tonight, Tonight) | The TV stays by the couch. Its glass is dark until `tape_rolling` brings up the picture, power light and spill. |
 
 The door's three states are nested story groups (shut, cracked, propped). Each light sits under only one group, so their dimming never conflicts.
 
@@ -32,11 +33,12 @@ The door's three states are nested story groups (shut, cracked, propped). Each l
 - One Drummer spot at (0, 0, 5.3), the hideout drummer's place, facing the stairs (OnStage `drums`).
 - No crowd areas.
 
-## Cameras (13)
+## Cameras (18)
 - Wide `couch-corner`: from the front right over the couch; shows the stairs, kit, window well, CRT and the crate's spot, so every flag reads here.
 - Crane `joists`, Desk `top-of-stairs` (long lens down the flight), Close `snare-side`.
 - Custom: `camcorder` (the tripod's view), `over-the-shoulder` (behind the drummer onto the turned CRT), `up-the-stairs` (the kitchen-light beat), `window-well` (never captured, unchecked).
 - `arrival/01..05`: a walk down the stairs from the kitchen into the room.
+- `story/campaign_finale` uses five spots to pull back from the dark glass and pan left to the kit. See [the finale edit](../../../Docs/Campaign-Finale.md).
 
 ## Lights
 - 32 Lights, 12 VenueShowLights, 1 shadowed light.

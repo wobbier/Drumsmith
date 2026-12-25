@@ -25,7 +25,8 @@ public:
     //   3: MemberLooks and PlayerLook, the band's and the player's own looks and names as the player changed them.
     //   4: song records gain Versions, the bests of each chart of a song that has several.
     //   5: Funds, the band fund (CoreGame/BandFunds.h), with its log and the slot machine's record.
-    static constexpr int kVersion = 5;
+    //   6: Event Horizon's banked songs follow the new set list, ending in Tonight, Tonight.
+    static constexpr int kVersion = 6;
 
     // How one play of a song went, as the results screen shows it.
     struct SongResult

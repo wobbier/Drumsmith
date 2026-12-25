@@ -1,5 +1,6 @@
 #include "Venue/Director.h"
 #include "Venue/Band.h"
+#include "Venue/FinaleCamera.h"
 #include "Venue/VenueLayout.h"
 #include "Venue/VenuePlan.h"
 #include "Venue/VenueTiming.h"
@@ -38,6 +39,7 @@ namespace
     constexpr float kStoryGroupLead = 0.8f;
     constexpr double kStoryCutGuard = 1.2;
     constexpr float kOwnCutGuard = 2.f;
+    constexpr const char* kFinaleLook = "finale";
     // A cut's name while its camera spot isn't on show and its plain shot is taken instead.
     constexpr const char* kHiddenSpotSuffix = " (spot hidden)";
     // The lens's stops for a close subject, at their most (Director::ApplyFocus).
@@ -138,6 +140,7 @@ void Director::Clear()
     m_peakSpots.clear();
     m_ownWides.clear();
     m_storyShots.clear();
+    m_finale = {};
     m_accentPhase = -1.f;
     m_arrivalElapsed = -1.f;
     m_shotName.clear();
@@ -678,6 +681,7 @@ const char* Director::FramingName( Framing inFraming )
     case Framing::Spot: return "spot";
     case Framing::Arrival: return "arrival";
     case Framing::Story: return "story";
+    case Framing::Finale: return "finale";
     }
     return "";
 }
@@ -1661,7 +1665,7 @@ Vector3 Director::SubjectPoint( const Plan& inPlan, bool inHead ) const
 }
 
 
-void Director::Contain( Vector3& ioEye, bool inAmongCrowd ) const
+void Director::Contain( Vector3& ioEye, bool inAmongCrowd, float inCeilingMargin ) const
 {
     // Out of the floor a scene keeps clear (a pillar, a desk: VenueCrowdKeepOut) unless over its
     // top: a camera among the crowd steps out of the pillar it would stand in. (First, so the
@@ -1686,7 +1690,7 @@ void Director::Contain( Vector3& ioEye, bool inAmongCrowd ) const
     ioEye.z = std::max( ioEye.z, m_room.Back + 1.5f );
     if( m_room.Ceiling < 900.f )
     {
-        ioEye.y = std::min( ioEye.y, m_room.Ceiling - 2.f );
+        ioEye.y = std::min( ioEye.y, m_room.Ceiling - inCeilingMargin );
     }
     if( ioEye.z < 0.f )
     {
@@ -1738,6 +1742,47 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
     const Vector3 drums = m_plan.SpotOf( VenueData::Drums ).Feet + Vector3( 0.f, BandLift(), 0.f );
     switch( inPlan.Frame )
     {
+    case Framing::Finale:
+    {
+        if( subject >= 0 )
+        {
+            const auto portrait = FinaleCamera::Portrait( m_plan, subject, m_band->HeadOf( subject ), m_band->ChestOf( subject ),
+                m_finale.Right, m_finale.Progress );
+            outEye = portrait.Eye;
+            outTarget = portrait.Target;
+            outFov = portrait.Fov;
+            // Let this close lens cross the inferred barricade. In a wraparound audience
+            // (drive-in) it can otherwise clamp the lens right inside the keyboardist.
+            // Respect the physical keep-outs and leave clearance under the basement joists.
+            Contain( outEye, true, 0.22f );
+            return;
+        }
+        const auto* spot = inPlan.FinaleSpot;
+        if( spot )
+        {
+            outEye = spot->Eye;
+            outTarget = SpotTarget( *spot, nullptr );
+            outFov = spot->FieldOfView;
+            if( outRoll ) *outRoll = spot->Roll;
+        }
+        else
+        {
+            // A procedural fallback room has no markers.
+            outEye = OnStage( Vector3( 0.f, 6.4f, -17.f ) );
+            Contain( outEye, true );
+            outTarget = m_plan.MemberCentre() + Vector3( 0.f, 2.f, 0.f );
+            outFov = 54.f;
+        }
+        if( m_finale.Member == kFinaleWide )
+        {
+            const auto wide = FinaleCamera::Pullback( m_plan, { outEye, outTarget, outFov },
+                m_main->GetComponent<Camera>().GetAspectRatio(), m_finale.Progress );
+            outEye = wide.Eye;
+            outTarget = wide.Target;
+            outFov = wide.Fov;
+        }
+        return;
+    }
     case Framing::Arrival:
     {
         const int last = static_cast<int>( m_arrival.size() ) - 1;
@@ -2291,6 +2336,20 @@ Director::Grade Director::GradeFor( const std::string& inLook )
 {
     // Rock Band's post-processing looks, as the engine's grading can make them.
     Grade grade;
+    if( inLook == kFinaleLook )
+    {
+        // Carry the same print through all the rooms. A trace of the concert LUT gives
+        // the mids its rose cast and the highlights its cream, keeping the band's colours.
+        grade.Temperature = 0.24f;
+        grade.Tint = 0.035f;
+        grade.Lut = 0.1f;
+        grade.Contrast = 1.04f;
+        grade.Exposure = 0.05f;
+        grade.Bloom = 1.4f;
+        grade.Vignette = 0.4f;
+        grade.Grain = 0.043f;
+        return grade;
+    }
     const auto has = [&inLook]( const char* inWord ) { return inLook.find( inWord ) != std::string::npos; };
     // Found footage's devices (and --venue-look dv_2004 / phone_2006 anywhere).
     if( inLook == kCamcorderLook )
@@ -2447,6 +2506,7 @@ void Director::ApplyGrade( float inDeltaTime )
 float Director::FrameRateAt( double inSeconds ) const
 {
     static const std::string forcedLook = CommandLine::GetString( "--venue-look", "" );
+    if( m_finale.Member != kFinaleOff && forcedLook.empty() ) return 0.f;
     size_t index = 0;
     const TimedCueData* look = forcedLook.empty() ? VenueTiming::CueAt( m_looks, inSeconds, &index ) : nullptr;
     const int cue = !forcedLook.empty() ? -3 : look ? static_cast<int>( index ) : -1;
@@ -2674,6 +2734,7 @@ float Director::BlurFor( const Plan& inPlan )
     case Framing::DrumLow: return 7.f;
     case Framing::LowHero: return 6.f;
     case Framing::LongLens: return 8.f;
+    case Framing::Finale: return inPlan.Subjects.empty() ? 0.f : 10.f;
     case Framing::Story: return inPlan.Blur;
     default: return 0.f;
     }
@@ -2698,7 +2759,7 @@ bool Director::OfFrontLine( const Plan& inPlan ) const
     switch( inPlan.Frame )
     {
     case Framing::Far: case Framing::Near: case Framing::Behind: case Framing::CloseHead: case Framing::CloseHand:
-    case Framing::Neck: case Framing::LowHero: case Framing::LongLens:
+    case Framing::Neck: case Framing::LowHero: case Framing::LongLens: case Framing::Finale:
         break;
     default:
         return false;
@@ -2832,6 +2893,67 @@ void Director::ApplyCloseGlow( const Vector3& inEye, const Vector3& inTarget, fl
 }
 
 
+void Director::SetFinaleShot( int inMember, float inProgress, bool inRight, const std::string& inTag )
+{
+    // A seat on a story move identifies the name only. The singer on the truck is
+    // an authored stunt double, while the playing singer's driver spot is hidden.
+    m_finale.Member = inMember >= 0 && StartsWith( inTag, "story/" ) ? kFinaleRoom : inMember;
+    m_finale.Progress = std::clamp( inProgress, 0.f, 1.f );
+    m_finale.Right = inRight;
+    m_finale.Tag = inTag;
+}
+
+
+bool Director::ChooseFinale( Plan& outPlan )
+{
+    // Missing or temporarily hidden coverage leaves the active venue directing the scene.
+    // Look in the arrival path too, which Build separates from the ordinary cut list.
+    if( m_finale.Member == kFinaleOff ) return false;
+    if( m_finale.Member >= 0 )
+    {
+        if( !m_band || !m_band->HasMember( m_finale.Member ) ) return false;
+        outPlan.Subjects = { m_finale.Member };
+        m_shotName = "finale/";
+        m_shotName += VenueData::MemberName( m_finale.Member );
+    }
+    else
+    {
+        const bool wide = m_finale.Member == kFinaleWide;
+        // A story/<flag> edit calls for the full move, with its waypoints and focus pull.
+        if( !wide && StartsWith( m_finale.Tag, "story/" ) ) return false;
+        if( !m_finale.Tag.empty() )
+        {
+            const auto& spots = StartsWith( m_finale.Tag, "arrival/" ) ? m_arrival : m_plan.Cameras;
+            for( const auto& spot : spots )
+            {
+                if( spot.Tag == m_finale.Tag && spot.Shown( true ) )
+                {
+                    outPlan.FinaleSpot = &spot;
+                    break;
+                }
+            }
+        }
+        if( !wide && !outPlan.FinaleSpot ) return false;
+        if( !outPlan.FinaleSpot )
+        {
+            for( const auto& spot : m_plan.Cameras )
+            {
+                if( spot.Shot == VenuePlan::CameraSpot::Kind::Wide && spot.Shown( true ) )
+                {
+                    outPlan.FinaleSpot = &spot;
+                    break;
+                }
+            }
+        }
+        outPlan.Bolted = true;
+        m_shotName = wide ? "finale/wide/" : "finale/spot/";
+        if( outPlan.FinaleSpot ) m_shotName += outPlan.FinaleSpot->Tag;
+    }
+    outPlan.Frame = Framing::Finale;
+    return true;
+}
+
+
 void Director::Update( double inSeconds, float inDeltaTime )
 {
     if( !m_main )
@@ -2869,6 +2991,11 @@ void Director::Update( double inSeconds, float inDeltaTime )
         DropAbsent( plan );
         held = static_cast<float>( inSeconds );
         m_shotName = forcedShot;
+    }
+    else if( ChooseFinale( plan ) )
+    {
+        // Stable over chart cuts, score events and crowd reactions. Switching sides is a cut.
+        index = std::numeric_limits<int>::min() + ( m_finale.Right ? 1 : 0 );
     }
     else
     {
@@ -2960,7 +3087,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
             m_shotName = "follow_surfer";
         }
     }
-    if( forcedShot.empty() && m_arrival.size() >= 2 )
+    if( forcedShot.empty() && m_finale.Member == kFinaleOff && m_arrival.size() >= 2 )
     {
         const float duration = static_cast<float>( m_arrival.size() - 1 ) * kArrivalInterval + kArrivalTail;
         if( m_arrivalElapsed < 0.f ) m_arrivalElapsed = inSeconds <= 0.5 ? 0.f : duration;
@@ -2977,7 +3104,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
         }
     }
     // A story shot holds the screen over everything (the arrival too).
-    if( forcedShot.empty() )
+    if( forcedShot.empty() && plan.Frame != Framing::Finale )
     {
         for( size_t i = 0; i < m_storyShots.size(); ++i )
         {
@@ -2992,7 +3119,16 @@ void Director::Update( double inSeconds, float inDeltaTime )
             {
                 until = next->Time;
             }
-            if( inSeconds >= shot.From && inSeconds < until )
+            // Leave the last composition up through the edit instead of cutting away for
+            // a second at the end of an authored move. A travelling rig must still let go.
+            const auto& tag = m_plan.Cameras[shot.Spot].Tag;
+            const bool finaleHold = !shot.Linear && m_finale.Member == kFinaleRoom && StartsWith( m_finale.Tag, "story/" )
+                && tag.compare( 0, m_finale.Tag.size(), m_finale.Tag ) == 0
+                && ( tag.size() == m_finale.Tag.size() || tag[m_finale.Tag.size()] == '/' );
+            // The edit clock moves the camera away from the TV during the lead-in
+            // and holds the kit in frame until the next cut.
+            const bool finaleOpening = finaleHold && shot.From == 0.0;
+            if( finaleOpening || ( inSeconds >= shot.From && ( inSeconds < until || finaleHold ) ) )
             {
                 plan = Plan();
                 plan.Frame = Framing::Story;
@@ -3003,18 +3139,19 @@ void Director::Update( double inSeconds, float inDeltaTime )
                 plan.Lights = shot.Lights;
                 plan.Ride = shot.Ride;
                 plan.Sky = shot.Sky;
-                plan.Bolted = shot.Linear;
+                plan.Bolted = shot.Linear || finaleOpening;
                 plan.Blur = shot.FocusFrom > 0.f || shot.FocusTo > 0.f ? 11.f : 0.f;
                 plan.Static = true;
                 index = -6 - static_cast<int>( i );
-                held = static_cast<float>( inSeconds - shot.From );
+                held = finaleOpening ? m_finale.Progress * static_cast<float>( shot.Until - shot.From )
+                                     : static_cast<float>( inSeconds - shot.From );
                 m_shotName = m_plan.Cameras[shot.Spot].Tag;
             }
         }
     }
     // Found footage: whatever takes the screen is still in some guest's hands, on the device the
     // clip is being shot on.
-    if( m_footage > 0 && plan.Device == 0 )
+    if( m_footage > 0 && plan.Device == 0 && plan.Frame != Framing::Finale )
     {
         const TimedCueData* clipLook = VenueTiming::CueAt( m_looks, inSeconds );
         plan.Device = clipLook && clipLook->m_name == kPhoneLook ? 2 : 1;
@@ -3105,7 +3242,8 @@ void Director::Update( double inSeconds, float inDeltaTime )
         post.LensFringe = lensLook > 0.f ? 0.6f * lens / lensLook : 0.f;
     }
     // What the lens is focused on: the subject, before the aim is turned off it for lead room.
-    const Vector3 subject = target;
+    Vector3 subject = target;
+    const bool portrait = plan.Frame == Framing::Finale && !plan.Subjects.empty();
     // The highway runs up the middle of the screen: a one-member shot puts its subject off to the
     // side they're looking away from, so they look across the frame and aren't hidden under it.
     // The side is chosen on the cut and held, so a turn of the head doesn't swing the shot.
@@ -3121,10 +3259,17 @@ void Director::Update( double inSeconds, float inDeltaTime )
     // side of the picture as far as the highway is over it, eased, so the drums coming in after a
     // rest turn the camera rather than jump it. (LeadRoom's side is the way the aim turns, across
     // the forward and up: the picture's left, so the subject goes to the right.)
-    if( plan.Frame == Framing::Story && !m_storyShots.empty() )
+    if( ( plan.Frame == Framing::Story && !m_storyShots.empty() ) || plan.Frame == Framing::Finale )
     {
-        const StoryShot& shot = m_storyShots[static_cast<size_t>( std::max( plan.Variant, 0 ) ) % m_storyShots.size()];
-        const float want = shot.Lead * m_highwayShown;
+        // A portrait stays aligned with its name even through a rest. Leave more space
+        // around the group in the pullback so the outside players stay in the picture.
+        const float side = m_finale.Right ? 1.f : -1.f;
+        // The front-end overview already composes the entire room. Panning it like a
+        // portrait would lose the sofa and the members sitting on its outside edge.
+        const float lead = plan.Frame == Framing::Story ? m_storyShots[plan.Variant].Lead
+            : StartsWith( m_finale.Tag, "hideout/" ) ? 0.f
+            : m_finale.Member == kFinaleWide ? side * 0.58f : side;
+        const float want = portrait ? lead : lead * m_highwayShown;
         m_storyLead = cut ? want : m_storyLead + ( want - m_storyLead ) * ( 1.f - std::exp( -dt * 1.5f ) );
         if( std::fabs( m_storyLead ) > 1e-3f )
         {
@@ -3168,9 +3313,16 @@ void Director::Update( double inSeconds, float inDeltaTime )
     // A venue camera spot's roll, about the aim as eased and led (VenuePlan::CameraSpot::Roll).
     if( spotRoll != 0.f ) up = VenuePlan::CameraSpot::RolledUp( target - eye, spotRoll );
     fov = m_fov;
+    if( portrait )
+    {
+        // Focus on the plane through the eyes. Especially in ultrawide the distance down
+        // the optical axis is shorter than the distance to the face off to one side.
+        const Vector3 forward = ( target - eye ).Normalized();
+        subject = eye + forward * ( m_band->HeadOf( plan.Subjects[0] ) - eye ).Dot( forward );
+    }
     ApplyFocus( plan, eye, subject, fov, cut, dt );
     ApplyCloseGlow( eye, target, fov, cut, dt );
-    const bool bolted = plan.Frame == Framing::Neck || ( plan.Frame == Framing::Arrival && !plan.Handheld );
+    const bool bolted = plan.Frame == Framing::Neck || ( plan.Frame == Framing::Arrival && !plan.Handheld ) || plan.Frame == Framing::Finale;
     const float t = static_cast<float>( inSeconds );
     // Handheld shots sway on top of the eased framing, so the easing doesn't damp the sway: a
     // camera on a shoulder, wandering rather than swinging, tipping a little, and less steady
@@ -3320,7 +3472,11 @@ void Director::Update( double inSeconds, float inDeltaTime )
 
     const TimedCueData* look = VenueTiming::CueAt( m_looks, inSeconds );
     std::string lookName = !forcedLook.empty() ? forcedLook : look ? look->m_name : std::string();
-    if( forcedLook.empty() && plan.Device > 0 )
+    if( forcedLook.empty() && m_finale.Member != kFinaleOff )
+    {
+        lookName = kFinaleLook;
+    }
+    else if( forcedLook.empty() && plan.Device > 0 )
     {
         // Found footage: the picture is the device the clip is shot on.
         lookName = plan.Device == 2 ? kPhoneLook : kCamcorderLook;
@@ -3329,6 +3485,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
     {
         m_lookName = lookName;
         m_gradeTarget = GradeFor( lookName );
+        if( lookName == kFinaleLook ) m_grade = m_gradeTarget;
     }
     ApplyGrade( inDeltaTime );
     ApplyVideo( inSeconds, clipAge, eye, target );

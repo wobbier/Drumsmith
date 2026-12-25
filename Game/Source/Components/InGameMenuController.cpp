@@ -307,6 +307,16 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetString( "in_game", "lyric_sung", "" );
         ui->ModelSetString( "in_game", "lyric_rest", "" );
         ui->ModelSetString( "in_game", "lyric_next", "" );
+        // Bind before the first cut, including on songs with no credits.
+        ui->ModelSetNumber( "in_game", "album_shown", 0 );
+        ui->ModelSetString( "in_game", "album_shade", "0" );
+        ui->ModelSetListCount( "in_game", "prints", 0 );
+        ui->ModelSetString( "in_game", "finale_label", "" );
+        ui->ModelSetString( "in_game", "finale_name", "" );
+        ui->ModelSetString( "in_game", "finale_alpha", "0" );
+        ui->ModelSetString( "in_game", "finale_lift", "translateY(0vh)" );
+        for( const char* key : { "finale_active", "finale_shown", "finale_right", "finale_end", "finale_long" } )
+            ui->ModelSetNumber( "in_game", key, 0 );
         ui->ModelSetString( "in_game", "midi_notice", "" );
         // Song practice's panel (OpenPracticePanel).
         ui->ModelSetNumber( "in_game", "practice_panel", 0 );
