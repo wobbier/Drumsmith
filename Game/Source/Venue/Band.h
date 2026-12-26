@@ -113,6 +113,8 @@ public:
     // The notes a singer mouths in a chart that has lyrics but no sung notes (spoken lines): a
     // short one on each syllable, ended by the next.
     static std::vector<VenueData::SpanData> NotesFromLyrics( const std::vector<TimedCueData>& inLyrics );
+    // Also used by the credits' doubles, who can be in view while the stage singer is hidden.
+    bool Singing( int inMember, double inSeconds, float* outOpen = nullptr ) const;
     // A bird shape by name ("eagle", "stoop"), -1 for none.
     static int BirdShapeNamed( const std::string& inName );
     // A member's spot on something that moves (a trailer on its hitch, a truck on the road):
@@ -353,7 +355,6 @@ private:
     glm::vec3 StrikePoint( Piece inPiece, int inHand = -1 ) const;
     glm::vec3 StickTip( int inLimb, double inSeconds, float& outLift ) const;
     const std::vector<VenueData::SpanData>& MicLines( int inMember ) const;
-    bool Singing( int inMember, double inSeconds, float* outOpen = nullptr ) const;
     // How far the singer is from the mic (0 at it, 1 out working the stage); outBreak numbers the break.
     float AwayFromMic( double inSeconds, uint32_t* outBreak = nullptr ) const;
     float StrumPhase( const Member& inMember, double inSeconds, int& outCount ) const;

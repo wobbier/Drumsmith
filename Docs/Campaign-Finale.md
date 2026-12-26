@@ -58,6 +58,14 @@ The opening uses the closer's own `campaign_finale` cue in the basement. [The ba
 
 `LeadIn` starts the film twelve seconds before the recording, both after Contact and on a direct start. The opening room plays `CreditsIntro.wav` on the SFX bus. The TV hiss recedes into the amp and furnace hum. The last 2.3 seconds fade beneath the start of the recording. Keep its original silence intact. Regenerate the sound with `credits_intro()` in [story_basement_textures.py](../Tools/Venues/story_basement_textures.py). The booked credits omit the title, count-in, highway and performance HUD.
 
+### Singing in the close-ups
+
+The 257.904 s local chart uses `song.ogg` for the remaining instruments alongside `bass.ogg`, `drums.ogg` and `vocals.ogg`. Keep the full mix in `Sources/`. A `guitar.ogg` in the song folder would play over all four stems. The FLACs in `Sources/` preserve the original WAVs, including their headers, for decoding with `flac -d --keep-foreign-metadata`.
+
+Edit the real song's `NoteData.txt` under `Assets/DLC`. Its `Venue` holds `Lyrics` for the syllables, `VocalPhrases` for the lines, `VocalNotes` for the lead's attacks and releases and `Singalong` for the guitar and bass responses. Times start at recording zero. Keep the hand-timed chart when importing again. A forced MIDI conversion or rerunning the Python chart converter replaces those edits.
+
+The stage singer, rehearsal selfie, pool take and singer on the hood sample [Band::Singing](../Game/Source/Venue/Band.cpp) on the song clock. Check the hood at 156.3 s, the closed mouth at 158 s and the next entrance at 159.1 s. The cover angle should follow the same timing. Charts without vocal cues keep the original expressions.
+
 ## How the edit is read
 
 - `Stops` follows the order of `Story.json`'s `Sets`. Each `Set` is a booking ID. For a multi-room show, repeat that ID once per change of venue. Use the one-based `Song` that starts each visit to resolve its venue override. The two songs in Heaven share one stop. The credits song itself returns to the first room and needs no extra stop. The registry and VFS locate each live scene. There is no finale level, baked screenshot, camera transform list or copied model directory. Rebuilding a venue updates the next play. Restart the song to reread the edit.

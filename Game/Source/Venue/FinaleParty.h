@@ -10,7 +10,7 @@
 // the same sleeping root as the yard so it can be streamed and cancelled with it.
 namespace FinaleTape
 {
-    inline Performer::Pose PartyPose( Action bit, float t )
+    inline Performer::Pose PartyPose( Action bit, float t, std::optional<float> vocalMouth = {} )
     {
         Performer::Pose pose;
         if( bit == Action::PoolDare )
@@ -25,7 +25,7 @@ namespace FinaleTape
             pose.Nod = 22.f - 15.f * Ramp( t, 0.12f, 0.28f ) + 24.f * kick - 9.f * bounce;
             pose.HeadTilt = -10.f * laugh;
             pose.HeadTurn = -19.f * ( 1.f - Ramp( t, 0.10f, 0.28f ) );
-            pose.Mouth = 0.11f + 0.50f * laugh + 0.16f * bounce;
+            pose.Mouth = vocalMouth.value_or( 0.11f + 0.50f * laugh + 0.16f * bounce );
             for( int side : { 0, 1 } )
             {
                 const float outward = side ? 1.f : -1.f;
@@ -117,7 +117,7 @@ namespace FinaleTape
             }
         }
 
-        bool Act( const Cue* cue, float t )
+        bool Act( const Cue* cue, float t, std::optional<float> vocalMouth = {} )
         {
             for( const auto& mark : seats )
             {
@@ -145,7 +145,7 @@ namespace FinaleTape
                     -9.18f + ( 0.42f + 0.12f * ( i % 6 ) ) * age } );
             }
             if( !actor ) return false;
-            actor->Apply( PartyPose( cue->Bit, t ) );
+            actor->Apply( PartyPose( cue->Bit, t, vocalMouth ) );
             actor->UpdateFur( 0.f, true );
             if( role == VenueData::Bass && m_cup )
                 m_cup->GetComponent<Transform>().SetPosition( Vector3( actor->Hand( 1 ) ) + Vector3( -0.037f, -0.06f, 0.038f ) );

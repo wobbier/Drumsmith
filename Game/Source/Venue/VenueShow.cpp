@@ -37,6 +37,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <deque>
+#include <optional>
 #include <random>
 #include <unordered_map>
 
@@ -156,6 +157,7 @@ struct VenueShow::Montage
     };
     CampaignFinale Edit;
     CampaignFinale::Frame Frame;
+    std::optional<float> VocalMouth;
     Band::Glance Glance;
     std::unique_ptr<FinaleTape::Party> Party;
     FinaleAlbum Album;
@@ -734,7 +736,7 @@ namespace
 FinaleTape::View VenueShow::FrameTape( const FinaleTape::Cue& inCue, float inProgress )
 {
     auto view = FinaleTape::Sample( inCue, inProgress );
-    if( m_montage->Party ) return m_montage->Party->Act( &inCue, inProgress ) ? view : FinaleTape::View{};
+    if( m_montage->Party ) return m_montage->Party->Act( &inCue, inProgress, m_montage->VocalMouth ) ? view : FinaleTape::View{};
     if( inCue.Bit == FinaleTape::Action::Doorway )
     {
         // Downstairs at the streetcar stop, away from the stage spots.
@@ -929,6 +931,12 @@ void VenueShow::UpdateFinale( double inSeconds )
             reel.CancelNext();
         }
     }
+
+    // The doubles follow the same chart and song clock as the live singer. Zero is
+    // a breath. Only a chart without vocals keeps the take's original expression.
+    reel.VocalMouth.reset();
+    if( !m_venue.m_vocalNotes.empty() || !m_venue.m_lyrics.empty() )
+        m_band.Singing( VenueData::Vocals, inSeconds, &reel.VocalMouth.emplace() );
 
     // No orphaned cast names or story labels over an unrelated room. Production credits and
     // the band's sign-off still read if a late-game venue is missing from this installation.
@@ -3323,7 +3331,12 @@ void VenueShow::UpdateFigures( double inSeconds, float inDeltaTime )
             ( figure.Entity->HasComponent<HideoutMember>() || tape->Bit == FinaleTape::Action::HoodSelfie ||
               tape->Bit == FinaleTape::Action::Doorway ) )
         {
-            FinaleTape::Pose( tape->Bit, static_cast<int>( marker->As ) - 1, m_montage->Frame.Progress, pose );
+            FinaleTape::Pose( tape->Bit, static_cast<int>( marker->As ) - 1, m_montage->Frame.Progress, pose, m_montage->VocalMouth );
+        }
+        else if( m_montage && marker->As == VenueFigure::Dress::Vocals && StoryFlagSet( "hood_surf", inSeconds ) )
+        {
+            // The same double remains on the truck in the cover angle and the chase.
+            pose.Mouth = m_montage->VocalMouth.value_or( pose.Mouth );
         }
         figure.Posed = true;
         handsOn = handsOn || ( marker->LeftArm.Reach && marker->LeftArm.OnChest ) || ( marker->RightArm.Reach && marker->RightArm.OnChest );

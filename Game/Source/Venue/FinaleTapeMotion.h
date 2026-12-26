@@ -2,6 +2,7 @@
 #include "Venue/FinaleTape.h"
 #include "Venue/Performer.h"
 #include "Venue/VenueTiming.h"
+#include <optional>
 
 namespace FinaleTape
 {
@@ -258,7 +259,7 @@ namespace FinaleTape
         }
     }
 
-    inline void Pose( Action bit, int member, float t, Performer::Pose& pose )
+    inline void Pose( Action bit, int member, float t, Performer::Pose& pose, std::optional<float> vocalMouth = {} )
     {
         if( bit == Action::Doorway )
         {
@@ -272,7 +273,7 @@ namespace FinaleTape
             pose.HeadTurn = -6.f - 37.f * look;
             pose.Nod -= 13.f * look;
             pose.HeadTilt = 6.f * look - 11.f * ( Ramp( t, 0.53f, 0.58f ) - Ramp( t, 0.59f, 0.72f ) );
-            pose.Mouth = 0.46f + 0.23f * look + 0.18f * std::sin( 47.f * t );
+            pose.Mouth = vocalMouth.value_or( 0.46f + 0.23f * look + 0.18f * std::sin( 47.f * t ) );
         }
         else if( bit == Action::KneeDrums && member == VenueData::Bass )
         {
@@ -308,7 +309,7 @@ namespace FinaleTape
                 pose.HeadTurn = -14.f - 33.f * doubleTake + 24.f * laugh;
                 pose.HeadTilt = -8.f + 5.f * bounce;
                 pose.Nod = -6.f - 17.f * doubleTake;
-                pose.Mouth = 0.12f + 0.41f * laugh + 0.16f * bounce;
+                pose.Mouth = vocalMouth.value_or( 0.12f + 0.41f * laugh + 0.16f * bounce );
                 auto& grip = pose.Arms[0];
                 grip.FollowReach = true;
                 grip.Target = SelfieEye( t ).InternalVector - glm::vec3( 0.f, 0.19f, 0.f );

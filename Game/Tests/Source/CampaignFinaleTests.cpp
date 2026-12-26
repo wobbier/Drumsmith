@@ -255,6 +255,28 @@ TEST_CASE( "Campaign finale: a side gig supplies only its venue, even on an empt
 }
 
 
+TEST_CASE( "Campaign finale: a charted breath closes the singer's mouth even mid-take" )
+{
+    using namespace FinaleTape;
+    for( Action bit : { Action::HoodSelfie, Action::PileIn } )
+    {
+        Performer::Pose singer;
+        Pose( bit, VenueData::Vocals, 0.72f, singer );
+        CHECK( singer.Mouth > 0.f );
+        Pose( bit, VenueData::Vocals, 0.72f, singer, 0.f );
+        CHECK( singer.Mouth == 0.f );
+        Pose( bit, VenueData::Vocals, 0.72f, singer, 0.83f );
+        CHECK( singer.Mouth == 0.83f );
+    }
+    CHECK( PartyPose( Action::PoolDare, 0.8f, 0.f ).Mouth == 0.f );
+    CHECK( PartyPose( Action::PoolDare, 0.3f, 0.7f ).Mouth == 0.7f );
+    CHECK( PartyPose( Action::LastCup, 0.6f, 0.f ).Mouth == PartyPose( Action::LastCup, 0.6f ).Mouth );
+    Performer::Pose bass;
+    Pose( Action::PileIn, VenueData::Bass, 0.72f, bass, 0.f );
+    CHECK( bass.Mouth > 0.f );
+}
+
+
 TEST_CASE( "Campaign finale: the camera and singer's grip stay together through a seek" )
 {
     for( const auto& cue : FinaleTape::Takes )
