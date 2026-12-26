@@ -42,7 +42,7 @@ FRONT_BASE = -0.10                             # from this far under the hips (a
 FRONT_STEP = 0.05                              # metres between samples
 FRONT_HALF_WIDTH = 0.14                        # each across this much of the body's middle
 MOUTH_WIDTH = 0.05                             # the mouth piece, metres across
-MOUTH_PROUD = 0.001                            # its front, off the face's surface
+MOUTH_PROUD = 0.0035                            # its front, off the face's surface
 MOUTH_DEPTH = 0.008                            # and how far its back sinks into the head
 NEEDED = ("spine", "spine.004", "spine.006", "upper_arm.L", "upper_arm.R", "hand.L", "hand.R", "thigh.L", "toe.L")
 
@@ -242,7 +242,8 @@ def write_mouth(out_dir, source, triangles, centre):
     lean = 1.0 / math.sqrt(1.0 + slope * slope)
     front = [Vector((x, 0.0, (d + MOUTH_PROUD) * lean)) for x, d in zip(xs, depth)]
     back = [p - Vector((0.0, 0.0, MOUTH_DEPTH)) for p in front]
-    up = Vector((0.0, 0.5, 0.0))
+    # Round off the corners, retaining a small end cap even at the narrowest opening.
+    halves = [Vector((0, 0.5 * math.sqrt(1 - 0.94 * (2 * x / MOUTH_WIDTH) ** 2), 0)) for x in xs]
     faces = []
 
     def quad(p0, p1, p2, p3, outward):
@@ -252,11 +253,13 @@ def write_mouth(out_dir, source, triangles, centre):
     for i in range(columns - 1):
         along = front[i + 1] - front[i]
         ahead = Vector((-along.z, 0.0, along.x))
-        quad(front[i] - up, front[i + 1] - up, front[i + 1] + up, front[i] + up, ahead)
-        quad(back[i] - up, back[i] + up, back[i + 1] + up, back[i + 1] - up, -ahead)
-        quad(front[i] + up, front[i + 1] + up, back[i + 1] + up, back[i] + up, Vector((0.0, 1.0, 0.0)))
-        quad(front[i] - up, back[i] - up, back[i + 1] - up, front[i + 1] - up, Vector((0.0, -1.0, 0.0)))
+        left, right = halves[i:i + 2]
+        quad(front[i] - left, front[i + 1] - right, front[i + 1] + right, front[i] + left, ahead)
+        quad(back[i] - left, back[i] + left, back[i + 1] + right, back[i + 1] - right, -ahead)
+        quad(front[i] + left, front[i + 1] + right, back[i + 1] + right, back[i] + left, Vector((0.0, 1.0, 0.0)))
+        quad(front[i] - left, back[i] - left, back[i + 1] - right, front[i + 1] - right, Vector((0.0, -1.0, 0.0)))
     for i, side in ((0, -1.0), (columns - 1, 1.0)):
+        up = halves[i]
         quad(front[i] - up, front[i] + up, back[i] + up, back[i] - up, Vector((side, 0.0, 0.0)))
     with open(os.path.join(out_dir, "Mouth.mtl"), "w") as out:
         out.write("newmtl Mouth\nKd 0.09 0.02 0.02\nKs 0 0 0\n")
