@@ -1520,11 +1520,10 @@
        "Cue": "section:slide_solo_2+12.97|at:0.302",
        "Flags": [
         "clouds",
-        "sky_30.2",
+        "sky_30.65",
         "alt_330",
-        "cover_60",
+        "cover_82",
         "towers_100",
-        "clear_0",
         "heaps_70",
         "high_35"
        ]
@@ -1532,17 +1531,16 @@
       {
        "Cue": "section:slide_solo_2+20.97|at:0.302+8",
        "Flags": [
-        "clear_100"
+        "cover_100"
        ]
       },
       {
        "Cue": "section:verse_3|at:0.339",
        "Flags": [
         "heavens_light",
-        "sky_31",
+        "sky_31.35",
         "alt_1050",
-        "cover_48",
-        "clear_100",
+        "cover_62",
         "heaps_75",
         "high_40"
        ]
@@ -1550,8 +1548,7 @@
       {
        "Cue": "section:verse_3+24|at:0.339+24",
        "Flags": [
-        "cover_100",
-        "clear_0"
+        "cover_100"
        ]
       },
       {
@@ -1639,8 +1636,7 @@
        "Cue": "section:gtr_solo-7.6|at:0.522-7.6",
        "Flags": [
         "alt_1000",
-        "sky_31",
-        "detail_100"
+        "sky_31.35"
        ]
       },
       {
@@ -1654,7 +1650,7 @@
        "Flags": [
         "earth_back",
         "alt_400",
-        "sky_29.85",
+        "sky_30.55",
         "cover_100"
        ]
       },

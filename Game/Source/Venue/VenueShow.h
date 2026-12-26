@@ -355,11 +355,10 @@ private:
     // sky_off gives the venue's own background back). Under it, alt_<metres> flags are how high
     // the sky is seen from (Moonlight::ProceduralSkySettings::ViewerAltitude: the set stays where
     // it is and the cloud comes down to it, round it and away below), and cover_<percent> flags
-    // how much of the sky is cloud; both turn from one flag to the next like the hour. Inside a
-    // cloud the scene is fogged by how thick the cloud is there. towers_<percent> (the sky's
+    // how much of the sky is cloud. Both turn from one flag to the next like the hour.
+    // The engine composites clouds up to scene depth. towers_<percent> (the sky's
     // Convection: heaped tops, cumulonimbus far off) and clear_<percent> (CloudClearing: the gap
-    // in the layer round the camera they climb through; the heaps keep off the set the whole
-    // time, CloudHeapClearing) turn the same way, and so do
+    // in the low layer alone) turn the same way, and so do
     // heaps_<percent> (CloudHeaps: cumulus congestus standing up from the cloud base, near the
     // set as well as far off), high_<percent> (HighCloud: cirrus and altocumulus far above) and
     // north_<degrees> (NorthOffset: where north lies, so which side the sun lights the set from).

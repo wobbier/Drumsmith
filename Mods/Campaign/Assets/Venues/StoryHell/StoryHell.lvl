@@ -636,7 +636,7 @@
      "Flag": "earth_lost",
      "WhenSet": false,
      "FadeSeconds": 0.0,
-     "Unless": "earth_back",
+     "Unless": "free_fall",
      "Cull": true
     }
    ]
@@ -20940,8 +20940,8 @@
       0.0
      ],
      "Scale": [
-      120.0,
-      120.0,
+      68.0,
+      68.0,
       1.0
      ]
     },
@@ -20974,7 +20974,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 2.6,
+        "EmissiveIntensity": 1.75,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21038,7 +21038,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21102,7 +21102,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21166,7 +21166,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21230,7 +21230,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21294,7 +21294,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21358,7 +21358,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,
@@ -21422,7 +21422,7 @@
          0.86,
          0.58
         ],
-        "EmissiveIntensity": 0.14,
+        "EmissiveIntensity": 0.075,
         "RenderMode": 1,
         "BlendMode": 2,
         "Opacity": 1.0,

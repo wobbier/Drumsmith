@@ -2912,31 +2912,29 @@
               "On": "section:slide_solo_2+12.97|at:0.302",
               "StateAfter": [
                 "clouds",
-                "sky_30.2",
+                "sky_30.65",
                 "alt_330",
-                "cover_60",
+                "cover_82",
                 "towers_100",
-                "clear_0",
                 "heaps_70",
                 "high_35"
               ],
-              "Do": "The cloud base comes down to them out of the night and closes round them: the sky's own cloud, grey going by the lens, for a few seconds. The night starts to turn: by the time they are over it, it is dawn, heaps of cumulus stand up out of the cloud sea all round them, taller than they have climbed, and far off the thunderheads. (north_196 on the ascent puts the sunrise on the house's left, so the heaps upstage are lit from the side.)"
+              "Do": "The band climbs into the underside of the bank as the sun rises. The low sun on the left lights up the edges of the cloud and the distant thunderheads."
             },
             {
               "On": "section:slide_solo_2+20.97|at:0.302+8",
               "StateAfter": [
-                "clear_100"
+                "cover_100"
               ],
-              "Do": "The cloud opens round them: they rise up a gap in it, its walls going by, and the Earth still there below them down the gap, the crash still burning. From over the tops it shows through the breaks in the cloud sea."
+              "Do": "They pass through the body of the cloud. The nearest instruments are still visible as the rest of the band disappears into the mist. The Earth shows through breaks again as they reach the tops."
             },
             {
               "On": "section:verse_3|at:0.339",
               "StateAfter": [
                 "heavens_light",
-                "sky_31",
+                "sky_31.35",
                 "alt_1050",
-                "cover_48",
-                "clear_100",
+                "cover_62",
                 "heaps_75",
                 "high_40"
               ],
@@ -2946,10 +2944,9 @@
             {
               "On": "section:verse_3+24|at:0.339+24",
               "StateAfter": [
-                "cover_100",
-                "clear_0"
+                "cover_100"
               ],
-              "Do": "Over the tops the cloud closes under them, a little more every bar: the breaks in it fill and the gap they came up shuts, until the cloud sea is whole and the last of the Earth is gone under it. (All the way to cover_100, and held there until they are back under it: at 96 or 98 a few breaks still showed fields, which went black as the Earth was switched off. A full overcast keeps its cumulus tops, standing out of the deck.)"
+              "Do": "The breaks close over the Earth a little more with each bar. Hold full cover while the Earth is hidden."
             },
             {
               "On": "section:verse_3+26|at:0.339+26",
@@ -2957,7 +2954,7 @@
                 "earth_lost",
                 "cover_100"
               ],
-              "Do": "The clouds have closed over the Earth. Cull its group until 'earth_back'."
+              "Do": "Cull the Earth until the downward cut at free_fall."
             },
             {
               "On": "section:chorus_2|at:0.435",
@@ -3055,10 +3052,9 @@
               "On": "section:gtr_solo-7.6|at:0.522-7.6",
               "StateAfter": [
                 "alt_1000",
-                "sky_31",
-                "detail_100"
+                "sky_31.35"
               ],
-              "Do": "Falling: down into the tops of the cloud, closed over since they rose above it. (The clouds go back to their standard quality here: at this speed there is nothing in them to see.)"
+              "Do": "They fall into the same cloud sea. Keep the fine detail through the dive as the sun sinks to the horizon."
             },
             {
               "On": "section:gtr_solo-6.18|at:0.522-6.18",
@@ -3066,14 +3062,14 @@
                 "free_fall"
               ],
               "Shot": "story/free_fall",
-              "Do": "'Won't you fly-y': free fall, head first, out of the cloud: below them the night, and the crash they left, still burning, coming up."
+              "Do": "Look down through the thinning cloud. The Earth must already be visible behind the last wisps when the camera clears the base."
             },
             {
               "On": "section:gtr_solo-5.62|at:0.522-5.62",
               "StateAfter": [
                 "earth_back",
                 "alt_400",
-                "sky_29.85",
+                "sky_30.55",
                 "cover_100"
               ],
               "Do": "Out of the bottom of the cloud, and the Earth is there again: the crash site, still burning, coming up fast."

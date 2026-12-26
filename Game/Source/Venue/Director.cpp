@@ -2483,11 +2483,18 @@ void Director::ApplyGrade( float inDeltaTime )
     post.BloomThreshold = m_grade.BloomThreshold + 0.6f * m_daylight + kCloseGlowLift * m_closeGlow;
     post.VignetteIntensity = m_grade.Vignette;
     post.ExposureCompensation = m_grade.Exposure + m_closeExposure + m_hunt + m_plan.Exposure;
+    post.FilmGrain = m_grade.Grain;
     // A home video's standard definition: the venue renders that many lines tall and is scaled up
     // soft. (Changing the scale rebuilds the camera's targets, so only when it really changes.)
     if( m_main->HasComponent<Camera>() )
     {
         Camera& camera = m_main->GetComponent<Camera>();
+        // In a cloud flight the whole frame can be pale mist. Keep enough
+        // grain for the look without obscuring slow changes in the wisps.
+        if( camera.ProceduralSky.SceneUnderClouds )
+        {
+            post.FilmGrain *= 1.f - 0.8f * VenueTiming::Smooth( camera.ProceduralSky.ViewerAltitude / 400.f );
+        }
         const float height = camera.GetViewportSize().y;
         const float scale = m_grade.Lines > 0.f ? std::clamp( m_grade.Lines / std::max( height, 1.f ), 0.1f, 1.f ) : 1.f;
         if( std::fabs( camera.RenderScale - scale ) > 0.02f || ( scale >= 1.f && camera.RenderScale != 1.f ) )
@@ -2499,7 +2506,6 @@ void Director::ApplyGrade( float inDeltaTime )
     post.EraColorBits = m_grade.ColorBits;
     post.EraDither = m_grade.Dither;
     post.LutContribution = m_grade.Lut;
-    post.FilmGrain = m_grade.Grain;
 }
 
 

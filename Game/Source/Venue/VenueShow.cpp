@@ -2532,8 +2532,7 @@ namespace
     constexpr float kDayHazeFalloff = 0.004f;
     constexpr float kDayHazeOpacity = 0.97f;
     // A story sky that is climbed through (alt_ flags): a low, shallow layer, so that the climb
-    // from the ground to over its tops is a few hundred metres and can be taken slowly. Inside a
-    // cloud the scene's own haze is the cloud: this thick (a haze scale) where the cloud is full.
+    // from the ground to over its tops is a few hundred metres and can be taken slowly.
     constexpr float kClimbCloudBase = 400.f;
     constexpr float kClimbCloudThickness = 600.f;
     // The heaps standing in it (heaps_ flags) top out this far above its base: over the height the
@@ -2542,7 +2541,8 @@ namespace
     // The ground the sky shows far off under it (Moonlight::ProceduralSkySettings::GroundColor):
     // the Earth's own fields and woods, where the sky's grey stood pale as sand beside them.
     const Vector3 kClimbGroundColor( 0.09f, 0.12f, 0.06f );
-    constexpr float kCloudHazeScale = 3.5f;
+    // Keep several metres of visibility around the performers even in a dense bank.
+    constexpr float kClimbDensity = 0.64f;
     // The gap in it they climb through (clear_ flags), and how far under the stage the set's
     // ground lies under the cloud: the sky's cloud is laid over it, so it shows through the gaps.
     constexpr float kClimbClearingRadius = 380.f;
@@ -2739,6 +2739,7 @@ void VenueShow::UpdateStorySky( double inSeconds )
         {
             camera.ProceduralSky.CloudAltitude = kClimbCloudBase;
             camera.ProceduralSky.CloudThickness = kClimbCloudThickness;
+            camera.ProceduralSky.CloudDensity = kClimbDensity;
         }
         m_storySkyOn = true;
     }
@@ -2762,11 +2763,12 @@ void VenueShow::UpdateStorySky( double inSeconds )
     camera.ProceduralSky.CloudHeaps = std::clamp( heaps * 0.01f, 0.f, 1.f );
     if( !m_storyAltitude.empty() )
     {
+        // A seek should put the set in the same bank of cloud as playing through the climb.
+        camera.SetSkyAnimationTime( static_cast<float>( inSeconds ) );
         camera.ProceduralSky.CloudHeapHeight = kClimbHeapHeight;
-        // The heaps keep off the set the whole way up and down: each is kilometres across, and
-        // one let back in round it (as the layer's clearing is, to fall through) swelled out of
-        // the air beside it.
-        camera.ProceduralSky.CloudHeapClearing = 1.f;
+        // Let the tall banks drift past on both legs of the flight. Clearing
+        // whole heaps around the stage pushed their tops down to the horizon.
+        camera.ProceduralSky.CloudHeapClearing = 0.f;
         camera.ProceduralSky.GroundColor = kClimbGroundColor;
     }
     float high = 0.f;
@@ -2818,30 +2820,9 @@ void VenueShow::UpdateStorySky( double inSeconds )
         post->FogHeightFalloff = m_storySkyFogFalloff + ( kDayHazeFalloff - m_storySkyFogFalloff ) * dawn;
     }
     float haze = m_plan.HazeScale + ( kDayHazeScale - m_plan.HazeScale ) * dawn;
-    // Inside a cloud (the sky's own clouds are drawn behind the scene, so they can't veil it): the
-    // haze is the cloud, as thick as the cloud is where the camera is, the same all the way up
-    // and down, and lit like the inside of one: moonlit at night, grey at dawn, white by day.
-    if( camera.ProceduralSky.ViewerAltitude > 0.f )
-    {
-        // Up there the day's haze has no country to lie over (it would paint out the cloud below
-        // the horizon, which is sky to the renderer): gone by a few hundred metres up.
-        haze *= 1.f - VenueTiming::Smooth( camera.ProceduralSky.ViewerAltitude / 300.f );
-        const SharedPtr<Moonlight::DynamicSky> sky = GetEngine().GetRenderer().GetSky();
-        const Vector3 at = main->GetComponent<Transform>().GetWorldPosition();
-        const float density = sky ? sky->SampleCloudDensity( camera.GetSkySettings( 0.f ), bx::Vec3( at.x, at.y, at.z ) ) : 0.f;
-        const float cloud = VenueTiming::Smooth( density * 2.f );
-        haze += ( kCloudHazeScale - haze ) * cloud;
-        if( post )
-        {
-            const Vector3 dark( 0.035f, 0.05f, 0.09f );
-            const Vector3 grey( 0.36f, 0.33f, 0.34f );
-            const Vector3 white( 0.82f, 0.85f, 0.9f );
-            const Vector3 inside = dark + ( grey + ( white - grey ) * day - dark ) * dawn;
-            post->FogColor = post->FogColor + ( inside - post->FogColor ) * cloud;
-            post->FogMaxOpacity += ( 1.f - post->FogMaxOpacity ) * cloud;
-            post->FogHeightFalloff *= 1.f - cloud;
-        }
-    }
+    // Fade out ground haze on the way up. The sky renderer integrates cloud to the
+    // depth of each performer, including the translucent shells, on both legs of the flight.
+    haze *= 1.f - VenueTiming::Smooth( camera.ProceduralSky.ViewerAltitude / 300.f );
     m_lights.SetHazeScale( haze );
     // The camera sees that far as soon as there is light to see by (a night's show stops at the
     // dark), and daylight needs less of the bloom a night's lamps are given.

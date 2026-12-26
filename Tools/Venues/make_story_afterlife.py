@@ -1501,10 +1501,10 @@ def hell():
     # are that far apart).
     # The cloud is the sky's own (the song's alt_ flags: how high the sky is seen from, so its
     # cloud base comes down to them, they go through the layer and it lies below them as a sea;
-    # cover_ flags fill the sky as they go up). The set's Earth is a couple of hundred metres down
-    # and would stand in front of that cloud: it is hidden from 'earth_lost' (over the tops, once
-    # the cloud has closed over it) until 'earth_back' (they have been thrown back down through
-    # it, under its base again). Sleep the simulation for the minute it is gone.
+    # cover_ flags fill the sky as they go up). Sleep the simulation while the sea
+    # of cloud hides the Earth. Wake it on the downward cut inside the bank so
+    # there is terrain behind even the first thin wisps. The plunge still starts
+    # on 'earth_back' as they pass the base.
     EARTH_DROP, PLUNGE = 400.0, 5.44
     # Where heaven is: not straight overhead (a camera looking straight up has no horizon: the
     # picture rolled as it tilted, and the gates came out upside down) but GATE_UP degrees up
@@ -1554,9 +1554,8 @@ def hell():
             if f <= f1:
                 return -EARTH_DROP + y0 + (y1 - y0) * (f - f0) / max(f1 - f0, 1)
         return 0.0
-    # Switch instantly as the cloud closes over the Earth and as they come out below it.
     away = (0, -3000, 0)
-    crash = P.frame(s, s.story('The Earth (not from in or over the cloud)', crash, 'earth_lost', False, 0.0, away, unless='earth_back', cull=True), away)
+    crash = P.frame(s, s.story('The Earth (not from in or over the cloud)', crash, 'earth_lost', False, 0.0, away, unless='free_fall', cull=True), away)
     # (From here on 'crash' is the Earth: everything on it goes down with it and comes back.)
     # (The way back is held to the song's clock, not played: the shots that ride on it, and the
     # band's impact, are timed to the song.)
@@ -1611,7 +1610,7 @@ def hell():
     cpr_at = (cx, 0, cz)
     P.actor(s, P.between(s, crash, 'Cop CPR', 'cop_cpr', None, 0.3, cpr_at), 'Cop', *COP_LOOK, cpr_at, cpr_yaw, motion=P.compressions(V), **P.kneeling_over())
 
-    # 1b. The way up. (The cloud itself is the sky's, above, and the haze inside it the game's.)
+    # 1b. The way up. The sky renderer handles the crossing in both directions.
     tease = P.between(s, root, 'The way up', 'ascent', 'fell', 0.0)
     # Their own pale light while they go up in the dark, until the light from above takes over:
     # the crash's lights go down with the Earth, and by the moon alone the band was a dark blue
@@ -1623,11 +1622,13 @@ def hell():
     glory = P.gated(s, P.gated(s, tease, 'The light from above', 'heavens_light', True, 9.0, (0, 320, 3)), 'The light (until denied)', 'denied', False, 0.12, (0, 320, 3))
     gold = (1.0, 0.86, 0.58)
     glory_up = toward_gates(glory)
-    A.glow_card(s, glory_up, V, 'Glory', (0, 135, 3), 120.0, gold, 2.6, (90, 0, 0))
+    # Confine the brightest light to the opening. Leave the sunlit cloud
+    # shoulders and the high cloud behind the band visible through the rays.
+    A.glow_card(s, glory_up, V, 'Glory', (0, 135, 3), 68.0, gold, 1.75, (90, 0, 0))
     for i in range(7):
         a = 2 * math.pi * i / 7 + 0.3
         x, z = math.cos(a) * 16, math.sin(a) * 16
-        A.shaft(s, glory_up, V, f'Sunbeam {i}', (x * 0.25, 150, z * 0.25 + 3), (x, -30, z + 3), 7.0, gold, 0.14)
+        A.shaft(s, glory_up, V, f'Sunbeam {i}', (x * 0.25, 150, z * 0.25 + 3), (x, -30, z + 3), 7.0, gold, 0.075)
     s.light('Glory light', glory, (0, 34, 3), 'Point', gold, 5200.0, 80, fog=CIR.FOG)
     for i, x in enumerate((-5.0, 5.0)):
         at = (x, 9, -6)
@@ -2259,9 +2260,8 @@ def hell():
     # game's --cloud-scraps): over the cloud (heavens_light) until the light is denied, torn wisps
     # pass down by the band, between it and the cameras and off to the sides, at the climb's
     # speed: the sky's alt_ flags take it from 1050 m at heavens_light to 1250 at chorus_2 and
-    # 1400 at apex, about 3.5 then 3.9 m/s. (The sky's own cloud is drawn behind the scene and
-    # kept hundreds of metres off, so nothing else passes the lens.) Nothing here shows without
-    # cloud_scraps.
+    # 1400 at apex, about 3.5 then 3.9 m/s. These particles are optional accents
+    # above the bank. The actual cloud crossing works with them switched off.
     CLIMB = 3.7
     scraps = P.gated(s, P.between(s, root, 'Cloud scraps (over the cloud)', 'heavens_light', 'denied', 0.0), 'Cloud scraps', 'cloud_scraps', True, 0.0)
     A.cloud_scraps(s, scraps, V, 'Scraps going by', (0.0, 12.0, 6.0), (90.0, 56.0, 84.0), CLIMB)
