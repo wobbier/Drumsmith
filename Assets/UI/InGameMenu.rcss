@@ -77,6 +77,12 @@
 #finale.signoff #finale-label, #finale.signoff #finale-line, #finale.on-paper #ink { display: none; }
 #finale.signoff #finale-name { font-family: Gochi Hand; font-size: 7.25vh; color: #ffdfa3; margin-top: 0; }
 #finale.on-paper #dedication { transform: rotate(-2deg); }
+/* Leave the ink and the photographs still when the last strip of paper appears. */
+#album-actions { position: absolute; left: 25vw; width: 50vw; top: 91.4vh; text-align: center; font-size: 3.1vh; }
+#finale-continue { font-family: Permanent Marker; font-size: 3.1vh; line-height: 1.15; padding: 0.75vh 3.2vh;
+    background-color: #ffefd4; color: #3f2730; border-bottom: 0.44vh #b6866a; transform: rotate(1.5deg); }
+#finale-continue:focus, #finale-continue:hover { background-color: #ffdd99; border-bottom-color: #ff9954; color: #24141c; }
+#finale-continue:active { background-color: #ffb967; }
 @media (max-aspect-ratio: 7/5) {
     #finale-name { font-size: 3.2vw; }
     #finale.long #finale-name { font-size: 2.6vw; }

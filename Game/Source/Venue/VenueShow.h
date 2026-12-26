@@ -186,6 +186,7 @@ private:
     struct Montage;
     std::unique_ptr<Montage> m_montage;
     void UpdateFinale( double inSeconds );
+    FinaleTape::View FrameTape( const FinaleTape::Cue& inCue, float inProgress );
     void ClearRoom();
     const VenueRegistry::StoryStage& Stage() const;
     // --highway-log: the venue's main-thread cost, every five seconds.

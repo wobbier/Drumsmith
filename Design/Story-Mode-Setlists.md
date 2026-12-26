@@ -2,15 +2,15 @@
 
 The first time anyone plays along with you, it’s a commuter tapping a travel mug. Four hours later the same rhythm comes back from a stadium stand. At the Hall of Fame, that drummer has to give a count that an entire orbital concert hall can follow.
 
-**Passing a booking.** Beat the songs in each booking in order. Each finished run can improve a best. Most bookings keep beaten songs open. After the Steel Mill, play all four songs of Highway to the Afterlife in one sitting to reach the Gardens. Award the room move, item and audition once on passing. The next set opens after the previous pass and any required audition choice. The optional keys seat can stay empty. Passing the stadium opens the Hall of Fame. Beat all five songs there in one sitting. The credits play during Tonight, Tonight.
+**Passing a booking.** Beat the songs in each booking in order. Each finished run can improve a best. Most bookings keep beaten songs open. After the Steel Mill, play all four songs of Highway to the Afterlife in one sitting to reach the Gardens. Award the room move, item and audition once on passing. The next set opens after the previous pass and any required audition choice. The optional keys seat can stay empty. Passing the stadium opens the Hall of Fame. Beat the first four songs there in one sitting, then watch the full credits during Tonight, Tonight to finish the booking and unlock the song for free play.
 
-The existing gig system runs a set back to back and checks its average accuracy. Leaving abandons that run. Campaign bookings use the pass mark for each song. Free play stays open to every library song. Backyard Party, Club Night, Festival Slot and Arena Headline remain independent side gigs with generated setlists.
+The existing gig system runs a set back to back and checks its average accuracy. Leaving abandons that run. Campaign bookings use the pass mark for each scored song. Complete a campaign song to unlock its charts for free play. Other library songs stay open. Backyard Party, Club Night, Festival Slot and Arena Headline remain independent side gigs with generated setlists.
 
-**Staging.** Each booking has a home venue under the note highway. A song can take the band elsewhere. The closer of set 13 revisits the campaign in order. The director catches the change in a wide, band or crowd shot at a marked musical section. Keep the action high or to either side of the highway’s lower centre. At song end, advance the venue state even if the director missed the shot. Banked sets restore it on resume. Highway to the Afterlife and set 13 carry it only within the current attempt. The first gig uses the hideout basement itself. From then on, the hideout is where the band lives between dates and where the souvenirs accumulate.
+**Staging.** Each booking has a home venue under the note highway. A song can take the band elsewhere. The closer of set 13 turns off the highway and follows the band through the tour, including a detour to Backyard Party. The director catches the change in a wide, band or crowd shot at a marked musical section. During play, keep the action high or to either side of the highway’s lower centre. At song end, advance the venue state even if the director missed the shot. Banked sets restore it on resume. Highway to the Afterlife and set 13 carry it only within the current attempt. The first gig uses the hideout basement itself. From then on, the hideout is where the band lives between dates and where the souvenirs accumulate.
 
 **Drum difficulty.** The campaign uses Expert drums. The two numbers on each booking are provisional targets for the median track density in the set, in drum notes per second. Measure each new chart as note count divided by track duration. Openers can sit below the band and closers can go above it. Check the measured medians across bookings when the charts land. The playing notes describe the records’ rhythmic demands. The early acoustic opener especially leaves real space for rests. Kit changes are visual and use the same drum lanes.
 
-The campaign has 74 song slots across 15 bookings. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.
+The campaign has 74 song slots across 15 bookings, with 73 scored performances and one credits film. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.
 
 **Building the band.** An audition offers two written candidates. Choose one for each required seat and adjust their look afterward if desired. Selected members keep their appearance at home and onstage. On session dates, the booked guests fill any open seats for that song. Candidates who took another gig return in the specified wing, opening bill or crowd shot.
 
@@ -607,9 +607,9 @@ At your hometown headline, the same bucket sits next to the floor tom. You get a
 
 Your induction concert is already on the air when a black hole starts eating the stars outside the Hall. The orbital station has five brass rings around its hull. The kit is wired to their drive coils. Every strike sends a pulse out through the metal. Across the stage, the house conductor lifts a baton. Your band watches you.
 
-**Booking.** Act 5 · 26:24 continuous · pass at 85% on each song · target median 8–13 notes/s.
+**Booking.** Act 5 · 26:24 continuous · 85% on each of four songs, then the full credits · target median 8–13 notes/s.
 
-**One sitting.** Play all five songs in order, hitting the pass mark on each one. The show carries straight through between songs, including the fall after the last hit of Contact. Falling short or leaving the show ends the attempt. The next attempt starts at song one with fresh scores and rings.
+**One sitting.** Reach 85% on each of the first four songs and survive the crowd meter. The show carries straight through the fall after the last hit of Contact into the credits. Watch Tonight, Tonight through to the end. Falling short or leaving early ends the attempt. The next attempt starts at song one with fresh scores and rings.
 
 **Venue and kit.** Arena base, high build cost. Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. Play the touring kit with five brass contact pickups and the drilled loonie on the hi-hat stand.
 
@@ -669,15 +669,19 @@ Your induction concert is already on the air when a black hole starts eating the
 
    **Alternates.** Daft Punk — [Giorgio by Moroder](https://open.spotify.com/track/0oks4FnzhNp5QPTZtoet7c) or Pendulum, Liam Howlett — [Immunize (feat. Liam Howlett)](https://open.spotify.com/track/75Ik1zcZSvXSVCFHPwQr4E).
 
-5. The Smashing Pumpkins — Tonight, Tonight. **Dynamics and endurance.** Give the quiet stretches room to breathe. Keep enough in reserve for the last big lift.
+5. The Smashing Pumpkins — Tonight, Tonight. **Credits.** The player puts the sticks down. The band takes over the camera.
 
    **Opening.** The black that ends Contact fills the glass of the hideout TV. Pull back until we see the rabbit ears and the milk crate by the couch, then pan left to the kit. When the camcorder starts, the TV shows the take. Carry the performance through the campaign venues in order. Revisit the moments that changed the band and let the players take their bows with their names over the shots.
 
-   **Credits.** The names belong to this save’s band. Give the people who made the game and the people they want to thank space alongside those memories. Keep the lanes readable throughout the performance. The show ends on the band together.
+   **The band’s footage.** The names belong to this save’s band. Cut from the pile-up on the rehearsal couch to [Backyard Party](Lost-Footage.md). The singer splashes the lens, the bassist interrupts a game with a toast and the drummer almost jumps out of frame. Leave room in the edit for the people who made the game and the people they want to thank.
+
+   **Last frame.** Let the signed photographs settle and fade in “thanks for playing! <3”. Save the pass when playback finishes. Hold the album until the player leaves it. After two seconds, show **Continue** beneath the thank-you. It takes the band home to the hideout.
+
+   **Free play · dynamics and endurance.** Watching the full credits for the first time unlocks the chart with the highway and scoring. Give the quiet stretches room to breathe. Keep enough in reserve for the last big lift.
 
    **Revisiting the edit.** The [shot list and credits](../Mods/Campaign/Assets/Progression/StoryFinale.json) live separately from the generated set list. Edit the shots there and dress the rooms in their own venue scenes. The reference chart runs 257.904 seconds. The game matches it by artist and title. A development install without that local chart can use the usual story stand-ins. Check the cut with `--gig s13-event-horizon --story-song 5` and then with song 4 to see the transition out of Contact.
 
-**What carries through this run.** The first three songs line up four rings. Contact arms the fifth and takes the Hall into the hole. Let the recording play out after the chart ends. The finale begins with a fresh stage so the picture, kit, crowd and highway all return. A direct jump to song five must start the same way.
+**What carries through this run.** The first three songs line up four rings. Contact arms the fifth and takes the Hall into the hole. Let the recording play out after the chart ends. The finale begins with a fresh stage so the picture, kit and crowd return. Keep the highway off throughout the film. A debug jump to song five previews the same opening without awarding the pass.
 
 **Reward.** An engraved induction stand beside your practice pad. The first page still has the set list from the basement.
 

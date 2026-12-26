@@ -85,6 +85,9 @@ public:
     bool IsStory() const { return m_active && m_story; }
     bool IsOneSitting() const { return m_active && m_oneSitting; }
     bool IsContinuous() const { return m_active && m_continuous; }
+    // The campaign finale is watched during the booking. Its library chart plays normally.
+    static bool IsCreditsSong( const ProgressionStorySet& inSet, int inSong );
+    bool IsCreditsSong() const;
     // The story set being played (its pass mark, its crowd meter tuning); null outside one.
     const ProgressionStorySet* StorySet() const { return IsStory() ? &m_storySet : nullptr; }
     // The story song being played (its cues, venue and highway rule); null outside a story set.
@@ -135,6 +138,10 @@ public:
     bool RecordSong( int inTrackIndex, const GigSongRun& inRun );
     // The same for a run with nothing but its accuracy to report.
     bool RecordSong( int inTrackIndex, double inAccuracy );
+    // Call only after uninterrupted credits playback. Completes the set if every playable
+    // song qualified, without scoring the credits. True only for the first pass. As with
+    // Complete, the caller evaluates rewards and saves the profile.
+    bool FinishCredits( PlayerProfile& ioProfile );
     // Whether the last recorded run of the current story song beat it; false before any.
     bool RunBeaten() const { return IsStory() && m_runRecorded && !m_runFailed; }
     // Whether the current story song is beaten: before this session, or by a run in it.

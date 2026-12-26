@@ -3747,7 +3747,7 @@ void Band::UpdateKeys( Member& ioMember, double inSeconds, double inBeat, float 
 }
 
 
-void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, const Vector3& inWind )
+void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, const Vector3& inWind, const Glance* inGlance )
 {
     if( !m_stage )
     {
@@ -3824,6 +3824,18 @@ void Band::Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, con
         default: break;
         }
         ApplyHolds( member, inDeltaTime, seeked );
+        if( inGlance && inGlance->Player == index && inGlance->Weight > 0.f )
+        {
+            // Turn just the head in the already posed spine's frame. Keep both hands
+            // on the instrument and limit how far back the drummer can look.
+            const auto to = glm::conjugate( facing * member.Body.SpineRotation() ) * ( inGlance->Target - HeadOf( index ) ).InternalVector;
+            const float turn = std::clamp( std::atan2( to.x, to.z ) / kDeg, -68.f, 68.f );
+            const float nod = std::clamp( std::atan2( -to.y, std::hypot( to.x, to.z ) ) / kDeg, -35.f, 45.f );
+            auto& pose = member.Pose;
+            pose.HeadTurn = glm::mix( pose.HeadTurn, turn, inGlance->Weight );
+            pose.Nod = glm::mix( pose.Nod, nod, inGlance->Weight );
+            member.Body.Apply( pose );
+        }
     }
     // A member can be posed multiple times for their instrument and the things they hold.
     for( Member& member : m_members )

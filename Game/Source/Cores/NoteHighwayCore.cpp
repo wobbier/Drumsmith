@@ -499,18 +499,25 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
         BRUH_FMT( "Highway: playing %s (track %d), chart '%s' (%s) in %s", inTrackData.m_trackName.c_str(), inTrackIndex, inTrackData.VersionId(), inTrackData.m_chartKind.c_str(), inTrackData.GetDirectory().c_str() );
     }
 
-    BuildHighway();
-    if( !m_calibrating )
+    const GigSession& session = GigSession::GetInstance();
+    // The song is still a normal playable chart in the library. The booked film
+    // needs its notes to animate the musicians, but has no playable instruments.
+    m_credits.Active = session.IsCreditsSong() && session.CurrentTrack() == inTrackIndex;
+    if( m_credits.Active && !CommandLine::Has( "--venue-capture-highway" ) )
     {
-        BuildStreakMeter();
-        BuildCrowdMeter();
+        m_venueShow.SetPresentation( VenueShow::Presentation::VenueOnly );
     }
-    // The calibration's Listen part has nothing to watch: no beat lines crossing the bar.
-    if( !m_calibrating )
+    else
     {
-        BuildBeatLines();
+        BuildHighway();
+        if( !m_calibrating )
+        {
+            BuildStreakMeter();
+            BuildCrowdMeter();
+            BuildBeatLines();
+        }
+        SetupGuitar();
     }
-    SetupGuitar();
     // Song practice: a request waiting for this track (PracticeSession::Request). Any other
     // track starting drops the request, so it can't turn a later play into practice.
     // A gig's song is never practice: a request left over from earlier must not swallow it.
@@ -524,9 +531,8 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     {
         PracticeSession::ClearRequest();
     }
-    const GigSession& session = GigSession::GetInstance();
     m_drumStartPending = false;
-    m_drumStartMs = !inContinue && !inTrackData.m_practice && !m_calibrating && !m_songPractice.IsActive()
+    m_drumStartMs = !m_credits.Active && !inContinue && !inTrackData.m_practice && !m_calibrating && !m_songPractice.IsActive()
                     && !m_guitar.IsActive() && !session.IsContinuous() && !session.RetryStartsOver()
                     ? BeatGrid::DrumStart( inTrackData ) * 1000.0 : 0.0;
     // A play: the venue's ambience (a crowd waiting) runs through the load and count-in. A show
@@ -538,6 +544,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     // as a preview so the mixer, results and score callouts never interrupt the final shot.
     if( !m_songPractice.IsActive() && m_venueShow.IsOfflineFinaleCapture() )
     {
+        m_credits = {};
         m_currentTrackPack = AudioPack();
         if( !CommandLine::Has( "--venue-capture-highway" ) ) ShutdownGuitar();
         m_songState = SongState::Capture;
@@ -580,10 +587,13 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
         ResetScore();
     }
     // A story set's song gets its crowd meter, fresh for every song (a show's next one too).
-    BeginPerformance();
-    BeginCrowdMeter();
-    // (Once the venue knows when the story's flags land, and the crowd meter is armed.)
-    PlanWreck();
+    if( !m_credits.Active )
+    {
+        BeginPerformance();
+        BeginCrowdMeter();
+        // (Once the venue knows when the story's flags land, and the crowd meter is armed.)
+        PlanWreck();
+    }
     m_songState = SongState::Loading;
     // At least kLeadInMs of silence, and enough that a song whose drums come in straight away still
     // gets a full countdown before its first note. A show's next song only waits as long as its
@@ -615,7 +625,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
     m_lyrics.Clear();
     m_lyricsWarmed = false;
     // A lesson's sticking is its lyric line, whatever the lyrics setting says.
-    if( GameSettings::GetInstance().LyricsOnHud() || inTrackData.m_practice )
+    if( !m_credits.Active && ( GameSettings::GetInstance().LyricsOnHud() || inTrackData.m_practice ) )
     {
         m_lyrics.Build( inTrackData.m_venue.m_lyrics, inTrackData.m_venue.m_vocalPhrases, inTrackData.m_venue.m_vocalNotes );
     }
@@ -1454,6 +1464,8 @@ void NoteHighwayCore::ShutdownTrack()
     m_beatLive = LiveRange();
     m_pendingTints.clear();
     m_currentTrackPack.Stop();
+    if( m_credits.Active ) m_venueShow.SetPresentation( VenueShow::Presentation::Both );
+    m_credits = {};
     m_songState = SongState::Idle;
     m_drumsAudible = true;
     m_continued = false;
@@ -1629,7 +1641,7 @@ void NoteHighwayCore::Resume()
 void NoteHighwayCore::ResumeWithRunUp()
 {
     const double lengthMs = SongLengthMs();
-    if( m_songState != SongState::Playing || lengthMs <= 0.0 || m_songTimeMs <= 0.0 )
+    if( m_credits.Active || m_songState != SongState::Playing || lengthMs <= 0.0 || m_songTimeMs <= 0.0 )
     {
         // Nothing has played yet (the lead-in), or nothing to rewind. (Stems a practice pass
         // holds for the end of its lead-in stay held: UpdateSongClock lets them go at 0.)
@@ -3057,6 +3069,8 @@ bool NoteHighwayCore::CanRetryAtDrums() const
 
 void NoteHighwayCore::SeekTo( double inTimeMs, bool inDrumStart )
 {
+    if( m_credits.Holding ) return;
+    if( m_credits.Active ) m_skippedAhead = true;
     const double lengthMs = SongLengthMs();
     if( !m_trackData || lengthMs <= 0.0 || m_songState == SongState::Idle || m_songState == SongState::Loading || m_songState == SongState::Failed || m_songState == SongState::Finished )
     {
@@ -3090,7 +3104,7 @@ void NoteHighwayCore::SeekTo( double inTimeMs, bool inDrumStart )
     m_clockErrorMs = 0.0;
     m_lastAudioPositionMs = m_currentTrackPack.GetPositionMs();
     m_songClockStamp = std::chrono::steady_clock::now();
-    RearmNotes();
+    if( !m_credits.Active ) RearmNotes();
     if( m_crowdArmed )
     {
         // The notes the seek passed will never be judged: the meter stops waiting for them. Up
@@ -4532,6 +4546,8 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     const float calloutOpacity = m_callout.empty() ? 0.f : std::clamp( 1.f - ( m_calloutAge - kCalloutPopSeconds - kCalloutHoldSeconds ) / kCalloutFadeSeconds, 0.f, 1.f );
 
     ui->ModelSetNumber( kModel, "playing", m_songState != SongState::Idle );
+    ui->ModelSetNumber( kModel, "credits_playing", m_credits.Active );
+    ui->ModelSetNumber( kModel, "credits_continue", m_credits.CanContinue() );
     // The debug panel's scrubber and clock.
     {
         const double lengthMs = SongLengthMs();
@@ -4566,7 +4582,7 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     // The title card shows over the lead-in; the count runs down to the first note, not the
     // song's start, so a long intro doesn't end the countdown long before there's anything to hit.
     // A show's hand-off has neither. A direct finale start also leaves the TV clear.
-    const bool counting = !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing );
+    const bool counting = !m_credits.Active && !m_continued && ( m_songState == SongState::Loading || m_songState == SongState::LeadIn || m_songState == SongState::Playing );
     // (In the player's seconds. A practice loop counts in to its own first note, every pass, and
     // shows the title card only before the first.)
     const double toFirstNoteMs = PlayerMs( ( m_songPractice.IsLooping() ? m_songPractice.FirstSpanNoteMs() : m_countInMs ) - m_songTimeMs );
@@ -4716,6 +4732,67 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
 }
 
 
+void NoteHighwayCore::UpdateCredits( float inDeltaTime )
+{
+    // Leave the kit available for menu navigation. No judgement, crowd meter,
+    // stem ducking, performance log, song payout or results screen for the film.
+    MidiDevice::GetInstance().PumpMessages();
+    if( m_credits.Holding )
+    {
+        const bool visible = m_credits.CanContinue();
+        m_credits.Hold( inDeltaTime );
+        if( !visible && m_credits.CanContinue() && CommandLine::Has( "--highway-log" ) )
+            BRUH( "Finale: Continue ready" );
+        UpdateHud( inDeltaTime );
+        return;
+    }
+    UpdateSongClock( inDeltaTime );
+    const bool playing = m_songState == SongState::Playing;
+    // Keep the same developer transports as the show. Any jump disqualifies
+    // the watch, including one into the final seconds of the album.
+    static const float seek = CommandLine::GetFloat( "--seek", -1.f );
+    static const float skip = CommandLine::GetFloat( "--show-skip", -1.f );
+    if( playing && seek >= 0.f && !m_seekedFromCommandLine )
+    {
+        m_seekedFromCommandLine = true;
+        SeekTo( seek * 1000.0 );
+    }
+    if( playing && skip >= 0.f && !m_skippedAhead && m_songTimeMs > 3000.0 && m_songTimeMs < m_lastNoteMs - skip * 1000.0 - 1000.0 )
+        SeekTo( m_lastNoteMs - skip * 1000.0 );
+
+    m_venueShow.SetPerformance( 0.8f );
+    m_venueShow.Update( VisualTimeMs(), inDeltaTime );
+    GigSession& gig = GigSession::GetInstance();
+    const auto* song = gig.CurrentStorySong();
+    const double endMs = m_lastNoteMs + ( song ? song->OutroSeconds * 1000.0 : 0.0 );
+    if( playing && m_credits.Finish( m_songTimeMs, m_trackData->m_duration * 1000.0, endMs,
+                                   SongLengthMs(), m_currentTrackPack.IsPlaying() ) )
+    {
+        m_currentTrackPack.Stop();
+        const auto* lastCard = m_venueShow.FinaleFrame().Picture;
+        const bool watched = lastCard && lastCard->End && !m_skippedAhead
+            && !CommandLine::Has( "--venue-time" ) && !CommandLine::Has( "--venue-capture-from" )
+            && gig.CurrentTrack() == m_trackIndex && gig.IsCreditsSong();
+        // Save at the end of playback, even if the game is closed on the photograph.
+        if( watched )
+        {
+            auto& profile = PlayerProfile::GetInstance();
+            auto& rules = Progression::GetInstance();
+            if( gig.FinishCredits( profile ) )
+                BandFunds::Earn( profile, rules.Funds().SetPassed, gig.GigName() );
+            if( gig.Passed() )
+            {
+                rules.Evaluate( profile );
+                profile.Save();
+            }
+        }
+        if( CommandLine::Has( "--highway-log" ) )
+            BRUH_FMT( "Finale: holding album at %.3f s, set completed: %d", m_songTimeMs / 1000.0, watched && gig.Passed() );
+    }
+    UpdateHud( inDeltaTime );
+}
+
+
 void NoteHighwayCore::Update( const UpdateContext& context )
 {
 #if USING( ME_DEBUG_PANELS )
@@ -4768,6 +4845,11 @@ void NoteHighwayCore::Update( const UpdateContext& context )
         return;
     }
 
+    if( m_credits.Active )
+    {
+        UpdateCredits( context.GetDeltaTime() );
+        return;
+    }
     // No fail and autoplay are the debug panel's toggles (InGameMenuController; --no-fail and
     // --highway-autoplay start them on).
     if( RmlUiCore* ui = GetEngine().RmlUi )

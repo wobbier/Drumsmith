@@ -12,6 +12,7 @@
 #include "CoreGame/ChartAdvice.h"
 #include "CoreGame/PracticeSession.h"
 #include "CoreGame/CrowdMeter.h"
+#include "CoreGame/CreditsPlayback.h"
 #include "Cores/GuitarHighway.h"
 #include "Engine/DebugPanels.h"
 #include <array>
@@ -324,6 +325,7 @@ private:
 	void ApplySpeed();
 	float UnitsPerSecond() const;
 	void UpdateSongClock( float inDeltaTime );
+	void UpdateCredits( float inDeltaTime );
 	void GatherHits( std::vector<Hit>& outHits );
 	void JudgeHit( const Hit& inHit );
 	void JudgeMisses( double inJudgeTimeMs );
@@ -423,6 +425,7 @@ private:
 	// Capture follows the offline finale's frame clock without playing or scoring the chart.
 	enum class SongState { Idle, Loading, LeadIn, Playing, Failed, Finished, Preview, Capture };
 	SongState m_songState = SongState::Idle;
+	CreditsPlayback m_credits;
 	double m_songTimeMs = 0.0;
 	unsigned int m_lastAudioPositionMs = 0;
 	// The gap to FMOD's position still to close, and the smoothed frame step (UpdateSongClock).

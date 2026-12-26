@@ -1,5 +1,6 @@
 #pragma once
 #include "CoreGame/TrackList.h"
+#include "Venue/FinaleTape.h"
 #include "Venue/VenuePlan.h"
 #include "ECS/EntityHandle.h"
 #include "Math/Vector3.h"
@@ -144,7 +145,9 @@ public:
     static constexpr int kFinaleWide = -3;
     static constexpr int kFinaleOff = -2;
     static constexpr int kFinaleRoom = -1;
-    void SetFinaleShot( int inMember, float inProgress, bool inRight = false, const std::string& inTag = {}, float inFocus = 0.f );
+    void SetFinaleShot( int inMember, float inProgress, bool inRight = false, const std::string& inTag = {}, float inFocus = 0.f,
+        const FinaleTape::View& inTape = {} );
+    const FinaleTape::Cue* CurrentTape() const { return m_finale.Tape.Recording; }
     int StoryShotCount() const { return static_cast<int>( m_storyShots.size() ); }
     bool HasPeakShots() const { return !m_peakSpots.empty(); }
     const EntityHandle& FeedCamera() const { return m_feed; }
@@ -403,6 +406,7 @@ private:
     std::vector<StoryShot> m_storyShots;
     struct FinaleShot
     {
+        FinaleTape::View Tape;
         int Member = kFinaleOff;
         float Progress = 0.f;
         float Focus = 0.f;

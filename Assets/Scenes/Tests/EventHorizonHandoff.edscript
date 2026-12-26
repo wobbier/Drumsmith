@@ -12,7 +12,19 @@ wait-log hand-off to song 4 of 5 | 14000
 wait-log hand-off to song 5 of 5 | 32000
 wait-log to story/campaign_finale/ | 400
 wait-log to finale/wide/ | 5000
+wait-log Finale: holding album | 12000
+wait 4
+ui-assert-visible #album | 1
+ui-assert-visible #finale | 1
+ui-assert-visible #finale-continue | 0
+wait-log Finale: Continue ready | 300
 wait 110
+ui-assert-visible #album | 1
+ui-assert-visible #finale-continue | 1
+ui-assert-focused #finale-continue
+ui-click #finale-continue
+wait-log Finale: returning to hideout | 150
+wait-log labels: GIGS | 3000
 stop
 wait 6
 quit

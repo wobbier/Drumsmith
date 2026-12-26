@@ -41,5 +41,6 @@ private:
     bool m_midiUnplugged = false;
     const char* m_focusTarget = nullptr;
     bool m_resultsFocused = false;   // the results screen got its opening focus
+    bool m_confirmHeld = false;      // ignore key repeats carried into the album's Continue
 };
 ME_REGISTER_COMPONENT( InGameMenuController )

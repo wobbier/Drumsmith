@@ -20,8 +20,18 @@ STORY = Path(content_paths.assets("Progression", "Story.json"))
 EDIT = Path(content_paths.assets("Progression", "StoryFinale.json"))
 PROGRESSION = Path(content_paths.assets("Progression", "Progression.json"))
 SEATS = {"drums": "Drummer", "bass": "Bass", "guitar": "Guitar", "vocals": "Vocals", "keys": "Keys"}
-TEXT = {"Tag", "Land", "Credit", "Label", "Name", "Seat"}
+TEXT = {"Tag", "Land", "Credit", "Label", "Name", "Seat", "Tape"}
 SWITCHES = {"Right", "Wide", "Band", "Silent", "End"}
+# Each recording needs its own room, a fallback camera and a place for its lead.
+TAPES = {
+    "knee-drums": ("Hideout", "garage", "hideout/overview", "bass"),
+    "pile-in": ("Hideout", "rehearsal", "hideout/band", "vocals"),
+    "pool-dare": ("Gig", "backyard-party", "pool-lip", "vocals"),
+    "last-cup": ("Gig", "backyard-party", "tournament", "bass"),
+    "crash-in": ("Gig", "backyard-party", "drum-stool", "drums"),
+    "soundcheck": ("Set", "s08-food-court", "over-the-kit", "guitar"),
+    "stick-check": ("Set", "s09-drive-in", "kit-and-pads", "drums"),
+}
 
 
 def read(path):
@@ -56,7 +66,7 @@ def hideout_markers(tier):
     cameras = [{"Type": "VenueCameraSpot", "Shot": "Wide", "Tag": "hideout/overview"}]
     cameras.extend({"Type": "VenueCameraSpot", "Shot": "Custom", "Tag": "hideout/" + p["Zone"]}
                    for p in parts if p["Type"] == "HideoutZone")
-    return cameras
+    return cameras + [p for p in parts if p["Type"] == "HideoutMember"]
 
 
 def story_camera(camera, flag):
@@ -96,17 +106,24 @@ def validate(edit, story, markers=venue_markers):
                 require(text(card[field]), f"Credits[{key!r}] needs nonempty text for {field}")
     sets, stops = story["Sets"], edit.get("Stops")
     require(isinstance(stops, list) and stops and all(isinstance(s, dict) for s in stops), "expected nonempty Stops")
-    tiers = read(PROGRESSION)["Tiers"]
+    progression = read(PROGRESSION)
+    tiers = progression["Tiers"]
     hideouts = {tier["Id"]: tier for tier in tiers}
+    gigs = {gig["Id"]: gig.get("Venue") for gig in progression["Gigs"]}
     rooms = []
     for booking in sets:
         rooms.extend(campaign_rooms([booking]))
         home = tiers[0]["Id"] if booking is sets[0] else booking.get("MovesInto")
         if home:
             rooms.append((None, 1, home))
+    # The side gig borrows a venue between bookings. It cannot replace any campaign stop.
+    for stop in stops:
+        if "Gig" in stop:
+            require(stop.keys() == {"Gig", "Shots"}, "a side gig requires only Gig and Shots")
+            require(text(stop["Gig"]) and text(gigs.get(stop["Gig"])), f"invalid Gig {stop['Gig']!r}")
     expected = [(booking["Id"] if booking else "Hideout/" + venue, first) for booking, first, venue in rooms]
     order = [(stop.get("Set") if "Set" in stop else "Hideout/" + str(stop.get("Hideout")),
-              stop.get("Song", 1)) for stop in stops]
+              stop.get("Song", 1)) for stop in stops if "Gig" not in stop]
     require(all(type(first) is int for _, first in order), "Song must be a one-based song number")
     require(order == expected, f"Stops must follow campaign order {expected}, got {order}")
     require([s["Hideout"] for s in stops if "Hideout" in s] == list(hideouts),
@@ -119,8 +136,19 @@ def validate(edit, story, markers=venue_markers):
 
     used, portraits = set(), set()
     times = []
-    for (booking, _, venue), stop in zip(rooms, stops):
-        if booking:
+    campaign = iter(rooms)
+    for stop in stops:
+        if "Gig" in stop:
+            venue = gigs[stop["Gig"]]
+            parts = markers(venue)
+            authored = set()
+        elif "Hideout" in stop:
+            _, _, venue = next(campaign)
+            require(stop.keys() == {"Hideout", "Shots"}, f"{venue} requires only Hideout and Shots")
+            parts = hideout_markers(hideouts[venue])
+            authored = set()
+        else:
+            booking, _, venue = next(campaign)
             require("Song" in stop or venue == booking["Venue"], f"{venue} needs a Song override")
             through = stop.get("Through", 0 if "Song" in stop else len(booking["Songs"]))
             require(type(through) is int and 0 <= through <= len(booking["Songs"]), f"{venue} invalid Through")
@@ -128,10 +156,6 @@ def validate(edit, story, markers=venue_markers):
             authored = {flag for song in booking["Songs"] if (song.get("Venue") or booking["Venue"]) == venue
                         for cue in [song, *song.get("Moments", [])]
                         for flag in cue.get("Flags", [])}
-        else:
-            require(stop.keys() == {"Hideout", "Shots"}, f"{venue} requires only Hideout and Shots")
-            parts = hideout_markers(hideouts[venue])
-            authored = set()
         shots = stop.get("Shots")
         require(isinstance(shots, list) and shots, f"{venue} has no Shots")
         cameras = [m for m in parts if m["Type"] == "VenueCameraSpot"]
@@ -142,7 +166,7 @@ def validate(edit, story, markers=venue_markers):
                 f"{venue} invalid starting Flags")
         landed = set()
         for i, shot in enumerate(shots, 1):
-            where = f"{stop.get('Set', 'Hideout')} / {venue} shot {i}"
+            where = f"{stop.get('Set', stop.get('Gig', 'Hideout'))} / {venue} shot {i}"
             require(isinstance(shot, dict), f"{where} must be an object")
             unknown = shot.keys() - TEXT - SWITCHES - {"At", "Delay", "Focus"}
             require(not unknown, f"{where} unknown fields {sorted(unknown)}")
@@ -158,6 +182,19 @@ def validate(edit, story, markers=venue_markers):
             times.append((at, delay, where))
 
             seat, tag, flag = shot.get("Seat"), shot.get("Tag"), shot.get("Land")
+            if "Tape" in shot:
+                tape = shot["Tape"]
+                require(tape in TAPES, f"{where} unknown Tape {tape}")
+                require(shot.keys() <= {"At", "Tag", "Right", "Tape"},
+                        f"{where} Tape allows only At, Tag, Right and Tape")
+                kind, room, fallback, subject = TAPES[tape]
+                require(stop.get(kind) == room and tag == fallback,
+                        f"{where} Tape {tape} requires {kind} {room} and Tag {fallback}")
+                if kind == "Hideout":
+                    require(any(p["Type"] == "HideoutMember" and p.get("Seat") == subject for p in parts),
+                            f"{where} Tape {tape} needs HideoutMember {subject}")
+                else:
+                    require(SEATS[subject] in spots, f"{where} Tape {tape} needs VenueSpot {SEATS[subject]}")
             if "Focus" in shot:
                 focus = shot["Focus"]
                 require(tag and not seat and number(focus) and 0.3 <= focus <= 200, f"{where} invalid Focus")
@@ -172,7 +209,7 @@ def validate(edit, story, markers=venue_markers):
                 require(any(c.get("Shot") == "Wide" for c in cameras), f"{where} missing Wide camera")
             if flag:
                 # The closer's start cue belongs to its opening venue, the first booking's room.
-                require(flag in authored or (at == 0 and flag == "campaign_finale"),
+                require(flag in authored or ("Set" in stop and at == 0 and flag == "campaign_finale"),
                         f"{where} Land {flag} is absent from the booking")
                 # A stunt double can have its own camera cue without another visibility
                 # change. Its seat identifies the credit, the cue supplies the framing.

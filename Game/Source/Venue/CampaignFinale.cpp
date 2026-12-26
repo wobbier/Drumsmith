@@ -1,4 +1,5 @@
 #include "Venue/CampaignFinale.h"
+#include "Venue/FinaleTape.h"
 #include "CoreGame/BandRoster.h"
 #include "CoreGame/Progression.h"
 #include "CLog.h"
@@ -12,8 +13,20 @@ namespace
 {
     bool PrepareStop( const json& entry, const Progression& inCampaign, CampaignFinale::Stop& stop, std::string& outProblem )
     {
-        outProblem = "a stop needs shots and exactly one of Set or Hideout";
-        if( !entry.at( "Shots" ).is_array() || entry["Shots"].empty() || entry.contains( "Set" ) == entry.contains( "Hideout" ) ) return false;
+        outProblem = "a stop needs shots and exactly one of Set, Hideout or Gig";
+        const int sources = entry.contains( "Set" ) + entry.contains( "Hideout" ) + entry.contains( "Gig" );
+        if( sources != 1 || !entry.at( "Shots" ).is_array() || entry["Shots"].empty() ) return false;
+        if( entry.contains( "Gig" ) )
+        {
+            // Borrow only the venue. No setlist, unlock check, story flags or gig results.
+            const auto id = entry.at( "Gig" ).get<std::string>();
+            const auto* gig = inCampaign.FindGig( id );
+            outProblem = "invalid Gig " + id + " (expected a venue and only Gig and Shots)";
+            if( !gig || gig->Venue.empty() || entry.size() != 2 ) return false;
+            stop.Venue = gig->Venue;
+            stop.Stage.Set = "Gig/" + gig->Id;
+            return true;
+        }
         if( entry.contains( "Hideout" ) )
         {
             const auto id = entry.at( "Hideout" ).get<std::string>();
@@ -112,10 +125,25 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
             {
                 Shot shot;
                 shot.At = cut.at( "At" ).get<double>() * scale;
-                outProblem = "shots must start at zero and increase within the recording at " + stop.Booking;
+                outProblem = "shots must start at zero and increase within the recording at " + stop.Stage.Set;
                 if( !std::isfinite( shot.At ) || ( last < 0.0 && shot.At != 0.0 ) || shot.At <= last || shot.At >= duration ) return false;
                 last = shot.At;
                 shot.Tag = cut.value( "Tag", "" );
+                if( cut.contains( "Tape" ) )
+                {
+                    const auto name = cut.at( "Tape" ).get<std::string>();
+                    const auto& room = stop.Stage.Set;
+                    outProblem = "invalid Tape " + name + " or fallback angle in " + room;
+                    for( const auto& cue : FinaleTape::Takes )
+                    {
+                        if( name == cue.Name && room == cue.Room && shot.Tag == cue.Fallback ) shot.Tape = &cue;
+                    }
+                    // Untitled inserts only. A fallback must leave the same cut and story state.
+                    if( !shot.Tape || cut.size() != ( cut.contains( "Right" ) ? 4u : 3u ) ) return false;
+                    BandRoster::Member member;
+                    if( !BandRoster::Find( VenueData::MemberName( shot.Tape->Lead ), inCampaign, inProfile, member ) )
+                        shot.Tape = nullptr;
+                }
                 if( cut.contains( "Focus" ) )
                 {
                     outProblem = "Focus needs a camera tag and a distance between 0.3 and 200 metres";
@@ -131,6 +159,8 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
                 const std::string flag = cut.value( "Land", "" );
                 if( !flag.empty() )
                 {
+                    outProblem = "Land needs a story set at " + stop.Stage.Set;
+                    if( stop.Booking.empty() ) return false;
                     stop.Stage.Flags.erase( flag );
                     if( shot.Tag.empty() ) shot.Tag = "story/" + flag;
                     VenueRegistry::StoryStage::Moment moment;

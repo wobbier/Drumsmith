@@ -8,6 +8,7 @@
 #include "Components/UI/UIDocument.h"
 #include "Components/UI/UISurface.h"
 #include "Config/PlayerProfile.h"
+#include "CoreGame/GigSession.h"
 #include "CoreGame/Progression.h"
 #include "Cores/UI/RmlUiCore.h"
 #include "Global/TrackRadio.h"
@@ -330,7 +331,12 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         if( !card.Booked ) card.Need = progression.Describe( set.Requires, profile );
         card.State = !card.Booked ? "LOCKED" : missing ? "NO CHART" : "BOOKED";
         char text[160];
-        if( set.OneSitting )
+        if( set.OneSitting && GigSession::IsCreditsSong( set, count - 1 ) )
+        {
+            std::snprintf( text, sizeof( text ), "Hit %.0f%% on each of the first %d songs in one sitting. Watch the full credits to unlock the last song.",
+                set.PassAccuracy, count - 1 );
+        }
+        else if( set.OneSitting )
         {
             std::snprintf( text, sizeof( text ), "%d songs %s. Hit %.0f%% on every song. Miss the mark and the run ends with nothing kept.",
                 count, set.Continuous ? "in one continuous show" : "in one sitting", set.PassAccuracy );

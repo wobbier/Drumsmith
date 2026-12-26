@@ -44,7 +44,14 @@ public:
     static bool KeyHandAt( const std::vector<VenueData::SpanData>& inKeys, double inSeconds, float& outKey, float& outPress );
     // The characters (People::kPeople indices) no member on stage is: the crowd's.
     std::vector<int> SpareModels() const;
-    void Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, const Vector3& inWind = {} );
+    // Look up from an instrument at a nearby friend. Target is in venue space.
+    struct Glance
+    {
+        int Player = -1;
+        Vector3 Target;
+        float Weight = 0.f;
+    };
+    void Update( double inSeconds, float inDeltaTime, float inCrowdEnergy, const Vector3& inWind = {}, const Glance* inGlance = nullptr );
     // Story mode's hold on the band (VenueShow's band_ story flags). The pose moves each member,
     // instrument and all, off their spot: Hidden (gone: posed figures stand in), Falling
     // (tumbling, each their own way), Rising (lifted off the floor and away), Down (on their

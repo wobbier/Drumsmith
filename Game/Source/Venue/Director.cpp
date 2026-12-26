@@ -40,6 +40,7 @@ namespace
     constexpr double kStoryCutGuard = 1.2;
     constexpr float kOwnCutGuard = 2.f;
     constexpr const char* kFinaleLook = "finale";
+    constexpr const char* kTapeLook = "finale_tape";
     // A cut's name while its camera spot isn't on show and its plain shot is taken instead.
     constexpr const char* kHiddenSpotSuffix = " (spot hidden)";
     // The lens's stops for a close subject, at their most (Director::ApplyFocus).
@@ -1744,6 +1745,14 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
     {
     case Framing::Finale:
     {
+        if( const auto& tape = m_finale.Tape; tape.Recording )
+        {
+            outEye = tape.Eye;
+            outTarget = tape.Target;
+            outFov = tape.Fov;
+            if( outRoll ) *outRoll = tape.Roll;
+            return;
+        }
         if( subject >= 0 )
         {
             const auto portrait = FinaleCamera::Portrait( m_plan, subject, m_band->HeadOf( subject ), m_band->ChestOf( subject ),
@@ -2336,6 +2345,19 @@ Director::Grade Director::GradeFor( const std::string& inLook )
 {
     // Rock Band's post-processing looks, as the engine's grading can make them.
     Grade grade;
+    if( inLook == kTapeLook )
+    {
+        // The band's little wide camera, kept at game resolution. No guest date stamp,
+        // interlacing, render-target rebuild or stepped venue clock for a short insert.
+        grade.Temperature = 0.12f;
+        grade.Contrast = 1.10f;
+        grade.Saturation = 1.08f;
+        grade.Exposure = 0.38f;
+        grade.Bloom = 0.85f;
+        grade.Vignette = 0.28f;
+        grade.Grain = 0.055f;
+        return grade;
+    }
     if( inLook == kFinaleLook )
     {
         // Carry the same print through all the rooms. A trace of the concert LUT gives
@@ -2755,6 +2777,7 @@ float Director::LensFor( const Plan& inPlan )
     case Framing::Neck: return 0.6f;
     case Framing::CrowdPov: return 0.8f;
     case Framing::Arrival: return inPlan.Handheld ? 0.6f : 0.f;
+    case Framing::Finale: return inPlan.Handheld ? 0.48f : 0.f;
     default: return 0.f;
     }
 }
@@ -2899,7 +2922,8 @@ void Director::ApplyCloseGlow( const Vector3& inEye, const Vector3& inTarget, fl
 }
 
 
-void Director::SetFinaleShot( int inMember, float inProgress, bool inRight, const std::string& inTag, float inFocus )
+void Director::SetFinaleShot( int inMember, float inProgress, bool inRight, const std::string& inTag, float inFocus,
+    const FinaleTape::View& inTape )
 {
     // A seat on a story move identifies the name only. The singer on the truck is
     // an authored stunt double, while the playing singer's driver spot is hidden.
@@ -2908,6 +2932,7 @@ void Director::SetFinaleShot( int inMember, float inProgress, bool inRight, cons
     m_finale.Focus = inFocus;
     m_finale.Right = inRight;
     m_finale.Tag = inTag;
+    m_finale.Tape = inTape;
 }
 
 
@@ -2916,7 +2941,16 @@ bool Director::ChooseFinale( Plan& outPlan )
     // Missing or temporarily hidden coverage leaves the active venue directing the scene.
     // Look in the arrival path too, which Build separates from the ordinary cut list.
     if( m_finale.Member == kFinaleOff ) return false;
-    if( m_finale.Member >= 0 )
+    if( const auto* tape = CurrentTape() )
+    {
+        // The hand and lens share a path. Easing it again would let go of the camera.
+        outPlan.Bolted = true;
+        outPlan.Handheld = true;
+        outPlan.Eyes = true;
+        m_shotName = "finale/tape/";
+        m_shotName += tape->Name;
+    }
+    else if( m_finale.Member >= 0 )
     {
         if( !m_band || !m_band->HasMember( m_finale.Member ) ) return false;
         outPlan.Subjects = { m_finale.Member };
@@ -3238,6 +3272,13 @@ void Director::Update( double inSeconds, float inDeltaTime )
         // sees, which leaves a wide shot as it was and eases the bend off down a zoom (a crash
         // zoom ends near straight). At that bend the middle keeps the framed scale exactly.
         const float aspect = m_main->HasComponent<Camera>() ? m_main->GetComponent<Camera>().GetAspectRatio() : 16.f / 9.f;
+        // Keep both ends of the sofa on a narrower screen. Backing up would separate
+        // the lens from the singer's hand, so keep the horizontal coverage down to 4:3.
+        if( CurrentTape() && aspect < 16.f / 9.f )
+        {
+            const float widen = ( 16.f / 9.f ) / std::max( aspect, 4.f / 3.f );
+            fov = 2.f * std::atan( std::tan( fov * 0.5f * kPi / 180.f ) * widen ) * 180.f / kPi;
+        }
         const float diagonal = std::tan( fov * 0.5f * kPi / 180.f ) * std::sqrt( aspect * aspect + 1.f );
         lens = std::min( lens, diagonal / Moonlight::PostProcessSettings::LensDistortionAngle( 1.f ) );
         fov = 2.f * std::atan( std::tan( fov * 0.5f * kPi / 180.f ) * Moonlight::PostProcessSettings::LensDistortionZoom( lens ) ) * 180.f / kPi;
@@ -3275,6 +3316,7 @@ void Director::Update( double inSeconds, float inDeltaTime )
         // The front-end overview already composes the entire room. Panning it like a
         // portrait would lose the sofa and the members sitting on its outside edge.
         const float lead = plan.Frame == Framing::Story ? m_storyShots[plan.Variant].Lead
+            : CurrentTape() ? side * m_finale.Tape.Lead
             : StartsWith( m_finale.Tag, "hideout/" ) ? 0.f
             : m_finale.Member == kFinaleWide ? side * 0.58f : side;
         const float want = portrait ? lead : lead * m_highwayShown;
@@ -3490,18 +3532,31 @@ void Director::Update( double inSeconds, float inDeltaTime )
     std::string lookName = !forcedLook.empty() ? forcedLook : look ? look->m_name : std::string();
     if( forcedLook.empty() && m_finale.Member != kFinaleOff )
     {
-        lookName = kFinaleLook;
+        lookName = CurrentTape() ? kTapeLook : kFinaleLook;
     }
     else if( forcedLook.empty() && plan.Device > 0 )
     {
         // Found footage: the picture is the device the clip is shot on.
         lookName = plan.Device == 2 ? kPhoneLook : kCamcorderLook;
     }
-    if( lookName != m_lookName || m_lookName.empty() )
+    if( lookName != m_lookName || m_lookName.empty() || ( cut && lookName == kTapeLook ) )
     {
         m_lookName = lookName;
         m_gradeTarget = GradeFor( lookName );
-        if( lookName == kFinaleLook ) m_grade = m_gradeTarget;
+        if( lookName == kTapeLook && CurrentTape() )
+        {
+            m_gradeTarget.Exposure += m_finale.Tape.Exposure;
+            // The yard is lit from behind. Use the little light above the
+            // camcorder, with a lower setting for the cup right at the lens.
+            switch( CurrentTape()->Bit )
+            {
+                case FinaleTape::Action::PoolDare: m_gradeTarget.Light = 1.4f; break;
+                case FinaleTape::Action::LastCup:  m_gradeTarget.Light = 2.0f; break;
+                case FinaleTape::Action::CrashIn:  m_gradeTarget.Light = 5.5f; break;
+                default: break;
+            }
+        }
+        if( lookName == kFinaleLook || lookName == kTapeLook ) m_grade = m_gradeTarget;
     }
     ApplyGrade( inDeltaTime );
     ApplyVideo( inSeconds, clipAge, eye, target );

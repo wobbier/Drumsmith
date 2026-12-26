@@ -1,5 +1,6 @@
 #include "Venue/VenueShow.h"
 #include "Venue/FinaleAlbum.h"
+#include "Venue/FinaleTapeMotion.h"
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Venue/VenueLayout.h"
 #include "Venue/VenueDisplay.h"
@@ -20,6 +21,7 @@
 #include "CoreGame/Progression.h"
 #include "Core/CommandLine.h"
 #include "Engine/Engine.h"
+#include "Engine/PlayerSettings.h"
 #include "Engine/World.h"
 #include "Graphics/DynamicSky.h"
 #include "Graphics/Texture.h"
@@ -29,6 +31,7 @@
 #include "Resource/ResourceCache.h"
 #include "Dementia.h"
 #include "CLog.h"
+#include "Venue/FinaleParty.h"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -139,6 +142,7 @@ struct VenueShow::Montage
         Band Players;
         Crowd Audience;
         std::vector<Figure> Figures;
+        std::unique_ptr<FinaleTape::Party> Party;
         size_t NextFigure = 0;
         enum class Phase { Read, Cast, Figures, Rows, Stands, Ready };
         Phase Step = Phase::Read;
@@ -152,6 +156,8 @@ struct VenueShow::Montage
     };
     CampaignFinale Edit;
     CampaignFinale::Frame Frame;
+    Band::Glance Glance;
+    std::unique_ptr<FinaleTape::Party> Party;
     FinaleAlbum Album;
     double PreviousSeconds = 0.;
     std::unique_ptr<Room> Next;
@@ -504,7 +510,9 @@ void VenueShow::Build( World& inWorld, const TrackData& inTrack, const EntityHan
             m_montage = std::move( reel );
         }
     }
-    if( !Wanted( inTrack ) )
+    // This film is the whole screen. The gameplay venue preference only
+    // controls what is rendered behind a playable highway.
+    if( !Wanted( inTrack ) && !( m_montage && m_presentation == Presentation::VenueOnly ) )
     {
         return;
     }
@@ -723,6 +731,36 @@ namespace
 }
 
 
+FinaleTape::View VenueShow::FrameTape( const FinaleTape::Cue& inCue, float inProgress )
+{
+    auto view = FinaleTape::Sample( inCue, inProgress );
+    if( m_montage->Party ) return m_montage->Party->Act( &inCue, inProgress ) ? view : FinaleTape::View{};
+    if( inCue.Bit == FinaleTape::Action::KneeDrums || inCue.Bit == FinaleTape::Action::PileIn )
+    {
+        // A hideout hire sits under the room's marker, away from their instrument.
+        for( auto& figure : m_figures )
+        {
+            const auto* seat = figure.Entity ? figure.Entity->TryGetComponent<HideoutMember>() : nullptr;
+            if( !seat || BandRoster::StageMember( seat->Seat ) != inCue.Lead ) continue;
+            if( !VenueDisplay::Active( figure.Entity, true ) || !figure.Body.IsReady() ) return {};
+            auto& mark = figure.Entity->GetComponent<Transform>();
+            view.Eye = mark.TransformPoint( view.Eye ) - VenueLayout::kVenueOrigin;
+            view.Target = mark.TransformPoint( view.Target ) - VenueLayout::kVenueOrigin;
+            return view;
+        }
+        return {};
+    }
+    if( !m_band.HasMember( inCue.Lead ) ) return {};
+    // TurnOffset expects a player facing the audience (-Z). Flip the local X and Z first.
+    const auto place = [&]( const Vector3& point ) {
+        return m_plan.SpotOf( inCue.Lead ).Feet + m_plan.TurnOffset( inCue.Lead, { -point.x, point.y, -point.z } );
+    };
+    view.Eye = place( view.Eye );
+    view.Target = place( view.Target );
+    return view;
+}
+
+
 void VenueShow::UpdateFinale( double inSeconds )
 {
     auto& reel = *m_montage;
@@ -736,6 +774,7 @@ void VenueShow::UpdateFinale( double inSeconds )
     const auto& stops = reel.Edit.Stops();
     const int wanted = reel.Edit.StopAt( inSeconds );
     reel.Frame = reel.Edit.At( inSeconds );
+    reel.Glance = {};
     if( !m_root ) return; // Venue off. The titles still run.
     reel.Album.Develop();
 
@@ -791,6 +830,11 @@ void VenueShow::UpdateFinale( double inSeconds )
             case Room::Phase::Cast:
                 CastBand( next.Players, next.Plan, m_venue, stop.Stage, BandRoster::Members( Progression::GetInstance(), PlayerProfile::GetInstance() ) );
                 next.Players.Build( next.Kit, &next.Root->GetComponent<Transform>(), next.Plan, m_venue, m_track->m_noteData, m_beats, m_bpm );
+                if( stop.Stage.Set == "Gig/backyard-party" )
+                {
+                    next.Party = std::make_unique<FinaleTape::Party>();
+                    next.Party->Build( next.Kit, next.Root->GetComponent<Transform>() );
+                }
                 next.Step = Room::Phase::Figures;
                 break;
             case Room::Phase::Figures:
@@ -836,6 +880,7 @@ void VenueShow::UpdateFinale( double inSeconds )
                     m_band = std::move( next.Players );
                     m_crowd = std::move( next.Audience );
                     m_figures = std::move( next.Figures );
+                    reel.Party = std::move( next.Party );
                     m_root->SetActive( true );
                     BuildShow( *m_world, *m_track, highway, next.Plan, true );
                     if( const auto& incoming = m_director.MainCamera(); incoming && !output.IsZero() )
@@ -861,11 +906,17 @@ void VenueShow::UpdateFinale( double inSeconds )
     const auto& shot = *reel.Frame.Picture;
     if( wanted != reel.Live || ( shot.Member >= 0 && !m_band.HasMember( shot.Member ) ) )
     {
+        if( reel.Party ) reel.Party->Act( nullptr, 0.f );
         if( !shot.Independent ) reel.Frame.Opacity = 0.f;
         m_director.SetFinaleShot( Director::kFinaleRoom, 0.f );
         return;
     }
-    m_director.SetFinaleShot( shot.Wide ? Director::kFinaleWide : shot.Member, reel.Frame.Progress, shot.Right, shot.Tag, shot.Focus );
+    static const bool original = CommandLine::Has( "--finale-no-tape" ) || CommandLine::Has( "--venue-shot" );
+    const bool record = shot.Tape && !original && PlayerSettings::Get().GetDocument().at( "Accessibility" ).at( "ReduceMotion" ) != true;
+    if( !record && reel.Party ) reel.Party->Act( nullptr, 0.f );
+    const auto tape = record ? FrameTape( *shot.Tape, reel.Frame.Progress ) : FinaleTape::View{};
+    if( tape.Recording && tape.Glance > 0.f ) reel.Glance = { tape.Recording->Lead, tape.Eye, tape.Glance };
+    m_director.SetFinaleShot( shot.Wide ? Director::kFinaleWide : shot.Member, reel.Frame.Progress, shot.Right, shot.Tag, shot.Focus, tape );
 }
 
 
@@ -918,6 +969,11 @@ void VenueShow::BuildShow( World& inWorld, const TrackData& inTrack, const Entit
         m_band.Build( m_kit, &root, m_plan, m_venue, inTrack.m_noteData, m_beats, m_bpm );
         if( m_montage )
         {
+            if( Stage().Set == "Gig/backyard-party" )
+            {
+                m_montage->Party = std::make_unique<FinaleTape::Party>();
+                m_montage->Party->Build( m_kit, root );
+            }
             m_montage->House = std::make_unique<VenueKit>();
             m_montage->House->Begin( inWorld );
         }
@@ -1578,7 +1634,7 @@ void VenueShow::Update( double inSongTimeMs, float inDeltaTime )
     UpdateMoods( inDeltaTime );
     CarrySpots( inDeltaTime );
     UpdateHolds();
-    m_band.Update( seconds, inDeltaTime, CrowdUp() ? m_crowd.Energy() : 0.6f, m_windVelocity );
+    m_band.Update( seconds, inDeltaTime, CrowdUp() ? m_crowd.Energy() : 0.6f, m_windVelocity, m_montage ? &m_montage->Glance : nullptr );
     m_lyricBoard.Update( seconds );
     m_director.SetHype( m_hype );
     // How much of the highway is over the picture, for the story shots that turn their subject
@@ -3200,6 +3256,10 @@ void VenueShow::UpdateFigures( double inSeconds, float inDeltaTime )
         pose.SeatHeight = marker->SeatHeight;
         pose.Arms = { arm( marker->LeftArm ), arm( marker->RightArm ) };
         pose.Legs = { leg( marker->LeftLeg ), leg( marker->RightLeg ) };
+        if( const auto* tape = m_director.CurrentTape(); tape && figure.Entity->HasComponent<HideoutMember>() )
+        {
+            FinaleTape::Pose( tape->Bit, static_cast<int>( marker->As ) - 1, m_montage->Frame.Progress, pose );
+        }
         figure.Posed = true;
         handsOn = handsOn || ( marker->LeftArm.Reach && marker->LeftArm.OnChest ) || ( marker->RightArm.Reach && marker->RightArm.OnChest );
     }

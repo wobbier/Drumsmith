@@ -117,6 +117,20 @@ const ProgressionStorySong* GigSession::CurrentStorySong() const
 }
 
 
+bool GigSession::IsCreditsSong( const ProgressionStorySet& inSet, int inSong )
+{
+    if( !inSet.Credits || inSong < 0 || inSong != static_cast<int>( inSet.Songs.size() ) - 1 ) return false;
+    const auto& flags = inSet.Songs[inSong].Flags;
+    return std::find( flags.begin(), flags.end(), "campaign_finale" ) != flags.end();
+}
+
+
+bool GigSession::IsCreditsSong() const
+{
+    return IsStory() && IsCreditsSong( m_storySet, m_song );
+}
+
+
 std::string GigSession::StoryVersion( int inTrackIndex ) const
 {
     if( !IsStory() )
@@ -340,7 +354,7 @@ bool GigSession::SongBeaten( const GigSongRun& inRun, const ProgressionStorySet&
 
 bool GigSession::SongBeaten( const GigSongRun& inRun ) const
 {
-    return IsStory() && SongBeaten( inRun, m_storySet );
+    return IsStory() && !IsCreditsSong() && SongBeaten( inRun, m_storySet );
 }
 
 
@@ -383,7 +397,7 @@ bool GigSession::StartOver( const PlayerProfile& inProfile )
 
 bool GigSession::RecordSong( int inTrackIndex, const GigSongRun& inRun )
 {
-    if( !m_active || inTrackIndex != CurrentTrack() )
+    if( !m_active || inTrackIndex != CurrentTrack() || IsCreditsSong() )
     {
         return false;
     }
@@ -415,6 +429,22 @@ bool GigSession::RecordSong( int inTrackIndex, double inAccuracy )
     GigSongRun run;
     run.Accuracy = inAccuracy;
     return RecordSong( inTrackIndex, run );
+}
+
+
+bool GigSession::FinishCredits( PlayerProfile& ioProfile )
+{
+    // A debug jump can reach the film with songs missing. Check the actual run even
+    // with the locks off. Never bank partial progress for a failed or skipped sitting.
+    if( !IsCreditsSong() || m_sittingFailed || std::find( m_beaten.begin(), m_beaten.end() - 1, false ) != m_beaten.end() - 1 )
+    {
+        return false;
+    }
+    m_beaten[m_song] = true;
+    // Complete banks all OneSitting flags together. Other sets normally write each
+    // flag in Bank, which requires a score and so cannot be used for this slot.
+    if( !m_oneSitting ) ioProfile.Story[m_gigId].SetBeaten( m_song );
+    return Complete( ioProfile );
 }
 
 
@@ -456,16 +486,17 @@ bool GigSession::SetDone() const
 
 double GigSession::AverageAccuracy() const
 {
-    if( m_accuracy.empty() )
+    const int scored = SongCount() - ( IsStory() && IsCreditsSong( m_storySet, SongCount() - 1 ) ? 1 : 0 );
+    if( scored == 0 )
     {
         return 0.0;
     }
     double sum = 0.0;
-    for( double accuracy : m_accuracy )
+    for( int i = 0; i < scored; ++i )
     {
-        sum += std::max( 0.0, accuracy );
+        sum += std::max( 0.0, m_accuracy[i] );
     }
-    return sum / static_cast<double>( m_accuracy.size() );
+    return sum / static_cast<double>( scored );
 }
 
 

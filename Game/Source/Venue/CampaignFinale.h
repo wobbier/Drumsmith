@@ -5,6 +5,7 @@
 
 class PlayerProfile;
 class Progression;
+namespace FinaleTape { struct Cue; }
 
 // The edit references the bookings, never copies their sets. Times below are in the playing
 // recording's seconds. Scene readiness lives in VenueShow, separate from the transport, so a
@@ -18,6 +19,7 @@ public:
         double Delay = 0.0;
         float Focus = 0.f; // metres down a spot's optical axis, zero for the usual focus
         std::string Tag;
+        const FinaleTape::Cue* Tape = nullptr;
         std::string Credit;
         std::string Label;
         std::string Role;
@@ -32,11 +34,11 @@ public:
 
     struct Stop
     {
-        std::string Booking;
+        std::string Booking; // story set id, empty for hideout and side gig memories
         std::string Venue;
         // Only a front-end memory uses a tier's scene directly, outside the venue registry.
         std::string HideoutScene;
-        VenueRegistry::StoryStage Stage;
+        VenueRegistry::StoryStage Stage; // Set identifies the take's room, including Hideout/ and Gig/ ids
         std::vector<Shot> Shots;
         double At() const { return Shots.front().At; }
     };

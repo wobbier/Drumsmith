@@ -1,6 +1,7 @@
 """Check the live edit and ensure edits that silently lose a shot or credit are caught."""
 from copy import deepcopy
 import unittest
+from unittest.mock import patch
 
 if __package__:
     from . import validate_finale as finale
@@ -14,6 +15,7 @@ class FinaleEdit(unittest.TestCase):
         cls.story = finale.read(finale.STORY)
         cls.original = finale.read(finale.EDIT)
         cls.rooms = {venue: finale.venue_markers(venue) for _, _, venue in finale.campaign_rooms(cls.story["Sets"])}
+        cls.rooms["Backyard"] = finale.venue_markers("Backyard")
 
     def setUp(self):
         self.edit = deepcopy(self.original)
@@ -26,6 +28,64 @@ class FinaleEdit(unittest.TestCase):
 
     def test_shipped_edit(self):
         self.assertEqual(self.check(), sum(len(s["Shots"]) for s in self.stops))
+
+    def test_tapes_can_fall_back_to_the_original_edit(self):
+        tapes = [cut for stop in self.stops for cut in stop["Shots"] if "Tape" in cut]
+        self.assertEqual([cut.pop("Tape") for cut in tapes], [
+            "knee-drums", "pile-in", "pool-dare", "last-cup", "crash-in", "soundcheck", "stick-check"
+        ])
+        self.check()
+
+    def test_backyard_is_a_detour_between_rehearsal_and_food_court(self):
+        self.assertEqual([s["Gig"] for s in self.stops if "Gig" in s], ["backyard-party"])
+        i = next(i for i, s in enumerate(self.stops) if "Gig" in s)
+        self.assertEqual(self.stops[i - 1]["Hideout"], "rehearsal")
+        self.assertEqual(self.stops[i + 1]["Set"], "s08-food-court")
+        party = self.stops[i]
+        times = [cut["At"] for cut in party["Shots"]] + [self.stops[i + 1]["Shots"][0]["At"]]
+        self.assertEqual(len(times), 4)
+        for start, end in zip(times, times[1:]):
+            self.assertGreaterEqual(end - start, 2.3 - 1e-6)
+        for changes in ({"Song": 1}, {"Set": "s08-food-court"}, {"Flags": []}, {"Through": 0}):
+            with self.subTest(changes=changes), patch.dict(party, changes):
+                with self.assertRaisesRegex(ValueError, "only Gig and Shots"):
+                    self.check()
+        with patch.dict(party, Gig="unknown"):
+            with self.assertRaisesRegex(ValueError, "invalid Gig"):
+                self.check()
+        self.stops.pop(i)
+        self.check()  # Removing this insert leaves the campaign order intact.
+
+    def test_tapes_require_their_own_room_and_fallback_without_other_directions(self):
+        garage = next(s["Shots"][0] for s in self.stops if s.get("Hideout") == "garage")
+        for changes in ({"Tape": "unknown"}, {"Tape": True}, {"Tape": ""}, {"Tag": "hideout/band"},
+                        {"Seat": "bass"}, {"Name": "A title"}, {"Wide": False}, {"Land": "flag"},
+                        {"Credit": "home"}, {"Delay": 0}, {"Focus": 1}):
+            with self.subTest(changes=changes), patch.dict(garage, changes):
+                with self.assertRaisesRegex(ValueError, "Tape"):
+                    self.check()
+        studio = next(s["Shots"][0] for s in self.stops if s.get("Hideout") == "studio")
+        studio["Tape"] = "knee-drums"  # Same fallback camera, wrong room.
+        with self.assertRaisesRegex(ValueError, "requires Hideout garage"):
+            self.check()
+        studio.pop("Tape")
+        garage.pop("Tag")
+        with self.assertRaisesRegex(ValueError, "Tag hideout/overview"):
+            self.check()
+
+    def test_tape_needs_the_lead_marker_even_with_a_valid_fallback(self):
+        for venue, lead in (("StoryFoodCourt", "Guitar"), ("StoryDriveIn", "Drummer"), ("Backyard", "Bass")):
+            rooms = {**self.rooms, venue: [m for m in self.rooms[venue] if m.get("Member") != lead]}
+            with self.assertRaisesRegex(ValueError, f"needs VenueSpot {lead}"):
+                self.check(rooms)
+        markers = finale.hideout_markers
+        for seat in ("bass", "vocals"):
+            def without_lead(tier):
+                return [m for m in markers(tier) if m.get("Seat") != seat]
+
+            with patch.object(finale, "hideout_markers", without_lead):
+                with self.assertRaisesRegex(ValueError, f"needs HideoutMember {seat}"):
+                    self.check()
 
     def test_opening_closeups_need_a_camera_and_a_focus_distance(self):
         self.assertEqual(self.stops[0]["Through"], 0)

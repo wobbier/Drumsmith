@@ -14,6 +14,7 @@
 #include "CoreGame/TrackList.h"
 #include "CoreGame/ChartAdvice.h"
 #include "CoreGame/BeatGrid.h"
+#include "CoreGame/GigSession.h"
 #include "CoreGame/Progression.h"
 #include "CoreGame/PracticeSession.h"
 #include "Events/GameEvents.h"
@@ -836,17 +837,23 @@ void TrackListMenuController::VerifyTracks()
         if( !place.InCampaign() ) continue;
         Lock& lock = m_locks[i];
         const std::string where = place.Set->Name + ", song " + std::to_string( place.Song + 1 );
+        const bool credits = GigSession::IsCreditsSong( *place.Set, place.Song );
         if( progression.SongPlayable( place ) )
         {
             lock.State = 2;
-            lock.Text = "Campaign: " + where + ( place.Beaten ? " (beaten)" : " (open by --unlock-all)" );
+            const char* completed = credits ? " (credits complete)" : " (beaten)";
+            lock.Text = "Campaign: " + where + ( place.Beaten ? completed : " (open by --unlock-all)" );
             continue;
         }
         lock.State = 1;
         lock.Line = TrackRadioUtils::LockedLine( place );
         lock.NextUp = progression.CampaignNextUp( place, profile );
         lock.Text = lock.Line;
-        if( lock.NextUp )
+        if( credits )
+        {
+            lock.Text += " The credits roll at the end of " + place.Set->Name + ".";
+        }
+        else if( lock.NextUp )
         {
             lock.Text += " It is your next song in the campaign: practise it here, or play it at the gig.";
         }

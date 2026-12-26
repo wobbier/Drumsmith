@@ -23,6 +23,7 @@ wait 24
 ui-assert-visible #finale | 1
 ui-assert-text #finale-label | BASS
 wait-log Finale: Hideout/garage live | 400
+wait-log to finale/tape/knee-drums | 50
 wait-log Finale: StoryLegion live | 400
 wait-log Finale: StoryRollerRink live | 400
 wait-log to finale/guitar | 400
@@ -30,11 +31,18 @@ wait 24
 ui-assert-text #finale-label | GUITAR
 wait-log Finale: StoryRadioStation live | 400
 wait-log Finale: Hideout/rehearsal live | 400
+wait-log to finale/tape/pile-in | 50
+wait-log Finale: Backyard live | 100
+wait-log to finale/tape/pool-dare | 50
+wait-log to finale/tape/last-cup | 50
+wait-log to finale/tape/crash-in | 50
 wait-log Finale: StoryFoodCourt live | 400
+wait-log to finale/tape/soundcheck | 200
 wait-log Finale: StorySavior live | 400
 wait-log to story/daybreak/ | 400
 wait-log Finale: StoryDriveIn live | 400
 # A drive-in without a hired keyboardist uses the beam cutaway.
+wait-log to finale/tape/stick-check | 200
 wait-log Finale: StorySteelMill live | 400
 wait-log Finale: StoryHighway live | 400
 wait-log to story/hood_surf/ | 100

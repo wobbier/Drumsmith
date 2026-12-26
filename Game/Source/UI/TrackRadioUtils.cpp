@@ -283,6 +283,10 @@ std::string TrackRadioUtils::LockedLine( const ProgressionCampaignSong& inPlace 
     {
         return std::string();
     }
+    if( GigSession::IsCreditsSong( *inPlace.Set, inPlace.Song ) )
+    {
+        return "Watch the campaign credits to the end to unlock this song.";
+    }
     return "On the radio. Beat it in the campaign to play it: " + inPlace.Set->Name + ", song " + std::to_string( inPlace.Song + 1 ) + ".";
 }
 

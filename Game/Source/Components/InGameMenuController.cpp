@@ -274,7 +274,7 @@ void InGameMenuController::Update( float inDeltaTime )
     {
         ui->ModelEnsure( "in_game" );
         for( const char* event : { "resume", "options", "back", "exit", "save", "audio_delay", "video_delay", "highway_speed", "retry", "retry_drums", "debug_nofail", "debug_autoplay", "debug_guitar_autoplay", "debug_plain", "debug_highway", "debug_empty_meter", "debug_seek", "master_volume", "cal_apply", "metronome", "gig_next", "gig_leave", "practise",
-            "practice_open", "practice_back", "practice_go", "practice_speed", "practice_section", "practice_whole", "practice_restart", "practice_pitch", "practice_setup_again",
+            "finale_continue", "practice_open", "practice_back", "practice_go", "practice_speed", "practice_section", "practice_whole", "practice_restart", "practice_pitch", "practice_setup_again",
             "set_step", "player_step", "set_open", "set_close", "opt_tab", "opt_enter" } )
             ui->ModelRegisterEvent( "in_game", event );
         ui->ModelSetString( "in_game", "status", "" );
@@ -319,7 +319,7 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetString( "in_game", "finale_also", "" );
         ui->ModelSetString( "in_game", "finale_alpha", "0" );
         ui->ModelSetString( "in_game", "finale_lift", "translateY(0vh)" );
-        for( const char* key : { "finale_active", "finale_shown", "finale_right", "finale_end", "finale_long" } )
+        for( const char* key : { "finale_active", "finale_shown", "finale_right", "finale_end", "finale_long", "credits_playing", "credits_continue" } )
             ui->ModelSetNumber( "in_game", key, 0 );
         ui->ModelSetString( "in_game", "midi_notice", "" );
         // Song practice's panel (OpenPracticePanel).
@@ -349,17 +349,19 @@ void InGameMenuController::Update( float inDeltaTime )
         }
     }
     // On the results screen Escape leaves for the library instead of pausing.
-    const bool finished = ui->ModelGetNumber( "in_game", "finished" ) != 0;
+    const bool credits = ui->ModelGetNumber( "in_game", "credits_playing" ) != 0;
+    const bool canContinue = credits && !m_paused && ui->ModelGetNumber( "in_game", "credits_continue" ) != 0;
+    const bool finished = !credits && ui->ModelGetNumber( "in_game", "finished" ) != 0;
     // The results open with the way onward focused, so one accept (Enter, a gamepad's South, the
     // snare) carries on: after a campaign song that wasn't beaten, that is PRACTISE IT. Whichever
     // of these the screen is showing, in this order.
-    if( !finished )
+    if( !finished && !canContinue )
     {
         m_resultsFocused = false;
     }
     else if( !m_resultsFocused )
     {
-        for( const char* id : { "results-gig-next", "results-practise", "results-continue", "results-lessons", "results-gig-leave", "calibration-apply", "calibration-retry" } )
+        for( const char* id : { "finale-continue", "results-gig-next", "results-practise", "results-continue", "results-lessons", "results-gig-leave", "calibration-apply", "calibration-retry" } )
         {
             for( const auto& loaded : ui->GetLoadedDocuments() )
             {
@@ -371,6 +373,30 @@ void InGameMenuController::Update( float inDeltaTime )
             }
         }
     }
+    if( credits )
+    {
+        // The controller and kit send discrete presses. Keyboard auto-repeat can carry
+        // a held key across the reveal, so wait for that key to come up first.
+        Input& input = GetEngine().GetInput();
+        const bool down = input.IsKeyDown( KeyCode::Enter ) || input.IsKeyDown( KeyCode::Space );
+        if( canContinue )
+        {
+            bool accept = input.WasKeyPressed( KeyCode::Enter ) || input.WasKeyPressed( KeyCode::Space );
+            for( std::string event; !( event = ui->ModelPollEvent( "in_game" ) ).empty(); )
+            {
+                if( event == "finale_continue" ) accept = true;
+            }
+            if( accept && !m_confirmHeld )
+            {
+                if( CommandLine::Has( "--highway-log" ) ) BRUH( "Finale: returning to hideout" );
+                LeaveGig();
+                return;
+            }
+            if( !down ) m_confirmHeld = false;
+            return;
+        }
+        m_confirmHeld = down;
+    }
     // The kit was unplugged mid-song (MidiDevice::Poll): pause rather than let the notes go by.
     // It is opened again by itself when it comes back; the pause menu says which.
     const bool unplugged = MidiDevice::GetInstance().IsUnplugged();
@@ -380,7 +406,7 @@ void InGameMenuController::Update( float inDeltaTime )
         if( unplugged )
         {
             ui->ModelSetString( "in_game", "midi_notice", "Your MIDI device was unplugged. Plug it back in to carry on." );
-            if( !finished && ui->ModelGetNumber( "in_game", "playing" ) != 0 )
+            if( !credits && !finished && ui->ModelGetNumber( "in_game", "playing" ) != 0 )
             {
                 SetPaused( true );
             }
@@ -421,7 +447,7 @@ void InGameMenuController::Update( float inDeltaTime )
     const bool calibration = ui->ModelGetNumber( "in_game", "calibration" ) != 0;
     const bool gig = GigSession::GetInstance().IsActive() && ui->ModelGetNumber( "in_game", "gig" ) != 0;
     const NoteHighwayCore* current = HighwayCore();
-    const bool canRetryDrums = current && current->CanRetryAtDrums();
+    const bool canRetryDrums = !credits && current && current->CanRetryAtDrums();
     ui->ModelSetNumber( "in_game", "can_retry_drums", canRetryDrums );
     if( finished && menuKey && gig )
     {
@@ -444,7 +470,7 @@ void InGameMenuController::Update( float inDeltaTime )
         edit.Fire();
     }
 #endif
-    else if( GetEngine().GetInput().WasKeyPressed( KeyCode::F8 ) )
+    else if( !credits && GetEngine().GetInput().WasKeyPressed( KeyCode::F8 ) )
     {
         ui->ModelSetNumber( "in_game", "debug", ui->ModelGetNumber( "in_game", "debug" ) == 0 );
     }
@@ -605,7 +631,7 @@ void InGameMenuController::Update( float inDeltaTime )
                 LeaveGig();
             }
         }
-        else if( event == "gig_leave" || ( event == "exit" && gig ) )
+        else if( event == "gig_leave" || ( event == "exit" && ( gig || credits ) ) )
         {
             // Leaving mid-set abandons the gig.
             LeaveGig();

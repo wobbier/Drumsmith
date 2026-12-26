@@ -59,7 +59,11 @@ void MenuCore::Update( const UpdateContext& inUpdateContext )
         {
             if( entity.HasComponent<InGameMenuController>() )
             {
-                drumsNavigate = ui->ModelGetNumber( "in_game", "paused" ) != 0 || ui->ModelGetNumber( "in_game", "finished" ) != 0;
+                // Hand over as the photos arrive, so the kit's quiet period runs
+                // before Continue appears. The title-only fallback has no album.
+                drumsNavigate = ui->ModelGetNumber( "in_game", "paused" ) != 0 || ui->ModelGetNumber( "in_game", "finished" ) != 0
+                    || ( ui->ModelGetNumber( "in_game", "credits_playing" ) != 0
+                        && ( ui->ModelGetNumber( "in_game", "album_shown" ) != 0 || ui->ModelGetNumber( "in_game", "credits_continue" ) != 0 ) );
             }
             else if( entity.HasComponent<MainMenuController>() )
             {

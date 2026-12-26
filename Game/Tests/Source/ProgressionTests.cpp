@@ -1776,8 +1776,11 @@ TEST_CASE( "Story: Event Horizon hands Contact to the campaign credits with a cl
     CHECK( contact.AtCue == std::set<std::string>{ "fifth_ring_armed" } );
     CHECK( contact.Has( "tv_off" ) );
     CHECK_FALSE( contact.NotesUntil.empty() );
+    CHECK_FALSE( session.IsCreditsSong() );
+    CHECK_FALSE( session.FinishCredits( profile ) );
     CHECK_FALSE( session.RecordSong( setlist[3], 95.0 ) );
     REQUIRE( session.Advance() == setlist[4] );
+    REQUIRE( session.IsCreditsSong() );
     CHECK( VenueRegistry::GigVenue() == "StoryBasement" );
     const auto& finale = VenueRegistry::Story();
     CHECK( finale.Flags.empty() );
@@ -1786,9 +1789,95 @@ TEST_CASE( "Story: Event Horizon hands Contact to the campaign credits with a cl
     CHECK( finale.Moments.empty() );
     CHECK( finale.NotesUntil.empty() );
     CHECK( progression.StoryFlags( *hall, 4, profile ).empty() );
-    CHECK( session.RecordSong( setlist[4], 95.0 ) );
-    CHECK( session.Complete( profile ) );
+    // Arriving at the credits, even with a perfect stray score, must not release the song.
+    CHECK_FALSE( session.RecordSong( setlist[4], 100.0 ) );
+    CHECK_FALSE( session.RunBeaten() );
+    CHECK_FALSE( session.Complete( profile ) );
+    CHECK_FALSE( progression.SongPlayable( tracks.back(), profile ) );
+    CHECK( TrackRadioUtils::LockedLine( progression.CampaignSong( tracks.back(), profile ) ).find( "credits" ) != std::string::npos );
+    CHECK_FALSE( progression.StoryFinished( profile ) );
+    CHECK( profile.FindStory( hall->Id ) == nullptr );
+    // The playback clock reached the end. Only the four playable slots have scores.
+    CHECK( session.FinishCredits( profile ) );
+    CHECK( session.Passed() );
+    CHECK( session.AverageAccuracy() == doctest::Approx( 95.0 ) );
+    CHECK_FALSE( session.FinishCredits( profile ) );
+    CHECK( profile.Songs().empty() );
+    CHECK( Has( progression.Evaluate( profile ), "story", hall->Id ) );
     CHECK( progression.StoryFinished( profile ) );
+    session.End();
+    CHECK_FALSE( session.IsCreditsSong() );
+    CHECK_FALSE( session.FinishCredits( profile ) );
+
+    PlayerProfile saved( "" );
+    saved.FromJson( profile.ToJson() );
+    CHECK( progression.SongPlayable( tracks.back(), saved ) );
+    REQUIRE( saved.FindStory( hall->Id ) );
+    CHECK( saved.FindStory( hall->Id )->AllBeaten( 5 ) );
+    CHECK( saved.FindStory( hall->Id )->Banked == std::vector<double>{ 95., 95., 95., 95., -1. } );
+    // A subsequent full sitting can improve scores but cannot pay the pass bonus again.
+    REQUIRE( session.BeginStory( *hall, setlist, saved ) );
+    for( int song = 0; song < 4; ++song )
+    {
+        CHECK_FALSE( session.RecordSong( setlist[song], 97.0 ) );
+        REQUIRE( session.Advance() == setlist[song + 1] );
+    }
+    CHECK_FALSE( session.FinishCredits( saved ) );
+    CHECK( session.Passed() );
+    CHECK_FALSE( Has( progression.Evaluate( saved ), "story", hall->Id ) );
+    CHECK( saved.FindStory( hall->Id )->Banked == std::vector<double>{ 97., 97., 97., 97., -1. } );
+    session.End();
+}
+
+
+TEST_CASE( "Story: a credits preview cannot rescue a skipped or failed sitting" )
+{
+    ProgressionStorySet set;
+    set.Id = "show";
+    set.OneSitting = set.Continuous = set.Credits = true;
+    set.Songs.resize( 2 );
+    set.Songs.back().Flags = { "campaign_finale" };
+    PlayerProfile profile( "" );
+    GigSession session;
+    REQUIRE( session.BeginStory( set, { 7, 9 }, profile ) );
+    SUBCASE( "debug jump" ) { REQUIRE( session.JumpTo( 1, true ) ); }
+    SUBCASE( "unrecorded run" ) { REQUIRE( session.Advance() == 9 ); }
+    SUBCASE( "failed, then forced ahead after a retry" )
+    {
+        CHECK_FALSE( session.RecordSong( 7, 25.0 ) );
+        CHECK_FALSE( session.RecordSong( 7, 100.0 ) );
+        CHECK( session.SittingOver() );
+        REQUIRE( session.JumpTo( 1, true ) );
+    }
+    CHECK( session.IsCreditsSong() );
+    CHECK_FALSE( session.FinishCredits( profile ) );
+    CHECK_FALSE( session.CurrentBeaten() );
+    CHECK_FALSE( session.Passed() );
+    CHECK( profile.FindStory( set.Id ) == nullptr );
+    session.End();
+}
+
+
+TEST_CASE( "Story: rewatching keeps an older scored finale and its pass" )
+{
+    ProgressionStorySet set;
+    set.Id = "show";
+    set.OneSitting = set.Continuous = set.Credits = true;
+    set.Songs.resize( 2 );
+    CHECK_FALSE( GigSession::IsCreditsSong( set, 1 ) );
+    set.Songs.back().Flags = { "campaign_finale" };
+    PlayerProfile profile( "" );
+    auto& old = profile.Story[set.Id];
+    old.Passed = true;
+    old.Banked = { 83., 91. };
+    CHECK( Progression::StorySongBeaten( set, 1, profile ) );
+    GigSession session;
+    REQUIRE( session.BeginStory( set, { 7, 9 }, profile ) );
+    CHECK_FALSE( session.RecordSong( 7, 85.0 ) );
+    REQUIRE( session.Advance() == 9 );
+    CHECK_FALSE( session.FinishCredits( profile ) );
+    CHECK( session.Passed() );
+    CHECK( old.Banked == std::vector<double>{ 85., 91. } );
     session.End();
 }
 

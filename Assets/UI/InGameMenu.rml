@@ -6,15 +6,15 @@
     <link type="text/rcss" href="InGameMenu.rcss"/>
 </head>
 <body data-model="in_game">
-    <div id="pause-hint" data-if="!paused && !finished && countdown_intro">{{pause_hint}}</div>
-    <div id="hud-anchor" data-class-credits="finale_active" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !calibration && (callout != '' || hud_taking) && !countdown_intro && countdown == 0 && !picture_off">
+    <div id="pause-hint" data-if="!credits_playing && !paused && !finished && countdown_intro">{{pause_hint}}</div>
+    <div id="hud-anchor" data-class-credits="finale_active" data-style-width="rail_offset" data-style-transform="hud_shift" data-if="!credits_playing && playing && !paused && !finished && !calibration && (callout != '' || hud_taking) && !countdown_intro && countdown == 0 && !picture_off">
         <div id="hud" data-style-opacity="callout_opacity" data-class-m2="multiplier == 2" data-class-m3="multiplier == 3" data-class-m4="multiplier >= 4">
             <div id="callout-text" data-style-transform="callout_transform">{{callout}}</div>
             <div id="hud-score" data-style-transform="score_transform">{{score_text}}</div>
             <div id="hud-autoplay" data-if="debug_autoplay > 0">AUTOPLAY {{debug_autoplay_label}}</div>
         </div>
     </div>
-    <div id="guitar-anchor" data-class-credits="finale_active" data-style-width="guitar_offset" data-if="guitar && playing && !paused && !finished && !countdown_intro && !picture_off">
+    <div id="guitar-anchor" data-class-credits="finale_active" data-style-width="guitar_offset" data-if="!credits_playing && guitar && playing && !paused && !finished && !countdown_intro && !picture_off">
         <div id="guitar-hud" data-class-m2="guitar_multiplier == 2" data-class-m3="guitar_multiplier == 3" data-class-m4="guitar_multiplier >= 4">
             <div id="guitar-streak"><span>{{guitar_streak}}</span><span id="guitar-multiplier"> x{{guitar_multiplier}}</span></div>
             <div id="guitar-score">{{guitar_score}}</div>
@@ -22,15 +22,15 @@
             <div id="guitar-autoplay" data-if="debug_guitar_autoplay">AUTOPLAY</div>
         </div>
     </div>
-    <div id="hud-failed" data-if="song_failed && playing && !paused && !finished">
+    <div id="hud-failed" data-if="!credits_playing && song_failed && playing && !paused && !finished">
         <div id="failed-text">FAILED</div>
         <div id="failed-detail">The crowd has had enough</div>
     </div>
-    <div id="hud-lyrics" data-if="playing && !paused && !finished && lyrics_shown && !countdown_intro && countdown == 0 && story_caption == '' && !picture_off">
+    <div id="hud-lyrics" data-if="!credits_playing && playing && !paused && !finished && lyrics_shown && !countdown_intro && countdown == 0 && story_caption == '' && !picture_off">
         <div class="lyric-line"><span class="lyric-sung">{{lyric_sung}}</span><span class="lyric-rest">{{lyric_rest}}</span></div>
         <div class="lyric-next">{{lyric_next}}</div>
     </div>
-    <div id="hud-caption" data-if="playing && !paused && !finished && story_caption != ''">{{story_caption}}</div>
+    <div id="hud-caption" data-if="!credits_playing && playing && !paused && !finished && story_caption != ''">{{story_caption}}</div>
     <!-- Song practice (NoteHighwayCore::UpdatePracticeHud): speed, loop, the pass in hand and how the last ones went. -->
     <div id="hud-practice" data-if="song_practice && !paused && !finished && !countdown_intro">
         <div class="practice-hud-line"><span class="practice-hud-tag">PRACTICE</span><span class="practice-hud-speed">{{song_practice_speed}}%</span><span class="practice-hud-loop">{{song_practice_loop != '' ? song_practice_loop : 'Whole song'}}</span></div>
@@ -44,12 +44,12 @@
         <div id="calibration-detail">{{cal_detail}}</div>
         <div id="calibration-progress">{{cal_progress}}</div>
     </div>
-    <div id="hud-judgement" data-style-transform="hud_shift" data-if="playing && !paused && !finished && !picture_off && (judgement != '' || hint != '')" data-style-opacity="judgement_opacity">
+    <div id="hud-judgement" data-style-transform="hud_shift" data-if="!credits_playing && playing && !paused && !finished && !picture_off && (judgement != '' || hint != '')" data-style-opacity="judgement_opacity">
         <div id="judgement-text" data-class-miss="judgement == 'MISS'" data-class-early="judgement == 'EARLY'" data-class-late="judgement == 'LATE'">{{judgement}}</div>
         <div id="judgement-timing">{{timing}}</div>
         <div id="judgement-hint" data-if="hint != ''">{{hint}}</div>
     </div>
-    <div id="album" data-if="album_shown && playing && !paused && !finished && !song_failed && !picture_off">
+    <div id="album" data-if="album_shown && (credits_playing || (playing && !finished && !song_failed)) && !paused && !picture_off">
         <div id="album-shade" data-style-opacity="album_shade"></div>
         <div id="scrapbook">
             <div class="memory" data-for="photo : prints" data-attr-id="'memory' + it_index">
@@ -79,7 +79,7 @@
         </div>
     </div>
     <!-- Titles live with the performance. Keep the centre lane and the judgement line free. -->
-    <div id="finale" data-if="finale_shown && playing && !paused && !finished && !song_failed && !picture_off && !countdown_intro && countdown == 0"
+    <div id="finale" data-if="finale_shown && !paused && !picture_off && (credits_playing || (playing && !finished && !song_failed && !countdown_intro && countdown == 0))"
          data-class-right="finale_right" data-class-signoff="finale_end" data-class-long="finale_long" data-class-on-paper="album_shown"
          data-style-opacity="finale_alpha" data-style-transform="finale_lift">
         <div id="dedication">
@@ -91,7 +91,10 @@
             <div id="finale-also" data-if="finale_also != ''">{{finale_also}}</div>
         </div>
     </div>
-    <div id="debug-panel" data-if="debug && playing && !finished">
+    <div id="album-actions" nav-scope data-if="credits_playing && credits_continue && !paused">
+        <button id="finale-continue" autofocus data-event-click="finale_continue">Continue</button>
+    </div>
+    <div id="debug-panel" data-if="!credits_playing && debug && playing && !finished">
         <div class="debug-row">
             <span class="debug-title">DEBUG (F8)</span>
             <button class="debug-toggle" data-class-on="debug_nofail" data-event-click="debug_nofail">No fail: {{debug_nofail ? 'ON' : 'OFF'}}</button>
@@ -104,7 +107,7 @@
         </div>
         <input id="debug-seek" type="range" min="0" max="1000" step="1" data-attr-value="song_progress" data-event-change="debug_seek(ev.value)"/>
     </div>
-    <div id="hud-countdown" data-if="playing && !paused && (countdown > 0 || countdown_intro)">
+    <div id="hud-countdown" data-if="!credits_playing && playing && !paused && (countdown > 0 || countdown_intro)">
         <div id="countdown-title" data-if="countdown_intro">{{track_title}}</div>
         <div id="countdown-artist" data-if="countdown_intro">{{track_artist}}</div>
         <div id="countdown-number" data-if="countdown > 0">{{countdown}}</div>
@@ -123,7 +126,7 @@
         <div><button id="calibration-retry" class="menu-link orange" data-event-click="retry">TRY AGAIN<span class="underline"></span></button></div>
         <div><button id="calibration-back" class="menu-link red" onclick="load-scene:Assets/MainMenu.lvl">BACK<span class="underline"></span></button></div>
     </div>
-    <div id="results" nav-scope data-if="finished && !calibration">
+    <div id="results" nav-scope data-if="!credits_playing && finished && !calibration">
         <h2>{{track_title}}</h2>
         <p class="results-artist">{{track_artist}}</p>
         <p class="results-gig" data-if="gig > 0">{{gig_name}}: {{gig_progress}}</p>
@@ -168,10 +171,10 @@
             <img class="pause-logo" src="img/2x/Asset 2@2x.png"/>
             <img class="pause-underline" src="img/Underline.png"/>
             <p id="midi-notice" class="muted" data-if="midi_notice != ''">{{midi_notice}}</p>
-            <p class="pause-stats" data-if="playing && !calibration">{{score}} points · {{accuracy}} accuracy · {{combo}} streak</p>
+            <p class="pause-stats" data-if="!credits_playing && playing && !calibration">{{score}} points · {{accuracy}} accuracy · {{combo}} streak</p>
             <div><button id="resume" class="menu-link green" data-event-click="resume">{{practice_setup ? 'START' : 'RESUME'}}<span class="underline"></span></button></div>
             <div data-if="song_practice"><button id="practice-open" class="menu-link blue" data-event-click="practice_open">SPEED AND LOOP<span class="underline"></span></button></div>
-            <div><button id="restart" class="menu-link pink" data-event-click="retry">{{restart_label}}<span class="underline"></span></button></div>
+            <div data-if="!credits_playing"><button id="restart" class="menu-link pink" data-event-click="retry">{{restart_label}}<span class="underline"></span></button></div>
             <div data-if="can_retry_drums"><button id="restart-drums" class="menu-link blue" data-event-click="retry_drums">START AT DRUMS<span class="underline"></span></button></div>
             <div><button id="options" class="menu-link orange" data-event-click="options">OPTIONS<span class="underline"></span></button></div>
             <div><button id="pause-exit" class="menu-link red" data-event-click="exit">EXIT<span class="underline"></span></button></div>

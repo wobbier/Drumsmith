@@ -59,7 +59,7 @@
     {
       "Hideout": "garage",
       "Shots": [
-        { "At": 58.91, "Tag": "hideout/overview" }
+        { "At": 58.91, "Tag": "hideout/overview", "Tape": "knee-drums", "Right": true }
       ]
     },
     {
@@ -81,22 +81,30 @@
     {
       "Set": "s07-pledge-drive",
       "Shots": [
-        { "At": 89.08, "Tag": "phone-bank", "Land": "all_phones_lit", "Right": true },
-        { "At": 93.86, "Tag": "rent-o-meter", "Land": "rent_paid", "Label": "ON AIR", "Name": "We made rent" }
+        { "At": 87.48, "Tag": "phone-bank", "Land": "all_phones_lit", "Right": true },
+        { "At": 90.68, "Tag": "rent-o-meter", "Land": "rent_paid", "Label": "ON AIR", "Name": "We made rent" }
       ]
     },
     {
       "Hideout": "rehearsal",
       "Shots": [
-        { "At": 98.64, "Tag": "hideout/band" }
+        { "At": 93.86, "Tag": "hideout/band", "Tape": "pile-in" }
+      ]
+    },
+    {
+      "Gig": "backyard-party",
+      "Shots": [
+        { "At": 98.64, "Tag": "pool-lip", "Tape": "pool-dare" },
+        { "At": 101.54, "Tag": "tournament", "Tape": "last-cup", "Right": true },
+        { "At": 104.44, "Tag": "drum-stool", "Tape": "crash-in" }
       ]
     },
     {
       "Set": "s08-food-court",
       "Shots": [
-        { "At": 103.50, "Tag": "food-court-wide" },
+        { "At": 106.74, "Tag": "food-court-wide" },
         { "At": 108.37, "Tag": "head-on-the-riser", "Land": "head_on_riser", "Label": "CLOSING DAY", "Name": "Every signature", "Right": true, "Delay": 1.65 },
-        { "At": 114.85, "Tag": "over-the-kit" }
+        { "At": 114.85, "Tag": "over-the-kit", "Tape": "soundcheck" }
       ]
     },
     {
@@ -116,7 +124,7 @@
         { "At": 142.01, "Tag": "quilt-on-the-roof", "Land": "quilt_on_roof" },
         { "At": 143.58, "Tag": "down-the-beam", "Right": true },
         { "At": 145.16, "Tag": "shadows-on-the-screen", "Land": "hands_on_screen", "Right": true },
-        { "At": 146.74, "Tag": "kit-and-pads" }
+        { "At": 146.74, "Tag": "kit-and-pads", "Tape": "stick-check" }
       ]
     },
     {

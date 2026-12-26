@@ -1,12 +1,12 @@
 {
   "FormatVersion": 1,
   "Rules": {
-    "Banking": "Beat the songs in each booking in order. Each finished run can improve a best. Most bookings keep beaten songs open. After the Steel Mill, play all four songs of Highway to the Afterlife in one sitting to reach the Gardens. Award the room move, item and audition once on passing. The next set opens after the previous pass and any required audition choice. The optional keys seat can stay empty. Passing the stadium opens the Hall of Fame. Beat all five songs there in one sitting. The credits play during Tonight, Tonight.",
-    "CurrentGigs": "The existing gig system runs a set back to back and checks its average accuracy. Leaving abandons that run. Campaign bookings use the pass mark for each song. Free play stays open to every library song. Backyard Party, Club Night, Festival Slot and Arena Headline remain independent side gigs with generated setlists.",
-    "Staging": "Each booking has a home venue under the note highway. A song can take the band elsewhere. The closer of set 13 revisits the campaign in order. The director catches the change in a wide, band or crowd shot at a marked musical section. Keep the action high or to either side of the highway’s lower centre. At song end, advance the venue state even if the director missed the shot. Banked sets restore it on resume. Highway to the Afterlife and set 13 carry it only within the current attempt. The first gig uses the hideout basement itself. From then on, the hideout is where the band lives between dates and where the souvenirs accumulate.",
+    "Banking": "Beat the songs in each booking in order. Each finished run can improve a best. Most bookings keep beaten songs open. After the Steel Mill, play all four songs of Highway to the Afterlife in one sitting to reach the Gardens. Award the room move, item and audition once on passing. The next set opens after the previous pass and any required audition choice. The optional keys seat can stay empty. Passing the stadium opens the Hall of Fame. Beat the first four songs there in one sitting, then watch the full credits during Tonight, Tonight to finish the booking and unlock the song for free play.",
+    "CurrentGigs": "The existing gig system runs a set back to back and checks its average accuracy. Leaving abandons that run. Campaign bookings use the pass mark for each scored song. Complete a campaign song to unlock its charts for free play. Other library songs stay open. Backyard Party, Club Night, Festival Slot and Arena Headline remain independent side gigs with generated setlists.",
+    "Staging": "Each booking has a home venue under the note highway. A song can take the band elsewhere. The closer of set 13 turns off the highway and follows the band through the tour, including a detour to Backyard Party. The director catches the change in a wide, band or crowd shot at a marked musical section. During play, keep the action high or to either side of the highway’s lower centre. At song end, advance the venue state even if the director missed the shot. Banked sets restore it on resume. Highway to the Afterlife and set 13 carry it only within the current attempt. The first gig uses the hideout basement itself. From then on, the hideout is where the band lives between dates and where the souvenirs accumulate.",
     "Auditions": "An audition offers two written candidates. Choose one for each required seat and adjust their look afterward if desired. Selected members keep their appearance at home and onstage. On session dates, the booked guests fill any open seats for that song. Candidates who took another gig return in the specified wing, opening bill or crowd shot.",
     "Difficulty": "The campaign uses Expert drums. The two numbers on each booking are provisional targets for the median track density in the set, in drum notes per second. Measure each new chart as note count divided by track duration. Openers can sit below the band and closers can go above it. Check the measured medians across bookings when the charts land. The playing notes describe the records’ rhythmic demands. The early acoustic opener especially leaves real space for rests. Kit changes are visual and use the same drum lanes.",
-    "ChartPlanning": "The campaign has 74 song slots across 15 bookings. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.",
+    "ChartPlanning": "The campaign has 74 song slots across 15 bookings, with 73 scored performances and one credits film. Each pair of alternates comes from the saved-song export and fits that slot’s musical or dramatic job. An alternate is an editorial option before a booking ships. If picked, check its density and bind the cue to a section in that recording. The printed primary determines the set time.",
     "CueFallback": "song_end",
     "AccuracyUnit": "fraction",
     "NotesPerSecondMeaning": "target range for median of the booking’s Expert chart densities",
@@ -4390,7 +4390,7 @@
       "Title": "The Drummer Hall of Fame at the Event Horizon",
       "VenueBase": "Arena",
       "BuildCost": "High",
-      "VenueWork": "Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. During Contact, song four, the Hall falls into the hole (the disc grows, the rotunda and the rings are pulled in, the horizon closes over the band), then a wormhole of indigo cloud, then the empty distance between universes. The picture switches off on contact with a single fractal boundary. Tonight, Tonight starts back in the basement. Revisit each campaign venue from its live scene and give the band their credits along the way.",
+      "VenueWork": "Turn the upper bowl into an orbital rotunda. Hang five concentric brass rings above the band against a star field. Put the black disc, the bent starlight and the engraved names high above the highway. Keep one plain music stand and one warm rehearsal lamp beside the kit. During Contact, song four, the Hall falls into the hole (the disc grows, the rotunda and the rings are pulled in, the horizon closes over the band), then a wormhole of indigo cloud, then the empty distance between universes. The picture switches off on contact with a single fractal boundary. Tonight, Tonight starts back in the basement with the highway off. Revisit each campaign venue from its live scene. Give the band their credits alongside the footage they shot themselves, including the party in the backyard.",
       "KitLook": "The touring kit with five brass contact pickups and the drilled loonie on the hat stand",
       "OnStage": [
         "drums",
@@ -4435,7 +4435,7 @@
         "Advance": "automatic",
         "ResultsAfter": "set",
         "RestartAt": 1,
-        "Description": "Play all five songs in order, hitting the pass mark on each one. The show carries straight through between songs, including the fall after the last hit of Contact. Falling short or leaving the show ends the attempt. The next attempt starts at song one with fresh scores and rings."
+        "Description": "Reach 85% on each of the first four songs and survive the crowd meter. The show carries straight through the fall after the last hit of Contact into the credits. Watch Tonight, Tonight through to the end. Falling short or leaving early ends the attempt. The next attempt starts at song one with fresh scores and rings."
       },
       "Songs": [
         {
@@ -5273,7 +5273,7 @@
           "ChartStatus": "local",
           "Alternates": [],
           "DrumTest": "Dynamics and endurance",
-          "PlayingNote": "Give the quiet stretches room to breathe. Keep enough in reserve for the last big lift.",
+          "PlayingNote": "In free play, give the quiet stretches room to breathe. Keep enough in reserve for the last big lift.",
           "Venue": "StoryBasement",
           "ResetStage": true,
           "OutroSeconds": 7.25,
@@ -5281,7 +5281,7 @@
           "Cue": {
             "On": "start",
             "Shot": "story/campaign_finale",
-            "Do": "Pull back from the dark TV to the basement kit before the recording starts. Follow the band through the gigs and the four hideouts. Meet the singer on the truck hood. After the last note, hold on a collage of the band together and fade in the handwritten thank-you."
+            "Do": "Pull back from the dark TV to the basement kit before the recording starts. Follow the band through the gigs and the four hideouts. Cut from the rehearsal couch to a splash, a toast and a jump at Backyard Party. Meet the singer on the truck hood. After the last note, let the signed photos settle and fade in the handwritten thank-you. Save the pass and unlock the song at the end of playback. Hold the photos indefinitely. After two seconds, show Continue below the thank-you to return to the hideout."
           },
           "StateAfter": [
             "campaign_finale"
