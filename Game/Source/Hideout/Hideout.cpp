@@ -341,12 +341,12 @@ void Hideout::UpdateDrummer( float inDeltaTime )
         return;
     }
     TrackRadio& radio = TrackRadio::GetInstance();
-    // Behind the library the radio is the hovered song's preview: the drummer sits it out, as it
-    // was, rather than build a band for every song pointed at. A room loaded there gets one with
-    // no song.
+    // The library and the gig wall change songs on hover. Rebuild the band
+    // for the last preview when we return to the room.
+    const bool previewing = m_library || m_panel == "gigs";
     const bool unbuilt = m_bandTrack == reinterpret_cast<const void*>( 1 );
-    const TrackData* track = m_library ? nullptr : radio.GetCurrentTrack();
-    if( m_library ? unbuilt : track != m_bandTrack )
+    const TrackData* track = previewing ? nullptr : radio.GetCurrentTrack();
+    if( previewing ? unbuilt : track != m_bandTrack )
     {
         m_bandTrack = track;
         BuildBand( track );
@@ -840,7 +840,7 @@ const std::vector<const char*>& Hideout::Events()
         "band_name_save", "band_name_cancel", "band_name_roll", "debug_toggle", "debug_room", "debug_move_in", "debug_item", "debug_items", "debug_gig", "debug_step",
         "debug_time", "debug_evaluate", "debug_intro", "debug_tour", "debug_overlay", "debug_name", "debug_restore", "debug_reset", "debug_reload",
         "debug_freelook", "debug_hire", "debug_funds", "debug_cset", "debug_csong", "debug_cpick", "debug_radio_pick", "debug_plays", "debug_best", "debug_format", "debug_fill", "wish_show", "gig_open", "gig_song_pick", "gig_focus", "gig_back", "roster_open", "roster_close", "roster_edit", "roster_hover", "roster_body", "roster_skin", "roster_default", "roster_save",
-        "roster_cancel", "roster_hair", "roster_eyes", "roster_glasses", "roster_scarf", "roster_neck", "roster_cuffs",
+        "gig_song_focus", "roster_cancel", "roster_hair", "roster_eyes", "roster_glasses", "roster_scarf", "roster_neck", "roster_cuffs",
         "guitar_seat", "guitar_seat_difficulty", "coll_pick", "coll_open", "coll_radio", "coll_play", "coll_practise" };
     return kEvents;
 }
@@ -896,7 +896,7 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     {
         inUi.ModelSetListCount( inModel, list, 0 );
     }
-    for( const char* key : { "gig_band", "poster_name", "poster_kind", "poster_print", "poster_light", "poster_ink", "poster_paper",
+    for( const char* key : { "gig_band", "gig_radio", "poster_name", "poster_kind", "poster_print", "poster_light", "poster_ink", "poster_paper",
                             "poster_accent", "poster_description", "poster_edition", "poster_detail", "poster_state", "poster_need", "poster_id" } )
     {
         inUi.ModelSetString( inModel, key, "" );
@@ -915,6 +915,7 @@ void Hideout::RegisterModel( RmlUiCore& inUi, const char* inModel )
     }
     inUi.ModelSetNumber( inModel, "gig_open", -1 );
     inUi.ModelSetNumber( inModel, "gig_song", -1 );
+    inUi.ModelSetNumber( inModel, "gig_on_air", -1 );
     // The records station's panel (FillCollection, HideoutRecords.cpp).
     RegisterCollection( inUi, inModel );
     // The guitarist's seat, on the gig board (CoreGame/BandSession.h).
@@ -1767,6 +1768,8 @@ void Hideout::Clear()
     m_gigKit.Clear();
     m_board.clear();
     m_gigNav.Reset( 0 );
+    m_gigPreview = {};
+    m_wallSong = -1;
     m_gigFocus = -1;
     m_stations.clear();
     m_slots.clear();
@@ -3720,8 +3723,24 @@ bool Hideout::HandleEvent( const std::string& inEvent, const json& inArgs, RmlUi
         if( inEvent == "gig_open" )
         {
             m_status.clear();
-            m_gigNav.OpenSetAt( index, m_board[index].NextSong );
+            const BoardRow& card = m_board[index];
+            // Keep the wall's radio pick under the sticks. A one-sitting
+            // show must still land on its only starting line.
+            const bool fromStart = card.Story && card.Story->OneSitting;
+            m_gigNav.OpenSetAt( index, m_wallSong >= 0 && !fromStart ? m_wallSong : card.NextSong );
             m_gigFocus = 1;
+        }
+        return true;
+    }
+    if( inEvent == "gig_song_focus" )
+    {
+        const int set = static_cast<int>( UIModel::ArgNumber( inArgs, 0, -1.0 ) );
+        const int song = static_cast<int>( UIModel::ArgNumber( inArgs, 1, -1.0 ) );
+        if( m_panel == "gigs" && m_gigNav.Level() == 1 && set == m_gigNav.OpenSet() &&
+            set >= 0 && set < static_cast<int>( m_board.size() ) && song >= 0 && song < static_cast<int>( m_board[set].Songs.size() ) )
+        {
+            if( song != m_gigNav.SongAt() ) m_status.clear();
+            m_gigNav.FocusSong( song );
         }
         return true;
     }

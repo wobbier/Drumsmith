@@ -1,0 +1,30 @@
+# Run with the campaign, a fresh scratch profile and local recordings of the
+# first two Basement songs. The stand-in click tracks stay off the radio.
+# Havana --scene Assets/MainMenu.lvl --editor-exec Assets/Scenes/Tests/GigBoardRadioFlow.edscript --profile <scratch Profile.json> --hideout-room Assets/Hideout/Basement.lvl --hideout-station 4 --no-hideout-intro --no-audio --frame-time 0.06667
+preference GameView.MaximizeOnPlay | true
+play
+wait-log entities, loaded in | 3000
+wait 19
+ui-assert-focused #gig-head-0
+ui-assert-visible #gig-radio | 1
+ui-click #gig-head-0
+wait 10
+ui-assert-focused #gig-song-0-0
+ui-assert-class #gig-song-0-0 | playing | 1
+# Listening to a locked song must leave the play gate in place.
+input-press Gamepad/DPadDown
+wait 8
+ui-assert-focused #gig-song-0-1
+ui-assert-class #gig-song-0-1 | playing | 1
+ui-assert-class #gig-song-0-0 | playing | 0
+ui-assert-text #gig-song-0-1 .state | LOCKED
+input-press Gamepad/South
+wait 3
+ui-assert-focused #gig-song-0-1
+input-press Back
+wait 9
+ui-assert-focused #gig-head-0
+ui-assert-visible #gig-radio | 1
+stop
+wait 3
+quit

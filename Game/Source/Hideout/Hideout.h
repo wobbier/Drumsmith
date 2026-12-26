@@ -5,6 +5,7 @@
 #include "CoreGame/TrackList.h"
 #include "ECS/EntityHandle.h"
 #include "Hideout/GigBoardNav.h"
+#include "Hideout/GigPreview.h"
 #include "Hideout/HangoutMotion.h"
 #include "Hideout/RecordDisplayPlan.h"
 #include "JSON.h"
@@ -234,7 +235,8 @@ private:
     void FillGigs( RmlUiCore& inUi, const char* inModel );
     void BuildGigBoard( Station& inStation );
     void UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* inModel );
-    void FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex ) const;
+    void FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex );
+    void UpdateGigPreview( float inDeltaTime, RmlUiCore& inUi, const char* inModel, bool inInteractive );
     // The wishlist: every item, whether it's in, and how to get the ones that aren't.
     void FillWishlist( RmlUiCore& inUi, const char* inModel ) const;
     std::string NextGoal() const;
@@ -261,11 +263,16 @@ private:
     // The wall and the lifted print are surfaces that share the same navigation and booking.
     VenueKit m_gigKit;
     GigBoardNav m_gigNav;
+    GigPreview m_gigPreview;
+    int m_wallSong = -1;
+    Vector2 m_gigPointer;
+    bool m_gigPointerMoved = false;
     float m_posterTime = 0.f;
     int m_gigFocus = -1;       // level waiting for its surface and autofocus row
     struct GigSong
     {
         std::string Title, Artist, State, Detail, Play;
+        std::string Percent, Grade;
         bool Open = false;
         bool Beaten = false;
         bool Practise = false;
@@ -276,6 +283,8 @@ private:
         const ProgressionStorySet* Story = nullptr;
         const ProgressionGig* Gig = nullptr;
         std::vector<int> Setlist;
+        std::vector<int> RadioTracks;
+        bool Finished = false;
         bool GetCampaign = false;
         std::string Print, Name, Description, Edition, Detail, State, Need;
         bool Booked = false;

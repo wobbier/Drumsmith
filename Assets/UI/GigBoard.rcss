@@ -73,6 +73,12 @@ body.cork { background-color: #8c542f; decorator: image(../Hideout/Textures/Cork
     font-weight: bold; font-size: 27px; letter-spacing: 1px;
 }
 .ticket-title { position: absolute; left: 330px; top: 0; width: 1135px; line-height: 90px; font-size: 40px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ticket.playing .ticket-title { line-height: 51px; font-size: 36px; }
+#gig-radio {
+    position: absolute; left: 330px; top: 49px; width: 1135px; line-height: 34px;
+    color: #423138; font-size: 25px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#gig-radio span { background-color: #932e37; color: #fff4d6; padding: 1px 12px; margin-right: 16px; font-size: 21px; letter-spacing: 2px; }
 .inspect { right: 0; font-family: Permanent Marker; font-weight: normal; font-size: 33px; }
 .inspect:hover { text-decoration: underline; }
 .legend {
@@ -125,10 +131,16 @@ body.cork { background-color: #8c542f; decorator: image(../Hideout/Textures/Cork
 .artist { font-size: 23px; font-weight: normal; line-height: 29px; }
 .note { font-size: 21px; font-weight: normal; line-height: 25px; }
 .state { display: block; margin: 0 10px; font-size: 21px; letter-spacing: 1px; }
-.song.beaten .state { color: #155741; }
+.grade {
+    display: block; flex-shrink: 0; width: 119px; margin-left: 10px; border: 3px #261d29;
+    text-align: center; line-height: 45px; color: #18131c; font-weight: bold; font-size: 28px;
+    transform: rotate(-2deg);
+}
+.song.playing .ordinal { color: #8a2330; text-decoration: underline; }
 .song.shut { opacity: 0.78; }
 .song.nav-skip { pointer-events: none; cursor: default; }
-.song:hover .title, .take:hover .hire, .action:hover { text-decoration: underline; }
+.song.side { pointer-events: auto; }
+.song.side:hover .title, .take:hover .hire, .action:hover { text-decoration: underline; }
 .song:focus, .song.chosen, .take:focus {
     color: #fff3d9; background-color: #191721; opacity: 1;
 }

@@ -1,10 +1,63 @@
 #include <doctest/doctest.h>
 #include "Hideout/GigBoardNav.h"
 #include "Hideout/GigPosterLayout.h"
+#include "Hideout/GigPreview.h"
+#include <set>
 #include <vector>
 
 using Row = GigBoardNav::Row;
 using Kind = GigBoardNav::RowKind;
+
+TEST_CASE( "Gig previews: cue the next song, or one installed song from a finished set" )
+{
+    const std::vector<int> tracks{ 42, -1, 7, 15 };
+    CHECK( GigPreview::PosterSong( tracks, 2, false, 42 ) == 2 );
+    CHECK( GigPreview::PosterSong( tracks, 1, false, 42 ) == -1 );
+    CHECK( GigPreview::PosterSong( tracks, 4, false, -1 ) == -1 );
+    CHECK( GigPreview::PosterSong( {}, 0, false, -1 ) == -1 );
+    CHECK( GigPreview::PosterSong( {}, 0, true, -1 ) == -1 );
+    CHECK( GigPreview::PosterSong( { -1, -1 }, 0, true, -1 ) == -1 );
+    CHECK( GigPreview::PosterSong( { -1, 42 }, 0, true, 42 ) == 1 );
+    CHECK( GigPreview::PosterSong( { 42, -1, 7 }, 0, true, 42 ) == 2 );
+    for( int i = 0; i < 32; ++i )
+    {
+        const int slot = GigPreview::PosterSong( tracks, 0, true, 7 );
+        CHECK( ( slot == 0 || slot == 3 ) );
+    }
+}
+
+TEST_CASE( "Gig previews: dwell once per recording and cancel on Back or an unavailable song" )
+{
+    GigPreview preview;
+    CHECK( preview.Update( 42, 0.2f ) == -1 );
+    CHECK( preview.Update( 7, 0.125f ) == -1 );
+    CHECK( preview.Update( 7, 0.125f ) == 7 );
+    CHECK( preview.Update( 7, 5.f ) == -1 );
+    CHECK( preview.Update( 42, 0.2f ) == -1 );
+    CHECK( preview.Update( -1, 0.5f ) == -1 );
+    CHECK( preview.Update( 42, 0.1f ) == -1 );
+    CHECK( preview.Update( 42, 0.25f ) == 42 );
+}
+
+TEST_CASE( "Gig posters: percentages keep near misses, the pass mark and perfect scores distinct" )
+{
+    using GigPosterLayout::Accuracy;
+    CHECK( Accuracy( -1, 60 ).Percent.empty() );
+    CHECK( Accuracy( 0, 60 ).Percent == "0.0%" );
+    CHECK( Accuracy( 59.99, 60 ).Percent == "59.9%" );
+    CHECK( Accuracy( 60, 60 ).Percent == "60.0%" );
+    CHECK( Accuracy( 87.78, 60 ).Percent == "87.8%" );
+    CHECK( Accuracy( 99.99, 60 ).Percent == "99.9%" );
+    CHECK( Accuracy( 100, 60 ).Percent == "100%" );
+    CHECK( Accuracy( 82, 85 ).Paper == Accuracy( 20, 60 ).Paper );
+    CHECK( Accuracy( 85, 85 ).Paper == Accuracy( 80, 60 ).Paper );
+    std::set<std::string> colours;
+    for( double best : { 59., 60., 80., 90., 95., 100. } )
+    {
+        colours.insert( Accuracy( best, 60 ).Paper );
+    }
+    CHECK( colours.size() == 6 );
+}
 
 TEST_CASE( "Gig posters: the rack follows kit order, fits two rows and grows for mods" )
 {
@@ -78,6 +131,8 @@ TEST_CASE( "GigBoardNav: Back goes up one level and lands on the row that was le
 {
     GigBoardNav nav;
     nav.Reset( 3 );
+    nav.FocusSong( 1 );
+    CHECK( nav.SongAt() == 0 );
     CHECK( nav.Level() == 0 );
     CHECK( nav.RowAt() == 3 );
 
@@ -86,7 +141,11 @@ TEST_CASE( "GigBoardNav: Back goes up one level and lands on the row that was le
     CHECK( nav.Level() == 1 );
     CHECK( nav.OpenSet() == 5 );
     CHECK( nav.SongAt() == 2 );
+    nav.FocusSong( 3 );
+    CHECK( nav.SongAt() == 3 );
     nav.ChooseSong( 4 );
+    nav.FocusSong( 1 ); // stale event from the list while the choices have focus
+    CHECK( nav.SongAt() == 4 );
     CHECK( nav.Level() == 2 );
     CHECK( nav.OpenSong() == 4 );
 

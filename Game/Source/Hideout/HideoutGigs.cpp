@@ -1,5 +1,7 @@
 #include "Hideout/Hideout.h"
 #include "Hideout/GigPosterLayout.h"
+#include "Engine/Engine.h"
+#include "Engine/Input.h"
 #include "Engine/World.h"
 
 #include "Components/Transform.h"
@@ -8,9 +10,13 @@
 #include "Config/PlayerProfile.h"
 #include "CoreGame/Progression.h"
 #include "Cores/UI/RmlUiCore.h"
+#include "Global/TrackRadio.h"
 #include "Materials/StandardMaterial.h"
 #include "UI/TrackRadioUtils.h"
 #include <RmlUi/Core.h>
+#if USING( ME_EDITOR )
+#include <imgui.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -185,6 +191,7 @@ void Hideout::UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* in
         transform.SetPosition( Vector3( 0.f, -0.026f * enter, kFace - GigPosterLayout::Lift * ( 1.f - 0.72f * enter ) + 0.0015f * wave ) );
         transform.SetRotation( Vector3( 4.f * enter, 0.35f * wave, -1.8f * enter - 0.25f ) );
     }
+    UpdateGigPreview( inDeltaTime, inUi, inModel, interactive );
     if( !visiting ) return;
     inUi.ModelSetNumber( inModel, "gig_level", m_gigNav.Level() );
     inUi.ModelSetNumber( inModel, "gig_open", m_gigNav.OpenSet() );
@@ -201,6 +208,71 @@ void Hideout::UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* in
         Rml::Element* target = context->GetRootElement()->QuerySelector( selector );
         if( target && target->IsVisible( true ) && target->Focus( true ) ) m_gigFocus = -1;
     }
+}
+
+
+void Hideout::UpdateGigPreview( float inDeltaTime, RmlUiCore& inUi, const char* inModel, bool inInteractive )
+{
+    const int row = m_gigNav.RowAt();
+    if( !inInteractive || row < 0 || row >= static_cast<int>( m_board.size() ) )
+    {
+        m_gigPreview = {};
+        m_gigPointerMoved = false;
+        inUi.ModelSetNumber( inModel, "gig_on_air", -1 );
+        inUi.ModelSetString( inModel, "gig_radio", "" );
+        return;
+    }
+
+    // Move real focus as well as the ticket so the next snare picks the
+    // hovered gig. A camera move or the paper swaying under an idle cursor
+    // must never take focus back from the kit.
+    const BoardRow& card = m_board[row];
+    Input& input = GetEngine().GetInput();
+#if USING( ME_EDITOR )
+    // As in RmlUiCore, an undocked Game View has its own window. SDL's
+    // captured game mouse may still be on the main editor window.
+    const auto position = ImGui::GetIO().MousePos;
+    const Vector2 mouse( position.x, position.y );
+#else
+    const Vector2 mouse = input.GetMousePosition();
+#endif
+    // Surface picking may lag input by one frame. Expire the movement even
+    // if the pointer stayed inside the same button, before the next tom hit.
+    const bool moved = mouse.x != m_gigPointer.x || mouse.y != m_gigPointer.y || input.GetMouseScrollDelta().y != 0.f;
+    const bool hover = m_gigFocus < 0 && m_gigNav.Level() < 2 && ( moved || m_gigPointerMoved );
+    m_gigPointer = mouse;
+    m_gigPointerMoved = hover && moved;
+    Rml::Context* context = inUi.GetInputContext();
+    if( hover && context && context != inUi.GetContext() )
+    {
+        Rml::Element* button = context->GetHoverElement();
+        while( button && button->GetTagName() != "button" ) button = button->GetParentNode();
+        const bool pin = button && m_gigNav.Level() == 0 && button->IsClassSet( "pinup" );
+        const bool line = button && m_gigNav.Level() == 1 && button->IsClassSet( "song" );
+        if( line && card.Gig )
+        {
+            // The side gig's only action is PLAY THE GIG. Listen to any
+            // line with the mouse without adding dead stops for the kit.
+            m_gigNav.FocusSong( button->GetAttribute<int>( "value", -1 ) );
+        }
+        else if( ( pin || line ) && button != context->GetFocusElement() )
+        {
+            button->Focus( true );
+        }
+    }
+
+    const int song = m_gigNav.Level() > 0 ? m_gigNav.SongAt() : m_wallSong;
+    const int track = song >= 0 && song < static_cast<int>( card.RadioTracks.size() ) ? card.RadioTracks[song] : -1;
+    auto& tracks = TrackDatabase::GetInstance().m_trackList.m_tracks;
+    TrackRadio& radio = TrackRadio::GetInstance();
+    const bool available = track >= 0 && track < static_cast<int>( tracks.size() ) && !radio.IsPaused();
+    if( m_gigPreview.Update( available ? track : -1, inDeltaTime ) >= 0 )
+    {
+        radio.Play( { &tracks[track], track, true } );
+    }
+    const bool onAir = available && radio.GetCurrentTrackIndex() == track && !radio.CanPlayNextTrack();
+    inUi.ModelSetNumber( inModel, "gig_on_air", onAir ? song : -1 );
+    inUi.ModelSetString( inModel, "gig_radio", onAir ? tracks[track].m_trackName + "  /  " + tracks[track].m_artistName : "" );
 }
 
 
@@ -256,7 +328,7 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         const bool passed = progression.StoryPassed( set, profile );
         const int missing = static_cast<int>( std::count( card.Setlist.begin(), card.Setlist.end(), -1 ) );
         if( !card.Booked ) card.Need = progression.Describe( set.Requires, profile );
-        card.State = passed ? "PASSED" : !card.Booked ? "LOCKED" : missing ? "NO CHART" : "BOOKED";
+        card.State = !card.Booked ? "LOCKED" : missing ? "NO CHART" : "BOOKED";
         char text[160];
         if( set.OneSitting )
         {
@@ -282,6 +354,9 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
             line.Beaten = progression.StorySongBeaten( set, s, profile );
             beaten += line.Beaten ? 1 : 0;
             const double best = progression.StorySongBest( set, s, profile );
+            const auto grade = GigPosterLayout::Accuracy( best, set.PassAccuracy );
+            line.Percent = grade.Percent;
+            line.Grade = grade.Paper;
             const bool chart = card.Setlist[s] >= 0;
             const bool open = set.OneSitting ? s == 0 : progression.StorySongOpen( set, s, profile );
             line.Open = card.Booked && open && missing == 0;
@@ -301,27 +376,22 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
             }
             else if( line.Beaten )
             {
-                line.State = "BEATEN";
-                if( best >= 0.0 )
-                {
-                    std::snprintf( text, sizeof( text ), "BEATEN  %.1f%%", best );
-                    line.State = text;
-                }
+                // A legacy pass may predate per-song accuracy records.
+                if( line.Percent.empty() ) line.State = "DONE";
             }
             else if( !open )
             {
                 line.State = set.OneSitting ? "IN RUN" : "LOCKED";
-                if( !set.OneSitting && s > 0 ) line.Detail = "Beat " + set.Songs[s - 1].Title + " first.";
+                if( !set.OneSitting && s > 0 ) line.Detail = "Finish " + set.Songs[s - 1].Title + " first.";
             }
             else if( best >= 0.0 )
             {
-                std::snprintf( text, sizeof( text ), "Best so far %.1f%%. It takes %.0f%%.", best, set.PassAccuracy );
-                line.Detail = text;
+                line.State = "RETRY";
             }
         }
-        if( card.Booked && !passed && !set.OneSitting && beaten > 0 )
+        if( passed || ( card.Booked && !missing && beaten > 0 && count > 0 && !set.OneSitting ) )
         {
-            card.Detail += " " + std::to_string( beaten ) + " of " + std::to_string( count ) + " beaten.";
+            card.State = std::to_string( passed ? 100 : 100 * beaten / count ) + "% DONE";
         }
         if( card.Booked && missing > 0 )
         {
@@ -364,6 +434,13 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
                 GigSong& line = card.Songs.emplace_back();
                 line.Title = tracks[track].m_trackName;
                 line.Artist = tracks[track].m_artistName;
+                const auto* record = profile.FindSong( TrackDatabase::FavoriteKey( tracks[track] ) );
+                if( record && record->Plays > 0 )
+                {
+                    const auto grade = GigPosterLayout::Accuracy( record->BestAccuracy, gig.PassAccuracy );
+                    line.Percent = grade.Percent;
+                    line.Grade = grade.Paper;
+                }
             }
             if( card.Setlist.empty() )
             {
@@ -402,9 +479,16 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
     m_gigFocus = m_gigNav.Level();
     inUi.ModelSetString( inModel, "gig_band", profile.BandName );
     inUi.ModelSetListCount( inModel, "gigs", count );
+    const std::vector<int> radio = Progression::RadioTracks( tracks );
     for( int i = 0; i < count; ++i )
     {
-        const BoardRow& card = m_board[i];
+        BoardRow& card = m_board[i];
+        card.Finished = rows[i].Done && !card.GetCampaign;
+        card.RadioTracks = card.Setlist;
+        for( int& track : card.RadioTracks )
+        {
+            if( !std::binary_search( radio.begin(), radio.end(), track ) ) track = -1;
+        }
         const Print& print = Plate( card.Print );
         const auto placement = GigPosterLayout::Place( i, count, print.Width );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "index", i );
@@ -417,15 +501,16 @@ void Hideout::FillGigs( RmlUiCore& inUi, const char* inModel )
         inUi.ModelSetItemString( inModel, "gigs", i, "height", std::to_string( placement.Height ) + "px" );
         inUi.ModelSetItemString( inModel, "gigs", i, "tilt", "rotate(" + std::to_string( print.Tilt ) + "deg)" );
         inUi.ModelSetItemNumber( inModel, "gigs", i, "locked", !card.Booked );
-        inUi.ModelSetItemNumber( inModel, "gigs", i, "done", rows[i].Done && !card.GetCampaign );
+        inUi.ModelSetItemNumber( inModel, "gigs", i, "done", card.Finished );
     }
     if( count > 0 ) FillPoster( inUi, inModel, m_gigNav.RowAt() );
 }
 
 
-void Hideout::FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex ) const
+void Hideout::FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex )
 {
     const BoardRow& card = m_board[inIndex];
+    m_wallSong = GigPreview::PosterSong( card.RadioTracks, card.NextSong, card.Finished, TrackRadio::GetInstance().GetCurrentTrackIndex() );
     const Print& print = Plate( card.Print );
     inUi.ModelSetString( inModel, "poster_name", card.Name );
     inUi.ModelSetString( inModel, "poster_kind", card.Story ? "set" : card.Gig ? "gig" : card.Audition ? "audition" : "campaign" );
@@ -459,6 +544,8 @@ void Hideout::FillPoster( RmlUiCore& inUi, const char* inModel, int inIndex ) co
         inUi.ModelSetItemString( inModel, "gig_songs", i, "state", song.State );
         inUi.ModelSetItemString( inModel, "gig_songs", i, "detail", song.Detail );
         inUi.ModelSetItemString( inModel, "gig_songs", i, "play", song.Play );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "percent", song.Percent );
+        inUi.ModelSetItemString( inModel, "gig_songs", i, "grade", song.Grade );
         inUi.ModelSetItemNumber( inModel, "gig_songs", i, "open", song.Open );
         inUi.ModelSetItemNumber( inModel, "gig_songs", i, "beaten", song.Beaten );
         inUi.ModelSetItemNumber( inModel, "gig_songs", i, "practise", song.Practise );

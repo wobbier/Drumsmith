@@ -45,6 +45,8 @@ public:
     // A set opened to its songs, landing on inSong (its next song). Opening the set already open
     // closes it again (a second click on its heading).
     void OpenSetAt( int inRow, int inSong );
+    // Moving down the running order also moves the radio preview.
+    void FocusSong( int inSong );
     // A song's choice up.
     void ChooseSong( int inSong );
     // Back: the choice to its song, the set to its row. False at the board's rows (the panel

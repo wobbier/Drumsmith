@@ -21,13 +21,18 @@ wait 5
 ui-assert-visible #debug-beat-0 | 0
 ui-assert-visible #debug-beat-1 | 1
 ui-assert-class #gig-song-0-0 | beaten | 1
+ui-assert-text #gig-song-0-0 .grade | 60.0%
+ui-assert-text #order .stamp | 20% DONE
 ui-click #debug-beat-1
 wait 5
 ui-assert-class #gig-song-0-1 | beaten | 1
+ui-assert-text #gig-song-0-1 .grade | 60.0%
+ui-assert-text #order .stamp | 40% DONE
 ui-assert-visible #debug-beat-2 | 1
 ui-click #poster-back
 wait 6
 ui-assert-focused #gig-head-0
+ui-assert-text #gig-head-0 .tag span | 40% DONE
 # New rewards come home as the board closes.
 ui-click #leave
 wait 10

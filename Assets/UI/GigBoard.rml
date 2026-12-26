@@ -32,9 +32,10 @@
             <button id="guitar-seat-difficulty" data-if="guitar_seat_state == 2" data-event-click="guitar_seat_difficulty">Guitar {{guitar_seat_difficulty}}</button>
             <p data-if="guitar_seat_state == 2">Guitar joins where charted. Drums decide the gig.</p>
         </div>
-        <div class="ticket" data-if="gigs.size > 0">
+        <div class="ticket" data-if="gigs.size > 0" data-class-playing="gig_radio != ''">
             <div class="ticket-label" data-style-background-color="poster_ink" data-style-color="poster_paper">{{poster_edition}}</div>
             <div class="ticket-title">{{poster_name}}</div>
+            <div id="gig-radio" data-if="gig_radio != ''"><span>ON AIR</span>{{gig_radio}}</div>
             <button class="inspect nav-skip" data-event-click="gig_open(gig_at)" data-style-background-color="poster_accent" data-style-color="poster_ink">Read poster &gt;</button>
         </div>
         <div class="legend" data-if="hideout_status == ''">{{menu_kit > 0 ? 'TOMS   Move      /      SNARE   Pick      /      CRASH   Back' : 'UP + DOWN   Browse      /      ENTER   Pick      /      ESC   Back'}}</div>

@@ -80,6 +80,12 @@ void GigBoardNav::OpenSetAt( int inRow, int inSong )
 }
 
 
+void GigBoardNav::FocusSong( int inSong )
+{
+    if( Level() == 1 && inSong >= 0 ) m_songAt = inSong;
+}
+
+
 void GigBoardNav::ChooseSong( int inSong )
 {
     if( m_set < 0 || inSong < 0 )

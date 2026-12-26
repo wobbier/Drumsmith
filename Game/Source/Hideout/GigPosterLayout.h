@@ -1,5 +1,8 @@
 #pragma once
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <string>
 
 // The wall is 1920 x 960. The 1860 x 654 pinning area fits two rows.
 // More than twenty bookings scroll in the same order the kit walks them.
@@ -10,6 +13,31 @@ namespace GigPosterLayout
     constexpr float PaperWidth = 1.04f;
     constexpr float PaperHeight = 0.65f;
     constexpr float Lift = 0.12f;
+
+    struct Grade
+    {
+        std::string Percent;
+        std::string Paper;
+    };
+
+    // Dark ink on the same patch of colour whether the row is selected or not.
+    // Keep a near miss below the boundary it would otherwise round up to.
+    inline Grade Accuracy( double best, double pass )
+    {
+        if( !std::isfinite( best ) || best < 0.0 ) return {};
+        struct Band { double Below; const char* Paper; };
+        const Band bands[] = { { pass, "#ff9487" }, { 80, "#ffc489" }, { 90, "#76e6b3" },
+                               { 95, "#80d5ff" }, { 100, "#cfb2ff" } };
+        for( const Band& band : bands )
+        {
+            if( best >= band.Below ) continue;
+            char text[16];
+            const double ceiling = ( std::ceil( band.Below * 10.0 ) - 1.0 ) / 10.0;
+            std::snprintf( text, sizeof( text ), "%.1f%%", std::min( best, ceiling ) );
+            return { text, band.Paper };
+        }
+        return { "100%", "#ffdb46" };
+    }
 
     struct Rect
     {

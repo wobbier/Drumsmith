@@ -27,13 +27,15 @@
         </div>
         <div class="bill">
             <div data-for="song : gig_songs">
-                <button class="song" data-attr-id="'gig-song-' + gig_open + '-' + song.index"
+                <button class="song" data-attr-id="'gig-song-' + gig_open + '-' + song.index" data-attr-value="song.index"
+                    data-event-focus="gig_song_focus(gig_open, song.index)" data-class-playing="song.index == gig_on_air" data-class-side="poster_kind == 'gig'"
                     data-class-nav-skip="gig_level != 1 || poster_kind != 'set'" data-class-chosen="song.index == gig_song"
                     data-class-beaten="song.beaten > 0" data-class-shut="poster_kind == 'set' && song.open == 0 && song.practise == 0"
                     data-attrif-autofocus="gig_level == 1 && poster_kind == 'set' && song.index == gig_song_at" data-event-click="gig_song_pick(song.index)">
                     <span class="ordinal">{{song.number}}</span>
                     <span class="track"><span class="title">{{song.title}}</span><span class="artist">{{song.artist}}</span><span class="note" data-if="song.detail != ''">{{song.detail}}</span></span>
-                    <span class="state">{{song.state != '' ? song.state : song.open > 0 ? song.play : ''}}</span>
+                    <span class="state" data-if="song.state != '' || (song.percent == '' && song.open > 0)">{{song.state != '' ? song.state : song.play}}</span>
+                    <span class="grade" data-if="song.percent != ''" data-style-background-color="song.grade != '' ? song.grade : '#00000000'">{{song.percent}}</span>
                 </button>
             </div>
             <button class="take" data-for="person : gig_candidates" data-attr-id="'gig-take-' + gig_open + '-' + person.index" data-attrif-autofocus="person.index == 0" data-event-click="audition_pick(gig_open, person.index)">
@@ -46,7 +48,7 @@
         </div>
         <div class="backstage" data-if="debug_allowed > 0 && poster_kind == 'set' && gig_level == 1">
             <div data-if="poster_debug > 0"><span>DEBUG PLAY</span><button class="nav-skip" data-for="jump : gig_songs" data-attr-id="'debug-jump-' + jump.index" data-event-click="gig_song(gig_open, jump.index)">{{jump.index + 1}}</button></div>
-            <div data-if="poster_can_mark > 0"><span>MARK BEATEN</span><span data-for="mark : gig_songs"><button class="nav-skip" data-if="mark.beaten == 0" data-attr-id="'debug-beat-' + mark.index" data-event-click="debug_gig_complete(poster_id, mark.index)">{{mark.index + 1}}</button></span></div>
+            <div data-if="poster_can_mark > 0"><span>MARK DONE</span><span data-for="mark : gig_songs"><button class="nav-skip" data-if="mark.beaten == 0" data-attr-id="'debug-beat-' + mark.index" data-event-click="debug_gig_complete(poster_id, mark.index)">{{mark.index + 1}}</button></span></div>
         </div>
         <div id="choice" data-if="gig_level == 2" nav-scope="" data-style-background-color="poster_ink">
             <div data-for="pick : gig_songs">
