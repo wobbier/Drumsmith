@@ -1,5 +1,11 @@
 # StoryDriveIn: Midnight at the FM Drive In (set 09, `s09-drive-in`)
 
+The shots and asset inventory below document the original build. The [Starlite model notes](../../../Mods/Campaign/Assets/Venues/StoryDriveIn/Models/README.md) describe the rebuilt lot. See the [current preview](../../../Mods/Campaign/Assets/Venues/StoryDriveIn/Preview.jpg) for the stage and screen.
+
+The updated level has 68 parked cars with individually cued lamps, a staffed snack bar, a projection booth with working sightlines and two Starlite marquees. Its 29 skinned characters include ten dancers across the lip of the stage, the pair in two mutually exclusive poses, nine dancers under the screen, two projectionists and four people at the counter. Up to 27 are visible at once. Each song has a moving shot attached to its story flag. The couple’s ordinary camera spots are gated with them.
+
+## Original build
+
 ## Files
 
 - `Tools/Venues/make_story_drive_in.py`: the generator (deterministic). Run it with `--textures` to also redraw the pictures.

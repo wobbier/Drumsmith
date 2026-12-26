@@ -20,20 +20,20 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 9,
+     "Frame": 10,
      "Value": [
       0,
-      0.9,
+      0.68,
       0,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 16,
+     "Frame": 19,
      "Value": [
       0,
-      -0.1,
+      0.09,
       0,
       0
      ],

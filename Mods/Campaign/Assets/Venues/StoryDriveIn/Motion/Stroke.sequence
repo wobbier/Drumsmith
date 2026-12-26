@@ -5,7 +5,7 @@
  "DurationFrames": 28,
  "Tracks": [
   {
-   "Binding": "Stick",
+   "Binding": "Body",
    "Component": "Transform",
    "Property": "Rotation",
    "Keys": [
@@ -20,17 +20,17 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 7,
+     "Frame": 6,
      "Value": [
       0.0,
       0.0,
-      -0.061049,
-      0.998135
+      -0.052336,
+      0.9986295
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 14,
+     "Frame": 22,
      "Value": [
       0.0,
       0.0,

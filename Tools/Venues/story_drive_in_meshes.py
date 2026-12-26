@@ -4,6 +4,7 @@ Palette.png, drawn by story_drive_in_textures.py). All geometry is authored in v
 the model's front toward +z and its pivot on the floor; mesh_file() mirrors z on the way out
 because Assimp reflects it on the way in (the same as the Backyard's exporter).
 """
+import json
 import math
 import sys
 from pathlib import Path
@@ -29,7 +30,13 @@ SWATCHES = [
     ('bed', '#2a2622'), ('interior', '#3a3330'), ('canvas', '#c9c0a8'), ('orange', '#e06a1c'),
 ]
 UV = {name: ((i % 8 + .5) / 8, 1 - (i // 8 + .5) / 8) for i, (name, _) in enumerate(SWATCHES)}
-PAINTS = ['cream', 'teal', 'maroon', 'mustard', 'navy', 'silver', 'olive', 'rust', 'powder', 'white', 'mint', 'plum', 'red_paint']
+FLEET = json.loads(Path(__file__).with_name('story_vehicles.json').read_text())
+CARS = {'Civic': ('mustard', 'powder', 'maroon'), 'Caprice': ('navy', 'cream', 'olive'),
+        'Caravan': ('silver', 'plum', 'mint'), 'C10': ('rust', 'teal', 'white')}
+
+
+def car_name(kind, paint, open_hatch=False):
+    return 'Parked' + kind + paint.title() + ('Open' if open_hatch else '')
 
 
 def sub(a, b): return tuple(x - y for x, y in zip(a, b))
@@ -158,75 +165,6 @@ def palette_mtl():
     save(MODELS / 'Palette.mtl', 'newmtl Palette\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd ' + PALETTE_PNG + '\n')
 
 
-# ---- cars ------------------------------------------------------------------------------------
-# Each shape: length, half-width, body profile, greenhouse profile, roof (z0, z1, y), wheel z's,
-# wheel radius, and where its lamps sit (for the emissive lenses the scene adds).
-SHAPES = {
-    'Hatch': dict(body=[(-2.0,.30),(2.0,.30),(2.0,.62),(1.85,.84),(.9,.96),(-1.95,.96),(-2.0,.86)],
-                  glass=[(-1.93,.96),(.9,.96),(.32,1.40),(-1.72,1.40)], roof=(-1.72,.32,1.40), hw=.86,
-                  wheels=(-1.28,1.28), r=.31, head=(2.0,.66,.62), tail=(-2.0,.78,.66)),
-    'Sedan': dict(body=[(-2.25,.30),(2.25,.30),(2.25,.60),(2.05,.84),(1.0,.96),(-1.25,.96),(-1.95,.92),(-2.25,.80)],
-                  glass=[(-1.25,.96),(1.0,.96),(.42,1.38),(-.78,1.38)], roof=(-.78,.42,1.38), hw=.9,
-                  wheels=(-1.42,1.42), r=.32, head=(2.25,.66,.64), tail=(-2.25,.74,.66)),
-    'Wagon': dict(body=[(-2.3,.38),(2.3,.38),(2.3,.72),(2.1,.95),(1.15,1.05),(-2.3,1.05)],
-                  glass=[(-2.25,1.05),(1.15,1.05),(.55,1.58),(-2.1,1.58)], roof=(-2.1,.55,1.58), hw=.92,
-                  wheels=(-1.5,1.5), r=.36, head=(2.3,.80,.66), tail=(-2.3,.88,.70)),
-    'Pickup': dict(body=[(-2.5,.42),(2.5,.42),(2.5,.78),(2.3,1.0),(1.3,1.08),(-2.5,1.08)],
-                   glass=[(-.62,1.08),(1.3,1.08),(.78,1.62),(-.56,1.62)], roof=(-.56,.78,1.62), hw=.95,
-                   wheels=(-1.65,1.6), r=.38, head=(2.5,.84,.68), tail=(-2.5,.92,.74)),
-    'Van': dict(body=[(-2.45,.36),(2.45,.36),(2.45,.82),(2.2,1.06),(1.6,1.16),(-2.45,1.16)],
-                glass=[(-2.4,1.16),(1.6,1.16),(1.0,1.98),(-2.4,1.98)], roof=(-2.4,1.0,1.98), hw=.95,
-                wheels=(-1.6,1.6), r=.35, head=(2.45,.84,.66), tail=(-2.45,1.1,.72)),
-}
-
-
-def car(shape, paint, hatch_open=False):
-    S = SHAPES[shape]
-    name = f'Car{shape}{paint.title().replace("_", "")}' + ('Open' if hatch_open else '')
-    m = Mesh(name, f'Drive-in {shape.lower()} in {paint}; front toward +z, floor pivot.')
-    hw = S['hw']
-    m.extrude_x(S['body'], -hw, hw, paint)
-    glass = S['glass']
-    m.extrude_x(glass, -hw + .07, hw - .07, 'glass')
-    z0, z1, y = S['roof']
-    m.box((-hw + .05, y - .01, z0 + .02), (hw - .05, y + .06, z1 - .02), paint)
-    # A pillars and B pillar in paint so the glass reads as windows.
-    zb = (z0 + z1) / 2 - .1
-    m.box((-hw + .045, glass[0][1], zb - .07), (hw - .045, y, zb + .07), paint)
-    if shape == 'Pickup':
-        m.box((-hw + .1, .98, -2.42), (hw - .1, 1.1, -.7), 'bed')
-        m.box((-hw, 1.08, -2.5), (hw, 1.3, -2.42), paint)
-        for sx in (-1, 1):
-            a, b = sorted((sx * hw, sx * (hw - .08)))
-            m.box((a, 1.08, -2.5), (b, 1.3, -.62), paint)
-    if shape == 'Van':
-        m.box((-hw + .04, 1.16, -2.42), (hw - .04, 1.97, -.15), paint)
-    L = S['body'][1][0]; R = S['body'][0][0]
-    m.box((-hw - .02, .26, L - .06), (hw + .02, .48, L + .1), 'chrome')      # front bumper
-    m.box((-hw - .02, .26, R - .1), (hw + .02, .48, R + .06), 'chrome')      # rear bumper
-    m.box((-hw * .55, .5, L - .02), (hw * .55, .66, L + .03), 'black')       # grille
-    hz, hy, hx = S['head']
-    for sx in (-1, 1):
-        m.box((sx * hx - .17, hy - .08, hz - .03), (sx * hx + .17, hy + .08, hz + .02), 'head_lens')
-    tz, ty, tx = S['tail']
-    for sx in (-1, 1):
-        m.box((sx * tx - .15, ty - .07, tz - .02), (sx * tx + .15, ty + .07, tz + .03), 'tail_lens')
-    for wz in S['wheels']:
-        for sx in (-1, 1):
-            m.prism((sx * (hw - .06), S['r'], wz), 'x', S['r'], .13, 'tyre', sides=8)
-            m.prism((sx * (hw + .075), S['r'], wz), 'x', S['r'] * .55, .012, 'chrome', sides=8)
-    if hatch_open:
-        # The tailgate swung up past the roof line: a lid of paint with its glass, propped open.
-        zr, yr = glass[3]
-        lid_end = (zr - 1.05, yr + .55)
-        a = (zr, yr); b = lid_end
-        m.extrude_x([(a[0], a[1]), (b[0], b[1]), (b[0] - .04, b[1] - .07), (a[0] - .02, a[1] - .08)], -hw + .03, hw - .03, paint)
-        m.extrude_x([(a[0] - .15, a[1] + .06), (b[0] + .1, b[1] - .02), (b[0] + .08, b[1] - .05), (a[0] - .16, a[1] + .02)],
-                    -hw + .18, hw - .18, 'glass_lit')
-        m.box((-hw + .1, .56, R - .28), (hw - .1, .64, R + .05), 'interior')   # the cargo lip they sit on
-    return mesh_file(m), S
-
-
 def speaker_post():
     m = Mesh('SpeakerPost', 'Drive-in speaker post: pipe, junction box, two window speakers on hooks. 1.25 m.')
     m.prism((0, .62, 0), 'y', .045, .62, 'steel', sides=6)
@@ -281,7 +219,7 @@ def beam(name='Beam'):
     B = [(-f, -f, 1), (f, -f, 1), (f, f, 1), (-f, f, 1)]
     for k in range(4):
         q = [A[k], A[(k + 1) % 4], B[(k + 1) % 4], B[k]]
-        m.face(q, 'white'); m.face(q[::-1], 'white')
+        m.face(q, 'white')
     return mesh_file(m)
 
 
@@ -327,7 +265,7 @@ def light_tower(height=9.0):
 def fence_run(length=40.0):
     m = Mesh('Fence', f'Post-and-wire lot fence, {length:g} m along x, posts every 4 m. 1.4 m tall.')
     n = int(length / 4)
-    for i in range(n + 1):
+    for i in range(n):
         x = -length / 2 + i * 4
         m.box((x - .06, 0, -.06), (x + .06, 1.4, .06), 'wood')
     for y in (.45, .9, 1.32):
@@ -351,4 +289,90 @@ def thermos():
     m = Mesh('Thermos', 'A tartan-free steel thermos, 0.32 m, with its cup on top.')
     m.prism((0, .14, 0), 'y', .05, .14, 'chrome', sides=10)
     m.prism((0, .3, 0), 'y', .052, .025, 'red_paint', sides=10)
+    return mesh_file(m)
+
+
+def quilt(roof):
+    """Continuous patchwork over the roof gutters or the two seated knees.
+    Parameterise the checks along the folds rather than stamping independent boxes."""
+    name = 'RoofQuilt' if roof else 'LapQuilt'
+    save(MODELS / 'Quilt.mtl', 'newmtl Quilt\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd ../Textures/Quilt.png\n')
+    lines = ['mtllib Quilt.mtl', 'o ' + name, 'usemtl Quilt', 's off']
+    cols, rows = 24, 16
+    for j in range(rows + 1):
+        v = j / rows
+        for i in range(cols + 1):
+            u = i / cols
+            fold = math.sin(31 * u + 2 * v) * .022 + math.cos(18 * v + 5 * u) * .011
+            if roof:
+                over = max(0, abs(i - cols / 2) - 6)
+                x = math.copysign(min(.78, abs(u - .5) * 3.12) + over * .022, u - .5)
+                y = 1.59 - .12 * over - .11 * x*x + fold
+                z = .96 - 1.45 * v + .04 * math.cos(28*u)
+            else:
+                over = max(0, j - 8)
+                x = (u - .5) * 1.39
+                y = .99 - .19 * min(1, v*2) - .065 * over + fold + .03 * math.sin(4 * math.pi * u)
+                z = .13 + .061 * min(8, j) + .008 * over + fold
+            lines.append(f'v {x:.5f} {y:.5f} {-z:.5f}')
+            lines.append(f'vt {u:.5f} {v:.5f}')
+    for j in range(rows):
+        for i in range(cols):
+            a = j * (cols+1) + i + 1
+            b = a + cols + 1
+            # Roof runs toward -z, lap toward +z.
+            face = (a, b, b+1, a+1)
+            if not roof:
+                face = tuple(reversed(face))
+            lines.append('f ' + ' '.join(f'{k}/{k}' for k in face))
+    save(MODELS / (name + '.obj'), '\n'.join(lines) + '\n')
+    return 'Assets/Venues/StoryDriveIn/Models/' + name + '.obj'
+
+
+def shadow(style):
+    """Articulated outline on a cinema slide, drawn in strips from the waist up.
+    Offset the wrist, sleeves and torso in depth so adjoining edges can overlap."""
+    m = Mesh('Shadow' + style, 'Shadow cast on the drive-in screen. Waist pivot, lit side -z.')
+
+    def strip(rows, depth):
+        for (a, b, y), (c, d, h) in zip(rows, rows[1:]):
+            # Mirroring the left sleeve flips the winding.
+            m._oriented([(a, y, depth), (b, y, depth), (d, h, depth), (c, h, depth)], (0, 0, -1), 'black')
+
+    strip([(-.19, .18, 0), (-.16, .16, .24), (-.23, .20, .47), (-.19, .21, .56),
+           (-.07, .065, .61), (-.065, .07, .67), (-.105, .105, .735),
+           (-.126, .12, .84), (-.09, .105, .92), (-.035, .056, .945)], 0)
+    if style == 'Cap':
+        strip([(-.215, .126, .831), (-.18, .13, .861), (-.105, .11, .885),
+               (-.092, .08, .943), (-.055, .049, .96)], -.012)
+    else:
+        strip([(.065, .226, .55), (.028, .17, .71), (.034, .138, .86), (.051, .111, .933)], -.014)
+    for side in (-1, 1):
+        if style == 'Wave' and side == -1:
+            strip([(-.35, -.26, .14), (-.325, -.23, .34), (-.247, -.14, .55)], -.019)
+            continue
+        tilt = .14 if style == 'Wave' else .045 if style == 'Cap' else .28
+        elbow_x = .36 + tilt / 2
+        wrist_x = elbow_x + tilt
+        dx = lambda x: x * side
+        strip([(dx(.19), dx(.14), .405), (dx(.3), dx(.156), .51),
+               (dx(elbow_x + .05), dx(elbow_x - .088), .693),
+               (dx(elbow_x + .057), dx(elbow_x - .065), .75),
+               (dx(wrist_x + .034), dx(wrist_x - .037), 1.02),
+               (dx(wrist_x + .059), dx(wrist_x - .058), 1.082),
+               (dx(wrist_x + .04), dx(wrist_x - .051), 1.13)], -.018)
+        if style != 'Cap':
+            for k in (0, 1, 2, 3):
+                fx = wrist_x + (k - 1.5) * .025
+                tip = fx + (k - 1.5) * .038
+                strip([(dx(fx-.012), dx(fx+.012), 1.106), (dx(tip-.008), dx(tip+.009), 1.2 - .012 * abs(k-1))], -.025)
+    return mesh_file(m)
+
+
+def stick():
+    m = Mesh('Stick', 'Silhouette of a turned drumstick in a fist, tip at y = 1.')
+    profile = [(-.08, .018), (0, .019), (.055, .069), (.095, .074), (.143, .058), (.15, .018),
+               (.78, .016), (.947, .008), (.967, .013), (.991, .013), (1, .006)]
+    for (a, r), (b, t) in zip(profile, profile[1:]):
+        m.quad((-r, a, 0), (-t, b, 0), (t, b, 0), (r, a, 0), 'black')
     return mesh_file(m)
