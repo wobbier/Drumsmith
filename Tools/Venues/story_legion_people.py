@@ -10,7 +10,7 @@ applied x, then y, then z (glm's Rz * Ry * Rx); a negative x swings an arm forwa
 import json
 import math
 
-from story_legion_mesh import MODELS, LOCAL, ROOT, VENUE, Mesh, ink_uv, rot_x, rot_y, rot_z, save, cross, sub, unit, dot
+from story_legion_mesh import MODELS, LOCAL, ROOT, VENUE, Mesh, rot_x, rot_y, rot_z, save, cross, sub, unit, dot
 
 CROWD = ROOT / 'Assets/Models/People/Crowd'
 HIP, SEATED_HIP = .8763, .57
@@ -97,7 +97,7 @@ STANDING = Pose()
 SITTING = Pose(True, (4, 0, 0), (-4, 0, 0), ((-28, 0, 6), 62), ((-28, 0, -6), 62))
 
 
-def figure(name, body, variant, pose, extras=None, lo=False, note='', mourning=False):
+def figure(name, body, variant, pose, extras=None, lo=False, note=''):
     """Bake one posed figure to Models/People/<name>.obj; extras(mesh, pose) adds held things."""
     mtl = f'People_{variant}.mtl'
     save(MODELS / 'People' / mtl,
@@ -108,7 +108,7 @@ def figure(name, body, variant, pose, extras=None, lo=False, note='', mourning=F
 
     def place(piece, fn):
         verts, uvs, faces = _read(body, piece, lo)
-        parts.append((piece, [fn(v) for v in verts], uvs, faces))
+        parts.append(([fn(v) for v in verts], uvs, faces))
 
     place('Legs', _seat_legs if pose.seated else (lambda v: v))
     place('Torso', lambda v: _add(_rot(v, pose.torso), hip))
@@ -121,8 +121,7 @@ def figure(name, body, variant, pose, extras=None, lo=False, note='', mourning=F
              f'mtllib {mtl}', 'o ' + name, 's off']
     vlines, tlines, nlines, flines = [], [], [], ['usemtl Clothes']
     vbase = tbase = 0
-    dark_faces = []
-    for piece, verts, uvs, faces in parts:
+    for verts, uvs, faces in parts:
         vlines += ['v %.5f %.5f %.5f' % (x, y, -z) for x, y, z in verts]
         tlines += ['vt %.6f %.6f' % t for t in uvs]
         for f in faces:
@@ -131,23 +130,9 @@ def figure(name, body, variant, pose, extras=None, lo=False, note='', mourning=F
             n = unit(n) if dot(n, n) > 1e-15 else (0, 1, 0)
             nlines.append('vn %.4f %.4f %.4f' % n)
             ni = len(nlines)
-            # The Town atlas has skin on the left edge. Keep the original heads and
-            # hands, and give the service clothes two shades of charcoal.
-            u, v = uvs[f[0][1] - 1]
-            if mourning and piece != 'Head' and u > .04:
-                tone = 'basalt' if piece != 'Legs' and v > .126 else 'iron'
-                dark_faces.append((tone, [i + vbase for i, _ in f], ni))
-            else:
-                flines.append('f ' + ' '.join(f'{v + vbase}/{t + tbase}/{ni}' for v, t in f))
+            flines.append('f ' + ' '.join(f'{v + vbase}/{t + tbase}/{ni}' for v, t in f))
         vbase += len(verts)
         tbase += len(uvs)
-    if dark_faces:
-        flines.append('usemtl Palette')
-        for tone in ('basalt', 'iron'):
-            tlines.append('vt %.6f %.6f' % ink_uv(tone))
-            for colour, ids, ni in dark_faces:
-                if colour == tone:
-                    flines.append('f ' + ' '.join(f'{i}/{len(tlines)}/{ni}' for i in ids))
     if extras:
         m = Mesh(name + '_held', '')
         extras(m, pose)
@@ -215,7 +200,7 @@ def _quat(rot):
 
 
 def clips():
-    """Sway (the slow dance: a turn and a lean), Bounce (the cousins), Breathe (the seated)."""
+    """Sway (the slow dance), Breathe (the seated), Lower (the committal)."""
     folder = VENUE / 'Motion'
     out = {}
 
@@ -224,20 +209,15 @@ def clips():
         save(folder / (name + '.sequence'), json.dumps(clip, indent=1) + '\n')
         out[name] = f'Assets/Venues/StoryLegion/Motion/{name}.sequence'
 
-    # Slow dance: one full turn in 24 s, leaning side to side on each step.
-    frames = 720
+    # Keep both profiles open to the dance-floor lens at every possible
+    # entry point in the clip. Opposing steps oscillate around the handhold.
+    frames = 288
     keys = []
     for i in range(17):
-        t = i / 16
-        keys.append({'Frame': round(t * frames), 'Value': _quat((0, -360 * t, 3.5 * math.sin(t * 2 * math.pi * 8))),
-                     'Interpolation': 'Linear'})
+        angle = i * math.pi / 8
+        turn = 106 + 22 * math.sin(angle)
+        keys.append({'Frame': round(i * frames / 16), 'Value': _quat((0, turn, 0)), 'Interpolation': 'Linear'})
     write('Sway', frames, [{'Binding': 'Body', 'Component': 'Transform', 'Property': 'Rotation', 'Keys': keys}])
-    # The cousins: a bob on the beat-ish (about 120 bpm) with a twist.
-    frames = 60
-    pos = [{'Frame': f, 'Value': [0, y, 0, 0], 'Interpolation': 'SmoothStep'} for f, y in ((0, 0), (8, .09), (15, 0), (23, .07), (30, 0), (38, .09), (45, 0), (53, .07), (60, 0))]
-    rot = [{'Frame': f, 'Value': _quat((0, yaw, roll)), 'Interpolation': 'SmoothStep'} for f, yaw, roll in ((0, -10, -3), (30, 12, 3), (60, -10, -3))]
-    write('Bounce', frames, [{'Binding': 'Body', 'Component': 'Transform', 'Property': 'Position', 'Keys': pos},
-                             {'Binding': 'Body', 'Component': 'Transform', 'Property': 'Rotation', 'Keys': rot}])
     # Seated relatives: a slow lean in and back, as if listening.
     frames = 240
     rot = [{'Frame': f, 'Value': _quat((p, y, 0)), 'Interpolation': 'SmoothStep'} for f, p, y in ((0, 0, 0), (90, 3, 6), (160, 1, -4), (240, 0, 0))]

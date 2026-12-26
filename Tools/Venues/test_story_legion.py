@@ -55,6 +55,31 @@ class Funeral(unittest.TestCase):
                 self.assertTrue(drops['Looping'])
                 self.assertGreater(drops['CameraFadeDistance'], 0)
 
+    def test_service_and_burial_share_the_mourning_wardrobe(self):
+        groups = {}
+        for guid, entity in self.entities.items():
+            if entity['Name'] in ('Beside the aisle', 'At the grave'):
+                parts = self.parts[guid]
+                wardrobe = parts['VenueFigure']['Atlas']
+                self.assertTrue((CAMPAIGN / wardrobe).is_file())
+                self.assertTrue((CAMPAIGN / parts['Sequence']['Clip']).is_file())
+                groups.setdefault(entity['Name'], set()).add(wardrobe)
+        self.assertEqual(groups['Beside the aisle'], groups['At the grave'])
+        self.assertEqual(len(groups['At the grave']), 4)
+
+    def test_dancers_keep_both_handholds(self):
+        dancers = [self.parts[g] for g, e in self.entities.items() if e['Name'] in ('Her', 'Him')]
+        self.assertEqual(len(dancers), 2)
+        # The two actors face each other under one turning parent.
+        for arm in ('LeftArm', 'RightArm'):
+            other = 'LeftArm' if arm == 'RightArm' else 'RightArm'
+            a = dancers[0]['VenueFigure'][arm]['Hand']
+            b = dancers[1]['VenueFigure'][other]['Hand']
+            self.assertAlmostEqual(a[0], -b[0])
+            self.assertAlmostEqual(a[1], b[1])
+            gap = abs(dancers[0]['Transform']['Position'][2] - dancers[1]['Transform']['Position'][2])
+            self.assertLess(abs(gap - a[2] - b[2]), .05)
+
     def test_lowering_finishes_during_the_shot(self):
         (group,) = [p for p in self.parts.values() if p.get('VenueStory', {}).get('Flag') == 'committal']
         self.assertEqual(group['VenueStory']['Mode'], 'Play')

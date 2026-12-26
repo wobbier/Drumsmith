@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "Sway",
  "FrameRate": 30,
- "DurationFrames": 720,
+ "DurationFrames": 288,
  "Tracks": [
   {
    "Binding": "Body",
@@ -13,169 +13,169 @@
      "Frame": 0,
      "Value": [
       0.0,
+      0.7986355,
       0.0,
-      0.0,
-      1.0
+      0.601815
      ],
      "Interpolation": "Linear"
     },
     {
-     "Frame": 45,
+     "Frame": 18,
      "Value": [
       0.0,
-      -0.1950903,
+      0.8406566,
       0.0,
-      0.9807853
+      0.5415686
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 36,
+     "Value": [
+      0.0,
+      0.8727362,
+      0.0,
+      0.4881921
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 54,
+     "Value": [
+      0.0,
+      0.8922919,
+      0.0,
+      0.4514589
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 72,
+     "Value": [
+      0.0,
+      0.898794,
+      0.0,
+      0.4383711
      ],
      "Interpolation": "Linear"
     },
     {
      "Frame": 90,
      "Value": [
-      -0.0,
-      -0.3826834,
-      -0.0,
-      0.9238795
+      0.0,
+      0.8922919,
+      0.0,
+      0.4514589
      ],
      "Interpolation": "Linear"
     },
     {
-     "Frame": 135,
+     "Frame": 108,
      "Value": [
       0.0,
-      -0.5555702,
+      0.8727362,
       0.0,
-      0.8314696
+      0.4881921
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 126,
+     "Value": [
+      0.0,
+      0.8406566,
+      0.0,
+      0.5415686
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 144,
+     "Value": [
+      0.0,
+      0.7986355,
+      0.0,
+      0.601815
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 162,
+     "Value": [
+      0.0,
+      0.7523055,
+      0.0,
+      0.6588144
      ],
      "Interpolation": "Linear"
     },
     {
      "Frame": 180,
      "Value": [
-      -0.0,
-      -0.7071068,
-      -0.0,
-      0.7071068
+      0.0,
+      0.7098391,
+      0.0,
+      0.7043639
      ],
      "Interpolation": "Linear"
     },
     {
-     "Frame": 225,
+     "Frame": 198,
      "Value": [
       0.0,
-      -0.8314696,
+      0.6799191,
       0.0,
-      0.5555702
+      0.7332871
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 216,
+     "Value": [
+      0.0,
+      0.6691306,
+      0.0,
+      0.7431448
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 234,
+     "Value": [
+      0.0,
+      0.6799191,
+      0.0,
+      0.7332871
+     ],
+     "Interpolation": "Linear"
+    },
+    {
+     "Frame": 252,
+     "Value": [
+      0.0,
+      0.7098391,
+      0.0,
+      0.7043639
      ],
      "Interpolation": "Linear"
     },
     {
      "Frame": 270,
      "Value": [
-      -0.0,
-      -0.9238795,
-      -0.0,
-      0.3826834
+      0.0,
+      0.7523055,
+      0.0,
+      0.6588144
      ],
      "Interpolation": "Linear"
     },
     {
-     "Frame": 315,
+     "Frame": 288,
      "Value": [
       0.0,
-      -0.9807853,
+      0.7986355,
       0.0,
-      0.1950903
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 360,
-     "Value": [
-      -0.0,
-      -1.0,
-      -0.0,
-      0.0
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 405,
-     "Value": [
-      0.0,
-      -0.9807853,
-      -0.0,
-      -0.1950903
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 450,
-     "Value": [
-      -0.0,
-      -0.9238795,
-      0.0,
-      -0.3826834
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 495,
-     "Value": [
-      0.0,
-      -0.8314696,
-      -0.0,
-      -0.5555702
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 540,
-     "Value": [
-      -0.0,
-      -0.7071068,
-      0.0,
-      -0.7071068
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 585,
-     "Value": [
-      -0.0,
-      -0.5555702,
-      0.0,
-      -0.8314696
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 630,
-     "Value": [
-      -0.0,
-      -0.3826834,
-      0.0,
-      -0.9238795
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 675,
-     "Value": [
-      0.0,
-      -0.1950903,
-      -0.0,
-      -0.9807853
-     ],
-     "Interpolation": "Linear"
-    },
-    {
-     "Frame": 720,
-     "Value": [
-      -0.0,
-      -0.0,
-      0.0,
-      -1.0
+      0.601815
      ],
      "Interpolation": "Linear"
     }

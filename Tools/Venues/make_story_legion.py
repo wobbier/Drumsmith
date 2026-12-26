@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import math  # noqa: E402
 
 import story_legion_service as service  # noqa: E402
+import story_legion_cast as cast  # noqa: E402
 import story_legion_props as P  # noqa: E402
 from story_legion_mesh import LOCAL, MODELS, VENUE, Mesh, rot_y, write_mtl  # noqa: E402
 from story_legion_people import (SITTING, STANDING, Pose, both, camera_in, clips, figure, glass_in,  # noqa: E402
@@ -337,12 +338,8 @@ def build():
     body = s.entity('Body', couple)
     couple.add({'Type': 'Sequence', 'Clip': motion['Sway'], 'PlayOnStart': True, 'Loop': True, 'Speed': 1.0,
                 'Bindings': [{'Slot': 'Body', 'Target': body.guid}]})
-    d_dance = figure('Daughter_Dancing', 'Daughter_01', '01_C', Pose(torso=(4, 0, 0), head=(6, 0, -10), arm_l=((-95, 0, 22), 55), arm_r=((-95, 0, -22), 55)),
-                     note='Dad’s daughter, slow-dancing')
-    u_dance = figure('Uncle_Dancing', 'ShopKeeper_01', '03_A', Pose(torso=(3, 0, 0), head=(10, 0, 8), arm_l=((-55, 0, 18), 75), arm_r=((-60, 0, -14), 80)),
-                     note='The uncle, slow-dancing')
-    s.entity('Her', body, (0, 0, -.27), (0, 0, 0)).add({'Type': 'Model', 'ModelPath': d_dance})
-    s.entity('Him', body, (0, 0, .29), (0, 180, 0)).add({'Type': 'Model', 'ModelPath': u_dance})
+    cast.dance(s, body)
+    s.light('Faces over the parquet', g, (-1.5, 2.46, -1.1), 'Point', (1, .73, .46), 14, 4.1, fog=.12)
     s.light('A light finds them on the floor', g, (0, CEIL - .1, 0), 'Spot', WARM, 260, 6, rot=(90, 0, 0), inner=12, outer=26)
     # Her good shoes under the empty chair, in the light they just left.
     g = s.story('Her shoes under the empty chair', story, 'shoes_by_chair', True, .6, (EMPTY_CHAIR[0], 0, EMPTY_CHAIR[1]))
@@ -374,15 +371,8 @@ def build():
 
     # ---- story: family_on_floor ----------------------------------------------------------------------------
     g = s.story('Cousins fill the parquet', story, 'family_on_floor', True, 1.5, (.8, 0, -1.0))
-    cousins = [('Cousin_Arms_Up', 'Son_01', '02_A', Pose(head=(-8, 0, 0), arm_l=((-165, 0, 12), 15), arm_r=((-165, 0, -12), 15)), (1.2, 0, .6), 200),
-               ('Cousin_Twirl', 'SchoolGirl_01', '04_A', Pose(head=(-4, 0, 6), arm_l=((-150, 0, 20), 25), arm_r=((-40, 0, -30), 50)), (2.1, 0, -.6), 235),
-               ('Cousin_Point', 'Mother_01', '03_B', Pose(torso=(-4, 0, 0), arm_r=((-120, 0, -10), 10), arm_l=((-40, 0, 20), 70)), (.2, 0, -2.0), 160),
-               ('Cousin_Clap', 'SchoolBoy_01', '02_C', Pose(arm_l=((-70, 0, 25), 70), arm_r=((-70, 0, -25), 70)), (2.4, 0, 1.3), 215),
-               ('Cousin_Jump', 'Rigged', '04_C', Pose(head=(-12, 0, 0), arm_l=((-170, 0, 25), 5), arm_r=((-170, 0, -25), 5)), (-.4, 0, .9), 170),
-               ('Cousin_Sway', 'Mother_02', '01_B', Pose(head=(5, 0, -8), arm_l=((-100, 0, 10), 60), arm_r=((-30, 0, -10), 40)), (1.6, 0, -1.9), 250)]
-    for i, (name, body_, variant, pose, at, yaw) in enumerate(cousins):
-        path = figure(name, body_, variant, pose, lo=True, note=name.replace('_', ' '))
-        place(s, g, name.replace('_', ' '), path, (at[0] - .8, 0, at[2] + 1.0), yaw, motion['Bounce'], .9 + .08 * i)
+    cast.cousins(s, g)
+    s.light('Reception lantern', g, (.3, 2.66, -1.43), 'Point', (1, .69, .5), 23, 5, fog=.11)
     # His shoes join hers.
     g = s.story('His shoes join hers', story, 'family_on_floor', True, .6, (EMPTY_CHAIR[0], 0, EMPTY_CHAIR[1]))
     model('His shoes', g, models['Oxfords'], (-.18, 0, -.12), EMPTY_CHAIR[2] + 200)
@@ -456,8 +446,8 @@ def build():
             ('crane-west', 'Crane', (-7.4, 3.25, -8.6), (.6, 1.0, 2.2), 56),
             ('bar-long-lens', 'Desk', (-4.2, 2.05, -13.2), (0, 1.75, 6.5), 30),
             ('toast-table', 'Custom', (.5, 1.9, -5.2), (-2.9, .9, -.5), 58),
-            ('portrait-piano', 'Custom', (3.4, 1.85, -2.6), (7.5, 1.55, 2.4), 46),
-            ('dance-floor', 'Custom', (-1.6, 1.65, -6.9), (.3, 1.15, -.6), 55),
+            ('portrait-piano', 'Custom', (6.16, 1.69, .56), (7.5, 1.59, 2.4), 35),
+            ('dance-floor', 'Custom', (-2.14, 1.51, -3.95), (-.27, 1.08, -.76), 39),
             ('dessert-wall', 'Custom', (4.6, 1.75, -4.6), (8.3, .95, -.4), 50),
             ('memorial', 'Custom', (-3.8, 1.7, -1.4), (-7.2, 1.45, 3.0), 50),
             ('tea-towel', 'Close', (1.7, 2.0, 5.0), (.1, 1.3, 6.1), 44)]:
@@ -488,6 +478,8 @@ campaign's `StoryHighway/Textures/AL_Puff.png`.
   meshes written by `story_legion_props.py`, coloured from `../Textures/Legion_Palette.png` and the
   painted textures in `../Textures/` (all drawn by `story_legion_textures.py`; the crest, the names on
   the honour roll and Dad's portrait are invented).
+- The dancers, mourners at the grave and the closest pews use the skinned Town cast.
+  story_legion_cast.py authors their poses and the charcoal swatches in Textures/Mourning_*.png.
 - `People/*.obj` are posed from the crowd's rigid pieces in `Assets/Models/People/Crowd/<body>/`
   (cut from the owner's Synty Polygon character FBXs by `Game/Tools/MakeCrowdPieces.py`), each baked
   into one mesh. They read the owner's Synty Town atlas variants in `Assets/Models/Venue/`

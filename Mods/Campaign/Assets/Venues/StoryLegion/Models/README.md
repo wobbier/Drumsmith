@@ -11,6 +11,8 @@ campaign's `StoryHighway/Textures/AL_Puff.png`.
   meshes written by `story_legion_props.py`, coloured from `../Textures/Legion_Palette.png` and the
   painted textures in `../Textures/` (all drawn by `story_legion_textures.py`; the crest, the names on
   the honour roll and Dad's portrait are invented).
+- The dancers, mourners at the grave and the closest pews use the skinned Town cast.
+  story_legion_cast.py authors their poses and the charcoal swatches in Textures/Mourning_*.png.
 - `People/*.obj` are posed from the crowd's rigid pieces in `Assets/Models/People/Crowd/<body>/`
   (cut from the owner's Synty Polygon character FBXs by `Game/Tools/MakeCrowdPieces.py`), each baked
   into one mesh. They read the owner's Synty Town atlas variants in `Assets/Models/Venue/`

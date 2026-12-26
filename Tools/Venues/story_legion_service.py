@@ -4,7 +4,8 @@ import math
 import random
 
 from story_legion_mesh import LOCAL
-from story_legion_people import Pose, figure, place
+from story_legion_people import place
+from story_legion_cast import aisle_seat, pay_respects
 from venuegen import look_rotation
 
 CANDLE = (1, 0.41, 0.115)
@@ -104,6 +105,9 @@ def church(s, root, motion):
             prop(s, nave, 'Pew', side * 3, 0, z)
             prop(s, nave, 'VigilLantern', side * 1.49, 0.94, z, scale=0.68)
             for i in range(3):
+                if i == 0 and 1 <= j <= 4:
+                    aisle_seat(s, nave, side, j, z)
+                    continue
                 if rng.random() < 0.41:
                     continue
                 relative = rng.choice(
@@ -173,8 +177,6 @@ def burial(s, yard, motion):
         prop(s, yard, 'Wreath', x, 0, z, yaw)
     prop(s, yard, 'RoseSpray', 0.18, 0.04, -1.66, 17)
     # A bowed head and a bent right arm, the umbrella rooted at the hand.
-    pose = Pose(head=(21, 0, 0), arm_r=((-25, 0, -7), 104))
-    hand = pose.hand(1)
     family = [
         ('Daughter', 'Daughter_01', '01_C'),
         ('Uncle', 'ShopKeeper_01', '03_A'),
@@ -182,10 +184,9 @@ def burial(s, yard, motion):
         ('Wife', 'Mother_02', '02_C'),
     ]
     for i, (name, body, atlas) in enumerate(family):
-        path = figure('AtGrave_' + name, body, atlas, pose, mourning=True)
         x, z, yaw = [(1.36, -0.52, -73), (2.26, 0.88, -114), (-1.41, -0.31, 92), (-2.32, 1.14, 113)][i]
         person = s.entity(name, yard, (x, 0, z), (0, yaw, 0))
-        place(s, person, 'At the grave', path, (0, 0, 0), 0)
+        hand = pay_respects(s, person, body, atlas, i)
         umbrella = prop(s, person, 'Umbrella', hand[0], 1.97 + 0.09 * (i % 2), hand[2], i * 19, 1.09)
         # The shell follows the Blender canopy's rim at local y=0.
         umbrella.add({
