@@ -209,15 +209,24 @@ def member(s, parent, seat, pos, yaw=0.0, how="Lounge", seat_height=0.68, phone=
     return e
 
 
-def couch_seat(couch, couch_yaw, along, back=0.0):
-    """A seat on the Backyard Sofa prop placed at couch with couch_yaw: along is metres across it
-    (+ to the sitter's right), back how far behind its middle the hips sit. Returns (pos, yaw) for
-    member(); the model's front is its -z as imported, so the sitter faces couch_yaw + 180."""
-    yaw = couch_yaw + 180.0
-    a = math.radians(yaw)
-    fx, fz = math.sin(a), math.cos(a)          # the sitter's forward
-    rx, rz = fz, -fx                           # their right
-    return (couch[0] + rx * along - fx * back, couch[1], couch[2] + rz * along - fz * back), yaw
+# The Backyard sofa has a 60 cm seat and a 45 cm front overhang. The Town
+# characters have 38 cm shins. Keep the full width for three, with a lower
+# cushion and the knees past the piping so their soles can reach the floor.
+CUSHION = 0.39
+SOFA_SCALE = (1.0, CUSHION / 0.6, 0.82)
+
+
+def couch(s, parent, pos):
+    sofa = s.entity("Couch", parent, pos, (0, 90, 0), SOFA_SCALE)
+    sofa.add({"Type": "Model", "ModelPath": "Assets/Venues/Backyard/Models/Sofa.obj"})
+    return sofa
+
+
+def couch_member(s, parent, seat, sofa, along, look_at, phone=False, perch=False):
+    """The right-wall couch faces -x. Along is metres toward the far arm."""
+    pos = (sofa[0] - (0.18 if perch else 0.13), sofa[1], sofa[2] + along)
+    return member(s, parent, seat, pos, 270, "Perch" if perch else "Lounge",
+                  seat_height=CUSHION + 0.115, phone=phone, look_at=look_at)
 
 
 def view(s, parent, eye, target, fov, intro_eye=None, intro_target=None):

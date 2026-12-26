@@ -32,6 +32,10 @@ namespace DrumMenuNav
     // song must not press a button on its results.
     void Update( bool inEnabled );
 
+    // Strongest mapped strike this frame (0..1), including pads like the kick
+    // that have no menu action. Observers don't take messages from the kit.
+    float StrikeStrength();
+
     // A pad is being bound from the kit (the settings' DRUM KIT section, Midi/KitBindGate.h): its
     // hits are the page's, so MenuCore leaves the kit off the menus while this is set.
     void SetBindArmed( bool inArmed );

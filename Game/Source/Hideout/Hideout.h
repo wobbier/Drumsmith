@@ -5,6 +5,7 @@
 #include "CoreGame/TrackList.h"
 #include "ECS/EntityHandle.h"
 #include "Hideout/GigBoardNav.h"
+#include "Hideout/HangoutMotion.h"
 #include "Hideout/RecordDisplayPlan.h"
 #include "JSON.h"
 #include "Venue/Band.h"
@@ -541,27 +542,21 @@ private:
     float m_shelfFocus = -1.f;
 
     // The band members the player has hired, hanging out in the room (HideoutMember): each in the
-    // look they were hired in, idling, nodding along when the radio has a beat.
+    // look they were hired in, listening to the radio and watching the drummer.
     struct Member
     {
         std::string Seat;
-        int How = 0;            // HideoutMember::Rest
+        HideoutMember::Rest How = HideoutMember::Rest::Lounge;
         float SeatHeight = 0.68f;
         bool Phone = false;
-        bool HasLook = false;
-        Vector3 LookAt;         // room space
+        glm::vec3 LookAt{ 0.f }; // performer space
         Vector3 Feet;           // room space
         float Yaw = 0.f;
         Performer Body;
         BandRoster::Member Look; // who they are and what they wear, as built
         EntityHandle PhoneBody; // the phone, carried in their hands
         bool Shown = false;
-        // Their own idle: a phase so no two breathe or shift together, and the glance under way.
-        float Phase = 0.f;
-        float Glance = 0.f;     // 0 not glancing .. 1 looking at LookAt
-        float GlanceTarget = 0.f;
-        float GlanceLeft = 0.f; // seconds before they change their mind
-        uint32_t Random = 1;
+        HangoutMotion::State Motion;
     };
     std::vector<Member> m_members;
     VenueKit m_memberKit;

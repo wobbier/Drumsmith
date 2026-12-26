@@ -20,7 +20,7 @@ import random
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
-                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        SOFA_SCALE, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import prefab, later, menu_only, records, records_station  # noqa: E402
 from hideoutgen import journey, slot_machine, zone  # noqa: E402
@@ -39,6 +39,7 @@ WIN = (3.2, 6.0, 0.95, 2.35)      # the control room window in the left wall: z 
 CR = 4.2       # the control room's depth behind the left wall
 BOOTH = (2.0, 2.0)                # the vocal booth in the back left corner: across, deep
 LOUNGE_WIN = (1.6, 3.2, 1.1, 2.5)  # the lounge window in the right wall
+COUCH = (H - 0.5, 0.0, (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2)
 LAPTOP = (-3.4, 3.5)              # the laptop's side table, by the control room glass behind the practice corner: x, z
 LAPTOP_TOP = 0.6                  # its top
 LAPTOP_YAW = -34.0                # the laptop's turn: its screen faces the overview
@@ -320,10 +321,10 @@ def lounge(s, geo, items, stations, lights):
           rot=look_rotation(sun, (H - 2.6, 0.0, wz + 0.4)), inner=12.0, outer=22.0, shadows=True, volumetric=7.0)
     light(s, day, "Sky Fill", (H - 0.6, 2.0, wz), color=(0.75, 0.85, 1.0), intensity=3.0, range_=5.0)
     # The couch under it, the rug, the coffee table (and the lava lamp, once earned).
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (H - 0.5, 0.0, wz), yaw=90.0)
+    couch(s, items, COUCH)
     # The cat made it to the big time too: the studio's couch arm is the best spot in the building
     # (the seats are the band's).
-    cat(s, items, (H - 0.55, 0.62, wz - 0.95), yaw=200.0)
+    cat(s, items, (H - 0.55, 0.82 * SOFA_SCALE[1], wz - 0.95), yaw=270.0)
     textured(s.box("Lounge Rug", items, (H - 1.5, 0.006, wz), (1.8, 0.01, 2.6), (1, 1, 1), rough=1.0, shadows=False), "RugBlue")
     tx, tz = H - 1.55, wz
     s.box("Coffee Table", items, (tx, 0.4, tz), (0.6, 0.05, 1.1), WALNUT, rough=0.4)
@@ -500,12 +501,9 @@ def band(s, items):
     """The bassist listens from by the control room. Keys and vocals share the couch, the
     guitarist has the far end of its rug beside the old four-track."""
     drummer_head = (0.4, 1.15, 6.45)
-    wz = (LOUNGE_WIN[0] + LOUNGE_WIN[1]) / 2
-    pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.55, back=0.02)
-    member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    couch_member(s, items, "keys", COUCH, 0.52, drummer_head, phone=True)
     member(s, items, "bass", BASS_STOOL, 73.0, "Perch", seat_height=0.64, look_at=drummer_head)
-    pos, yaw = couch_seat((H - 0.5, 0.0, wz), 90.0, 0.0, back=0.02)
-    member(s, items, "vocals", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    couch_member(s, items, "vocals", COUCH, -0.11, drummer_head, phone=True)
     member(s, items, "guitar", (2.46, 0.011, 3.29), -76.0, "Floor", seat_height=0.1, look_at=drummer_head)
 
 

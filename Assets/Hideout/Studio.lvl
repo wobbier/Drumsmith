@@ -31622,8 +31622,8 @@
      ],
      "Scale": [
       1.0,
-      1.0,
-      1.0
+      0.65,
+      0.82
      ]
     },
     {
@@ -31646,12 +31646,12 @@
      "Type": "Transform",
      "Position": [
       4.05,
-      0.62,
+      0.533,
       1.45
      ],
      "Rotation": [
       0.0,
-      200.0,
+      270.0,
       0.0
      ],
      "Scale": [
@@ -40832,9 +40832,9 @@
     {
      "Type": "Transform",
      "Position": [
-      4.12,
+      3.97,
       0.0,
-      2.95
+      2.92
      ],
      "Rotation": [
       0.0,
@@ -40852,7 +40852,7 @@
      "Seat": "keys",
      "How": "Lounge",
      "Yaw": 270.0,
-     "SeatHeight": 0.68,
+     "SeatHeight": 0.505,
      "Phone": true,
      "LookAt": [
       0.4,
@@ -40910,9 +40910,9 @@
     {
      "Type": "Transform",
      "Position": [
-      4.12,
+      3.97,
       0.0,
-      2.4
+      2.29
      ],
      "Rotation": [
       0.0,
@@ -40930,7 +40930,7 @@
      "Seat": "vocals",
      "How": "Lounge",
      "Yaw": 270.0,
-     "SeatHeight": 0.68,
+     "SeatHeight": 0.505,
      "Phone": true,
      "LookAt": [
       0.4,

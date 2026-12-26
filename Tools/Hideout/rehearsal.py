@@ -22,7 +22,7 @@ import random
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
-                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        CUSHION, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import prefab, later, menu_only, record_crate, records, records_station  # noqa: E402
 from hideoutgen import slot_machine, zone, journey  # noqa: E402
@@ -34,6 +34,7 @@ from story_items import place_all  # noqa: E402
 
 H = 3.9        # half the width
 D = 7.4        # the back wall's face
+COUCH = (3.4, 0.0, 1.45)
 TOP = 2.8      # the drop ceiling
 RISER = 0.2    # the drum riser's height
 DOOR = (-0.75, 0.35)   # the doorway in the front wall (x)
@@ -349,9 +350,9 @@ def lounge(s, geo, items, stations, lights):
     """The right side: the couch with the whiteboard and the gear list over it (the lounge, BAND's),
     the road case table, then COLLECTION's wall: the fridge and the radio, the library's shelf, the
     trophies (the record bays are collection()'s)."""
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.4, 0.0, 1.45), yaw=90.0)
+    couch(s, items, COUCH)
     textured(s.box("Lounge Rug", items, (2.3, 0.006, 1.45), (1.6, 0.01, 2.2), (1, 1, 1), rough=1.0, shadows=False), "RugBlue")
-    s.box("Couch Tape", items, (3.05, 0.47, 1.1), (0.05, 0.004, 0.32), (0.55, 0.55, 0.55), rot=(0, 20, 0), metallic=0.4, rough=0.4)
+    s.box("Couch Tape", items, (3.18, CUSHION + 0.002, 1.14), (0.05, 0.004, 0.32), (0.55, 0.55, 0.55), rot=(0, 20, 0), metallic=0.4, rough=0.4)
     # The cat came too. It has opinions about the band next door.
     # On the rug by the bassist's feet, now the singer has its end of the couch.
     cat(s, items, (2.45, 0.01, 0.7), yaw=200.0)
@@ -533,12 +534,9 @@ def band(s, items):
     singer (on their phone) along the couch, the lounge, BAND's part of the room; the keys player
     perched on the riser's edge, inside BAND's view between the couch and the banner."""
     drummer_head = (0.0, 1.35, 6.25)
-    pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, -0.5, back=0.02)
-    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
-    pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, 0.05, back=0.02)
-    member(s, items, "guitar", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
-    pos, yaw = couch_seat((3.4, 0.0, 1.45), 90.0, 0.6, back=0.02)
-    member(s, items, "vocals", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    couch_member(s, items, "bass", COUCH, -0.56, drummer_head)
+    couch_member(s, items, "guitar", COUCH, 0.0, drummer_head, phone=True)
+    couch_member(s, items, "vocals", COUCH, 0.56, drummer_head, phone=True)
     member(s, items, "keys", (1.3, 0.0, 5.3), 200.0, "Perch", seat_height=0.29, look_at=drummer_head)
 
 

@@ -19,7 +19,7 @@ import random
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene,
-                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
+                        CUSHION, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
 from hideoutgen import journey, slot_machine, zone  # noqa: E402
@@ -31,6 +31,7 @@ from story_items import place_all  # noqa: E402
 
 H = 3.8        # half the width
 D = 7.2        # the back wall's face (the door)
+COUCH = (3.2, 0.0, 2.1)
 TOP = 2.9      # the ceiling
 DOOR = 1.75    # half the door's width
 GAP = 0.42     # how far the door is propped open at night
@@ -255,8 +256,8 @@ def left_side(s, geo, items, stations):
 
 def right_side(s, geo, items, stations, lights):
     """The couch and the cat, the boombox, the CRT, the dartboard, the fridge, the shelves, the trophies."""
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (3.2, 0.0, 2.1), yaw=90.0)
-    cat = s.group("Cat", items, (3.02, 0.60, 2.8))
+    couch(s, items, COUCH)
+    cat = s.group("Cat", items, (3.06, CUSHION, 2.71))
     body = s.prop("Sleeping Tabby", cat, "Assets/Hideout/Models/SleepingTabby.obj", (0, 0, 0), yaw=148)
     motion(body, "Breathe", amount=0.05, speed=0.22, axis=(0.3, 1.0, 0.0))
     tail = s.entity("Cat Tail Root", body, (0.08, 0.05, -0.11))
@@ -267,7 +268,8 @@ def right_side(s, geo, items, stations, lights):
     rx, ry, rz = H - 0.18, 1.62, 2.5
     boombox(s, items, (rx, ry, rz))
     # The same boombox, new batteries, off the floor: a little more bass and top, less honk.
-    speaker(station(s, stations, "Radio", "Radio", (rx, ry, rz), (-1.45, 0.05, -0.35), 40),
+    # Look over the far arm of the sofa, clear of a seated fox's ears.
+    speaker(station(s, stations, "Radio", "Radio", (rx, ry, rz), (-1.20, 0.43, 0.45), 40),
             low_cut=120.0, high_cut=8000.0, honk=3.5, honk_at=1200.0, width=0.45, drive=0.1)
     # The CRT, now on a cooler in the back corner past the records, turned to the couch, showing
     # the camcorder.
@@ -437,10 +439,8 @@ def band(s, items):
     on the couch with the cat, the guitarist and the singer (on their phone) on the floor in front of
     the couch's near end, low enough not to hide the right wall's records and trophies."""
     drummer_head = (0.0, 1.15, 5.15)
-    pos, yaw = couch_seat((3.2, 0.0, 2.1), 90.0, -0.7, back=0.02)
-    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
-    pos, yaw = couch_seat((3.2, 0.0, 2.1), 90.0, -0.15, back=0.02)
-    member(s, items, "keys", pos, yaw, "Lounge", seat_height=0.68, phone=True, look_at=drummer_head)
+    couch_member(s, items, "bass", COUCH, -0.54, drummer_head)
+    couch_member(s, items, "keys", COUCH, 0.055, drummer_head, phone=True)
     member(s, items, "guitar", (2.15, 0.0, 0.7), -27.0, "Floor", seat_height=0.1, look_at=drummer_head)
     member(s, items, "vocals", (2.0, 0.0, 1.8), -25.0, "Floor", seat_height=0.1, phone=True, look_at=drummer_head)
 

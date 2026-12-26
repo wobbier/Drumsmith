@@ -19,7 +19,7 @@ import random
 from hideoutgen import journey, lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
 from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
-                        couch_seat, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
+                        CUSHION, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import later, menu_only, milk_crate, records  # noqa: E402
 from hideoutgen import slot_machine  # noqa: E402
@@ -33,6 +33,7 @@ from story_items import place_all  # noqa: E402
 
 H = 3.2        # half the width
 D = 6.0        # the back wall's face
+COUCH = (2.74, 0.0, 2.15)
 TOP = 2.35     # the subfloor overhead
 JOIST = 2.15   # the joists' undersides
 STAIR_EDGE = -2.18
@@ -273,8 +274,8 @@ def camcorder(s, items, lights):
 
 def couch_corner(s, geo, items, stations, lights):
     # The couch, against the wall, facing the room; the cat asleep at the near end.
-    s.prop("Couch", items, "Assets/Venues/Backyard/Models/Sofa.obj", (2.74, 0.0, 2.15), yaw=90.0)
-    cat = s.group("Cat", items, (2.57, 0.60, 1.72))
+    couch(s, items, COUCH)
+    cat = s.group("Cat", items, (2.6, CUSHION, 1.65))
     body = s.prop("Sleeping Tabby", cat, "Assets/Hideout/Models/SleepingTabby.obj", (0, 0, 0), yaw=186)
     motion(body, "Breathe", amount=0.05, speed=0.22, axis=(0.3, 1.0, 0.0))
     # Its tail hangs down over the seam of the cushion.
@@ -294,7 +295,8 @@ def couch_corner(s, geo, items, stations, lights):
     rx, ry, rz = shelf_x, 1.51, 2.8
     boombox(s, items, (rx, ry, rz), detailed=True)
     # It sounds like it looks: no bass, a honk, the cones a hand apart, the batteries going.
-    speaker(station(s, stations, "Radio", "Radio", (rx, ry, rz), (-1.45, 0.05, -0.35), 40),
+    # Look over the far arm of the sofa, clear of a seated fox's ears.
+    speaker(station(s, stations, "Radio", "Radio", (rx, ry, rz), (-1.12, 0.55, 0.68), 40),
             low_cut=170.0, high_cut=5500.0, honk=5.0, honk_at=1300.0, width=0.3, drive=0.18)
     # Posters over the couch.
     poster(s, items, "Poster Death Squad", "PosterDeathSquad", (H - 0.012, 1.78, 1.55), 0.46, 0.69, "-x", tilt=3.0)
@@ -649,12 +651,10 @@ def band(s, items):
     the floor in front of its near end: the lounge, BAND's part of the room. Kept low and to the
     front, so COLLECTION's view of the right wall sees past them."""
     drummer_head = (0.0, 1.15, 5.2)
-    pos, yaw = couch_seat((2.74, 0.0, 2.15), 90.0, -0.05, back=0.02)
-    member(s, items, "bass", pos, yaw, "Lounge", seat_height=0.68, look_at=drummer_head)
+    couch_member(s, items, "bass", COUCH, 0.0, drummer_head)
     member(s, items, "guitar", (1.95, 0.0, 1.6), -115.0, "Floor", seat_height=0.1, look_at=drummer_head)
     member(s, items, "vocals", (1.95, 0.0, 0.7), -45.0, "Floor", seat_height=0.1, phone=True, look_at=drummer_head)
-    keys, keys_yaw = couch_seat((2.74, 0.0, 2.15), 90.0, 0.62)
-    member(s, items, "keys", keys, keys_yaw, "Perch", seat_height=0.52, look_at=drummer_head)
+    couch_member(s, items, "keys", COUCH, 0.58, drummer_head, perch=True)
 
 
 def collection(s, items):

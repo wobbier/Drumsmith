@@ -24,6 +24,12 @@ namespace
     bool s_deviceAsked = false;
     SteadyClock::time_point s_quietUntil{};
     bool s_bindArmed = false;
+    float s_strikeStrength = 0.f;
+}
+
+float DrumMenuNav::StrikeStrength()
+{
+    return s_strikeStrength;
 }
 
 
@@ -62,6 +68,7 @@ bool DrumMenuNav::Loudest( const std::vector<Hit>& inHits, UiNavAction& outActio
 
 void DrumMenuNav::Update( bool inEnabled )
 {
+    s_strikeStrength = 0.f;
     // Until now only a song or the settings opened the kit, so a fresh launch had none in the
     // menus. Asked once: MidiDevice::Poll then keeps it across unplugging.
     if( !s_deviceAsked )
@@ -91,6 +98,10 @@ void DrumMenuNav::Update( bool inEnabled )
         }
         resolved.clear();
         PadMappingStorage::GetInstance().Resolve( message.m_data1, resolved );
+        if( !resolved.empty() )
+        {
+            s_strikeStrength = std::max( s_strikeStrength, message.m_data2 / 127.f );
+        }
         // A note bound to several pads counts as the first of them that does something.
         for( const PadMappingStorage::Resolved& meaning : resolved )
         {

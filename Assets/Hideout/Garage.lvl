@@ -11303,8 +11303,8 @@
      ],
      "Scale": [
       1.0,
-      1.0,
-      1.0
+      0.65,
+      0.82
      ]
     },
     {
@@ -11322,9 +11322,9 @@
     {
      "Type": "Transform",
      "Position": [
-      3.02,
-      0.6,
-      2.8
+      3.06,
+      0.39,
+      2.71
      ],
      "Rotation": [
       0.0,
@@ -11921,9 +11921,9 @@
      "Type": "HideoutStation",
      "Station": "Radio",
      "ViewOffset": [
-      -1.45,
-      0.05,
-      -0.35
+      -1.2,
+      0.43,
+      0.45
      ],
      "FieldOfView": 40
     },
@@ -20348,9 +20348,9 @@
     {
      "Type": "Transform",
      "Position": [
-      3.22,
+      3.07,
       0.0,
-      1.4
+      1.56
      ],
      "Rotation": [
       0.0,
@@ -20368,7 +20368,7 @@
      "Seat": "bass",
      "How": "Lounge",
      "Yaw": 270.0,
-     "SeatHeight": 0.68,
+     "SeatHeight": 0.505,
      "Phone": false,
      "LookAt": [
       0.0,
@@ -20387,9 +20387,9 @@
     {
      "Type": "Transform",
      "Position": [
-      3.22,
+      3.07,
       0.0,
-      1.95
+      2.155
      ],
      "Rotation": [
       0.0,
@@ -20407,7 +20407,7 @@
      "Seat": "keys",
      "How": "Lounge",
      "Yaw": 270.0,
-     "SeatHeight": 0.68,
+     "SeatHeight": 0.505,
      "Phone": true,
      "LookAt": [
       0.0,
