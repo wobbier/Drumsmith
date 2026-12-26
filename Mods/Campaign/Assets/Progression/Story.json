@@ -2940,7 +2940,7 @@
         "rush_212.04",
         "ride_64",
         "lens_24",
-        "stretch_290",
+        "stretch_510",
         "split_42",
         "gather_0",
         "swirl_0"
@@ -2959,7 +2959,7 @@
         "rush_255",
         "ride_84",
         "lens_30",
-        "stretch_430",
+        "stretch_960",
         "split_50",
         "gather_35",
         "swirl_90"
@@ -2978,7 +2978,7 @@
         "rush_306.08",
         "ride_108",
         "lens_38",
-        "stretch_640",
+        "stretch_1650",
         "split_58",
         "gather_70",
         "swirl_190"
@@ -2997,7 +2997,7 @@
         "rush_366.64",
         "ride_140",
         "lens_48",
-        "stretch_950",
+        "stretch_3400",
         "split_66",
         "gather_100",
         "swirl_300"
@@ -3014,7 +3014,7 @@
        "Flags": [
         "worm_exit",
         "lens_0!",
-        "stretch_220!",
+        "stretch_1250!",
         "split_18!",
         "swirl_0!"
        ]

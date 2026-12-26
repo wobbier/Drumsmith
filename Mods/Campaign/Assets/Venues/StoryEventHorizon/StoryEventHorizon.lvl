@@ -416708,13 +416708,13 @@
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      -2.2491,
-      -15.5759
+      7.5,
+      4.9941,
+      2.6411
      ],
      "Rotation": [
-      -20.1657,
-      0.0,
+      13.5107,
+      -66.2562,
       0.0
      ],
      "Scale": [
@@ -416726,7 +416726,7 @@
     {
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
-     "FieldOfView": 80.0,
+     "FieldOfView": 45.0,
      "Tag": "story/worm_wide/7.75",
      "Roll": 10.0
     }
@@ -416741,13 +416741,13 @@
     {
      "Type": "Transform",
      "Position": [
-      1.2,
-      -2.9804,
-      -7.8283
+      5.4,
+      5.5293,
+      6.9252
      ],
      "Rotation": [
-      -20.7074,
-      -0.207,
+      24.521,
+      -100.3374,
       0.0
      ],
      "Scale": [
@@ -416759,7 +416759,7 @@
     {
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
-     "FieldOfView": 74.0,
+     "FieldOfView": 38.0,
      "Tag": "story/worm_wide/end",
      "Roll": -8.0
     }
@@ -416838,13 +416838,13 @@
     {
      "Type": "Transform",
      "Position": [
-      -1.6,
-      -0.7205,
-      -9.2077
+      -5.4,
+      3.4497,
+      1.9377
      ],
      "Rotation": [
-      -20.288,
-      0.2749,
+      -3.3745,
+      46.2269,
       0.0
      ],
      "Scale": [
@@ -416856,7 +416856,7 @@
     {
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
-     "FieldOfView": 58.0,
+     "FieldOfView": 46.0,
      "Tag": "story/worm_end/11.5/calm"
     }
    ]
@@ -416870,13 +416870,13 @@
     {
      "Type": "Transform",
      "Position": [
-      -8.5,
-      -2.9562,
-      -8.905
+      -3.8,
+      -0.5032,
+      -2.3489
      ],
      "Rotation": [
-      -20.5172,
-      30.0293,
+      -23.1299,
+      19.1243,
       0.0
      ],
      "Scale": [
@@ -416888,7 +416888,7 @@
     {
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
-     "FieldOfView": 65.0,
+     "FieldOfView": 54.0,
      "Tag": "story/worm_end/end"
     }
    ]

@@ -1719,7 +1719,8 @@ def hell():
         body = P.play(s, parent, label, 'fell', P.clip(V, name, end, [scale, shown]), pos)
         return bind_visibility(body, shown)
 
-    smash = P.between(s, root, 'The impact', 'fell', None, 0.0, (0, 1, 3))
+    # A seek or a second song can inherit fell without replaying the flash to its last key.
+    smash = P.frame(s, s.story('The impact', root, 'fell', True, 0.0, (0, 1, 3), unless='landed', cull=True), (0, 1, 3))
     flash = impact_flash(smash, 'The impact, its flash', 'ImpactFlash', 4, 18, (0, 1.0, 3))
     A.glow_card(s, flash, V, 'Impact flash', (0, 0, 0), 9.0, (1.0, 0.85, 0.6), 4.0, (90, 0, 0))
     A.particles(s, smash, 'Asphalt thrown up', (0, 0.6, 3), Shape='Sphere', ShapeRadius=3.0, Lifetime=[1.0, 2.2], Speed=[8, 26], Size=[0.12, 0.45], StartColor=[0.1, 0.1, 0.11],

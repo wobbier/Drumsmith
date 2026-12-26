@@ -5001,7 +5001,7 @@
                 "split_0"
               ],
               "Shot": "story/wormhole",
-              "Do": "4:50, the last note: out of the dark, falling down the wormhole head first, as at the end of Outer Wilds: a tunnel of dark indigo cloud in rolls, turning slowly and streaming past, with a small black disc in a bright ring far ahead. From behind them: the last of the kit, taken on that note (the kick, the crash, the stands, then the sticks), is still going away down the tunnel ahead of them, and the drummer comes off the throne. Stretches of the wall light up from inside on the beat, a different turn of them each beat, and the far end flares on the song's accents. From here the fall gathers speed in phrases of four bars: at the start of each the tunnel kicks on, is drawn out longer and closes in (rush_ is the stream's speed; the shake and the bend of the picture go up with it). And from here they are drawn out (stretch_ is how many hundredths of their own length the fall has added to each of them, toward the far end, the head end the most, and thinner as they go): a third longer by the second shot, twice their length by the fourth, four times by the sixth, ten times and thin as rope as the end comes at them."
+              "Do": "4:50, the last note: out of the dark, falling down the wormhole head first, as at the end of Outer Wilds: a tunnel of dark indigo cloud in rolls, turning slowly and streaming past, with a small black disc in a bright ring far ahead. From behind them: the last of the kit, taken on that note (the kick, the crash, the stands, then the sticks), is still going away down the tunnel ahead of them, and the drummer comes off the throne. Stretches of the wall light up from inside on the beat, a different turn of them each beat, and the far end flares on the song's accents. From here the fall gathers speed in phrases of four bars: at the start of each the tunnel kicks on, is drawn out longer and closes in (rush_ is the stream's speed; the shake and the bend of the picture go up with it). And from here they are drawn out (stretch_ is how many hundredths of their own length the fall has added to each of them, toward the far end, the head end the most, and thinner as they go): a third longer by the second shot, twice their length by the fourth, six times by the sixth, then stretched clean past the camera as the exit comes at them."
             },
             {
               "On": "section:Long Screaming Outro+7.75|time:297.75",
@@ -5090,13 +5090,13 @@
                 "rush_212.04",
                 "ride_64",
                 "lens_24",
-                "stretch_290",
+                "stretch_510",
                 "split_42",
                 "gather_0",
                 "swirl_0"
               ],
               "Shot": "story/worm_wide",
-              "Do": "From far behind them: the tunnel is narrow now, its rolls drawn out to four times their length and going by very fast."
+              "Do": "Track across the band from the side. Keep their chests in view as their hands and feet stretch past the edges of the frame."
             },
             {
               "On": "section:Long Screaming Outro+39.75|time:329.75",
@@ -5112,7 +5112,7 @@
                 "rush_255",
                 "ride_84",
                 "lens_30",
-                "stretch_430",
+                "stretch_960",
                 "split_50",
                 "gather_35",
                 "swirl_90"
@@ -5134,7 +5134,7 @@
                 "rush_306.08",
                 "ride_108",
                 "lens_38",
-                "stretch_640",
+                "stretch_1650",
                 "split_58",
                 "gather_70",
                 "swirl_190"
@@ -5156,7 +5156,7 @@
                 "rush_366.64",
                 "ride_140",
                 "lens_48",
-                "stretch_950",
+                "stretch_3400",
                 "split_66",
                 "gather_100",
                 "swirl_300"
@@ -5176,7 +5176,7 @@
               "StateAfter": [
                 "worm_exit",
                 "lens_0!",
-                "stretch_220!",
+                "stretch_1250!",
                 "split_18!",
                 "swirl_0!"
               ],

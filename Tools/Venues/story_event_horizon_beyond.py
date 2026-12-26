@@ -1332,13 +1332,13 @@ TUNNEL_SHOTS = (
     ('worm_drummer', 'The drummer', (1.9, 0.2, 7.4), (0.0, -0.4, 3.4), 36, (-1.3, 0.4, 7.0), (0.0, -0.4, 3.4), 32, ''),
     # Half way down: over their shoulders and across the tunnel behind them, banking.
     ('wormhole_deep', 'Half way down', (-6.0, 3.0, -9.0), None, 70, (5.0, 2.5, -7.0), None, 66, ''),
-    # From further behind: the tunnel is narrower now and going by very fast.
-    ('worm_wide', 'The length of it', (0.0, 2.2, -22.0), None, 80, (1.2, -1.2, -15.0), None, 74, ''),
+    # Cross the stream broadside. Hold the chests in frame while the hands and feet run off both edges.
+    ('worm_wide', 'The length of it', (7.5, 2.6, -2.4), (0, -0.4, 0), 45, (5.4, 1.6, 1.8), (0, -0.4, 0), 38, ''),
     # Under them and a little behind, looking up past their chests the way they are going.
     # (It stays behind them all the way: a lens that goes under its own aim turns right over.)
     ('worm_under', 'Under them', (2.2, -5.0, -5.0), (0.0, 1.9, 1.8), 62, (-1.6, -4.3, -3.6), (0.0, 1.9, 2.0), 58, ''),
     # Drift off axis to see the length of the straightening threads. Reverse only on Static.
-    ('worm_end', 'The end is coming', (-1.6, 1.4, -15.5), None, 58, (-8.5, -0.8, -16.0), (0, 0, 0), 65, '/calm'))
+    ('worm_end', 'The end is coming', (-5.4, 1.4, -3.6), (0, 0, 1.4), 46, (-3.8, -0.8, -9.0), (0, 0, 3.0), 54, '/calm'))
 # (Degrees each of those is rolled at its start and by its end.)
 TUNNEL_ROLLS = {'wormhole_deep': (-22.0, 18.0), 'worm_wide': (10.0, -8.0)}
 

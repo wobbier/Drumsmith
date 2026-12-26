@@ -24298,7 +24298,9 @@
      "Type": "VenueStory",
      "Flag": "fell",
      "WhenSet": true,
-     "FadeSeconds": 0.0
+     "FadeSeconds": 0.0,
+     "Unless": "landed",
+     "Cull": true
     }
    ]
   },
