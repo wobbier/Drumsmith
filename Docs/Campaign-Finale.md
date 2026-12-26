@@ -19,7 +19,7 @@
 
 ### Personal credits
 
-The byline comes from `Credits.creator.Name`. The special thanks card uses `Role` above the names and `Also` below the divider. Both are optional. Separate names with `\n` in the `Name` string to give each person a line.
+The byline comes from `Credits.creator.Name`. The special thanks card uses `Role` above the names and `Also` below the names. Both are optional. Separate names with `\n` in the `Name` string to give each person a line.
 
 For another card, add a key such as `tour` with a short `Label` and `Name`, then add `"Credit": "tour"` to a shot that has no other title. Repeat a credit key on consecutive shots in the same room and on the same side to hold the title steady across the cut. Each named member and the band have at least eight seconds in the reference edit. The byline spans the first three angles from song zero to 9.10 s. Special thanks spans five stadium angles over about 9.6 seconds. Names use text bindings. Keep a test save with long and accented names.
 
@@ -38,7 +38,7 @@ The edit has 85 timed entries across 22 rooms, including all 17 campaign venues,
 | 48.31 | Dive bar | The mirror makes the size of this audience clear. Reveal the bassist in the first verse. |
 | 58.91 | Garage hideout | Catch the bassist drumming on their knees. The garage overview covers an empty seat. |
 | 63.07 | Legion | Start in the nave. Cut outside to the tower in the rain, then trigger the committal at 66.35 s to lower the casket under the umbrellas. Return to Dad’s portrait and the family dance. |
-| 74.56 | Roller rink | Pick up the pool of light at the rail. Introduce the guitarist, then watch the circle open. |
+| 74.56 | Roller rink | Ride just ahead of the learner between the two silver jackets. Introduce the guitarist, then watch the circle open. |
 | 87.48 | Radio station | The phones light up, then the rent is covered. Make the change legible past the left rail. |
 | 93.86 | Rehearsal hideout | The singer turns the camera on the couch. Keep the band menu angle as cover. |
 | 98.64 | Backyard Party | Look up from the pool at the singer. Cut to the bassist toasting the lens at 101.54 s. Lose the drummer off the top of the trampoline at 104.44 s, then catch the landing. |
@@ -77,8 +77,8 @@ The stage singer, rehearsal selfie, pool take and singer on the hood sample [Ban
 - On the Highway, `cop_radio` retires the driving pose before `cop_nods` replaces the radio pose. `pedal_jammed` puts the singer on the hood and clears the driver's seat. Keep the `ramp_ahead` cue six seconds before `big_air` in the reference cut so the ramp meets the truck.
 - `Seat` frames a named player. Pair it with `Land` and omit `Tag` to use the authored story move while crediting the member, as on `hood_surf`. If provided, `Tag` on that shot serves as a fallback for an unfilled seat. `Silent` leaves the name off a reprise. `Right` puts the subject and its card to the right of the highway. `Band` uses the current band name. `Wide` takes the final group move toward the room's wide camera. `End` centres the sign-off and keeps it visible through the last frame. `Delay` holds back the text without delaying the camera.
 - Keep the names in the outer thirds. Check legibility over the full-screen picture first. Use the highway comparison capture when considering a shot for a playable song.
-- Give each title its own dark backing with fading edges. Its height follows the number of lines. Long names get a wider area and smaller type. Check both the lamp flare on the truck and the white phone lights in the stands.
-- Static spots hold the lens still. Story paths keep their original camera moves. In the montage, cue changes switch props and the crowd directly between hidden and full size. The original gigs keep their entrance animations.
+- Anchor the names above the lower corners. A soft shadow behind the type fades into the picture. Long names use smaller type and wrap upward. Check both the lamp flare on the truck and the white phone lights in the stands.
+- Static spots hold the lens still. A `finale/ride/` tag follows the marker’s live position and forward axis. Put it under the moving pivot, as on the learner’s lap, and make sure that pivot is active at the cut. Reduce Motion selects a steady wide angle for these tags. Story paths keep their original camera moves. In the montage, cue changes switch props and the crowd directly between hidden and full size. The original gigs keep their entrance animations.
 - Eight untitled shots pair a `Tape` with a fallback `Tag`. The ninth, `hood-selfie`, keeps the singer’s `Seat`, `Label` and `Land` instead. `--finale-no-tape` or `Accessibility.ReduceMotion` uses all nine cover angles and ordinary poses. Leave both off for the scripted camera pass. See the [shot list and authoring guide](../Design/Lost-Footage.md) for timing and capture offsets.
 
 ## The photo album
@@ -116,7 +116,7 @@ Record `--frame-log PATH.csv` alongside `--highway-log`. Compare frame time, GPU
 ## What to revisit with the final art
 
 - The portrait angle is relative to the performer's facing direction. Both string players have mic stands. Keep the mic capsule outside the face throughout the arc. Check that the singer on the hood stays clear of the cab pillar throughout the arc. At the drive-in the front of the crowd is ambiguous because people sit on both sides of the stage. The portrait respects real obstacles but ignores the inferred barricade.
-- Keep the first part of the kick-head shot free of lettering so the signatures can be seen. Check the scoreboard and banner at the Gardens. The existing textures read “YOUR BAND”. The credit over the drop uses the player's band name. For the finished venue, give the scoreboard and cloth live text in the source scene so the same art works during the original gig.
+- Keep the first part of the kick-head shot free of lettering so the signatures can be seen. Check the scoreboard and banner at the Gardens. In the gig and the credits, both signs use `HideoutBandName` and fit the saved name to the lettering area. A new band with no name sees “SOLD OUT” on the board and “Live” on the cloth.
 - The last move uses the first available wide marker in the hall. View it with and without the highway. The sign-off appears over the still collage after the final crash. Keep faces clear of the lettering.
 - Check a qualified watch, a seek and a replay on an older save. Compare the library lock, scores and funds at the album and again after returning home.
 - Keep the original venues responsible for their own model and texture references. Cold development imports and material initialization can still take longer than one frame. Check per-frame times with production assets after any major rebuild. The active audience floor also carries a rendering cost while outside the view.

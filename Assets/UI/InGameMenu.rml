@@ -82,12 +82,11 @@
     <div id="finale" data-if="finale_shown && !paused && !picture_off && (credits_playing || (playing && !finished && !song_failed && !countdown_intro && countdown == 0))"
          data-class-right="finale_right" data-class-signoff="finale_end" data-class-long="finale_long" data-class-on-paper="album_shown"
          data-style-opacity="finale_alpha" data-style-transform="finale_lift">
+        <div id="title-shade"></div>
         <div id="dedication">
-            <div id="ink"><div class="wash in"></div><div class="wash out"></div></div>
             <div id="finale-label">{{finale_label}}</div>
             <div id="finale-role" data-if="finale_role != ''">{{finale_role}}</div>
             <div id="finale-name">{{finale_name}}</div>
-            <div id="finale-line"><div id="finale-pin"></div></div>
             <div id="finale-also" data-if="finale_also != ''">{{finale_also}}</div>
         </div>
     </div>

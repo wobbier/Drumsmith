@@ -53,29 +53,23 @@
 #hud-lyrics .lyric-rest { color: #ffffff; }
 /* Reserve space below the names for both score readouts for the entire song. */
 #hud-anchor.credits, #guitar-anchor.credits { bottom: 12%; }
-/* The ink under a dedication follows its actual line box. Transparent ends
-   leave the faces and the middle of the note highway unobscured. */
-#finale { position: absolute; left: 3.7vw; top: 53.5vh; width: 31.6vw; pointer-events: none; text-align: center; }
-#finale.right { left: 64.7vw; }
-#dedication { position: relative; width: 86%; margin: 0 auto; padding: 2.2vh 0 1.8vh; }
-#finale.long #dedication { width: 96%; }
-#ink { position: absolute; left: -1.4vw; right: -1.4vw; top: 0; bottom: 0; background-color: #110e19cb; }
-#ink .wash { position: absolute; top: 0; height: 100%; width: 5.8vw; }
-#ink .in { right: 100%; decorator: horizontal-gradient( #110e1900 #110e19cb ); }
-#ink .out { left: 100%; decorator: horizontal-gradient( #110e19cb #110e1900 ); }
-#finale-label { position: relative; font-size: 2.16vh; letter-spacing: 0.31vh; color: #ffdb9e; font-weight: bold;
-    font-effect: shadow( 0dp 1dp #120818 ); }
-#finale-role, #finale-also { position: relative; margin-top: 1.25vh; font-size: 2.35vh;
-    color: #fff0d7; font-effect: shadow( 0dp 1dp #120818 ); }
-#finale-role { font-family: Gochi Hand; font-size: 3.15vh; }
-#finale-name { position: relative; font-family: Permanent Marker; color: #fff7e6; font-size: 4.9vh; line-height: 1.18;
-    margin-top: 0.55vh; font-effect: shadow( 1dp 2dp #100919eb ); word-break: break-word; white-space: pre-line; }
-#finale.long #finale-name { font-size: 3.65vh; }
-#finale-line { position: relative; width: 12vh; margin: 1.35vh auto 0; height: 1dp; background-color: #f4c782cc; }
-#finale-pin { position: absolute; left: 50%; width: 0.8vh; height: 0.8vh; margin: -0.4vh; transform: rotate(45deg); background-color: #ffdc94; }
-#finale.signoff { top: 79.5vh; width: 68vw; left: 16vw; }
-#finale.signoff #finale-label, #finale.signoff #finale-line, #finale.on-paper #ink { display: none; }
-#finale.signoff #finale-name { font-family: Gochi Hand; font-size: 7.25vh; color: #ffdfa3; margin-top: 0; }
+/* End titles sit in the lower corners. The soft falloff extends beyond the
+   type so a white stage light can cross behind a name without obscuring it. */
+#finale { position: absolute; left: 5.6vw; bottom: 11vh; width: 34vw; pointer-events: none; text-align: left; }
+#finale.right { left: 60.4vw; text-align: right; }
+#title-shade { position: absolute; left: -22vw; bottom: -36vh; width: 85vw; height: 87vh;
+    decorator: image(img/TitleShade.png); }
+#finale.right #title-shade { left: auto; right: -22vw; }
+#dedication { position: relative; color: #fff9ed; font-effect: shadow( 1dp 2dp #120c10ce ); }
+#finale-label { font-size: 2.12vh; letter-spacing: 0.19vh; color: #ffdcaa; font-weight: bold; }
+#finale-name { font-size: 5.1vh; font-weight: bold; line-height: 1.1; letter-spacing: -0.13vh;
+    margin-top: 0.65vh; word-break: break-word; white-space: pre-line; }
+#finale.long #finale-name { font-size: 4vh; }
+#finale-role, #finale-also { font-family: Gochi Hand; margin-top: 0.7vh; font-size: 3.3vh; color: #fff0d7; }
+#finale.signoff { top: 79.5vh; bottom: auto; width: 68vw; left: 16vw; text-align: center; }
+#finale.signoff #finale-label, #finale.on-paper #title-shade { display: none; }
+#finale.signoff #finale-name { font-family: Gochi Hand; font-weight: normal; letter-spacing: 0;
+    font-size: 7.25vh; color: #ffdfa3; margin-top: 0; }
 #finale.on-paper #dedication { transform: rotate(-2deg); }
 /* Leave the ink and the photographs still when the last strip of paper appears. */
 #album-actions { position: absolute; left: 25vw; width: 50vw; top: 91.4vh; text-align: center; font-size: 3.1vh; }
