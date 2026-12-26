@@ -28,6 +28,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from venuegen import Scene, look_rotation, venue_folder, write_venue_json, _r, vec  # noqa: E402
+from story_afterlife_people import actor, arm as posed_arm, clip, ftrack
 import story_dive_bar_art as art  # noqa: E402
 
 ID = "StoryDiveBar"
@@ -220,11 +221,35 @@ class Kit:
     def figure(self, name, parent, person, pos, yaw=0.0, torso=(0, 0, 0), head=(0, 0, 0), arm_l=(0, 0, 0),
                arm_r=(0, 0, 0), bend_l=None, bend_r=None, seated=False, league=False, motion=None, speed=1.0,
                held=None, scale=1.0):
-        """A rigid crowd figure from the game's pieces (they face local +Z). yaw: atan2 style, 0 faces
+        """Place a guest and the corresponding reflection. yaw: atan2 style, 0 faces
         the stage (+z). bend_*: a bent arm from the Backyard's tailor (e.g. 93 for a pint hand).
         league: the mustard league shirt. motion: a .sequence clip path played on loop."""
         w = self.X(pos)
         y = -yaw if self.mirror else yaw
+        # Preserve prop sockets on the pint and cue routines. The onlookers
+        # and staff use articulated shoulders and fingers on both sides of the glass.
+        if not held and (not motion or motion == MOTION + "Clap.sequence"):
+            atlas = LOCAL + "LeagueShirts.png" if league else SHARED + "PolygonTown_01_A.png"
+            pose = dict(Bow=torso[0], Turn=torso[1], Nod=head[0], HeadTurn=head[1], SeatHeight=.57,
+                        LeftArm=posed_arm(-arm_l[0], -arm_l[2], bend_l or 14),
+                        RightArm=posed_arm(-arm_r[0], arm_r[2], bend_r or 18))
+            if motion:
+                tracks = []
+                for side, key in ((-1, "LeftArm"), (1, "RightArm")):
+                    pose[key] = posed_arm(hand=(side * .24, 1.3, .42), pole=(side, -1, 0),
+                                    fingers=(0, 1, .5), palm=(-side, 0, 0), grip=.04)
+                    tracks.append(ftrack(key + ".Hand", [(i, (side * x, h, .42)) for i, x, h in
+                                  [(0, .24, 1.3), (6, .023, 1.4), (8, .023, 1.4), (15, .24, 1.3)]], "SmoothStep"))
+                motion = clip(ID, "Palms", 15, tracks)
+            elif name == "Bartender wiping":
+                pose["RightArm"] = posed_arm(hand=(.05, 1.16, .69), palm=(0, -1, 0), fingers=(0, 0, 1))
+            root = actor(self.s, parent, name, person, None, self.local(parent, w), y,
+                         stance="Seated" if seated else "Standing", Height=scale, motion=motion, speed=speed,
+                         look=("Assets/Models/People/BodyType1_" + person + ".fbx", atlas), **pose)
+            root.add({"Type": "VenueBeat", "Nod": 8 if league else 4, "Every": 2 if seated else 1,
+                      "Offset": [0, 0, 0], "Phase": round(abs(pos[2]) % 1, 3)})
+            self._track(root, w)
+            return root
         root = self.s.entity(name, parent, self.local(parent, w), (0, y, 0), (scale,) * 3)
         self._track(root, w)
 
@@ -688,14 +713,14 @@ def show_lights(s, root):
             ((3.6, 3.0, 2.9), (3.0, 1.0, 6.9), (1.0, 0.55, 0.15), 2), ((5.2, 3.0, 2.9), (4.2, 0.7, 6.0), (0.75, 0.25, 1.0), 0)]
     for i, (pos, to, col, grp) in enumerate(cans):
         k.box(f"Can {i}", g, (pos[0], pos[1] + 0.12, pos[2]), (0.2, 0.28, 0.2), BLACK, shape="Cylinder", shadows=False)
-        k.light(f"Stage can {i}", g, pos, "Spot", col, 420.0, 9.0, to=to, inner=18, outer=38, show="Wash", group=grp)
+        k.light(f"Stage can {i}", g, pos, "Spot", col, 180.0 if i == 0 else 420.0, 9.0, to=to, inner=18, outer=38, show="Wash", group=grp)
     k.light("Back wash left", g, (0.2, 3.0, 8.2), "Spot", (0.9, 0.2, 0.7), 260.0, 8.0, to=(1.0, 1.0, 4.5), inner=25,
             outer=50, show="Wash", group=1)
     k.light("Back wash right", g, (5.8, 3.0, 8.2), "Spot", (0.2, 0.5, 1.0), 260.0, 8.0, to=(3.0, 1.0, 4.5), inner=25,
             outer=50, show="Wash", group=2)
     k.light("Follow on the drummer", g, (2.2, 3.15, 1.4), "Spot", (1.0, 0.88, 0.75), 360.0, 10.0, to=(3.0, 1.3, 7.2),
             inner=9, outer=17, show="Spot", group=0)
-    k.light("Follow on the bass", g, (-0.5, 3.15, 1.2), "Spot", (0.95, 0.85, 0.8), 320.0, 9.0, to=(0.7, 1.3, 5.2),
+    k.light("Follow on the bass", g, (-0.5, 3.15, 1.2), "Spot", (0.95, 0.85, 0.8), 154.0, 9.0, to=(0.7, 1.3, 5.2),
             inner=9, outer=17, show="Spot", group=1)
     for i, (pos, to, col) in enumerate([((0.0, 3.1, 8.3), (-1.5, 0.5, -4.0), (1.0, 0.3, 0.5)),
                                         ((6.0, 3.1, 8.3), (3.0, 0.5, -4.0), (0.3, 0.6, 1.0))]):

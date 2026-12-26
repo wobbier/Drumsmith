@@ -509,7 +509,7 @@ def commuter_parts():
         data = open(os.path.join(src, part + ".obj"), "rb").read()
         art.save_bytes(os.path.join(dst, part + ".obj"), data)
     art.save_text(os.path.join(dst, "Crowd.mtl"),
-                  "newmtl Crowd\nKd 1 1 1\nKs 0 0 0\nmap_Kd ../../../../Models/Venue/PolygonTown_02_B.png\n")
+                  "newmtl Crowd\nKd 1 1 1\nKs 0 0 0\nmap_Kd Assets/Models/Venue/PolygonTown_02_B.png\n")
 
 
 # ---------------------------------------------------------------------------------------------

@@ -5,7 +5,7 @@
 ## Files
 - Generator: `Tools/Venues/make_story_coffee_shop.py` (`--textures` redraws the textures and the sound).
 - `Tools/Venues/story_coffee_shop_textures.py`: the drawn textures.
-- `Tools/Venues/story_coffee_shop_people.py`: re-skinned and bent crowd pieces, plus 7 motion clips.
+- `Tools/Venues/story_coffee_shop_people.py`: seated Town rigs with looping poses, plus separate barista and cup gestures.
 - `Tools/Venues/story_coffee_shop_sound.py`: the ambience.
 - `Assets/Venues/StoryCoffeeShop/`: `venue.json`, `StoryCoffeeShop.lvl`, `Preview.jpg`, `Ambience.ogg`, `Textures/`, `Motion/`, `Models/`, `Models/People/`. `Models/` has 14 Synty FBX files and 2 atlases copied from Office and Explorer Kit; `Models/README.md` records their provenance under the owner's Synty licence.
 

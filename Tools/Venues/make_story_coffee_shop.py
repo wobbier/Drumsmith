@@ -492,7 +492,8 @@ def story(s, root):
     in_pool = s.story("The spare chair in the light", g, "chairs_turned", True, 0.8, spare)
     chair(s, in_pool, "Spare chair", (0, 0, 0), sy)
     filled = s.story("Someone took the spare chair", g, "spare_chair_filled", True, 0.9, spare)
-    people.person(s, filled, "The new regular", "Daughter_01", "04_B", (0, 0, 0), sy, "SeatSway", 1.0, held="cup")
+    people.person(s, filled, "The new regular", "Daughter_01", "04_B", (0, 0, 0), sy, "SeatSway", 1.0)
+    model(s, filled, "New regular’s cup", "CafeCup.fbx", (0.85, 0.75, 0.61), 35, 0.7)
 
     # 5. wand_off ---------------------------------------------------------------------------
     wand_tip = (0.92, 1.24, 4.22)
@@ -641,7 +642,7 @@ def markers(s, root):
         ("from-the-door", "Desk", (-1.2, 1.55, -7.1), (0.0, 1.15, 2.7), 32),
         ("laptop-two-top", "Custom", (-1.35, 1.35, -0.25), (-3.35, 0.95, 0.85), 48),
         ("the-bar", "Custom", (2.9, 2.15, 1.5), (1.2, 1.45, 4.9), 50),
-        ("spare-chair", "Custom", (3.9, 1.45, -1.9), (1.4, 0.85, 0.5), 50),
+        ("spare-chair", "Custom", (1.55, 1.58, 1.52), (2.17, 0.99, 0.01), 54),
         ("over-the-hats", "Custom", (0.6, 1.75, 3.9), (-0.2, 0.9, -3.0), 66),
         ("brushes", "Close", (1.05, 1.45, 0.55), (0.0, 0.85, 2.1), 44)]:
         s.camera_spot(tag, cams, eye, aim, kind, lens, tag)

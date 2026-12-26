@@ -1,7 +1,7 @@
 """The family, the commuter with the mustard scarf and the people working late at Bellwoods.
 
-The game's crowd pieces supply the idle and beat loops. Story-specific clothing and
-bent limbs are exported locally. The walk down the stairs uses the skinned character
+The family and platform listeners use skinned loops. Rigid pieces keep the scarf,
+headphones and uniform attached to their original pivots. The walk down the stairs uses the skinned character
 with a target for each hand and foot (story_subway_steps).
 """
 import json
@@ -9,6 +9,7 @@ import math
 import os
 import sys
 
+from story_room_people import regular
 import story_subway_bags as bags
 import story_subway_steps as steps
 from story_legion_people import _bend_arm, _seat_legs
@@ -147,8 +148,13 @@ def save(path, text):
         os.remove(twin)
 
 
+RIGGED = {"Watch", "Clap", "HandsUp", "HandsUpLate", "LastOrder", "Listen", "MissedIt", "OutOfOrder"}
+
+
 def clips():
     for name, (seconds, _, keys) in POSES.items():
+        if name in RIGGED:
+            continue
         end = max(2, round(seconds * 30))
         tracks = []
         for i, joint in enumerate(JOINTS, 1):
@@ -214,7 +220,10 @@ def piece(body, clothes, part, bend=0):
 
 def person(s, parent, label, body, clothes, role, pos, yaw, scale=1.0, scarf=None):
     """A posed, looping figure. The hands and scarf follow the shoulder keys."""
-    _, bends, keys = POSES[role]
+    seconds, bends, keys = POSES[role]
+    if role in RIGGED:
+        return regular(s, parent, "StorySubway", label, body, clothes or "01_A", pos, yaw, role,
+                       seconds, keys, bends, height=scale, beat=BEATS.get(role))
     r = keys[0]
     root = s.entity(label, parent, pos, (0, yaw, 0), (scale,) * 3)
 

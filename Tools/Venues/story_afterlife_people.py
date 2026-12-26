@@ -41,10 +41,8 @@ def figure(venue, name, body, variant, pose, note=''):
     """Bake one posed figure to Assets/Venues/<venue>/Models/People/<name>.obj; returns its path."""
     folder = Path(content_paths.assets('Venues', venue, 'Models', 'People'))
     mtl = f'People_{variant}.mtl'
-    # Hell's crowd lives in the campaign mod. Resolve its shared atlases through the
-    # game's virtual Assets root, since a relative lookup stays inside the mod.
-    root = 'Assets' if venue == 'StoryHell' else '../../../..'
-    save(folder / mtl, f'newmtl Clothes\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd {root}/Models/Venue/PolygonTown_{variant}.png\n')
+    # Shared atlases live outside the campaign mod.
+    save(folder / mtl, f'newmtl Clothes\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd Assets/Models/Venue/PolygonTown_{variant}.png\n')
     hip = pose.hip()
     parts = []
 

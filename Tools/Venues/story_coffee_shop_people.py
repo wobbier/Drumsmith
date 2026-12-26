@@ -1,6 +1,5 @@
-"""The café's regulars: rigid crowd pieces (Assets/Models/People/Crowd/<who>/*.obj) re-skinned, bent to sit,
-posed, and given small looping motions. Writes into Assets/Venues/StoryCoffeeShop/Models/People and
-.../Motion only; the crowd pieces are read, never changed.
+"""The café regulars use rigged bodies. The barista and cup gestures keep their prop pivots.
+Writes to StoryCoffeeShop/Models/People and Motion. Reads the shared crowd pieces in place.
 
 A figure at yaw 0 faces +z (toward the band from the crowd side); its left arm is on -x. On an arm,
 negative X rotation lifts it forward and +Z swings the left arm in (the right arm out); on the spine
@@ -10,6 +9,8 @@ import json
 import math
 import os
 import sys
+
+from story_room_people import regular
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import content_paths  # noqa: E402
@@ -39,7 +40,7 @@ def _save(path, text):
 def _skin_mtl(skin):
     name = f"Skin_{skin}"
     _save(os.path.join(PEOPLE_DIR, name + ".mtl"),
-          f"newmtl {name}\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd ../../../../Models/Venue/PolygonTown_{skin}.png\n")
+          f"newmtl {name}\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd Assets/Models/Venue/PolygonTown_{skin}.png\n")
     return name
 
 
@@ -179,6 +180,10 @@ def person(s, parent, label, who, skin, pos, yaw, clip, speed=1.0, phase_scale=1
     the right hand. Returns the root entity."""
     seated = clip in SEATED
     bl, br = BENDS[clip]
+    if seated and clip != "Strum" and not held and not still:
+        seconds, keys = CLIPS[clip]
+        return regular(s, parent, "StoryCoffeeShop", label, who, skin, pos, yaw, "Live" + clip,
+                       seconds, keys, (bl, br), seated=True, speed=speed, height=phase_scale)
     rest = CLIPS[clip][1][0]
     root = s.entity(label, parent, pos, (0, yaw, 0), (phase_scale,) * 3)
 
