@@ -85,8 +85,10 @@
         <div id="dedication">
             <div id="ink"><div class="wash in"></div><div class="wash out"></div></div>
             <div id="finale-label">{{finale_label}}</div>
+            <div id="finale-role" data-if="finale_role != ''">{{finale_role}}</div>
             <div id="finale-name">{{finale_name}}</div>
             <div id="finale-line"><div id="finale-pin"></div></div>
+            <div id="finale-also" data-if="finale_also != ''">{{finale_also}}</div>
         </div>
     </div>
     <div id="debug-panel" data-if="debug && playing && !finished">

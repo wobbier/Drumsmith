@@ -18,7 +18,9 @@
 
 ### Personal credits
 
-Replace `Credits.creator.Name` with the desired byline. The initial byline uses the repository author. The two thank-you lines are provisional. Replace `thanks` and `home` freely. For another person, add a key such as `tour` with a short `Label` and `Name`, then add `"Credit": "tour"` to a shot that has no other title. Repeat a credit key on consecutive shots in the same room and on the same side to hold the title steady across the cut. Each named member and the band have at least eight seconds in the reference edit. The byline and special thanks each span two angles over about 9.6 seconds. Names use text bindings. Keep a test save with long and accented names.
+The byline comes from `Credits.creator.Name`. The special thanks card uses `Role` above the names and `Also` below the divider. Both are optional. Separate names with `\n` in the `Name` string to give each person a line.
+
+For another card, add a key such as `tour` with a short `Label` and `Name`, then add `"Credit": "tour"` to a shot that has no other title. Repeat a credit key on consecutive shots in the same room and on the same side to hold the title steady across the cut. Each named member and the band have at least eight seconds in the reference edit. The byline and special thanks each span five angles over about 9.6 seconds. Names use text bindings. Keep a test save with long and accented names.
 
 Cast names come from `BandRoster::Find` and the same save as the stage performers. The drummer defaults to “You”. A skipped keys audition leaves the beam shot at the drive-in, with no invented player credit. If the band has no name, the group credit reads “The band”. A missing player marker suppresses the corresponding name in a live venue. Venue Off still gives the player the text credits.
 

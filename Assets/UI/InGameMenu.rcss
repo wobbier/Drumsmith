@@ -65,8 +65,11 @@
 #ink .out { left: 100%; decorator: horizontal-gradient( #110e19cb #110e1900 ); }
 #finale-label { position: relative; font-size: 2.16vh; letter-spacing: 0.31vh; color: #ffdb9e; font-weight: bold;
     font-effect: shadow( 0dp 1dp #120818 ); }
+#finale-role, #finale-also { position: relative; margin-top: 1.25vh; font-size: 2.35vh;
+    color: #fff0d7; font-effect: shadow( 0dp 1dp #120818 ); }
+#finale-role { font-family: Gochi Hand; font-size: 3.15vh; }
 #finale-name { position: relative; font-family: Permanent Marker; color: #fff7e6; font-size: 4.9vh; line-height: 1.18;
-    margin-top: 0.55vh; font-effect: shadow( 1dp 2dp #100919eb ); word-break: break-word; }
+    margin-top: 0.55vh; font-effect: shadow( 1dp 2dp #100919eb ); word-break: break-word; white-space: pre-line; }
 #finale.long #finale-name { font-size: 3.65vh; }
 #finale-line { position: relative; width: 12vh; margin: 1.35vh auto 0; height: 1dp; background-color: #f4c782cc; }
 #finale-pin { position: absolute; left: 50%; width: 0.8vh; height: 0.8vh; margin: -0.4vh; transform: rotate(45deg); background-color: #ffdc94; }
@@ -78,6 +81,8 @@
     #finale-name { font-size: 3.2vw; }
     #finale.long #finale-name { font-size: 2.6vw; }
     #finale-label { letter-spacing: 0.2vw; font-size: 1.6vw; }
+    #finale-role { font-size: 2.25vw; }
+    #finale-also { font-size: 1.7vw; }
     #finale.signoff #finale-name { font-size: 5.2vw; }
 }
 /* The prints use one 16:9 working area, so narrow and ultrawide windows

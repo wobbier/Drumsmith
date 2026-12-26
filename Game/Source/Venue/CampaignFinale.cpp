@@ -140,7 +140,9 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
                 }
                 const json& card = !shot.Credit.empty() ? inEdit.at( "Credits" ).at( shot.Credit ) : cut;
                 shot.Label = card.value( "Label", "" );
+                shot.Role = card.value( "Role", "" );
                 shot.Name = card.value( "Name", "" );
+                shot.Also = card.value( "Also", "" );
                 if( cut.value( "Band", false ) )
                 {
                     shot.Name = inProfile.BandName.empty() ? "The band" : inProfile.BandName;
@@ -156,7 +158,7 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
                         if( !cut.value( "Silent", false ) ) shot.Name = member.Name;
                     }
                 }
-                text += shot.Label + shot.Name;
+                text += shot.Label + shot.Role + shot.Name + shot.Also;
                 stop.Shots.push_back( std::move( shot ) );
             }
             stops.push_back( std::move( stop ) );

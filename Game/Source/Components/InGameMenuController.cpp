@@ -314,7 +314,9 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetListCount( "in_game", "signatures", 0 );
         ui->ModelSetString( "in_game", "autograph_slide", "translateY(0vh)" );
         ui->ModelSetString( "in_game", "finale_label", "" );
+        ui->ModelSetString( "in_game", "finale_role", "" );
         ui->ModelSetString( "in_game", "finale_name", "" );
+        ui->ModelSetString( "in_game", "finale_also", "" );
         ui->ModelSetString( "in_game", "finale_alpha", "0" );
         ui->ModelSetString( "in_game", "finale_lift", "translateY(0vh)" );
         for( const char* key : { "finale_active", "finale_shown", "finale_right", "finale_end", "finale_long" } )

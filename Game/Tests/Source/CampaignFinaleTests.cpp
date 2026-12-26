@@ -277,6 +277,9 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     for( double t : { 216.5, 217.27, 218.87, 220.43, 220.44, 220.45, 223.64, 224.5 } )
     {
         CHECK( edit.At( t ).Picture->Label == "SPECIAL THANKS" );
+        CHECK( edit.At( t ).Picture->Role == "Ideas Guys" );
+        CHECK( edit.At( t ).Picture->Name == "Scott Heron\nAllen Adams" );
+        CHECK( edit.At( t ).Picture->Also == "Our first playtesters" );
         CHECK( edit.At( t ).Opacity == 1.f );
     }
     CHECK( edit.At( 253. ).Picture->Wide );

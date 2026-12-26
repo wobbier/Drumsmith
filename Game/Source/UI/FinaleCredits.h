@@ -89,7 +89,9 @@ namespace FinaleCredits
         ui.ModelSetNumber( model, "finale_end", end );
         ui.ModelSetNumber( model, "finale_long", card->Name.size() > 15 );
         ui.ModelSetString( model, "finale_label", card->Label );
+        ui.ModelSetString( model, "finale_role", card->Role );
         ui.ModelSetString( model, "finale_name", card->Name );
+        ui.ModelSetString( model, "finale_also", card->Also );
         ui.ModelSetString( model, "finale_alpha", std::to_string( alpha ) );
         const float rise = end ? 0.f : ( 1.f - alpha ) * ( frame.Progress < 0.5f ? 1.2f : -0.5f );
         ui.ModelSetString( model, "finale_lift", "translateY(" + std::to_string( rise ) + "vh)" );

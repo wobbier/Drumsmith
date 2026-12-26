@@ -91,6 +91,9 @@ def validate(edit, story, markers=venue_markers):
     for key, card in credits.items():
         require(text(key) and isinstance(card, dict) and text(card.get("Name")) and text(card.get("Label")),
                 f"Credits[{key!r}] needs a Label and Name")
+        for field in ("Role", "Also"):
+            if field in card:
+                require(text(card[field]), f"Credits[{key!r}] needs nonempty text for {field}")
     sets, stops = story["Sets"], edit.get("Stops")
     require(isinstance(stops, list) and stops and all(isinstance(s, dict) for s in stops), "expected nonempty Stops")
     tiers = read(PROGRESSION)["Tiers"]

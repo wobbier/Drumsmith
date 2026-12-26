@@ -64,9 +64,14 @@ ui-assert-text #finale-label | A GAME BY
 wait-log to finale/spot/loonie-swing | 100
 wait 24
 ui-assert-text #finale-label | SPECIAL THANKS
+ui-assert-text #finale-role | Ideas Guys
 wait-log to finale/spot/bucket-answer | 100
 ui-assert-text #finale-label | SPECIAL THANKS
+ui-assert-text #finale-also | Our first playtesters
 wait-log to finale/spot/foh-wide | 400
+wait 10
+ui-assert-visible #finale-role | 0
+ui-assert-visible #finale-also | 0
 wait-log Finale: StoryEventHorizon live | 400
 wait-log to finale/wide/ | 400
 wait 55

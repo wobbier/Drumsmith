@@ -171,6 +171,16 @@ class FinaleEdit(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unused Credits"):
             self.check()
 
+    def test_optional_credit_lines_are_text(self):
+        for field in ("Role", "Also"):
+            with self.subTest(field=field):
+                card = self.edit["Credits"]["thanks"]
+                card[field] = ["not a line"]
+                with self.assertRaisesRegex(ValueError, f"nonempty text for {field}"):
+                    self.check()
+                del card[field]
+        self.check()
+
     def test_tag_and_story_flag_resolve_in_the_current_venue(self):
         shot = self.stops[0]["Shots"][1]
         shot["Tag"] = "missing-camera"

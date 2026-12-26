@@ -4,7 +4,12 @@
   "Credits": {
     "take": { "Label": "THE BASEMENT", "Name": "Take one" },
     "creator": { "Label": "A GAME BY", "Name": "Mitch Andrews" },
-    "thanks": { "Label": "SPECIAL THANKS", "Name": "Our first playtesters" },
+    "thanks": {
+      "Label": "SPECIAL THANKS",
+      "Role": "Ideas Guys",
+      "Name": "Scott Heron\nAllen Adams",
+      "Also": "Our first playtesters"
+    },
     "home": { "Label": "WITH LOVE TO", "Name": "Everyone upstairs" }
   },
   "Stops": [

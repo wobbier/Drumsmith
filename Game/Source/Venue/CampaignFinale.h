@@ -20,7 +20,9 @@ public:
         std::string Tag;
         std::string Credit;
         std::string Label;
+        std::string Role;
         std::string Name;
+        std::string Also;
         int Member = -1;
         bool Right = false;
         bool Wide = false;
