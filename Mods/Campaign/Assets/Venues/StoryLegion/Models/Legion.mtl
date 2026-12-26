@@ -137,3 +137,21 @@ Ks 0 0 0
 Ns 0
 illum 1
 map_Kd ../Textures/WindowBlind.png
+
+newmtl Glass
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+illum 1
+map_Kd ../Textures/Legion_Palette.png
+Ke 1.55 1.55 1.55
+map_Ke ../Textures/Legion_Palette.png
+
+newmtl Fire
+Kd 1 1 1
+Ks 0 0 0
+Ns 0
+illum 1
+map_Kd ../Textures/Legion_Palette.png
+Ke 5.0 5.0 5.0
+map_Ke ../Textures/Legion_Palette.png

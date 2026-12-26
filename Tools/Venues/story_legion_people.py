@@ -97,18 +97,18 @@ STANDING = Pose()
 SITTING = Pose(True, (4, 0, 0), (-4, 0, 0), ((-28, 0, 6), 62), ((-28, 0, -6), 62))
 
 
-def figure(name, body, variant, pose, extras=None, lo=False, note=''):
+def figure(name, body, variant, pose, extras=None, lo=False, note='', mourning=False):
     """Bake one posed figure to Models/People/<name>.obj; extras(mesh, pose) adds held things."""
     mtl = f'People_{variant}.mtl'
     save(MODELS / 'People' / mtl,
-         f'newmtl Clothes\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd ../../../../Models/Venue/PolygonTown_{variant}.png\n\n'
+         f'newmtl Clothes\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd Assets/Models/Venue/PolygonTown_{variant}.png\n\n'
          'newmtl Palette\nKd 1 1 1\nKs 0 0 0\nNs 0\nillum 1\nmap_Kd ../../Textures/Legion_Palette.png\n')
     hip = pose.hip()
     parts = []
 
     def place(piece, fn):
         verts, uvs, faces = _read(body, piece, lo)
-        parts.append(([fn(v) for v in verts], uvs, faces))
+        parts.append((piece, [fn(v) for v in verts], uvs, faces))
 
     place('Legs', _seat_legs if pose.seated else (lambda v: v))
     place('Torso', lambda v: _add(_rot(v, pose.torso), hip))
@@ -121,7 +121,8 @@ def figure(name, body, variant, pose, extras=None, lo=False, note=''):
              f'mtllib {mtl}', 'o ' + name, 's off']
     vlines, tlines, nlines, flines = [], [], [], ['usemtl Clothes']
     vbase = tbase = 0
-    for verts, uvs, faces in parts:
+    dark_faces = []
+    for piece, verts, uvs, faces in parts:
         vlines += ['v %.5f %.5f %.5f' % (x, y, -z) for x, y, z in verts]
         tlines += ['vt %.6f %.6f' % t for t in uvs]
         for f in faces:
@@ -130,9 +131,23 @@ def figure(name, body, variant, pose, extras=None, lo=False, note=''):
             n = unit(n) if dot(n, n) > 1e-15 else (0, 1, 0)
             nlines.append('vn %.4f %.4f %.4f' % n)
             ni = len(nlines)
-            flines.append('f ' + ' '.join(f'{v + vbase}/{t + tbase}/{ni}' for v, t in f))
+            # The Town atlas has skin on the left edge. Keep the original heads and
+            # hands, and give the service clothes two shades of charcoal.
+            u, v = uvs[f[0][1] - 1]
+            if mourning and piece != 'Head' and u > .04:
+                tone = 'basalt' if piece != 'Legs' and v > .126 else 'iron'
+                dark_faces.append((tone, [i + vbase for i, _ in f], ni))
+            else:
+                flines.append('f ' + ' '.join(f'{v + vbase}/{t + tbase}/{ni}' for v, t in f))
         vbase += len(verts)
         tbase += len(uvs)
+    if dark_faces:
+        flines.append('usemtl Palette')
+        for tone in ('basalt', 'iron'):
+            tlines.append('vt %.6f %.6f' % ink_uv(tone))
+            for colour, ids, ni in dark_faces:
+                if colour == tone:
+                    flines.append('f ' + ' '.join(f'{i}/{len(tlines)}/{ni}' for i in ids))
     if extras:
         m = Mesh(name + '_held', '')
         extras(m, pose)
@@ -227,6 +242,10 @@ def clips():
     frames = 240
     rot = [{'Frame': f, 'Value': _quat((p, y, 0)), 'Interpolation': 'SmoothStep'} for f, p, y in ((0, 0, 0), (90, 3, 6), (160, 1, -4), (240, 0, 0))]
     write('Breathe', frames, [{'Binding': 'Body', 'Component': 'Transform', 'Property': 'Rotation', 'Keys': rot}])
+    # Hold long enough for the cut, then lower the casket clear of the turf.
+    lower = [{'Frame': f, 'Value': [0, y, 0, 0], 'Interpolation': 'SmoothStep'}
+             for f, y in ((0, 0), (32, 0), (218, -1.91), (270, -1.91))]
+    write('Lower', 270, [{'Binding': 'Body', 'Component': 'Transform', 'Property': 'Position', 'Keys': lower}])
     return out
 
 

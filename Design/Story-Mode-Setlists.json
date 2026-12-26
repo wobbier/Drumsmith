@@ -935,6 +935,38 @@
             "Shot": "wide",
             "Do": "Track beside the casket at shoulder height through the rain. Widen to the black umbrellas at the grave. As the casket lowers, its lid clears the daughter’s sightline to Dad’s friends opposite. Back at the Legion, the cousins wheel the dessert table aside."
           },
+          "Moments": [
+            {
+              "On": "start",
+              "StateAfter": [
+                "service"
+              ]
+            },
+            {
+              "On": "time:8",
+              "StateAfter": [
+                "last_roses"
+              ]
+            },
+            {
+              "On": "section:Chorus 1 A|first_chorus",
+              "StateAfter": [
+                "churchyard"
+              ]
+            },
+            {
+              "On": "section:Chorus 1 A+7|first_chorus+7",
+              "StateAfter": [
+                "committal"
+              ]
+            },
+            {
+              "On": "section:Solo A|at:0.69",
+              "StateAfter": [
+                "back_to_kit"
+              ]
+            }
+          ],
           "StateAfter": [
             "toast_seat_empty",
             "dessert_table_moved"
@@ -1034,6 +1066,32 @@
             "Shot": "crowd",
             "Do": "The cousins fill the parquet on the full-band rush. His shoes join hers by the chair. At the cutoff a photo flash catches the whole family beneath Dad’s portrait."
           },
+          "Moments": [
+            {
+              "On": "at:0.62",
+              "StateAfter": [
+                "remembrance"
+              ]
+            },
+            {
+              "On": "at:0.62+6",
+              "StateAfter": [
+                "winter_oaks"
+              ]
+            },
+            {
+              "On": "last_note+0.04",
+              "StateAfter": [
+                "photo_flash"
+              ]
+            },
+            {
+              "On": "last_note+0.24",
+              "StateAfter": [
+                "photo_taken"
+              ]
+            }
+          ],
           "StateAfter": [
             "toast_seat_empty",
             "dessert_table_moved",

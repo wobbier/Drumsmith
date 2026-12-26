@@ -3,13 +3,14 @@
 
     python3 Tools/Venues/make_story_legion.py
 
-A Legion branch's small hall after a funeral: dark wood panelling, a drop ceiling with the
-fluorescents dimmed, a strip of block parquet in front of a low stage, round tables in white
+A Legion branch's small hall after a funeral: dark wood panelling, a canopy of gold lights,
+a strip of block parquet in front of a low stage, round tables in white
 cloths and folding chairs, the bar along the west wall, the branch crest and two flags behind the
 band, an upright piano in the east corner, a memorial table with Dad's portrait on an easel, a
-dessert cart parked on the dance floor, and a few coloured party lights somebody's nephew brought.
+dessert cart parked on the dance floor, and a candlelit stage. The flashbacks show the service in the
+church and the burial under winter oaks.
 
-The five story flags (Design/Story-Mode-Setlists.json, s05-legion):
+The five hall flags (Design/Story-Mode-Setlists.json, s05-legion):
   toast_seat_empty     the uncle stops standing for the toast; the light widens to the daughter and
                        the empty chair beside her (the folded toast left on its seat); he sits.
   dessert_table_moved  the dessert cart leaves the parquet for the east wall (a lemon square crooked).
@@ -22,6 +23,7 @@ Writes the textures, the models (Models/, Models/People/), the motion clips, the
 venue.json. Deterministic: a rerun writes the same bytes.
 """
 import os
+import subprocess
 import sys
 
 sys.dont_write_bytecode = True
@@ -29,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import math  # noqa: E402
 
+import story_legion_service as service  # noqa: E402
 import story_legion_props as P  # noqa: E402
 from story_legion_mesh import LOCAL, MODELS, VENUE, Mesh, rot_y, write_mtl  # noqa: E402
 from story_legion_people import (SITTING, STANDING, Pose, both, camera_in, clips, figure, glass_in,  # noqa: E402
@@ -43,7 +46,7 @@ VM = 'Assets/Models/Venue/'
 # The room.
 X0, X1 = -9.0, 9.0          # west and east walls (inner faces)
 Z0, Z1 = -15.0, 8.5         # the doors' wall (behind the crowd) and the wall behind the band
-CEIL = 3.6
+CEIL = 4.9
 STAGE_H, STAGE_Z = .4, 2.7  # the low stage: x -5..5, z 2.7..8.5
 RISER_H = .25
 DRUMMER = (0.0, STAGE_H + RISER_H, 6.75)
@@ -61,12 +64,11 @@ CART_AT_WALL = (8.4, -.45, 90)
 EASEL = (-7.25, 3.15, -30)
 MEMORIAL = (-7.15, 2.2, -35)
 
-AMBER = (1.0, .55, .18)
+AMBER = (1.0, .32, .08)
 WARM = (1.0, .78, .52)
-MAGENTA = (1.0, .18, .55)
-TEAL = (.15, .85, .9)
-BLUE = (.3, .38, 1.0)
-FLUO = (.82, .9, 1.0)
+CRIMSON = (1.0, .022, .075)
+ICE = (.23, .39, .8)
+BLUE = (.2, .23, .76)
 
 
 def chair_hip(x, z, yaw):
@@ -136,7 +138,7 @@ def build_meshes():
             m.picture((X1 - .03, 2.0, z), 1.3, 1.0, 'WindowBlind', yaw=E)
             m.frame((X1 - .04, 2.0, z), 1.3, 1.0, .06, .04, 'cloth_shade', yaw=E)
         # The crest behind the drummer.
-        m.picture((0, 2.72, Z1 - .04), 1.05, 1.05, 'Crest')
+        m.picture((0, 3.12, Z1 - .04), 1.05, 1.05, 'Crest')
         # A hand-painted bedsheet banner above the doors.
         m.picture((0, 2.65, Z0 + .04), 3.2, .6, 'Banner', yaw=180)
         # Exit signs (a lit box sits behind each).
@@ -157,21 +159,14 @@ def build_meshes():
     mesh('Doors', 'Doors.', doors)
 
     def stage_dress(m):
-        # The stage's front skirt, the steps, the drum riser's carpet edge.
-        m.slab(-5.0, 5.0, 0, STAGE_H, STAGE_Z - .02, STAGE_Z, 'carpet')
-        for i, (h, z) in enumerate(((.13, STAGE_Z - .6), (.27, STAGE_Z - .3))):
-            m.slab(-4.4, -3.4, 0, h, z, z + .3, 'wood_dark')
-        # curtains at the stage's sides, and the valance with a gold fringe
         for x in (-5.25, 5.25):
             for k in range(5):
                 zz = STAGE_Z + .1 + k * .14
                 m.slab(x - .09, x + .09, STAGE_H, CEIL - .02, zz, zz + .13, 'curtain' if k % 2 else 'curtain_dark')
-        for k in range(36):
-            x = -5.4 + k * .3
-            m.slab(x, x + .3, CEIL - .42, CEIL - .02, STAGE_Z - .02 + .04 * (k % 2), STAGE_Z + .06 + .04 * (k % 2),
-                   'curtain' if k % 2 else 'curtain_dark')
-        m.slab(-5.4, 5.4, CEIL - .45, CEIL - .42, STAGE_Z - .05, STAGE_Z + .1, 'gold')
-    mesh('StageDress', 'The stage skirt, steps, side curtains and valance.', stage_dress)
+
+    mesh('StageDress', 'Side curtains.', stage_dress)
+    # One UV-mapped quad for the low mist and sky. The scene sets opacity and emission.
+    mesh('Mist', 'Churchyard atmosphere.', lambda m: m.picture((0, 0, 0), 2, 2, 'Palette'))
     return out
 
 
@@ -193,7 +188,7 @@ def build():
         return s.prop(name, parent, path, pos, yaw, scale)
 
     # The shell: lino floor, parquet strip, panelled walls, the drop ceiling.
-    tex_slab(s, 'Lino floor', hall, X0, X1, -.1, 0, Z0, Z1, 'Lino', ((X1 - X0) / .6, (Z1 - Z0) / .6), rough=.6)
+    tex_slab(s, 'Lino floor', hall, X0, X1, -.1, 0, Z0, Z1, 'Lino', ((X1 - X0) / .6, (Z1 - Z0) / .6), color=(.27, .25, .31), rough=.6)
     px0, px1, pz0, pz1 = PARQUET
     tex_slab(s, 'Parquet strip', hall, px0, px1, 0, .012, pz0, pz1, 'Parquet', ((px1 - px0) / 1.2, (pz1 - pz0) / 1.2), rough=.45)
     s.slab('Parquet edge', hall, px0 - .05, px1 + .05, 0, .008, pz0 - .05, pz1 + .05, (.08, .05, .03), shadows=False)
@@ -206,19 +201,12 @@ def build():
         s.slab(f'Chair rail, {name}', hall, x0, x1, .95, 1.0, z0, z1, (.12, .06, .03), shadows=False)
         s.slab(f'Baseboard, {name}', hall, x0, x1, 0, .12, z0, z1, (.06, .035, .02), shadows=False)
     tex_slab(s, 'Drop ceiling', hall, X0, X1, CEIL, CEIL + .05, Z0, Z1, 'Ceiling', ((X1 - X0) / 1.2, (Z1 - Z0) / .6),
-             color=(.78, .76, .72))
-    # Fluorescent troffers, dimmed for the party; a couple off altogether.
-    k = 0
-    for x in (-6.0, -2.0, 2.0, 6.0):
-        for z in (-12.6, -8.4, -4.2, 0.0):
-            k += 1
-            off = (x, z) in ((-2.0, -4.2), (2.0, 0.0), (6.0, -8.4), (-6.0, 0.0))
-            s.box(f'Troffer {k}', hall, (x, CEIL - .015, z), (.62, .03, 1.22), (.75, .78, .8) if off else (.9, .94, 1),
-                  emissive=None if off else (.75, .85, 1.0), emissive_intensity=.55, shadows=False)
+             color=(.11, .095, .15))
+    service.reception(s, stage, hall, TABLES)
     # The stage and the drum riser.
     s.slab('Stage deck', stage, -5.0, 5.0, 0, STAGE_H, STAGE_Z, Z1, (.16, .09, .05), rough=.55)
     s.slab('Drum riser', stage, -1.7, 1.7, STAGE_H, STAGE_H + RISER_H, 4.75, 7.8, (.05, .06, .09), rough=.9)
-    model('Stage skirt and curtains', stage, models['StageDress'], (0, 0, 0))
+    model('Side curtains', stage, models['StageDress'], (0, 0, 0))
     model('Kit rug', stage, VM + 'DrumRug.obj', (0, STAGE_H + RISER_H + .005, 6.0), 0, .8)
     # Tea towel on the snare (the Legion kit's one costume note), a mug and a setlist by the throne.
     towel = s.entity('Tea towel on the snare', stage, (DRUMMER[0] + .16, DRUMMER[1] + .745, DRUMMER[2] - .6), (0, -90, 0))
@@ -296,16 +284,6 @@ def build():
     model('Upright piano', dress, models['UprightPiano'], (PIANO[0], 0, PIANO[1]), PIANO[2])
     model('Cooler of pop', dress, VM + 'Cooler.obj', (X0 + .6, 0, -9.2), 80)
     model('Recycling bin', dress, VM + 'CardboardBox.obj', (X0 + .55, 0, -8.5), 10)
-    # Mirror ball over the parquet.
-    s.box('Mirror ball chain', dress, (0, CEIL - .2, -1.4), (.015, .4, .015), (.4, .4, .42), shadows=False)
-    s.box('Mirror ball', dress, (0, CEIL - .55, -1.4), (.36, .36, .36), (.85, .87, .9), rough=.12, metallic=1.0,
-          shape='Sphere', shadows=False)
-    # Coloured party bulbs along the valance.
-    for i in range(22):
-        x = -5.2 + i * (10.4 / 21)
-        col = (AMBER, MAGENTA, TEAL, BLUE)[i % 4]
-        s.box(f'Party bulb {i + 1}', stage, (x, CEIL - .5 - .05 * math.sin(i * math.pi / 3.5) ** 2, STAGE_Z - .06),
-              (.06, .08, .06), col, emissive=col, emissive_intensity=2.4, shadows=False, shape='Sphere')
     # Candle flames on the memorial table.
     for i, lx in enumerate((-.4, -.25)):
         fx, _, fz = rot_y((lx, 0, .1), MEMORIAL[2])
@@ -408,59 +386,59 @@ def build():
     # His shoes join hers.
     g = s.story('His shoes join hers', story, 'family_on_floor', True, .6, (EMPTY_CHAIR[0], 0, EMPTY_CHAIR[1]))
     model('His shoes', g, models['Oxfords'], (-.18, 0, -.12), EMPTY_CHAIR[2] + 200)
-    # The photo: a cousin up on a chair by the piano, the flash lit.
+    # The photo: a cousin up on a chair by the piano, the flash after the last hit.
     g = s.story('The family photo', story, 'family_on_floor', True, .8, (-2.7, 0, -2.6))
     model('Chair she stands on', g, models['FoldingChair'], (0, 0, 0), 70)
     snap = figure('Cousin_Camera', 'Mother_02', '02_B', Pose(head=(6, 0, 0), arm_l=((-80, 0, 20), 95), arm_r=((-80, 0, -20), 95)), camera_in,
                   note='The cousin taking the family photo')
     place(s, g, 'Cousin with the camera', snap, (0, .49, 0), 70)
     fx, _, fz = rot_y((0, 0, .3), 70)
+    g = s.story('Shutter', g, 'photo_flash', fade=0, unless='photo_taken')
     s.box('The flash', g, (fx, 2.12, fz), (.07, .05, .05), (1, 1, 1), emissive=(1, 1, 1), emissive_intensity=2.0, shadows=False)
     s.light('Photo flash', g, (fx - .2, 2.2, fz), 'Point', (1, .97, .92), 30, 5)
 
     # ---- lights -------------------------------------------------------------------------------------------
-    s.light('Hall key (through the ceiling)', lamps, (0, 12, -8), 'Directional', (1.0, .86, .7), .55,
-            rot=(58, 18, 0), shadows=True)
-    for i, (x, z) in enumerate(((-5.5, -11.5), (0, -11.5), (5.5, -11.5), (-5.5, -6.0), (5.5, -6.0), (0, -6.0))):
-        s.light(f'Fluorescents, dimmed {i + 1}', lamps, (x, CEIL - .1, z), 'Spot', FLUO, 110, 7.5, rot=(90, 0, 0),
-                inner=40, outer=75)
+    s.light('Moon through the windows', lamps, (0, 12, -8), 'Directional', (.46, .59, 1), .62,
+            rot=(42, 24, 0), shadows=True)
     s.light('Behind the bar', lamps, (X0 + .9, 2.4, -12.3), 'Point', AMBER, 40, 4.5)
     s.light('Exit green', lamps, (-3.2, 2.4, Z0 + .3), 'Point', (.3, 1, .5), 6, 2.5)
     s.light('Memorial candles', lamps, (MEMORIAL[0] + .15, 1.2, MEMORIAL[1] - .2), 'Point', (1, .62, .3), 9, 2.6)
     s.light('Piano sconces', lamps, (PIANO[0] - .5, 1.35, PIANO[1] - .5), 'Point', (1, .7, .4), 10, 2.8)
     s.light('Window spill', lamps, (X1 - .5, 2.2, -11.4), 'Point', (.4, .5, .9), 8, 4.5)
-    s.light('Warm house light over the family table', lamps, (-6.3, CEIL - .2, -1.5), 'Spot', WARM, 170, 7, rot=(90, 0, 0), inner=35, outer=72)
-    s.light('Warm house light, east tables', lamps, (6.6, CEIL - .2, -6.4), 'Spot', WARM, 170, 7, rot=(90, 0, 0), inner=35, outer=72)
-    s.light('Warm house light, memorial corner', lamps, (-6.6, CEIL - .2, 2.4), 'Spot', WARM, 170, 7, rot=(90, 0, 0), inner=35, outer=72)
-    s.light('Warm house light, west tables', lamps, (-6.2, CEIL - .2, -7.0), 'Spot', WARM, 170, 7, rot=(90, 0, 0), inner=35, outer=72)
-    s.light('Warm house light, piano corner', lamps, (6.6, CEIL - .15, 1.2), 'Spot', WARM, 170, 7, rot=(90, 0, 0), inner=35, outer=72)
-    s.light('Crest light', lamps, (0, CEIL - .15, 3.6), 'Spot', WARM, 140, 7, rot=look_rotation((0, CEIL - .15, 3.6), (0, 2.7, Z1)), inner=10, outer=20)
+    s.light('Warm house light over the family table', lamps, (-6.3, CEIL - .2, -1.5), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)
+    s.light('Warm house light, east tables', lamps, (6.6, CEIL - .2, -6.4), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)
+    s.light('Warm house light, memorial corner', lamps, (-6.6, CEIL - .2, 2.4), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)
+    s.light('Warm house light, west tables', lamps, (-6.2, CEIL - .2, -7.0), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)
+    s.light('Warm house light, piano corner', lamps, (6.6, CEIL - .15, 1.2), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)
+    s.light('Crest light', lamps, (0, CEIL - .15, 3.6), 'Spot', WARM, 81, 8, rot=look_rotation((0, CEIL - .15, 3.6), (0, 3.12, Z1)), inner=10, outer=20)
 
     def spot(name, pos, to, color, power, reach, inner, outer, role, group=0):
         s.light(name, lamps, pos, 'Spot', color, power, reach, rot=look_rotation(pos, to), inner=inner, outer=outer,
                 show=role, group=group)
     # The nephew's party lights: four cans on each T-bar, washing the stage.
     for side, (tx, tz) in ((-1, (-5.9, 2.2)), (1, (5.9, 1.6))):
-        for i, col in enumerate((AMBER, MAGENTA, TEAL, BLUE)):
+        for i, col in enumerate((AMBER, CRIMSON, ICE, BLUE)):
             x = tx - .5 + i / 3
             spot(f'Party can {"W" if side < 0 else "E"}{i + 1}', (x, 2.2, tz + .05), (-side * 1.2 + (i - 1.5) * .7, 1.0, 5.6),
-                 col, 650, 11, 14, 30, 'Wash', i % 3)
-    # Beams: two off the mirror ball onto the floor, two from the stage lip up the back wall.
-    for i, (to, col) in enumerate((((-2.4, 0, -3.5), MAGENTA), ((2.6, 0, .6), TEAL))):
-        spot(f'Mirror ball beam {i + 1}', (0, CEIL - .7, -1.4), to, col, 420, 6, 3, 7, 'Beam', i)
+                 col, 265, 11, 14, 30, 'Wash', i % 3)
+    # Narrow pools over the dancers and uplights at the lip.
+    for i, (to, col) in enumerate((((-2.4, 0, -3.5), CRIMSON), ((2.6, 0, .6), ICE))):
+        spot(f'Dance floor beam {i + 1}', (0, CEIL - .7, -1.4), to, col, 115, 7, 3, 7, 'Beam', i)
     for i, (x, col) in enumerate(((-3.6, AMBER), (3.6, BLUE))):
-        spot(f'Uplight {i + 1}', (x, STAGE_H + .1, 3.0), (x * .4, 3.0, Z1), col, 700, 8, 5, 12, 'Beam', i)
+        spot(f'Uplight {i + 1}', (x, STAGE_H + .1, 3.0), (x * .4, 3.0, Z1), col, 230, 8, 5, 12, 'Beam', i)
     # Follow spots from the ceiling over the floor.
     for i, (pos, to) in enumerate((((0, CEIL - .15, -1.0), (0, 1.8, DRUMMER[2] - .3)), ((-1.5, CEIL - .15, -1.2), (-2.6, 1.4, 4.3)),
                                    ((1.5, CEIL - .15, -1.2), (2.6, 1.4, 4.4)))):
         spot(f'Follow {i + 1}', pos, to, (1, .9, .8), 560, 12, 7, 15, 'Spot', i)
     for i, (tx, tz) in enumerate(((-5.9, 2.2), (5.9, 1.6))):
-        spot(f'Blinder {i + 1}', (tx, 2.35, tz - .1), (tx * .3, 1.4, -8), WARM, 520, 14, 18, 40, 'Blinder', i)
-    spot('Strobe on the lip', (0, STAGE_H + .1, 3.0), (0, 1.5, -6), (1, 1, 1), 600, 12, 30, 55, 'Strobe', 0)
+        spot(f'Blinder {i + 1}', (tx, 2.35, tz - .1), (tx * .3, 1.4, -8), WARM, 195, 14, 18, 40, 'Blinder', i)
+    spot('Strobe on the lip', (0, STAGE_H + .1, 3.0), (0, 1.5, -6), (1, 1, 1), 220, 12, 30, 55, 'Strobe', 0)
 
     # ---- markers ----------------------------------------------------------------------------------------
     s.info(marks, 'Funeral Afterparty at the Legion', 'Drumsmith', outdoor=False, room_back=Z0, room_ceiling=CEIL,
-           half_width=X1, desk_z=-13.0, ambient=(.06, .045, .035), fog_color=(.03, .022, .016), haze=.45)
+           half_width=X1, desk_z=-13.0, ambient=(.04, .059, .108), fog_color=(.095, .145, .228),
+           haze=1.25, fog_start=2.5, fog_max_opacity=.96, quiet_look=False, exposure=-.16,
+           keep_red=1, keep_blue=.78, keep_warmth=.86)
     s.spot(marks, 'Drummer', DRUMMER)
     s.spot(marks, 'Guitar', (-2.6, STAGE_H, 4.3), 8)
     s.spot(marks, 'Bass', (2.6, STAGE_H, 4.4), -8)
@@ -474,7 +452,7 @@ def build():
         s.crowd(name, marks, ((x0 + x1) / 2, 0, (z0 + z1) / 2), x1 - x0, z1 - z0, n, .6, 0, fig)
     cams = s.group('Camera positions', marks)
     for tag, kind, eye, aim, fov in [
-            ('hall-wide', 'Wide', (.4, 3.25, -14.6), (0, 1.1, 2.5), 60),
+            ('hall-wide', 'Wide', (.24, 2.84, -7.5), (0, 1.76, 4.9), 44),
             ('crane-west', 'Crane', (-7.4, 3.25, -8.6), (.6, 1.0, 2.2), 56),
             ('bar-long-lens', 'Desk', (-4.2, 2.05, -13.2), (0, 1.75, 6.5), 30),
             ('toast-table', 'Custom', (.5, 1.9, -5.2), (-2.9, .9, -.5), 58),
@@ -489,6 +467,10 @@ def build():
             ((.6, 1.7, -11.0), (-6.5, 1.3, -4.6), 60), ((-.9, 1.72, -8.4), (-7.2, 1.4, 2.6), 58),
             ((-.6, 1.78, -6.5), (5.5, 1.4, -.5), 58), ((0, 1.85, -5.0), (0, 1.8, 5.5), 56)]):
         s.camera_spot(f'Arrival {i + 1:02}', cams, eye, aim, 'Custom', fov, f'arrival/{i + 1:02}')
+    service.church(s, root, motion)
+    yard = service.graveyard(s, root, motion)
+    service.cameras(s, cams)
+    service.downpour(s, yard)
     return s
 
 
@@ -496,7 +478,11 @@ def readme():
     text = """# StoryLegion models
 
 Everything here is generated by `Tools/Venues/make_story_legion.py` (with `story_legion_mesh.py`,
-`story_legion_props.py`, `story_legion_people.py`, `story_legion_textures.py`). Rerun it to rebuild.
+`story_legion_props.py`, `story_legion_people.py`, `story_legion_textures.py`). Rerun with Blender and ImageMagick 7 on PATH.
+The Blender script `blender_story_legion.py` builds the stage dressing, chapel, cemetery, flowers,
+lights and casket. Its header gives the command to rebuild `Art/Venues/StoryLegion/Remembrance.blend`.
+`story_legion_service.py` places these models, sets the cameras and adds ground fog using the
+campaign's `StoryHighway/Textures/AL_Puff.png`.
 
 - Furniture, piano, dessert cart, easel, flags, bar, wall art and the rest are original low-poly
   meshes written by `story_legion_props.py`, coloured from `../Textures/Legion_Palette.png` and the
@@ -516,6 +502,8 @@ Everything here is generated by `Tools/Venues/make_story_legion.py` (with `story
 def main():
     scene = build()
     scene.write(str(VENUE / f'{ID}.lvl'))
+    subprocess.run(['blender', '--background', '--factory-startup', '--python-exit-code', '1', '-P',
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'blender_story_legion.py')], check=True)
     preview = 'Preview.jpg' if (VENUE / 'Preview.jpg').exists() else None
     write_venue_json(str(VENUE), 'Funeral Afterparty at the Legion', f'{ID}.lvl', preview=preview,
                      ambience='Ambience.ogg' if (VENUE / 'Ambience.ogg').exists() else 'Assets/Sounds/crowd.mp3')

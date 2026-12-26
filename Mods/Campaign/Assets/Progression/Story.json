@@ -384,7 +384,39 @@
       "toast_seat_empty",
       "dessert_table_moved"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "Moments": [
+      {
+       "Cue": "start",
+       "Flags": [
+        "service"
+       ]
+      },
+      {
+       "Cue": "time:8",
+       "Flags": [
+        "last_roses"
+       ]
+      },
+      {
+       "Cue": "section:Chorus 1 A|first_chorus",
+       "Flags": [
+        "churchyard"
+       ]
+      },
+      {
+       "Cue": "section:Chorus 1 A+7|first_chorus+7",
+       "Flags": [
+        "committal"
+       ]
+      },
+      {
+       "Cue": "section:Solo A|at:0.69",
+       "Flags": [
+        "back_to_kit"
+       ]
+      }
+     ]
     },
     {
      "Artist": "Billy Talent",
@@ -420,7 +452,33 @@
       "portrait_on_piano",
       "family_on_floor"
      ],
-     "Cue": "first_chorus"
+     "Cue": "first_chorus",
+     "Moments": [
+      {
+       "Cue": "at:0.62",
+       "Flags": [
+        "remembrance"
+       ]
+      },
+      {
+       "Cue": "at:0.62+6",
+       "Flags": [
+        "winter_oaks"
+       ]
+      },
+      {
+       "Cue": "last_note+0.04",
+       "Flags": [
+        "photo_flash"
+       ]
+      },
+      {
+       "Cue": "last_note+0.24",
+       "Flags": [
+        "photo_taken"
+       ]
+      }
+     ]
     }
    ],
    "Rewards": [

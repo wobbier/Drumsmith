@@ -322,12 +322,20 @@ def window_blind():
     finish('WindowBlind')
 
 
+def ripple():
+    """Horizontal rain impact, with a fainter second ring just behind the first."""
+    magick('-size', '128x128', 'xc:none', '-fill', 'none', '-stroke', 'white',
+           '-strokewidth', '5', '-draw', 'circle 64,64 118,64', '-stroke', '#FFFFFF65',
+           '-strokewidth', '3', '-draw', 'circle 64,64 103,64', '-blur', '0x1.4', out('Ripple'))
+    finish('Ripple')
+
+
 def all_textures():
     OUT.mkdir(parents=True, exist_ok=True)
     before = {f.name: f.read_bytes() for f in OUT.glob('*.png')}
     for f in (palette, parquet, panelling, lino, ceiling, crest, flag_canada, flag_branch, portrait, honour_roll,
               letter_board, meat_draw, memorial_card, exit_sign, lest_we_forget, old_photos, tea_towel, napkins,
-              banner, window_blind):
+              banner, window_blind, ripple):
         f()
     # The game prefers a cooked .dds twin even when the .png is newer: drop twins of redrawn pictures.
     for f in OUT.glob('*.png'):

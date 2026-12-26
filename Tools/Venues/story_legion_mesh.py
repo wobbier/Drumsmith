@@ -40,6 +40,11 @@ INKS = {
     'dart_red': '#9E1C1C', 'dart_green': '#1F5E35', 'bar_top': '#2A1A12', 'bottle_green': '#2E5A34',
     'bottle_amber': '#8A4E16', 'tap': '#C7B27A', 'mirror': '#7F8C94', 'sash': '#2C3E66',
     'night': '#141C33', 'blind': '#D8D2C2', 'linen_red': '#B83A3A', 'linen': '#EFE9DD',
+    'ashlar': '#555969', 'slate': '#373947', 'basalt': '#262834', 'granite': '#747787',
+    'limestone': '#A5A6AF', 'marble': '#D7D4CE', 'moss': '#39493E', 'grass': '#56644F',
+    'peat': '#262F31', 'cedar': '#1D3434', 'bark': '#292533', 'iron': '#181A27',
+    'velvet': '#830F28', 'damask': '#B42437', 'midnight': '#141320', 'indigo': '#383B9B',
+    'sapphire': '#3074C6', 'ruby': '#DF1645', 'aqua': '#62CBFF', 'honey': '#FFA347',
 }
 GRID = 16
 SWATCH = 256 // GRID
@@ -66,6 +71,10 @@ def write_mtl(textures):
     lines = []
     for name, png in [('Palette', 'Textures/Legion_Palette.png')] + [(t, f'Textures/{t}.png') for t in textures]:
         lines += [f'newmtl {name}', 'Kd 1 1 1', 'Ks 0 0 0', 'Ns 0', 'illum 1', f'map_Kd ../{png}', '']
+    for name, power in [('Glass', 1.55), ('Fire', 5.0)]:
+        lines += [f'newmtl {name}', 'Kd 1 1 1', 'Ks 0 0 0', 'Ns 0', 'illum 1',
+                  'map_Kd ../Textures/Legion_Palette.png', f'Ke {power} {power} {power}',
+                  'map_Ke ../Textures/Legion_Palette.png', '']
     save(MODELS / 'Legion.mtl', '\n'.join(lines))
 
 
@@ -215,7 +224,7 @@ class Mesh:
         self.push(centre, yaw)
         x, y = w / 2, h / 2
         self.quad((x, -y, -depth), (-x, -y, -depth), (-x, y, -depth), (x, y, -depth), mat=mat,
-                  uv=((uv[0][0], uv[0][1]), (uv[1][0], uv[1][1]), (uv[2][0], uv[2][1]), (uv[3][0], uv[3][1])))
+                  uv=(uv[1], uv[0], uv[3], uv[2]))
         self.pop()
 
     def frame(self, centre, w, h, border, depth, ink, yaw=0.0):
