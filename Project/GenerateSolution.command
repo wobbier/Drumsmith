@@ -35,5 +35,6 @@ if [ -z "$dotnet_bin" ]; then
 fi
 
 echo "Using $dotnet_bin"
-export DOTNET_ROOT="$(dirname "$dotnet_bin")"
+DOTNET_ROOT="$(dirname "$dotnet_bin")"
+export DOTNET_ROOT
 exec "$dotnet_bin" "$sharpmake_dll" "/sources('../Game.sharpmake.cs')"

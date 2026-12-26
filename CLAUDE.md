@@ -48,7 +48,7 @@ make -f Drumsmith.make Game_EntryPoint config=game_linux_profile -j$(nproc)
 ./.build/Game_linux_Debug/Game_EntryPoint_x64
 ```
 
-The Nix dev shell (`nix develop`) provides all required dependencies. Without Nix, the README lists the required X11/Vulkan packages for a manual `nix-shell -p ...` invocation.
+Run these commands inside `Engine/Tools/DevShell.sh` after generation. From a regular terminal, `Engine/Tools/BuildProject.sh Havana editor_debug` enters the pinned shell, generates the Makefiles and builds. Use `Engine/Tools/NixEnv.sh <command>` to run a binary in the same environment.
 
 ### Solution / Project Generation
 

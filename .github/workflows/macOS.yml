@@ -45,13 +45,11 @@ jobs:
       - name: Unzip FMOD to ThirdParty folder
         run: unzip file.zip -d Engine/ThirdParty/FMOD
         
-      - name: Generate a new project
+      - name: Generate the Xcode workspace
         shell: bash
-        run: cd Engine/ThirdParty && sh GenerateSolutions.command && cd ../../ && ls
-        
-      - name: Generate a new project
-        shell: bash
-        run: cd Project && sh GenerateSolution.command && cd ../ && ls
+        run: |
+          bash Engine/ThirdParty/GenerateSolutions.command
+          bash Project/GenerateSolution.command
 
       - name: Build Editor
         if: ${{ matrix.type == 'Editor' }}
