@@ -459,9 +459,11 @@ The overview is framed for 16:9; a narrower window widens its vertical field of 
 | ...with a full combo | + `FullComboBonus` (half again) |
 | ...in a gig or a story set | + `GigBonus` (half again) |
 | ...that the crowd meter ended | `FailedShare` (a quarter) of it, no full combo bonus |
-| A campaign song beaten for the first time | + `SongBeaten` $100 |
+| A scored campaign song beaten for the first time | + `SongBeaten` $100 |
 | A side gig passed / a story set passed | + `GigPassed` $150 / `SetPassed` $300 |
 | A practice lesson | up to `Lesson` $10 by its accuracy, + `LessonPassed` $50 the first time it passes |
+
+The first full Event Horizon pass earns `SetPassed` at the end of the credits. The film itself pays no song bonus. Watching it again cannot repeat the pass payment.
 
 So a 1,000-note song at 90% is about $86, and $100 at 100%. The results screen says what the run paid and the fund's new total (`result_funds`: "The band fund: +$86 ($1,326)"), and `--highway-log` logs it.
 
