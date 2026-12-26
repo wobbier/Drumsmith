@@ -5,7 +5,7 @@
 
 The ice and its markings, the rink-board ads (made-up local businesses), the centre-hung
 scoreboard's faces, the generic rafter banners, the Canadian flag, the furled banner's canvas and
-the dropped "YOUR BAND" banner. Deterministic (fixed seeds, metadata stripped). No real brands or
+the homecoming banner. Deterministic (fixed seeds, metadata stripped). No real brands or
 team logos: "MAPLE LEAF GARDENS" appears only as the building's name.
 """
 import glob
@@ -159,7 +159,6 @@ def scoreboard():
            "-fill", amber, "-font", HEAVY, "-pointsize", 34, "-annotate", "+0+350", "PERIOD 3",
            "-fill", "rgb(30,30,34)", "-draw", f"rectangle 0,450 {w},{h}",
            "-fill", WHITE, "-font", HEAVY, "-pointsize", 58, "-annotate", "+0+470", "TONIGHT  ON HOME ICE",
-           "-fill", amber, "-pointsize", 74, "-annotate", "+0+540", "YOUR BAND",
            out("Scoreboard"))
     # Bulb grain: a fine dot screen so it reads as an old lamp board.
     magick(out("Scoreboard"), "(", "-size", "6x6", "xc:white", "-fill", "rgb(150,150,150)", "-draw", "rectangle 4,0 5,5",
@@ -217,18 +216,29 @@ def rafter_banner(name, lines, foot, bg, ink):
 
 
 def your_band():
-    """The banner the band's name goes up on: royal blue, white letters, silver trim."""
+    """Wool, double piping and a sewn crest. Leave the ivory panel for live type."""
     w, h = 768, 1280
-    magick("-size", f"{w}x{h}", "xc:rgb(16,42,128)",
-           "-fill", "rgb(206,210,218)", "-draw", f"rectangle 22,22 {w - 22},40", "-draw", f"rectangle 22,{h - 40} {w - 22},{h - 22}",
-           "-draw", f"rectangle 22,22 40,{h - 22}", "-draw", f"rectangle {w - 40},22 {w - 22},{h - 22}",
-           "-fill", WHITE, "-draw", "polygon " + leaf(w // 2, 250, 150),
-           "-fill", RED, "-draw", "polygon " + leaf(w // 2, 250, 118),
-           "-fill", WHITE, "-font", HEAVY, "-pointsize", 200, "-gravity", "North", "-annotate", "+0+450", "YOUR",
-           "-annotate", "+0+680", "BAND",
-           "-font", COND, "-pointsize", 54, "-annotate", "+0+960", "LIVE ON HOME ICE",
-           "-fill", "rgb(206,210,218)", "-pointsize", 46, "-annotate", "+0+1060", "MAPLE LEAF GARDENS",
-           out("YourBand"))
+    cream, navy, gold, red = "#ffedc8", "#132d50", "#e5b65e", "#a81f29"
+    details = []
+    for inset, width, color in [(22, 11, cream), (42, 4, gold), (54, 2, cream)]:
+        details += ["-fill", "none", "-stroke", color, "-strokewidth", width,
+                    "-draw", f"rectangle {inset},{inset} {w-inset},{h-inset}"]
+    for radius, color in [(194, gold), (187, red), (175, cream), (164, navy)]:
+        details += ["-stroke", "none", "-fill", color, "-draw", f"circle 384,313 384,{313-radius}"]
+    for side in (-1, 1):
+        for dy in (-40, 0, 40):
+            x = 384 + side * 258
+            details += ["-fill", cream, "-draw", f"rectangle {x-47},{302+dy} {x+47},{323+dy}"]
+    magick("-size", f"{w}x{h}", "xc:"+navy, *details,
+           "-fill", cream, "-draw", "polygon " + leaf(384, 307, 143),
+           "-fill", red, "-draw", "polygon " + leaf(384, 307, 121),
+           "-fill", gold, "-draw", "rectangle 0,563 768,884",
+           "-fill", red, "-draw", "rectangle 0,571 768,876",
+           "-fill", cream, "-draw", "rectangle 0,587 768,860",
+           "-gravity", "North", "-font", SERIF, "-pointsize", 55, "-annotate", "+0+941", "MAPLE LEAF",
+           "-pointsize", 78, "-annotate", "+0+1007", "GARDENS",
+           "-fill", gold, "-font", COND, "-pointsize", 36, "-annotate", "+0+1124", "T O R O N T O",
+           "-seed", 1931, "-attenuate", 0.08, "+noise", "Gaussian", "-depth", 8, "-colors", 128, out("YourBand"))
     finish("YourBand")
 
 

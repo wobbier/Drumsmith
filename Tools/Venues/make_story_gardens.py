@@ -13,7 +13,7 @@ Story flags (Design/Story-Mode-Setlists.json, s11-gardens):
   both_ends_lit   the east lamp answers; red cross-beams trade over the stage; the kid's sleeves go up.
   board_wave      the front row behind the west glass is up: arms and white towels rippling to the bench.
   banner_rigged   a furled banner goes up on ropes above centre ice, a follow spot on it, a corner loose.
-  banner_dropped  the furl is gone: the YOUR BAND banner hangs unfurled under the scoreboard, lit.
+  banner_dropped  the furl is gone: the homecoming banner hangs unfurled under the scoreboard, lit.
 
 Deterministic: rerun = same bytes. --textures redraws the pictures first (needs ImageMagick 7).
 """
@@ -175,6 +175,16 @@ def write_clip(folder, name, frames, tracks):
 
 
 # ---- the build ----------------------------------------------------------------------------------
+def headliner(s, parent, pos, yaw, size, fit, color, fallback):
+    # On both sides of the house, replace the type in place once the band has a name.
+    for when, text in (("Named", ""), ("Unnamed", fallback)):
+        label = s.entity("Headliner " + when, parent, pos, (0, yaw, 0))
+        label.add({"Type": "TextRenderer", "Text": text, "Size": size, "Alignment": "Center",
+                   "Anchor": "Middle", "Color": list(color), "Lit": False,
+                   "Font": "Assets/Fonts/PermanentMarker-Regular.ttf"})
+        label.add({"Type": "HideoutBandName", "Show": when, "FitLetters": fit})
+
+
 def build(folder):
     s = Scene(seed="story-gardens-v1")
     root = s.group("Maple Leaf Gardens")
@@ -308,6 +318,8 @@ def build(folder):
         face = s.box(f"Scoreboard face {n}", sb, (-3.12 * math.sin(r), -0.1, -3.12 * math.cos(r)), (5.8, 3.6, 0.04), (1, 1, 1),
                      rot=(0, yaw, 0))
         textured(face, TEX + ("Scoreboard.png" if n % 2 == 0 else "ScoreboardSide.png"), emissive=(1, 1, 1), intensity=1.6)
+        if n % 2 == 0:
+            headliner(s, sb, (0, -1.57, -3.17 * math.cos(r)), yaw, 0.51, 16, (1, 0.56, 0.12), "SOLD OUT")
     s.box("Scoreboard skirt", sb, (0, -2.4, 0), (6.6, 0.6, 6.6), (0.5, 0.06, 0.06), emissive=(0.9, 0.1, 0.08), emissive_intensity=0.6)
     s.box("Scoreboard crown", sb, (0, 2.35, 0), (5.0, 0.5, 5.0), STEEL)
     for x in (-2.4, 2.4):
@@ -593,8 +605,10 @@ def build(folder):
 
     dropped = story_at(s, "Banner dropped (banner_dropped)", story, "banner_dropped", True, 0.6, (bx, batten_y, bz))
     bw, bh = 4.6, 7.6
-    ban = s.box("YOUR BAND banner", dropped, (bx, batten_y - bh / 2, bz), (bw, bh, 0.05), (1, 1, 1), rough=0.9)
+    ban = s.box("Homecoming banner", dropped, (bx, batten_y - bh / 2, bz), (bw, bh, 0.05), (1, 1, 1), rough=0.9)
     textured(ban, TEX + "YourBand.png", emissive=(0.22, 0.22, 0.25), intensity=1.0)
+    for sign, yaw in ((-1, 0), (1, 180)):
+        headliner(s, dropped, (bx, batten_y - bh * 0.565, bz + sign * 0.055), yaw, 1.16, 6, (0.015, 0.028, 0.08), "Live")
     s.box("Banner bottom bar", dropped, (bx, batten_y - bh - 0.05, bz), (bw + 0.2, 0.12, 0.12), STEEL)
     s.light("Banner key from the gondola", dropped, spot_src, "Spot", (1.0, 0.95, 0.88), 1400.0, 45,
             rot=look_rotation(spot_src, (bx, batten_y - bh / 2, bz)), inner=5, outer=8)
@@ -730,7 +744,7 @@ def build(folder):
         ("Goal lamp west", "Custom", (-11.0, 6.0, -9.0), (-26.0, 3.0, 0.0), 52, "goal-lamp"),
         ("Across both ends", "Custom", (0, 20.0, -35.0), (0, 3.0, 1.0), 74, "both-ends"),
         ("Along the west glass", "Custom", (-17.0, 3.2, -9.5), (-26.5, 2.0, 6.0), 58, "wave"),
-        ("Up at the banner", "Custom", (6.0, 12.5, -24.6), (0.0, 17.5, -3.4), 50, "banner"),
+        ("Up at the banner", "Custom", (3.6, 11.9, -17.2), (0.0, 15.2, -3.4), 41, "banner"),
         ("Rafters and scoreboard", "Custom", (14.0, 11.2, -22.0), (0.0, 17.0, 0.0), 50, "rafters"),
         ("From the home bench", "Custom", (-14.0, 2.0, 10.4), (-1.0, 3.0, 4.0), 50, "bench"),
     ]

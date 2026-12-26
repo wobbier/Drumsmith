@@ -154,16 +154,6 @@ namespace
                 if( show == When::Day || show == When::MovingIn || ( earned && ( startingOut || !when->MatchesProgress( rules, profile ) ) ) )
                     entity->SetActive( false );
             }
-            if( const auto* sign = entity->TryGetComponent<HideoutBandName>() )
-            {
-                const bool named = !startingOut && !profile.BandName.empty();
-                if( ( sign->Show == HideoutBandName::When::Named ) != named ) entity->SetActive( false );
-                if( auto* text = entity->TryGetComponent<TextRenderer>(); text && named )
-                {
-                    text->Text = profile.BandName;
-                    text->Size *= std::min( 1.f, static_cast<float>( std::max( 1, sign->FitLetters ) ) / profile.BandName.size() );
-                }
-            }
             if( const auto* view = entity->TryGetComponent<HideoutView>() )
             {
                 auto& info = entity->AddComponent<VenueInfo>();
@@ -305,8 +295,8 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     }
 
     // The first home predates the band. Only the player brings their current look to that memory.
-    if( inHideout ) DressHideout( entities, inVenueRoot, Progression::GetInstance(), PlayerProfile::GetInstance(),
-        inStage && inStage->Set == "Hideout/basement" );
+    const bool startingOut = inHideout && inStage && inStage->Set == "Hideout/basement";
+    if( inHideout ) DressHideout( entities, inVenueRoot, Progression::GetInstance(), PlayerProfile::GetInstance(), startingOut );
 
     VenueInfo* info = nullptr;
     // Whose spot so far is one with a story flag (VenueSpot::Flag).
@@ -316,6 +306,27 @@ bool VenueScene::Collect( const std::vector<EntityHandle>& inRoots, Transform& i
     for( Entity* entity : entities )
     {
         Transform* transform = entity->TryGetComponent<Transform>();
+        // The same sign follows the band from the hideout to the arena. Only
+        // the first basement visit predates the name on the player's save.
+        if( const auto* sign = entity->TryGetComponent<HideoutBandName>() )
+        {
+            const auto& name = PlayerProfile::GetInstance().BandName;
+            const bool named = !startingOut && !name.empty();
+            if( ( sign->Show == HideoutBandName::When::Named ) != named ) entity->SetActive( false );
+            if( auto* text = entity->TryGetComponent<TextRenderer>(); text && named )
+            {
+                text->Text = name;
+                const int fit = std::max( 1, sign->FitLetters );
+                if( inHideout ) text->Size *= std::min( 1.f, static_cast<float>( fit ) / name.size() );
+                else
+                {
+                    // Fit to the actual glyph widths on the cloth and scoreboard.
+                    const float width = text->Measure().x;
+                    const float available = text->Size * 0.6f * fit;
+                    if( width > available ) text->Size *= available / width;
+                }
+            }
+        }
         if( VenueInfo* found = entity->TryGetComponent<VenueInfo>() )
         {
             if( !info ) info = found;

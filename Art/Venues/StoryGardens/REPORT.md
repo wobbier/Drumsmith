@@ -12,7 +12,7 @@ To rebuild, run `python3 Tools/Venues/make_story_gardens.py`. Add `--textures` t
   - the Canadian flag
   - the "MAPLE LEAF GARDENS" balcony fascia
   - the furled canvas
-  - the YOUR BAND banner
+  - the homecoming banner
 
   The pictures are stored flipped vertically, because the cube primitive samples them upside down. When a picture is redrawn, the script deletes its stale `.png.dds` / `.dds.d` twins.
 - `Assets/Venues/StoryGardens/` contains:
@@ -30,7 +30,7 @@ To rebuild, run `python3 Tools/Venues/make_story_gardens.py`. Add `--textures` t
 - **Riser and floor.** The riser is at centre ice, ringed by a run of rink boards and glass. The players' benches are on the far side, the goals and nets are at both ends, and FOH is at the back of the floor.
 - **The bowl.** It is steep: eight two-row steps coloured in tiers, reds by the glass, then golds, blues and greens. It has row lips, aisles and vomitories. Above that are a concourse, an oxblood fascia reading MAPLE LEAF GARDENS, and six steps of greys under a stepped roof.
 - **Rafters.** Steel trusses with warm hanging house lamps and five follow-spot gondolas. Six generic banners (MAPLE LEAF GARDENS / CARLTON STREET / HOME ICE / SOLD OUT / THE GREYS) and a Canadian flag hang from them.
-- **Scoreboard.** A centre-hung lamp-board: MAPLE LEAF GARDENS, HOME 0 GUEST 0 20:00, TONIGHT ON HOME ICE / YOUR BAND.
+- **Scoreboard.** A centre-hung lamp-board: MAPLE LEAF GARDENS, HOME 0 GUEST 0 20:00, TONIGHT ON HOME ICE and the name from the player's save.
 - **Stage rig.** A black truss with line arrays hangs over the riser.
 - **Crowd.** About 1,170 on the floor, 110 of them posed at the glass ring, and about 4,000 in the bowl.
 
@@ -40,8 +40,8 @@ To rebuild, run `python3 Tools/Venues/make_story_gardens.py`. Add `--textures` t
 | `goal_lamp_on` | The west goal lamp on the end glass lights: a red dome and halo, a red point glow, and a red wash over the west end seats. A red twin lamp lights on the scoreboard skirt. A red spot from the west lands on the kid in the enormous blue-and-white sweater, who bounces on a crate at the riser glass, stage left. The kid is always there (`KidBounce`). |
 | `both_ends_lit` | The east lamp answers: the same lamp, end wash and scoreboard twin. Two red beams from the end lamps cross in an X over the stage (lights plus additive shafts). The kid's sleeves go from hanging to straight up. |
 | `board_wave` | The front row behind the west glass, from the near-west corner round the west end to the home bench, swaps arms-down figures for arms-up figures waving white towels. The `BoardWave` clip ripples them fan by fan, and three warm spots light the run. |
-| `banner_rigged` | A furled white banner hangs on hoist ropes under a batten above centre ice, in front of the scoreboard. It has red ties and a loose YOUR BAND corner hanging down. A tight follow spot from the centre gondola lights it, with a beam shaft and a pool of light. |
-| `banner_dropped` | The furl, its ropes and its spot go. The 4.6 x 7.6 m YOUR BAND banner hangs unfurled, facing the cheap seats: royal blue, a white and red leaf, silver trim. A gondola key and two washes light it, and red, white and blue streamers hang over the floor. |
+| `banner_rigged` | A furled white banner hangs on hoist ropes under a batten above centre ice, in front of the scoreboard. It has red ties and a loose corner hanging down. A tight follow spot from the centre gondola lights it, with a beam shaft and a pool of light. |
+| `banner_dropped` | The furl, its ropes and its spot go. The 4.6 × 7.6 m navy banner drops under the scoreboard. Cream and gold piping frame the leaf crest and the band's name, fitted to the ivory panel on both sides. A gondola key and two washes light it, and red, white and blue streamers hang over the floor. |
 
 Story groups pivot on the thing itself, so the lamps grow from the lamp and the banner from the batten. A `story_at` helper does this by adding a child at minus the pivot, so the props inside can be placed in venue coordinates.
 

@@ -10,10 +10,12 @@
 #include "Components/Graphics/Model.h"
 #include "Components/Graphics/Mesh.h"
 #include "Components/Graphics/PostProcess.h"
+#include "Components/Graphics/TextRenderer.h"
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Components/Lighting/Light.h"
 #include "Components/Transform.h"
 #include "Components/Venue/VenueMarkers.h"
+#include "Config/PlayerProfile.h"
 #include "CoreGame/StageLights.h"
 #include "CoreGame/TrackList.h"
 #include "Venue/VenueScene.h"
@@ -956,6 +958,38 @@ TEST_CASE( "Venue scene: a front-end visit keeps its cameras, drummer and settle
     CHECK( markers.Plan.Cameras.front().Tag == "hideout/overview" );
     CHECK( markers.Plan.Cameras.front().FieldOfView == 59.f );
     CHECK( markers.Plan.Cameras.back().Tag == "hideout/band" );
+}
+
+
+TEST_CASE( "Venue scene: arena signs choose the saved band or the house lettering" )
+{
+    for( const std::string& name : { std::string(), std::string( "Ghost Notes" ) } )
+    {
+        auto world = MakeVenueWorld();
+        EntityHandle venue = MakeVenueRoot( *world );
+        Transform& root = venue->GetComponent<Transform>();
+        auto room = AddMarker( *world, root, "Gardens", Vector3( 0.f ) );
+        room->AddComponent<VenueInfo>();
+        Transform& frame = room->GetComponent<Transform>();
+        AddMarker( *world, frame, "Kit", Vector3( 0.f ) )->AddComponent<VenueSpot>();
+        auto house = AddMarker( *world, frame, "House", Vector3( 0.f ) );
+        house->AddComponent<HideoutBandName>().Show = HideoutBandName::When::Unnamed;
+        auto banner = AddMarker( *world, frame, "Banner", Vector3( 0.f ) );
+        banner->AddComponent<HideoutBandName>().Show = HideoutBandName::When::Named;
+        banner->AddComponent<TextRenderer>();
+
+        VenueScene::Markers markers;
+        std::string problem;
+        auto& profile = PlayerProfile::GetInstance();
+        const std::string saved = profile.BandName;
+        profile.BandName = name;
+        const bool collected = VenueScene::Collect( { room }, root, markers, problem );
+        profile.BandName = saved;
+        REQUIRE( collected );
+        CHECK( house->IsActiveSelf() == name.empty() );
+        CHECK( banner->IsActiveSelf() == !name.empty() );
+        if( !name.empty() ) CHECK( banner->GetComponent<TextRenderer>().Text == name );
+    }
 }
 
 
