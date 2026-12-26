@@ -101,6 +101,7 @@ def crt(s, parent, name, pos, yaw, pictures, glow=5.0, finale_opening=False):
     powered = body
     if finale_opening:
         # Contact has just switched this set off. The tape cue brings back the picture and spill together.
+        body.add({"Type": "VenueSound", "Flag": "campaign_finale", "Sound": LOCAL + "CreditsIntro.wav"})
         dark = s.story("TV Off", body, "campaign_finale", fade=0.0, unless="tape_rolling")
         s.box("Dark Glass", dark, GLASS, SCREEN_SIZE, (0.006, 0.009, 0.012), rough=0.24, metallic=0.85, shadows=False)
         powered = s.story("TV On", body, "campaign_finale", when_set=False, fade=0.0, unless="tape_rolling")

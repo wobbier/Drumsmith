@@ -74869,6 +74869,7 @@
      "Bow": 30.0,
      "Lean": 26.0,
      "Nod": -35.0,
+     "HeadTurn": -22.0,
      "Mouth": 0.65,
      "RightLeg": {
       "Spread": 3.0,
@@ -74931,27 +74932,27 @@
       "Raise": 5.0,
       "Spread": 8.0,
       "Elbow": 12.0,
-      "Grip": 0.2,
+      "Grip": 0.62,
       "Reach": true,
       "Hand": [
-       -0.72,
-       0.95,
-       0.2
+       -0.5094,
+       1.1706,
+       0.8993
       ],
       "Pole": [
-       -0.3,
+       -0.35,
        -1.0,
-       -0.5
+       -0.3
       ],
       "Fingers": [
-       -1.0,
-       0.0,
-       0.2
+       -0.329,
+       0.8895,
+       0.6967
       ],
       "Palm": [
-       0.0,
-       -1.0,
-       0.0
+       0.9142,
+       -0.3262,
+       0.2878
       ]
      }
     },
@@ -103103,6 +103104,281 @@
      "Shot": "Custom",
      "FieldOfView": 28.0,
      "Tag": "story/bodies/end/f1.13"
+    }
+   ]
+  },
+  {
+   "GUID": "463869ff0e7a63aa",
+   "Name": "Singer phone",
+   "DestroyOnLoad": true,
+   "Parent": "1047d7f2974429f0",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.43,
+      1.22,
+      0.95
+     ],
+     "Rotation": [
+      9.3383,
+      135.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "204d47d3dd4e0111",
+   "Name": "Front lens",
+   "DestroyOnLoad": true,
+   "Parent": "463869ff0e7a63aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.068,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 68.0,
+     "Tag": "finale/hood-phone"
+    }
+   ]
+  },
+  {
+   "GUID": "00b51d51c3e17a1b",
+   "Name": "Phone case",
+   "DestroyOnLoad": true,
+   "Parent": "463869ff0e7a63aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.037,
+      -0.013
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.092,
+      0.048,
+      0.007
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.065,
+       0.1
+      ],
+      "Metallic": 0.35,
+      "Roughness": 0.32
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "633d35b65d1f0356",
+   "Name": "Phone screen",
+   "DestroyOnLoad": true,
+   "Parent": "463869ff0e7a63aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.037,
+      -0.005
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.086,
+      0.042,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.07,
+       0.14,
+       0.2
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.12,
+       0.29,
+       0.54
+      ],
+      "EmissiveIntensity": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "42f7135c7dca8aef",
+   "Name": "Recording",
+   "DestroyOnLoad": true,
+   "Parent": "463869ff0e7a63aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.073,
+      -0.037,
+      -0.003
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0065,
+      0.0065,
+      0.001
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Sphere",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.03,
+       0.01
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       2.0,
+       0.02,
+       0.01
+      ],
+      "EmissiveIntensity": 1.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "177886e1b3f1b3d9",
+   "Name": "Phone camera 0",
+   "DestroyOnLoad": true,
+   "Parent": "463869ff0e7a63aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.071,
+      -0.009,
+      -0.022
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.011,
+      0.0025,
+      0.011
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.16,
+       0.24,
+       0.31
+      ],
+      "Metallic": 0.8,
+      "Roughness": 0.2
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "624c929541c309a1",
+   "Name": "Phone camera 1",
+   "DestroyOnLoad": true,
+   "Parent": "463869ff0e7a63aa",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.045,
+      -0.009,
+      -0.022
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.011,
+      0.0025,
+      0.011
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.16,
+       0.24,
+       0.31
+      ],
+      "Metallic": 0.8,
+      "Roughness": 0.2
+     }
     }
    ]
   }

@@ -557,7 +557,8 @@ void Performer::CurlFingers( int inSide, const Arm& inArm )
         const Bone& bone = Of( inSide, static_cast<Limb>( Index1 + i ) );
         const glm::vec3& axis = i < 6 ? m_curlAxis[inSide] : m_thumbAxis[inSide];
         // The axis in the bone's own space, so the curl follows wherever the hand has turned.
-        bone.Node->SetRotation( Quaternion( bone.BindLocal * glm::angleAxis( curl[i] * grip * kDeg, glm::conjugate( bone.BindWorld ) * axis ) ) );
+        const float bend = inArm.Point && i < 3 ? 0.f : curl[i] * grip;
+        bone.Node->SetRotation( Quaternion( bone.BindLocal * glm::angleAxis( bend * kDeg, glm::conjugate( bone.BindWorld ) * axis ) ) );
     }
 }
 

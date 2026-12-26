@@ -12,8 +12,10 @@
   PhoneScreen  the phone on the amp, playing along
 and the venue's ambience, Assets/Venues/StoryBasement/Ambience.wav: the hideout basement's own room
 tone (Assets/Hideout/Sounds: the furnace, the box fan, the drip) mixed down with ffmpeg.
+CreditsIntro.wav gives the return to the basement its own TV static and room hum.
 Deterministic (fixed noise seeds, metadata stripped).
 """
+import json
 import os
 import shutil
 import subprocess
@@ -139,9 +141,31 @@ def ambience():
         sys.exit(f"ffmpeg failed: {r.stderr}")
 
 
+def credits_intro():
+    """An original burst of filtered noise recedes to the right with the TV.
+    The furnace and amp stay put, then fade through the recording's quiet head."""
+    with open(content_paths.assets("Progression", "StoryFinale.json"), encoding="utf-8") as edit:
+        lead = json.load(edit)["LeadIn"]
+    snd = os.path.join(ROOT, "Assets", "Hideout", "Sounds")
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y"]
+    for clip in ("Furnace", "AmpHum"):
+        cmd += ["-stream_loop", "-1", "-i", os.path.join(snd, clip + ".wav")]
+    cmd += ["-f", "lavfi", "-i", "anoisesrc=d=4.4:c=white:a=0.063:r=22050:s=4404",
+            "-filter_complex",
+            "[0]volume=0.16[furnace];[1]volume=0.20[amp];"
+            "[furnace][amp]amix=inputs=2:normalize=0,pan=stereo|c0=c0|c1=c0,"
+            f"afade=in:d=1.3,afade=out:st={lead}:d=2.3[room];"
+            "[2]highpass=f=290,lowpass=f=5200,tremolo=f=29:d=0.12,afade=in:d=0.04,"
+            "afade=out:st=0.45:d=3.9:curve=qua,aeval='val(0)*max(0.42,1-0.23*t)|val(0)':c=stereo[tv];"
+            "[room][tv]amix=inputs=2:normalize=0",
+            "-t", str(lead + 2.3), "-ar", "22050", "-c:a", "pcm_s16le", "-fflags", "+bitexact",
+            "-flags:a", "+bitexact", "-map_metadata", "-1", os.path.join(os.path.dirname(OUT), "CreditsIntro.wav")]
+    subprocess.run(cmd, check=True)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for f in (snow, take, pause, lino, phone, ambience):
+    for f in (snow, take, pause, lino, phone, ambience, credits_intro):
         f()
     print("textures in", OUT, "(camcorder still from capture)" if os.path.isfile(RAW) else "(camcorder still: stand-in)")
 

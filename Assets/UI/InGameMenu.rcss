@@ -214,6 +214,7 @@
 #calibration-results .menu-link { font-size: 36dp; margin-top: 14dp; }
 /* Debug panel (F8): no fail and the song scrubber. */
 #debug-panel { position: absolute; bottom: 16dp; left: 50%; width: 720dp; max-width: 92vw; transform: translateX(-50%); padding: 10dp 16dp 14dp; background-color: #000000b0; border: 1dp #ffffff30; border-radius: 6dp; }
+#debug-panel.credits { top: 16dp; bottom: auto; max-width: 78vw; }
 .debug-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8dp; font-size: 18dp; }
 .debug-title { color: #ff9933; font-weight: bold; }
 .debug-clock { color: #ffffffc0; }

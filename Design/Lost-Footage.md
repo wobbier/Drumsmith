@@ -6,7 +6,7 @@ Mum put the camcorder on a tripod to film the drummer in the basement. By the ti
 
 **Play the friendship through the camera.** A bassist has been copying the drummer's fills on their knees. The drummer finally catches it on tape. The bassist sees the lens and tries to swipe it. Later, when the singer tries to film themselves, the same bassist fights to get *into* the picture. The change in who wants to be seen tells us how comfortable they've got with one another. By the time the bassist raises a cup to the lens, the camera has become another member of the group.
 
-Use the tally light at 3.62 s and the “Take one” card already in [the closer](../Docs/Campaign-Finale.md) to plant the idea. Let the last photo and the autographs finish it. Nobody has to explain who found the footage, announce that the files went missing or interrupt the song to play them. The small, ordinary moments are why this group is worth missing.
+Use the “Take one” card and the tally light at song zero in [the closer](../Docs/Campaign-Finale.md) to plant the idea. Let the last photo and the autographs finish it. Nobody has to explain who found the footage, announce that the files went missing or interrupt the song to play them. The small, ordinary moments are why this group is worth missing.
 
 ## What to take from the reference
 
@@ -23,9 +23,9 @@ These are viewing marks in the supplied *Beauty and a Beat* video (4 min 53 s, 1
 
 The big move in the reference is often **a change of attention**. The person holding the camera already knows the people in front of it. They interrupt, tease back and get too close. That gives us a reason to move even in a room where all three people are sitting down.
 
-## Seven takes in Tonight, Tonight
+## Nine takes in Tonight, Tonight
 
-These seven inserts occupy untitled shots in [StoryFinale.json](../Mods/Campaign/Assets/Progression/StoryFinale.json). Times are seconds in the 257.904 s reference edit, after the silent lead-in. The song clock rescales them for a different duration. They total 21.85 s, about eight and a half percent of the cut. Keep the other 71 angles as the audience's view of the journey.
+[StoryFinale.json](../Mods/Campaign/Assets/Progression/StoryFinale.json) has eight untitled takes and one named portrait. Times are seconds in the 257.904 s reference edit, after the room intro. The song clock rescales them for a different duration. The takes total 37.66 s, about 15 percent of the song.
 
 | Recording | In → out | Who has the camera | What to recognise without words |
 | --- | --- | --- | --- |
@@ -35,9 +35,11 @@ These seven inserts occupy untitled shots in [StoryFinale.json](../Mods/Campaign
 | `last-cup` | 101.54 → 104.44 | Someone at the tournament table | The bassist toasts the lens. We almost drop it. |
 | `crash-in` | 104.44 → 106.74 | The person beside the trampoline | The drummer tries to jump out of frame, then wants to see if we got it. |
 | `soundcheck` | 114.85 → 118.06 | A friend leaning in on the picking side at the food court | This is how close you get to a riff when you're allowed on stage. |
+| `doorway` | 121.27 → 127.68 | A friend running behind the drummer | The bassist points outside. Under the marquee, the couple lean in for a kiss. |
 | `stick-check` | 146.74 → 148.34 | A bandmate behind the stool on the outdoor deck | Finally we see what the person doing the filming gets to do. |
+| `hood-selfie` | 155.36 → 164.76 | The singer holding the phone on the hood | The camera in Kickstart was rolling. Keep the vocalist’s credit clear of the mic. |
 
-“Who has the camera” is a direction for blocking. Only the singer needs a visible grip. For the other six, the eye is the operator's position. The two onstage shots use the live band's instrument animation and existing set dressing. There is no separate load-in simulation or new playable party. Keep Dad's first dance, the signed head, the couple in the rain, the band name, the thank-yous and the last wide uninterrupted.
+“Who has the camera” is a direction for blocking. Only the singer needs a visible grip. For the other seven, the eye is the operator's position. The two onstage shots use the live band's instrument animation and existing set dressing. There is no separate load-in simulation or new playable party. Keep Dad's first dance, the signed head, the band name, the thank-yous and the last wide uninterrupted.
 
 ### The garage, 4.16 seconds
 
@@ -75,7 +77,7 @@ Cross from the giant image on the screen to the real kit. Get behind the drummer
 
 Work backwards from what the operator can reach. For a handheld point of view, put their feet in a specific gap in the set, decide which shoulder the camera is on, and move no farther than they can lean or step during the shot. For a selfie, choose the holding arm before drawing the camera path. Frame the shoulder and enough foreshortened forearm to connect the person to the edge of the picture. Keep the fist below the lens. Aim a little off the face while the holder checks a friend. A perfectly tracked face looks like someone else is operating.
 
-The seven takes are small, deterministic 3D performances. Start from the featured performer's feet. Work in metres, with +Y up, +Z out of the performer's chest and +X toward their right. The camera can be in front of them looking back down −Z. In that case +X lands on picture left. Keep eye and target separate. Moving them together translates the camera. Moving the target first is a head turn. Moving the eye first and correcting aim afterwards reads as someone being bumped.
+Each take is a deterministic 3D performance. Start from the featured performer's feet. Work in metres, with +Y up, +Z out of the performer's chest and +X toward their right. The camera can be in front of them looking back down −Z. In that case +X lands on picture left. Keep eye and target separate. Moving them together translates the camera. Moving the target first is a head turn. Moving the eye first and correcting aim afterwards reads as someone being bumped.
 
 | Take | Eye path | Vertical FOV | Reason for the tilt |
 | --- | --- | ---: | --- |
@@ -100,7 +102,9 @@ These are nominal values before lens compensation and small hand movements. To a
 
 - **On the couch** the existing `HideoutMember` becomes a seated `VenueFigure` through `SitWithBand` in [VenueScene.cpp](../Game/Source/Venue/VenueScene.cpp). `VenueShow::FrameTape` transforms the local camera points through that marker and removes `VenueLayout::kVenueOrigin`. No absolute garage or sofa coordinates are copied into the edit. If a couch is moved, move its hangout markers with it.
 - **Poses** start from the seated marker every frame. `VenueShow::UpdateFigures` applies the take's upper-body changes before `Performer::Apply`. The existing leg targets keep the feet on the floor. The knee taps alternate, then stop on the look up. The singer's left palm and the camera sample `SelfieEye(t)` independently at the same time. The palm aims under the lens. The two-bone arm solver supplies elbow bend and reach limits. This avoids a frame-old hand transform and a loop in which the arm tries to follow a camera attached to the arm. The hand is a target, so check the solved result on short arms and bulky cuffs.
-- **On stage** the floor plan already knows where the player stands. Negate local X and Z for the audience-facing convention, then use `VenuePlan::TurnOffset` and add the spot's feet. These marks assume a stationary deck. A moving trailer would need its live carrier transform. The food court and drive-in retain chart-driven playing. A brief `Band::Glance` aims the head toward the actual eye in the posed spine's coordinates. Limit yaw to ±68° and nod to −35° through +45°. At the stool this gives a glance over a shoulder. Avoid twisting a head all the way round to the operator.
+- **On stage** the floor plan already knows where the player stands. Negate local X and Z for the audience-facing convention, then use `VenuePlan::TurnOffset` and add the spot's feet. These marks assume a stationary deck. The moving tractor uses its own lens marker. The food court and drive-in retain chart-driven playing. A brief `Band::Glance` aims the head toward the actual eye in the posed spine's coordinates. Limit yaw to ±68° and nod to −35° through +45°. At the stool this gives a glance over a shoulder. Avoid twisting a head all the way round to the operator.
+- **At Savior** the `finale/entrance` marker anchors the hall to the streetcar stop. `finale/tape/doorway` swaps the closed facade and umbrella figures for the interior and its four actors while the take is live. Follow the drummer down the hall. Pause for both faces and the pointing hand, then move closer to the couple with the TTC car behind them. Keep the curb angle if the bassist or vocalist is absent.
+- **On the hood** the singer’s left palm reaches the phone case and the right keeps the hand mic. The `finale/hood-phone` marker inherits the tractor motion. Sample its live transform each frame. The vocals spot in the cab is empty here. Keep the original `story/hood_surf` move and the same named credit as cover.
 - **Who appears** comes from `BandRoster::Find`, the transient room and the saved outfits. Reuse the same role for either audition choice. Build the bit around the job the player remembers them doing. A costume change should still leave the gesture readable in silhouette.
 
 ### Picture and sound
@@ -119,7 +123,7 @@ The film uses the existing recording and chart clock. The inserts add no audio. 
 
 | Step | Owner | Contract |
 | --- | --- | --- |
-| Author | [StoryFinale.json](../Mods/Campaign/Assets/Progression/StoryFinale.json) | Add `Tape` beside a real `Tag`. Only `At`, `Tag`, `Tape` and optional `Right` belong on that shot. |
+| Author | [StoryFinale.json](../Mods/Campaign/Assets/Progression/StoryFinale.json) | Add `Tape` beside a real `Tag`. Use `At`, `Tag`, `Tape` and optional `Right`. The hood portrait alone uses `Seat`, `Label` and `Land` in place of `Tag`. |
 | Resolve | [CampaignFinale.cpp](../Game/Source/Venue/CampaignFinale.cpp) and [FinaleTape.h](../Game/Source/Venue/FinaleTape.h) | Look up the approved action, room, fallback and lead. A missing hire keeps the original spot. Malformed combinations fail the edit before staging. |
 | Stage | [VenueShow.cpp](../Game/Source/Venue/VenueShow.cpp) | Sample only in the correct live stop. A missing stage player, unavailable seated lead or Reduce Motion leaves the fallback. A late room keeps the ordinary late-room behaviour. |
 | Perform | [Band.cpp](../Game/Source/Venue/Band.cpp) and [Performer.h](../Game/Source/Venue/Performer.h) | Apply the glance or seated action for this frame only. Leave incoming rooms, album poses and the actual hideout menu alone. |
@@ -218,10 +222,12 @@ Append these arguments to the game binary for a silent camera check, replacing `
 | 101.55 | `finale/tape/last-cup` | `tournament` |
 | 104.45 | `finale/tape/crash-in` | `drum-stool` |
 | 114.86 | `finale/tape/soundcheck` | `over-the-kit` |
+| 121.28 | `finale/tape/doorway` | `finale/streetcar` |
 | 146.75 | `finale/tape/stick-check` | `kit-and-pads` |
+| 155.37 | `finale/tape/hood-selfie` | `story/hood_surf` |
 
 - Add `--venue-capture-highway` for the same take with lanes. Add `--venue-lead` alone to check the turn without drawing the board.
-- Add `--finale-no-tape` to compare all seven cover angles. Remove `Tape` from an individual shot and restart the song to keep just that original angle.
+- Add `--finale-no-tape` to compare all nine cover angles. Remove `Tape` from an individual shot and restart the song to keep just that original angle.
 - Use [CampaignFinale.edscript](../Assets/Scenes/Tests/CampaignFinale.edscript) for the accelerated room and credit pass. [CampaignFinaleTests.cpp](../Game/Tests/Source/CampaignFinaleTests.cpp) checks timing, fallback, invalid combinations and the camera hand. [Campaign finale](../Docs/Campaign-Finale.md) covers the complete handoff, profiling and album checks.
 
 In the 24 fps Vulkan capture starting at 93.87 s, the yard went live at 98.662 s and the food court at 106.745 s. Both changes landed on the first frame after their cue. The separate 0.1 s full-reel pass reached all 78 cuts and all seven tapes. Those checks measure timing on the song clock. Use the frame log to measure the cost of loading the rooms on a target machine.

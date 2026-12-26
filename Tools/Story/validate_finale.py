@@ -30,7 +30,9 @@ TAPES = {
     "last-cup": ("Gig", "backyard-party", "tournament", "bass"),
     "crash-in": ("Gig", "backyard-party", "drum-stool", "drums"),
     "soundcheck": ("Set", "s08-food-court", "over-the-kit", "guitar"),
+    "doorway": ("Set", "s08b-savior", "finale/streetcar", "bass"),
     "stick-check": ("Set", "s09-drive-in", "kit-and-pads", "drums"),
+    "hood-selfie": ("Set", "highway-afterlife", "story/hood_surf", "vocals"),
 }
 
 
@@ -176,8 +178,10 @@ def validate(edit, story, markers=venue_markers):
                 require(isinstance(shot[key], bool), f"{where} needs a boolean for {key}")
 
             at, delay = shot.get("At"), shot.get("Delay", 0)
-            require(number(at) and at < duration and (at > times[-1][0] if times else at == 0),
-                    f"{where} invalid At {at!r}, start at 0 and increase across stops within Duration")
+            require(number(at) and at < duration and (at > times[-1][0] if times else at in (-lead, 0)),
+                    f"{where} invalid At {at!r}, start at -LeadIn or 0 and increase across stops within Duration")
+            require(at >= 0 or (stop is stops[0] and (not times or "Land" not in shot)),
+                    f"{where} only the opening shot can change rooms or land a flag before zero")
             require(number(delay) and delay >= 0, f"{where} invalid Delay {delay!r}")
             times.append((at, delay, where))
 
@@ -185,11 +189,23 @@ def validate(edit, story, markers=venue_markers):
             if "Tape" in shot:
                 tape = shot["Tape"]
                 require(tape in TAPES, f"{where} unknown Tape {tape}")
-                require(shot.keys() <= {"At", "Tag", "Right", "Tape"},
-                        f"{where} Tape allows only At, Tag, Right and Tape")
                 kind, room, fallback, subject = TAPES[tape]
-                require(stop.get(kind) == room and tag == fallback,
-                        f"{where} Tape {tape} requires {kind} {room} and Tag {fallback}")
+                if tape == "hood-selfie":
+                    require(shot.keys() - {"Right"} == {"At", "Tape", "Seat", "Label", "Land"}
+                            and stop.get(kind) == room and stop.get("Song") == 1 and seat == subject
+                            and f"story/{flag}" == fallback and "pedal_jammed" in initial,
+                            f"{where} Tape {tape} needs the highway hood_surf vocals portrait")
+                    require(any(c.get("Tag") == "finale/hood-phone" for c in cameras),
+                            f"{where} Tape {tape} needs the phone lens")
+                else:
+                    require(shot.keys() <= {"At", "Tag", "Right", "Tape"},
+                            f"{where} Tape allows only At, Tag, Right and Tape")
+                    require(stop.get(kind) == room and tag == fallback,
+                            f"{where} Tape {tape} requires {kind} {room} and Tag {fallback}")
+                    if tape == "doorway":
+                        require(any(c.get("Tag") == "finale/entrance" for c in cameras)
+                                and "finale/tape/doorway" in flags and "Vocals" in spots,
+                                f"{where} Tape doorway needs the entrance, door group and singer")
                 if kind == "Hideout":
                     require(any(p["Type"] == "HideoutMember" and p.get("Seat") == subject for p in parts),
                             f"{where} Tape {tape} needs HideoutMember {subject}")
@@ -209,7 +225,7 @@ def validate(edit, story, markers=venue_markers):
                 require(any(c.get("Shot") == "Wide" for c in cameras), f"{where} missing Wide camera")
             if flag:
                 # The closer's start cue belongs to its opening venue, the first booking's room.
-                require(flag in authored or ("Set" in stop and at == 0 and flag == "campaign_finale"),
+                require(flag in authored or ("Set" in stop and len(times) == 1 and flag == "campaign_finale"),
                         f"{where} Land {flag} is absent from the booking")
                 # A stunt double can have its own camera cue without another visibility
                 # change. Its seat identifies the credit, the cue supplies the framing.

@@ -262,7 +262,8 @@ void NoteHighwayCore::OnAddedToWorld()
         Resume();
     } );
     m_seekTrackSubscription = EventSubscription::Create<InGameSeekTrack>( [this]( const InGameSeekTrack& inEvent ) {
-        ScrubTo( static_cast<double>( inEvent.Fraction ) * SongLengthMs() );
+        const double lead = m_credits.Active ? m_venueShow.FinaleLeadInSeconds() * 1000.0 : 0.0;
+        ScrubTo( static_cast<double>( inEvent.Fraction ) * ( SongLengthMs() + lead ) - lead );
     } );
     MidiDevice::GetInstance().OpenMidiDevice( GameSettings::GetInstance().PreferredMidiDevice );
     // Every HUD value exists before the document loads, so it never reloads for one.
@@ -537,7 +538,7 @@ void NoteHighwayCore::SetupTrack( TrackData& inTrackData, int inTrackIndex, bool
                     ? BeatGrid::DrumStart( inTrackData ) * 1000.0 : 0.0;
     // A play: the venue's ambience (a crowd waiting) runs through the load and count-in. A show
     // carries straight on: nobody is waiting.
-    m_venueShow.SetAmbienceWanted( !inContinue );
+    m_venueShow.SetAmbienceWanted( !inContinue || m_credits.Active );
     BuildVenue();
 
     // A silent offline reel can take much longer to draw than the recording lasts. Treat it
@@ -3070,12 +3071,26 @@ bool NoteHighwayCore::CanRetryAtDrums() const
 void NoteHighwayCore::SeekTo( double inTimeMs, bool inDrumStart )
 {
     if( m_credits.Holding ) return;
-    if( m_credits.Active ) m_skippedAhead = true;
     const double lengthMs = SongLengthMs();
     if( !m_trackData || lengthMs <= 0.0 || m_songState == SongState::Idle || m_songState == SongState::Loading || m_songState == SongState::Failed || m_songState == SongState::Finished )
     {
         // (A failed song is winding down to its results: there is nothing left to seek in.)
         return;
+    }
+    if( m_credits.Active )
+    {
+        m_skippedAhead = true;
+        if( inTimeMs < 0.0 )
+        {
+            // The basement runs before the recording. Let the usual lead-in restart
+            // every stem together at zero, even when scrubbing back from the album.
+            m_currentTrackPack.Stop();
+            m_stemsHeld = false;
+            m_songState = SongState::LeadIn;
+            m_songTimeMs = std::max( inTimeMs, -m_venueShow.FinaleLeadInSeconds() * 1000.0 );
+            if( CommandLine::Has( "--highway-log" ) ) BRUH_FMT( "Highway: seek to %.0f ms", m_songTimeMs );
+            return;
+        }
     }
     const double target = std::clamp( inTimeMs, 0.0, std::max( 0.0, lengthMs - 500.0 ) );
     MarkPerformance( "seek", target );
@@ -4547,19 +4562,21 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
 
     ui->ModelSetNumber( kModel, "playing", m_songState != SongState::Idle );
     ui->ModelSetNumber( kModel, "credits_playing", m_credits.Active );
+    ui->ModelSetNumber( kModel, "credits_holding", m_credits.Holding );
     ui->ModelSetNumber( kModel, "credits_continue", m_credits.CanContinue() );
     // The debug panel's scrubber and clock.
     {
         const double lengthMs = SongLengthMs();
-        const double nowMs = std::max( 0.0, m_songTimeMs );
-        ui->ModelSetNumber( kModel, "song_progress", lengthMs > 0.0 ? std::round( std::min( 1.0, nowMs / lengthMs ) * 1000.0 ) : 0.0 );
+        const double lead = m_credits.Active ? m_venueShow.FinaleLeadInSeconds() * 1000.0 : 0.0;
+        const double nowMs = std::max( -lead, m_songTimeMs );
+        ui->ModelSetNumber( kModel, "song_progress", lengthMs > 0.0 ? std::round( std::min( 1.0, ( nowMs + lead ) / ( lengthMs + lead ) ) * 1000.0 ) : 0.0 );
         const auto clock = []( double inMs ) {
             const int seconds = static_cast<int>( inMs / 1000.0 );
             char text[16];
             std::snprintf( text, sizeof( text ), "%d:%02d", seconds / 60, seconds % 60 );
             return std::string( text );
         };
-        ui->ModelSetString( kModel, "song_clock", clock( nowMs ) + " / " + clock( lengthMs ) );
+        ui->ModelSetString( kModel, "song_clock", ( nowMs < 0.0 ? "-" : "" ) + clock( std::abs( nowMs ) ) + " / " + clock( lengthMs ) );
     }
     ui->ModelSetNumber( kModel, "finished", m_songState == SongState::Finished );
     UpdateLyrics( *ui );
@@ -4575,7 +4592,7 @@ void NoteHighwayCore::UpdateHud( float inDeltaTime )
     // Read the frame actually directed, including any late scenery or venue preview offset.
     // Rml text nodes keep custom names as text. Seek and pause need no separate animation clock.
     const bool capture = m_songState == SongState::Capture;
-    FinaleCredits::Update( *ui, m_venueShow.FinaleFrame(), m_songState == SongState::Playing || capture, m_venueShow.DevelopedAlbum(),
+    FinaleCredits::Update( *ui, m_venueShow.FinaleFrame(), m_songState == SongState::Playing || m_songState == SongState::LeadIn || capture, m_venueShow.DevelopedAlbum(),
         ( capture ? m_songTimeMs : VisualTimeMs() ) / 1000.0, m_lastNoteMs / 1000.0, PlayerProfile::GetInstance().BandName );
     // The story has switched the picture off (tv_off): the HUD goes dark with it.
     ui->ModelSetNumber( kModel, "picture_off", m_songState != SongState::Idle && m_venueShow.PictureOff( VisualTimeMs() / 1000.0 ) );

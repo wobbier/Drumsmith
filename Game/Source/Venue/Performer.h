@@ -61,6 +61,7 @@ public:
         glm::vec3 Palm{ 0.f };
         bool StickGrip = false;    // matched grip, shaft between thumb and index finger
         float Grip = 0.15f;        // 0 an open hand, 1 a fist
+        bool Point = false;        // keep the index finger straight as the other fingers curl
     };
 
     struct Leg

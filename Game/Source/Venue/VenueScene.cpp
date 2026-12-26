@@ -726,7 +726,7 @@ bool VenueSceneStream::Ready() const
 
 namespace
 {
-    // During a short visit we know every flag that can land. Skip whole Cull groups
+    // During a short visit we know the scheduled flags. Skip whole Cull groups
     // that can never wake (e.g. the nine circles during the encore on the lake).
     // Keep a group if either its flag or its Unless can change its visibility.
     void OmitSleepingGroups( json& scene, const VenueRegistry::StoryStage& visit )
@@ -744,6 +744,9 @@ namespace
                 const auto flag = part.value( "Flag", "" );
                 const auto unless = part.value( "Unless", "" );
                 if( flag.empty() ) continue;
+                // The director switches these groups with the camera, including
+                // when Reduce Motion substitutes a different shot at runtime.
+                if( flag.starts_with( "finale/tape/" ) || unless.starts_with( "finale/tape/" ) ) continue;
                 const bool always = visit.Flags.count( flag ) && !visit.Has( unless );
                 const bool never = !visit.Has( flag ) || visit.Flags.count( unless );
                 if( part.value( "WhenSet", true ) ? never : always )

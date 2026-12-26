@@ -15,9 +15,13 @@ def export(name, objects, pivot=(0,0,0), rotation=None):
         mat=Matrix.Translation(-Vector(pivot)) @ src.matrix_world
         if rotation is not None:
             mat = rotation @ mat
-        ob.data.transform(Matrix.Diagonal((1,1,-1,1)) @ mat)
-        # Reflection changes orientation; restore outward winding before the importer reflection.
-        for poly in ob.data.polygons:poly.flip()
+        # From the audience the kit's +X runs to picture left. Reflect only
+        # the raised wordmark, keeping the port, wings and hardware in place.
+        front = name == 'Kick' and src.name == 'Kick lettering'
+        ob.data.transform(Matrix.Diagonal((-1 if front else 1,1,-1,1)) @ mat)
+        # Two reflections already preserve the lettering's outward winding.
+        if not front:
+            for poly in ob.data.polygons:poly.flip()
         ob.data.update();ob.select_set(True);copies.append(ob)
     # Join the rigid assembly to keep imports grouped by material rather than tiny objects.
     bpy.context.view_layer.objects.active=copies[0];bpy.ops.object.join()

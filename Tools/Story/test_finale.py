@@ -2,6 +2,7 @@
 from copy import deepcopy
 import unittest
 from unittest.mock import patch
+import wave
 
 if __package__:
     from . import validate_finale as finale
@@ -32,9 +33,19 @@ class FinaleEdit(unittest.TestCase):
     def test_tapes_can_fall_back_to_the_original_edit(self):
         tapes = [cut for stop in self.stops for cut in stop["Shots"] if "Tape" in cut]
         self.assertEqual([cut.pop("Tape") for cut in tapes], [
-            "knee-drums", "pile-in", "pool-dare", "last-cup", "crash-in", "soundcheck", "stick-check"
+            "knee-drums", "pile-in", "pool-dare", "last-cup", "crash-in", "soundcheck", "doorway",
+            "stick-check", "hood-selfie"
         ])
         self.check()
+
+    def test_savior_doorway_follows_the_umbrellas_before_daybreak(self):
+        savior = next(s for s in self.stops if s.get("Set") == "s08b-savior")
+        first, tape, last = savior["Shots"]
+        self.assertEqual((first["Land"], tape["Tape"], last["Land"]), ("two_umbrellas", "doorway", "daybreak"))
+        parts = self.rooms["StorySavior"]
+        for key, value in (("Tag", "finale/entrance"), ("Flag", "finale/tape/doorway"), ("Member", "Vocals")):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Tape doorway"):
+                self.check({**self.rooms, "StorySavior": [m for m in parts if m.get(key) != value]})
 
     def test_backyard_is_a_detour_between_rehearsal_and_food_court(self):
         self.assertEqual([s["Gig"] for s in self.stops if "Gig" in s], ["backyard-party"])
@@ -90,8 +101,8 @@ class FinaleEdit(unittest.TestCase):
     def test_opening_closeups_need_a_camera_and_a_focus_distance(self):
         self.assertEqual(self.stops[0]["Through"], 0)
         shots = self.stops[0]["Shots"]
-        self.assertEqual([cut["Tag"] for cut in shots if "Focus" in cut],
-                         ["finale/earbuds", "finale/tally", "finale/first-bucket"])
+        self.assertEqual([cut["Tag"] for cut in shots if cut["At"] < 0 and "Focus" in cut],
+                         ["finale/earbuds", "finale/first-bucket", "finale/tally"])
         for value in (-1, 0.1, True, 201, "near", float("nan")):
             shots[1]["Focus"] = value
             with self.assertRaisesRegex(ValueError, "invalid Focus"):
@@ -119,10 +130,32 @@ class FinaleEdit(unittest.TestCase):
 
     def test_lead_in_is_real_time_before_the_recording(self):
         self.assertGreaterEqual(self.edit["LeadIn"], 6)
+        self.assertEqual(self.first["At"], -self.edit["LeadIn"])
+        with patch.dict(self.stops[0]["Shots"][2], Land="tape_rolling"):
+            with self.assertRaisesRegex(ValueError, "before zero"):
+                self.check()
         for value in (-1, True, "slow", float("inf")):
             self.edit["LeadIn"] = value
             with self.assertRaisesRegex(ValueError, "LeadIn"):
                 self.check()
+
+    def test_take_byline_and_drummer_open_the_film_in_order(self):
+        shots = self.stops[0]["Shots"]
+        titles = [s.get("Credit") or s.get("Seat") for s in shots if "Credit" in s or "Seat" in s]
+        self.assertEqual(list(dict.fromkeys(titles)), ["take", "creator", "drums"])
+        self.assertTrue(all(s["At"] < 0 for s in shots if s.get("Credit") == "take"))
+        self.assertEqual(next(s["At"] for s in shots if s.get("Land") == "tape_rolling"), 0)
+        self.assertFalse(any(s.get("Credit") == "creator" for stop in self.stops[1:] for s in stop["Shots"]))
+
+    def test_tv_has_its_own_sound_for_the_whole_lead_in(self):
+        folder = finale.EDIT.parent.parent / "Venues" / "StoryBasement"
+        scene = finale.read(folder / "StoryBasement.lvl")
+        sound, = [c for e in scene["Entities"] if e["Name"] == "TV Body" for c in e["Components"]
+                  if c["Type"] == "VenueSound" and c["Flag"] == "campaign_finale"]
+        with wave.open(str(finale.content_paths.physical(sound["Sound"])), "rb") as audio:
+            self.assertEqual(audio.getnchannels(), 2)
+            seconds = audio.getnframes() / audio.getframerate()
+            self.assertTrue(self.edit["LeadIn"] < seconds < self.edit["LeadIn"] + 3)
 
     def test_front_end_uses_each_rooms_own_framing(self):
         homes = [s for s in self.stops if "Hideout" in s]
@@ -178,6 +211,15 @@ class FinaleEdit(unittest.TestCase):
         moves = {shot["Land"]: shot for shot in road["Shots"] if "Land" in shot}
         self.assertIn("pedal_jammed", road["Flags"])
         self.assertEqual(moves["hood_surf"]["Seat"], "vocals")
+        self.assertEqual(moves["hood_surf"]["Tape"], "hood-selfie")
+        for changes in ({"Seat": "bass"}, {"Land": "hood_wind"}, {"Tag": "own/tandem"}, {"Credit": "creator"}):
+            with self.subTest(changes=changes), patch.dict(moves["hood_surf"], changes):
+                with self.assertRaisesRegex(ValueError, "Tape hood-selfie"):
+                    self.check()
+        rooms = {**self.rooms, "StoryHighway": [m for m in self.rooms["StoryHighway"]
+                                                if m.get("Tag") != "finale/hood-phone"]}
+        with self.assertRaisesRegex(ValueError, "phone lens"):
+            self.check(rooms)
         self.assertAlmostEqual(moves["big_air"]["At"] - moves["ramp_ahead"]["At"], 6)
         rooms = {**self.rooms, "StoryHighway": [m for m in self.rooms["StoryHighway"]
                                                 if not finale.story_camera(m, "hood_surf")]}
@@ -198,11 +240,11 @@ class FinaleEdit(unittest.TestCase):
             self.assertCountEqual(gates, [True, False])
 
     def test_shot_boundaries_cross_rooms(self):
-        for value in (0.5, False, float("nan")):
+        for value in (0.5, False, float("nan"), -self.edit["LeadIn"] - 1):
             self.first["At"] = value
             with self.assertRaisesRegex(ValueError, "invalid At"):
                 self.check()
-        self.first["At"] = 0
+        self.first["At"] = -self.edit["LeadIn"]
         self.last["At"] = self.edit["Duration"]
         with self.assertRaisesRegex(ValueError, "invalid At"):
             self.check()
@@ -242,11 +284,12 @@ class FinaleEdit(unittest.TestCase):
         self.check()
 
     def test_tag_and_story_flag_resolve_in_the_current_venue(self):
-        shot = self.stops[0]["Shots"][1]
+        shot = next(s for s in self.stops[0]["Shots"] if s["At"] > 0 and "Tag" in s)
+        tag = shot["Tag"]
         shot["Tag"] = "missing-camera"
         with self.assertRaisesRegex(ValueError, "missing camera Tag"):
             self.check()
-        shot["Tag"] = self.original["Stops"][0]["Shots"][1]["Tag"]
+        shot["Tag"] = tag
         shot["Land"] = "missing-flag"
         with self.assertRaisesRegex(ValueError, "absent from the booking"):
             self.check()

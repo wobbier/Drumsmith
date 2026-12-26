@@ -319,7 +319,7 @@ void InGameMenuController::Update( float inDeltaTime )
         ui->ModelSetString( "in_game", "finale_also", "" );
         ui->ModelSetString( "in_game", "finale_alpha", "0" );
         ui->ModelSetString( "in_game", "finale_lift", "translateY(0vh)" );
-        for( const char* key : { "finale_active", "finale_shown", "finale_right", "finale_end", "finale_long", "credits_playing", "credits_continue" } )
+        for( const char* key : { "finale_active", "finale_shown", "finale_right", "finale_end", "finale_long", "credits_playing", "credits_holding", "credits_continue" } )
             ui->ModelSetNumber( "in_game", key, 0 );
         ui->ModelSetString( "in_game", "midi_notice", "" );
         // Song practice's panel (OpenPracticePanel).
@@ -470,7 +470,7 @@ void InGameMenuController::Update( float inDeltaTime )
         edit.Fire();
     }
 #endif
-    else if( !credits && GetEngine().GetInput().WasKeyPressed( KeyCode::F8 ) )
+    else if( GetEngine().GetInput().WasKeyPressed( KeyCode::F8 ) )
     {
         ui->ModelSetNumber( "in_game", "debug", ui->ModelGetNumber( "in_game", "debug" ) == 0 );
     }

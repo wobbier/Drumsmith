@@ -735,6 +735,35 @@ FinaleTape::View VenueShow::FrameTape( const FinaleTape::Cue& inCue, float inPro
 {
     auto view = FinaleTape::Sample( inCue, inProgress );
     if( m_montage->Party ) return m_montage->Party->Act( &inCue, inProgress ) ? view : FinaleTape::View{};
+    if( inCue.Bit == FinaleTape::Action::Doorway )
+    {
+        // Downstairs at the streetcar stop, away from the stage spots.
+        if( !m_band.HasMember( VenueData::Bass ) || !m_band.HasMember( VenueData::Vocals ) ) return {};
+        for( const auto& spot : m_plan.Cameras )
+        {
+            if( spot.Tag != "finale/entrance" || !spot.Marker || !spot.Shown( true ) ) continue;
+            auto& hall = spot.Marker->GetComponent<Transform>();
+            view.Eye = hall.TransformPoint( view.Eye ) - VenueLayout::kVenueOrigin;
+            view.Target = hall.TransformPoint( view.Target ) - VenueLayout::kVenueOrigin;
+            return view;
+        }
+        return {};
+    }
+    if( inCue.Bit == FinaleTape::Action::HoodSelfie )
+    {
+        // The vocals spot is the now empty driver's seat. The phone is a
+        // child of the double on the moving tractor, so sample its live lens.
+        for( const auto& spot : m_plan.Cameras )
+        {
+            if( spot.Tag != "finale/hood-phone" || !spot.Marker || !spot.Shown( true ) ) continue;
+            auto& lens = spot.Marker->GetComponent<Transform>();
+            view.Eye = lens.GetWorldPosition() - VenueLayout::kVenueOrigin;
+            view.Target = lens.TransformPoint( view.Target ) - VenueLayout::kVenueOrigin;
+            view.Fov = spot.FieldOfView;
+            return view;
+        }
+        return {};
+    }
     if( inCue.Bit == FinaleTape::Action::KneeDrums || inCue.Bit == FinaleTape::Action::PileIn )
     {
         // A hideout hire sits under the room's marker, away from their instrument.
@@ -2341,7 +2370,7 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
     }
     m_crowd.SetTaking( taken );
     m_director.SetStoryShots( landing );
-    if( !m_montage ) BuildSounds( landing );
+    if( !m_montage || ( m_montage->Live == 0 && m_ambienceWanted && !IsOfflineFinaleCapture() ) ) BuildSounds( landing );
     INFO_FMT( "[Venues]", "story: %d props, set '%s' song %d, %d flags set, %d at the cue (%s, %.1f s), %d moments, %d story shots", static_cast<int>( m_storyProps.size() ), stage.Set.c_str(), stage.Song + 1,
         static_cast<int>( stage.Flags.size() ), static_cast<int>( stage.AtCue.size() ), stage.Cue.c_str(), m_storyCue, static_cast<int>( m_storyMoments.size() ), m_director.StoryShotCount() );
     if( CommandLine::Has( "--highway-log" ) )
@@ -2356,6 +2385,14 @@ void VenueShow::BuildStory( double inLength, double inFirstNote, double inLastNo
 
 bool VenueShow::StoryFlagSet( const std::string& inFlag, double inSeconds ) const
 {
+    // A reverse angle can uncover the other side of the set. The cover
+    // angle, including Reduce Motion, must still see the original scenery.
+    constexpr std::string_view tapePrefix = "finale/tape/";
+    if( inFlag.starts_with( tapePrefix ) )
+    {
+        const auto* tape = m_montage ? m_director.CurrentTape() : nullptr;
+        return tape && inFlag.compare( tapePrefix.size(), std::string::npos, tape->Name ) == 0;
+    }
     const VenueRegistry::StoryStage& stage = Stage();
     if( stage.Flags.count( inFlag ) > 0 || ( stage.AtCue.count( inFlag ) > 0 && m_storyCue >= 0.0 && inSeconds >= m_storyCue ) )
     {
@@ -2363,8 +2400,11 @@ bool VenueShow::StoryFlagSet( const std::string& inFlag, double inSeconds ) cons
     }
     for( const auto& [at, flags] : m_storyMoments )
     {
-        // (A moment cued at the song's start is how the song opens: set through the count-in too.)
-        if( ( inSeconds >= at || at <= 0.0 ) && flags.count( inFlag ) > 0 )
+        // Ordinary songs open in their zero-cue state through the count-in.
+        // The film has its own shots before zero. Only its opening cue is
+        // already set there, so the camcorder really switches on at zero.
+        const bool opening = at <= 0.0 && ( !m_montage || inFlag == "campaign_finale" );
+        if( ( inSeconds >= at || opening ) && flags.count( inFlag ) > 0 )
         {
             return true;
         }
@@ -3062,6 +3102,9 @@ void VenueShow::BuildSounds( const std::vector<std::pair<std::string, double>>& 
         {
             continue;
         }
+        // Only the opening TV belongs to the film's mix. Revisited story
+        // beats (including the highway) stay silent under the recording.
+        if( m_montage && marker->Flag != "campaign_finale" ) continue;
         // Only a flag that lands this song: one set before it has had its sound.
         const auto landed = std::find_if( inLanding.begin(), inLanding.end(), [marker]( const std::pair<std::string, double>& inFlag ) { return inFlag.first == marker->Flag; } );
         if( landed == inLanding.end() )
@@ -3074,7 +3117,7 @@ void VenueShow::BuildSounds( const std::vector<std::pair<std::string, double>>& 
         {
             continue;
         }
-        sound.At = landed->second + std::max( marker->Delay, 0.f );
+        sound.At = ( m_montage ? -FinaleLeadInSeconds() : landed->second ) + std::max( marker->Delay, 0.f );
         // Streamed and 2D, as the ambience is; UpdateSounds starts it once it is open.
         AudioSource& source = sound.Voice->AddComponent<AudioSource>( marker->Sound );
         source.Stream = true;
@@ -3098,6 +3141,26 @@ void VenueShow::UpdateSounds( double inSeconds )
             continue;
         }
         AudioSource& source = sound.Voice->GetComponent<AudioSource>();
+        if( m_montage )
+        {
+            // The TV hiss is at the head of the clip. A seek back into the
+            // room tone must pick it up there, even after reloading the room.
+            if( !source.IsLoaded() ) continue;
+            const double ms = ( inSeconds - sound.At ) * 1000.0;
+            if( ms < 0.0 || ms >= source.GetLength() )
+            {
+                if( sound.Started ) source.Stop();
+                sound.Started = false;
+            }
+            else if( !sound.Started || std::abs( ms - source.GetPositionMs() ) > 250.0 )
+            {
+                if( !sound.Started ) source.Play( false, true );
+                source.SetPositionMs( static_cast<unsigned int>( ms ) );
+                if( !sound.Started ) source.Resume();
+                sound.Started = true;
+            }
+            continue;
+        }
         if( sound.Started )
         {
             // Scrubbed back to before it: it can play again.
@@ -3256,7 +3319,9 @@ void VenueShow::UpdateFigures( double inSeconds, float inDeltaTime )
         pose.SeatHeight = marker->SeatHeight;
         pose.Arms = { arm( marker->LeftArm ), arm( marker->RightArm ) };
         pose.Legs = { leg( marker->LeftLeg ), leg( marker->RightLeg ) };
-        if( const auto* tape = m_director.CurrentTape(); tape && figure.Entity->HasComponent<HideoutMember>() )
+        if( const auto* tape = m_director.CurrentTape(); tape &&
+            ( figure.Entity->HasComponent<HideoutMember>() || tape->Bit == FinaleTape::Action::HoodSelfie ||
+              tape->Bit == FinaleTape::Action::Doorway ) )
         {
             FinaleTape::Pose( tape->Bit, static_cast<int>( marker->As ) - 1, m_montage->Frame.Progress, pose );
         }

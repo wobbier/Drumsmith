@@ -837,7 +837,12 @@ TEST_CASE( "Venue stream: one isolated slot, local story, cancellation and a fai
             { "GUID":"06", "Name":"Future light", "Parent":"01", "Components":[
                 { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"later", "Cull":true } ] },
             { "GUID":"07", "Name":"Hidden fall", "Parent":"01", "Components":[
-                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"absent", "Cull":true } ] }
+                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"absent", "Cull":true } ] },
+            { "GUID":"08", "Name":"Doorway", "Parent":"01", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"finale/tape/doorway", "Cull":true } ] },
+            { "GUID":"09", "Name":"Inside", "Parent":"08", "Components":[ { "Type":"Transform" } ] },
+            { "GUID":"10", "Name":"Reverse", "Parent":"01", "Components":[
+                { "Type":"Transform" }, { "Type":"VenueStory", "Flag":"stream_test", "Unless":"finale/tape/doorway", "WhenSet":false, "Cull":true } ] }
         ]
     })";
 
@@ -880,7 +885,10 @@ TEST_CASE( "Venue stream: one isolated slot, local story, cancellation and a fai
     VenueScene scene;
     std::string problem;
     REQUIRE( scene.Load( *world, path, root, problem, &stream, &stage ) );
-    CHECK( scene.EntityCount() == 4 );
+    CHECK( scene.EntityCount() == 7 );
+    CHECK( world->FindEntityByName( "Doorway" ) );
+    CHECK( world->FindEntityByName( "Inside" ) );
+    CHECK( world->FindEntityByName( "Reverse" ) );
     CHECK( world->FindEntityByName( "Future light" ) );
     CHECK_FALSE( world->FindEntityByName( "Sleeping child" ) );
     CHECK_FALSE( world->FindEntityByName( "Old road" ) );

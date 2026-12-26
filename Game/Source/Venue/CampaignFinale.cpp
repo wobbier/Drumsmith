@@ -116,7 +116,7 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
         if( !std::isfinite( leadIn ) || leadIn < 0.0 ) return false;
         duration = std::isfinite( inDuration ) && inDuration > 0.0 ? inDuration : reference;
         const double scale = duration / reference;
-        double last = -1.0;
+        double last = 0.0;
         for( const json& entry : inEdit["Stops"] )
         {
             Stop stop;
@@ -124,11 +124,19 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
             for( const json& cut : entry["Shots"] )
             {
                 Shot shot;
-                shot.At = cut.at( "At" ).get<double>() * scale;
-                outProblem = "shots must start at zero and increase within the recording at " + stop.Stage.Set;
-                if( !std::isfinite( shot.At ) || ( last < 0.0 && shot.At != 0.0 ) || shot.At <= last || shot.At >= duration ) return false;
+                // Negative marks are real seconds before playback, independent of the recording.
+                const bool first = stops.empty() && stop.Shots.empty();
+                const double at = cut.at( "At" ).get<double>();
+                shot.At = at < 0.0 ? at : at * scale;
+                outProblem = "shots must start at -LeadIn or zero and increase within the edit at " + stop.Stage.Set;
+                if( !std::isfinite( shot.At ) || shot.At >= duration || ( first ? at != -leadIn && at != 0.0 : shot.At <= last ) ) return false;
+                // Story cues at zero are already set during the count-in. Earlier close-ups
+                // can change the view and title, but cannot advance the story or change rooms.
+                if( at < 0.0 && ( !stops.empty() || ( !first && cut.contains( "Land" ) ) ) ) return false;
                 last = shot.At;
                 shot.Tag = cut.value( "Tag", "" );
+                const std::string flag = cut.value( "Land", "" );
+                if( !flag.empty() && shot.Tag.empty() ) shot.Tag = "story/" + flag;
                 if( cut.contains( "Tape" ) )
                 {
                     const auto name = cut.at( "Tape" ).get<std::string>();
@@ -138,10 +146,19 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
                     {
                         if( name == cue.Name && room == cue.Room && shot.Tag == cue.Fallback ) shot.Tape = &cue;
                     }
-                    // Untitled inserts only. A fallback must leave the same cut and story state.
-                    if( !shot.Tape || cut.size() != ( cut.contains( "Right" ) ? 4u : 3u ) ) return false;
+                    if( !shot.Tape ) return false;
+                    // Only the phone on the hood replaces a named portrait. Keep the very
+                    // same cue and cast credit when the regular truck camera covers it.
+                    const size_t fields = cut.size() - cut.contains( "Right" );
+                    if( shot.Tape->Bit == FinaleTape::Action::HoodSelfie )
+                    {
+                        if( stop.Stage.Song != 0 || !stop.Stage.Has( "pedal_jammed" ) || fields != 5 || flag != "hood_surf" ||
+                            cut.value( "Seat", "" ) != "vocals" || !cut.contains( "Label" ) ) return false;
+                    }
+                    else if( fields != 3 || !cut.contains( "Tag" ) ) return false;
                     BandRoster::Member member;
-                    if( !BandRoster::Find( VenueData::MemberName( shot.Tape->Lead ), inCampaign, inProfile, member ) )
+                    if( !BandRoster::Find( VenueData::MemberName( shot.Tape->Lead ), inCampaign, inProfile, member ) ||
+                        ( shot.Tape->Bit == FinaleTape::Action::Doorway && !BandRoster::Find( "vocals", inCampaign, inProfile, member ) ) )
                         shot.Tape = nullptr;
                 }
                 if( cut.contains( "Focus" ) )
@@ -155,16 +172,14 @@ bool CampaignFinale::Parse( const json& inEdit, double inDuration, const Progres
                 shot.End = cut.value( "End", false );
                 shot.Credit = cut.value( "Credit", "" );
                 shot.Independent = shot.End || !shot.Credit.empty();
-                shot.Delay = std::max( 0.0, cut.value( "Delay", 0.0 ) ) * scale;
-                const std::string flag = cut.value( "Land", "" );
+                shot.Delay = std::max( 0.0, cut.value( "Delay", 0.0 ) ) * ( at < 0.0 ? 1.0 : scale );
                 if( !flag.empty() )
                 {
                     outProblem = "Land needs a story set at " + stop.Stage.Set;
                     if( stop.Booking.empty() ) return false;
                     stop.Stage.Flags.erase( flag );
-                    if( shot.Tag.empty() ) shot.Tag = "story/" + flag;
                     VenueRegistry::StoryStage::Moment moment;
-                    moment.Cue = "time:" + std::to_string( shot.At );
+                    moment.Cue = "time:" + std::to_string( std::max( 0.0, shot.At ) );
                     moment.Flags.insert( flag );
                     stop.Stage.Moments.push_back( std::move( moment ) );
                 }
@@ -229,9 +244,8 @@ CampaignFinale::Frame CampaignFinale::At( double inSeconds ) const
     const double span = end - shot.At;
     Frame frame;
     frame.Picture = &shot;
-    // Let the room come into view before the highway returns. Settle on the kit at the
-    // start of the music and hold until the first cut. Keep titles and cues on the recording.
-    const bool opening = shot.At == 0.0 && m_leadIn > 0.0;
+    // Edits with no explicit pre-roll cuts still play their first move over the lead-in.
+    const bool opening = index == 0 && current == shots.begin() && shot.At == 0.0 && m_leadIn > 0.0;
     const double progress = opening ? ( inSeconds + m_leadIn ) / m_leadIn : age / span;
     frame.Progress = static_cast<float>( std::clamp( progress, 0.0, 1.0 ) );
     if( !shot.Name.empty() && span > shot.Delay )

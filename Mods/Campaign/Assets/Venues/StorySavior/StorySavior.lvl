@@ -8502,10 +8502,43 @@
    ]
   },
   {
+   "GUID": "286a56689d250c20",
+   "Name": "Closed doors",
+   "DestroyOnLoad": true,
+   "Parent": "5f37f13ec8eb5c64",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "finale/tape/doorway",
+     "WhenSet": false,
+     "FadeSeconds": 0.0,
+     "Cull": true
+    }
+   ]
+  },
+  {
    "GUID": "6f16a74f2b125f3b",
    "Name": "Facade",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10642,7 +10675,7 @@
    "GUID": "68c7c0fac2ee2978",
    "Name": "Doors",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10683,7 +10716,7 @@
    "GUID": "03f3e39b0c34eb7d",
    "Name": "Tube",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10730,7 +10763,7 @@
    "GUID": "169eb80f5f322434",
    "Name": "Push bar",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10771,7 +10804,7 @@
    "GUID": "473d40409ae59468",
    "Name": "Poster",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10825,7 +10858,7 @@
    "GUID": "67b63b2e38d6495a",
    "Name": "Tube",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10872,7 +10905,7 @@
    "GUID": "17120796924e091b",
    "Name": "Push bar",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -10913,7 +10946,7 @@
    "GUID": "0e9bfc08b835f61e",
    "Name": "Poster",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -14895,7 +14928,7 @@
    "GUID": "105e3f3dfb598b39",
    "Name": "At the stop",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -14952,6 +14985,7 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Nod": 4,
+     "As": "Vocals",
      "RightArm": {
       "Reach": true,
       "Hand": [
@@ -15049,7 +15083,7 @@
    "GUID": "7cfada6e1fec72be",
    "Name": "At the stop",
    "DestroyOnLoad": true,
-   "Parent": "5f37f13ec8eb5c64",
+   "Parent": "286a56689d250c20",
    "Components": [
     {
      "Type": "Transform",
@@ -15107,6 +15141,7 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Nod": 4,
+     "As": "Own",
      "LeftArm": {
       "Reach": true,
       "Hand": [
@@ -16006,6 +16041,5824 @@
      "Shot": "Custom",
      "FieldOfView": 42.0,
      "Tag": "story/daybreak/end"
+    }
+   ]
+  },
+  {
+   "GUID": "23e799d57eca2b74",
+   "Name": "TTC stop",
+   "DestroyOnLoad": true,
+   "Parent": "286a56689d250c20",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.38,
+      3.05,
+      -2.74
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.21,
+      0.115,
+      0.009
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.72,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "43c0adfcdd0f6549",
+   "Name": "Inside the entrance",
+   "DestroyOnLoad": true,
+   "Parent": "5f37f13ec8eb5c64",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "finale/tape/doorway",
+     "WhenSet": true,
+     "FadeSeconds": 0.0,
+     "Cull": true
+    }
+   ]
+  },
+  {
+   "GUID": "692478a3ebf54138",
+   "Name": "Doorway origin",
+   "DestroyOnLoad": true,
+   "Parent": "5f37f13ec8eb5c64",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 60.0,
+     "Tag": "finale/entrance"
+    }
+   ]
+  },
+  {
+   "GUID": "0869f3912b6d70fb",
+   "Name": "Last streetcar",
+   "DestroyOnLoad": true,
+   "Parent": "5f37f13ec8eb5c64",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.2,
+      1.42,
+      -8.5
+     ],
+     "Rotation": [
+      -4.1891,
+      18.0521,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 39.0,
+     "Tag": "finale/streetcar"
+    }
+   ]
+  },
+  {
+   "GUID": "0367bf09d79ce1a8",
+   "Name": "Morning",
+   "DestroyOnLoad": true,
+   "Parent": "5f37f13ec8eb5c64",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.35,
+      1.34,
+      -8.65
+     ],
+     "Rotation": [
+      -4.2721,
+      10.1907,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 38.0,
+     "Tag": "finale/dawn"
+    }
+   ]
+  },
+  {
+   "GUID": "75ac1e52ae022cd1",
+   "Name": "Hall floor",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.12,
+      5.88
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.4,
+      0.12,
+      5.5
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.32,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/OakFloor.png"
+       }
+      },
+      "Tiling": [
+       3,
+       -8
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "14e0fa4a255423cf",
+   "Name": "Hall ceiling",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.34,
+      5.8
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.4,
+      0.13,
+      5.5
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "10cacca46427056b",
+   "Name": "Savior",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.87,
+      0.85
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.93,
+      0.28,
+      0.05
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 1.7,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StorySavior/Marquee.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Venues/StorySavior/Marquee.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "542047249ed24e1c",
+   "Name": "Lintel",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.04,
+      0.62
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.4,
+      0.52,
+      0.185
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "027e7a0f563b3575",
+   "Name": "Door jamb",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.9,
+      1.3,
+      0.67
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.585,
+      1.3,
+      0.16
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/BasementBrick.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "11b6380587d4afc1",
+   "Name": "Hall wall",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.4,
+      1.66,
+      5.9
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      5.5,
+      1.66,
+      0.095
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/BasementBrick.png"
+       }
+      },
+      "Tiling": [
+       5,
+       -2
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1943bccaadc02992",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.34,
+      1.32,
+      0.85
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      1.25,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "EmissiveIntensity": 2.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5f67dc6f867f6ddc",
+   "Name": "Open door",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.28,
+      0.0,
+      0.59
+     ],
+     "Rotation": [
+      0.0,
+      77.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "31bd690932397e61",
+   "Name": "Stile",
+   "DestroyOnLoad": true,
+   "Parent": "5f67dc6f867f6ddc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.27,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.045,
+      1.27,
+      0.055
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6457c24ab8f08099",
+   "Name": "Stile",
+   "DestroyOnLoad": true,
+   "Parent": "5f67dc6f867f6ddc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.24,
+      1.27,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.045,
+      1.27,
+      0.055
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "58efdaec6734859b",
+   "Name": "Rail",
+   "DestroyOnLoad": true,
+   "Parent": "5f67dc6f867f6ddc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.62,
+      0.41,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.63,
+      0.41,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6cd201a6a82f0f3c",
+   "Name": "Rail",
+   "DestroyOnLoad": true,
+   "Parent": "5f67dc6f867f6ddc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.62,
+      2.42,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.63,
+      0.105,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2efd0192788dc614",
+   "Name": "Rail",
+   "DestroyOnLoad": true,
+   "Parent": "5f67dc6f867f6ddc",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.62,
+      1.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.63,
+      0.0325,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f390c727e1e7b55",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.27,
+      1.68,
+      2.1
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterGhostNotes.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterGhostNotes.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2a2975640eb82b84",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.22,
+      1.6,
+      3.06
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1c8f4cd9fc587e17",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.94,
+      2.48,
+      2.1
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.025,
+      0.65,
+      1.0
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "40de078c240e0665",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.27,
+      1.68,
+      4.8
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterDeathSquad.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterDeathSquad.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "599f131c8e0c7a94",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.22,
+      1.6,
+      5.76
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4e81a2bed7621395",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.94,
+      2.48,
+      4.8
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.025,
+      0.65,
+      1.0
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "5655934234ff3a8e",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.27,
+      1.68,
+      7.5
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterRudiments.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterRudiments.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5a165e46006b113a",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.22,
+      1.6,
+      8.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6aaa45b7bb7e37b3",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.94,
+      2.48,
+      7.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.025,
+      0.65,
+      1.0
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "53906fbd14b95a34",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.27,
+      1.68,
+      10.2
+     ],
+     "Rotation": [
+      0.0,
+      -90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterMetronomes.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterMetronomes.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "62bb610525ea7e4b",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.22,
+      1.6,
+      11.16
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.025,
+       0.65,
+       1.0
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3d94fc8d2f0404fe",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.94,
+      2.48,
+      10.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.025,
+      0.65,
+      1.0
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "385503e8f60d9605",
+   "Name": "Door jamb",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.9,
+      1.3,
+      0.67
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.585,
+      1.3,
+      0.16
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/BasementBrick.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "15a3cdfdab19f448",
+   "Name": "Hall wall",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.4,
+      1.66,
+      5.9
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      5.5,
+      1.66,
+      0.095
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/BasementBrick.png"
+       }
+      },
+      "Tiling": [
+       5,
+       -2
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7807fe0f9222bd66",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.34,
+      1.32,
+      0.85
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0175,
+      1.25,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "EmissiveIntensity": 2.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1677677c8550b2d2",
+   "Name": "Open door",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.28,
+      0.0,
+      0.59
+     ],
+     "Rotation": [
+      0.0,
+      -77.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4b18040e97ff772d",
+   "Name": "Stile",
+   "DestroyOnLoad": true,
+   "Parent": "1677677c8550b2d2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.27,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.045,
+      1.27,
+      0.055
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "685a0ef92ca83608",
+   "Name": "Stile",
+   "DestroyOnLoad": true,
+   "Parent": "1677677c8550b2d2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.24,
+      1.27,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.045,
+      1.27,
+      0.055
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6e10e63b44c90ee6",
+   "Name": "Rail",
+   "DestroyOnLoad": true,
+   "Parent": "1677677c8550b2d2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.62,
+      0.41,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.63,
+      0.41,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "27b8949aab2b7f5e",
+   "Name": "Rail",
+   "DestroyOnLoad": true,
+   "Parent": "1677677c8550b2d2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.62,
+      2.42,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.63,
+      0.105,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "33983baa97661918",
+   "Name": "Rail",
+   "DestroyOnLoad": true,
+   "Parent": "1677677c8550b2d2",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.62,
+      1.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.63,
+      0.0325,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "44efdd0414b77491",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.27,
+      1.68,
+      2.1
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterGhostNotes.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterGhostNotes.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "017d84fa13b25285",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.22,
+      1.6,
+      3.06
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4a3445b92ab5ab14",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.94,
+      2.48,
+      2.1
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.055,
+      0.26
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "6f4600d11ac2e347",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.27,
+      1.68,
+      4.8
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterDeathSquad.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterDeathSquad.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5011ca14568ca8f4",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.22,
+      1.6,
+      5.76
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "28db2a6914054522",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.94,
+      2.48,
+      4.8
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.055,
+      0.26
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "757eed270a53923c",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.27,
+      1.68,
+      7.5
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterRudiments.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterRudiments.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5059b8bf57b4b046",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.22,
+      1.6,
+      8.46
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "11bbe8790ab3e0f8",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.94,
+      2.48,
+      7.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.055,
+      0.26
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "4134cc566e7747bf",
+   "Name": "Show flyer",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.27,
+      1.68,
+      10.2
+     ],
+     "Rotation": [
+      0.0,
+      90.0,
+      0.0
+     ],
+     "Scale": [
+      0.51,
+      0.725,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.34,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Hideout/Textures/PosterMetronomes.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Hideout/Textures/PosterMetronomes.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5398b879042f25fe",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.22,
+      1.6,
+      11.16
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.03,
+      1.38,
+      0.03
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.055,
+       0.26
+      ],
+      "EmissiveIntensity": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3591a140f83f4718",
+   "Name": "Neon wash",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.94,
+      2.48,
+      10.2
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.055,
+      0.26
+     ],
+     "Intensity": 16.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "6c70211152b66b7b",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.18,
+      4.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.57,
+      0.035,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2e82ead7c4c2a119",
+   "Name": "Hall lamp",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.6,
+      4.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.68,
+      0.46
+     ],
+     "Intensity": 20.0,
+     "Range": 4.5,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "4a5279acd116154f",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.18,
+      7.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.57,
+      0.035,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2ec54534ccd73a55",
+   "Name": "Hall lamp",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.6,
+      7.75
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.68,
+      0.46
+     ],
+     "Intensity": 20.0,
+     "Range": 4.5,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "1810e7bec68c62e1",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.18,
+      10.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.57,
+      0.035,
+      0.065
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6e60c71941d7da78",
+   "Name": "Hall lamp",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.6,
+      10.5
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.68,
+      0.46
+     ],
+     "Intensity": 20.0,
+     "Range": 4.5,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "60a4999ae45b1bac",
+   "Name": "Front hall",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.07,
+      3.27
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.82,
+      0.71
+     ],
+     "Intensity": 14.0,
+     "Range": 5.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "3274dc96b5985cda",
+   "Name": "Porch light",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.1,
+      2.25,
+      0.12
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      1.0,
+      0.85,
+      0.71
+     ],
+     "Intensity": 20.0,
+     "Range": 4.0,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "50d419b1f28a5a45",
+   "Name": "Streetcar reflection",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.8,
+      2.12,
+      -2.45
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.22,
+      0.63,
+      1.0
+     ],
+     "Intensity": 14.0,
+     "Range": 3.5,
+     "VolumetricMultiplier": 0.0
+    }
+   ]
+  },
+  {
+   "GUID": "4b9673ba4110089e",
+   "Name": "Running to the doors",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.615,
+      0.0,
+      1.73
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "As": "Drummer",
+     "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png"
+    }
+   ]
+  },
+  {
+   "GUID": "77326d79f5dab450",
+   "Name": "Look outside",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.76,
+      0.0,
+      1.45
+     ],
+     "Rotation": [
+      0.0,
+      49.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "As": "Bass",
+     "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png"
+    }
+   ]
+  },
+  {
+   "GUID": "7ac574dc2a41be50",
+   "Name": "Under the marquee",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.38,
+      0.0,
+      -1.28
+     ],
+     "Rotation": [
+      0.0,
+      89.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "As": "Vocals",
+     "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png"
+    }
+   ]
+  },
+  {
+   "GUID": "337fe20a50055e95",
+   "Name": "The girl from the stop",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.38,
+      0.0,
+      -1.28
+     ],
+     "Rotation": [
+      0.0,
+      -89.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "As": "Own",
+     "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png"
+    }
+   ]
+  },
+  {
+   "GUID": "52f549583857c641",
+   "Name": "TTC 504 King",
+   "DestroyOnLoad": true,
+   "Parent": "43c0adfcdd0f6549",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.17,
+      -6.84
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1ef6117e734efe77",
+   "Name": "Skirt",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      0.51,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.395,
+      1.235
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "EmissiveIntensity": 0.28
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "78fd856c1814b951",
+   "Name": "Waist",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      1.08,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.205,
+      1.23
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.31
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "41ab2eb15150bbe4",
+   "Name": "Window band",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      2.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.75,
+      1.21
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "207c5fea399dd8fe",
+   "Name": "Roof",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.0,
+      2.9,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.185,
+      1.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "EmissiveIntensity": 0.36
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "026e20b6d96a213b",
+   "Name": "Bogie",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -7.61,
+      0.23,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.23,
+      0.855
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3901eb145ce442c0",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.68,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "21d6a84133b24715",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.68,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "64aa5edbd86370a3",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -6.68,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "226cc5ac14f7d932",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.03,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "69dd3562c6e63ed5",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.03,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6195dbd4f7910c23",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -8.03,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3dfbb8887e9bd1f5",
+   "Name": "Bogie",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -4.39,
+      0.23,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.23,
+      0.855
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5feda865990fcc33",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.32,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2b3fab604d8f4a02",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.32,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "70885d25b692fe97",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -5.32,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5b5bfb3b062bd05a",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.97,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "65f6f004ee11697f",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.97,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5e9d020c70302513",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.97,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0ebd817ceb40f622",
+   "Name": "Skirt",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.51,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.395,
+      1.235
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "EmissiveIntensity": 0.28
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "70bdd7ea83320f64",
+   "Name": "Waist",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      1.08,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.205,
+      1.23
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.31
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7aebe87791e85957",
+   "Name": "Window band",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.75,
+      1.21
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "33e8b98518536266",
+   "Name": "Roof",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.9,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.185,
+      1.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "EmissiveIntensity": 0.36
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "539a8038b8a86ad0",
+   "Name": "Bogie",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -1.61,
+      0.23,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.23,
+      0.855
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "48180fe619c5f43e",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.68,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "590f6e6ebe805707",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.68,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "412249d2173f7bfd",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.68,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "45a6e8af5278b732",
+   "Name": "Door",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.03,
+      1.45,
+      1.24
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.69,
+      1.32,
+      0.04
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "03fef670f4dca549",
+   "Name": "Door trim",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.03,
+      1.4,
+      1.29
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.65,
+      1.22,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "48b6cf77033609fa",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.03,
+      1.56,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.995,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0a9535063832a3f5",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.03,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0defbdfa1646b43a",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -2.03,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.97,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "649c73928016a8ca",
+   "Name": "Bogie",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.61,
+      0.23,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.23,
+      0.855
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "52da8915c309520d",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.68,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5f05f6e3d1f809c2",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.68,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0b530bc3a9f5469d",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.68,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1c2449d3c73140e1",
+   "Name": "Door",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.03,
+      1.45,
+      1.24
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.69,
+      1.32,
+      0.04
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2aa9c38965243c50",
+   "Name": "Door trim",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.03,
+      1.4,
+      1.29
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.65,
+      1.22,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3815f57e4866b5f9",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.03,
+      1.56,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.995,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "73bdaf61d662def1",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.03,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "7064192ed4a02f88",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      2.03,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.97,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2bd3f9f58a9452be",
+   "Name": "Skirt",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      0.51,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.395,
+      1.235
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "EmissiveIntensity": 0.28
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "03309ad6b03d1d48",
+   "Name": "Waist",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      1.08,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.205,
+      1.23
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.31
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "019a9fa921cb7207",
+   "Name": "Window band",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      2.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.75,
+      1.21
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f32e0ab0c1bc3db",
+   "Name": "Roof",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.0,
+      2.9,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      2.83,
+      0.185,
+      1.2
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.89,
+       0.025,
+       0.045
+      ],
+      "EmissiveIntensity": 0.36
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "214602683c96baa1",
+   "Name": "Bogie",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      4.39,
+      0.23,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.23,
+      0.855
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "362b7686c2049874",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.32,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2a5c61c820f51e3d",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.32,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "1a9461f6f567c486",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      5.32,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "4b5179125be9b51a",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.97,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5b494c09a9e1a2b2",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.97,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0f2bb6e6c21a1ecb",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.97,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "177212adfd942750",
+   "Name": "Bogie",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      7.61,
+      0.23,
+      0.0
+     ],
+     "Rotation": [
+      90.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.23,
+      0.23,
+      0.855
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cylinder",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.045,
+       0.032,
+       0.058
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "064860ba57226c0c",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.68,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "08265a1c892cc113",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.68,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2d45aa335688eaad",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      6.68,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0db3c62da8c8585b",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.03,
+      1.96,
+      1.315
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.575,
+      0.605,
+      0.0175
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       0.13,
+       0.19,
+       0.24
+      ],
+      "EmissiveIntensity": 1.7
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "2c3ebe2818ca1613",
+   "Name": "Tube",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.03,
+      2.48,
+      1.34
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.56,
+      0.0225,
+      0.0125
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9,
+      "EmissiveColor": [
+       1.0,
+       0.83,
+       0.58
+      ],
+      "EmissiveIntensity": 1.4
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "50220b118cb8d771",
+   "Name": "Stanchion",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      8.03,
+      1.62,
+      1.35
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.0225,
+      0.59,
+      0.015
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       0.49,
+       0.17
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "3f761a89d34f0e87",
+   "Name": "Bellows",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -3.0,
+      1.51,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.215,
+      1.39,
+      1.13
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "0e1a001c567daa16",
+   "Name": "Bellows",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      3.0,
+      1.51,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.215,
+      1.39,
+      1.13
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.13,
+       0.13,
+       0.16
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "66a25264be7b0c6d",
+   "Name": "Route display",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.75,
+      1.39
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      1.245,
+      0.205,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 1.2,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StorySavior/King.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Venues/StorySavior/King.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "315ed6c0b2d57612",
+   "Name": "TTC",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      1.62,
+      2.75,
+      1.39
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.37,
+      0.185,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 1.0,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "55f307fd643657ae",
+   "Name": "TTC crest",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.82,
+      1.08,
+      1.27
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.36,
+      0.18,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "60af795553eb90bc",
+   "Name": "TTC crest",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.82,
+      1.08,
+      1.27
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      0.36,
+      0.18,
+      0.02
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": false,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.85,
+      "EmissiveColor": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "EmissiveIntensity": 0.85,
+      "Textures": {
+       "Diffuse": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       },
+       "Emissive": {
+        "Path": "Assets/Venues/StorySavior/TTC.png"
+       }
+      },
+      "Tiling": [
+       1,
+       -1
+      ],
+      "Offset": [
+       0,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "26df95015e135d44",
+   "Name": "Doors open",
+   "DestroyOnLoad": true,
+   "Parent": "52f549583857c641",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.1,
+      2.3
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.6,
+      0.81,
+      1.0
+     ],
+     "Intensity": 34.0,
+     "Range": 5.0,
+     "VolumetricMultiplier": 0.0
     }
    ]
   }

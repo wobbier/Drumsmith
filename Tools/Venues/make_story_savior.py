@@ -36,8 +36,23 @@ def sign():
     ], check=True)
 
 
+def car_signs():
+    font = os.path.join(repo_root(), "Engine", "Assets", "Fonts", "Inter-Bold.ttf")
+    for name, art in (
+            ("TTC", ["-size", "384x192", "xc:#f7ede5", "-fill", "#ce1424", "-draw",
+                     "polygon 6,36 109,36 132,10 252,10 275,36 378,36 325,127 267,127 240,180 144,180 117,127 59,127",
+                     "-fill", "white", "-draw",
+                     "rectangle 28,53 83,63 rectangle 301,53 356,63 rectangle 45,78 83,88 rectangle 301,78 339,88",
+                     "-pointsize", "100", "-gravity", "center", "-annotate", "+0-5", "TTC"]),
+            ("King", ["-size", "768x128", "xc:#100e13", "-fill", "#ffaf36", "-pointsize", "113",
+                      "-kerning", "10", "-gravity", "center", "-annotate", "+0+0", "504 KING"])):
+        subprocess.run(["magick", "-font", font, *art, "-strip", "-depth", "8",
+                        "PNG24:" + os.path.join(FOLDER, name + ".png")], check=True)
+
+
 def surface(s, parent, name, at, size, texture, tile=(1, 1), yaw=0, glow=0, rough=.85):
-    path = ("Assets/Venues/StorySavior/" if texture == "Marquee" else "Assets/Hideout/Textures/") + texture + ".png"
+    local = texture in ("Marquee", "King", "TTC")
+    path = ("Assets/Venues/StorySavior/" if local else "Assets/Hideout/Textures/") + texture + ".png"
     part = s.box(name, parent, at, size, WHITE, (0, yaw, 0), shadows=False, rough=rough,
                  emissive=WHITE if glow else None, emissive_intensity=glow)
     mat = part.components[-1]["Material"]
@@ -46,6 +61,7 @@ def surface(s, parent, name, at, size, texture, tile=(1, 1), yaw=0, glow=0, roug
         mat["Textures"]["Emissive"] = {"Path": path}
     mat["Tiling"] = [tile[0], -tile[1]]
     mat["Offset"] = [0, 1]
+    return part
 
 
 def neon(s, parent, at, size, color, strength=2, shape="Cube"):
@@ -139,7 +155,7 @@ def bar(s, root):
 def street(s, root):
     # A second set below the club. The waiting and closing shots share the same curb.
     g = s.group("Streetcar stop", root, pos=(0, -5, -12))
-    surface(s, g, "Facade", (0, 2.4, .72), (22, 5.2, .28), "BasementBrick", (8, 2))
+    facade = [surface(s, g, "Facade", (0, 2.4, .72), (22, 5.2, .28), "BasementBrick", (8, 2))]
     surface(s, g, "Sidewalk", (0, -.1, -1.22), (22, .2, 3.6), "ConcreteFloor", (7, 1), rough=.28)
     surface(s, g, "Wet road", (0, -.3, -7), (22, .25, 8), "ConcreteFloor", (6, 3), rough=.09)
     for x in range(-10, 11):
@@ -152,11 +168,13 @@ def street(s, root):
             neon(s, g, (x+u, 1.65, .47), (1, 2.35, .03), (.13, .061, .11), .7)
         for y in (.35, 1.1, 2.8):
             s.box("Frame", g, (x, y, .38), (2.5, .08, .16), STEEL)
+    doors = len(s.entities)
     s.box("Doors", g, (0, 1.38, .5), (2.9, 2.76, .22), INK)
     for side in (-1, 1):
         neon(s, g, (side*.67, 1.58, .37), (1.16, 1.5, .05), HONEY, .28)
         s.box("Push bar", g, (side*.67, 1.09, .29), (1.23, .06, .1), STEEL)
         surface(s, g, "Poster", (side*1.8, 1.6, .47), (.59, .92, .04), "PosterGhostNotes")
+    facade.extend(s.entities[doors:])
     s.box("Canopy", g, (0, 3.04, -.5), (5, .18, 2.2), INK)
     prop(s, g, "PlatformBench", (-3.4, 0, -.1))
     s.box("Stop pole", g, (2.38, 1.62, -2.6), (.08, 3.24, .08), STEEL)
@@ -187,15 +205,98 @@ def street(s, root):
             (None, -.55, 122, "Rigged", ICE), ("two_umbrellas", .62, -126, "Daughter_01", PINK)):
         pair = s.story("At the stop", g, flag or "two_drinks", bool(flag), fade=.12,
                        pos=(x, 0, -2.17), unless="two_drinks" if flag else None)
+        facade.append(pair)
         figure = s.entity("Waiting", pair, rot=(0, yaw, 0))
         side = -1 if flag else 1
         arm = "LeftArm" if flag else "RightArm"
         figure.add({"Type": "VenueFigure", "Character": "Assets/Models/People/BodyType1_"+character+".fbx",
-                    "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png", "Nod": 4,
+                    "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png", "Nod": 4, "As": "Own" if flag else "Vocals",
                     arm: {"Reach": True, "Hand": [side*.2, 1.2, .23]}})
         h = 1.93 if flag else 2.09
         s.box("Handle", pair, (side*.08, (1.1+h)/2, -.29), (.025, h-1.1, .025), STEEL)
         s.box("Umbrella", pair, (side*.08, h, -.15), (1.18, .25, 1.18), tint, shape="Sphere", rough=.26)
+    return g, facade
+
+
+def streetcar(s, hall):
+    # The King car is stopped on the curbside rails, seen broadside through the doors.
+    car = s.group("TTC 504 King", hall, pos=(0, -.17, -6.84))
+    red = (.89, .025, .045)
+    glass = (.13, .19, .24)
+    for x in (-6, 0, 6):
+        s.box("Skirt", car, (x, .51, 0), (5.66, .79, 2.47), red, emissive=red, emissive_intensity=.28)
+        s.box("Waist", car, (x, 1.08, 0), (5.66, .41, 2.46), WHITE, emissive=WHITE, emissive_intensity=.31)
+        s.box("Window band", car, (x, 2, 0), (5.66, 1.5, 2.42), INK)
+        s.box("Roof", car, (x, 2.9, 0), (5.66, .37, 2.4), red, emissive=red, emissive_intensity=.36)
+        for side in (-1, 1):
+            s.box("Bogie", car, (x+side*1.61, .23, 0), (.46, .46, 1.71), INK,
+                  shape="Cylinder", rot=(90, 0, 0), shadows=False)
+            for pane in (0, 1):
+                u = x + side*(.68+1.35*pane)
+                door = pane and x == 0
+                if door:
+                    s.box("Door", car, (u, 1.45, 1.24), (1.38, 2.64, .08), INK)
+                    s.box("Door trim", car, (u, 1.4, 1.29), (1.30, 2.44, .03), red)
+                neon(s, car, (u, 1.56 if door else 1.96, 1.315),
+                     (1.15, 1.99 if door else 1.21, .035), glass, 1.7)
+                neon(s, car, (u, 2.48, 1.34), (1.12, .045, .025), (1, .83, .58), 1.4)
+                s.box("Stanchion", car, (u, 1.62, 1.35), (.045, 1.94 if door else 1.18, .03),
+                      INK if door else HONEY)
+    for x in (-3, 3):
+        s.box("Bellows", car, (x, 1.51, 0), (.43, 2.78, 2.26), STEEL)
+    surface(s, car, "Route display", (0, 2.75, 1.39), (2.49, .41, .04), "King", yaw=180, glow=1.2)
+    surface(s, car, "TTC", (1.62, 2.75, 1.39), (.74, .37, .04), "TTC", yaw=180, glow=1)
+    for x in (-.82, .82):
+        surface(s, car, "TTC crest", (x, 1.08, 1.27), (.72, .36, .04), "TTC", yaw=180, glow=.85)
+    s.light("Doors open", car, (0, 2.1, 2.3), "Point", (.6, .81, 1), 34, 5, fog=0)
+
+
+def entrance(s, street, exterior):
+    # Open the actual double doors only for the reverse angle. Keep the outside
+    # shots, the ordinary show and the accessible cover on the closed facade.
+    tape = "finale/tape/doorway"
+    closed = s.story("Closed doors", street, tape, False, fade=0, cull=True)
+    for part in exterior:
+        part.parent = closed
+    surface(s, closed, "TTC stop", (2.38, 3.05, -2.74), (.42, .23, .018), "TTC", glow=.72)
+    hall = s.story("Inside the entrance", street, tape, fade=0, cull=True)
+    s.camera_spot("Doorway origin", street, (0, 0, 0), (0, 0, 1), "Custom", 60, "finale/entrance")
+    s.camera_spot("Last streetcar", street, (-2.2, 1.42, -8.5), (0, 1.94, -1.75), "Custom", 39, "finale/streetcar")
+    s.camera_spot("Morning", street, (-1.35, 1.34, -8.65), (0, 1.91, -1.14), "Custom", 38, "finale/dawn")
+    surface(s, hall, "Hall floor", (0, -.12, 5.88), (4.8, .24, 11), "OakFloor", (3, 8), rough=.32)
+    s.box("Hall ceiling", hall, (0, 3.34, 5.8), (4.8, .26, 11), INK)
+    surface(s, hall, "Savior", (0, 2.87, .85), (1.86, .56, .1), "Marquee", yaw=180, glow=1.7)
+    s.box("Lintel", hall, (0, 3.04, .62), (4.8, 1.04, .37), INK)
+    for side, color in ((-1, ICE), (1, PINK)):
+        surface(s, hall, "Door jamb", (1.9*side, 1.3, .67), (1.17, 2.6, .32), "BasementBrick", yaw=180)
+        surface(s, hall, "Hall wall", (side*2.4, 1.66, 5.9), (11, 3.32, .19), "BasementBrick", (5, 2), 90*side)
+        neon(s, hall, (1.34*side, 1.32, .85), (.035, 2.5, .04), color, 2.4)
+        door = s.entity("Open door", hall, (side*1.28, 0, .59), (0, -side*77, 0))
+        for x in (0, -side*1.24):
+            s.box("Stile", door, (x, 1.27, 0), (.09, 2.54, .11), STEEL)
+        for y, height in ((.41, .82), (2.42, .21), (1.02, .065)):
+            s.box("Rail", door, (-side*.62, y, 0), (1.26, height, .13), STEEL)
+        for i, z in enumerate((2.1, 4.8, 7.5, 10.2)):
+            surface(s, hall, "Show flyer", (side*2.27, 1.68, z), (1.02, 1.45, .04),
+                    "Poster" + ("GhostNotes", "DeathSquad", "Rudiments", "Metronomes")[i], yaw=90*side, glow=.34)
+            neon(s, hall, (side*2.22, 1.6, z+.96), (.06, 2.76, .06), color)
+            s.light("Neon wash", hall, (side*1.94, 2.48, z), "Point", color, 16, 4, fog=0)
+    for z in (4.5, 7.75, 10.5):
+        neon(s, hall, (0, 3.18, z), (1.14, .07, .13), HONEY, 1.7)
+        s.light("Hall lamp", hall, (0, 2.6, z), "Point", (1, .68, .46), 20, 4.5, fog=0)
+    s.light("Front hall", hall, (0, 2.07, 3.27), "Point", (1, .82, .71), 14, 5, fog=0)
+    s.light("Porch light", hall, (.1, 2.25, .12), "Point", (1, .85, .71), 20, 4, fog=0)
+    s.light("Streetcar reflection", hall, (-.8, 2.12, -2.45), "Point", (.22, .63, 1), 14, 3.5, fog=0)
+    for name, role, x, z, yaw in (
+            ("Running to the doors", "Drummer", .615, 1.73, 0),
+            ("Look outside", "Bass", -.76, 1.45, 49),
+            ("Under the marquee", "Vocals", -.38, -1.28, 89),
+            ("The girl from the stop", "Own", .38, -1.28, -89)):
+        body = "Daughter_01" if role == "Own" else "Rigged"
+        actor = s.entity(name, hall, (x, 0, z), (0, yaw, 0))
+        actor.add({"Type": "VenueFigure", "As": role, "Character": "Assets/Models/People/BodyType1_"+body+".fbx",
+                   "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png"})
+    streetcar(s, hall)
 
 
 def build():
@@ -203,7 +304,7 @@ def build():
     root = s.group("Savior")
     room(s, root)
     bar(s, root)
-    street(s, root)
+    curb, exterior = street(s, root)
     m = s.group("Show", root)
     s.info(m, "Savior", "Drumsmith", room_back=-10.6, room_ceiling=5.6, half_width=8.7, desk_z=-9,
            ambient=(.031, .022, .04), fog_color=(.035, .02, .05), haze=.7, quiet_look=False)
@@ -234,6 +335,7 @@ def build():
             ("story/daybreak/8/calm", (.1, -4.47, -17.16), (0, -4.36, -14.2), 38),
             ("story/daybreak/end", (-1.45, -3.48, -21), (0, -3.14, -13.55), 42)):
         s.camera_spot(tag, m, eye, target, "Custom", fov, tag)
+    entrance(s, curb, exterior)
     return s
 
 
@@ -241,6 +343,7 @@ if __name__ == "__main__":
     os.makedirs(FOLDER, exist_ok=True)
     if "--no-art" not in sys.argv:
         sign()
+        car_signs()
     build().write(os.path.join(FOLDER, ID + ".lvl"))
     preview = "Preview.jpg" if os.path.exists(os.path.join(FOLDER, "Preview.jpg")) else None
     write_venue_json(FOLDER, "Savior", ID + ".lvl", preview=preview, ambience="Assets/Sounds/crowd.mp3")

@@ -21,6 +21,14 @@ namespace FinaleTape
             0.68f + 0.07f * stretch - 0.05f * slip };
     }
 
+    // The camera follows the drummer down the entrance hall, catches both
+    // reactions and then follows the pointing hand through the open doors.
+    inline float HallRun( float t )
+    {
+        const float u = std::clamp( t / 0.34f, 0.f, 1.f );
+        return ( 1.f - u ) * ( 1.f - u * u );
+    }
+
     inline View Sample( const Cue& cue, float t )
     {
         View shot;
@@ -124,24 +132,149 @@ namespace FinaleTape
             shot.Roll = -5.f + 8.f * rise;
             break;
         }
+        case Action::Doorway:
+        {
+            const float run = HallRun( t );
+            const float step = 20.f * run;
+            const float bounce = 1.f - Ramp( t, 0.23f, 0.36f );
+            const float arrive = Ramp( t, 0.16f, 0.46f );
+            const float push = Ramp( t, 0.58f, 0.92f );
+            shot.Eye = { -0.38f * run + 0.08f * bounce * std::sin( step ) + 0.05f * push,
+                1.36f + 0.11f * bounce * std::cos( 2.f * step ) + 0.16f * arrive,
+                3.80f + 5.9f * run - 1.34f * arrive - 1.89f * push };
+            shot.Target = { 0.52f * run - 0.08f * arrive + 0.08f * push,
+                1.08f + 0.40f * arrive + 0.14f * push, -1.12f + 6.f * run };
+            shot.Fov = 60.f + 6.f * arrive - 15.f * push;
+            shot.Roll = 5.f * bounce * std::sin( step ) - 4.f * arrive + 5.f * push;
+            shot.Lead = 0.16f;
+            break;
+        }
+        case Action::HoodSelfie:
+        {
+            // In the phone's frame, +Z looks back at the singer. Start low on the
+            // mic, find the face, then lose the horizon for a beat in the wind.
+            const float lift = Ramp( t, 0.03f, 0.18f );
+            const float gust = Ramp( t, 0.54f, 0.59f ) - Ramp( t, 0.60f, 0.74f );
+            const float settle = Ramp( t, 0.74f, 0.93f );
+            shot.Eye = { 0.f, 0.f, 0.f };
+            shot.Target = { -0.14f + 0.03f * lift - 0.06f * gust, -0.13f + 0.16f * lift + 0.12f * gust, 0.64f };
+            shot.Roll = 5.f - 8.f * lift + 12.f * gust + 5.f * settle;
+            shot.Fov = 68.f;
+            shot.Lead = 0.55f;
+            shot.Exposure = -1.25f;
+            break;
+        }
         }
         // Small changes of grip under the bigger gestures. No accumulated time or noise
         // state. A seek straight into the laugh must find the hand under the same lens.
         const float phase = 2.7f * static_cast<int>( cue.Bit );
-        const float seconds = cue.Bit == Action::StickCheck ? 1.6f : cue.Bit == Action::Soundcheck ? 3.21f
+        const float seconds = cue.Bit == Action::Doorway ? 6.41f : cue.Bit == Action::HoodSelfie ? 9.4f :
+            cue.Bit == Action::StickCheck ? 1.6f : cue.Bit == Action::Soundcheck ? 3.21f
             : cue.Bit == Action::CrashIn ? 2.3f : cue.Bit == Action::PoolDare || cue.Bit == Action::LastCup ? 2.9f : 4.5f;
         const float s = t * seconds;
-        if( cue.Bit != Action::PileIn )
+        if( cue.Bit != Action::PileIn && cue.Bit != Action::HoodSelfie && cue.Bit != Action::Doorway )
             shot.Eye += Vector3( 0.025f * std::sin( 4.5f * s + phase ), 0.018f * std::sin( 8.7f * s ), 0.f );
         shot.Target += Vector3( 0.024f * std::sin( 5.2f * s + phase ), 0.019f * std::sin( 7.4f * s + phase ), 0.f );
         shot.Roll += 1.18f * std::sin( 3.8f * s + phase ) + 0.36f * std::sin( 11.2f * s );
         return shot;
     }
 
-    // Only change the upper body. Keep each seat's hip height, feet and knee poles.
+    inline void DoorwayPose( int member, float t, Performer::Pose& pose )
+    {
+        if( member == VenueData::Drums )
+        {
+            // Six footfalls. Derive the stride from distance so the feet slow
+            // with the body. Pivot toward the phone on the last footfall.
+            const float remaining = HallRun( t ) * 5.48f;
+            const float phase = glm::radians( 1080.f ) * remaining / 5.48f;
+            const float stride = 1.f - Ramp( t, 0.24f, 0.35f );
+            const float turn = Ramp( t, 0.29f, 0.43f );
+            const float gasp = Ramp( t, 0.36f, 0.46f );
+            const float yaw = -180.f + 136.f * turn;
+            const float angle = glm::radians( yaw );
+            const float wave = std::cos( phase );
+            pose.Heading = yaw;
+            pose.Offset = { 0.f, 0.065f * stride * wave * wave, remaining };
+            pose.Crouch = 0.12f * stride + 0.08f * gasp;
+            pose.Lean = 18.f * stride + 14.f * gasp;
+            pose.HeadTurn = 34.f * ( Ramp( t, 0.22f, 0.30f ) - turn ) + 9.f * gasp;
+            pose.Nod = -pose.Lean - 6.f * gasp;
+            pose.HeadTilt = 5.f * gasp;
+            pose.Mouth = 0.3f + 0.68f * gasp;
+            for( int i : { 0, 1 } )
+            {
+                const float s = i ? 1.f : -1.f;
+                const float lift = std::max( 0.f, s * wave ) * stride;
+                const float swing = s * std::sin( phase ) * stride;
+                auto& foot = pose.Legs[i];
+                foot.Reach = true;
+                foot.Yaw = yaw;
+                foot.Target = { s * 0.15f * std::cos( angle ), 0.27f * lift,
+                    remaining + 0.37f * swing - s * 0.15f * std::sin( angle ) };
+                foot.Pole = { std::sin( angle ), 0.4f, std::cos( angle ) };
+                foot.Toe = 32.f * lift;
+                pose.Arms[i] = { 6.f + 41.f * swing, 12.f + 14.f * gasp, 24.f + 58.f * stride };
+            }
+        }
+        else if( member == VenueData::Bass )
+        {
+            // Turn to the late arrival with an open mouth. Leave the finger
+            // pointing out into the street even when the head turns back.
+            const float notice = Ramp( t, 0.10f, 0.32f );
+            const float point = Ramp( t, 0.24f, 0.40f ) - Ramp( t, 0.63f, 0.74f );
+            const float glance = Ramp( t, 0.52f, 0.65f );
+            pose.Lean = 8.f + 11.f * point;
+            pose.HeadTurn = 54.f - 67.f * notice + 65.f * glance;
+            pose.HeadTilt = 12.f * point;
+            pose.Nod = -10.f - pose.Lean;
+            pose.Mouth = 0.14f + 0.86f * notice;
+            auto& hand = pose.Arms[1];
+            hand.Reach = hand.FollowReach = true;
+            hand.Grip = 0.93f;
+            hand.Point = true;
+            hand.Pole = { 0.f, -1.f, 0.3f };
+            hand.Target = { 0.37f + 0.44f * point, 0.94f + 0.38f * point, 0.25f - 0.30f * point };
+            hand.Fingers = { 1.f, 0.25f, -0.10f };
+            hand.Palm = { 0.f, -1.f, 0.f };
+        }
+        else if( member == VenueData::Vocals || member == -1 )
+        {
+            const bool singer = member == VenueData::Vocals;
+            const float close = Ramp( t, singer ? 0.58f : 0.64f, 0.96f );
+            pose.Bow = 11.f * close;
+            pose.Lean = 4.f + 12.f * close;
+            pose.HeadTilt = 12.f * close;
+            pose.Nod = ( singer ? 4.f : -7.f ) - pose.Bow - pose.Lean;
+            // Their palms meet halfway across the 76 cm gap. Anchor the
+            // clasp in front of the couple as their shoulders come forward.
+            auto& hand = pose.Arms[singer ? 0 : 1];
+            const float side = singer ? -1.f : 1.f;
+            hand.Reach = true;
+            hand.Target = { side * 0.23f, 1.04f + 0.14f * close - side * 0.035f, 0.365f };
+            hand.Pole = { side * 0.4f, -1.f, 0.f };
+            hand.Fingers = { 0.f, 0.f, 1.f };
+            hand.Palm = { 0.f, side, 0.f };
+            hand.Grip = 0.4f;
+        }
+    }
+
     inline void Pose( Action bit, int member, float t, Performer::Pose& pose )
     {
-        if( bit == Action::KneeDrums && member == VenueData::Bass )
+        if( bit == Action::Doorway )
+        {
+            DoorwayPose( member, t, pose );
+        }
+        else if( bit == Action::HoodSelfie && member == VenueData::Vocals )
+        {
+            // Catch the lens, check the road on the bump, then sing straight
+            // back at the phone. Keep the moving body's stance and both grips.
+            const float look = Ramp( t, 0.05f, 0.22f ) - Ramp( t, 0.48f, 0.56f ) + Ramp( t, 0.67f, 0.80f );
+            pose.HeadTurn = -6.f - 37.f * look;
+            pose.Nod -= 13.f * look;
+            pose.HeadTilt = 6.f * look - 11.f * ( Ramp( t, 0.53f, 0.58f ) - Ramp( t, 0.59f, 0.72f ) );
+            pose.Mouth = 0.46f + 0.23f * look + 0.18f * std::sin( 47.f * t );
+        }
+        else if( bit == Action::KneeDrums && member == VenueData::Bass )
         {
             const float caught = Ramp( t, 0.27f, 0.38f );
             const float swat = Ramp( t, 0.64f, 0.77f ) - Ramp( t, 0.79f, 0.96f );

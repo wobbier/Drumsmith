@@ -97,6 +97,23 @@ class HighwayContinuity(unittest.TestCase):
                    for c in e['Components'] if c['Type'] == 'VenueFigure']
         self.assertEqual(singer['As'], 'Vocals')
 
+    def test_the_credits_lens_rides_in_the_singers_left_hand(self):
+        phone = named(self.highway, 'Singer phone')
+        singer = next(e for e in self.highway if e['GUID'] == phone['Parent'])
+        self.assertEqual(singer['Name'], 'Singer on the bonnet')
+        figure = component(singer, 'VenueFigure')
+        self.assertEqual(figure['As'], 'Vocals')
+        self.assertTrue(figure['LeftArm']['Reach'])
+        case = component(phone)
+        edge = build.add3(case['Position'], build.A.rot((0.092, -0.052, -0.012), case['Rotation']))
+        self.assertLess(math.dist(edge, figure['LeftArm']['Hand']), 0.001)
+        lens = named(self.children[phone['GUID']], 'Front lens')
+        self.assertEqual(component(lens, 'VenueCameraSpot')['Tag'], 'finale/hood-phone')
+        gate, = [e for e in self.highway if e['Name'] == singer['Name'] and e != singer]
+        self.assertEqual(component(gate, 'VenueStory')['Flag'], 'pedal_jammed')
+        self.assertIn(singer, self.descendants(gate))
+        self.assertIn('Hand mic', [e['Name'] for e in self.descendants(gate)])
+
     def test_finale_keeps_one_officer_in_the_lead_cruiser(self):
         edit = read(ASSETS / 'Progression/StoryFinale.json')
         chase = next(s for s in edit['Stops'] if s.get('Set') == 'highway-afterlife' and s.get('Song') == 1)

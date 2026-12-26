@@ -19482,6 +19482,11 @@
       1.0,
       1.0
      ]
+    },
+    {
+     "Type": "VenueSound",
+     "Flag": "campaign_finale",
+     "Sound": "Assets/Venues/StoryBasement/CreditsIntro.wav"
     }
    ]
   },

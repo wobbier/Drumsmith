@@ -1042,8 +1042,8 @@ def highway():
     s.spot(trailer_body, 'Drummer', rel(DRUM_AT, HITCH))
     # The singer leaves the wheel near the end (pedal_jammed): a mic stand jammed down on the gas
     # pedal, wedged against the seat back, and out through the window onto the bonnet, one foot on
-    # it and the other at the foot of the windscreen, leaning into the wind with a stand in both
-    # hands. The band's singer goes from the seat (their spot dropped far underground, which
+    # it and the other at the foot of the windscreen, filming with the free hand.
+    # The band's singer goes from the seat (their spot dropped far underground, which
     # Band::Carry takes as a jump, not a throw) and a figure dressed as them stands on the bonnet.
     leaves = P.clip(V, 'SingerLeavesTheWheel', 2, [P.track('Position', [(0, (0, 0, 0)), (1, (0, -4000, 0)), (2, (0, -4000, 0))])])
     # Their free hand on the wheel (BandTractor's 'Steering wheel rim', measured: the rim's
@@ -1092,11 +1092,15 @@ def highway():
     front = P.to_figure(HOOD_AT, hood_yaw, (0.14, hood_y(14.15), 14.15))
     back = P.to_figure(HOOD_AT, hood_yaw, (-0.15, 2.24, 13.12))
     # The mic in the right hand, up under the chin (about where the mouth is with the trunk bowed
-    # 40 degrees and the head up), the handle pointing back up at the lips; the left arm out wide
-    # for balance.
+    # 40 degrees and the head up), the handle pointing back up at the lips.
     mouth = (0.0, 1.0, 0.6)
     mic_hand = (0.04, 0.88, 0.72)
     aim = tuple(m - h for m, h in zip(mouth, mic_hand))
+    # Landscape, screen towards the singer. Work back from the top bezel to
+    # the near short edge of the phone so the left palm grips the case.
+    bezel = (-0.43, 1.22, 0.95)
+    phone_turn = look_rotation(bezel, (0.0, 1.12, 0.52))
+    phone_hand = add3(bezel, A.rot((0.092, -0.052, -0.012), phone_turn))
     surfing = P.between(s, tractor, 'Singer on the bonnet', 'pedal_jammed', None, 0.01)
     # Riding the bonnet: on the tractor's bumps (its TractorBumps loop, the same 300 frames from
     # the start) the body is thrown off its planted feet (Offset moves the hips and all above;
@@ -1111,11 +1115,13 @@ def highway():
     sway = [(k * 50 + df, v) for k in range(6) for df, v in ((0, 0.0), (17, -2.5), (33, 2.0))] + [(BUMPS, 0.0)]
     ride_clip = P.clip(V, 'BonnetRide', BUMPS, [P.ftrack('Offset', bob), P.ftrack('Lean', gust, 'SmoothStep'), P.ftrack('Side', sway, 'SmoothStep')])
     singer = P.actor(s, surfing, 'Singer on the bonnet', 'Rigged', '01_A', rel(HOOD_AT, TRACTOR_MID), hood_yaw, 'Standing', motion=ride_clip, dress='Vocals',
-                     Crouch=0.2, Bow=30.0, Lean=26.0, Nod=-35.0, Mouth=0.65,
+                     Crouch=0.2, Bow=30.0, Lean=26.0, Nod=-35.0, HeadTurn=-22.0, Mouth=0.65,
                      RightLeg=P.leg(foot=front, knee=(0.25, 0.4, 1)),
                      LeftLeg=P.leg(toe=55.0, foot=back, knee=(-0.2, -0.3, 1)),
                      RightArm=P.arm(hand=mic_hand, pole=(1, -1, 0), fingers=(-0.79, 0.47, 0.4), palm=(-0.61, -0.61, -0.51), grip=0.9),
-                     LeftArm=P.arm(hand=(-0.72, 0.95, 0.2), pole=(-0.3, -1, -0.5), fingers=(-1, 0, 0.2), palm=(0, -1, 0), grip=0.2))
+                     LeftArm=P.arm(hand=phone_hand, pole=(-0.35, -1, -0.3), grip=0.62,
+                                   fingers=A.rot((-0.26, 0.76, -0.86), phone_turn),
+                                   palm=A.rot((-0.85, -0.25, 0.49), phone_turn)))
     head_bang(singer, 8.0, 0.5)
     # (The band's own hand mic: a handle and a ball grille 11 cm up it.)
     mic = s.entity('Hand mic', surfing, rel(add3(HOOD_AT, P_rot(mic_hand, hood_yaw)), TRACTOR_MID), stand_turn(P_rot(aim, hood_yaw)))
@@ -1472,6 +1478,19 @@ def highway():
     # composition at the handoff and keep the camera locked through the last frame.
     lay = CRASH_LYING['drummer'][2] + SLEW_YAW        # the drummer's body, turned with the road
     shot(s, marks, 'bodies', beside_hand(hand, lay, 1.5, 1.1, 0.5), hand, 34, 8.55, focus=True, calm=True, end=hand_match(hand, lay))
+    # Keep the lens, phone and singer together on the moving tractor. The
+    # credits look out of this marker, with the whole device behind the lens.
+    phone = s.entity('Singer phone', singer, bezel, phone_turn)
+    s.camera_spot('Front lens', phone, (-0.068, 0, 0), (-0.068, 0, 1), 'Custom', 68, 'finale/hood-phone')
+    s.box('Phone case', phone, (0, -0.037, -0.013), (0.184, 0.096, 0.014), (0.045, 0.065, 0.10),
+          metallic=0.35, rough=0.32, shadows=False)
+    s.box('Phone screen', phone, (0, -0.037, -0.005), (0.172, 0.084, 0.002), (0.07, 0.14, 0.2),
+          emissive=(0.12, 0.29, 0.54), shadows=False)
+    s.box('Recording', phone, (-0.073, -0.037, -0.003), (0.013, 0.013, 0.002), (1, 0.03, 0.01),
+          emissive=(2, 0.02, 0.01), shape='Sphere', shadows=False)
+    for i in range(2):
+        s.box(f'Phone camera {i}', phone, (-0.071 + i * 0.026, -0.009, -0.022), (0.022, 0.005, 0.022),
+              (0.16, 0.24, 0.31), rot=(90, 0, 0), shape='Cylinder', metallic=0.8, rough=0.2, shadows=False)
     write(s, V, 'The Highway')
 
 

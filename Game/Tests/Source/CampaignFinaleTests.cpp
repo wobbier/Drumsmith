@@ -129,6 +129,31 @@ TEST_CASE( "Campaign finale: the camera settles at song start even on a longer r
 }
 
 
+TEST_CASE( "Campaign finale: pre-roll cuts keep their real duration through a seek" )
+{
+    const Progression campaign( Bookings() );
+    PlayerProfile profile( "" );
+    CampaignFinale edit;
+    std::string problem;
+    auto data = CutList();
+    data["LeadIn"] = 6.;
+    auto& shots = data["Stops"][0]["Shots"];
+    shots[0]["At"] = -6.;
+    shots.insert( shots.begin() + 1, json{ { "At", -2. }, { "Tag", "mic" }, { "Credit", "one" } } );
+    shots.insert( shots.begin() + 2, json{ { "At", 0. }, { "Tag", "kit" } } );
+    REQUIRE( edit.Parse( data, 60., campaign, profile, problem ) );
+    CHECK( edit.At( 5. ).Picture->Tag == "kit" );
+    CHECK( edit.At( 5. ).Progress == doctest::Approx( 0.5 ) );
+    CHECK( edit.At( -1. ).Picture->Tag == "mic" );
+    CHECK( edit.At( -1. ).Opacity == 1.f );
+    CHECK( edit.At( -4. ).Progress == doctest::Approx( 0.5 ) );
+    CHECK( edit.At( 0. ).Progress == 0.f );
+    SUBCASE( "early start" ) { shots[0]["At"] = -7.; }
+    SUBCASE( "flag in a close-up" ) { shots[1]["Land"] = "light"; }
+    CHECK_FALSE( edit.Parse( data, 60., campaign, profile, problem ) );
+}
+
+
 TEST_CASE( "Campaign finale: broken edits fail before a room changes" )
 {
     const Progression campaign( Bookings() );
@@ -163,7 +188,7 @@ TEST_CASE( "Campaign finale: broken edits fail before a room changes" )
 }
 
 
-TEST_CASE( "Campaign finale: tapes keep the original mark and cannot carry a card" )
+TEST_CASE( "Campaign finale: an ordinary tape keeps the original mark and cannot carry a card" )
 {
     auto bookings = Bookings();
     bookings["Sets"][1]["Id"] = "s09-drive-in";
@@ -257,6 +282,32 @@ TEST_CASE( "Campaign finale: the camera and singer's grip stay together through 
 }
 
 
+TEST_CASE( "Savior: the drummer reaches the doors before the camera follows the pointing hand" )
+{
+    using namespace FinaleTape;
+    Performer::Pose start, meet, point, lean, girl;
+    DoorwayPose( VenueData::Drums, 0.f, start );
+    DoorwayPose( VenueData::Drums, 0.47f, meet );
+    DoorwayPose( VenueData::Bass, 0.47f, point );
+    DoorwayPose( VenueData::Vocals, 0.98f, lean );
+    DoorwayPose( -1, 0.98f, girl );
+    CHECK( start.Offset.z - meet.Offset.z > 5.f );
+    CHECK( std::abs( meet.Heading ) < 90.f );
+    CHECK( meet.Mouth > 0.9f );
+    CHECK( point.Mouth > 0.9f );
+    CHECK( point.Arms[1].Point );
+    CHECK( point.Arms[1].Reach );
+    CHECK( point.Arms[1].Grip > 0.8f );
+    CHECK( lean.Bow > 0.f );
+    CHECK( girl.Bow > 0.f );
+    CHECK( lean.Arms[0].Reach );
+    CHECK( girl.Arms[1].Reach );
+    CHECK( lean.Arms[0].Target.z + girl.Arms[1].Target.z == doctest::Approx( 0.73f ) );
+    DoorwayPose( VenueData::Vocals, 0.47f, lean );
+    CHECK( lean.Bow == 0.f );
+}
+
+
 TEST_CASE( "Backyard party: the splash, toast and jump land on their camera cues even when scrubbed" )
 {
     using namespace FinaleTape;
@@ -334,6 +385,7 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     Progression campaign( json::parse( rooms ) );
     campaign.LoadStory( json::parse( story ) );
     PlayerProfile profile( "" );
+    profile.PlayerLook.Name = "Jo";
     profile.BandMembers["bass"] = "jules";
     profile.MemberLooks["jules"].Name = "Mina";
     profile.BandMembers["keys"] = "dee";
@@ -341,7 +393,8 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     profile.MemberLooks["kit"].Name = "Vera";
     CampaignFinale edit;
     std::string problem;
-    REQUIRE( edit.Parse( json::parse( file ), 0., campaign, profile, problem ) );
+    auto data = json::parse( file );
+    REQUIRE( edit.Parse( data, 0., campaign, profile, problem ) );
     size_t i = 0;
     size_t tier = 0;
     for( const auto& booking : campaign.StorySets() )
@@ -386,6 +439,9 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     CHECK( road.Stage.Flags.count( "cop_radio" ) == 1 );
     CHECK( road.Stage.Flags.count( "pedal_jammed" ) == 1 );
     CHECK( edit.At( 160. ).Picture->Tag == "story/hood_surf" );
+    REQUIRE( edit.At( 160. ).Picture->Tape );
+    CHECK( edit.At( 160. ).Picture->Tape->Bit == FinaleTape::Action::HoodSelfie );
+    CHECK( edit.At( 160. ).Opacity == 1.f );
     CHECK( edit.At( 160. ).Picture->Name == "Vera" );
     CHECK( edit.At( 160. ).Picture->Member == VenueData::Vocals );
     CHECK_FALSE( road.Stage.Has( "wreck" ) );
@@ -399,14 +455,26 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     CHECK_FALSE( heaven.Stage.Has( "fell" ) );
     const auto& basement = edit.Stops().front().Stage;
     CHECK_FALSE( basement.Has( "tv_off" ) );
-    CHECK( edit.At( -2. ).Picture->Tag == "story/campaign_finale" );
-    CHECK( edit.LeadInSeconds() == 8. );
-    CHECK( edit.At( -8. ).Progress == 0.f );
-    CHECK( edit.At( -4. ).Progress == doctest::Approx( 0.5 ) );
-    CHECK( edit.At( 0. ).Progress == 1.f );
-    CHECK( edit.At( 3.62 ).Picture->Tag == "finale/tally" );
-    CHECK( edit.At( 3.62 ).Picture->Focus > 0.f );
-    CHECK( edit.At( 6.06 ).Opacity == 1.f );
+    CHECK( edit.LeadInSeconds() == 12. );
+    CHECK( edit.At( -12. ).Picture->Tag == "story/campaign_finale" );
+    CHECK( edit.At( -12. ).Progress == 0.f );
+    CHECK( edit.At( -9.25 ).Progress == doctest::Approx( 0.5 ) );
+    CHECK( edit.At( -6. ).Picture->Tag == "finale/earbuds" );
+    CHECK( edit.At( -3. ).Picture->Name == "Take one" );
+    CHECK( edit.At( -2.2 ).Opacity == 1.f );
+    CHECK( edit.At( -2. ).Picture->Tag == "finale/tally" );
+    CHECK( edit.At( 0. ).Progress == 0.f );
+    CHECK( edit.At( 0. ).Picture->Focus > 0.f );
+    CHECK( edit.At( 3.62 ).Picture->Tag == "couch-corner" );
+    for( double t : { 1., 1.99, 2., 6.05, 6.06, 8. } )
+    {
+        CHECK( edit.At( t ).Picture->Label == "A GAME BY" );
+        CHECK( edit.At( t ).Picture->Name == "Mitch Andrews" );
+        CHECK( edit.At( t ).Opacity == 1.f );
+    }
+    CHECK( edit.At( 12. ).Picture->Label == "DRUMS" );
+    CHECK( edit.At( 12. ).Picture->Name == "Jo" );
+    CHECK( edit.At( 12. ).Opacity == 1.f );
     REQUIRE( basement.Moments.size() >= 2 );
     CHECK( basement.Moments[0].Flags.count( "campaign_finale" ) == 1 );
     CHECK( basement.Moments[1].Flags.count( "tape_rolling" ) == 1 );
@@ -426,13 +494,18 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     // No guitarist in this save. The food court still gets its original shot.
     CHECK( edit.At( 116. ).Picture->Tape == nullptr );
     CHECK( edit.At( 116. ).Picture->Tag == "over-the-kit" );
+    REQUIRE( edit.At( 124. ).Picture->Tape );
+    CHECK( edit.At( 124. ).Picture->Tape->Bit == FinaleTape::Action::Doorway );
+    CHECK( edit.At( 124. ).Picture->Tag == "finale/streetcar" );
+    CHECK( edit.At( 128. ).Picture->Tag == "finale/dawn" );
+    CHECK( edit.At( 119. ).Picture->Tag == "story/two_umbrellas" );
     CHECK( edit.At( 139. ).Picture->Member == VenueData::Keys );
     CHECK_FALSE( edit.At( 139. ).Picture->Name.empty() );
-    // The credits stay at full strength through the faster stadium cuts.
+    // Leave the stadium open until the special thanks.
     for( double t : { 207., 209.27, 210.85, 210.86, 210.87, 212.47, 214.06, 214.9 } )
     {
-        CHECK( edit.At( t ).Picture->Name == "Mitch Andrews" );
-        CHECK( edit.At( t ).Opacity == 1.f );
+        CHECK( edit.At( t ).Picture->Name.empty() );
+        CHECK( edit.At( t ).Opacity == 0.f );
     }
     for( double t : { 216.5, 217.27, 218.87, 220.43, 220.44, 220.45, 223.64, 224.5 } )
     {
@@ -452,4 +525,17 @@ TEST_CASE( "Campaign finale: every booked venue in order, saved cast and a quiet
     CHECK_FALSE( stage.Has( "hud_decays" ) );
     CHECK_FALSE( stage.Has( "wormhole" ) );
     CHECK( stage.Has( "fifth_ring_armed" ) );
+
+    const int truck = edit.StopAt( 160. );
+    profile.BandMembers.erase( "vocals" );
+    REQUIRE( edit.Parse( data, 0., campaign, profile, problem ) );
+    CHECK( edit.At( 124. ).Picture->Tape == nullptr );
+    CHECK( edit.At( 124. ).Picture->Tag == "finale/streetcar" );
+    CHECK( edit.At( 160. ).Picture->Tape == nullptr );
+    CHECK( edit.At( 160. ).Picture->Tag == "story/hood_surf" );
+    CHECK( edit.At( 160. ).Opacity == 0.f );
+    auto& phone = data["Stops"][truck]["Shots"][0];
+    REQUIRE( phone.at( "Tape" ) == "hood-selfie" );
+    phone["Seat"] = "bass";
+    CHECK_FALSE( edit.Parse( data, 0., campaign, profile, problem ) );
 }

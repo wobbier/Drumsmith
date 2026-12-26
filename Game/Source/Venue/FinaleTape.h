@@ -7,7 +7,7 @@
 // performer space (+Z forward, +X their right). Camera and actors share the cut clock.
 namespace FinaleTape
 {
-    enum class Action { KneeDrums, PileIn, PoolDare, LastCup, CrashIn, Soundcheck, StickCheck };
+    enum class Action { KneeDrums, PileIn, PoolDare, LastCup, CrashIn, Soundcheck, StickCheck, HoodSelfie, Doorway };
 
     struct Cue
     {
@@ -25,7 +25,9 @@ namespace FinaleTape
         { Action::LastCup, "last-cup", "Gig/backyard-party", "tournament", VenueData::Bass },
         { Action::CrashIn, "crash-in", "Gig/backyard-party", "drum-stool", VenueData::Drums },
         { Action::Soundcheck, "soundcheck", "s08-food-court", "over-the-kit", VenueData::Guitar },
-        { Action::StickCheck, "stick-check", "s09-drive-in", "kit-and-pads", VenueData::Drums }
+        { Action::Doorway, "doorway", "s08b-savior", "finale/streetcar", VenueData::Bass },
+        { Action::StickCheck, "stick-check", "s09-drive-in", "kit-and-pads", VenueData::Drums },
+        { Action::HoodSelfie, "hood-selfie", "highway-afterlife", "story/hood_surf", VenueData::Vocals }
     };
 
     struct View

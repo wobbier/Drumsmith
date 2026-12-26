@@ -1,6 +1,6 @@
 {
   "Duration": 257.904,
-  "LeadIn": 8.0,
+  "LeadIn": 12.0,
   "Credits": {
     "take": { "Label": "THE BASEMENT", "Name": "Take one" },
     "creator": { "Label": "A GAME BY", "Name": "Mitch Andrews" },
@@ -17,17 +17,20 @@
       "Set": "s01-basement",
       "Through": 0,
       "Shots": [
-        { "At": 0, "Land": "campaign_finale" },
-        { "At": 2.00, "Tag": "finale/earbuds", "Focus": 0.75, "Right": true },
-        { "At": 3.62, "Tag": "finale/tally", "Land": "tape_rolling", "Focus": 1.03, "Credit": "take" },
-        { "At": 6.06, "Tag": "finale/first-bucket", "Focus": 0.74, "Credit": "take" },
-        { "At": 8.31, "Seat": "drums", "Label": "DRUMS", "Right": true }
+        { "At": -12.00, "Land": "campaign_finale" },
+        { "At": -6.50, "Tag": "finale/earbuds", "Focus": 0.75, "Right": true },
+        { "At": -4.50, "Tag": "finale/first-bucket", "Focus": 0.74, "Credit": "take" },
+        { "At": -2.20, "Tag": "finale/tally", "Focus": 1.03, "Credit": "take" },
+        { "At": 0, "Tag": "finale/tally", "Land": "tape_rolling", "Focus": 1.03, "Credit": "creator" },
+        { "At": 2.00, "Tag": "couch-corner", "Credit": "creator" },
+        { "At": 6.06, "Tag": "over-the-shoulder", "Credit": "creator" },
+        { "At": 9.10, "Seat": "drums", "Label": "DRUMS", "Right": true }
       ]
     },
     {
       "Hideout": "basement",
       "Shots": [
-        { "At": 16.35, "Tag": "hideout/collection" }
+        { "At": 17.14, "Tag": "hideout/collection" }
       ]
     },
     {
@@ -112,7 +115,8 @@
       "Through": 0,
       "Shots": [
         { "At": 118.06, "Land": "two_umbrellas" },
-        { "At": 122.88, "Land": "daybreak" }
+        { "At": 121.27, "Tag": "finale/streetcar", "Tape": "doorway" },
+        { "At": 127.68, "Tag": "finale/dawn", "Land": "daybreak" }
       ]
     },
     {
@@ -142,7 +146,7 @@
       "Song": 1,
       "Flags": ["cop_radio", "pedal_jammed"],
       "Shots": [
-        { "At": 155.36, "Seat": "vocals", "Label": "VOCALS", "Land": "hood_surf" },
+        { "At": 155.36, "Seat": "vocals", "Label": "VOCALS", "Land": "hood_surf", "Tape": "hood-selfie" },
         { "At": 164.76, "Tag": "own/drums_and_pursuit", "Land": "ramp_ahead" },
         { "At": 166.00, "Tag": "own/chase_bumper", "Right": true },
         { "At": 167.56, "Land": "cop_nods" },
@@ -188,11 +192,11 @@
     {
       "Set": "s12-stadium",
       "Shots": [
-        { "At": 206.07, "Tag": "open-roof", "Credit": "creator" },
-        { "At": 209.27, "Tag": "upper-crane", "Credit": "creator" },
-        { "At": 210.86, "Tag": "upper-deck-phones", "Land": "upper_deck_lit", "Credit": "creator" },
-        { "At": 212.47, "Tag": "desk-long", "Credit": "creator" },
-        { "At": 214.06, "Tag": "sticks", "Credit": "creator" },
+        { "At": 206.07, "Tag": "open-roof" },
+        { "At": 209.27, "Tag": "upper-crane" },
+        { "At": 210.86, "Tag": "upper-deck-phones", "Land": "upper_deck_lit" },
+        { "At": 212.47, "Tag": "desk-long" },
+        { "At": 214.06, "Tag": "sticks" },
         { "At": 215.65, "Tag": "loonie-swing", "Land": "loonie_on_screen", "Credit": "thanks", "Right": true },
         { "At": 217.27, "Tag": "stands-dialogue", "Credit": "thanks", "Right": true },
         { "At": 218.87, "Tag": "barricade-mug", "Credit": "thanks", "Right": true },

@@ -94,8 +94,12 @@
     <div id="album-actions" nav-scope data-if="credits_playing && credits_continue && !paused">
         <button id="finale-continue" autofocus data-event-click="finale_continue">Continue</button>
     </div>
-    <div id="debug-panel" data-if="!credits_playing && debug && playing && !finished">
-        <div class="debug-row">
+    <div id="debug-panel" data-if="debug && playing && !finished && !credits_holding" data-class-credits="credits_playing">
+        <div class="debug-row" data-if="credits_playing">
+            <span class="debug-title">CREDITS (F8)</span>
+            <span class="debug-clock">{{song_clock}}</span>
+        </div>
+        <div class="debug-row" data-if="!credits_playing">
             <span class="debug-title">DEBUG (F8)</span>
             <button class="debug-toggle" data-class-on="debug_nofail" data-event-click="debug_nofail">No fail: {{debug_nofail ? 'ON' : 'OFF'}}</button>
             <button class="debug-toggle" data-class-on="debug_autoplay > 0" data-event-click="debug_autoplay">{{guitar ? 'Drums auto' : 'Autoplay'}}: {{debug_autoplay_label}}</button>
