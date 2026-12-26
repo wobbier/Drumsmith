@@ -339,7 +339,7 @@ def build():
     couple.add({'Type': 'Sequence', 'Clip': motion['Sway'], 'PlayOnStart': True, 'Loop': True, 'Speed': 1.0,
                 'Bindings': [{'Slot': 'Body', 'Target': body.guid}]})
     cast.dance(s, body)
-    s.light('Faces over the parquet', g, (-1.5, 2.46, -1.1), 'Point', (1, .73, .46), 14, 4.1, fog=.12)
+    s.light('Faces over the parquet', g, (-.22, 2.27, -1.38), 'Point', (1, .83, .66), 8.4, 3.4, fog=.12)
     s.light('A light finds them on the floor', g, (0, CEIL - .1, 0), 'Spot', WARM, 260, 6, rot=(90, 0, 0), inner=12, outer=26)
     # Her good shoes under the empty chair, in the light they just left.
     g = s.story('Her shoes under the empty chair', story, 'shoes_by_chair', True, .6, (EMPTY_CHAIR[0], 0, EMPTY_CHAIR[1]))
@@ -366,7 +366,7 @@ def build():
     model('His tie on the corner', g, models['Tie'], (tx, 0, tz), PIANO[2])
     nx, _, nz = rot_y((-.5, 0, .08), PIANO[2])
     model('Napkin requests', g, models['Napkins'], (nx, 0, nz), PIANO[2] + 10)
-    s.light('Picture light on the piano', g, (5.4 - PIANO[0], CEIL - .1 - 1.3, .4 - PIANO[1]), 'Spot', WARM, 190, 6.5,
+    s.light('Picture light on the piano', g, (5.4 - PIANO[0], CEIL - .1 - 1.3, .4 - PIANO[1]), 'Spot', WARM, 102, 6.5,
             rot=look_rotation((5.4, CEIL - .1, .4), (PIANO[0], 1.65, PIANO[1])), inner=8, outer=17)
 
     # ---- story: family_on_floor ----------------------------------------------------------------------------
@@ -393,7 +393,7 @@ def build():
     s.light('Behind the bar', lamps, (X0 + .9, 2.4, -12.3), 'Point', AMBER, 40, 4.5)
     s.light('Exit green', lamps, (-3.2, 2.4, Z0 + .3), 'Point', (.3, 1, .5), 6, 2.5)
     s.light('Memorial candles', lamps, (MEMORIAL[0] + .15, 1.2, MEMORIAL[1] - .2), 'Point', (1, .62, .3), 9, 2.6)
-    s.light('Piano sconces', lamps, (PIANO[0] - .5, 1.35, PIANO[1] - .5), 'Point', (1, .7, .4), 10, 2.8)
+    s.light('Piano sconces', lamps, (PIANO[0] - .5, 1.35, PIANO[1] - .5), 'Point', (1, .7, .4), 5, 2.8)
     s.light('Window spill', lamps, (X1 - .5, 2.2, -11.4), 'Point', (.4, .5, .9), 8, 4.5)
     s.light('Warm house light over the family table', lamps, (-6.3, CEIL - .2, -1.5), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)
     s.light('Warm house light, east tables', lamps, (6.6, CEIL - .2, -6.4), 'Spot', WARM, 74, 8, rot=(90, 0, 0), inner=35, outer=72)

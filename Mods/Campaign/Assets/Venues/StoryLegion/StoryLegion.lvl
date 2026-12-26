@@ -6867,9 +6867,9 @@
     {
      "Type": "Transform",
      "Position": [
-      -1.5,
-      2.46,
-      -1.1
+      -0.22,
+      2.27,
+      -1.38
      ],
      "Rotation": [
       0.0,
@@ -6887,11 +6887,11 @@
      "LightType": "Point",
      "Color": [
       1.0,
-      0.73,
-      0.46
+      0.83,
+      0.66
      ],
-     "Intensity": 14.0,
-     "Range": 4.1,
+     "Intensity": 8.4,
+     "Range": 3.4,
      "VolumetricMultiplier": 0.12
     }
    ]
@@ -7413,7 +7413,7 @@
       0.78,
       0.52
      ],
-     "Intensity": 190.0,
+     "Intensity": 102.0,
      "Range": 6.5,
      "InnerConeAngle": 8.0,
      "OuterConeAngle": 17.0
@@ -7709,13 +7709,13 @@
     {
      "Type": "Transform",
      "Position": [
-      -1.2,
+      -2.55,
       0.0,
-      1.9
+      2.1
      ],
      "Rotation": [
       0.0,
-      170.0,
+      158.0,
       0.0
      ],
      "Scale": [
@@ -8341,7 +8341,7 @@
       0.7,
       0.4
      ],
-     "Intensity": 10.0,
+     "Intensity": 5.0,
      "Range": 2.8
     }
    ]
@@ -25204,9 +25204,9 @@
     {
      "Type": "Transform",
      "Position": [
-      -1.2,
+      -0.66,
       0.0,
-      1.53
+      2.56
      ],
      "Rotation": [
       0.0,
@@ -25236,7 +25236,7 @@
      "Position": [
       1.28,
       0.0,
-      1.7
+      2.36
      ],
      "Rotation": [
       0.0,
@@ -25473,13 +25473,13 @@
     {
      "Type": "Transform",
      "Position": [
-      2.26,
+      2.92,
       0.0,
-      0.88
+      0.61
      ],
      "Rotation": [
       0.0,
-      -114.0,
+      -109.0,
       0.0
      ],
      "Scale": [
@@ -25831,9 +25831,9 @@
     {
      "Type": "Transform",
      "Position": [
-      -2.32,
+      -2.45,
       0.0,
-      1.14
+      1.19
      ],
      "Rotation": [
       0.0,
@@ -26002,7 +26002,45 @@
    ]
   },
   {
-   "GUID": "4b3db2e4660b3d0a",
+   "GUID": "04c24d56801d05b8",
+   "Name": "Light on the faces",
+   "DestroyOnLoad": true,
+   "Parent": "46eb54a3884181d4",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.08,
+      1.97,
+      -0.82
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.96,
+      0.77,
+      0.62
+     ],
+     "Intensity": 3.42,
+     "Range": 3.62,
+     "VolumetricMultiplier": 0.06
+    }
+   ]
+  },
+  {
+   "GUID": "267cc3d298ebd926",
    "Name": "Last light",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -26042,7 +26080,7 @@
    ]
   },
   {
-   "GUID": "2b7634782a8b8873",
+   "GUID": "6e6e3b0e2ab48d5a",
    "Name": "cutaway/nave",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26074,7 +26112,7 @@
    ]
   },
   {
-   "GUID": "78af1500da293393",
+   "GUID": "6ce1d7cca1df574a",
    "Name": "cutaway/bell-tower",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26106,7 +26144,7 @@
    ]
   },
   {
-   "GUID": "0849f65ec39c43be",
+   "GUID": "02394e3b22656e9d",
    "Name": "cutaway/roses",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26138,7 +26176,7 @@
    ]
   },
   {
-   "GUID": "215167b662bb4148",
+   "GUID": "61dc804d8fbb9256",
    "Name": "cutaway/churchyard",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26170,7 +26208,7 @@
    ]
   },
   {
-   "GUID": "28d4405877cd2ad5",
+   "GUID": "3a98301b3e7b61f1",
    "Name": "story/service/8/leadl/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26202,7 +26240,7 @@
    ]
   },
   {
-   "GUID": "5aa18879a1784452",
+   "GUID": "597c262317400be9",
    "Name": "story/service/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26234,7 +26272,7 @@
    ]
   },
   {
-   "GUID": "5cba49e12946a050",
+   "GUID": "270a4475fe695f3e",
    "Name": "story/last_roses/6/leadl/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26266,7 +26304,7 @@
    ]
   },
   {
-   "GUID": "152be6246e1d32f3",
+   "GUID": "3a14f377d74eb1d1",
    "Name": "story/last_roses/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26298,7 +26336,7 @@
    ]
   },
   {
-   "GUID": "6d1cee4f0616d099",
+   "GUID": "71c658864d68116c",
    "Name": "story/churchyard/7/leadr/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26330,7 +26368,7 @@
    ]
   },
   {
-   "GUID": "5608f2b869c363ae",
+   "GUID": "1f2b59870adb173e",
    "Name": "story/churchyard/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26362,7 +26400,7 @@
    ]
   },
   {
-   "GUID": "131f47ba5bf87f4c",
+   "GUID": "6e6d100bfaddee09",
    "Name": "story/committal/9/leadr/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26394,7 +26432,7 @@
    ]
   },
   {
-   "GUID": "2a1942abad7d4edc",
+   "GUID": "25c522e9fba26f8a",
    "Name": "story/committal/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26426,7 +26464,7 @@
    ]
   },
   {
-   "GUID": "464c2a61109f6df4",
+   "GUID": "4e1850fdc8c9b793",
    "Name": "story/back_to_kit/5/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26458,7 +26496,7 @@
    ]
   },
   {
-   "GUID": "45080e8001423b29",
+   "GUID": "50149c0b4b6f233a",
    "Name": "story/back_to_kit/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26490,7 +26528,7 @@
    ]
   },
   {
-   "GUID": "25f702578838c984",
+   "GUID": "76a5fa6cedc30ff0",
    "Name": "story/remembrance/6/leadl/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26522,7 +26560,7 @@
    ]
   },
   {
-   "GUID": "0ac528e8df7b9f18",
+   "GUID": "38895865a2174c8f",
    "Name": "story/remembrance/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26554,7 +26592,7 @@
    ]
   },
   {
-   "GUID": "641e0adbef5f7131",
+   "GUID": "4ed50afeebbd2820",
    "Name": "story/winter_oaks/6/leadr/calm/lights",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26586,7 +26624,7 @@
    ]
   },
   {
-   "GUID": "0d5d1c87ded9c1b3",
+   "GUID": "563dea11f0a61007",
    "Name": "story/winter_oaks/end",
    "DestroyOnLoad": true,
    "Parent": "10b3f057346c0030",
@@ -26618,7 +26656,7 @@
    ]
   },
   {
-   "GUID": "638dba482422c47a",
+   "GUID": "14ed7b89cd8238d4",
    "Name": "Rain over the path",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -26698,7 +26736,7 @@
    ]
   },
   {
-   "GUID": "7c594330f3bb4b8b",
+   "GUID": "17cbc69cf8c82b0f",
    "Name": "Rain in the foreground",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -26778,7 +26816,7 @@
    ]
   },
   {
-   "GUID": "2b0f95486069963a",
+   "GUID": "49495d44fedd2526",
    "Name": "Rain over the umbrellas",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -26858,7 +26896,7 @@
    ]
   },
   {
-   "GUID": "29a61a3d33985688",
+   "GUID": "3e1740dc48c35d8f",
    "Name": "Rain over the stones",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -26938,7 +26976,7 @@
    ]
   },
   {
-   "GUID": "6682952c38de0a00",
+   "GUID": "44bcc605efbbb822",
    "Name": "Rain hitting the turf",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27016,7 +27054,7 @@
    ]
   },
   {
-   "GUID": "53ed5e99ef7c14d0",
+   "GUID": "54266cfec8965975",
    "Name": "Rain over the stones",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27096,7 +27134,7 @@
    ]
   },
   {
-   "GUID": "72c5215fab922eae",
+   "GUID": "0762233c3ac6d8f5",
    "Name": "Rain hitting the turf",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27174,7 +27212,7 @@
    ]
   },
   {
-   "GUID": "3a951cd50d2d106c",
+   "GUID": "5e0c03eefab45d78",
    "Name": "Standing water",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27200,10 +27238,10 @@
    ]
   },
   {
-   "GUID": "105345f9e0c374d1",
+   "GUID": "040edd022a90479c",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "3a951cd50d2d106c",
+   "Parent": "5e0c03eefab45d78",
    "Components": [
     {
      "Type": "Transform",
@@ -27241,10 +27279,10 @@
    ]
   },
   {
-   "GUID": "040edd022a90479c",
+   "GUID": "5002a7965fcaef42",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "3a951cd50d2d106c",
+   "Parent": "5e0c03eefab45d78",
    "Components": [
     {
      "Type": "Transform",
@@ -27282,10 +27320,10 @@
    ]
   },
   {
-   "GUID": "5002a7965fcaef42",
+   "GUID": "43b79fa47f6baf3e",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "3a951cd50d2d106c",
+   "Parent": "5e0c03eefab45d78",
    "Components": [
     {
      "Type": "Transform",
@@ -27323,10 +27361,10 @@
    ]
   },
   {
-   "GUID": "751a3a2f919c4689",
+   "GUID": "35f81f756751d8bc",
    "Name": "Raindrop rings",
    "DestroyOnLoad": true,
-   "Parent": "3a951cd50d2d106c",
+   "Parent": "5e0c03eefab45d78",
    "Components": [
     {
      "Type": "Transform",
@@ -27399,7 +27437,7 @@
    ]
   },
   {
-   "GUID": "0ab1d7aa62e131d9",
+   "GUID": "5ebaf3ab5481d689",
    "Name": "Standing water",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27425,10 +27463,10 @@
    ]
   },
   {
-   "GUID": "5a24e1696ed9651e",
+   "GUID": "76c2224a84395e4c",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "0ab1d7aa62e131d9",
+   "Parent": "5ebaf3ab5481d689",
    "Components": [
     {
      "Type": "Transform",
@@ -27466,10 +27504,10 @@
    ]
   },
   {
-   "GUID": "76c2224a84395e4c",
+   "GUID": "46a1da0343efc9e6",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "0ab1d7aa62e131d9",
+   "Parent": "5ebaf3ab5481d689",
    "Components": [
     {
      "Type": "Transform",
@@ -27507,10 +27545,10 @@
    ]
   },
   {
-   "GUID": "46a1da0343efc9e6",
+   "GUID": "7f9e745a4757c4bb",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "0ab1d7aa62e131d9",
+   "Parent": "5ebaf3ab5481d689",
    "Components": [
     {
      "Type": "Transform",
@@ -27548,10 +27586,10 @@
    ]
   },
   {
-   "GUID": "0d6360e19af33e50",
+   "GUID": "3e194910e405a284",
    "Name": "Raindrop rings",
    "DestroyOnLoad": true,
-   "Parent": "0ab1d7aa62e131d9",
+   "Parent": "5ebaf3ab5481d689",
    "Components": [
     {
      "Type": "Transform",
@@ -27624,7 +27662,7 @@
    ]
   },
   {
-   "GUID": "486c1d5f276d549f",
+   "GUID": "62541b1073f06753",
    "Name": "Standing water",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27650,10 +27688,10 @@
    ]
   },
   {
-   "GUID": "25023319daa7b714",
+   "GUID": "63e68b806f1fd44f",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "486c1d5f276d549f",
+   "Parent": "62541b1073f06753",
    "Components": [
     {
      "Type": "Transform",
@@ -27691,10 +27729,10 @@
    ]
   },
   {
-   "GUID": "63e68b806f1fd44f",
+   "GUID": "706f113156b0eb26",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "486c1d5f276d549f",
+   "Parent": "62541b1073f06753",
    "Components": [
     {
      "Type": "Transform",
@@ -27732,10 +27770,10 @@
    ]
   },
   {
-   "GUID": "706f113156b0eb26",
+   "GUID": "556768127a46ba08",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "486c1d5f276d549f",
+   "Parent": "62541b1073f06753",
    "Components": [
     {
      "Type": "Transform",
@@ -27773,10 +27811,10 @@
    ]
   },
   {
-   "GUID": "2e18d8b2ab2c9ff1",
+   "GUID": "61b20371be4b5633",
    "Name": "Raindrop rings",
    "DestroyOnLoad": true,
-   "Parent": "486c1d5f276d549f",
+   "Parent": "62541b1073f06753",
    "Components": [
     {
      "Type": "Transform",
@@ -27849,7 +27887,7 @@
    ]
   },
   {
-   "GUID": "0ad6ff179cfc33a8",
+   "GUID": "31bb69362a796483",
    "Name": "Standing water",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -27875,10 +27913,10 @@
    ]
   },
   {
-   "GUID": "4c1162979f00e09c",
+   "GUID": "455d24a5dad75b42",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "0ad6ff179cfc33a8",
+   "Parent": "31bb69362a796483",
    "Components": [
     {
      "Type": "Transform",
@@ -27916,10 +27954,10 @@
    ]
   },
   {
-   "GUID": "455d24a5dad75b42",
+   "GUID": "1fad0fa85f28bc5e",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "0ad6ff179cfc33a8",
+   "Parent": "31bb69362a796483",
    "Components": [
     {
      "Type": "Transform",
@@ -27957,10 +27995,10 @@
    ]
   },
   {
-   "GUID": "1fad0fa85f28bc5e",
+   "GUID": "68ef75a6f72f67e5",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "0ad6ff179cfc33a8",
+   "Parent": "31bb69362a796483",
    "Components": [
     {
      "Type": "Transform",
@@ -27998,10 +28036,10 @@
    ]
   },
   {
-   "GUID": "4f2b8096137b0951",
+   "GUID": "53020c20a745a9bd",
    "Name": "Raindrop rings",
    "DestroyOnLoad": true,
-   "Parent": "0ad6ff179cfc33a8",
+   "Parent": "31bb69362a796483",
    "Components": [
     {
      "Type": "Transform",
@@ -28074,7 +28112,7 @@
    ]
   },
   {
-   "GUID": "63cda94c30269429",
+   "GUID": "00c0cade4a5b5931",
    "Name": "Standing water",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -28100,10 +28138,10 @@
    ]
   },
   {
-   "GUID": "5764532f133a7840",
+   "GUID": "20ff32bd15d601bd",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "63cda94c30269429",
+   "Parent": "00c0cade4a5b5931",
    "Components": [
     {
      "Type": "Transform",
@@ -28141,10 +28179,10 @@
    ]
   },
   {
-   "GUID": "20ff32bd15d601bd",
+   "GUID": "754a7e662e936a11",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "63cda94c30269429",
+   "Parent": "00c0cade4a5b5931",
    "Components": [
     {
      "Type": "Transform",
@@ -28182,10 +28220,10 @@
    ]
   },
   {
-   "GUID": "754a7e662e936a11",
+   "GUID": "2c7bc19c20b83cac",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "63cda94c30269429",
+   "Parent": "00c0cade4a5b5931",
    "Components": [
     {
      "Type": "Transform",
@@ -28223,10 +28261,10 @@
    ]
   },
   {
-   "GUID": "67a926a98a6a47ae",
+   "GUID": "431b36eb6c96ad07",
    "Name": "Raindrop rings",
    "DestroyOnLoad": true,
-   "Parent": "63cda94c30269429",
+   "Parent": "00c0cade4a5b5931",
    "Components": [
     {
      "Type": "Transform",
@@ -28299,7 +28337,7 @@
    ]
   },
   {
-   "GUID": "20a1e90fc9de1af6",
+   "GUID": "2698529b4dc9cc36",
    "Name": "Standing water",
    "DestroyOnLoad": true,
    "Parent": "46eb54a3884181d4",
@@ -28325,10 +28363,10 @@
    ]
   },
   {
-   "GUID": "797b6ea64ae08fad",
+   "GUID": "4c3cf1272888bf59",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "20a1e90fc9de1af6",
+   "Parent": "2698529b4dc9cc36",
    "Components": [
     {
      "Type": "Transform",
@@ -28366,10 +28404,10 @@
    ]
   },
   {
-   "GUID": "4c3cf1272888bf59",
+   "GUID": "5d80bfaa8b273bd7",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "20a1e90fc9de1af6",
+   "Parent": "2698529b4dc9cc36",
    "Components": [
     {
      "Type": "Transform",
@@ -28407,10 +28445,10 @@
    ]
   },
   {
-   "GUID": "5d80bfaa8b273bd7",
+   "GUID": "6b382cb144e4ec39",
    "Name": "Wet ground",
    "DestroyOnLoad": true,
-   "Parent": "20a1e90fc9de1af6",
+   "Parent": "2698529b4dc9cc36",
    "Components": [
     {
      "Type": "Transform",
@@ -28448,10 +28486,10 @@
    ]
   },
   {
-   "GUID": "4b564ddb885339bb",
+   "GUID": "1dc1e262e7ae96c3",
    "Name": "Raindrop rings",
    "DestroyOnLoad": true,
-   "Parent": "20a1e90fc9de1af6",
+   "Parent": "2698529b4dc9cc36",
    "Components": [
     {
      "Type": "Transform",

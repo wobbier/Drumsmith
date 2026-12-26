@@ -173,7 +173,7 @@ def burial(s, yard, motion):
         for side in (-1, 1):
             s.box('Lowering strap', coffin, (side * 0.461, 0.015, z), (0.21, 0.025, 0.086), (0.08, 0.055, 0.043))
             s.box('Strap down the grave', yard, (side * 0.546, -0.78, z), (0.023, 2.03, 0.086), (0.08, 0.055, 0.043))
-    for x, z, yaw in [(-1.2, 1.53, -16), (1.28, 1.7, 28)]:
+    for x, z, yaw in [(-.66, 2.56, -16), (1.28, 2.36, 28)]:
         prop(s, yard, 'Wreath', x, 0, z, yaw)
     prop(s, yard, 'RoseSpray', 0.18, 0.04, -1.66, 17)
     # A bowed head and a bent right arm, the umbrella rooted at the hand.
@@ -184,7 +184,7 @@ def burial(s, yard, motion):
         ('Wife', 'Mother_02', '02_C'),
     ]
     for i, (name, body, atlas) in enumerate(family):
-        x, z, yaw = [(1.36, -0.52, -73), (2.26, 0.88, -114), (-1.41, -0.31, 92), (-2.32, 1.14, 113)][i]
+        x, z, yaw = [(1.36, -0.52, -73), (2.92, 0.61, -109), (-1.41, -0.31, 92), (-2.45, 1.19, 113)][i]
         person = s.entity(name, yard, (x, 0, z), (0, yaw, 0))
         hand = pay_respects(s, person, body, atlas, i)
         umbrella = prop(s, person, 'Umbrella', hand[0], 1.97 + 0.09 * (i % 2), hand[2], i * 19, 1.09)
@@ -199,6 +199,7 @@ def burial(s, yard, motion):
             'EndAlpha': 0, 'Alignment': 'Stretched', 'StretchFactor': 0.028,
             'Blend': 'Additive', 'SoftParticleDistance': 0.035,
         })
+    s.light('Light on the faces', yard, (.08, 1.97, -.82), 'Point', (.96, .77, .62), 3.42, 3.62, fog=.06)
     s.light(
         'Last light',
         yard,
