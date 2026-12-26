@@ -46,6 +46,22 @@ class CampaignCast(unittest.TestCase):
                             self.assertTrue((ROOT / path).is_file() or (MOD / path).is_file(),
                                             f"{level.stem}/{entity['Name']} cannot load {path}")
 
+    def test_external_clips_have_metadata_and_local_targets(self):
+        for level in VENUES.glob('Story*/Story*.lvl'):
+            entities = load(level)['Entities']
+            guids = {e['GUID'] for e in entities}
+            for entity in entities:
+                motion = component(entity, 'Sequence')
+                if not motion or not motion.get('Clip'):
+                    continue
+                path = MOD / motion['Clip']
+                if not path.exists():
+                    path = ROOT / motion['Clip']
+                self.assertTrue(path.is_file(), path)
+                self.assertTrue(path.with_suffix('.sequence.meta').is_file(), path)
+                for binding in motion.get('Bindings', []):
+                    self.assertIn(binding['Target'], guids, f"{level.stem}/{entity['Name']}")
+
     def test_performer_motion_drives_a_skeleton(self):
         for name in ('StoryCoffeeShop', 'StoryDiveBar', 'StorySubway', 'StoryRollerRink'):
             entities = room(name)
