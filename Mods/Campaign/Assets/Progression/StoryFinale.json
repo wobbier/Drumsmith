@@ -68,8 +68,11 @@
     {
       "Set": "s05-legion",
       "Shots": [
-        { "At": 63.07, "Tag": "portrait-piano", "Land": "portrait_on_piano" },
-        { "At": 67.99, "Tag": "dance-floor", "Land": "family_on_floor", "Label": "AT THE LEGION", "Name": "One for Dad", "Right": true }
+        { "At": 63.07, "Tag": "cutaway/nave" },
+        { "At": 64.71, "Tag": "cutaway/bell-tower" },
+        { "At": 66.35, "Land": "committal" },
+        { "At": 69.63, "Tag": "portrait-piano", "Land": "portrait_on_piano" },
+        { "At": 71.27, "Tag": "dance-floor", "Land": "family_on_floor", "Label": "AT THE LEGION", "Name": "One for Dad", "Right": true }
       ]
     },
     {

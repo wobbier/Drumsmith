@@ -38,6 +38,14 @@ class FinaleEdit(unittest.TestCase):
         ])
         self.check()
 
+    def test_legion_returns_from_the_rain_to_the_family(self):
+        stop = next(s for s in self.stops if s.get("Set") == "s05-legion")
+        self.assertEqual([shot.get("Tag", shot.get("Land")) for shot in stop["Shots"]],
+                         ["cutaway/nave", "cutaway/bell-tower", "committal", "portrait-piano", "dance-floor"])
+        self.assertNotIn("committal", stop.get("Flags", []))
+        self.assertTrue(any(m.get("Flag") == "committal" and m.get("Mode") == "Play"
+                            for m in self.rooms["StoryLegion"]))
+
     def test_savior_doorway_follows_the_umbrellas_before_daybreak(self):
         savior = next(s for s in self.stops if s.get("Set") == "s08b-savior")
         first, tape, last = savior["Shots"]

@@ -27,7 +27,7 @@ Cast names come from `BandRoster::Find` and the same save as the stage performer
 
 ## The cut
 
-The edit has 82 timed entries across 22 rooms, including all 17 campaign venues, four hideouts and one side gig. The following times are approximate seconds from the start of the 257.904 s development chart. The downbeats and section changes are landmarks for editing. A different recording duration scales the cut times, delays and flag cues from song zero onward. A different arrangement needs another timing pass.
+The edit has 85 timed entries across 22 rooms, including all 17 campaign venues, four hideouts and one side gig. The following times are approximate seconds from the start of the 257.904 s development chart. The downbeats and section changes are landmarks for editing. A different recording duration scales the cut times, delays and flag cues from song zero onward. A different arrangement needs another timing pass.
 
 | Start | Room | What to preserve when dressing the room |
 | ---: | --- | --- |
@@ -37,7 +37,7 @@ The edit has 82 timed entries across 22 rooms, including all 17 campaign venues,
 | 35.42 | Coffee shop | Come in over the hats. The laptop goes down. Somebody takes the spare chair. |
 | 48.31 | Dive bar | The mirror makes the size of this audience clear. Reveal the bassist in the first verse. |
 | 58.91 | Garage hideout | Catch the bassist drumming on their knees. The garage overview covers an empty seat. |
-| 63.07 | Legion | Stay with Dad's portrait and the first dance. Let the family own this passage. |
+| 63.07 | Legion | Start in the nave. Cut outside to the tower in the rain, then trigger the committal at 66.35 s to lower the casket under the umbrellas. Return to Dad’s portrait and the family dance. |
 | 74.56 | Roller rink | Pick up the pool of light at the rail. Introduce the guitarist, then watch the circle open. |
 | 87.48 | Radio station | The phones light up, then the rent is covered. Make the change legible past the left rail. |
 | 93.86 | Rehearsal hideout | The singer turns the camera on the couch. Keep the band menu angle as cover. |
