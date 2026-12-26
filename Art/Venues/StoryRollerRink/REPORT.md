@@ -14,8 +14,8 @@ The Moonbeam Rollerdrome on adults' night:
 - `Tools/Venues/make_story_roller_rink.py` is the generator. It is deterministic, and it redraws the textures when ImageMagick is available.
 - `Tools/Venues/story_roller_rink_meshes.py` writes the OBJ meshes. Colours come from one small swatch texture, and glowing parts are set in the material file.
 - `Tools/Venues/story_roller_rink_textures.py` draws the textures: Palette, Maple, Carpet, Glitter, the signs, the three boards, the menu and the posters. Redrawing one deletes its stale `.dds` twin.
-- `Tools/Venues/story_roller_rink_skaters.py` builds the skaters from crowd figure pieces, makes the skates, and dresses the three featured skaters. It also writes the clips for laps, the wobble at the rail, hands up and the ball's spin.
-- `Assets/Venues/StoryRollerRink/` holds `venue.json` (ambience `Assets/Sounds/crowd.mp3`), `StoryRollerRink.lvl`, `Models/` (with a `README.md` giving where each model came from: Synty Office FBX copies and the cast's piece copies, all under the owner's Synty licence) and `Motion/*.sequence`.
+- `Tools/Venues/story_roller_rink_skaters.py` poses the skinned Town skaters, makes the skates, and dresses the three featured skaters. It also writes the clips for laps, the wobble at the rail, hands up and the ball's spin.
+- `Assets/Venues/StoryRollerRink/` holds `venue.json` (ambience `Assets/Sounds/crowd.mp3`), `StoryRollerRink.lvl`, `Models/` (with a `README.md` giving where each model came from: Synty Office FBX copies and the cast's silver jacket textures, all under the owner's Synty licence) and `Motion/*.sequence`.
 - `Art/Venues/StoryRollerRink/` holds `Previews/`, `cap.sh` (the capture helper) and `Scratch/` (logs).
 
 ## What each flag does
@@ -48,7 +48,7 @@ The Moonbeam Rollerdrome on adults' night:
 
 ## What I couldn't do and why
 
-- **Skaters don't stride.** They are rigid crowd pieces: the body sways, the arms swing and the torso leans, but each pair of legs is one mesh.
+- **Skaters glide.** The lap clip bends the knees, shifts weight, swings the arms and nods the head. Foot targets keep the soles on the skate plates. The credits camera rides the learner’s pivot during the trio.
 - **The turning ball's spots aren't cued by the show.** They are plain lights inside a story group, because show lights can't be put in one. The swaying Beam lights give the cued movement.
 - **The standing crowd can't make way for the circle.** Crowd areas can't be gated, so the centre is simply kept clear and the circle is its own ring of figures.
 - **Retail won't show the textures and models yet.** The game cooked some texture twins during the captures, but nothing was cooked on purpose: the brief said not to build or run the tools. A cook pass is needed before Retail.

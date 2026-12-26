@@ -4657,8 +4657,8 @@
    ]
   },
   {
-   "GUID": "35ae7f078a619ad8",
-   "Name": "Legs",
+   "GUID": "0a8bfb40acce9081",
+   "Name": "Attendant",
    "DestroyOnLoad": true,
    "Parent": "402c779bcc30d647",
    "Components": [
@@ -4681,133 +4681,59 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2596f0e09cf2b831",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "402c779bcc30d647",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.8763,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 40.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 30.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.25
     }
    ]
   },
   {
-   "GUID": "1b07ad495b04d764",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "2596f0e09cf2b831",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4d2a82e87e2aef44",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "2596f0e09cf2b831",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -40.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "24e15be2857d335a",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "2596f0e09cf2b831",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -30.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "319d59ae7e581fbb",
+   "GUID": "6ec551471cc809a6",
    "Name": "Snack attendant",
    "DestroyOnLoad": true,
    "Parent": "371c30704d3ef1ce",
@@ -4833,10 +4759,10 @@
    ]
   },
   {
-   "GUID": "39419c22c52e7f2a",
-   "Name": "Legs",
+   "GUID": "13a3b6f1c0ee9e3f",
+   "Name": "Attendant",
    "DestroyOnLoad": true,
-   "Parent": "319d59ae7e581fbb",
+   "Parent": "6ec551471cc809a6",
    "Components": [
     {
      "Type": "Transform",
@@ -4857,133 +4783,59 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "163309637a905779",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "319d59ae7e581fbb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.8763,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 50.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 20.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.25
     }
    ]
   },
   {
-   "GUID": "35b811a526df8263",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "163309637a905779",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4078ed9d02f80740",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "163309637a905779",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -50.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0e04660102fba7d8",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "163309637a905779",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -20.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2c62132f92369882",
+   "GUID": "6cd67a55593223c1",
    "Name": "Lacing up",
    "DestroyOnLoad": true,
    "Parent": "371c30704d3ef1ce",
@@ -5009,10 +4861,10 @@
    ]
   },
   {
-   "GUID": "5afc7a1b918f6ccc",
+   "GUID": "27c82e36dca78ef4",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "2c62132f92369882",
+   "Parent": "6cd67a55593223c1",
    "Components": [
     {
      "Type": "Transform",
@@ -5039,10 +4891,10 @@
    ]
   },
   {
-   "GUID": "45ae2c8eb2050929",
-   "Name": "Legs",
+   "GUID": "025c142ca812a00e",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "2c62132f92369882",
+   "Parent": "6cd67a55593223c1",
    "Components": [
     {
      "Type": "Transform",
@@ -5063,133 +4915,59 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0ef127dbc4ac4dd8",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "2c62132f92369882",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.8763,
-      0.0
-     ],
-     "Rotation": [
-      30.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_SchoolGirl_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 60.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 55.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 30,
+     "Nod": -15.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.25
     }
    ]
   },
   {
-   "GUID": "48d263fe295c2ca9",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "0ef127dbc4ac4dd8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "72ab89be4da5a48d",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "0ef127dbc4ac4dd8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -60.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "091a97001f9bdb5a",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "0ef127dbc4ac4dd8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -55.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4a039acc71b72e2a",
+   "GUID": "0371a73dafe6908a",
    "Name": "VenueInfo",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5237,12 +5015,13 @@
      ],
      "Haze": 0.75,
      "SkyTime": 22.0,
-     "MoonBrightness": 1.0
+     "MoonBrightness": 1.0,
+     "CloudCoverage": 0.25
     }
    ]
   },
   {
-   "GUID": "06d7b8f45cec4f0d",
+   "GUID": "38267bb2e47cd8b7",
    "Name": "Spot_Drummer",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5272,7 +5051,7 @@
    ]
   },
   {
-   "GUID": "209f673cbe419fc0",
+   "GUID": "3ed2c910813534c4",
    "Name": "Spot_Guitar",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5302,7 +5081,7 @@
    ]
   },
   {
-   "GUID": "1427cbf0dc0a3558",
+   "GUID": "61659bdb95489669",
    "Name": "Spot_Bass",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5332,7 +5111,7 @@
    ]
   },
   {
-   "GUID": "75471a78173f637d",
+   "GUID": "5d95c4488124492a",
    "Name": "At the booth's foot",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5364,7 +5143,7 @@
    ]
   },
   {
-   "GUID": "1726a401af5abe5f",
+   "GUID": "2508e975995291d8",
    "Name": "Floor, far side",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5395,7 +5174,7 @@
    ]
   },
   {
-   "GUID": "31c3adaf4c0248c2",
+   "GUID": "19a49e5acd4132e9",
    "Name": "Floor, left end",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5426,7 +5205,7 @@
    ]
   },
   {
-   "GUID": "4c053de3e753d7e6",
+   "GUID": "67ba841dc6639e0f",
    "Name": "Floor, right end",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5457,7 +5236,7 @@
    ]
   },
   {
-   "GUID": "50df564b1e2f1d13",
+   "GUID": "59c358bf0397bc64",
    "Name": "Floor, near side",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5488,7 +5267,7 @@
    ]
   },
   {
-   "GUID": "52e2419e02b4cd13",
+   "GUID": "082f92a613fd72f9",
    "Name": "Rail by the snack bar",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5519,7 +5298,7 @@
    ]
   },
   {
-   "GUID": "13a1e38b7834c89a",
+   "GUID": "5ea38387ffb13a38",
    "Name": "Behind the near rail",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -5550,7 +5329,7 @@
    ]
   },
   {
-   "GUID": "2e2401780f52bb0f",
+   "GUID": "4d16b410242d6c0a",
    "Name": "Last orange rentals on the counter",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -5582,10 +5361,10 @@
    ]
   },
   {
-   "GUID": "3768d9cad2e6ba0f",
+   "GUID": "42e5ea21fde9cce1",
    "Name": "Orange rentals",
    "DestroyOnLoad": true,
-   "Parent": "2e2401780f52bb0f",
+   "Parent": "4d16b410242d6c0a",
    "Components": [
     {
      "Type": "Transform",
@@ -5612,10 +5391,10 @@
    ]
   },
   {
-   "GUID": "1950876d65db771f",
+   "GUID": "74ab586f959e92ce",
    "Name": "Counter lamp on the orange pair",
    "DestroyOnLoad": true,
-   "Parent": "2e2401780f52bb0f",
+   "Parent": "4d16b410242d6c0a",
    "Components": [
     {
      "Type": "Transform",
@@ -5649,7 +5428,7 @@
    ]
   },
   {
-   "GUID": "3e7f6967ffbfe1b6",
+   "GUID": "5b86dd038cc9ac0c",
    "Name": "Newcomer at the rail",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -5681,10 +5460,10 @@
    ]
   },
   {
-   "GUID": "0c449ae2d2addc15",
+   "GUID": "527ec452685b0cff",
    "Name": "Still holding on",
    "DestroyOnLoad": true,
-   "Parent": "3e7f6967ffbfe1b6",
+   "Parent": "5b86dd038cc9ac0c",
    "Components": [
     {
      "Type": "Transform",
@@ -5713,10 +5492,10 @@
    ]
   },
   {
-   "GUID": "675c8512f30d4645",
+   "GUID": "077a3fcc0d841e3c",
    "Name": "The learner, orange rentals",
    "DestroyOnLoad": true,
-   "Parent": "0c449ae2d2addc15",
+   "Parent": "527ec452685b0cff",
    "Components": [
     {
      "Type": "Transform",
@@ -5744,56 +5523,18 @@
      "Speed": 1.0,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "120508bf723bc1b7"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "46275ad54696a9ab"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "66c712a5fe161d0a"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "24223f62229386d3"
+       "Slot": "Body",
+       "Target": "75e4014197d64445"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "120508bf723bc1b7",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "675c8512f30d4645",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "0af6da9d35be68a5",
+   "GUID": "513194b8c1ab9667",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "120508bf723bc1b7",
+   "Parent": "077a3fcc0d841e3c",
    "Components": [
     {
      "Type": "Transform",
@@ -5820,10 +5561,10 @@
    ]
   },
   {
-   "GUID": "6f537192ae5b75f4",
-   "Name": "Legs",
+   "GUID": "75e4014197d64445",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "120508bf723bc1b7",
+   "Parent": "077a3fcc0d841e3c",
    "Components": [
     {
      "Type": "Transform",
@@ -5844,133 +5585,59 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "46275ad54696a9ab",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "120508bf723bc1b7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_03_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.118
     }
    ]
   },
   {
-   "GUID": "7257d8d3743c12b2",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "46275ad54696a9ab",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "66c712a5fe161d0a",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "46275ad54696a9ab",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "24223f62229386d3",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "46275ad54696a9ab",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6ea230802eea0cd0",
+   "GUID": "1a9125061c9b999f",
    "Name": "Second pool on the rail",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -6002,10 +5669,10 @@
    ]
   },
   {
-   "GUID": "79300e099dcc3994",
+   "GUID": "46ab1e1c98b6bb08",
    "Name": "Rail pool spot",
    "DestroyOnLoad": true,
-   "Parent": "6ea230802eea0cd0",
+   "Parent": "1a9125061c9b999f",
    "Components": [
     {
      "Type": "Transform",
@@ -6041,10 +5708,10 @@
    ]
   },
   {
-   "GUID": "6b30c8f7eb3e1b1d",
+   "GUID": "09ef45b3853821fa",
    "Name": "Rail pool can",
    "DestroyOnLoad": true,
-   "Parent": "6ea230802eea0cd0",
+   "Parent": "1a9125061c9b999f",
    "Components": [
     {
      "Type": "Transform",
@@ -6071,10 +5738,10 @@
    ]
   },
   {
-   "GUID": "026f8e61e03d999e",
+   "GUID": "5cd04e7ec5526a28",
    "Name": "Rail pool on the floor",
    "DestroyOnLoad": true,
-   "Parent": "6ea230802eea0cd0",
+   "Parent": "1a9125061c9b999f",
    "Components": [
     {
      "Type": "Transform",
@@ -6101,10 +5768,10 @@
    ]
   },
   {
-   "GUID": "3b368ae9fc3db38e",
+   "GUID": "7f1ab09fd945e724",
    "Name": "Rail neon at the newcomer",
    "DestroyOnLoad": true,
-   "Parent": "6ea230802eea0cd0",
+   "Parent": "1a9125061c9b999f",
    "Components": [
     {
      "Type": "Transform",
@@ -6131,7 +5798,7 @@
    ]
   },
   {
-   "GUID": "4c245bab1d4dda0e",
+   "GUID": "7223045342df2f6e",
    "Name": "Mirror ball rod",
    "DestroyOnLoad": true,
    "Parent": "7e016d896eb42e51",
@@ -6172,7 +5839,7 @@
    ]
   },
   {
-   "GUID": "7cace38749b7e9fb",
+   "GUID": "369c98c3cd158a20",
    "Name": "Mirror ball motor",
    "DestroyOnLoad": true,
    "Parent": "7e016d896eb42e51",
@@ -6213,7 +5880,7 @@
    ]
   },
   {
-   "GUID": "4d2faa9f1336c4d6",
+   "GUID": "5da67a70cb5cad5b",
    "Name": "Mirror ball, still",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -6245,10 +5912,10 @@
    ]
   },
   {
-   "GUID": "74b655170f6b3fb5",
+   "GUID": "30937024a0137e74",
    "Name": "Mirror ball",
    "DestroyOnLoad": true,
-   "Parent": "4d2faa9f1336c4d6",
+   "Parent": "5da67a70cb5cad5b",
    "Components": [
     {
      "Type": "Transform",
@@ -6275,7 +5942,7 @@
    ]
   },
   {
-   "GUID": "0721c3f175b2581f",
+   "GUID": "38c01eb139885e8f",
    "Name": "Mirror ball, turning",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -6312,17 +5979,17 @@
      "Bindings": [
       {
        "Slot": "Spin",
-       "Target": "1ea1f2c94b26129d"
+       "Target": "75f1247fdd63c615"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "1ea1f2c94b26129d",
+   "GUID": "75f1247fdd63c615",
    "Name": "Turning",
    "DestroyOnLoad": true,
-   "Parent": "0721c3f175b2581f",
+   "Parent": "38c01eb139885e8f",
    "Components": [
     {
      "Type": "Transform",
@@ -6345,10 +6012,10 @@
    ]
   },
   {
-   "GUID": "71a33fbc10f287ba",
+   "GUID": "53b07b56b91bd338",
    "Name": "Mirror ball",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6375,10 +6042,10 @@
    ]
   },
   {
-   "GUID": "090322f0d5e69068",
+   "GUID": "11113b2e93abbb9c",
    "Name": "Ball spot 1",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6414,10 +6081,10 @@
    ]
   },
   {
-   "GUID": "1520e3e19734ce56",
+   "GUID": "74e6981728d4c8fc",
    "Name": "Ball spot 2",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6453,10 +6120,10 @@
    ]
   },
   {
-   "GUID": "16e731a77286051a",
+   "GUID": "2f047cde71235f4d",
    "Name": "Ball spot 3",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6492,10 +6159,10 @@
    ]
   },
   {
-   "GUID": "7ce6c0e8cf16a400",
+   "GUID": "03be1d319ebd2493",
    "Name": "Ball spot 4",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6531,10 +6198,10 @@
    ]
   },
   {
-   "GUID": "123abfa97bb3d1b8",
+   "GUID": "4925de6f9c18fbcc",
    "Name": "Ball spot 5",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6570,10 +6237,10 @@
    ]
   },
   {
-   "GUID": "2db27ef43120745b",
+   "GUID": "7abdb549356bd2ea",
    "Name": "Ball spot 6",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6609,10 +6276,10 @@
    ]
   },
   {
-   "GUID": "6427ef25e56efc0e",
+   "GUID": "59f605302d38ef0a",
    "Name": "Ball spot 7",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6648,10 +6315,10 @@
    ]
   },
   {
-   "GUID": "722df22c8801bbfb",
+   "GUID": "511e450cc970ed23",
    "Name": "Ball spot 8",
    "DestroyOnLoad": true,
-   "Parent": "1ea1f2c94b26129d",
+   "Parent": "75f1247fdd63c615",
    "Components": [
     {
      "Type": "Transform",
@@ -6687,7 +6354,7 @@
    ]
   },
   {
-   "GUID": "5466c3e80c3f5b11",
+   "GUID": "169570ec7b11cadd",
    "Name": "Spangles turning",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -6724,17 +6391,17 @@
      "Bindings": [
       {
        "Slot": "Spin",
-       "Target": "6553410719ac873f"
+       "Target": "3c20e3bfc8ca7ed4"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "6553410719ac873f",
+   "GUID": "3c20e3bfc8ca7ed4",
    "Name": "Turning",
    "DestroyOnLoad": true,
-   "Parent": "5466c3e80c3f5b11",
+   "Parent": "169570ec7b11cadd",
    "Components": [
     {
      "Type": "Transform",
@@ -6757,10 +6424,10 @@
    ]
   },
   {
-   "GUID": "410e5ee18f1ac36b",
+   "GUID": "64877298e4c94741",
    "Name": "Spangles",
    "DestroyOnLoad": true,
-   "Parent": "6553410719ac873f",
+   "Parent": "3c20e3bfc8ca7ed4",
    "Components": [
     {
      "Type": "Transform",
@@ -6787,7 +6454,7 @@
    ]
   },
   {
-   "GUID": "73a163528e38e21d",
+   "GUID": "7e7eccb698c98a0a",
    "Name": "Learner on the inside lane",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -6819,10 +6486,10 @@
    ]
   },
   {
-   "GUID": "629cece8ee257ac8",
+   "GUID": "647451792564f938",
    "Name": "Not yet three abreast",
    "DestroyOnLoad": true,
-   "Parent": "73a163528e38e21d",
+   "Parent": "7e7eccb698c98a0a",
    "Components": [
     {
      "Type": "Transform",
@@ -6851,10 +6518,10 @@
    ]
   },
   {
-   "GUID": "17c4f776d186e746",
+   "GUID": "74751b45e1e796b0",
    "Name": "The learner, careful laps",
    "DestroyOnLoad": true,
-   "Parent": "629cece8ee257ac8",
+   "Parent": "647451792564f938",
    "Components": [
     {
      "Type": "Transform",
@@ -6883,29 +6550,21 @@
      "Bindings": [
       {
        "Slot": "Lap",
-       "Target": "375d853134a91eca"
+       "Target": "02d88b55808b5f77"
       },
       {
-       "Slot": "Torso",
-       "Target": "7723d9c8b8d33102"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "5e7a8108c0f2fe3c"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "2d25c2e554e3f6be"
+       "Slot": "Body",
+       "Target": "79aec138bc0f9f0b"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "375d853134a91eca",
+   "GUID": "02d88b55808b5f77",
    "Name": "Lap",
    "DestroyOnLoad": true,
-   "Parent": "17c4f776d186e746",
+   "Parent": "74751b45e1e796b0",
    "Components": [
     {
      "Type": "Transform",
@@ -6928,10 +6587,10 @@
    ]
   },
   {
-   "GUID": "10c1dd63e2ac73e9",
+   "GUID": "3258181acf95d1e1",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "375d853134a91eca",
+   "Parent": "02d88b55808b5f77",
    "Components": [
     {
      "Type": "Transform",
@@ -6958,10 +6617,10 @@
    ]
   },
   {
-   "GUID": "691b205a17f10995",
-   "Name": "Legs",
+   "GUID": "79aec138bc0f9f0b",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "375d853134a91eca",
+   "Parent": "02d88b55808b5f77",
    "Components": [
     {
      "Type": "Transform",
@@ -6982,136 +6641,52 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Legs.obj"
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_03_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     }
    ]
   },
   {
-   "GUID": "7723d9c8b8d33102",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "375d853134a91eca",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "127a3ceed802f782",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "7723d9c8b8d33102",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5e7a8108c0f2fe3c",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "7723d9c8b8d33102",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2d25c2e554e3f6be",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "7723d9c8b8d33102",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4b24c7e4aaba5e2a",
+   "GUID": "77eab72342e669a2",
    "Name": "Follow glow",
    "DestroyOnLoad": true,
-   "Parent": "375d853134a91eca",
+   "Parent": "02d88b55808b5f77",
    "Components": [
     {
      "Type": "Transform",
@@ -7145,10 +6720,10 @@
    ]
   },
   {
-   "GUID": "493dbdae274090a6",
+   "GUID": "28da38ee412ed4a0",
    "Name": "Pool that follows",
    "DestroyOnLoad": true,
-   "Parent": "375d853134a91eca",
+   "Parent": "02d88b55808b5f77",
    "Components": [
     {
      "Type": "Transform",
@@ -7175,7 +6750,7 @@
    ]
   },
   {
-   "GUID": "04aa4adf17546b71",
+   "GUID": "4583a46002e193e7",
    "Name": "Silver pair",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -7207,10 +6782,10 @@
    ]
   },
   {
-   "GUID": "2c8c965a979ff553",
+   "GUID": "2951dc820dbe9796",
    "Name": "Silver jacket, lead",
    "DestroyOnLoad": true,
-   "Parent": "04aa4adf17546b71",
+   "Parent": "4583a46002e193e7",
    "Components": [
     {
      "Type": "Transform",
@@ -7239,29 +6814,21 @@
      "Bindings": [
       {
        "Slot": "Lap",
-       "Target": "7cc5c455871ca058"
+       "Target": "247175321b9c696c"
       },
       {
-       "Slot": "Torso",
-       "Target": "577e85e2a1a5d9c7"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "79e8951447d40297"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "50b0ef84b94680e4"
+       "Slot": "Body",
+       "Target": "45e29e3966b1a1a6"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "7cc5c455871ca058",
+   "GUID": "247175321b9c696c",
    "Name": "Lap",
    "DestroyOnLoad": true,
-   "Parent": "2c8c965a979ff553",
+   "Parent": "2951dc820dbe9796",
    "Components": [
     {
      "Type": "Transform",
@@ -7284,10 +6851,10 @@
    ]
   },
   {
-   "GUID": "2ce5bd22b3f02f30",
+   "GUID": "3a600b620ed572c4",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "7cc5c455871ca058",
+   "Parent": "247175321b9c696c",
    "Components": [
     {
      "Type": "Transform",
@@ -7314,10 +6881,10 @@
    ]
   },
   {
-   "GUID": "2893a3bc501e4d2f",
-   "Name": "Legs",
+   "GUID": "45e29e3966b1a1a6",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "7cc5c455871ca058",
+   "Parent": "247175321b9c696c",
    "Components": [
     {
      "Type": "Transform",
@@ -7338,136 +6905,52 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Legs.obj"
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
+     "Atlas": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Jacket.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     }
    ]
   },
   {
-   "GUID": "577e85e2a1a5d9c7",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "7cc5c455871ca058",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5c46284c1b80f2ac",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "577e85e2a1a5d9c7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "79e8951447d40297",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "577e85e2a1a5d9c7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "50b0ef84b94680e4",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "577e85e2a1a5d9c7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "12a11cbe73bc4b11",
+   "GUID": "7616ea3fb9461778",
    "Name": "Follow glow",
    "DestroyOnLoad": true,
-   "Parent": "7cc5c455871ca058",
+   "Parent": "247175321b9c696c",
    "Components": [
     {
      "Type": "Transform",
@@ -7501,10 +6984,10 @@
    ]
   },
   {
-   "GUID": "12c19e9bbbc0191e",
+   "GUID": "3f616650cf7f1f90",
    "Name": "Pool that follows",
    "DestroyOnLoad": true,
-   "Parent": "7cc5c455871ca058",
+   "Parent": "247175321b9c696c",
    "Components": [
     {
      "Type": "Transform",
@@ -7531,10 +7014,10 @@
    ]
   },
   {
-   "GUID": "1e68a089634e9b27",
+   "GUID": "617597ab903f442a",
    "Name": "Silver jacket, partner",
    "DestroyOnLoad": true,
-   "Parent": "04aa4adf17546b71",
+   "Parent": "4583a46002e193e7",
    "Components": [
     {
      "Type": "Transform",
@@ -7563,19 +7046,961 @@
      "Bindings": [
       {
        "Slot": "Lap",
+       "Target": "11cb1e2598ec2361"
+      },
+      {
+       "Slot": "Body",
+       "Target": "359201f885759d4b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "11cb1e2598ec2361",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "617597ab903f442a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "41f457339cbf09fa",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "11cb1e2598ec2361",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesSilver.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "359201f885759d4b",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "11cb1e2598ec2361",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
+     "Atlas": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Jacket.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "1d68c9b59bd85b16",
+   "Name": "Pool that follows",
+   "DestroyOnLoad": true,
+   "Parent": "11cb1e2598ec2361",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SilverPool.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "036afd5ecf57be31",
+   "Name": "Three abreast",
+   "DestroyOnLoad": true,
+   "Parent": "78f48c1091b0ea5d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.04,
+      -7.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "three_abreast",
+     "WhenSet": true,
+     "FadeSeconds": 0.8
+    }
+   ]
+  },
+  {
+   "GUID": "01ccec606da3a74c",
+   "Name": "Still lapping",
+   "DestroyOnLoad": true,
+   "Parent": "036afd5ecf57be31",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "circle_open",
+     "WhenSet": false,
+     "FadeSeconds": 0.8
+    }
+   ]
+  },
+  {
+   "GUID": "416c8e8b38708b2e",
+   "Name": "TrioLead",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/TrioLead.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
+       "Target": "436a8f2eb0b57cdf"
+      },
+      {
+       "Slot": "Body",
+       "Target": "74c99852d6dbfc32"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "436a8f2eb0b57cdf",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "416c8e8b38708b2e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "03a9ad2b51bb8410",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "436a8f2eb0b57cdf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesSilver.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "74c99852d6dbfc32",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "436a8f2eb0b57cdf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
+     "Atlas": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Jacket.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "444d65d9b08ee7ce",
+   "Name": "Pool that follows",
+   "DestroyOnLoad": true,
+   "Parent": "436a8f2eb0b57cdf",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SilverPool.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "045c906dba8c7217",
+   "Name": "TrioLearner",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/TrioLearner.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
+       "Target": "293585264666e749"
+      },
+      {
+       "Slot": "Body",
+       "Target": "01ea9e1f4e6e59a9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "293585264666e749",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "045c906dba8c7217",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "1283f6edf336a862",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "293585264666e749",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesOrange.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "01ea9e1f4e6e59a9",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "293585264666e749",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_03_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "7d9d208168abf949",
+   "Name": "Follow glow",
+   "DestroyOnLoad": true,
+   "Parent": "293585264666e749",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      3.2,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.9,
+      0.8,
+      1.0
+     ],
+     "Intensity": 60.0,
+     "Range": 6.5
+    }
+   ]
+  },
+  {
+   "GUID": "2685151bf9b022c0",
+   "Name": "Pool that follows",
+   "DestroyOnLoad": true,
+   "Parent": "293585264666e749",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/WarmPool.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "5a34017816732110",
+   "Name": "Moving rink fill",
+   "DestroyOnLoad": true,
+   "Parent": "293585264666e749",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      2.18,
+      1.64
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Light",
+     "LightType": "Point",
+     "Color": [
+      0.79,
+      0.88,
+      1.0
+     ],
+     "Intensity": 19.0,
+     "Range": 4.8
+    }
+   ]
+  },
+  {
+   "GUID": "283e38beaa7ae014",
+   "Name": "Leading the pack",
+   "DestroyOnLoad": true,
+   "Parent": "293585264666e749",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.16,
+      1.03,
+      2.65
+     ],
+     "Rotation": [
+      0.6474,
+      176.5448,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueCameraSpot",
+     "Shot": "Custom",
+     "FieldOfView": 50.0,
+     "Tag": "finale/ride/trio"
+    }
+   ]
+  },
+  {
+   "GUID": "37719353c748b3b9",
+   "Name": "TrioPartner",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/TrioPartner.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
+       "Target": "0a495578205fd7b3"
+      },
+      {
+       "Slot": "Body",
+       "Target": "71907216bb34e7f9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0a495578205fd7b3",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "37719353c748b3b9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4615886d4a8e31be",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "0a495578205fd7b3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesSilver.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "71907216bb34e7f9",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "0a495578205fd7b3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
+     "Atlas": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Jacket.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "12c19e9bbbc0191e",
+   "Name": "Pool that follows",
+   "DestroyOnLoad": true,
+   "Parent": "0a495578205fd7b3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      -0.02,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SilverPool.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "5120b059b553764b",
+   "Name": "Pair 1, skater 1",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair11.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
        "Target": "55045da5c665471f"
       },
       {
-       "Slot": "Torso",
-       "Target": "280198d8bc505bec"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "10b038bd9237d7b3"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "3ad317fa843cb9df"
+       "Slot": "Body",
+       "Target": "73375e6ff2f23b3d"
       }
      ]
     }
@@ -7585,7 +8010,7 @@
    "GUID": "55045da5c665471f",
    "Name": "Lap",
    "DestroyOnLoad": true,
-   "Parent": "1e68a089634e9b27",
+   "Parent": "5120b059b553764b",
    "Components": [
     {
      "Type": "Transform",
@@ -7633,13 +8058,13 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesSilver.obj"
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesTan.obj"
     }
    ]
   },
   {
-   "GUID": "4a222eaf5d7e2fb2",
-   "Name": "Legs",
+   "GUID": "73375e6ff2f23b3d",
+   "Name": "Skater",
    "DestroyOnLoad": true,
    "Parent": "55045da5c665471f",
    "Components": [
@@ -7662,230 +8087,52 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Legs.obj"
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_A.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     }
    ]
   },
   {
-   "GUID": "280198d8bc505bec",
-   "Name": "Torso",
+   "GUID": "7f4a38833de80c25",
+   "Name": "Pair 1, skater 2",
    "DestroyOnLoad": true,
-   "Parent": "55045da5c665471f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "301b91180eaa0b46",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "280198d8bc505bec",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "10b038bd9237d7b3",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "280198d8bc505bec",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "3ad317fa843cb9df",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "280198d8bc505bec",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6e7c0830758be305",
-   "Name": "Pool that follows",
-   "DestroyOnLoad": true,
-   "Parent": "55045da5c665471f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.02,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SilverPool.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "59a1a0cd64e6749a",
-   "Name": "Three abreast",
-   "DestroyOnLoad": true,
-   "Parent": "78f48c1091b0ea5d",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.04,
-      -7.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "VenueStory",
-     "Flag": "three_abreast",
-     "WhenSet": true,
-     "FadeSeconds": 0.8
-    }
-   ]
-  },
-  {
-   "GUID": "61071f029a61e00c",
-   "Name": "Still lapping",
-   "DestroyOnLoad": true,
-   "Parent": "59a1a0cd64e6749a",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "VenueStory",
-     "Flag": "circle_open",
-     "WhenSet": false,
-     "FadeSeconds": 0.8
-    }
-   ]
-  },
-  {
-   "GUID": "1f237a15912bcf27",
-   "Name": "TrioLead",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
+   "Parent": "01ccec606da3a74c",
    "Components": [
     {
      "Type": "Transform",
@@ -7907,36 +8154,28 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/TrioLead.sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair12.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 1.0,
      "Bindings": [
       {
        "Slot": "Lap",
-       "Target": "7ca923bf2c4b5bd0"
+       "Target": "34affc7493a49f59"
       },
       {
-       "Slot": "Torso",
-       "Target": "0406d884c7d63093"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "54e12edcc86b8f56"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "02841086f81c16e9"
+       "Slot": "Body",
+       "Target": "5eff91323a91f230"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "7ca923bf2c4b5bd0",
+   "GUID": "34affc7493a49f59",
    "Name": "Lap",
    "DestroyOnLoad": true,
-   "Parent": "1f237a15912bcf27",
+   "Parent": "7f4a38833de80c25",
    "Components": [
     {
      "Type": "Transform",
@@ -7959,10 +8198,10 @@
    ]
   },
   {
-   "GUID": "6f9bae9fd2dc60a1",
+   "GUID": "3f2e00f144013700",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "7ca923bf2c4b5bd0",
+   "Parent": "34affc7493a49f59",
    "Components": [
     {
      "Type": "Transform",
@@ -7984,15 +8223,15 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesSilver.obj"
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesBlack.obj"
     }
    ]
   },
   {
-   "GUID": "70bb94352f988fc8",
-   "Name": "Legs",
+   "GUID": "5eff91323a91f230",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "7ca923bf2c4b5bd0",
+   "Parent": "34affc7493a49f59",
    "Components": [
     {
      "Type": "Transform",
@@ -8013,166 +8252,52 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Legs.obj"
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     }
    ]
   },
   {
-   "GUID": "0406d884c7d63093",
-   "Name": "Torso",
+   "GUID": "6602d292d3ec78f6",
+   "Name": "Pair 2, skater 1",
    "DestroyOnLoad": true,
-   "Parent": "7ca923bf2c4b5bd0",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6a15dce0d0d245f1",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "0406d884c7d63093",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "54e12edcc86b8f56",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "0406d884c7d63093",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "02841086f81c16e9",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "0406d884c7d63093",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2450b2d922818529",
-   "Name": "Pool that follows",
-   "DestroyOnLoad": true,
-   "Parent": "7ca923bf2c4b5bd0",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.02,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SilverPool.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4d4096ac008e1e09",
-   "Name": "TrioLearner",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
+   "Parent": "01ccec606da3a74c",
    "Components": [
     {
      "Type": "Transform",
@@ -8194,7 +8319,502 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/TrioLearner.sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair21.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
+       "Target": "70e1cef29d53f010"
+      },
+      {
+       "Slot": "Body",
+       "Target": "33a95676ac0e842b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "70e1cef29d53f010",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "6602d292d3ec78f6",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "4bc67d0647e8fa8b",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "70e1cef29d53f010",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesWhite.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "33a95676ac0e842b",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "70e1cef29d53f010",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "58a9a5b89bccb088",
+   "Name": "Pair 2, skater 2",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair22.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
+       "Target": "3987fbd46b8bc78e"
+      },
+      {
+       "Slot": "Body",
+       "Target": "728610bb90f9d9a9"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "3987fbd46b8bc78e",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "58a9a5b89bccb088",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0adfd1dc5d0d428a",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "3987fbd46b8bc78e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesTan.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "728610bb90f9d9a9",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "3987fbd46b8bc78e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_SchoolBoy_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "044318652bd44266",
+   "Name": "Pair 3, skater 1",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair31.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Lap",
+       "Target": "340f6d3a4b2bc4c3"
+      },
+      {
+       "Slot": "Body",
+       "Target": "5ebc5851a2f4888a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "340f6d3a4b2bc4c3",
+   "Name": "Lap",
+   "DestroyOnLoad": true,
+   "Parent": "044318652bd44266",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "0011b5e010b147ea",
+   "Name": "Skates",
+   "DestroyOnLoad": true,
+   "Parent": "340f6d3a4b2bc4c3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesWhite.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "5ebc5851a2f4888a",
+   "Name": "Skater",
+   "DestroyOnLoad": true,
+   "Parent": "340f6d3a4b2bc4c3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.075,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_SchoolGirl_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
+    }
+   ]
+  },
+  {
+   "GUID": "6fe400814d11f3b3",
+   "Name": "Pair 3, skater 2",
+   "DestroyOnLoad": true,
+   "Parent": "01ccec606da3a74c",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair32.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 1.0,
@@ -8204,16 +8824,8 @@
        "Target": "4d5f0f2791d4289e"
       },
       {
-       "Slot": "Torso",
-       "Target": "23b46c763aba27ad"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "6b9cea941f05a845"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "786e23fd84be2549"
+       "Slot": "Body",
+       "Target": "0ab77974a1a54d35"
       }
      ]
     }
@@ -8223,7 +8835,7 @@
    "GUID": "4d5f0f2791d4289e",
    "Name": "Lap",
    "DestroyOnLoad": true,
-   "Parent": "4d4096ac008e1e09",
+   "Parent": "6fe400814d11f3b3",
    "Components": [
     {
      "Type": "Transform",
@@ -8271,883 +8883,15 @@
     },
     {
      "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesOrange.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4ca9374885f22210",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "4d5f0f2791d4289e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "23b46c763aba27ad",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "4d5f0f2791d4289e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0faf7632d0f89e90",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "23b46c763aba27ad",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6b9cea941f05a845",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "23b46c763aba27ad",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "786e23fd84be2549",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "23b46c763aba27ad",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "50b2c95321a7ba44",
-   "Name": "Follow glow",
-   "DestroyOnLoad": true,
-   "Parent": "4d5f0f2791d4289e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      3.2,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Light",
-     "LightType": "Point",
-     "Color": [
-      0.9,
-      0.8,
-      1.0
-     ],
-     "Intensity": 60.0,
-     "Range": 6.5
-    }
-   ]
-  },
-  {
-   "GUID": "4d0dc06b49b48c00",
-   "Name": "Pool that follows",
-   "DestroyOnLoad": true,
-   "Parent": "4d5f0f2791d4289e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.02,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/WarmPool.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "586c8e2d7af025b7",
-   "Name": "TrioPartner",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/TrioPartner.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "6d4704f6b869c360"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "1441355b79b9aed0"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "28d654be76cdc5b6"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "0918b3cb897a070a"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "6d4704f6b869c360",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "586c8e2d7af025b7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "095023ff5648df6a",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "6d4704f6b869c360",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesSilver.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "34e56c6d09ff3c66",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "6d4704f6b869c360",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1441355b79b9aed0",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "6d4704f6b869c360",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "51eaa3b74f6889c6",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "1441355b79b9aed0",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "28d654be76cdc5b6",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "1441355b79b9aed0",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0918b3cb897a070a",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "1441355b79b9aed0",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "74d874175465207c",
-   "Name": "Pool that follows",
-   "DestroyOnLoad": true,
-   "Parent": "6d4704f6b869c360",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.02,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SilverPool.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "3c8fc66d2a0ca8dc",
-   "Name": "Pair 1, skater 1",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair11.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "0fe298450f580aca"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "296801f5e8fa263d"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "4b3fe2ddea0c827d"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "5485da364fbe22f4"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "0fe298450f580aca",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "3c8fc66d2a0ca8dc",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "69bf49d00ee2683e",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "0fe298450f580aca",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesTan.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "69569f4b6d40ab6d",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "0fe298450f580aca",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "296801f5e8fa263d",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "0fe298450f580aca",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "518d916bf950afaa",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "296801f5e8fa263d",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4b3fe2ddea0c827d",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "296801f5e8fa263d",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5485da364fbe22f4",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "296801f5e8fa263d",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1a4819682a0440ed",
-   "Name": "Pair 1, skater 2",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair12.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "6b51c50e66cd78fb"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "20a4aec782af59b7"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "23baa3c36140c106"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "19417d156a5ddb02"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "6b51c50e66cd78fb",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "1a4819682a0440ed",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "52ea2b6565c6c2b6",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "6b51c50e66cd78fb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
      "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesBlack.obj"
     }
    ]
   },
   {
-   "GUID": "0ff2b72619b686f8",
-   "Name": "Legs",
+   "GUID": "0ab77974a1a54d35",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "6b51c50e66cd78fb",
+   "Parent": "4d5f0f2791d4289e",
    "Components": [
     {
      "Type": "Transform",
@@ -9168,1161 +8912,49 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Legs.obj"
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_A.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     }
    ]
   },
   {
-   "GUID": "20a4aec782af59b7",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "6b51c50e66cd78fb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5006e594fb923894",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "20a4aec782af59b7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "23baa3c36140c106",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "20a4aec782af59b7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "19417d156a5ddb02",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "20a4aec782af59b7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "7b9fad38f55f94ef",
-   "Name": "Pair 2, skater 1",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair21.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "431400f4bb56c45f"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "6f5afea502fdf900"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "6cde25e1ebcffcda"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "00b5408392235ef2"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "431400f4bb56c45f",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "7b9fad38f55f94ef",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "1dda8e08cb697f9b",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "431400f4bb56c45f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesWhite.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "62a44cb5d7715f99",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "431400f4bb56c45f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6f5afea502fdf900",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "431400f4bb56c45f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "25b4ac47e61340fa",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "6f5afea502fdf900",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6cde25e1ebcffcda",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "6f5afea502fdf900",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "00b5408392235ef2",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "6f5afea502fdf900",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "79dadf8b6dd67a6d",
-   "Name": "Pair 2, skater 2",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair22.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "370b496b9a8d8585"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "3a0fba74970b1484"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "51278e4aff0fcc5c"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "4ba5628d7bc60fa1"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "370b496b9a8d8585",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "79dadf8b6dd67a6d",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "21d6a3b90a433a5c",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "370b496b9a8d8585",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesTan.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0eb311c5d850f989",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "370b496b9a8d8585",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "3a0fba74970b1484",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "370b496b9a8d8585",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0612c2e404dd1a3d",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "3a0fba74970b1484",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "51278e4aff0fcc5c",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "3a0fba74970b1484",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4ba5628d7bc60fa1",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "3a0fba74970b1484",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "32f8271b61c24047",
-   "Name": "Pair 3, skater 1",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair31.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "075e34ac5fd10a3e"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "5a12d2d7c57a0356"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "3f6309f4027b5e43"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "0a2fd699f77bbaac"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "075e34ac5fd10a3e",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "32f8271b61c24047",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "2c7391fde34cbf1c",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "075e34ac5fd10a3e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesWhite.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0dbe033b9d5c7dde",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "075e34ac5fd10a3e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5a12d2d7c57a0356",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "075e34ac5fd10a3e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "13519eab897c4f4e",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "5a12d2d7c57a0356",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "3f6309f4027b5e43",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "5a12d2d7c57a0356",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0a2fd699f77bbaac",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "5a12d2d7c57a0356",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1ab878b584672e54",
-   "Name": "Pair 3, skater 2",
-   "DestroyOnLoad": true,
-   "Parent": "61071f029a61e00c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryRollerRink/Motion/Pair32.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Lap",
-       "Target": "728690bd8a7fd28c"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "1d28bba7ffe924ef"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "70889fcbfe7ac358"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "783a5e542464543b"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "728690bd8a7fd28c",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "1ab878b584672e54",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "2f72c9ca275782fb",
-   "Name": "Skates",
-   "DestroyOnLoad": true,
-   "Parent": "728690bd8a7fd28c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/SkatesBlack.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6a1d7d7cb0b5aab4",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "728690bd8a7fd28c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.075,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1d28bba7ffe924ef",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "728690bd8a7fd28c",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/Torso.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5b772a23d5e45a6c",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "1d28bba7ffe924ef",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "70889fcbfe7ac358",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "1d28bba7ffe924ef",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "783a5e542464543b",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "1d28bba7ffe924ef",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "360ea30cdfe40353",
+   "GUID": "1e425ac53b61a09f",
    "Name": "Lightboard frame",
    "DestroyOnLoad": true,
    "Parent": "798f00e9209ab3aa",
@@ -10363,7 +8995,7 @@
    ]
   },
   {
-   "GUID": "74aa0fc0b7f2d8a6",
+   "GUID": "7314b51fe643a5f1",
    "Name": "Lightboard hangers",
    "DestroyOnLoad": true,
    "Parent": "798f00e9209ab3aa",
@@ -10404,7 +9036,7 @@
    ]
   },
   {
-   "GUID": "26a93ff0f2cfa272",
+   "GUID": "218c0a2b0a7df3b1",
    "Name": "Lightboard hangers 2",
    "DestroyOnLoad": true,
    "Parent": "798f00e9209ab3aa",
@@ -10445,7 +9077,7 @@
    ]
   },
   {
-   "GUID": "749ba6817c793cf3",
+   "GUID": "5cfd9d69f7f02a23",
    "Name": "Board: all skate",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -10477,10 +9109,10 @@
    ]
   },
   {
-   "GUID": "4c49cac2e3473ae2",
+   "GUID": "029b90c6477fa0bb",
    "Name": "ALL SKATE",
    "DestroyOnLoad": true,
-   "Parent": "749ba6817c793cf3",
+   "Parent": "5cfd9d69f7f02a23",
    "Components": [
     {
      "Type": "Transform",
@@ -10507,7 +9139,7 @@
    ]
   },
   {
-   "GUID": "6b9e3586cbd25e37",
+   "GUID": "37f1e0dac6cca1f4",
    "Name": "Board: trio skate",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -10539,10 +9171,10 @@
    ]
   },
   {
-   "GUID": "494351b0ae1eda71",
+   "GUID": "5c05244fa8fc3e53",
    "Name": "Board: until the circle",
    "DestroyOnLoad": true,
-   "Parent": "6b9e3586cbd25e37",
+   "Parent": "37f1e0dac6cca1f4",
    "Components": [
     {
      "Type": "Transform",
@@ -10571,10 +9203,10 @@
    ]
   },
   {
-   "GUID": "311c2815f783c7c4",
+   "GUID": "43c4216edfdceb2d",
    "Name": "TRIO SKATE",
    "DestroyOnLoad": true,
-   "Parent": "494351b0ae1eda71",
+   "Parent": "5c05244fa8fc3e53",
    "Components": [
     {
      "Type": "Transform",
@@ -10601,7 +9233,7 @@
    ]
   },
   {
-   "GUID": "18d69b7f13200bdb",
+   "GUID": "00fc76fce8c9bb7f",
    "Name": "Board: hands up",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -10633,10 +9265,10 @@
    ]
   },
   {
-   "GUID": "049b9e8e6c243924",
+   "GUID": "44a52fc209942aee",
    "Name": "HANDS UP",
    "DestroyOnLoad": true,
-   "Parent": "18d69b7f13200bdb",
+   "Parent": "00fc76fce8c9bb7f",
    "Components": [
     {
      "Type": "Transform",
@@ -10663,7 +9295,7 @@
    ]
   },
   {
-   "GUID": "1ba8b158a5028487",
+   "GUID": "150c496a8e413417",
    "Name": "The circle opens",
    "DestroyOnLoad": true,
    "Parent": "78f48c1091b0ea5d",
@@ -10695,10 +9327,10 @@
    ]
   },
   {
-   "GUID": "36407eb6719054bd",
+   "GUID": "7b853d09473fc406",
    "Name": "Glowing ring",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -10725,10 +9357,10 @@
    ]
   },
   {
-   "GUID": "5149d32e709e3130",
+   "GUID": "4d4dfeed1e2dc0d1",
    "Name": "Circle pool",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -10755,10 +9387,10 @@
    ]
   },
   {
-   "GUID": "58efbcc6e681d56e",
+   "GUID": "27f099fa926f3faa",
    "Name": "Circle downlight",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -10786,7 +9418,7 @@
       0.92,
       1.0
      ],
-     "Intensity": 420.0,
+     "Intensity": 110.0,
      "Range": 10.0,
      "InnerConeAngle": 16.0,
      "OuterConeAngle": 26.0
@@ -10794,10 +9426,10 @@
    ]
   },
   {
-   "GUID": "7c0d11c30a72d998",
+   "GUID": "7ee76ce7e7e56183",
    "Name": "The learner, upright",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -10825,56 +9457,18 @@
      "Speed": 0.8,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "53fcba58ab91a8cb"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "4b358039930ff7a8"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "053fc5736f580efd"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "04f488c5436c693f"
+       "Slot": "Body",
+       "Target": "60e42856d91e1286"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "53fcba58ab91a8cb",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "7c0d11c30a72d998",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "46aa22796fe81d7b",
+   "GUID": "297ea3c83901a7fa",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "53fcba58ab91a8cb",
+   "Parent": "7ee76ce7e7e56183",
    "Components": [
     {
      "Type": "Transform",
@@ -10901,10 +9495,10 @@
    ]
   },
   {
-   "GUID": "3c7d7f768eaa00ac",
-   "Name": "Legs",
+   "GUID": "60e42856d91e1286",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "53fcba58ab91a8cb",
+   "Parent": "7ee76ce7e7e56183",
    "Components": [
     {
      "Type": "Transform",
@@ -10925,136 +9519,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4b358039930ff7a8",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "53fcba58ab91a8cb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_03_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.5
     }
    ]
   },
   {
-   "GUID": "6c142695e1e39073",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "4b358039930ff7a8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "053fc5736f580efd",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "4b358039930ff7a8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "04f488c5436c693f",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "4b358039930ff7a8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/Learner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "254f64c625bcf878",
+   "GUID": "73d01bb6985f0ca4",
    "Name": "Silver jacket, hands up",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -11082,56 +9602,18 @@
      "Speed": 1.0,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "498eb9963e0bcd94"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "23b0cfa0b437a8bb"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "34b576ee3272fbad"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "1eac247444311338"
+       "Slot": "Body",
+       "Target": "25ce445acfbfd66f"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "498eb9963e0bcd94",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "254f64c625bcf878",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "52e1970fe90d5192",
+   "GUID": "7592983aeac3789f",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "498eb9963e0bcd94",
+   "Parent": "73d01bb6985f0ca4",
    "Components": [
     {
      "Type": "Transform",
@@ -11158,10 +9640,10 @@
    ]
   },
   {
-   "GUID": "6506e750c2e2f1c4",
-   "Name": "Legs",
+   "GUID": "25ce445acfbfd66f",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "498eb9963e0bcd94",
+   "Parent": "73d01bb6985f0ca4",
    "Components": [
     {
      "Type": "Transform",
@@ -11182,136 +9664,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "23b0cfa0b437a8bb",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "498eb9963e0bcd94",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
+     "Atlas": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Jacket.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.417
     }
    ]
   },
   {
-   "GUID": "538fdf636d915ed0",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "23b0cfa0b437a8bb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "34b576ee3272fbad",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "23b0cfa0b437a8bb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1eac247444311338",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "23b0cfa0b437a8bb",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverLead/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "06f4b4b1268e226f",
+   "GUID": "05d8cde39f59d85a",
    "Name": "Silver partner, hands up",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -11339,56 +9747,18 @@
      "Speed": 1.07,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "00aafa5215829a3a"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "6310011058a1ed9e"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "5e1d9e026caf36a7"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "2f34178ec055f025"
+       "Slot": "Body",
+       "Target": "3ea1fe577b30adbf"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "00aafa5215829a3a",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "06f4b4b1268e226f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "5fbd57eadfe76976",
+   "GUID": "27b97653a9418002",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "00aafa5215829a3a",
+   "Parent": "05d8cde39f59d85a",
    "Components": [
     {
      "Type": "Transform",
@@ -11415,10 +9785,10 @@
    ]
   },
   {
-   "GUID": "55fcd4cbee7823a3",
-   "Name": "Legs",
+   "GUID": "3ea1fe577b30adbf",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "00aafa5215829a3a",
+   "Parent": "05d8cde39f59d85a",
    "Components": [
     {
      "Type": "Transform",
@@ -11439,136 +9809,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6310011058a1ed9e",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "00aafa5215829a3a",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
+     "Atlas": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Jacket.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.583
     }
    ]
   },
   {
-   "GUID": "075de8e7f5aa53d7",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "6310011058a1ed9e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5e1d9e026caf36a7",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "6310011058a1ed9e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2f34178ec055f025",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "6310011058a1ed9e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/SilverPartner/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5b5aebf1a276b5f3",
+   "GUID": "7eef9a1b19c9b4e3",
    "Name": "Ring skater 1",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -11596,56 +9892,18 @@
      "Speed": 0.9,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "675e99454877a872"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "1d8efcb8df04b638"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "6d7df0d090488fdf"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "3a06e39b84b87661"
+       "Slot": "Body",
+       "Target": "440ba6bbea66c0a1"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "675e99454877a872",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "5b5aebf1a276b5f3",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "336bbeae1202ff3f",
+   "GUID": "0742b93bfd4e0394",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "675e99454877a872",
+   "Parent": "7eef9a1b19c9b4e3",
    "Components": [
     {
      "Type": "Transform",
@@ -11672,10 +9930,10 @@
    ]
   },
   {
-   "GUID": "378ec55d2ffab4ae",
-   "Name": "Legs",
+   "GUID": "440ba6bbea66c0a1",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "675e99454877a872",
+   "Parent": "7eef9a1b19c9b4e3",
    "Components": [
     {
      "Type": "Transform",
@@ -11696,136 +9954,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1d8efcb8df04b638",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "675e99454877a872",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_A.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.296
     }
    ]
   },
   {
-   "GUID": "58b19f09b5c9a6fd",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "1d8efcb8df04b638",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6d7df0d090488fdf",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "1d8efcb8df04b638",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "3a06e39b84b87661",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "1d8efcb8df04b638",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5210cd80664cf433",
+   "GUID": "0a3cffbc4eae631d",
    "Name": "Ring skater 2",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -11848,10 +10032,10 @@
    ]
   },
   {
-   "GUID": "49275ae6675bbec7",
+   "GUID": "3d9aaa07d72039c9",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "5210cd80664cf433",
+   "Parent": "0a3cffbc4eae631d",
    "Components": [
     {
      "Type": "Transform",
@@ -11878,10 +10062,10 @@
    ]
   },
   {
-   "GUID": "079e029447e79a25",
-   "Name": "Legs",
+   "GUID": "68628a634c0c0b94",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "5210cd80664cf433",
+   "Parent": "0a3cffbc4eae631d",
    "Components": [
     {
      "Type": "Transform",
@@ -11902,136 +10086,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "170b149cd58e41d6",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "5210cd80664cf433",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 115.0,
+      "Spread": 20.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 100.0,
+      "Spread": 20.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.395
     }
    ]
   },
   {
-   "GUID": "2e60d29ec63741ee",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "170b149cd58e41d6",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "3016e08fca6a0956",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "170b149cd58e41d6",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -115.0,
-      0.0,
-      -10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5905b23d97c564df",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "170b149cd58e41d6",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -100.0,
-      0.0,
-      10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2e6208ede5fe9bed",
+   "GUID": "53a6908047754ff7",
    "Name": "Ring skater 3",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -12054,10 +10164,10 @@
    ]
   },
   {
-   "GUID": "2dd016cce70ec0bc",
+   "GUID": "3192bda880d33368",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "2e6208ede5fe9bed",
+   "Parent": "53a6908047754ff7",
    "Components": [
     {
      "Type": "Transform",
@@ -12084,10 +10194,10 @@
    ]
   },
   {
-   "GUID": "7d8e2c07d1c6bb38",
-   "Name": "Legs",
+   "GUID": "42eca7401a4c2de0",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "2e6208ede5fe9bed",
+   "Parent": "53a6908047754ff7",
    "Components": [
     {
      "Type": "Transform",
@@ -12108,136 +10218,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "063313cd88d800c2",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "2e6208ede5fe9bed",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 90.0,
+      "Spread": 20.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 100.0,
+      "Spread": 20.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.498
     }
    ]
   },
   {
-   "GUID": "3fe5871fa48c949c",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "063313cd88d800c2",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5ed2a47bb576917f",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "063313cd88d800c2",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -90.0,
-      0.0,
-      -10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6944f582fd1ed212",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "063313cd88d800c2",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -100.0,
-      0.0,
-      10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "67144746a88e0349",
+   "GUID": "1cbb6993787f2fa5",
    "Name": "Ring skater 4",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -12265,56 +10301,18 @@
      "Speed": 1.02,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "377f4e3e124b46e8"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "4d7099e8a0757306"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "6de6fc2ff1ec1451"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "5f11039c4345d585"
+       "Slot": "Body",
+       "Target": "7764a3b5ff5ae2c8"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "377f4e3e124b46e8",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "67144746a88e0349",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "13084805f36d6d8c",
+   "GUID": "1dda8e08cb697f9b",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "377f4e3e124b46e8",
+   "Parent": "1cbb6993787f2fa5",
    "Components": [
     {
      "Type": "Transform",
@@ -12341,10 +10339,10 @@
    ]
   },
   {
-   "GUID": "057d8de069cbbdd9",
-   "Name": "Legs",
+   "GUID": "7764a3b5ff5ae2c8",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "377f4e3e124b46e8",
+   "Parent": "1cbb6993787f2fa5",
    "Components": [
     {
      "Type": "Transform",
@@ -12365,136 +10363,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4d7099e8a0757306",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "377f4e3e124b46e8",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_SchoolBoy_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.399
     }
    ]
   },
   {
-   "GUID": "6e4beaa5091a68aa",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "4d7099e8a0757306",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6de6fc2ff1ec1451",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "4d7099e8a0757306",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5f11039c4345d585",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "4d7099e8a0757306",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "40b3f5a24a1ded21",
+   "GUID": "242e6644ea6cf659",
    "Name": "Ring skater 5",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -12517,10 +10441,10 @@
    ]
   },
   {
-   "GUID": "346e8fe68bd7444d",
+   "GUID": "63ea7939b48bfb31",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "40b3f5a24a1ded21",
+   "Parent": "242e6644ea6cf659",
    "Components": [
     {
      "Type": "Transform",
@@ -12547,10 +10471,10 @@
    ]
   },
   {
-   "GUID": "68f9bb6b64f978ad",
-   "Name": "Legs",
+   "GUID": "22aaabaea64fd926",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "40b3f5a24a1ded21",
+   "Parent": "242e6644ea6cf659",
    "Components": [
     {
      "Type": "Transform",
@@ -12571,136 +10495,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "0cdbee221a65e210",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "40b3f5a24a1ded21",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_SchoolGirl_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 90.0,
+      "Spread": 20.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 100.0,
+      "Spread": 20.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.3
     }
    ]
   },
   {
-   "GUID": "2b08d4ae63a9adc5",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "0cdbee221a65e210",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5dfbd2fb7173a5d5",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "0cdbee221a65e210",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -90.0,
-      0.0,
-      -10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "12591a81f03e7ca2",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "0cdbee221a65e210",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -100.0,
-      0.0,
-      10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "199006f96cdba07e",
+   "GUID": "4bdb78b4f9857620",
    "Name": "Ring skater 6",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -12723,10 +10573,10 @@
    ]
   },
   {
-   "GUID": "3be30df47c967f2f",
+   "GUID": "6bafddb06e3af80b",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "199006f96cdba07e",
+   "Parent": "4bdb78b4f9857620",
    "Components": [
     {
      "Type": "Transform",
@@ -12753,10 +10603,10 @@
    ]
   },
   {
-   "GUID": "05ef320e124c88d1",
-   "Name": "Legs",
+   "GUID": "25f189bf4f8913e6",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "199006f96cdba07e",
+   "Parent": "4bdb78b4f9857620",
    "Components": [
     {
      "Type": "Transform",
@@ -12777,136 +10627,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "63cea6edd4ef09cc",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "199006f96cdba07e",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_A.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 115.0,
+      "Spread": 20.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 100.0,
+      "Spread": 20.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.204
     }
    ]
   },
   {
-   "GUID": "13589d2ff36aee8a",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "63cea6edd4ef09cc",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "457ba333ab09f87a",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "63cea6edd4ef09cc",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -115.0,
-      0.0,
-      -10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "397db066a27282d1",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "63cea6edd4ef09cc",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -100.0,
-      0.0,
-      10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairC2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6a5775f9c5b0f682",
+   "GUID": "251ef03e2021be4f",
    "Name": "Ring skater 7",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -12934,56 +10710,18 @@
      "Speed": 1.1400000000000001,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "07962f4ce0b4bbcf"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "1c93398e683578f1"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "36fe2cca10bb53ca"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "4fe0d743dfb298c7"
+       "Slot": "Body",
+       "Target": "1cb7309e071b92d8"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "07962f4ce0b4bbcf",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "6a5775f9c5b0f682",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "384b3662fde6676b",
+   "GUID": "37b38e3e12587243",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "07962f4ce0b4bbcf",
+   "Parent": "251ef03e2021be4f",
    "Components": [
     {
      "Type": "Transform",
@@ -13010,10 +10748,10 @@
    ]
   },
   {
-   "GUID": "13a76e64a72febc1",
-   "Name": "Legs",
+   "GUID": "1cb7309e071b92d8",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "07962f4ce0b4bbcf",
+   "Parent": "251ef03e2021be4f",
    "Components": [
     {
      "Type": "Transform",
@@ -13034,136 +10772,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1c93398e683578f1",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "07962f4ce0b4bbcf",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_A.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.105
     }
    ]
   },
   {
-   "GUID": "7d32555569d467ad",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "1c93398e683578f1",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "36fe2cca10bb53ca",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "1c93398e683578f1",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4fe0d743dfb298c7",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "1c93398e683578f1",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2dddb5f318bb5dae",
+   "GUID": "25a9d5ed81294820",
    "Name": "Ring skater 8",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -13186,10 +10850,10 @@
    ]
   },
   {
-   "GUID": "2e565abdc25780da",
+   "GUID": "616eef8274ff74bb",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "2dddb5f318bb5dae",
+   "Parent": "25a9d5ed81294820",
    "Components": [
     {
      "Type": "Transform",
@@ -13216,10 +10880,10 @@
    ]
   },
   {
-   "GUID": "277a4809b5f4c8b4",
-   "Name": "Legs",
+   "GUID": "5c68ceca368ea005",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "2dddb5f318bb5dae",
+   "Parent": "25a9d5ed81294820",
    "Components": [
     {
      "Type": "Transform",
@@ -13240,136 +10904,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1bed6ef5168f0644",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "2dddb5f318bb5dae",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_B.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 115.0,
+      "Spread": 20.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 100.0,
+      "Spread": 20.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.002
     }
    ]
   },
   {
-   "GUID": "43fa53a6a6e21cd8",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "1bed6ef5168f0644",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5e7805689f82258d",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "1bed6ef5168f0644",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -115.0,
-      0.0,
-      -10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "7788f718048d2871",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "1bed6ef5168f0644",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -100.0,
-      0.0,
-      10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairA2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "74a4cb4933b745c5",
+   "GUID": "4c40fd68bd31a802",
    "Name": "Ring skater 9",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -13392,10 +10982,10 @@
    ]
   },
   {
-   "GUID": "2cf267b36b3a966c",
+   "GUID": "7b9f9670d95a3c8a",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "74a4cb4933b745c5",
+   "Parent": "4c40fd68bd31a802",
    "Components": [
     {
      "Type": "Transform",
@@ -13422,10 +11012,10 @@
    ]
   },
   {
-   "GUID": "6cd821aff7576346",
-   "Name": "Legs",
+   "GUID": "1fdac83cb3aa30b6",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "74a4cb4933b745c5",
+   "Parent": "4c40fd68bd31a802",
    "Components": [
     {
      "Type": "Transform",
@@ -13446,136 +11036,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "43d2cc27b74e31be",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "74a4cb4933b745c5",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 90.0,
+      "Spread": 20.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 100.0,
+      "Spread": 20.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.101
     }
    ]
   },
   {
-   "GUID": "4e4a1ffe45df9a44",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "43d2cc27b74e31be",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "307826d9b347671a",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "43d2cc27b74e31be",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -90.0,
-      0.0,
-      -10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "707f1acd3d7999e9",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "43d2cc27b74e31be",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -100.0,
-      0.0,
-      10.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB1/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "39362c2f327e65fa",
+   "GUID": "08a6b34e9a6178b5",
    "Name": "Ring skater 10",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -13603,56 +11119,18 @@
      "Speed": 1.26,
      "Bindings": [
       {
-       "Slot": "Lap",
-       "Target": "24782e619cf4fd37"
-      },
-      {
-       "Slot": "Torso",
-       "Target": "712df483dd009437"
-      },
-      {
-       "Slot": "ArmL",
-       "Target": "568bd01d2700fb3b"
-      },
-      {
-       "Slot": "ArmR",
-       "Target": "4e462bf3ec4a704a"
+       "Slot": "Body",
+       "Target": "45448ba41df040bf"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "24782e619cf4fd37",
-   "Name": "Lap",
-   "DestroyOnLoad": true,
-   "Parent": "39362c2f327e65fa",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "191b5867eef4fdbb",
+   "GUID": "3bc90a89ac48609c",
    "Name": "Skates",
    "DestroyOnLoad": true,
-   "Parent": "24782e619cf4fd37",
+   "Parent": "08a6b34e9a6178b5",
    "Components": [
     {
      "Type": "Transform",
@@ -13679,10 +11157,10 @@
    ]
   },
   {
-   "GUID": "71b97869b52067fb",
-   "Name": "Legs",
+   "GUID": "45448ba41df040bf",
+   "Name": "Skater",
    "DestroyOnLoad": true,
-   "Parent": "24782e619cf4fd37",
+   "Parent": "08a6b34e9a6178b5",
    "Components": [
     {
      "Type": "Transform",
@@ -13703,136 +11181,62 @@
      ]
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Legs.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "712df483dd009437",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "24782e619cf4fd37",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.9513,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_SchoolBoy_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_C.png",
+     "Stand": "Standing",
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.118,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 21.0,
+      "Grip": 0.15
+     },
+     "RightArm": {
+      "Raise": 0.0,
+      "Spread": 10.0,
+      "Elbow": 18.0,
+      "Grip": 0.15
+     },
+     "Bow": 0.0,
+     "Nod": -0.0
     },
     {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Torso.obj"
+     "Type": "VenueBeat",
+     "Nod": 6,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "Phase": 0.2
     }
    ]
   },
   {
-   "GUID": "34aa1a08ade14ad2",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "712df483dd009437",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/Head.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "568bd01d2700fb3b",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "712df483dd009437",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/ArmL.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "4e462bf3ec4a704a",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "712df483dd009437",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryRollerRink/Models/Cast/PairB2/ArmR.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "66298df7ebfdbbcb",
+   "GUID": "3d90bc594fe38e86",
    "Name": "Glitter from the ball",
    "DestroyOnLoad": true,
-   "Parent": "1ba8b158a5028487",
+   "Parent": "150c496a8e413417",
    "Components": [
     {
      "Type": "Transform",
@@ -13913,7 +11317,7 @@
    ]
   },
   {
-   "GUID": "24319713d547ad75",
+   "GUID": "4746ba301fd63665",
    "Name": "Key from the roof",
    "DestroyOnLoad": true,
    "Parent": "1b016b23bd8b049d",
@@ -13957,7 +11361,7 @@
    ]
   },
   {
-   "GUID": "5f037bf77a6d8b8f",
+   "GUID": "218bd643bc6ea7bb",
    "Name": "House lights (plain)",
    "DestroyOnLoad": true,
    "Parent": "1b016b23bd8b049d",
@@ -13983,10 +11387,10 @@
    ]
   },
   {
-   "GUID": "7691b654719f9e3e",
+   "GUID": "182d1ffc69e9f59c",
    "Name": "House light 1",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14020,10 +11424,10 @@
    ]
   },
   {
-   "GUID": "420cbc8bb43cb9aa",
+   "GUID": "2441cae83cf52d60",
    "Name": "House light 2",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14057,10 +11461,10 @@
    ]
   },
   {
-   "GUID": "012060d4d7ed2aed",
+   "GUID": "6610f969e02d506d",
    "Name": "House light 3",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14094,10 +11498,10 @@
    ]
   },
   {
-   "GUID": "609da71b60093cbf",
+   "GUID": "3fb110b7afa66d3e",
    "Name": "House light 4",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14131,10 +11535,10 @@
    ]
   },
   {
-   "GUID": "598a35e7041605ef",
+   "GUID": "272218db504a21c4",
    "Name": "House light 5",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14168,10 +11572,10 @@
    ]
   },
   {
-   "GUID": "7f78eeb83375a20f",
+   "GUID": "530e1431ac544b68",
    "Name": "House light 6",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14205,10 +11609,10 @@
    ]
   },
   {
-   "GUID": "7ca2fb8e1552c678",
+   "GUID": "60b00914e833ceaa",
    "Name": "Silver pool on the centre",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14244,10 +11648,10 @@
    ]
   },
   {
-   "GUID": "3688d28b926e9718",
+   "GUID": "38f11fa9d00c535a",
    "Name": "Front fill 1",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14281,10 +11685,10 @@
    ]
   },
   {
-   "GUID": "082a583bf387eb58",
+   "GUID": "1e2b210036007c53",
    "Name": "Front fill 2",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14318,10 +11722,10 @@
    ]
   },
   {
-   "GUID": "68a24f743229b19b",
+   "GUID": "3e968bfe3169ef98",
    "Name": "Front fill 3",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14355,10 +11759,10 @@
    ]
   },
   {
-   "GUID": "44939de84800ea3b",
+   "GUID": "514c14768beae202",
    "Name": "Rental counter light",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14392,10 +11796,10 @@
    ]
   },
   {
-   "GUID": "4ce4b6ece9984657",
+   "GUID": "3aee6ab1a6ca2e00",
    "Name": "Snack bar light",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14429,10 +11833,10 @@
    ]
   },
   {
-   "GUID": "1df3b5f24d8c70f3",
+   "GUID": "5bb1a6908259714e",
    "Name": "Arcade glow",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14466,10 +11870,10 @@
    ]
   },
   {
-   "GUID": "6a85760385639e51",
+   "GUID": "74698f999b7a3d71",
    "Name": "Booth back glow",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14503,10 +11907,10 @@
    ]
   },
   {
-   "GUID": "505063441e2247f3",
+   "GUID": "7a0bd66f90b82b19",
    "Name": "Neon spill left",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14540,10 +11944,10 @@
    ]
   },
   {
-   "GUID": "3ca41104465fba17",
+   "GUID": "41d2788ae59e040c",
    "Name": "Neon spill right",
    "DestroyOnLoad": true,
-   "Parent": "5f037bf77a6d8b8f",
+   "Parent": "218bd643bc6ea7bb",
    "Components": [
     {
      "Type": "Transform",
@@ -14577,7 +11981,7 @@
    ]
   },
   {
-   "GUID": "2251259f419cd3a1",
+   "GUID": "0b6ef06bbae4d8bd",
    "Name": "Show rig",
    "DestroyOnLoad": true,
    "Parent": "1b016b23bd8b049d",
@@ -14603,10 +12007,10 @@
    ]
   },
   {
-   "GUID": "51d7907d9ab11b14",
+   "GUID": "2528954dddca5ba0",
    "Name": "Wash 1",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14647,10 +12051,10 @@
    ]
   },
   {
-   "GUID": "5468061417fe9250",
+   "GUID": "34df2df87807d2e6",
    "Name": "Wash 2",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14691,10 +12095,10 @@
    ]
   },
   {
-   "GUID": "4d03fb6c20bb28ac",
+   "GUID": "46f94ea27a6b998e",
    "Name": "Wash 3",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14735,10 +12139,10 @@
    ]
   },
   {
-   "GUID": "238f116d7a6bd8e2",
+   "GUID": "29040b22bd0f5445",
    "Name": "Wash 4",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14779,10 +12183,10 @@
    ]
   },
   {
-   "GUID": "704a42536299f305",
+   "GUID": "7b13c98258c36f4c",
    "Name": "Wash 5",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14823,10 +12227,10 @@
    ]
   },
   {
-   "GUID": "5ad5d4ccf367479a",
+   "GUID": "40418ea172e739c1",
    "Name": "Wash 6",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14867,10 +12271,10 @@
    ]
   },
   {
-   "GUID": "2432aafaf86e7784",
+   "GUID": "68f873bf3158885b",
    "Name": "Ball beam 1",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14911,10 +12315,10 @@
    ]
   },
   {
-   "GUID": "11d1473f5b1c633a",
+   "GUID": "50e6f309e1d0839b",
    "Name": "Ball beam 2",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14955,10 +12359,10 @@
    ]
   },
   {
-   "GUID": "44e253c5a4d0af6f",
+   "GUID": "7f610a462aff2d5f",
    "Name": "Ball beam 3",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -14999,10 +12403,10 @@
    ]
   },
   {
-   "GUID": "7cf2eda3b5d88276",
+   "GUID": "247c0b7829cf05ab",
    "Name": "Ball beam 4",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15043,10 +12447,10 @@
    ]
   },
   {
-   "GUID": "7b21442565b812b0",
+   "GUID": "61a2effcbd9cab7d",
    "Name": "Ball beam 5",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15087,10 +12491,10 @@
    ]
   },
   {
-   "GUID": "21187cd15d87c847",
+   "GUID": "1c6244587ca19acf",
    "Name": "Ball beam 6",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15131,10 +12535,10 @@
    ]
   },
   {
-   "GUID": "5af0f13339bb26fd",
+   "GUID": "44c5eb3b37661048",
    "Name": "Ball beam 7",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15175,10 +12579,10 @@
    ]
   },
   {
-   "GUID": "59ef0faa3558a2a3",
+   "GUID": "34dd11330cbc64aa",
    "Name": "Ball beam 8",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15219,10 +12623,10 @@
    ]
   },
   {
-   "GUID": "461ac604de9ac62b",
+   "GUID": "01cbbb885a1a30de",
    "Name": "Ball beam 9",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15263,10 +12667,10 @@
    ]
   },
   {
-   "GUID": "2d04066c567bb99a",
+   "GUID": "18a86cf282f650c4",
    "Name": "Ball beam 10",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15307,10 +12711,10 @@
    ]
   },
   {
-   "GUID": "041b84a283966c9b",
+   "GUID": "60f30e1992e1b575",
    "Name": "Follow 1",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15351,10 +12755,10 @@
    ]
   },
   {
-   "GUID": "4f7f381841d11b2c",
+   "GUID": "01ec963c7a99a0c4",
    "Name": "Follow 2",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15395,10 +12799,10 @@
    ]
   },
   {
-   "GUID": "7b234915a5c004b6",
+   "GUID": "69bff94ca68d9bd8",
    "Name": "Follow 3",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15439,10 +12843,10 @@
    ]
   },
   {
-   "GUID": "0accd00bf454d45b",
+   "GUID": "5264af3029409e54",
    "Name": "Blinder 1",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15483,10 +12887,10 @@
    ]
   },
   {
-   "GUID": "12539d204aa18c0d",
+   "GUID": "0ef99e8aefd68cfe",
    "Name": "Strobe 1",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15525,10 +12929,10 @@
    ]
   },
   {
-   "GUID": "134784e0f76f6bbf",
+   "GUID": "7a0d17a0c60296ad",
    "Name": "Blinder 2",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15569,10 +12973,10 @@
    ]
   },
   {
-   "GUID": "5c395de858615fbf",
+   "GUID": "120efd52596a766d",
    "Name": "Strobe 2",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15611,10 +13015,10 @@
    ]
   },
   {
-   "GUID": "08757ef90b7bec31",
+   "GUID": "6b604e5ddaf96c58",
    "Name": "Truss can 1",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15641,10 +13045,10 @@
    ]
   },
   {
-   "GUID": "0970d067d45e948e",
+   "GUID": "11368d0b9cd170e0",
    "Name": "Truss can 2",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15671,10 +13075,10 @@
    ]
   },
   {
-   "GUID": "6b396f6a758a9e86",
+   "GUID": "6e7ae2625af59a93",
    "Name": "Truss can 3",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15701,10 +13105,10 @@
    ]
   },
   {
-   "GUID": "44e942647d3af2a8",
+   "GUID": "29cc76ce52fcee83",
    "Name": "Truss can 4",
    "DestroyOnLoad": true,
-   "Parent": "2251259f419cd3a1",
+   "Parent": "0b6ef06bbae4d8bd",
    "Components": [
     {
      "Type": "Transform",
@@ -15731,7 +13135,7 @@
    ]
   },
   {
-   "GUID": "51939e08cc3126a1",
+   "GUID": "1708e1201b2f90f3",
    "Name": "Cameras",
    "DestroyOnLoad": true,
    "Parent": "44193ea9a310014b",
@@ -15757,10 +13161,10 @@
    ]
   },
   {
-   "GUID": "2acd8fa22d9f5470",
+   "GUID": "60a1364bea4daec5",
    "Name": "wide",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -15789,10 +13193,10 @@
    ]
   },
   {
-   "GUID": "65df415ef8522eb2",
+   "GUID": "5996279862d2d40f",
    "Name": "crane",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -15821,10 +13225,10 @@
    ]
   },
   {
-   "GUID": "7cb0475c4f28829f",
+   "GUID": "0b49526e3afaaf30",
    "Name": "desk",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -15853,10 +13257,10 @@
    ]
   },
   {
-   "GUID": "6dfb2cac6c4e69d6",
+   "GUID": "74e665276b3d9ea4",
    "Name": "drummer",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -15885,10 +13289,10 @@
    ]
   },
   {
-   "GUID": "0ccec2dc48e6bab4",
+   "GUID": "348987b2a7c45302",
    "Name": "rail",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -15917,21 +13321,21 @@
    ]
   },
   {
-   "GUID": "1f4b16ef7ab2624a",
+   "GUID": "1852e84d652b7932",
    "Name": "circle",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      5.5,
-      4.4,
-      -15.5
+      1.05,
+      2.52,
+      -10.22
      ],
      "Rotation": [
-      18.5635,
-      -32.9052,
+      22.1687,
+      -18.0605,
       0.0
      ],
      "Scale": [
@@ -15943,16 +13347,16 @@
     {
      "Type": "VenueCameraSpot",
      "Shot": "Custom",
-     "FieldOfView": 48.0,
+     "FieldOfView": 51.0,
      "Tag": "circle"
     }
    ]
   },
   {
-   "GUID": "69aaf1ae4ef9fb4a",
+   "GUID": "6a1f760c5d38ac73",
    "Name": "ball",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -15981,10 +13385,10 @@
    ]
   },
   {
-   "GUID": "37a7c86b5842dcdb",
+   "GUID": "27748c4a23c28d57",
    "Name": "snack-bar",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -16013,10 +13417,10 @@
    ]
   },
   {
-   "GUID": "163c1fe383a61da3",
+   "GUID": "4d404fdf3da1e177",
    "Name": "over-the-counter",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -16045,10 +13449,10 @@
    ]
   },
   {
-   "GUID": "3731f9348656b9d4",
+   "GUID": "3f7175c8f510ecc4",
    "Name": "Arrival 01",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -16077,10 +13481,10 @@
    ]
   },
   {
-   "GUID": "6507d2d6eb239576",
+   "GUID": "3a9dcb5585d4b393",
    "Name": "Arrival 02",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -16109,10 +13513,10 @@
    ]
   },
   {
-   "GUID": "0dc0416c3fe03ee6",
+   "GUID": "1beef2d86052d20a",
    "Name": "Arrival 03",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -16141,10 +13545,10 @@
    ]
   },
   {
-   "GUID": "7a85e9e3d937a720",
+   "GUID": "168b251dff0cf3ff",
    "Name": "Arrival 04",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",
@@ -16173,10 +13577,10 @@
    ]
   },
   {
-   "GUID": "6d78399b45cc4830",
+   "GUID": "491520615d5abee1",
    "Name": "Arrival 05",
    "DestroyOnLoad": true,
-   "Parent": "51939e08cc3126a1",
+   "Parent": "1708e1201b2f90f3",
    "Components": [
     {
      "Type": "Transform",

@@ -36,12 +36,10 @@ The `.fbx.meta` files are written by the generator (`ConvertUnits` on, a GUID of
 
 ## The cast (`Cast/<name>/`)
 
-Copies of the crowd's rigid pieces (`Assets/Models/People/Crowd/<person>/*.obj`, cut from the
-Synty POLYGON Town characters by `Game/Tools/MakeCrowdPieces.py`; owner's Synty licence) with a
-material on another Town atlas variant from `Assets/Models/Venue/` (the set's `Characters` looks:
-the silver jackets on `PolygonTown_03_C` / `PolygonTown_02_B`, the learner on `PolygonTown_03_B`).
-`SilverLead/Jacket.png` and `SilverPartner/Jacket.png` are that atlas with the torso and arm
-clothing texels repainted silver.
+The skaters use the shared Synty POLYGON Town rigs in `Assets/Models/People` under the owner's
+Synty licence. The learner wears `PolygonTown_03_B`. The silver pair wear `PolygonTown_03_C`
+and `PolygonTown_02_B` from `Assets/Models/Venue`, with silver clothing on the torso and arm
+swatches. The two edited atlases are `SilverLead/Jacket.png` and `SilverPartner/Jacket.png`.
 
 Models elsewhere are referenced in place, read-only: `Assets/Models/Venue/` (Speaker, SpeakerTall,
 Wedge, GuitarCab, AmpHead, DrumRug, Stool, FoodStall: the nacho warmer).

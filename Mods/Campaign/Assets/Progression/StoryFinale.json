@@ -77,9 +77,9 @@
     },
     {
       "Set": "s06-roller-rink",
-      "Through": 1,
+      "Through": 4,
       "Shots": [
-        { "At": 74.56, "Tag": "rail", "Land": "rail_lit" },
+        { "At": 74.56, "Tag": "finale/ride/trio" },
         { "At": 76.20, "Seat": "guitar", "Label": "GUITAR", "Right": true },
         { "At": 84.32, "Tag": "circle", "Land": "circle_open" }
       ]

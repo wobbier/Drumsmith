@@ -609,8 +609,11 @@ def build():
     g2 = s.story("Still lapping", g, "circle_open", False, 0.8)
     trio = [(lead, SS, -0.62, "TrioLead"), (learner, SO, 0.0, "TrioLearner"), (partner, SS, 0.62, "TrioPartner")]
     for i, (pieces, skate, lat, name) in enumerate(trio):
-        sk.lapping(s, g2, name, pieces, skate, sk.lap_clip(name, *OUTER, 12.0, 0.3, lat, strides=12), 1.0,
+        rider = sk.lapping(s, g2, name, pieces, skate, sk.lap_clip(name, *OUTER, 12.0, 0.3, lat, strides=12), 1.0,
                    ((0.9, 0.8, 1.0), 60.0, 6.5) if i == 1 else None, warm_pool if i == 1 else silver_pool)
+        if i == 1:
+            s.light("Moving rink fill", rider, (0, 2.18, 1.64), "Point", (0.79, 0.88, 1), 19.0, 4.8)
+            s.camera_spot("Leading the pack", rider, (-.16, 1.03, 2.65), (0, 1.0, 0), "Custom", 50, "finale/ride/trio")
     for j in range(3):
         for k in range(2):
             idx = j * 2 + k
@@ -633,8 +636,7 @@ def build():
     g = s.story("The circle opens", story, "circle_open", True, 1.2, (CX, 0.04, CZ))
     s.prop("Glowing ring", g, floor_ring("CircleRing", CIRCLE_R + 0.55, 0.16, "yellow@4"), (0, 0, 0))
     s.prop("Circle pool", g, light_pool("CirclePool", 2.8, 2.8, "white"), (0, 0, 0))
-    s.light("Circle downlight", g, (0, 5.0, 0.6), "Spot", (1, 0.92, 1), 420.0, 10.0, rot=(85, 180, 0), inner=16, outer=26)
-    upright = sk.wobble_clip("Upright", 1.6, arms_up=False, bounce=0.0)
+    s.light("Circle downlight", g, (0, 5.0, 0.6), "Spot", (1, 0.92, 1), 110.0, 10.0, rot=(85, 180, 0), inner=16, outer=26)
     hands = sk.wobble_clip("HandsUp", 1.0, arms_up=True, bounce=0.06)
     sk.standing(s, g, "The learner, upright", learner, SO, hands, (0, 0, 0.0), 180, 0.8)
     sk.standing(s, g, "Silver jacket, hands up", lead, SS, hands, (-1.1, 0, -0.35), 150, 1.0)
@@ -705,7 +707,7 @@ def build():
             ("desk", "Desk", (2.2, 3.2, -19.5), (0, 2.0, 5.5), 30),
             ("drummer", "Close", (1.7, 2.9, 2.6), (0, 1.9, 6.9), 48),
             ("rail", "Custom", (-5.5, 3.6, -1.0), (rx, 0.8, rz), 52),
-            ("circle", "Custom", (5.5, 4.4, -15.5), (0, 1.0, -7.0), 48),
+            ("circle", "Custom", (1.05, 2.52, -10.22), (0, 1.14, -7.0), 51),
             ("ball", "Custom", (-6.0, 1.3, -12.0), (0, 4.8, -6.5), 62),
             ("snack-bar", "Custom", (8.5, 2.3, -15.5), (15, 1.4, -8.5), 52),
             ("over-the-counter", "Custom", (-2.2, 2.3, 4.3), (-2.0, 1.2, -6.0), 60)]:

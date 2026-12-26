@@ -12,6 +12,7 @@
 #include <array>
 #include "Core/CommandLine.h"
 #include "Engine/World.h"
+#include "Engine/PlayerSettings.h"
 #include "CLog.h"
 #include <algorithm>
 #include <cctype>
@@ -1771,6 +1772,14 @@ void Director::Frame( const Plan& inPlan, float inHeld, Vector3& outEye, Vector3
         {
             outEye = spot->Eye;
             outTarget = SpotTarget( *spot, nullptr );
+            // A tracking lens is carried by the actor's path. Its transform
+            // at scene collection predates both the lap and the story gates.
+            if( spot->Marker && StartsWith( spot->Tag, "finale/ride/" ) )
+            {
+                auto& lens = spot->Marker->GetComponent<Transform>();
+                outEye = lens.GetWorldPosition() - VenueLayout::kVenueOrigin;
+                outTarget = lens.TransformPoint( Vector3( 0.f, 0.f, 3.f ) ) - VenueLayout::kVenueOrigin;
+            }
             outFov = spot->FieldOfView;
             if( outRoll ) *outRoll = spot->Roll;
         }
@@ -2630,8 +2639,9 @@ void Director::UpdateFeed( double inSeconds, float inDeltaTime, int inCutIndex )
     const float side = m_feedVariant % 2 == 0 ? -1.f : 1.f;
     const bool wide = m_feedVariant == 3;
     const Vector3 target = wide ? m_band->ChestOf( m_feedSubject ) : head + Vector3( 0.f, -0.1f, 0.f );
-    // The operator stands in the pit: low and to one side, tracking the subject loosely.
-    const Vector3 eye = target + FromMember( m_feedSubject, Vector3( side * 1.1f, -0.5f, wide ? -3.2f : -1.8f ) );
+    // Keep the screen feed above the cymbals when it cuts to the seated drummer.
+    const float height = m_feedSubject == VenueData::Drums ? ( wide ? 0.82f : 0.45f ) : -0.5f;
+    const Vector3 eye = target + FromMember( m_feedSubject, Vector3( side * 1.1f, height, wide ? -3.2f : -1.8f ) );
     const float t = static_cast<float>( inSeconds );
     const Vector3 shake( 0.02f * std::sin( t * 1.9f ), 0.015f * std::sin( t * 2.6f ), 0.f );
     // Eased per second, not per frame, so it tracks the same at any frame rate.
@@ -2962,7 +2972,9 @@ bool Director::ChooseFinale( Plan& outPlan )
         const bool wide = m_finale.Member == kFinaleWide;
         // A story/<flag> edit calls for the full move, with its waypoints and focus pull.
         if( !wide && StartsWith( m_finale.Tag, "story/" ) ) return false;
-        if( !m_finale.Tag.empty() )
+        const bool steady = StartsWith( m_finale.Tag, "finale/ride/" ) &&
+            PlayerSettings::Get().GetDocument().at( "Accessibility" ).at( "ReduceMotion" ) == true;
+        if( !m_finale.Tag.empty() && !steady )
         {
             const auto& spots = StartsWith( m_finale.Tag, "arrival/" ) ? m_arrival : m_plan.Cameras;
             for( const auto& spot : spots )
@@ -2974,7 +2986,7 @@ bool Director::ChooseFinale( Plan& outPlan )
                 }
             }
         }
-        if( !wide && !outPlan.FinaleSpot ) return false;
+        if( !wide && !steady && !outPlan.FinaleSpot ) return false;
         if( !outPlan.FinaleSpot )
         {
             for( const auto& spot : m_plan.Cameras )
