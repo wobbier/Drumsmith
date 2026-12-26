@@ -11,12 +11,18 @@ wait 12
 input-press Back
 wait 8
 ui-assert-focused #menu-item-gigs
+assert-field Gig Board | UIDocument.Visible | false
 input-press Gamepad/South
 wait 22
 ui-assert-focused #gig-head-0
+# The same cork mesh should take the page, then yield input to the open poster.
+assert-field Gig Board | UIDocument.Visible | true
+assert-field Gig Board | UISurface.Interactive | true
 input-press Gamepad/South
 wait 10
 ui-assert-focused #gig-song-0-0
+assert-field Gig Board | UISurface.Interactive | false
+assert-field Open poster | UISurface.Interactive | true
 input-press Gamepad/South
 wait 6
 ui-assert-focused #gig-choice-play-0-0
@@ -49,6 +55,8 @@ ui-assert-focused #gig-head-0
 input-press Back
 wait 15
 ui-assert-focused #menu-item-gigs
+assert-field Gig Board | UIDocument.Visible | false
+assert-field Gig Board | UISurface.Interactive | false
 stop
 wait 4
 quit

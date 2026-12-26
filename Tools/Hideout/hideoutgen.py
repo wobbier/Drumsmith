@@ -295,6 +295,23 @@ def laptop_page(e):
     return e
 
 
+def gig_board_page(cork, face="+X"):
+    """The cork is the display. Its children are the papers visible between visits.
+    Keep them in room units so the thin slab doesn't flatten the pins or lettering."""
+    transform = cork.components[0]
+    scale = transform["Scale"]
+    width = scale[2] if face == "+X" else scale[0]
+    height = round(1920 * scale[1] / width)
+    textured(cork, "Cork")
+    cork.add({"Type": "HideoutStation", "Station": "GigBoard", "FieldOfView": 45,
+              "ViewOffset": [1.75, 0, -0.85] if face == "+X" else [0.3, 0.05, -1.7],
+              "LabelOffset": [0.035, 0, 0] if face == "+X" else [0, 0, -0.025]})
+    cork.add({"Type": "UIDocument", "FilePath": "Assets/UI/GigBoard.rml", "Visible": False})
+    cork.add({"Type": "UISurface", "Resolution": [1920, height], "Face": face, "Interactive": False})
+    return cork.scene.entity("Board Pins", cork, [-p / k for p, k in zip(transform["Position"], scale)],
+                             scale=[1 / k for k in scale])
+
+
 def slot_machine(s, parent, pos, yaw=0.0, name="Slot Machine", glow=1.0, station_parent=None, label_at=None):
     """DRUM ROLL, the slot machine (Docs/Hideout-and-Progression.md → The slot machine): a cabinet
     standing on the floor at pos, its front facing -Z turned yaw degrees, and its station. The

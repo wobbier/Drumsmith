@@ -20,6 +20,7 @@
 #include "Components/Hideout/HideoutMarkers.h"
 #include "Components/SlotMachineController.h"
 #include "Components/Transform.h"
+#include "Components/UI/UIDocument.h"
 #include "Components/UI/UISurface.h"
 #include "Config/PlayerProfile.h"
 #include "Core/CommandLine.h"
@@ -1278,6 +1279,12 @@ bool Hideout::Load( bool inEvaluate )
         if( HideoutStation* marker = entity->TryGetComponent<HideoutStation>() )
         {
             Station station;
+            if( marker->Station == HideoutStation::Kind::GigBoard )
+            {
+                // The cork itself is both the station and its display.
+                if( !entity->HasComponent<UISurface>() || !entity->HasComponent<UIDocument>() ) continue;
+                station.Screen = transform->Parent;
+            }
             station.Kind = static_cast<int>( marker->Station );
             station.Label = marker->Label.empty() ? KindName( station.Kind ) : marker->Label;
             station.Position = transform->GetWorldPosition();

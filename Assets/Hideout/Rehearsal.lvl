@@ -946,8 +946,8 @@
    ]
   },
   {
-   "GUID": "72f55c438bbea91b",
-   "Name": "Outlet 3.0",
+   "GUID": "1ea9bb57d52b68bc",
+   "Name": "Outlet 4.3",
    "DestroyOnLoad": true,
    "Parent": "0deda36567c8ba5b",
    "Components": [
@@ -956,7 +956,7 @@
      "Position": [
       -3.89,
       0.4,
-      3.0
+      4.3
      ],
      "Rotation": [
       0.0,
@@ -987,8 +987,8 @@
    ]
   },
   {
-   "GUID": "4b62c1acf40e3fa5",
-   "Name": "Conduit Drop 3.0",
+   "GUID": "03eee63d663e375c",
+   "Name": "Conduit Drop 4.3",
    "DestroyOnLoad": true,
    "Parent": "0deda36567c8ba5b",
    "Components": [
@@ -997,7 +997,7 @@
      "Position": [
       -3.87,
       1.53,
-      3.0
+      4.3
      ],
      "Rotation": [
       180.0,
@@ -11400,7 +11400,7 @@
    "GUID": "22a122c5c1de9fe5",
    "Name": "Gig Board",
    "DestroyOnLoad": true,
-   "Parent": "0deda36567c8ba5b",
+   "Parent": "0f00005207dac4b0",
    "Components": [
     {
      "Type": "Transform",
@@ -11439,14 +11439,43 @@
        }
       },
       "Tiling": [
-       1.4,
-       -0.9
+       1.0,
+       -1.0
       ],
       "Offset": [
        0.0,
-       0.9
+       1.0
       ]
      }
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "GigBoard",
+     "FieldOfView": 45,
+     "ViewOffset": [
+      1.75,
+      0,
+      -0.85
+     ],
+     "LabelOffset": [
+      0.035,
+      0,
+      0
+     ]
+    },
+    {
+     "Type": "UIDocument",
+     "FilePath": "Assets/UI/GigBoard.rml",
+     "Visible": false
+    },
+    {
+     "Type": "UISurface",
+     "Resolution": [
+      1920,
+      1173
+     ],
+     "Face": "+X",
+     "Interactive": false
     }
    ]
   },
@@ -11492,17 +11521,17 @@
    ]
   },
   {
-   "GUID": "1ffa2f335f3b515d",
-   "Name": "Gig Board",
+   "GUID": "4a4e93de3c8443b3",
+   "Name": "Board Pins",
    "DestroyOnLoad": true,
-   "Parent": "0f00005207dac4b0",
+   "Parent": "22a122c5c1de9fe5",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -3.85,
-      1.56,
-      3.35
+      259.0,
+      -3.5455,
+      -4.6528
      ],
      "Rotation": [
       0.0,
@@ -11510,20 +11539,10 @@
       0.0
      ],
      "Scale": [
-      1.0,
-      1.0,
-      1.0
+      66.6667,
+      2.2727,
+      1.3889
      ]
-    },
-    {
-     "Type": "HideoutStation",
-     "Station": "GigBoard",
-     "ViewOffset": [
-      1.75,
-      0.0,
-      -0.85
-     ],
-     "FieldOfView": 45
     }
    ]
   },
@@ -11531,7 +11550,7 @@
    "GUID": "5a5fb71a61a23777",
    "Name": "Bassist Wanted",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -11591,7 +11610,7 @@
    "GUID": "5a985e34dc0da72e",
    "Name": "Lawns",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -11645,7 +11664,7 @@
    "GUID": "43f01e9ef995ca3a",
    "Name": "Flyer A",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -11779,7 +11798,7 @@
    "GUID": "2c851124cfec0afb",
    "Name": "Flyer B",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -11913,7 +11932,7 @@
    "GUID": "55ab0d585128fab8",
    "Name": "Flyer C",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -12047,7 +12066,7 @@
    "GUID": "6162c71e27806084",
    "Name": "FlyerA Card",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -12160,7 +12179,7 @@
    "GUID": "66b93fcf7e638198",
    "Name": "FlyerB Card",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -12273,7 +12292,7 @@
    "GUID": "17057f35a98b2965",
    "Name": "FlyerC Card",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -31042,7 +31061,7 @@
    "GUID": "4e06fc869e3db808",
    "Name": "First Tip",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -38680,7 +38699,7 @@
    "GUID": "75fa99b3ac956cc2",
    "Name": "Pledge night",
    "DestroyOnLoad": true,
-   "Parent": "62525ff1df332b87",
+   "Parent": "4a4e93de3c8443b3",
    "Components": [
     {
      "Type": "Transform",
@@ -41440,7 +41459,7 @@
    "GUID": "06ce7100340066a3",
    "Name": "Tour Passes",
    "DestroyOnLoad": true,
-   "Parent": "270369d940a331ad",
+   "Parent": "4a4e93de3c8443b3",
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
     "Source": "12bd2d5afe936bbb"

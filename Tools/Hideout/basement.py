@@ -18,7 +18,7 @@ import random
 
 from hideoutgen import journey, lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
-from hideoutgen import (flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
+from hideoutgen import (gig_board_page, flyer_name, band_name, band_name_text, sound, BLACK, BRASS, CHROME, CORK, GOLD, MARKER, OFFWHITE, PEN, STEEL, WHITE, WOOD, Scene,
                         CUSHION, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, plank, poster, readout, rod, scrawl,
                         setlist, slot, speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import later, menu_only, milk_crate, records  # noqa: E402
@@ -405,25 +405,31 @@ def workbench(s, geo, items, stations, lights):
     s.prop("Spare Shaker", items, "Assets/Hideout/Models/EggShaker.obj", (-H + 0.26, 0.84, 2.60), yaw=-32)
 
 
-def gig_board(s, geo, items, stations):
+def gig_board(s, geo, items, stations, *, interactive=False):
     gz = 5.1
-    textured(s.slab("Gig Board", geo, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95), "Cork", (1.4, 0.9))
+    cork = s.slab("Gig Board", stations if interactive else geo, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95)
     s.slab("Board Frame Top", geo, -H, -H + 0.04, 1.99, 2.02, gz - 0.74, gz + 0.74, WOOD)
     s.slab("Board Frame Bottom", geo, -H, -H + 0.04, 1.1, 1.13, gz - 0.74, gz + 0.74, WOOD)
-    station(s, stations, "Gig Board", "GigBoard", (-H + 0.05, 1.56, gz), (1.75, 0.0, -0.85), 45)
+    if interactive:
+        pins = gig_board_page(cork)
+    else:
+        # The story venue shares this builder. Keep its static set and entity IDs.
+        textured(cork, "Cork", (1.4, 0.9))
+        station(s, stations, "Gig Board", "GigBoard", (-H + 0.05, 1.56, gz), (1.75, 0.0, -0.85), 45)
+        pins = items
     # Always up: the ads the kid put up and answered.
-    poster(s, items, "Bassist Wanted", "FlyerBassist", (-H + 0.034, 1.52, gz - 0.48), 0.27, 0.36, "+x", tilt=2.5)
-    poster(s, items, "Lawns Mowed", "FlyerLawns", (-H + 0.034, 1.5, gz + 0.5), 0.27, 0.36, "+x", tilt=-3.5)
+    poster(s, pins, "Bassist Wanted", "FlyerBassist", (-H + 0.034, 1.52, gz - 0.48), 0.27, 0.36, "+x", tilt=2.5)
+    poster(s, pins, "Lawns Mowed", "FlyerLawns", (-H + 0.034, 1.5, gz + 0.5), 0.27, 0.36, "+x", tilt=-3.5)
     for z, y in ((gz - 0.48, 1.69), (gz + 0.5, 1.67)):
-        s.box(f"Pin {z}", items, (-H + 0.042, y, z), (0.018, 0.018, 0.018), (0.1, 0.35, 0.85), shape="Sphere", shadows=False)
+        s.box(f"Pin {z}", pins, (-H + 0.042, y, z), (0.018, 0.018, 0.018), (0.1, 0.35, 0.85), shape="Sphere", shadows=False)
     # The gigs, as they're played.
     flyers = (("FlyerA", "FlyerBackyard", 1.62, -0.08, -3.0), ("FlyerB", "FlyerClub", 1.45, 0.18, 2.0), ("FlyerC", "FlyerFestival", 1.7, 0.05, -1.5))
     for slot_name, texture, y, dz, tilt in flyers:
-        f = slot(s, items, f"Flyer {slot_name[-1]}", slot_name)
+        f = slot(s, pins, f"Flyer {slot_name[-1]}", slot_name)
         poster(s, f, "Flyer", texture, (-H + 0.038, y, gz + dz), 0.27, 0.36, "+x", tilt=tilt)
         flyer_name(s, f, (-H + 0.038, y, gz + dz), "+x", tilt)
         s.box("Pin", f, (-H + 0.046, y + 0.16, gz + dz), (0.018, 0.018, 0.018), (0.85, 0.12, 0.1), shape="Sphere", shadows=False)
-    return (-H + .03, 1.206, gz)
+    return pins, (-H + .03, 1.206, gz)
 
 
 def trophies(s, items, stations):
@@ -515,7 +521,7 @@ def wishlist(s, items, stations):
     station(s, stations, "Wishlist", "Wishlist", (x - 0.01, y, z), (-0.8, 0.35, -0.25), 38, label_at=(x - 0.01, y + 0.4, z))
 
 
-def stand_ins(s, items):
+def stand_ins(s, items, pins=None):
     """Where the gear will go, until it comes: masking tape and notes in pen."""
     bz = 3.8
     tape = (0.86, 0.8, 0.62)
@@ -552,7 +558,7 @@ def stand_ins(s, items):
                              sleeve=(0.3, 0.3, 0.006), slide_out=0.22, lift=0.0, lean=12.0, view=(-0.25, 0.95, -2.3)))
     gz = 5.1
     for slot_name, y, dz, text in (("FlyerA", 1.62, -0.08, "GIG #1\n???"), ("FlyerB", 1.45, 0.18, "a REAL\ngig"), ("FlyerC", 1.7, 0.05, "FEST\n(lol)")):
-        card = stand_in(s, items, f"{slot_name} Card", slot_name)
+        card = stand_in(s, pins or items, f"{slot_name} Card", slot_name)
         s.box("Index Card", card, (-H + 0.036, y, gz + dz), (0.003, 0.11, 0.16), (0.97, 0.96, 0.9), rot=(-3, 0, 0), shadows=False)
         scrawl(s, card, "Card Text", (-H + 0.039, y, gz + dz), text, 0.034, ink, facing="+x", tilt=-3.0, font=MARKER)
     # The counts, on a scrap under the certificate.
@@ -728,7 +734,7 @@ def kitchen_light(s, room, door):
               inner=4 if song == 3 else 10, outer=9 if song == 3 else 19, shadows=True, volumetric=1.6)
 
 
-def first_takes(s, parent, pail, tv, door):
+def first_takes(s, parent, pail, tv, door, pins):
     room = s.group("After School", parent)
     s.prop("Duct Straps and Stopcocks", room, "Assets/Hideout/Models/CellarServices.obj", (0, 0, 0))
     s.prop("Patched In", room, "Assets/Hideout/Models/PracticeLeads.obj", (0, 0, 0))
@@ -788,12 +794,12 @@ def first_takes(s, parent, pail, tv, door):
     journey(s.prop("Breakfast To Go", room, "Assets/Hideout/Models/EarlyShift.obj",
                    (-H+.32, .84, 2.86), yaw=83), story="s03-coffee-shop", songs=1)
     # Two callers, one seat. Cover the missing tabs until the audition comes up.
-    tabs = journey(s.entity("Before The Calls", room, (-H+.038, 1.52, 4.62), (0, -90, 2.5)),
+    tabs = journey(s.entity("Before The Calls", pins, (-H+.038, 1.52, 4.62), (0, -90, 2.5)),
                    story="s03-coffee-shop", invert=True)
     for x in (-.047, .047):
         s.box("Tear Off", tabs, (x, -.134, 0), (.033, .094, .002), WHITE, shadows=False)
         scrawl(s, tabs, "Phone Number", (x, -.136, -.002), "555-0142", .014, BLACK, tilt=-90)
-    hired = journey(s.entity("Answer To The Ad", room, (-H+.046, 1.5, 4.62), (0, -90, -8)), seat="bass")
+    hired = journey(s.entity("Answer To The Ad", pins, (-H+.046, 1.5, 4.62), (0, -90, -8)), seat="bass")
     s.box("Masking Tape", hired, (0, 0, 0), (.32, .063, .002), (.98, .78, .34), shadows=False)
     scrawl(s, hired, "Found One", (0, 0, -.002), "FOUND ONE!", .044, (.55, .026, .023), font=MARKER)
     journey(s.prop("Jules's Apron", room, "Assets/Hideout/Models/ShiftApron.obj", (1.335, .635, 4.47)),
@@ -819,12 +825,12 @@ def build_basement():
     camcorder(s, items, lights)
     utilities(s, geo, items, lights)
     workbench(s, geo, items, stations, lights)
-    pass_row = gig_board(s, geo, items, stations)
+    pins, pass_row = gig_board(s, geo, items, stations, interactive=True)
     trophies(s, items, stations)
     front(s, geo, items, stations)
     desk, neon = unlocked_extras(s, items)
     wishlist(s, items, stations)
-    stand_ins(s, items)
+    stand_ins(s, items, pins)
     moving_in(s, items)
     # Room tone: the furnace, the tube, the fan, the drip (Tools/Hideout/make_sounds.py).
     tone = s.group("Room Tone", root)
@@ -843,7 +849,7 @@ def build_basement():
     # café transfer and the first tip over the BASSIST WANTED ad, the brushes on the magazines.
     later(s, lambda: place_all(s, items, {
         "milk-crate": ((-2.53, 0.0, 2.07), 23.0, {"view": (1.1, 0.65, 0.72)}),
-        "drilled-loonie": ((-H + 0.031, 1.875, 4.56), -90.0),
+        "drilled-loonie": ((-H + 0.031, 1.875, 4.56), -90.0, {"parent": pins}),
         "espresso-tin": ((-H + 0.45, 0.915, 4.32), 20.0),
     }))
     # The starter kit's place: the drummer's kit, which the room builds as it loads (a marker with
@@ -857,6 +863,6 @@ def build_basement():
     # The front-end menu's parts of the room (DRU-117): the mic stand for VOCAL TEST, the band's
     # stations and a view for each category.
     later(s, lambda: arcade_and_band(s, items, stations, marks))
-    later(s, lambda: first_takes(s, items, pail, tv, door))
-    later(s, lambda: tour_passes(s, items, pass_row, -90))
+    later(s, lambda: first_takes(s, items, pail, tv, door, pins))
+    later(s, lambda: tour_passes(s, pins, pass_row, -90))
     return s

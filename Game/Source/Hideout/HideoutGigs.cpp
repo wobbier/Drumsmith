@@ -24,8 +24,9 @@
 
 namespace
 {
-    // Clear the wax seal on the Studio's invitation as well as the thumbtacks.
-    constexpr float kFace = -0.024f;
+    // Keep the paper legible under every room's lighting.
+    const Vector3 kPaper( 0.38f, 0.38f, 0.38f );
+    const Vector3 kInkLight( 0.82f, 0.82f, 0.82f );
 
     // Original plates in Tools/Hideout/Posters. The same inks carry across
     // the fold onto the live running order. Width is the pinned print in px.
@@ -87,23 +88,28 @@ namespace
 
 void Hideout::BuildGigBoard( Station& inStation )
 {
-    const Vector3& view = inStation.ViewOffset;
-    const float yaw = std::abs( view.x ) > std::abs( view.z ) ? ( view.x > 0.f ? -90.f : 90.f ) : ( view.z > 0.f ? 180.f : 0.f );
-    EntityHandle frame = m_gigKit.Group( "Gig board prints", nullptr, inStation.Position + Vector3( 0.f, 0.068f, 0.f ) );
+    // Use the same face as camera framing and picking, including the Studio's
+    // front-facing cork. Keep the printed paper in metres, independent of slab scale.
+    UISurface::WorldRect cork;
+    if( !inStation.Screen->GetComponent<UISurface>().GetWorldRect( cork ) ) return;
+    EntityHandle frame = m_gigKit.Group( "Gig board prints", nullptr, cork.Center );
     if( !frame ) return;
     Transform& parent = frame->GetComponent<Transform>();
+    const float yaw = std::atan2( -cork.Normal.x, -cork.Normal.z ) * 57.29578f;
     parent.SetRotation( Vector3( 0.f, yaw, 0.f ) );
 
-    // From across the room the next show and two local fliers are real paper,
-    // above the player's keepsakes. No offscreen UI targets needed at rest.
+    // From across the room the next show and two local fliers are real paper.
+    inStation.Handbills = m_gigKit.Group( "Handbills", &parent, Vector3( 0.f, 0.306f, -0.019f ) );
+    if( !inStation.Handbills ) return;
+    Transform& handbills = inStation.Handbills->GetComponent<Transform>();
     const Progression& progression = Progression::GetInstance();
     const PlayerProfile& profile = PlayerProfile::GetInstance();
     const auto pin = [&]( const std::string& venue, float x, float w ) {
         const Print& print = Plate( venue );
         auto texture = DisplayArt( "Assets/UI/" + Art( print ), 192 );
         if( !texture ) return EntityHandle();
-        EntityHandle paper = m_gigKit.Piece( Moonlight::MeshType::Cube, Vector3( x, 0.238f, 0.001f ),
-            Vector3( w, w * 4.f / 3.f, 0.001f ), Vector3( 1.f, 1.f, 1.f ), &parent, Vector3( 0.f, 0.f, 0.f ), false, "Handbill" );
+        EntityHandle paper = m_gigKit.Piece( Moonlight::MeshType::Cube, Vector3( x, 0.f, 0.f ),
+            Vector3( w, w * 4.f / 3.f, 0.001f ), Vector3( 1.f, 1.f, 1.f ), &handbills, Vector3( 0.f, 0.f, 0.f ), false, "Handbill" );
         if( StandardMaterial* stock = VenueKit::MaterialOf( paper ) )
         {
             paper->GetComponent<Transform>().SetRotation( Vector3( 0.f, 0.f, static_cast<float>( print.Tilt ) ) );
@@ -111,8 +117,8 @@ void Hideout::BuildGigBoard( Station& inStation )
             m_pendingArt.push_back( { paper, texture, Vector3( 1.f, 1.f, 1.f ), false } );
             stock->SetRoughness( 1.f );
         }
-        m_gigKit.Piece( Moonlight::MeshType::Sphere, Vector3( x, 0.238f + w * 0.56f, -0.004f ),
-            Vector3( 0.014f, 0.014f, 0.012f ), Vector3( 0.85f, 0.055f, 0.025f ), &parent, Vector3( 0.f, 0.f, 0.f ), false, "Thumbtack" );
+        m_gigKit.Piece( Moonlight::MeshType::Sphere, Vector3( x, w * 0.56f, -0.005f ),
+            Vector3( 0.014f, 0.014f, 0.012f ), Vector3( 0.85f, 0.055f, 0.025f ), &handbills, Vector3( 0.f, 0.f, 0.f ), false, "Thumbtack" );
         return paper;
     };
     std::string next = progression.HasStory() ? "OpenCall" : "Campaign";
@@ -130,27 +136,21 @@ void Hideout::BuildGigBoard( Station& inStation )
     if( !gigs.empty() ) pin( gigs.front().Venue, -0.17f, 0.13f );
     if( gigs.size() > 1 ) pin( gigs[1].Venue, 0.17f, 0.132f );
 
-    // A single context for all the pinned fliers, whatever the size of the
-    // campaign. Only the opened poster gets another surface, in front of it.
-    const auto surface = [&]( const char* name, const char* page, float width, float height, Vector2 pixels ) {
-        EntityHandle piece = m_gigKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, kFace ),
-            Vector3( width, height, 0.002f ), Vector3( 0.38f, 0.38f, 0.38f ), &parent, Vector3( 0.82f, 0.82f, 0.82f ), false, name );
-        if( !piece ) return piece;
-        if( StandardMaterial* material = VenueKit::MaterialOf( piece ) )
-        {
-            material->SetTiling( Vector2( 1.f, -1.f ) );
-            material->SetOffset( Vector2( 0.f, 1.f ) );
-            material->SetRoughness( 1.f );
-        }
-        UISurface& face = piece->AddComponent<UISurface>();
-        face.Resolution = pixels;
-        face.Interactive = false;
-        piece->AddComponent<UIDocument>( std::string( page ) ).Visible = false;
-        piece->SetActive( false );
-        return piece;
-    };
-    inStation.Screen = surface( "Gig board", "Assets/UI/GigBoard.rml", GigPosterLayout::WallWidth, GigPosterLayout::WallHeight, Vector2( 1920.f, 960.f ) );
-    inStation.Poster = surface( "Open poster", "Assets/UI/GigPoster.rml", GigPosterLayout::PaperWidth, GigPosterLayout::PaperHeight, Vector2( 1600.f, 1000.f ) );
+    // Only the poster that lifts off the board needs a separate mesh.
+    inStation.Poster = m_gigKit.Piece( Moonlight::MeshType::Cube, Vector3( 0.f, 0.f, 0.f ),
+        Vector3( GigPosterLayout::PaperWidth, GigPosterLayout::PaperHeight, 0.002f ), kPaper, &parent, kInkLight, false, "Open poster" );
+    if( !inStation.Poster ) return;
+    if( StandardMaterial* material = VenueKit::MaterialOf( inStation.Poster ) )
+    {
+        material->SetTiling( Vector2( 1.f, -1.f ) );
+        material->SetOffset( Vector2( 0.f, 1.f ) );
+        material->SetRoughness( 1.f );
+    }
+    UISurface& face = inStation.Poster->AddComponent<UISurface>();
+    face.Resolution = Vector2( 1600.f, 1000.f );
+    face.Interactive = false;
+    inStation.Poster->AddComponent<UIDocument>( std::string( "Assets/UI/GigPoster.rml" ) ).Visible = false;
+    inStation.Poster->SetActive( false );
 }
 
 
@@ -171,7 +171,14 @@ void Hideout::UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* in
         {
             if( here ) FillGigs( inUi, inModel );
             wall.Visible = here;
-            station.Screen->SetActive( here );
+            // Leave the cork active. Hiding its document uncovers the original
+            // material. Switch the pin groups together, preserving each unlock.
+            VenueKit::SetColor( station.Screen, here ? kPaper : Vector3( 1.f, 1.f, 1.f ), here ? kInkLight : Vector3( 0.f, 0.f, 0.f ) );
+            station.Handbills->SetActive( !here );
+            for( Transform* pins : station.Screen->GetComponent<Transform>().GetChildren() )
+            {
+                if( pins && pins->Parent ) pins->Parent->SetActive( !here );
+            }
         }
         station.Screen->GetComponent<UISurface>().Interactive = here && interactive && !opened;
         UIDocument& poster = station.Poster->GetComponent<UIDocument>();
@@ -189,7 +196,7 @@ void Hideout::UpdateGigBoard( float inDeltaTime, RmlUiCore& inUi, const char* in
         const float enter = std::exp( -m_posterTime * 14.f );
         const float wave = std::sin( m_posterTime * 1.45f );
         Transform& transform = station.Poster->GetComponent<Transform>();
-        transform.SetPosition( Vector3( 0.f, -0.026f * enter, kFace - GigPosterLayout::Lift * ( 1.f - 0.72f * enter ) + 0.0015f * wave ) );
+        transform.SetPosition( Vector3( 0.f, -0.026f * enter, -GigPosterLayout::Lift * ( 1.f - 0.72f * enter ) + 0.0015f * wave ) );
         transform.SetRotation( Vector3( 4.f * enter, 0.35f * wave, -1.8f * enter - 0.25f ) );
     }
     UpdateGigPreview( inDeltaTime, inUi, inModel, interactive );

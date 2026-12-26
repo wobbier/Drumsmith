@@ -303,8 +303,8 @@ def place(s, parent, item, pos, yaw=0.0, view=None, key=None, key_yaw=0.0, rolle
 
 
 def place_all(s, parent, places):
-    """places: item id -> (pos, yaw) or (pos, yaw, options dict)."""
+    """places: item id -> (pos, yaw[, options]). A keepsake can belong to a room prop."""
     for item, spec in places.items():
         pos, yaw = spec[0], spec[1]
-        options = spec[2] if len(spec) > 2 else {}
-        place(s, parent, item, pos, yaw, **options)
+        options = dict(spec[2]) if len(spec) > 2 else {}
+        place(s, options.pop("parent", parent), item, pos, yaw, **options)

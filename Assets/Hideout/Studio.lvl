@@ -29734,7 +29734,7 @@
    "GUID": "00815f5af23e4a51",
    "Name": "Gig Board",
    "DestroyOnLoad": true,
-   "Parent": "556c634a134fdf39",
+   "Parent": "6839e01083cb6f45",
    "Components": [
     {
      "Type": "Transform",
@@ -29773,14 +29773,43 @@
        }
       },
       "Tiling": [
-       1.5,
-       -0.9
+       1.0,
+       -1.0
       ],
       "Offset": [
        0.0,
-       0.9
+       1.0
       ]
      }
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "GigBoard",
+     "FieldOfView": 45,
+     "ViewOffset": [
+      0.3,
+      0.05,
+      -1.7
+     ],
+     "LabelOffset": [
+      0,
+      0,
+      -0.025
+     ]
+    },
+    {
+     "Type": "UIDocument",
+     "FilePath": "Assets/UI/GigBoard.rml",
+     "Visible": false
+    },
+    {
+     "Type": "UISurface",
+     "Resolution": [
+      1920,
+      1152
+     ],
+     "Face": "-Z",
+     "Interactive": false
     }
    ]
   },
@@ -29826,17 +29855,17 @@
    ]
   },
   {
-   "GUID": "587ff7f5fa94caa7",
-   "Name": "Gig Board",
+   "GUID": "76ff1ca62c21ae9a",
+   "Name": "Board Pins",
    "DestroyOnLoad": true,
-   "Parent": "6839e01083cb6f45",
+   "Parent": "00815f5af23e4a51",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -3.6,
-      1.55,
-      6.04
+      4.8,
+      -3.4444,
+      -404.3333
      ],
      "Rotation": [
       0.0,
@@ -29844,20 +29873,10 @@
       0.0
      ],
      "Scale": [
-      1.0,
-      1.0,
-      1.0
+      1.3333,
+      2.2222,
+      66.6667
      ]
-    },
-    {
-     "Type": "HideoutStation",
-     "Station": "GigBoard",
-     "ViewOffset": [
-      0.3,
-      0.05,
-      -1.7
-     ],
-     "FieldOfView": 45
     }
    ]
   },
@@ -29865,7 +29884,7 @@
    "GUID": "55ee230aed4abe13",
    "Name": "Flyer A",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
@@ -29999,7 +30018,7 @@
    "GUID": "63cf95477d32e541",
    "Name": "FlyerA Card",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
@@ -30112,7 +30131,7 @@
    "GUID": "67d993bbd152ea57",
    "Name": "Flyer B",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
@@ -30246,7 +30265,7 @@
    "GUID": "35149b70f855d765",
    "Name": "FlyerB Card",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
@@ -30359,7 +30378,7 @@
    "GUID": "6c54d69699c3d1a0",
    "Name": "Flyer C",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
@@ -30493,7 +30512,7 @@
    "GUID": "6ae6c9651eee1dfe",
    "Name": "FlyerC Card",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
@@ -59387,19 +59406,19 @@
    "GUID": "5715a0d7b4732b07",
    "Name": "Invitation",
    "DestroyOnLoad": true,
-   "Parent": "56050896b90962d0",
+   "Parent": "76ff1ca62c21ae9a",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -3.66,
-      1.876,
-      6.03
+      -4.08,
+      1.894,
+      6.046
      ],
      "Rotation": [
       0.0,
       0.0,
-      -4.0
+      -3.0
      ],
      "Scale": [
       1.0,
@@ -60741,7 +60760,7 @@
    "GUID": "6c0d643e384995cb",
    "Name": "Tour Passes",
    "DestroyOnLoad": true,
-   "Parent": "4adb7f53aefcfa32",
+   "Parent": "76ff1ca62c21ae9a",
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
     "Source": "12bd2d5afe936bbb"

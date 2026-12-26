@@ -19,7 +19,7 @@ import random
 
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
-from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
+from hideoutgen import (gig_board_page, flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
                         SOFA_SCALE, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import prefab, later, menu_only, records, records_station  # noqa: E402
@@ -286,18 +286,18 @@ def booth(s, geo, items, stations, lights):
     motion(glow, "Pulse", amount=0.35, speed=0.25, music=True)
     # The gig board on the booth's front: the tour so far.
     gx = -H + 1.0
-    textured(s.slab("Gig Board", geo, gx - 0.75, gx + 0.75, 1.1, 2.0, bz0 - 0.15, bz0 - 0.12, (1, 1, 1), rough=0.95), "Cork", (1.5, 0.9))
+    cork = s.slab("Gig Board", stations, gx - 0.75, gx + 0.75, 1.1, 2.0, bz0 - 0.15, bz0 - 0.12, (1, 1, 1), rough=0.95)
     s.slab("Gig Board Frame", geo, gx - 0.78, gx + 0.78, 2.0, 2.04, bz0 - 0.16, bz0 - 0.12, WALNUT)
-    station(s, stations, "Gig Board", "GigBoard", (gx, 1.55, bz0 - 0.16), (0.3, 0.05, -1.7), 45)
+    pins = gig_board_page(cork, "-Z")
     flyers = (("FlyerA", "FlyerBackyard", -0.45, 1.6, -3.0), ("FlyerB", "FlyerClub", -0.05, 1.5, 2.0), ("FlyerC", "FlyerFestival", 0.38, 1.62, -1.5))
     for slot_name, texture, dx, y, tilt in flyers:
-        f = slot(s, items, f"Flyer {slot_name[-1]}", slot_name)
+        f = slot(s, pins, f"Flyer {slot_name[-1]}", slot_name)
         poster(s, f, "Flyer", texture, (gx + dx, y, bz0 - 0.158), 0.27, 0.36, "-z", tilt=tilt)
         flyer_name(s, f, (gx + dx, y, bz0 - 0.158), "-z", tilt)
-        card = stand_in(s, items, f"{slot_name} Card", slot_name)
+        card = stand_in(s, pins, f"{slot_name} Card", slot_name)
         s.box("Index Card", card, (gx + dx, y, bz0 - 0.158), (0.16, 0.11, 0.003), (0.97, 0.96, 0.9), rot=(0, 0, tilt), shadows=False)
         scrawl(s, card, "Card Text", (gx + dx, y, bz0 - 0.161), "TBA", 0.04, INK, font=MARKER, tilt=tilt)
-    return (gx, 1.206, bz0 - .15)
+    return pins, (gx, 1.206, bz0 - .15)
 
 
 def lounge(s, geo, items, stations, lights):
@@ -858,7 +858,7 @@ def demos(s, items):
     mic_sleeves(s, items, MIC, 180, (0.89, 0.1, 0.09))
 
 
-def hometown(s, items, pendant):
+def hometown(s, items, pendant, pins):
     """The stadium's five cues come home, followed by the Hall's invitation and induction."""
     home = s.group("Hometown Tapes", items)
     # The commuter who clapped along in the subway, on the big screen this time.
@@ -878,8 +878,8 @@ def hometown(s, items, pendant):
         s.prop("Stage Wedge", stereo, "Assets/Models/Venue/FloorMonitor.obj", (0.4 + side * 2.05, 0, 5.74), yaw=side * 23)
     tip = journey(s.group("First Tip Spotlight", home), story="s12-stadium", songs=4)
     picture_light(s, tip, "First Tip Light", (H, 2.14, 5.26), "-x", width=0.24, intensity=0.6, reach=0.28)
-    # The story's next booking is a sealed invitation tacked above the gig flyers.
-    letter = journey(s.entity("Invitation", home, (-3.66, 1.876, 6.03), (0, 0, -4)), story="s12-stadium")
+    # Leave the centre of the top row free for the next booking and its handbills.
+    letter = journey(s.entity("Invitation", pins, (-4.08, 1.894, 6.046), (0, 0, -3)), story="s12-stadium")
     s.box("Envelope", letter, (0, 0, 0), (0.41, 0.17, 0.004), (0.045, 0.08, 0.16), shadows=False)
     scrawl(s, letter, "Induction", (0.037, 0.025, -0.004), "DRUMMER HALL OF FAME", 0.024, GOLD)
     readout(scrawl(s, letter, "Invitee", (0.037, -0.022, -0.004), "", 0.023, WHITE, font=MARKER), "BandName", max_letters=16)
@@ -905,7 +905,7 @@ def build_studio():
     side_walls(s, geo, items, lights)
     pendant = kit(s, geo, items, stations, lights)
     control_room(s, geo, items, stations, lights)
-    pass_row = booth(s, geo, items, stations, lights)
+    pins, pass_row = booth(s, geo, items, stations, lights)
     lounge(s, geo, items, stations, lights)
     right_wall(s, geo, items, stations, lights)
     practice_corner(s, items, stations)
@@ -967,7 +967,7 @@ def build_studio():
     # The console lit so it reads through the glass from SETTINGS' view.
     later(s, lambda: console_light(s, items))
     later(s, lambda: live_room(s, items))
-    later(s, lambda: hometown(s, items, pendant))
+    later(s, lambda: hometown(s, items, pendant, pins))
     later(s, lambda: demos(s, items))
-    later(s, lambda: tour_passes(s, items, pass_row, 0))
+    later(s, lambda: tour_passes(s, pins, pass_row, 0))
     return s

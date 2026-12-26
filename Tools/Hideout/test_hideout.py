@@ -141,6 +141,36 @@ class HideoutTest(unittest.TestCase):
                             self.assertEqual(gate["Show"], "Member")
                             self.assertIn(gate["Candidate"], seats[key])
 
+    def test_gig_board_surface(self):
+        for room, entities in self.rooms.items():
+            with self.subTest(room=room):
+                board, = [e for e in entities if any(c.get("Station") == "GigBoard" for c in e["Components"])]
+                page, = [e for e in entities if any(c.get("FilePath") == "Assets/UI/GigBoard.rml"
+                                                    for c in e["Components"])]
+                self.assertIs(page, board)
+                parts = {c["Type"]: c for c in board["Components"]}
+                self.assertFalse(parts["UIDocument"]["Visible"])
+                surface = parts["UISurface"]
+                self.assertFalse(surface["Interactive"])
+                material = parts["Mesh"]["Material"]
+                self.assertEqual(material["Textures"]["Diffuse"]["Path"], "Assets/Hideout/Textures/Cork.png")
+                # The surface and cursor share the mesh UVs. Repeating the cork would repeat the menu.
+                self.assertEqual(material["Tiling"], [1, -1])
+                self.assertEqual(material["Offset"], [0, 1])
+                x, y, z = parts["Transform"]["Scale"]
+                self.assertEqual(surface["Face"], "+X" if x < z else "-Z")
+                self.assertEqual(surface["Resolution"], [1920, round(1920 * y / max(x, z))])
+
+                # Only the pin group switches off. The frame stays up and individual
+                # papers keep their own story, membership and item conditions.
+                pins, = [e for e in entities if e.get("Parent") == board["GUID"]]
+                self.assertEqual(pins["Name"], "Board Pins")
+                pinned = [e for e in entities if e.get("Parent") == pins["GUID"]]
+                self.assertIn("Tour Passes", {e["Name"] for e in pinned})
+                for name in ("FlyerA", "FlyerB", "FlyerC"):
+                    slots = [c for e in pinned for c in e["Components"] if c.get("Slot") == name]
+                    self.assertCountEqual([c.get("WhenLocked", False) for c in slots], [False, True])
+
     def test_tour_passes(self):
         expected = [s["Id"] for s in self.story["Sets"]]
         for room, entities in self.rooms.items():

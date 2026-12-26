@@ -16580,7 +16580,7 @@
    "GUID": "085cce38d8da66d3",
    "Name": "Gig Board",
    "DestroyOnLoad": true,
-   "Parent": "62f8b07a6cbc4ffe",
+   "Parent": "4edbe78f8f894411",
    "Components": [
     {
      "Type": "Transform",
@@ -16619,14 +16619,43 @@
        }
       },
       "Tiling": [
-       1.4,
-       -0.9
+       1.0,
+       -1.0
       ],
       "Offset": [
        0.0,
-       0.9
+       1.0
       ]
      }
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "GigBoard",
+     "FieldOfView": 45,
+     "ViewOffset": [
+      1.75,
+      0,
+      -0.85
+     ],
+     "LabelOffset": [
+      0.035,
+      0,
+      0
+     ]
+    },
+    {
+     "Type": "UIDocument",
+     "FilePath": "Assets/UI/GigBoard.rml",
+     "Visible": false
+    },
+    {
+     "Type": "UISurface",
+     "Resolution": [
+      1920,
+      1173
+     ],
+     "Face": "+X",
+     "Interactive": false
     }
    ]
   },
@@ -16713,17 +16742,17 @@
    ]
   },
   {
-   "GUID": "243842a5b08de663",
-   "Name": "Gig Board",
+   "GUID": "2d156f418561c0bc",
+   "Name": "Board Pins",
    "DestroyOnLoad": true,
-   "Parent": "4edbe78f8f894411",
+   "Parent": "085cce38d8da66d3",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -3.15,
-      1.56,
-      5.1
+      212.3333,
+      -3.5455,
+      -7.0833
      ],
      "Rotation": [
       0.0,
@@ -16731,20 +16760,10 @@
       0.0
      ],
      "Scale": [
-      1.0,
-      1.0,
-      1.0
+      66.6667,
+      2.2727,
+      1.3889
      ]
-    },
-    {
-     "Type": "HideoutStation",
-     "Station": "GigBoard",
-     "ViewOffset": [
-      1.75,
-      0.0,
-      -0.85
-     ],
-     "FieldOfView": 45
     }
    ]
   },
@@ -16752,7 +16771,7 @@
    "GUID": "1b1db66aa93bd6fb",
    "Name": "Bassist Wanted",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -16806,7 +16825,7 @@
    "GUID": "5d1864556c7c0ba3",
    "Name": "Lawns Mowed",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -16860,7 +16879,7 @@
    "GUID": "6a5dbb1b64ec981e",
    "Name": "Pin 4.619999999999999",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -16901,7 +16920,7 @@
    "GUID": "565ce7ba4696cae6",
    "Name": "Pin 5.6",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -16942,7 +16961,7 @@
    "GUID": "6862bcd576aea605",
    "Name": "Flyer A",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -17117,7 +17136,7 @@
    "GUID": "2111452a961c55fe",
    "Name": "Flyer B",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -17292,7 +17311,7 @@
    "GUID": "0a1cc2291d29f566",
    "Name": "Flyer C",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -24404,7 +24423,7 @@
    "GUID": "7643476fe3c9801c",
    "Name": "FlyerA Card",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -24517,7 +24536,7 @@
    "GUID": "36d7ac15b7944136",
    "Name": "FlyerB Card",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -24630,7 +24649,7 @@
    "GUID": "4624659935185729",
    "Name": "FlyerC Card",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -26988,7 +27007,7 @@
    "GUID": "12ca325a64d65232",
    "Name": "First Tip",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -34378,7 +34397,7 @@
    "GUID": "4acd61b97cb2b146",
    "Name": "Before The Calls",
    "DestroyOnLoad": true,
-   "Parent": "2db17d39586b6a3a",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -34574,7 +34593,7 @@
    "GUID": "134f6744f1cfcde9",
    "Name": "Answer To The Ad",
    "DestroyOnLoad": true,
-   "Parent": "2db17d39586b6a3a",
+   "Parent": "2d156f418561c0bc",
    "Components": [
     {
      "Type": "Transform",
@@ -34826,7 +34845,7 @@
    "GUID": "435346dbc6283faf",
    "Name": "Tour Passes",
    "DestroyOnLoad": true,
-   "Parent": "28cd3980cb877d4b",
+   "Parent": "2d156f418561c0bc",
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
     "Source": "12bd2d5afe936bbb"

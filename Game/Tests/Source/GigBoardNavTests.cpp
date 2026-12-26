@@ -77,8 +77,8 @@ TEST_CASE( "Gig posters: the rack follows kit order, fits two rows and grows for
             CHECK( rect.Left + rect.Width <= 1860 );
             CHECK( rect.Top >= 0 );
             CHECK( rect.Width * 4 / 3 == rect.Height );
-            if( i < 20 ) CHECK( rect.Top + rect.Height + 36 <= 654 );
-            else CHECK( rect.Top > 654 );
+            if( i < 20 ) CHECK( rect.Top + rect.Height + 36 <= 759 );
+            else CHECK( rect.Top > 780 );
             if( i > 0 )
             {
                 const bool across = rect.Left >= prev.Left + prev.Width;

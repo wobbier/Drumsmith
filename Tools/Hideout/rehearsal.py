@@ -21,7 +21,7 @@ import random
 
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
-from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
+from hideoutgen import (gig_board_page, flyer_name, band_name, band_name_text, BLACK, BRASS, CHROME, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene, boombox_display, cat,
                         CUSHION, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import prefab, later, menu_only, record_crate, records, records_station  # noqa: E402
@@ -95,7 +95,8 @@ def shell(s, geo):
     for name, x in (("Baseboard Left", -H + 0.01), ("Baseboard Right", H - 0.01)):
         s.slab(name, geo, x - 0.01, x + 0.01, 0.0, 0.1, -1.6, D, (0.12, 0.12, 0.13))
     rod(s, geo, "Conduit", (-H + 0.03, 2.6, -1.6), (-H + 0.03, 2.6, D), 0.025, STEEL, metallic=0.7)
-    for z in (0.8, 3.0, 5.6):
+    # Run the middle drop between the gig board and the rear blanket.
+    for z in (0.8, 4.3, 5.6):
         s.box(f"Outlet {z}", geo, (-H + 0.01, 0.4, z), (0.02, 0.12, 0.08), (0.75, 0.73, 0.68))
         rod(s, geo, f"Conduit Drop {z}", (-H + 0.03, 2.6, z), (-H + 0.03, 0.46, z), 0.02, STEEL, metallic=0.7)
 
@@ -292,19 +293,19 @@ def left_wall(s, geo, items, stations, lights):
         s.box(f"Wire {k}", geo, (-H + 0.071, 2.45, tz - 0.75 + k * 0.3), (0.012, 0.32, 0.012), (0.2, 0.2, 0.2), shadows=False)
     # The gig board.
     gz = 3.35
-    textured(s.slab("Gig Board", geo, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95), "Cork", (1.4, 0.9))
+    cork = s.slab("Gig Board", stations, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95)
     s.slab("Board Frame", geo, -H, -H + 0.04, 2.0, 2.03, gz - 0.74, gz + 0.74, WOOD)
-    station(s, stations, "Gig Board", "GigBoard", (-H + 0.05, 1.56, gz), (1.75, 0.0, -0.85), 45)
-    journey(poster(s, items, "Bassist Wanted", "FlyerBassist", (-H + 0.034, 1.52, gz - 0.5), 0.27, 0.36, "+x", tilt=2.5),
+    pins = gig_board_page(cork)
+    journey(poster(s, pins, "Bassist Wanted", "FlyerBassist", (-H + 0.034, 1.52, gz - 0.5), 0.27, 0.36, "+x", tilt=2.5),
             seat="bass", invert=True)
-    poster(s, items, "Lawns", "FlyerLawns", (-H + 0.034, 1.50, gz + 0.52), 0.27, 0.36, "+x", tilt=-3.5)
+    poster(s, pins, "Lawns", "FlyerLawns", (-H + 0.034, 1.50, gz + 0.52), 0.27, 0.36, "+x", tilt=-3.5)
     flyers = (("FlyerA", "FlyerBackyard", 1.62, -0.12, -3.0), ("FlyerB", "FlyerClub", 1.48, 0.15, 2.0), ("FlyerC", "FlyerFestival", 1.72, 0.08, -1.5))
     for slot_name, texture, y, dz, tilt in flyers:
-        f = slot(s, items, f"Flyer {slot_name[-1]}", slot_name)
+        f = slot(s, pins, f"Flyer {slot_name[-1]}", slot_name)
         poster(s, f, "Flyer", texture, (-H + 0.038, y, gz + dz), 0.27, 0.36, "+x", tilt=tilt)
         flyer_name(s, f, (-H + 0.038, y, gz + dz), "+x", tilt)
     for slot_name, y, dz, text in (("FlyerA", 1.62, -0.12, "GIG #1\n???"), ("FlyerB", 1.48, 0.15, "a REAL\ngig"), ("FlyerC", 1.72, 0.08, "FEST\n(lol)")):
-        card = stand_in(s, items, f"{slot_name} Card", slot_name)
+        card = stand_in(s, pins, f"{slot_name} Card", slot_name)
         s.box("Index Card", card, (-H + 0.036, y, gz + dz), (0.003, 0.11, 0.16), (0.97, 0.96, 0.9), rot=(-3, 0, 0), shadows=False)
         scrawl(s, card, "Card Text", (-H + 0.039, y, gz + dz), text, 0.034, INK, facing="+x", tilt=-3.0, font=MARKER)
     # The practice corner: a pad on a snare stand, a chair, a music stand with the rudiments.
@@ -343,7 +344,7 @@ def left_wall(s, geo, items, stations, lights):
     shade = s.box("Floor Lamp Shade", items, (fl[0], 1.6, fl[2]), (0.42, 0.3, 0.42), (0.7, 0.08, 0.06), shape="Cylinder", rough=0.9,
                   emissive=(0.9, 0.18, 0.08), emissive_intensity=0.8)
     glow_light(shade, color=(1.0, 0.35, 0.18), intensity=4.0, range_=4.0)
-    return (-H + .03, 1.206, gz)
+    return pins, (-H + .03, 1.206, gz)
 
 
 def lounge(s, geo, items, stations, lights):
@@ -662,7 +663,7 @@ def keys_corner(s, parent):
     s.prop("Old scarf", otto, models + "OttoScarf.obj", (0, 0, 0))
 
 
-def room_14(s, parent):
+def room_14(s, parent, pins):
     """An hourly rental. Other bands use the room too, so every piece of kit has its mark."""
     room = s.group("Room 14", parent)
     models = "Assets/Hideout/Models/"
@@ -705,7 +706,7 @@ def room_14(s, parent):
     s.prop("Backup leads", club, "Assets/Models/Venue/CableCoil.obj", (0, 1.30, 0), scale=0.88)
     journey(s.prop("Interface", room, models + "AudioInterface.obj", (-1.725, 0.62, 4.06)), gig="club-night")
     # The RENT PAID sheet from the last phone bank fills the space the bassist ad left.
-    paid = journey(s.group("Pledge night", room), story="s07-pledge-drive")
+    paid = journey(s.group("Pledge night", pins), story="s07-pledge-drive")
     poster(s, paid, "Last pledge", "ShiftPaid", (-H + 0.042, 1.52, 2.85), 0.32, 0.25, "+x", tilt=-5)
     # Drop-In supplied the promo art. By the last show a display deck has followed it home.
     flyer = journey(s.group("Farewell matinee", room), story="s08-food-court", songs=1)
@@ -764,7 +765,7 @@ def build_rehearsal():
     door_and_hallway(s, geo, items, lights)
     riser_and_kit(s, geo, items, stations, lights)
     amps(s, geo, items, stations, lights)
-    pass_row = left_wall(s, geo, items, stations, lights)
+    pins, pass_row = left_wall(s, geo, items, stations, lights)
     lounge(s, geo, items, stations, lights)
     neon(s, items)
     overhead(s, geo, items, lights)
@@ -792,7 +793,7 @@ def build_rehearsal():
     # head on the foam over the guitar rig, the amber lamp by the PA, the crew's case by the door.
     later(s, lambda: place_all(s, items, {
         "milk-crate": ((-3.3, 0.0, 0.6), -90.0),
-        "drilled-loonie": ((-H + 0.031, 1.875, 2.79), -90.0),
+        "drilled-loonie": ((-H + 0.031, 1.875, 2.79), -90.0, {"parent": pins}),
         "espresso-tin": ((2.16, 0.44, 1.4), 10.0),
         "bar-rug": ((-3.6, 0.0, -0.6), -90.0, {"rolled": True}),
         "family-photo": ((1.3, 1.5, D - 0.024), 0.0),
@@ -812,6 +813,6 @@ def build_rehearsal():
     # The front-end menu's parts of the room (DRU-119): the laptop's case, the mic stand for VOCAL
     # TEST, the band's stations and a view for each category.
     later(s, lambda: menu_parts(s, items, stations, marks))
-    later(s, lambda: room_14(s, items))
-    later(s, lambda: tour_passes(s, items, pass_row, -90))
+    later(s, lambda: room_14(s, items, pins))
+    later(s, lambda: tour_passes(s, pins, pass_row, -90))
     return s

@@ -10102,7 +10102,7 @@
    "GUID": "57eb2080a7955650",
    "Name": "Gig Board",
    "DestroyOnLoad": true,
-   "Parent": "7be16c5c35a45f52",
+   "Parent": "1ec984add6688caf",
    "Components": [
     {
      "Type": "Transform",
@@ -10141,29 +10141,58 @@
        }
       },
       "Tiling": [
-       1.4,
-       -0.9
+       1.0,
+       -1.0
       ],
       "Offset": [
        0.0,
-       0.9
+       1.0
       ]
      }
+    },
+    {
+     "Type": "HideoutStation",
+     "Station": "GigBoard",
+     "FieldOfView": 45,
+     "ViewOffset": [
+      1.75,
+      0,
+      -0.85
+     ],
+     "LabelOffset": [
+      0.035,
+      0,
+      0
+     ]
+    },
+    {
+     "Type": "UIDocument",
+     "FilePath": "Assets/UI/GigBoard.rml",
+     "Visible": false
+    },
+    {
+     "Type": "UISurface",
+     "Resolution": [
+      1920,
+      1173
+     ],
+     "Face": "+X",
+     "Interactive": false
     }
    ]
   },
   {
-   "GUID": "371b3a5682f63fd5",
-   "Name": "Gig Board",
+   "GUID": "20fcbd35a108d601",
+   "Name": "Board Pins",
    "DestroyOnLoad": true,
-   "Parent": "1ec984add6688caf",
+   "Parent": "57eb2080a7955650",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -3.75,
-      1.56,
-      2.6
+      252.3333,
+      -3.5455,
+      -3.6111
      ],
      "Rotation": [
       0.0,
@@ -10171,20 +10200,10 @@
       0.0
      ],
      "Scale": [
-      1.0,
-      1.0,
-      1.0
+      66.6667,
+      2.2727,
+      1.3889
      ]
-    },
-    {
-     "Type": "HideoutStation",
-     "Station": "GigBoard",
-     "ViewOffset": [
-      1.75,
-      0.0,
-      -0.85
-     ],
-     "FieldOfView": 45
     }
    ]
   },
@@ -10192,7 +10211,7 @@
    "GUID": "78e13efa6d54125a",
    "Name": "Bassist Wanted",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -10252,7 +10271,7 @@
    "GUID": "132d651025cea135",
    "Name": "Calendar",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -10306,7 +10325,7 @@
    "GUID": "3ea93c858a56965c",
    "Name": "Flyer A",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -10440,7 +10459,7 @@
    "GUID": "137ae7b3007d5ecb",
    "Name": "Flyer B",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -10574,7 +10593,7 @@
    "GUID": "1e4cb29e19475b67",
    "Name": "Flyer C",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -18220,7 +18239,7 @@
    "GUID": "476ba04ec8687374",
    "Name": "FlyerA Card",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -18333,7 +18352,7 @@
    "GUID": "79260d9cfa78a845",
    "Name": "FlyerB Card",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -18446,7 +18465,7 @@
    "GUID": "26beb307e06cedd0",
    "Name": "FlyerC Card",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -23986,7 +24005,7 @@
    "GUID": "764f336167bb384c",
    "Name": "First Tip",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -31308,7 +31327,7 @@
    "GUID": "314a1c8358ab4a59",
    "Name": "Bass Ad Replaced",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Components": [
     {
      "Type": "Transform",
@@ -31805,7 +31824,7 @@
    "GUID": "235132531cb43566",
    "Name": "Tour Passes",
    "DestroyOnLoad": true,
-   "Parent": "795a614e5237aadf",
+   "Parent": "20fcbd35a108d601",
    "Prefab": {
     "Asset": "Assets/Prefabs/Hideout/TourPasses.prefab",
     "Source": "12bd2d5afe936bbb"

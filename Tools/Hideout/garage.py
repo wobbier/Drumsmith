@@ -18,7 +18,7 @@ import random
 
 from hideoutgen import lava_lamp
 from hideoutgen import kick_logo  # noqa: E402
-from hideoutgen import (flyer_name, band_name, band_name_text, BLACK, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene,
+from hideoutgen import (gig_board_page, flyer_name, band_name, band_name_text, BLACK, CHROME, CORK, GOLD, MARKER, OFFWHITE, STEEL, WHITE, WOOD, Scene,
                         CUSHION, couch, couch_member, drummer, dust, glow_light, light, look_rotation, member, motion, poster, readout, rod, scrawl, setlist, slot, sound,
                         speaker, stand_in, station, tally, tape_outline, textured, view, when)
 from hideoutgen import later, menu_only, milk_crate, record_crate, record_display, records, records_station  # noqa: E402
@@ -224,14 +224,14 @@ def workbench(s, geo, items, stations, lights):
 def left_side(s, geo, items, stations):
     """The gig board, ten-speed, lawnmower and laptop on its folding table."""
     gz = 2.6
-    textured(s.slab("Gig Board", geo, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95), "Cork", (1.4, 0.9))
-    station(s, stations, "Gig Board", "GigBoard", (-H + 0.05, 1.56, gz), (1.75, 0.0, -0.85), 45)
-    journey(poster(s, items, "Bassist Wanted", "FlyerBassist", (-H + 0.034, 1.52, gz - 0.5), 0.27, 0.36, "+x", tilt=2.5),
+    cork = s.slab("Gig Board", stations, -H, -H + 0.03, 1.12, 2.0, gz - 0.72, gz + 0.72, (1, 1, 1), rough=0.95)
+    pins = gig_board_page(cork)
+    journey(poster(s, pins, "Bassist Wanted", "FlyerBassist", (-H + 0.034, 1.52, gz - 0.5), 0.27, 0.36, "+x", tilt=2.5),
             seat="bass", invert=True)
-    poster(s, items, "Calendar", "Calendar", (-H + 0.034, 1.55, gz + 0.5), 0.3, 0.4, "+x", tilt=-1.5)
+    poster(s, pins, "Calendar", "Calendar", (-H + 0.034, 1.55, gz + 0.5), 0.3, 0.4, "+x", tilt=-1.5)
     flyers = (("FlyerA", "FlyerBackyard", 1.6, -0.1, -3.0), ("FlyerB", "FlyerClub", 1.45, 0.16, 2.0), ("FlyerC", "FlyerFestival", 1.7, 0.05, -1.5))
     for slot_name, texture, y, dz, tilt in flyers:
-        f = slot(s, items, f"Flyer {slot_name[-1]}", slot_name)
+        f = slot(s, pins, f"Flyer {slot_name[-1]}", slot_name)
         poster(s, f, "Flyer", texture, (-H + 0.038, y, gz + dz), 0.27, 0.36, "+x", tilt=tilt)
         flyer_name(s, f, (-H + 0.038, y, gz + dz), "+x", tilt)
     # The bike leans on the wall under the gig board, the mower in the corner by the house door: the
@@ -251,7 +251,7 @@ def left_side(s, geo, items, stations):
     s.prop("Chair", items, "Assets/Venues/Backyard/Models/PatioChair.obj", (cx - 0.25, 0.0, cz - 0.6), yaw=32.0)
     s.prop("Scratch Recording Interface", items, "Assets/Hideout/Models/AudioInterface.obj", (cx + 0.282, 0.735, cz + 0.045))
     s.prop("Gaffer Roll", items, "Assets/Hideout/Models/GafferRoll.obj", (cx - 0.28, 0.735, cz - 0.08), yaw=-20)
-    return (-H + .03, 1.206, gz)
+    return pins, (-H + .03, 1.206, gz)
 
 
 def right_side(s, geo, items, stations, lights):
@@ -342,7 +342,7 @@ def wishlist(s, items, stations):
     station(s, stations, "Wishlist", "Wishlist", (x, y, z), (-0.85, 0.05, -0.3), 38, label_at=(x - 0.02, 1.85, z))
 
 
-def stand_ins(s, items):
+def stand_ins(s, items, pins):
     """Where the gear will go, until it comes."""
     tape = (0.86, 0.8, 0.62)
     ink = (0.12, 0.16, 0.42)
@@ -370,7 +370,7 @@ def stand_ins(s, items):
     scrawl(s, band, "Poster Note", (H - 0.015, 1.58, wz - 0.4), "OUR\nPOSTER\nHERE", 0.1, red, facing="-x", font=MARKER, tilt=-4.0)
     gz = 2.6
     for slot_name, y, dz, text in (("FlyerA", 1.6, -0.1, "GIG #1\n???"), ("FlyerB", 1.45, 0.16, "a REAL\ngig"), ("FlyerC", 1.7, 0.05, "FEST\n(lol)")):
-        card = stand_in(s, items, f"{slot_name} Card", slot_name)
+        card = stand_in(s, pins, f"{slot_name} Card", slot_name)
         s.box("Index Card", card, (-H + 0.036, y, gz + dz), (0.003, 0.11, 0.16), (0.97, 0.96, 0.9), rot=(-3, 0, 0), shadows=False)
         scrawl(s, card, "Card Text", (-H + 0.039, y, gz + dz), text, 0.034, ink, facing="+x", tilt=-3.0, font=MARKER)
     tally(s, items, (H - 0.012, 1.1, wz + 0.62), "-x")
@@ -611,7 +611,7 @@ def gig_souvenirs(s, items):
         s.box("Tape", slip, (0, .058, -.003), (.063, .025, .002), OFFWHITE, rot=(0, 0, 4), shadows=False)
 
 
-def arrivals(s, items):
+def arrivals(s, items, pins):
     """Small habits that identify each person even before the camera gets to the couch."""
     for x, z in ((2.16, 4.52), (2.55, 4.74)):
         s.prop("Instrument Stand", items, "Assets/Hideout/Models/InstrumentRest.obj", (x, 0, z))
@@ -620,7 +620,7 @@ def arrivals(s, items):
     mark = journey(s.group("Room For One More", tryout), seat="guitar", invert=True)
     tape_outline(s, mark, "Pedal Space", (1.54, .015, 4.06), .66, .36)
     scrawl(s, mark, "The Cut", (1.54, .018, 4.06), "WATCH FOR\nTHE NOD", .061, WHITE, facing="up", font=MARKER)
-    hired = journey(s.group("Bass Ad Replaced", items), seat="bass")
+    hired = journey(s.group("Bass Ad Replaced", pins), seat="bass")
     poster(s, hired, "Practice Times", "Notebook", (-H+.034, 1.52, 2.1), .27, .36, "+x", tilt=2.5)
     scrawl(s, hired, "Keep It Down", (-H+.039, 1.52, 2.1), "TUES + THURS\n6 to 9\n\nshut the door\nafter eight", .029,
            (.06, .12, .2), facing="+x", tilt=2.5)
@@ -653,11 +653,11 @@ def build_garage():
     light(s, lights, "Rehearsal Work Light", eye, kind="Spot", color=(1.0, 0.61, 0.33),
           intensity=38, range_=6.8, inner=20, outer=40, rot=aim, shadows=True, volumetric=0.55)
     workbench(s, geo, items, stations, lights)
-    pass_row = left_side(s, geo, items, stations)
+    pins, pass_row = left_side(s, geo, items, stations)
     right_side(s, geo, items, stations, lights)
     front(s, geo, items, lights)
     wishlist(s, items, stations)
-    stand_ins(s, items)
+    stand_ins(s, items, pins)
     moving_in(s, items)
     tone = s.group("Room Tone", root)
     sound(s, tone, "Tube Buzz", (1.4, 2.44, 2.2), "TubeBuzz", volume=0.12, near=0.4, far=4.5)
@@ -675,7 +675,7 @@ def build_garage():
     # the kit with the garage key on the door track, the cousins' photo on the sheet, the mirror ball.
     later(s, lambda: place_all(s, items, {
         "milk-crate": ((-3.3, 0.0, -0.2), -90.0),
-        "drilled-loonie": ((-H + 0.031, 1.875, 2.04), -90.0),
+        "drilled-loonie": ((-H + 0.031, 1.875, 2.04), -90.0, {"parent": pins}),
         "espresso-tin": ((-H + 0.4, 0.92, 3.6), 30.0),
         "bar-rug": ((0.0, 0.02, 4.75), 0.0, {"key": (1.79, 1.33, D - 0.06)}),
         "family-photo": ((0.95, 1.68, D - 0.253), 0.0),
@@ -693,6 +693,6 @@ def build_garage():
     later(s, lambda: arcade_and_band(s, items, stations, marks))
     later(s, lambda: auto_shop(s, items))
     later(s, lambda: gig_souvenirs(s, items))
-    later(s, lambda: arrivals(s, items))
-    later(s, lambda: tour_passes(s, items, pass_row, -90))
+    later(s, lambda: arrivals(s, items, pins))
+    later(s, lambda: tour_passes(s, pins, pass_row, -90))
     return s

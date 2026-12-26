@@ -159,7 +159,6 @@ public:
 private:
     struct Station
     {
-        EntityHandle Entity;
         int Kind = 0;
         std::string Label;
         Vector3 Position;
@@ -169,6 +168,7 @@ private:
         // A screen at the station with a page on it (UISurface): the camera frames it instead.
         EntityHandle Screen;
         EntityHandle Poster;    // GigBoard only, the open print in front of the cork.
+        EntityHandle Handbills; // The three prints and tacks visible from across the room.
         EntityHandle Handbill;  // The next booking, visible from across the room.
     };
     struct Pose
