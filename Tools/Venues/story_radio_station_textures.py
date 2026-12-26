@@ -52,6 +52,11 @@ def out(name):
 
 def finish(name):
     magick(out(name), "-strip", "-define", "png:exclude-chunks=date,time", out(name))
+    # Re-import the source on the next launch, even with a cooked twin in the mod.
+    for suffix in (".dds", ".dds.d"):
+        twin = out(name) + suffix
+        if os.path.exists(twin):
+            os.remove(twin)
 
 
 def grain(name, amount=0.3, seed=1):
@@ -121,13 +126,51 @@ def on_air():
 
 
 def station_banner():
-    n = "StationBanner"
-    magick("-size", "1024x256", "xc:rgb(20,26,48)", "-fill", "rgb(255,196,48)", "-font", HEAVY, "-pointsize", 112,
-           "-gravity", "west", "-annotate", "+36-8", "89.3", "-fill", "white", "-font", HEAVY_ITALIC, "-pointsize", 92,
-           "-annotate", "+330-18", "THE SIGNAL", "-font", BOLD, "-pointsize", 25, "-fill", "rgb(160,190,255)",
-           "-annotate", "+336+70", "CAMPUS RADIO  //  ALL NIGHT  //  LISTENER SUPPORTED", out(n))
-    grain(n, 0.4, 13)
-    finish(n)
+    # An old enamel call sign. The increasing wave rings double as the record grooves.
+    args = ["-size", "1536x384", "xc:#132e36", "-fill", "none"]
+    for radius, colour in zip((151, 123, 95, 67), ("#f25739", "#fd9945", "#fcd170", "#fff1cb")):
+        args += ["-stroke", colour, "-strokewidth", 20, "-draw", f"circle 198,192 {198+radius},192"]
+    magick(*args, "-stroke", "none", "-fill", "#fff1cb", "-draw", "circle 198,192 228,192",
+           "-font", HEAVY_ITALIC, "-pointsize", 184, "-annotate", "+390+210", "the signal",
+           "-font", HEAVY, "-pointsize", 66, "-fill", "#f8b451", "-annotate", "+417+313", "89.3 FM",
+           "-font", BOLD, "-pointsize", 49, "-fill", "#fff1cb", "-annotate", "+780+310", "C A M P U S    R A D I O", out("StationBanner"))
+    finish("StationBanner")
+
+
+def library():
+    """One bay of the LP library. Colour-coded spine tape and handwritten bin dividers."""
+    rng = random.Random(191)
+    args = ["-size", "1024x384", "xc:#1e1716"]
+    covers = ("#131921", "#972a2a", "#ebca8a", "#412231", "#37696b", "#efe9d1", "#a96048", "#292c37")
+    x = 0
+    while x < 1024:
+        w = rng.randint(5, 17)
+        y = rng.randint(24, 58)
+        slant = -rng.randint(2, 12) if x < 840 else 5
+        args += ["-fill", rng.choice(covers), "-draw",
+                 f"polygon {x},384 {x+w-2},384 {x+w-2+slant},{y} {x+slant},{y}",
+                 "-fill", rng.choice(("#fbc47c", "#f5eacd", "#f05e3a")), "-draw", f"rectangle {x},311 {x+w-2},335"]
+        x += w
+    for i, word in enumerate(("R&B", "DUB", "FUNK")):
+        x = i*316 + 64
+        args += ["-fill", "#ffe7c4", "-draw", f"rectangle {x},0 {x+112},59",
+                 "-fill", "#241919", "-font", MARKER, "-pointsize", 32, "-annotate", f"+{x+7}+39", word]
+    magick(*args, out("Library"))
+    finish("Library")
+
+
+def floorboards():
+    rng = random.Random(143)
+    args = ["-size", "512x512", "xc:#39271f"]
+    for row in range(12):
+        y, y2 = round(row*512/12), round((row+1)*512/12)
+        seam = rng.randrange(32, 470)
+        for a, b in ((0, seam), (seam, 512)):
+            red = rng.randint(124, 169)
+            args += ["-fill", f"rgb({red},{int(red*.58)},{int(red*.36)})", "-draw", f"rectangle {a},{y} {b-2},{y2-3}"]
+    magick(*args, "(", "-size", "32x512", "-seed", "24", "plasma:fractal", "-colorspace", "gray", "-resize", "512x512!",
+           "-auto-level", "+level", "64%,100%", ")", "-compose", "multiply", "-composite", "-depth", 8, out("Parquet"))
+    finish("Parquet")
 
 
 def pledge_banner():
@@ -274,7 +317,7 @@ def console_screen():
     finish(n)
 
 
-ALL = [foam, carpet, ceiling_tile, cr_wall, on_air, station_banner, pledge_banner, rent_banner, rent_sheet, rent_meter,
+ALL = [library, floorboards, foam, carpet, ceiling_tile, cr_wall, on_air, station_banner, pledge_banner, rent_banner, rent_sheet, rent_meter,
        posters, pledges, whiteboard, clock, line_label, console_screen]
 
 

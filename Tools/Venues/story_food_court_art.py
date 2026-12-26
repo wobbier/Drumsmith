@@ -153,20 +153,62 @@ def shutter(name, note=None):
     finish(name)
 
 
+# The upper concourse keeps the department store's original 1980s lightboxes.
+TENANTS = [
+    ('TenantFoto', '#2c3348', '#fbc253', 'one hour FOTO', BOLD, 123, '#f4795a'),
+    ('TenantFlair', '#65324d', '#ffe7b2', 'F L A I R', SERIF, 118, '#f8c9c6'),
+    ('TenantTape', '#183432', '#9ef5de', 'TAPE EXCHANGE', COND, 104, '#e3889b'),
+    ('TenantCuts', '#f3beac', '#462e3b', 'Cuts Plus', MARKER, 138, '#9c4162'),
+    ('TenantShoe', '#35242b', '#f9d799', 'The Shoe Box', SERIF, 106, '#ab634b')]
+
+
+def arcade():
+    for f in TENANTS:
+        fascia(*f)
+    # A folded, letterpress skate flyer made large for the hall.
+    args = ['-size', '1536x384', 'xc:#1b1724', '-stroke', '#f84676', '-strokewidth', 7,
+            '-fill', 'none', '-draw', 'rectangle 19,18 1516,366']
+    for x0 in (35, 1330):
+        for col in range(4):
+            for row in range(8):
+                if (col+row)%2 == 0:
+                    x, y = x0+col*42, 24+row*42
+                    args += ['-fill', '#f4d69d', '-stroke', 'none', '-draw', f'rectangle {x},{y} {x+42},{y+42}']
+    magick(*args, '-gravity', 'center', '-font', MARKER, '-pointsize', 162, '-fill', '#e44461',
+           '-annotate', '-3x-3+7-49', 'DROP-IN skate', '-fill', '#fcf4cd', '-annotate', '-3x-3+0-60', 'DROP-IN skate',
+           '-font', COND, '-pointsize', 61, '-fill', '#b7f3c4', '-annotate', '+0+105',
+           'FAREWELL MATINEE   /   SAT 2 PM', out('BannerSkate'))
+    finish('BannerSkate')
+    # This mosaic lines the drained fountain including the rim. Every tile has a different glaze.
+    rng = random.Random(203)
+    args = ['-size', '384x384', 'xc:#c3b595']
+    for row in range(12):
+        for col in range(12):
+            x, y = 32*col, 32*row
+            ink = rng.choice(('#165367', '#22837d', '#207378', '#389999', '#61b8ae', '#146476'))
+            if row in (0, 11):
+                ink = '#1b4456'
+            if row == 1 and col%3 == 0:
+                ink = '#f6c07f'
+            args += ['-fill', ink, '-draw', f'rectangle {x+1},{y+1} {x+30},{y+30}']
+    magick(*args, out('Mosaic'))
+    finish('Mosaic')
+
+
 def floor():
-    """Two by two metres of terrazzo-look tile: 4 x 4 tiles, cream with terracotta inlay."""
-    rnd = random.Random(9)
-    s, t = 512, 128
-    draws = []
-    for r in range(4):
-        for c in range(4):
-            v = rnd.randint(-8, 8)
-            col = (222 + v, 214 + v, 196 + v) if (r + c) % 2 == 0 else (196 + v, 120 + v, 88 + v)
-            draws += ['-fill', 'rgb(%d,%d,%d)' % col, '-draw', f'rectangle {c*t+2},{r*t+2} {c*t+t-3},{r*t+t-3}']
-    magick('-size', f'{s}x{s}', 'xc:rgb(150,140,128)', *draws, out('FloorTile'))
-    magick(out('FloorTile'), '(', '-size', f'{s}x{s}', '-seed', 12, 'plasma:fractal', '-colorspace', 'gray', '-blur', '0x1',
-           '-auto-level', '+level', '84%,100%', ')', '-compose', 'multiply', '-composite', out('FloorTile'))
-    grain('FloorTile', .5, 4)
+    """A quiet terrazzo field, brass-edged inlaid diamonds at the intersections."""
+    rng = random.Random(9)
+    args = ['-size', '512x512', 'xc:#a38a78']
+    for x in range(0, 512, 128):
+        for y in range(0, 512, 128):
+            ink = rng.choice(('#e7d6bf', '#eadcc9', '#e3d0b6', '#ddc5ab'))
+            args += ['-fill', ink, '-draw', f'rectangle {x+1},{y+1} {x+126},{y+126}']
+    for x in (0, 256, 512):
+        for y in (0, 256, 512):
+            for d, colour in ((47, '#a36743'), (40, '#316565'), (17, '#deb47e')):
+                args += ['-fill', colour, '-draw', f'polygon {x-d},{y} {x},{y-d} {x+d},{y} {x},{y+d}']
+    magick(*args, out('FloorTile'))
+    magick(out('FloorTile'), '-seed', '21', '-attenuate', '.25', '+noise', 'Gaussian', '-depth', 8, out('FloorTile'))
     finish('FloorTile')
 
 
@@ -221,7 +263,7 @@ def drumhead(name, stage):
 
 def paint_textures(force=False):
     os.makedirs(MODELS, exist_ok=True)
-    wanted = [f[0] for f in FASCIAS] + ['MenuA', 'MenuB', 'MenuC', 'BannerMustGo', 'BannerMustGo2', 'BannerThanks', 'BannerSkate',
+    wanted = [f[0] for f in FASCIAS + TENANTS] + ['Mosaic', 'MenuA', 'MenuB', 'MenuC', 'BannerMustGo', 'BannerMustGo2', 'BannerThanks', 'BannerSkate',
                                        'PosterClosing', 'NoSkate', 'SignTheHead', 'Shutter', 'ShutterNote', 'FloorTile',
                                        'SignSecurity', 'HeadA', 'HeadB', 'HeadC', 'HeadD', 'Directory', 'BannerLastDay']
     if not force and all(os.path.exists(out(n)) for n in wanted):
@@ -234,7 +276,7 @@ def paint_textures(force=False):
     banner('BannerMustGo', 'rgb(214,24,30)', 'rgb(255,236,40)', ['EVERYTHING', 'MUST GO!'], BOLD, [118, 118], 1024, 384, 'rgb(255,236,40)', 2)
     banner('BannerMustGo2', 'rgb(255,226,30)', 'rgb(200,20,26)', ['EVERYTHING MUST GO', 'ALL SALES FINAL  -  70% OFF'], BOLD, [92, 54], 1024, 256, 'rgb(200,20,26)', 3)
     banner('BannerThanks', 'rgb(16,96,110)', 'rgb(255,255,255)', ['THANK YOU FOR 31 YEARS', 'MALL CLOSES SUNDAY 6PM'], BOLD, [84, 54], 1024, 256, 'rgb(250,190,60)', 4)
-    banner('BannerSkate', 'rgb(16,16,18)', 'rgb(120,255,90)', ['DROP-IN SKATE SUPPLY', 'FAREWELL MATINEE * ALL AGES * SAT 2PM'], MARKER, [96, 48], 1024, 320, 'rgb(255,60,140)', 5, -2)
+    arcade()
     banner('BannerLastDay', 'rgb(250,248,240)', 'rgb(214,24,30)', ['LAST WEEKEND!', 'everything 70% off'], MARKER, [120, 64], 1024, 384, None, 6, -3)
     banner('PosterClosing', 'rgb(255,226,30)', 'rgb(20,20,20)', ['STORE', 'CLOSING', 'ALL SALES FINAL'], BOLD, [96, 96, 44], 512, 512, 'rgb(214,24,30)', 7)
     banner('SignSecurity', 'rgb(20,30,70)', 'rgb(255,255,255)', ['SECURITY'], BOLD, [96], 512, 160, 'rgb(250,190,60)', 8)
@@ -308,7 +350,7 @@ def floor_quad(name, x0, x1, z0, z1, texture, metres=2.0):
     write_mtl(name, texture)
     ru, rv = (x1 - x0) / metres, (z1 - z0) / metres
     face = [((x0, 0, z0), (0, 0)), ((x0, 0, z1), (0, rv)), ((x1, 0, z1), (ru, rv)), ((x1, 0, z0), (ru, 0))]
-    return write_obj(name, [face], f'Food Court: tiled floor, {texture} every {metres} m. Faces up.')
+    return write_obj(name, [face[::-1]], f'Food Court: tiled floor, {texture} every {metres} m. Faces up.')
 
 
 def disc(name, radius, texture, sides=28):

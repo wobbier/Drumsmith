@@ -1,11 +1,11 @@
-# Food Court: BannerThanks.png on a 7.0 x 1.75 m card. Faces -Z.
+# Food Court: BannerThanks.png on a 4.68 x 1.17 m card. Faces -Z.
 mtllib BannerThanks.mtl
 o BannerThanks
 s off
-v -3.5 -0.875 0
-v 3.5 -0.875 0
-v 3.5 0.875 0
-v -3.5 0.875 0
+v -2.34 -0.585 0
+v 2.34 -0.585 0
+v 2.34 0.585 0
+v -2.34 0.585 0
 vt 0 0
 vt 1 0
 vt 1 1

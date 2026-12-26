@@ -1,102 +1,78 @@
-"""Food Court venue: the named people (the skate-shop kid, the mall guard, a second skater, the
-food-court staff in their name tags) as rigid crowd pieces with looping performances.
-
-The pieces are the game's crowd pieces (Assets/Models/People/Crowd/<body>/). The kid and the guard
-wear the clothes the manifest gives them (PolygonTown_04_A / _04_B), so their pieces are copied into
-the venue's Models/People/<who>/ with a local MTL that binds that atlas. Figures face local +Z, so a
-yaw of 180 turns one toward the crowd.
-"""
-import json
+"""Skinned regulars of the food court and the crew who close the stalls for the last time."""
 import math
-import os
-import shutil
+from story_afterlife_people import actor, arm, clip, ftrack
 
-from story_food_court_art import LOCAL, MODELS, ROOT, _save
-
-PIECES = ('Legs', 'Torso', 'Head', 'ArmL', 'ArmR')
-JOINTS = ('Spine', 'Head', 'Left', 'Right')
-CROWD = os.path.join(ROOT, 'Assets', 'Models', 'People', 'Crowd')
-
-# Clip: seconds, keys of (time share, spine, head, left arm, right arm) Euler degrees.
-POSES = {
-    'Idle': (4.0, [(0, (0, -3, 0), (2, 6, 0), (0, 0, -6), (0, 0, 6)),
-                   (.5, (1, 3, 0), (-2, -8, 0), (-6, 0, -8), (4, 0, 7))]),
-    'Bounce': (1.0, [(0, (4, 0, 0), (6, 0, 0), (-10, 0, -14), (-10, 0, 14)),
-                     (.5, (-2, 0, 0), (-6, 0, 0), (-24, 0, -20), (-24, 0, 20))]),
-    'Clap': (.75, [(0, (3, 0, 0), (4, 0, 0), (-62, -34, -6), (-62, 34, 6)),
-                   (.5, (3, 0, 0), (8, 0, 0), (-70, -8, -2), (-70, 8, 2))]),
-    'ArmsUp': (.9, [(0, (-6, 0, 0), (-14, 0, 0), (-168, 0, -14), (-168, 0, 14)),
-                    (.5, (-2, 0, 0), (-8, 0, 0), (-150, 0, -26), (-150, 0, 26))]),
-    'Guard': (5.0, [(0, (0, 0, 0), (4, 10, 0), (-14, 0, -22), (-14, 0, 22)),
-                    (.5, (0, 0, 0), (2, -12, 0), (-16, 0, -20), (-16, 0, 20))]),
-    'Point': (1.4, [(0, (-2, 0, 0), (-6, 0, 0), (-120, 0, -10), (-8, 0, 10)),
-                    (.5, (0, 0, 0), (-3, 0, 0), (-104, 0, -14), (-14, 0, 12))]),
-}
-
-
-def quat(rot):
-    x, y, z = [math.radians(a) / 2 for a in rot]
-    a, b = math.sin(x), math.cos(x); c, d = math.sin(y), math.cos(y); e, f = math.sin(z), math.cos(z)
-    return [round(v, 7) for v in (a*d*f - b*c*e, b*c*f + a*d*e, b*d*e - a*c*f, b*d*f + a*c*e)]
+VENUE = 'StoryFoodCourt'
+KID = ('SchoolGirl_01', '04_A')
+GUARD = ('ShopKeeper_01', '04_B')
 
 
 def clips():
-    folder = os.path.join(os.path.dirname(MODELS), 'Motion')
-    os.makedirs(folder, exist_ok=True)
-    for name, (seconds, keys) in POSES.items():
-        end = round(seconds * 30)
-        tracks = []
-        for i, joint in enumerate(JOINTS, 1):
-            ks = [{'Frame': round(k[0] * end), 'Value': quat(k[i]), 'Interpolation': 'SmoothStep'} for k in keys]
-            ks.append(dict(ks[0], Frame=end))
-            tracks.append({'Binding': joint, 'Component': 'Transform', 'Property': 'Rotation', 'Keys': ks})
-        clip = {'Version': 1, 'Name': name, 'FrameRate': 30, 'DurationFrames': end, 'Tracks': tracks}
-        _save(os.path.join(folder, name + '.sequence'), json.dumps(clip, indent=1) + '\n')
+    # Skaters and staff share the song clock. All the poses loop back through the first key.
+    def loop(name, frames, **tracks):
+        clip(VENUE, name, frames, [
+            ftrack(key.replace('_', '.'), [(round(i*frames/(len(values)-1)), value) for i, value in enumerate(values)],
+                   'SmoothStep') for key, values in tracks.items()])
+
+    loop('Idle', 128, HeadTurn=[0, 19, 12, -7, 0], RightArm_Elbow=[9, 40, 21, 9])
+    loop('Guard', 83, HeadTurn=[0, 12, -7, 0], RightArm_Elbow=[37, 62, 58, 37])
+    loop('Bounce', 60, Side=[-6, 0, 5, 0, -6], Turn=[-6, 4, 8, 2, -6], Crouch=[.085, 0, .09, .01, .085],
+         LeftArm_Raise=[16, 47, 24, 35, 16], RightArm_Elbow=[64, 98, 51, 72, 64], Mouth=[.1, .42, .1])
+    loop('Clap', 30, **{
+        side+'Arm_Hand': [(sign*x, y, z) for x, y, z in ((.032, 1.31, .49), (.18, 1.34, .53), (.29, 1.29, .51),
+                                                       (.21, 1.26, .5), (.032, 1.31, .49))]
+        for side, sign in (('Left', -1), ('Right', 1))}, Mouth=[.2, .12, .46, .2])
+    loop('ArmsUp', 60, LeftArm_Raise=[142, 165, 138, 170, 142], RightArm_Raise=[155, 137, 170, 140, 155],
+         LeftArm_Elbow=[22, 4, 22], Side=[-4, 3, -4], Mouth=[.29, .69, .44, .68, .29])
+    loop('Point', 60, RightArm_Raise=[59, 129, 98, 147, 59], RightArm_Elbow=[85, 7, 36, 5, 85],
+         LeftArm_Elbow=[21, 64, 21], Nod=[0, -11, 0], Mouth=[0, .51, 0])
 
 
-def dress(who, body, atlas):
-    """Copy a body's crowd pieces into Models/People/<who>/ wearing the given atlas."""
-    folder = os.path.join(MODELS, 'People', who)
-    os.makedirs(folder, exist_ok=True)
-    for piece in PIECES:
-        src = os.path.join(CROWD, body, piece + '.obj')
-        text = open(src).read()
-        _save(os.path.join(folder, piece + '.obj'), text)
-    _save(os.path.join(folder, 'Crowd.mtl'), f'newmtl Crowd\nKd 1 1 1\nKs 0 0 0\nmap_Kd ../../../../../Models/Venue/{atlas}.png\n')
-    return LOCAL + f'People/{who}/'
+def person(s, parent, name, costume, action, pos, yaw, phase=0, height=1):
+    pose = {'LeftArm': arm(11, 14, 28), 'RightArm': arm(24, 19, 36)}
+    if action == 'Clap':
+        for side, sign in (('Left', -1), ('Right', 1)):
+            pose[side+'Arm'] = arm(hand=(sign*.032, 1.31, .49), palm=(-sign, 0, 0), fingers=(0, .55, 1),
+                                   pole=(sign*.56, -1, 0), grip=.04)
+    elif action == 'ArmsUp':
+        pose.update(LeftArm=arm(158, 22, 11), RightArm=arm(155, 21, 10, grip=.68))
+    elif action == 'Point':
+        pose.update(RightArm=arm(70, 17, 10, grip=.85))
+    elif action == 'Guard':
+        pose.update(LeftArm=arm(2, 19, 8), RightArm=arm(14, 18, 33))
+    moving = action not in ('Idle', 'Guard')
+    figure = actor(s, parent, name, *costume, pos, yaw, Height=height, speed=0 if moving else 1,
+                   motion=f'Assets/Venues/{VENUE}/Motion/{action}.sequence', **pose)
+    if moving:
+        figure.add({'Type': 'VenueBeat', 'SyncSequence': True, 'Every': 1 if action == 'Clap' else 2,
+                    'Offset': [0, .13 if action == 'ArmsUp' else 0, 0], 'Nod': 0 if costume == GUARD else 8,
+                    'Phase': phase, 'Calm': .4})
+    return figure
 
 
-def person(s, parent, label, base, pose, pos, yaw=180.0, speed=1.0, scale=1.0):
-    """base: a folder of pieces (venue-local dressed, or a stock crowd body name)."""
-    if not base.startswith('Assets/'):
-        base = f'Assets/Models/People/Crowd/{base}/'
-    root = s.entity(label, parent, pos, (0, yaw, 0), (scale,) * 3)
-    k = POSES[pose][1][0]
-
-    def piece(part, where, anchor, rot=(0, 0, 0)):
-        n = s.entity(part, anchor, where, rot)
-        n.add({'Type': 'Model', 'ModelPath': base + part + '.obj'})
-        return n
-    piece('Legs', (0, 0, 0), root)
-    spine = piece('Torso', (0, .8763, 0), root, k[1])
-    head = piece('Head', (0, .5727, -.0242), spine, k[2])
-    arm_l = piece('ArmL', (-.191, .5141, -.0484), spine, k[3])
-    arm_r = piece('ArmR', (.191, .5141, -.0484), spine, k[4])
-    root.add({'Type': 'Sequence', 'Clip': f'Assets/Venues/StoryFoodCourt/Motion/{pose}.sequence', 'PlayOnStart': True,
-              'Loop': True, 'Speed': speed, 'Bindings': [{'Slot': j, 'Target': p.guid} for j, p in zip(JOINTS, (spine, head, arm_l, arm_r))]})
-    return root, head, spine
+def regulars(s, parent):
+    # Inside the octagon, around the dry bowl. Keep the east sight line to the head open.
+    looks = [('Mother_01', '04_B'), ('SchoolBoy_01', '03_A'), ('Rigged', '01_A'), ('Son_01', '02_C'),
+             ('SchoolGirl_01', '01_B'), ('Mother_02', '04_C'), ('Daughter_01', '03_A'), ('Son_01', '03_B'),
+             ('Rigged', '02_B'), ('SchoolBoy_01', '01_A'), ('SchoolGirl_01', '02_C'), ('Daughter_01', '04_C')]
+    for i, (x, z) in enumerate([(-2, -3.82), (-1, -3.09), (.18, -3.44), (1.34, -3.24), (2.08, -4.05),
+                                (-2.44, -5.26), (-1.23, -4.67), (1.2, -4.84), (-1.83, -6.36),
+                                (-.96, -7.26), (.46, -7.32), (1.55, -6.48)]):
+        person(s, parent, f'Fountain regular {i+1}', looks[i], ('Clap', 'Bounce', 'Point', 'ArmsUp', 'Bounce')[i%5],
+               (x, .094, z), -math.degrees(math.atan2(x, 2-z)), (.02, .12, .06, .5, .22)[i%5], .91+.04*(i%4))
 
 
-def cap(s, head, colour=(.08, .1, .22)):
-    """The guard's peaked cap (signature): a crown and a brim on the head piece."""
-    s.box('Peaked cap crown', head, (0, .2, .0), (.25, .09, .27), colour, rough=.6)
-    s.box('Cap badge', head, (0, .215, .136), (.05, .05, .01), (.95, .78, .2), metallic=.8, rough=.3)
-    s.box('Cap brim', head, (0, .16, .13), (.23, .02, .12), (.03, .03, .04), rough=.4)
-
-
-def name_tag(s, spine, colour=(.96, .96, .92)):
-    s.box('Name tag', spine, (.09, .33, .135), (.08, .045, .01), colour, rough=.5, shadows=False)
-
-
-def visor(s, head, colour):
-    s.box('Paper visor', head, (0, .17, .03), (.25, .05, .26), colour, rough=.8)
+def staff(s, parent, crew, radius, z0, lip):
+    # Walk the three stone edges, instead of standing on a circle outside the coping.
+    for i, (name, body, colour) in enumerate(crew):
+        a = math.radians(148 + i * 16)
+        edge = radius * math.cos(math.pi/8) / math.cos(a - round(a/(math.pi/4)) * (math.pi/4))
+        x, z = edge*math.cos(a), z0 + edge*math.sin(a)
+        role = ('Clap', 'Point', 'Clap', 'ArmsUp')[i%4]
+        variant = ('02_A', '03_C', '01_B', '02_C', '04_A', '04_C', '03_A', '01_C')[i]
+        figure = person(s, parent, name, (body, variant), role, (x, lip, z),
+                        -math.degrees(math.atan2(x, 3-z)), .06*(i%4))
+        # The staff's torsos stay upright in the clapping and pointing clips.
+        s.box('Laminate badge', figure, (.096, 1.284, .142), (.092, .069, .009), (.95, .91, .82), shadows=False)
+        s.box('Shop colour', figure, (.096, 1.304, .15), (.091, .023, .008), colour, shadows=False)
+        s.box('Name', figure, (.096, 1.275, .15), (.062, .008, .008), (.07, .05, .05), shadows=False)

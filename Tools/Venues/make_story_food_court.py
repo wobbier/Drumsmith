@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from venuegen import Scene, look_rotation, venue_folder, write_venue_json  # noqa: E402
 import story_food_court_art as art  # noqa: E402
 import story_food_court_fbx as fbx  # noqa: E402
+from story_afterlife_people import clip, track  # noqa: E402
 import story_food_court_people as people  # noqa: E402
 
 ID = 'StoryFoodCourt'
@@ -97,9 +98,7 @@ def import_synty():
                   '`Tools/Venues/story_food_court_fbx.py` (node transforms applied, uniformly scaled to the stated size, floor-centred',
                   'pivot; vertices and UVs kept). The pack atlas is copied beside them.', ''] + rows + [
                   '', '## People', '',
-                  '- `People/Kid/`: the game crowd pieces of BodyType1_SchoolGirl_01 (`Assets/Models/People/Crowd/SchoolGirl_01/`),',
-                  '  bound to `Assets/Models/Venue/PolygonTown_04_A.png` (the manifest\'s skate-shop kid). Owner\'s Synty licence.',
-                  '- `People/Guard/`: the crowd pieces of BodyType1_ShopKeeper_01 bound to `PolygonTown_04_B.png` (the mall guard).', '',
+                  'The skaters, guard and staff are VenueFigure markers. Their rig and atlas live in the base game.', '',
                   '## Original', '',
                   'Every other PNG (stall signs, menus, banners, posters, shutters, the floor tile and the four drumhead states) is',
                   'painted by `Tools/Venues/story_food_court_art.py` with ImageMagick and the repo fonts (Permanent Marker, Gochi Hand,',
@@ -116,25 +115,22 @@ def build():
     art.paint_textures('--textures' in sys.argv)
     import_synty()
     people.clips()
-    kid_base = people.dress('Kid', 'SchoolGirl_01', 'PolygonTown_04_A')
-    guard_base = people.dress('Guard', 'ShopKeeper_01', 'PolygonTown_04_B')
 
     # Flat meshes.
     signs = {}
-    for f in art.FASCIAS:
+    for f in art.FASCIAS + art.TENANTS:
         signs[f[0]] = art.quad(f[0], 4.2, 1.05, f[0] + '.png', emissive=.85)
     menus = [art.quad(m, 3.0, 1.12, m + '.png', emissive=.75) for m in ('MenuA', 'MenuB', 'MenuC')]
     must_go = art.quad('BannerMustGo', 4.2, 1.58, 'BannerMustGo.png', double=True)
     must_go2 = art.quad('BannerMustGo2', 6.0, 1.5, 'BannerMustGo2.png', double=True)
-    thanks = art.quad('BannerThanks', 7.0, 1.75, 'BannerThanks.png')
-    skate_banner = art.quad('BannerSkate', 8.0, 2.5, 'BannerSkate.png')
+    thanks = art.quad('BannerThanks', 4.68, 1.17, 'BannerThanks.png')
+    skate_banner = art.quad('BannerSkate', 7.4, 1.85, 'BannerSkate.png', emissive=.32)
     last_day = art.quad('BannerLastDay', 3.6, 1.35, 'BannerLastDay.png')
     poster = art.quad('PosterClosing', 1.1, 1.1, 'PosterClosing.png')
     no_skate = art.quad('NoSkate', .5, .62, 'NoSkate.png')
     sign_head = art.quad('SignTheHead', .9, .68, 'SignTheHead.png')
     security = art.quad('SignSecurity', 1.6, .5, 'SignSecurity.png', emissive=.6)
     directory = art.quad('Directory', 1.2, 1.5, 'Directory.png', emissive=.7)
-    shut_half = art.quad('ShutterHalf', 4.4, 1.45, 'Shutter.png', repeat=(4, .66))
     shut_full = art.quad('ShutterFull', 4.4, 3.4, 'Shutter.png', repeat=(4, 1.55))
     shut_note = art.quad('ShutterNote', 1.1, 2.2, 'ShutterNote.png')
     heads = {k: art.disc('Head' + k, .4, 'Head' + k + '.png') for k in 'ABCD'}
@@ -169,6 +165,25 @@ def build():
     s.slab('Wall right', shell, 16, 16.5, 0, 10.4, -22.5, 13.4, TILE_WALL)
     s.slab('Wall behind the crowd (lower)', shell, -16.5, 16.5, 0, 4.5, -22.9, -22.5, TILE_WALL)
     s.slab('Wall behind the crowd (upper)', shell, -16.5, 16.5, 4.5, 10.4, -22.9, -22.5, (.7, .66, .6))
+    # The reverse angle sees the glazed lobby doors under the last-day sign.
+    for side in (-1, 1):
+        # A fan of fluted terracotta above the exit echoes the clock's sunburst.
+        for i in range(11):
+            x = side*(4.1+.91*i)
+            y = 5.4 + 2.35*math.sin(i*math.pi/10)
+            s.box('Rib', shell, (x, (y+4.41)/2, -22.37), (.77, y-4.4, .13), TERRA if i%2 else TEAL)
+            s.box('Brass cap', shell, (x, y, -22.26), (.79, .11, .22), (.84, .57, .26), metallic=.67)
+        for i in range(5):
+            x = side*(1.17 + 2.44*i)
+            s.box('Smoked entry', shell, (x, 1.94, -22.37), (2.33, 3.88, .12), (.08, .19, .21), metallic=.24, rough=.18)
+            for dx in (-1.12, 0, 1.12):
+                s.box('Aluminium stile', shell, (x+dx, 1.93, -22.27), (.063, 3.86, .088), CHROME, metallic=.8)
+            s.box('Push bars', shell, (x, 1.23, -22.15), (2.18, .064, .09), CHROME, metallic=.8)
+            if i in (1, 3):
+                s.prop('Final sale', shell, poster, (x, 2.34, -22.15), 180)
+        s.box('Sunset lintel', shell, (side*7, 4.05, -22.18), (13.95, .42, .42), TEAL)
+        s.box('Lobby cove', shell, (side*7, 4.3, -21.98), (13.95, .06, .08), CREAM,
+              emissive=(.96, .39, .15), emissive_intensity=1.7, shadows=False)
     # Ceiling at 10 m with the skylight well in the middle.
     sx0, sx1, sz0, sz1 = -8.5, 8.5, -15, 7.5
     s.slab('Ceiling front', shell, -16.5, 16.5, 10, 10.4, sz1, 13.4, CEILING)
@@ -180,10 +195,12 @@ def build():
     for x in [sx0 + i * (sx1 - sx0) / 6 for i in range(7)]:
         s.slab('Skylight rib', sky, x - .09, x + .09, 11.2, 11.42, sz0, sz1, (.92, .92, .9))
     for z in [sz0 + i * (sz1 - sz0) / 8 for i in range(9)]:
-        s.slab('Skylight purlin', sky, sx0, sx1, 11.25, 11.42, z - .07, z + .07, (.92, .92, .9))
+        s.slab('Skylight purlin', sky, sx0, sx1, 11.25, 11.38, z - .07, z + .07, (.92, .92, .9))
     s.slab('Skylight upstand', sky, sx0 - .3, sx1 + .3, 10.0, 11.4, sz0 - .3, sz0, CEILING)
     s.slab('Skylight upstand', sky, sx0 - .3, sx1 + .3, 10.0, 11.4, sz1, sz1 + .3, CEILING)
 
+    for x in (sx0, sx1):
+        s.box('Skylight well side', sky, (x, 10.71, -3.75), (.22, 1.42, 22.48), CEILING)
     # Mezzanine: a U of walkway at 4.8 m, back and both sides, with a balustrade and fascia.
     MZ = 4.8
     s.slab('Mezzanine back', shell, -16, 16, MZ - .4, MZ, 8.7, 13, CEILING)
@@ -198,7 +215,12 @@ def build():
         horizontal = abs(x1 - x0) > abs(z1 - z0)
         n = int((abs(x1 - x0) if horizontal else abs(z1 - z0)) / 1.6)
         s.slab('Handrail', shell, x0, x1, MZ + 1.02, MZ + 1.1, z0, z1, CHROME, metallic=.8, rough=.3)
-        s.slab('Glass', shell, x0, x1, MZ + .08, MZ + .95, z0 + .02, z1 - .02, (.55, .7, .72), rough=.1, metallic=.3)
+        panel = s.slab('Smoked glass', shell, x0+.015, x1-.015, MZ+.08, MZ+.95, z0+.015, z1-.015,
+                       (.17, .47, .45), rough=.1, metallic=.3, shadows=False)
+        panel.components[-1]['Material'].update(Opacity=.33, RenderMode=1)
+        for y, colour in ((MZ-.54, (.93, .34, .22)), (MZ-.37, (.96, .67, .39)), (MZ-.2, (.24, .76, .69))):
+            s.slab('Neon fascia', shell, x0-.022, x1+.022, y, y+.043, z0-.022, z1+.022, colour,
+                   emissive=colour, emissive_intensity=1.56, shadows=False)
         for i in range(n + 1):
             t = i / n
             x = x0 + (x1 - x0) * t if horizontal else (x0 + x1) / 2
@@ -214,14 +236,48 @@ def build():
             s.box('Column foot', shell, (x, .15, z), (.75, .3, .75), TERRA, shape='Cylinder')
     for x in (-5.3, 5.3):
         s.box('Column', shell, (x, 2.1, 8.6), (.6, 4.2, .6), CREAM, shape='Cylinder')
-    # Upper-level shop fronts (dark glass, a couple lit, a couple papered over).
-    for i, (x0, x1) in enumerate([(-15.5, -11), (-10, -5.5), (-4.5, 4.5), (5.5, 10), (11, 15.5)]):
-        s.slab('Upper shopfront', shell, x0, x1, MZ, MZ + 3.0, 12.7, 12.9, (.16, .2, .24) if i % 2 else (.3, .27, .22), rough=.2, metallic=.2)
-        s.slab('Upper shop header', shell, x0, x1, MZ + 3.0, MZ + 3.6, 12.6, 12.9, (.92, .9, .86))
-    for z0, z1 in [(-17, -11), (-9, -3), (-1, 6)]:
-        for side in (-1, 1):
-            x = side * 15.95
-            s.slab('Upper shopfront', shell, min(x, x - side * .2), max(x, x - side * .2), MZ, MZ + 3, z0, z1, (.18, .22, .26), rough=.2, metallic=.2)
+    # Wrap the arcade with recessed, shuttered shop windows. Mirror the trim across all three wings.
+    def tenant(i, pos, yaw):
+        bay = s.entity(art.TENANTS[i][3], shell, pos, (0, yaw, 0))
+        s.box('Display recess', bay, (0, 1.46, 0), (5.6, 2.86, .12), (.09, .15, .19), metallic=.22, rough=.17)
+        for dx in (-2.76, -1.38, 0, 1.38, 2.76):
+            s.box('Brass mullion', bay, (dx, 1.46, -.107), (.083, 2.86, .105), (.65, .43, .22), metallic=.7)
+        s.box('Lightbox', bay, (0, 3.34, -.19), (5.63, 1.19, .39), DARK)
+        s.prop('Tenant lettering', bay, signs[art.TENANTS[i][0]], (0, 3.34, -.407))
+        if i%2 == 0:
+            s.prop('Security grille', bay, shut_full, (0, 1.47, -.25), 0, .86)
+            s.prop('Papered over', bay, poster, (-.7, 1.63, -.32))
+        else:
+            for dx in (-2.04, 2.04):
+                model('Window palm', bay, 'PottedPalm', (dx, .03, -.42), dx*19, 1.25)
+    for i in range(5):
+        tenant(i, ((i-2)*6.1, MZ, 12.74), 0)
+    for side in (-1, 1):
+        for i in range(4):
+            tenant((i+side)%5, (15.81*side, MZ, -14.8+i*6.17), 90*side)
+        for z in (-15, -9, -3, 3, 8.6):
+            x = 10.7*side
+            for y, d, h, colour in ((.42, .68, .08, TEAL), (3.75, .75, .18, TERRA), (4, .97, .21, TEAL)):
+                s.box('Turned column trim', shell, (x, y, z), (d, h, d), colour, shape='Cylinder')
+            s.box('Soffit', shell, (x, 4.17, z), (1.3, .11, 1.3), CREAM, shape='Cylinder')
+            s.box('Hanging planter', shell, (side*10.32, 5.06, z), (.51, .48, 2.28), TERRA)
+            for j in range(3):
+                model('Trailing foliage', shell, 'Planter', (side*10.32, 5.12, z+j*.67-.67), 95*j, .62)
+    # A brass sunburst above the fountain, stopped for good at the matinee.
+    clock = s.group('Atrium clock', shell, (0, 7.49, -5.61))
+    for x in (-.43, .43):
+        s.box('Suspension', clock, (x, 2.42, 0), (.042, 3.18, .042), DARK)
+    for radius, depth, colour in ((1.16, .26, TEAL), (1.06, .31, (.84, .54, .21)), (.97, .34, (.11, .24, .22))):
+        s.box('Bezel', clock, (0, 0, 0), (2*radius, depth, 2*radius), colour, rot=(90, 0, 0), shape='Cylinder')
+    for i in range(24):
+        a = i*15
+        spoke = s.entity('Ray', clock, (0, 0, 0), (0, 0, a))
+        s.box('Sunburst', spoke, (0, 1.28, 0), (.075, .73 if i%2 else .46, .12), (.93, .66, .21), metallic=.38)
+        if i%2 == 0:
+            s.box('Hour', spoke, (0, .81, 0), (.06, .19, .36), CREAM)
+    for angle, length, depth in ((-60, .47, .4), (0, .72, .43)):
+        hand = s.entity('Clock hand', clock, (0, 0, 0), (0, 0, angle))
+        s.box('Pointer', hand, (0, length/2, 0), (.081, length, depth), CREAM)
 
     # ---- escalators: one pair each side, climbing toward the stage to the side mezzanines ------
     def escalator(x0, label):
@@ -231,18 +287,21 @@ def build():
         ang = math.degrees(math.atan2(rise, run))
         length = math.hypot(run, rise)
         cz, cy = (zb + zt) / 2, rise / 2
-        for lane, dx in enumerate((0.0, 1.15)):
+        for dx in (0.0, 1.15):
             xc = x0 + dx + .5
             s.box('Escalator truss', g, (xc, cy - .35, cz), (1.0, .7, length + .6), (.55, .56, .6), rot=(-ang, 0, 0), metallic=.6, rough=.4)
             for k in range(22):
                 t = (k + .5) / 22
-                s.box('Step', g, (xc, rise * t - .02, zb + run * t), (.86, .04, run / 22 + .02), (.25, .25, .27), metallic=.5, rough=.5)
+                s.box('Step', g, (xc, rise*t, zb + run*t), (.86, rise/22, run/22), (.25, .25, .27), metallic=.5, rough=.5)
+                s.box('Yellow nosing', g, (xc, rise*t+rise/44, zb+run*(t-1/44)), (.84, .021, .036), (.98, .61, .12))
             for side in (-.48, .48):
+                s.box('Runner', g, (xc+side, cy+.16, cz), (.064, .09, length), TEAL, rot=(-ang, 0, 0),
+                      emissive=(.13, .7, .68), emissive_intensity=1.47, shadows=False)
                 s.box('Balustrade glass', g, (xc + side, cy + .55, cz), (.05, .85, length), (.62, .72, .74), rot=(-ang, 0, 0), rough=.1, metallic=.3)
                 s.box('Rubber handrail', g, (xc + side, cy + 1.02, cz), (.08, .08, length + .3), DARK, rot=(-ang, 0, 0), rough=.5)
             s.slab('Comb plate (bottom)', g, xc - .5, xc + .5, 0, .06, zb - 1.2, zb, CHROME, metallic=.8, rough=.3)
-        s.slab('Top landing', g, x0 - .2, x0 + 2.4, MZ - .4, MZ, zt, 8.7, CEILING)
-        s.slab('Top landing tiles', g, x0 - .2, x0 + 2.4, MZ, MZ + .02, zt, 8.7, (.62, .58, .52))
+        s.slab('Top landing', g, max(-10.6, x0-.2), min(10.6, x0+2.4), MZ - .4, MZ, zt, 8.7, CEILING)
+        s.slab('Top landing tiles', g, max(-10.6, x0-.2), min(10.6, x0+2.4), MZ, MZ + .02, zt, 8.7, (.62, .58, .52))
     escalator(-10.55, 'Escalators left')
     escalator(8.1, 'Escalators right')
 
@@ -250,15 +309,27 @@ def build():
     FX, FZ, FR = 0.0, -5.0, 3.7
     ftn = s.group('Drained fountain', court)
     pts = octagon(FR, FX, FZ)
+    # Mitre the top and facing at each octagon vertex so adjacent lips never overlap.
+    def point(p, dr, y, u, v):
+        scale = (FR + dr) / FR
+        return ((FX + (p[0]-FX)*scale, y, FZ + (p[1]-FZ)*scale), (u, v))
+
+    mosaic = []
     for i in range(8):
         (ax, az), (bx, bz) = pts[i], pts[(i + 1) % 8]
         mx, mz = (ax + bx) / 2, (az + bz) / 2
         seg = math.hypot(bx - ax, bz - az)
         yaw = math.degrees(math.atan2(bx - ax, bz - az))
-        s.box('Fountain wall', ftn, (mx, .27, mz), (.42, .54, seg + .36), TERRA, rot=(0, yaw, 0))
-        s.box('Fountain lip', ftn, (mx, .57, mz), (.58, .07, seg + .5), CREAM, rot=(0, yaw, 0))
-    s.box('Dry basin', ftn, (FX, .04, FZ), (2 * FR * .93, .08, 2 * FR * .93), (.38, .55, .58), rot=(0, 22.5, 0), shape='Cylinder')
-    s.box('Water stain', ftn, (FX, .085, FZ), (2 * FR * .8, .01, 2 * FR * .8), (.30, .42, .42), shape='Cylinder', shadows=False)
+        a, b = pts[i], pts[(i+1)%8]
+        mosaic += [[point(a, .26, .005, 0, 0), point(a, .26, .576, 0, 1), point(b, .26, .576, 5, 1), point(b, .26, .005, 5, 0)],
+                   [point(b, -.26, .005, 0, 0), point(b, -.26, .576, 0, 1), point(a, -.26, .576, 5, 1), point(a, -.26, .005, 5, 0)],
+                   [point(a, -.32, .605, 0, 0), point(a, .32, .605, 0, 1), point(b, .32, .605, 5, 1), point(b, -.32, .605, 5, 0)]]
+        for radius in (FR-.286, FR+.286):
+            s.box('Brass inlay', ftn, (mx*radius/FR, .571, FZ+(mz-FZ)*radius/FR), (.097, .083, seg*radius/FR-.011),
+                  (.8, .53, .22), rot=(0, yaw, 0), metallic=.53)
+    art.write_mtl('Basin', 'Mosaic.png')
+    s.prop('Mosaic coping', ftn, art.write_obj('Basin', mosaic, 'Glazed fountain tiles', double=True), (0, 0, 0))
+    s.box('Dry basin', ftn, (FX, .045, FZ), (6.6, .09, 6.6), (.21, .43, .47), shape='Cylinder')
     s.box('Spout plinth', ftn, (FX, .45, FZ - .6), (.9, .9, .9), CREAM, shape='Cylinder')
     s.box('Spout bowl', ftn, (FX, 1.0, FZ - .6), (1.7, .22, 1.7), TERRA, shape='Cylinder')
     s.box('Spout stem', ftn, (FX, 1.35, FZ - .6), (.25, .55, .25), CHROME, metallic=.8, rough=.3, shape='Cylinder')
@@ -266,7 +337,7 @@ def build():
     for i, (x, z) in enumerate([(-1.6, -6.5), (1.2, -3.6), (-.8, -3.2), (2.1, -6.1), (.4, -7.4)]):
         s.box('Coin', ftn, (x, .09, z), (.03, .005, .03), (.85, .7, .3), metallic=.9, rough=.3, shape='Cylinder', shadows=False)
     s.box('Paper cup in the basin', ftn, (-2.2, .14, -5.8), (.09, .12, .09), (.95, .95, .92), shape='Cylinder')
-    model('Directory board legs', court, 'Assets/Venues/StoryFoodCourt/Models/Directory.obj', (-6.2, 1.35, -11.6), 20)
+    model('Directory map', court, directory, (-6.2, 1.35, -11.6), 20)
     s.box('Directory frame', court, (-6.2, 1.35, -11.55), (1.32, 1.62, .08), (.15, .17, .2), rot=(0, 20, 0), metallic=.4, rough=.4)
     s.box('Directory post', court, (-6.2, .3, -11.55), (.2, .6, .2), (.15, .17, .2), metallic=.4)
 
@@ -287,8 +358,15 @@ def build():
         s.slab('Counter top', g, x - w / 2 - .05, x + w / 2 + .05, 1.0, 1.06, 8.92, 9.75, (.85, .85, .82), metallic=.5, rough=.3)
         s.slab('Kick strip', g, x - w / 2, x + w / 2, 0, .15, 8.98, 9.0, CHROME, metallic=.8, rough=.3)
         s.slab('Bulkhead', g, x - w / 2, x + w / 2, 3.45, MZ - .4, 8.75, 9.0, (.94, .92, .88))
-        s.prop('Stall sign', g, signs[sign], (x, 3.95, 8.73))
-        s.prop('Menu board', g, menus[i % 3], (x, 2.55, 12.75))
+        s.prop('Stall sign', g, signs[sign], (x, 3.87, 8.72), 0, .86)
+        s.prop('Menu board', g, menus[i % 3], (x, 1.95, 12.75))
+        for stripe in range(11):
+            colour = tint if stripe%2 == 0 else CREAM
+            cx = x + (stripe-5)*.408
+            s.box('Striped valance', g, (cx, 3.39, 8.46), (.406, .055, .69), colour, rot=(-17, 0, 0))
+            s.box('Fringe', g, (cx, 3.22, 8.13), (.406, .16, .036), colour)
+        s.box('Counter light', g, (x, .94, 8.94), (4.55, .041, .053), tint,
+              emissive=tint, emissive_intensity=.85, shadows=False)
         s.slab('Roller box', g, x - w / 2, x + w / 2, 3.25, 3.45, 8.8, 9.0, (.55, .56, .6), metallic=.6, rough=.4)
         if i in (1, 3, 5):
             model('Hot cabinet', g, VENUE + 'CounterWarmer.obj', (x - 1.1, 1.06, 9.35), 180, .8)
@@ -335,7 +413,7 @@ def build():
             s.box('Table foot', riser, (x, .02, dz), (.9, .04, .1), CHROME, metallic=.8, rough=.3)
     for x in (-.635, .635):
         s.slab('Gaffer tape over the seam', riser, x - .05, x + .05, TOP, TOP + .005, 3.96, 7.14, (.13, .13, .14), shadows=False)
-    s.slab('Gaffer tape across the front', riser, -1.9, 1.9, TOP, TOP + .005, 4.05, 4.15, (.13, .13, .14), shadows=False)
+    s.slab('Gaffer tape across the front', riser, -1.9, 1.9, TOP+.005, TOP + .009, 4.05, 4.15, (.13, .13, .14), shadows=False)
     model('Drum rug', riser, VENUE + 'DrumRug.obj', (0, TOP + .006, 5.55), 0, .95)
     s.box('Cafeteria tray', riser, (-1.6, TOP + .02, 6.85), (.45, .03, .34), (.75, .25, .15), rough=.4)
     model('Drink on the tray', riser, 'PaperCup', (-1.65, TOP + .04, 6.82))
@@ -389,24 +467,31 @@ def build():
         model('Security camera', shell, 'SecurityCam', (x, 3.75, z), 180)
 
     # ---- the closing-down dressing up high ---------------------------------------------------
-    s.prop('Skate shop banner', dress, skate_banner, (0, MZ + .25, 8.5))
+    s.prop('Skate shop banner', dress, skate_banner, (0, MZ + .98, 8.17))
+    for x in (-3.56, 3.56):
+        s.box('Banner pole', dress, (x, MZ+1.03, 8.28), (.058, 2.09, .057), CHROME)
     for x in (-7.8, 7.8):
-        s.prop('Thank you banner', dress, thanks, (x, MZ + .55, 8.5))
+        s.prop('Thank you banner', dress, thanks, (x, MZ + .68, 8.5))
     for z in (-13.5, -1.5):
         s.prop('Everything must go (left)', dress, must_go, (-10.52, MZ - 1.5, z), -90)
         s.prop('Everything must go (right)', dress, must_go, (10.52, MZ - 1.5, z), 90)
     s.prop('Everything must go (over the doors)', dress, must_go2, (0, 6.2, -22.4), 180)
     for x in (-5.2, 5.2):
-        s.box('Hanging sign wire', dress, (x - 1.6, 8.8, 0), (.01, 2.4, .01), DARK, shadows=False)
-        s.box('Hanging sign wire', dress, (x + 1.6, 8.8, 0), (.01, 2.4, .01), DARK, shadows=False)
+        s.box('Hanging sign wire', dress, (x - 1.6, 9.58, 0), (.02, 3.67, .02), DARK, shadows=False)
+        s.box('Hanging sign wire', dress, (x + 1.6, 9.58, 0), (.02, 3.67, .02), DARK, shadows=False)
     s.prop('FOOD COURT hanging sign', dress, signs['SignFoodCourt'], (-5.2, 7.3, 0), 0)
     s.box('Hanging sign back', dress, (-5.2, 7.3, .03), (4.3, 1.12, .05), (.9, .9, .9))
     s.prop('FOOD COURT hanging sign', dress, signs['SignFoodCourt'], (5.2, 7.3, 0), 0)
     s.box('Hanging sign back', dress, (5.2, 7.3, .03), (4.3, 1.12, .05), (.9, .9, .9))
-    for x0, x1, y, z in [(-10.6, 10.6, MZ + 1.1, 8.48)]:
-        for k in range(7):
-            model('Bunting', dress, 'Bunting', (x0 + 1.5 + k * 3.0, y - .65, z), 0)
-
+    for side in (-1, 1):
+        for k in range(4):
+            model('Bunting', dress, 'Bunting', (side*10.19, 5.36, -16.1+k*3.03), side*90)
+    # Place a few palms close enough to frame the stage when the shutters go down.
+    for side in (-1, 1):
+        for j in range(2):
+            model('Atrium palms', stage, 'PottedPalm', (side*(6.15+j*.87), 0, 5.47-j*.32), side*47, 1.65-.45*j)
+        model('Load out', stage, VENUE+'FlightCaseWide.obj', (side*5.48, 0, 6.33), side*31)
+        model('Empty cartons', stage, VENUE+'CardboardBox.obj', (side*5.21, 0, 7.07), side*16)
     # ---- mall lights: fluorescent troffers; two banks go dark as the set goes ---------------
     def troffer(parent, pos, length=2.4, rot=0):
         s.box('Fluorescent tube', parent, pos, (length if rot == 0 else .32, .05, .32 if rot == 0 else length), FLUO,
@@ -425,22 +510,22 @@ def build():
     for i, (pos, bank) in enumerate([((-13, 4.0, -12), bank_a), ((13, 4.0, -12), bank_b), ((-13, 4.0, 0), bank_b), ((13, 4.0, 0), bank_a),
                                      ((-6, 4.2, 11), bank_a), ((6, 4.2, 11), bank_b), ((0, 8.5, -18), bank_a), ((-6, 8.0, -8), bank_b),
                                      ((6, 8.0, -8), bank_a)]):
-        s.light(f'Fluorescent fill {i + 1}', bank, pos, 'Point', (.88, .95, 1.0), 420 if pos[1] > 6 else 200, 15)
+        s.light(f'Fluorescent fill {i + 1}', bank, pos, 'Point', (.88, .95, 1.0), 264 if pos[1] > 6 else 116, 12)
 
     # Stall interiors: warm lights inside, off when the shutters come down.
     stall_on = sg('Stalls open (until the shutters come down)', stalls, 'shutters_down', False, 1.5, (0, 3.3, 9))
     for x, tint in stall_light:
-        s.light('Stall lamp', stall_on, (x, 3.0, 11.0), 'Point', (1.0, .86, .66), 110, 7)
+        s.light('Stall lamp', stall_on, (x, 3.0, 11.0), 'Point', (1.0, .86, .66), 57, 6)
         s.box('Stall downlight', stall_on, (x, MZ - .41, 11.0), (1.6, .03, .3), (1, .95, .85), emissive=(1, .92, .78),
               emissive_intensity=2.0, shadows=False)
 
     # Daylight: the sun through the skylight; at shutters_down it goes and dusk comes in.
     day = sg('Afternoon through the skylight', lamps, 'shutters_down', False, 4.0, (0, 10.8, -4))
-    s.light('Sun through the skylight', day, (0, 20, -10), 'Directional', (1.0, .95, .86), 4.0, rot=(62, 18, 0), shadows=True)
+    s.light('Sun through the skylight', day, (0, 20, -10), 'Directional', (1.0, .91, .77), 2.6, rot=(62, 18, 0), shadows=True)
     for z in [sz0 + (k + .5) * (sz1 - sz0) / 8 for k in range(8)]:
         s.slab('Skylight pane (day)', day, sx0 + .1, sx1 - .1, 11.42, 11.46, z - 1.2, z + 1.2, (.8, .9, 1.0),
-               emissive=(.78, .88, 1.0), emissive_intensity=3.0, shadows=False)
-    s.light('Sky fill', day, (0, 9.5, -4), 'Point', (.75, .85, 1.0), 900, 26)
+               emissive=(.78, .88, 1.0), emissive_intensity=1.82, shadows=False)
+    s.light('Sky fill', day, (0, 9.5, -4), 'Point', (.75, .85, 1.0), 470, 22)
     dusk = sg('Dusk through the skylight', lamps, 'shutters_down', True, 4.0, (0, 10.8, -4))
     for k, z in enumerate([sz0 + (k + .5) * (sz1 - sz0) / 8 for k in range(8)]):
         col = [(.95, .45, .35), (.85, .38, .45), (.7, .32, .5), (.5, .28, .55), (.4, .25, .55), (.32, .22, .5), (.26, .2, .45), (.22, .18, .4)][k]
@@ -461,7 +546,7 @@ def build():
                   cols[(k + side) % 4], emissive=cols[(k + side) % 4], emissive_intensity=3.0, shadows=False, shape='Sphere')
     for i, (pos, col) in enumerate([((-8, 5.4, -6), (1, .25, .55)), ((8, 5.4, -6), (.25, .7, 1)), ((0, 5.6, 8.2), (1, .7, .25)),
                                     ((-8, 5.4, 4), (.45, 1, .4)), ((8, 5.4, 4), (1, .3, .6))]):
-        s.light(f'Party lamp {i + 1}', party, pos, 'Point', col, 110, 12)
+        s.light(f'Party lamp {i + 1}', party, pos, 'Point', col, 67, 10)
 
     # ---- story beats around the fountain -----------------------------------------------------
     HX, HZ = 3.32, -4.35   # the head's spot on the fountain lip (right face of the octagon)
@@ -471,7 +556,9 @@ def build():
     def head(parent, kind, pos, yaw, tilt=-11.0):
         g = s.entity(f'Kick head ({kind})', parent, pos, (tilt, yaw, 0))
         s.prop('Head film', g, heads[kind], (0, .02, 0))
-        s.box('Head hoop', g, (0, .4, .025), (.87, .04, .87), DARK, shape='Cylinder', rot=(90, 0, 0), metallic=.6, rough=.35)
+        s.box('Head hoop', g, (0, .42, .035), (.87, .04, .87), DARK, shape='Cylinder', rot=(90, 0, 0), metallic=.6, rough=.35)
+        for x in (-.17, .17):
+            s.box('Drumhead foot', g, (x, .058, 0), (.06, .085, .21), DARK)
         return g
 
     # one_signature: the head (one signature), the kid beside it, SIGN THE HEAD! on the spout.
@@ -489,27 +576,25 @@ def build():
     head(stage_d, 'D', (HX, lip, HZ), head_yaw)
 
     sign_grp = sg('SIGN THE HEAD! on the spout', story, 'one_signature', True, 1.0, (FX, 1.0, FZ - .6))
+    s.box('Sign post', sign_grp, (FX+.08, 1.34, FZ-1.0), (.038, .5, .035), TERRA)
+    s.box('Sign clip', sign_grp, (FX+.08, 1.48, FZ-1.04), (.11, .084, .09), CHROME, metallic=.57)
     s.prop('Cardboard sign', sign_grp, sign_head, (FX + .1, 1.5, FZ - 1.08), -8)
-    model('Marker cup', sign_grp, 'PaperCup', (HX - .05, lip - .03, HZ + .35))
+    model('Marker cup', sign_grp, 'PaperCup', (HX + .22, lip + .005, HZ + .53))
 
     kid_here = sg('The kid beside the head (until the finale)', story, 'head_on_riser', False, .8, (4.15, 0, -4.0))
     kid_in = sg('one_signature: the kid in the shop hoodie claims the spot', kid_here, 'one_signature', True, .8, (4.15, 0, -4.0))
-    people.person(s, kid_in, 'Skate-shop kid', kid_base, 'Bounce', (4.15, 0, -4.0), 200, .5)
+    people.person(s, kid_in, 'Skate-shop kid', people.KID, 'Bounce', (4.15, 0, -4), 198, .06)
 
     # guard_drawn: two boards, a second skater, the guard behind them (leaving his desk).
     boards = sg('guard_drawn: two boards beside the head', story, 'guard_drawn', True, .8, (3.75, 0, -5.4))
-    for k, (z, col) in enumerate(((-5.25, (.9, .2, .45)), (-5.7, (.2, .7, .9)))):
-        b = s.entity('Skateboard', boards, (3.88, .42, z), (0, 90, 14))
-        s.box('Deck', b, (0, 0, 0), (.21, .8, .02), col, rough=.6)
-        s.box('Grip', b, (0, 0, -.012), (.2, .78, .005), DARK, rough=.9, shadows=False)
-        for wy in (-.28, .28):
-            s.box('Wheels', b, (0, wy, .04), (.2, .05, .05), (.95, .92, .8), shape='Cylinder', rot=(0, 0, 90))
+    for k, z in enumerate((-5.25, -5.7)):
+        b = s.prop('Skateboard', boards, 'Assets/Hideout/Models/DropInDeck.obj', (3.88, .429, z))
+        b.components[0]['Rotation'] = [0, -71+k*20, 15]
     friend = sg('guard_drawn: the second skater', story, 'guard_drawn', True, .8, (4.75, 0, -5.0))
-    people.person(s, friend, 'Second skater', 'Son_01', 'Bounce', (4.75, 0, -5.0), 215, .52)
-    behind = sg('guard_drawn: the guard behind the skaters', story, 'guard_drawn', True, .8, (4.75, 0, -2.75))
-    behind_only = sg('... until he signs and moves over', behind, 'guard_signed', False, .6, (4.75, 0, -2.75))
-    _, gh, _ = people.person(s, behind_only, 'Mall guard (watching)', guard_base, 'Guard', (4.75, 0, -2.75), 195)
-    people.cap(s, gh)
+    people.person(s, friend, 'Second skater', ('Son_01', '01_C'), 'Point', (5.17, 0, -4.87), 215, .27)
+    behind = sg('guard_drawn: the guard behind the skaters', story, 'guard_drawn', True, .8, (5.14, 0, -2.67))
+    behind_only = sg('... until he signs and moves over', behind, 'guard_signed', False, .6, (5.14, 0, -2.67))
+    people.person(s, behind_only, 'Mall guard (watching)', people.GUARD, 'Guard', (5.14, 0, -2.67), 195)
     # The security desk he leaves.
     desk = s.group('Security desk', court)
     s.slab('Desk', desk, 12.0, 13.6, 0, 1.05, -2.2, -.9, (.2, .24, .32))
@@ -518,25 +603,32 @@ def build():
     s.box('Desk monitor', desk, (12.9, 1.3, -1.3), (.45, .32, .08), DARK)
     s.box('Desk monitor glow', desk, (12.9, 1.3, -1.35), (.4, .27, .01), (.3, .6, .7), emissive=(.3, .7, .8), emissive_intensity=1.2, shadows=False)
     at_desk = sg('The guard at his desk (until he comes over)', desk, 'guard_drawn', False, .8, (12.8, 0, -.4))
-    _, gh, _ = people.person(s, at_desk, 'Mall guard (at the desk)', guard_base, 'Idle', (12.8, 0, -.4), 182)
-    people.cap(s, gh)
+    people.person(s, at_desk, 'Mall guard (at the desk)', people.GUARD, 'Idle', (12.8, 0, -.4), 182)
 
     # guard_signed: the guard beside the kid, clapping; balloons on the spout.
-    clap = sg('guard_signed: the guard claps beside the kid', story, 'guard_signed', True, .8, (4.8, 0, -3.35))
-    _, gh, _ = people.person(s, clap, 'Mall guard (clapping)', guard_base, 'Clap', (4.8, 0, -3.35), 205)
-    people.cap(s, gh)
+    clap = sg('guard_signed: the guard claps beside the kid', story, 'guard_signed', True, .8, (4.86, 0, -3.47))
+    people.person(s, clap, 'Mall guard (clapping)', people.GUARD, 'Clap', (4.86, 0, -3.47), 205)
     balloons = sg('guard_signed: balloons from the card shop on the spout', story, 'guard_signed', True, 1.2, (FX, 1.75, FZ - .6))
     for k, (dx, dz, sc, yaw) in enumerate([(0, 0, 1.0, 0), (.3, .15, .95, 40), (-.28, .1, 1.05, 80), (.1, -.3, .9, 120), (-.15, .3, 1.1, 160)]):
         model('Balloon', balloons, 'Balloon', (FX + dx, 1.72, FZ - .6 + dz), yaw, sc * 1.25)
 
-    # shutters_down: the shutters (half -> full), the staff on the rim.
-    half = sg('Shutters half down (until the last ones roll)', stalls, 'shutters_down', False, 1.2, (0, 3.3, 8.9))
-    full = sg('shutters_down: every shutter rolled down', stalls, 'shutters_down', True, 1.6, (0, 3.3, 8.9))
+    # Track the shutter at its own top edge. Each unit closes in turn. Play handles cue seeks.
+    shutters = s.group('Rolling grilles', stalls)
+    shutters.add({'Type': 'VenueStory', 'Flag': 'shutters_down', 'Mode': 'Play'})
     for i, x in enumerate(stall_shutters):
-        s.prop('Shutter (half)', half, shut_half, (x, 3.3 - .725, 8.86))
-        s.prop('Shutter (down)', full, shut_full, (x, 1.7, 8.86))
+        pivot = (x, 3.42, 8.815)
+        roller = s.group('Grille housing', shutters, pivot)
+        panel = s.entity('Shutter curtain', roller, scale=(1, .32, 1))
+        s.prop('Grille', panel, shut_full, (0, -1.7, 0))
+        s.box('Lift rail', panel, (0, -3.36, -.045), (4.42, .1, .086), CHROME, metallic=.56)
         if i in (1, 4):
-            s.prop('Taped note', full, shut_note, (x + .9, 1.5, 8.84))
+            note = sg('Closing note', stalls, 'shutters_down', True, 1.9, (x+.84, 1.53, 8.78))
+            s.prop('Closed', note, shut_note, (x+.84, 1.53, 8.78))
+        delay = (i%3)*12
+        sequence = clip(ID, 'Shutter'+str(i%3), delay+54, [
+            track('Scale', [(0, (1, .32, 1)), (delay+12, (1, .32, 1)), (delay+54, (1, 1, 1))], 'SmoothStep')])
+        roller.add({'Type': 'Sequence', 'Clip': sequence, 'PlayOnStart': False, 'Loop': False,
+                    'Bindings': [{'Slot': 'Body', 'Target': panel.guid}]})
     skate_shut = sg('shutters_down: the skate shop shutter', stalls, 'shutters_down', True, 1.6, (15.7, 3.3, -9.7))
     s.prop('Shutter (skate shop)', skate_shut, shut_full, (15.68, 1.7, -9.7), 90, 1.0)
     staff = sg('shutters_down: staff in name tags fill the fountain rim', story, 'shutters_down', True, 1.2, (FX, .6, FZ))
@@ -544,20 +636,14 @@ def build():
             ('Taco Loco', 'Daughter_01', (.95, .55, .15)), ('Big Scoop', 'Mother_02', (.95, .6, .75)),
             ('Hot Dog Hut', 'Rigged', (.95, .8, .2)), ('Juice Junction', 'SchoolBoy_01', (.3, .75, .3)),
             ('Golden Wok owner', 'ShopKeeper_01', (.85, .2, .15)), ('Pretzel Twist manager', 'Mother_01', (.25, .35, .7))]
-    for k, (who, body, col) in enumerate(crew):
-        a = math.radians(122 + k * 21.5)   # the rim's back and left, facing the stage
-        x, z = FX + (FR - .02) * math.cos(a), FZ + (FR - .02) * math.sin(a)
-        x, z = (x, z) if k < 6 else (FX - FR * .97 + .0, FZ + (k - 6.5) * 1.6 - 1.2)
-        _, hd, sp = people.person(s, staff, f'{who} (name tag)', body, 'Clap' if k % 3 == 0 else 'Bounce', (x, lip, z),
-                                  0 if k < 6 else 20, .55 + .07 * k)
-        people.name_tag(s, sp)
-        people.visor(s, hd, col)
+    people.staff(s, staff, crew, FR, FZ, lip)
+    people.regulars(s, ftn)
 
     # head_on_riser: the head on the riser; the kid on the rim, arms up.
     riser_head = sg('head_on_riser: the signed head stands on the riser', story, 'head_on_riser', True, 1.0, (1.45, TOP, 4.25))
     head(riser_head, 'D', (1.45, TOP + .005, 4.25), -14, -9)
     kid_up = sg('head_on_riser: the kid on the rim, both arms up', story, 'head_on_riser', True, .8, (3.15, lip, -3.2))
-    people.person(s, kid_up, 'Skate-shop kid (arms up)', kid_base, 'ArmsUp', (3.15, lip, -3.2), 196)
+    people.person(s, kid_up, 'Skate-shop kid (arms up)', people.KID, 'ArmsUp', (3.15, lip, -3.2), 196)
 
     # ---- the band rig (show lights; never under a story group) ---------------------------------
     def spot(name, pos, to, col, power, reach, inner, outer, kind, group=0):
@@ -566,35 +652,37 @@ def build():
     for side in (-1, 1):
         for k, dx in enumerate((-.6, 0, .6)):
             p = (side * 5.2 + dx, 3.3, 3.35)
-            spot(f'Tree PAR {side:+d}/{k}', p, (side * 1.2 + dx * .5, 1.2, 4.6 - k * .9), wash_cols[k], 900, 14, 18, 38, 'Wash', k)
+            spot(f'Tree PAR {side:+d}/{k}', p, (side * 1.2 + dx * .5, 1.2, 4.6 - k * .9), wash_cols[k], 520, 12, 18, 38, 'Wash', k)
     for side in (-1, 1):
-        spot(f'Back wash {side:+d}', (side * 4, MZ + 1.3, 8.4), (side * .8, 1.0, 2.6), (.6, .5, 1), 1100, 14, 20, 42, 'Wash', 0)
-        spot(f'Rail wash {side:+d}', (side * 9.5, MZ + 1.3, -4), (side * 1.5, 1.2, 3.5), (1, .7, .5), 1300, 20, 16, 30, 'Wash', 1)
+        spot(f'Back wash {side:+d}', (side * 4, MZ + 1.3, 8.4), (side * .8, 1.0, 2.6), (.6, .5, 1), 640, 12, 20, 42, 'Wash', 0)
+        spot(f'Rail wash {side:+d}', (side * 9.5, MZ + 1.3, -4), (side * 1.5, 1.2, 3.5), (1, .7, .5), 790, 17, 16, 30, 'Wash', 1)
     for k, x in enumerate((-2.6, -1.0, 1.0, 2.6)):
         spot(f'Floor beam {k + 1}', (x, .25, 7.7), (x * 3.2, 9.5, -6 + abs(x)), (.6, .8, 1) if k % 2 else (1, .4, .8), 2200, 22, 4, 9, 'Beam', k % 2)
     follow = [((0, 1.9, 6.4), (-11.5, MZ + 2.0, -7.5)), ((0, 1.6, 2.2), (11.5, MZ + 2.0, -7.5)),
               ((-3.3, 1.6, 3.2), (-11.5, MZ + 2.0, -1)), ((3.3, 1.6, 3.4), (11.5, MZ + 2.0, -1))]
     for k, (to, at) in enumerate(follow):
-        spot(f'Follow spot from the mezzanine {k + 1}', at, to, (1, .93, .82), 2600, 24, 5, 10, 'Spot', k)
+        spot(f'Follow spot from the mezzanine {k + 1}', at, to, (1, .93, .82), 1600, 23, 5, 10, 'Spot', k)
     for side in (-1, 1):
         spot(f'Blinder {side:+d}', (side * 5.2, 3.6, 3.3), (side * 4, 1.4, -8), (1, .82, .6), 900, 18, 22, 48, 'Blinder', 0 if side < 0 else 1)
         s.light(f'Strobe {side:+d}', rig, (side * 9.0, MZ + 1.5, 8.3), 'Point', (.95, .95, 1), 900, 22, show='Strobe', group=0 if side < 0 else 1)
     s.light('House fill', rig, (0, 7.5, -12), 'Point', (1, .95, .88), 420, 24, show='Static')
-    s.light('Stage fill', rig, (0, 6.5, -1.5), 'Point', (1, .9, .8), 380, 14, show='Static')
+    s.light('Stage fill', rig, (0, 6.5, -1.5), 'Point', (1, .9, .8), 170, 13, show='Static')
 
     # ---- markers -----------------------------------------------------------------------------
     s.info(marks, 'Food Court Farewell Show', 'Drumsmith', outdoor=False, room_back=-22.5, room_ceiling=10.0,
-           half_width=16.0, desk_z=-18.5, ambient=(.2, .19, .18), fog_color=(.05, .045, .04), haze=.55)
+           half_width=16.0, desk_z=-18.5, ambient=(.16, .14, .15), fog_color=(.1, .083, .085), haze=.17, exposure=-.24)
     s.spot(marks, 'Drummer', (0, TOP, 6.45))
-    s.spot(marks, 'Guitar', (-3.1, 0, 3.0), 8)
-    s.spot(marks, 'Bass', (3.1, 0, 3.15), -8)
+    s.spot(marks, 'Guitar', (-3.1, 0, 3.0), 8, gear=False)
+    s.spot(marks, 'Bass', (3.1, 0, 3.15), -8, gear=False)
     s.spot(marks, 'Vocals', (0, 0, 2.2))
     crowd = s.group('Crowd', marks)
-    s.crowd('In the fountain', crowd, (-.3, .09, -4.1), 4.6, 2.6, 14, figures='Posed')
-    s.crowd('Fountain, far half', crowd, (-.6, .09, -6.9), 4.0, 2.0, 9, figures='Posed')
-    s.crowd('Front, against the wedges', crowd, (-1.6, 0, -.25), 8.6, 2.1, 22, figures='Posed', )
+    s.crowd('Front, against the wedges', crowd, (-.42, 0, -.25), 10.1, 2.1, 25, figures='Posed')
     s.crowd('Front left', crowd, (-6.2, 0, -4.6), 4.6, 6.4, 28, figures='Posed')
-    s.crowd('Front right', crowd, (7.0, 0, -4.2), 3.6, 5.6, 18, figures='Posed')
+    s.crowd('Front right', crowd, (7.17, 0, -4.05), 2.11, 5.6, 12, figures='Posed')
+    s.keep_out('Escalator L', crowd, (-9.44, 1, -.66), 2.26, 8.7)
+    s.keep_out('Escalator R', crowd, (9.22, 1, -.66), 2.26, 8.7)
+    s.keep_out('Fountain coping', crowd, (0, 1, -5), 7.45, 7.45, shape='Round')
+    s.keep_out('Directory', crowd, (-6.2, 1, -11.6), 1.56, .75, yaw=20)
     s.crowd('Behind the fountain', crowd, (0, 0, -12.5), 17, 6.6, 110, .7)
     s.crowd('Back by the doors', crowd, (0, 0, -17.6), 15, 3.2, 40, .8)
     s.crowd('Mezzanine left rail', crowd, (-12.0, MZ, -6.5), 20, 2.2, 34, .6, 90)
@@ -605,23 +693,41 @@ def build():
 
     cams = s.group('Cameras', marks)
     for tag, kind, eye, aim, fov in [
-        ('food-court-wide', 'Wide', (0, 5.0, -18.6), (0, 2.0, 5.0), 56),
-        ('skylight-crane', 'Crane', (-9.0, 8.6, -11.5), (.5, 1.4, 3.5), 56),
-        ('desk', 'Desk', (2.6, 2.7, -19.5), (0, 2.0, 5.0), 30),
-        ('fountain-lip', 'Custom', (3.0, 1.9, -8.8), (3.6, 1.0, -4.2), 48),
-        ('head-on-the-riser', 'Custom', (3.7, 1.85, 1.5), (.9, 1.25, 4.6), 50),
+        ('food-court-wide', 'Wide', (.34, 5.56, -16.23), (0, 3.56, 4.23), 52),
+        ('skylight-crane', 'Crane', (-7.27, 7.9, -11.5), (.5, 1.4, 3.5), 47),
+        ('desk', 'Desk', (-2.7, 3.66, -17.4), (0, 2.0, 5.0), 24),
+        ('fountain-lip', 'Custom', (3.1, 1.79, -7.73), (3.92, 1.26, -4.2), 38),
+        ('head-on-the-riser', 'Custom', (2.15, 1.65, 2.27), (1.52, 1.38, 4.35), 43),
+        ('cutaway/fountain', 'Custom', (1.83, 2.32, -1.67), (.81, 1.31, -3.85), 43),
+        ('cutaway/front-row', 'Custom', (-5.21, 2.43, .14), (-6.52, 1.53, -3.51), 42),
+        ('cutaway/mezzanine', 'Custom', (5.3, 5.7, 6.6), (2.21, 6.29, 9.34), 38),
         ('sticks', 'Close', (1.7, 2.5, 3.7), (0, 1.75, 6.2), 48),
         ('mezzanine-rail', 'Custom', (12.4, MZ + 1.8, -3.5), (0, 1.4, 3.5), 54),
         ('escalator-ride', 'Custom', (-9.4, 3.1, .4), (-1.0, 1.4, 3.6), 56),
-        ('over-the-kit', 'Custom', (.6, 2.7, 8.4), (1.5, .8, -6.0), 62),
-        ('security-desk', 'Custom', (9.6, 1.7, -5.6), (4.3, 1.1, -3.6), 50),
+        ('over-the-kit', 'Custom', (-1.41, 2.91, 8.07), (-1.55, 1.47, .2), 53),
+        ('security-desk', 'Custom', (4.78, 1.93, -7.62), (4.24, 1.21, -3.48), 37),
     ]:
         s.camera_spot(tag, cams, eye, aim, kind, fov, tag)
-    for i, (eye, aim, fov) in enumerate([
-            ((-1.2, 1.65, -21.6), (-.6, 1.8, -12.0), 64), ((-2.6, 1.7, -19.8), (-.5, 1.8, -8.0), 62),
-            ((-4.6, 1.72, -17.0), (-1.0, 1.6, -5.0), 60), ((-6.6, 1.75, -13.6), (-1.0, 1.5, -2.0), 58),
-            ((-7.6, 1.8, -10.0), (-.4, 1.7, 3.0), 56), ((-7.9, 1.85, -7.2), (0, 1.9, 5.0), 54)]):
-        s.camera_spot(f'Arrival {i + 1:02}', cams, eye, aim, 'Custom', fov, f'arrival/{i + 1:02}')
+    for flag, options, start, end in [
+            ('one_signature', '5/leadl', ((3.36, 1.15, -6.39), (3.49, 1.13, -4.27), 39),
+             ((2.64, 1.85, -7.64), (3.88, 1.32, -4.14), 40)),
+            ('guard_drawn', '5/hand', ((4.14, 1.3, -7.63), (4.28, 1.14, -4.24), 40),
+             ((3.54, 1.73, -7.61), (4.33, 1.24, -4.04), 41)),
+            ('guard_signed', '5', ((3.38, 1.1, -6.28), (3.58, 1.09, -4.31), 34),
+             ((3.02, 1.71, -7.94), (4.18, 1.21, -4.14), 34)),
+            ('shutters_down', '6', ((-4.48, 3.3, -2.79), (.23, 2.62, 7.22), 46),
+             ((-6.21, 4.8, -8.55), (-2.62, 1.47, -4.92), 43)),
+            ('head_on_riser', '6/calm', ((1.98, 1.17, 2.62), (1.42, 1.16, 4.21), 41),
+             ((2.04, 2.31, .64), (.49, 1.68, 5.53), 43))]:
+        for suffix, (eye, aim, fov) in ((options, start), ('end', end)):
+            s.camera_spot(flag + ' ' + suffix, cams, eye, aim, 'Custom', fov, f'story/{flag}/{suffix}')
+
+    # Begin beside the stopped clock and clear the crowd before settling over the fountain.
+    for i, (eye, aim) in enumerate([
+            ((-3.51, 7.77, -10.36), (1.11, 6.97, -4.78)), ((-.77, 6.46, -11.23), (.36, 4.1, 2.13)),
+            ((2.52, 5.17, -11.78), (.37, 2.14, 4.37)), ((4.44, 4.22, -10.43), (.3, 1.83, 3.61)),
+            ((4.79, 3.35, -7.13), (0, 1.86, 3.13)), ((3.12, 2.83, -4.25), (0, 1.79, 3.54))]):
+        s.camera_spot(f'Arrival {i + 1:02}', cams, eye, aim, 'Custom', 51, f'arrival/glide/{i + 1:02}')
     return s
 
 

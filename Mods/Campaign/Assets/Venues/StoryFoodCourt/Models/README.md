@@ -28,9 +28,7 @@ pivot; vertices and UVs kept). The pack atlas is copied beside them.
 
 ## People
 
-- `People/Kid/`: the game crowd pieces of BodyType1_SchoolGirl_01 (`Assets/Models/People/Crowd/SchoolGirl_01/`),
-  bound to `Assets/Models/Venue/PolygonTown_04_A.png` (the manifest's skate-shop kid). Owner's Synty licence.
-- `People/Guard/`: the crowd pieces of BodyType1_ShopKeeper_01 bound to `PolygonTown_04_B.png` (the mall guard).
+The skaters, guard and staff are VenueFigure markers. Their rig and atlas live in the base game.
 
 ## Original
 

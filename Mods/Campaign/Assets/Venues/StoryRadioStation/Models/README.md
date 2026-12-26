@@ -20,4 +20,4 @@ Copied unchanged from the owner's Synty packs in MitchGame (`/home/mitch/Project
 - `SM_Prop_WaterCooler_01.fbx`: OfficePack/FBX/SM_Prop_WaterCooler_01.fbx, licence: owner's Synty licence.
 - `PolygonOffice_Texture_01_A_New.png` (+ `.dds`): OfficePack/Textures/PolygonOffice_Texture_01_A.png, renamed to the name the FBX files reference (`PolygonOffice_Texture_01_A_New.psd`) so the loader finds it beside them. Licence: owner's Synty licence.
 
-Also referenced in place, read-only: `Assets/Models/Venue/` (DrumRug, CableCoil, CableA, Stool, Wedge), `Assets/Models/People/Crowd/` figure pieces and the Backyard's bent arm/seated leg pieces in `Assets/Venues/Backyard/Models/`.
+The station also references the game’s stage props and hideout recording gear in place. Its volunteers use the skinned performers in `Assets/Models/People/` and clothing atlases in `Assets/Models/Venue/`.

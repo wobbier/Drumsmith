@@ -1,11 +1,11 @@
-# Food Court: BannerSkate.png on a 8.0 x 2.5 m card. Faces -Z.
+# Food Court: BannerSkate.png on a 7.4 x 1.85 m card. Faces -Z.
 mtllib BannerSkate.mtl
 o BannerSkate
 s off
-v -4 -1.25 0
-v 4 -1.25 0
-v 4 1.25 0
-v -4 1.25 0
+v -3.7 -0.925 0
+v 3.7 -0.925 0
+v 3.7 0.925 0
+v -3.7 0.925 0
 vt 0 0
 vt 1 0
 vt 1 1
