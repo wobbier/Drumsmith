@@ -14,6 +14,7 @@ Technical documentation for the game side of Drumsmith — a drum rhythm game fo
 | [Stage-Lighting.md](Stage-Lighting.md) | The light show: VENUE cues imported from Rock Band charts, the spot-light rig in volumetric haze, cue looks, the fallback show, hit pulses |
 | [Songs-and-DLC.md](Songs-and-DLC.md) | On-disk song format, chart parsing (`notes.mid` / `song.ini` / `.chart`), `TrackDatabase`, the DLC index/download flow, the in-editor track editor |
 | [Audio.md](Audio.md) | `AudioPack` stem playback and sync, `TrackRadio` menu music, `Drumset` hit sounds, FMOD threading facts |
+| [Memory-Audit.md](Memory-Audit.md) | Memory per game instance, startup peaks, settings for secondary windows and priorities for reducing allocations |
 | [MIDI-and-Pads.md](MIDI-and-Pads.md) | `MidiDevice` (RtMidi) input path, pad bindings and mapping storage, platform gates |
 | [Hideout-and-Progression.md](Hideout-and-Progression.md) | The main menu as a room that grows from basement to studio: the player profile's record, the progression rules (gigs, lesson ladder, unlocks, venue gates), gigs, the 3D room and its radio, the band fund and the slot machine |
 | [Guitar.md](Guitar.md) | A second player on a guitar controller: the seat (`BandSession`), the five-fret chart read from `notes.mid`, the judging rules, the second highway |
