@@ -2,6 +2,8 @@
 
 > Verified against game commit 1714270, 2026-07-10. Engine submodule at 047f57b8.
 >
+> Radio shutdown verified 2026-12-26 against a2d001c plus working tree changes, engine c4fa51db.
+>
 > Updated 2026-11-17 against the working tree (the Linear ticket pass, DRU-14 to DRU-54, on game commit 4f29840; engine submodule at c5bb6135): the `TrackRadio` section and its caveats; later that day, Venue ambience (game commit 44f9469 plus the working tree). Updated 2026-11-18 (game commit 43ba35b plus the working tree): `SetSpeaker`'s room speaker. The rest is as last verified. Updated 2026-11-27 against the working tree (DRU-99, on game commit 63e7ea2): Playback speed. Updated 2026-11-28 against the working tree (DRU-109, on game commit 63e7ea2): which songs the radio picks.
 
 The game's three audio systems — `AudioPack` (synchronized stem playback for gameplay and radio), `TrackRadio` (menu background music), and `Drumset` (pad hit sounds, currently dormant) — plus a venue's ambience before the song, and the FMOD facts underneath them.
@@ -98,6 +100,10 @@ The next random track comes from the whole library (`Progression::RadioTracks`):
 `TrackRadioUtils` also fills the radio widget's model values (title, art, position/duration, visibility) and handles its `skip`/`seek`/`radio_pause` events — see `Docs/UI-and-Menus.md`.
 
 `SetSpeaker( speaker, open, pan, level )` makes the radio sound like a speaker (a `RoomSpeaker`: its band, a honk in the mids, stereo width, drive) somewhere in a room: `AudioPack::SetSpeaker` adds a distortion and a multiband EQ to the tail of the pack's channel group, and sets the group's mix matrix (width and pan) and volume. `RoomSpeaker::Resolve` works out the settings. At `open` 1 the band is the speaker's own; at 0 it is narrower. A default `RoomSpeaker` with 1, 0, 1 bypasses everything. The radio keeps the values and applies them to every new pack. The hideout sets them every frame, with the room's speaker (better in each room) and where its camera is, and takes them off when the main menu closes (`Docs/Hideout-and-Progression.md` → The radio in the room).
+
+`TrackRadio::Stop` stops playback but keeps the pack and its speaker effects. The radio singleton can outlive the audio system, even when the player exits during a gig. `GameApp::OnEnd` calls `TrackRadio::Unload` to release both the current pack and any fading pack while `AudioPack::Reset` can still detach their effects from FMOD.
+
+To check shutdown, start in the hideout with the radio playing, enter the credits and quit during playback. Check `fmod_log.txt` for a `connectionsRemaining` assertion or a `DSPI::release` warning. Both indicate a failure.
 
 ### Venue ambience
 

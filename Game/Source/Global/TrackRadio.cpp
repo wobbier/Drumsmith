@@ -76,11 +76,7 @@ void TrackRadio::OnTrackRemoved( int inIndex )
     if( inIndex == m_currentTrackIndex )
     {
         // Let go of its files before they are deleted.
-        m_audioPack = AudioPack();
-        m_fadingPack = AudioPack();
-        m_fadingTimer = 0.f;
-        m_currentTrackIndex = -1;
-        m_radioState = RadioState::None;
+        Unload();
     }
     else if( inIndex < m_currentTrackIndex )
     {
@@ -98,6 +94,18 @@ bool TrackRadio::IsPlaying() const
 void TrackRadio::Stop()
 {
     m_audioPack.Stop();
+    m_pauseQueued = false;
+    m_radioState = RadioState::None;
+}
+
+
+void TrackRadio::Unload()
+{
+    m_audioPack = AudioPack();
+    m_fadingPack = AudioPack();
+    m_fadingTimer = 0.f;
+    m_currentTrackIndex = -1;
+    m_guest.reset();
     m_pauseQueued = false;
     m_radioState = RadioState::None;
 }

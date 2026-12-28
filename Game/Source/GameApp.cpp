@@ -2,6 +2,7 @@
 #include <Engine/Engine.h>
 #include "Core/CommandLine.h"
 #include "CoreGame/TrackList.h"
+#include "Global/TrackRadio.h"
 
 GameApp::GameApp(int argc, char** argv)
 	: Game(argc, argv)
@@ -24,6 +25,8 @@ void GameApp::OnUpdate(const UpdateContext& inUpdateContext)
 
 void GameApp::OnEnd()
 {
+    // The radio singleton outlives FMOD. Detach its effects while the mixer is still running.
+    TrackRadio::GetInstance().Unload();
 }
 
 void GameApp::PreRender()

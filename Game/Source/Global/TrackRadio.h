@@ -39,6 +39,8 @@ public:
     void OnTrackRemoved( int inIndex );
     bool IsPlaying() const;
     void Stop();
+    // Release both the current song and any outgoing crossfade, including their speaker effects.
+    void Unload();
     void SetVolume( float inVolume );
     float GetTotalLength() const;
     float GetPositionMS() const;
