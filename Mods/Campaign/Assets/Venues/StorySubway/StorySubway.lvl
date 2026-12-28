@@ -21161,14 +21161,41 @@
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       -0.26,
+       1.04,
+       0.52
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.25,
+      "Reach": true,
+      "Hand": [
+       0.15,
+       1.04,
+       0.53
+      ],
+      "Palm": [
+       1.0,
+       0.0,
+       0.0
+      ]
      }
     }
    ]
@@ -21182,7 +21209,7 @@
     {
      "Type": "Transform",
      "Position": [
-      -9.21,
+      -9.34,
       0.0,
       -1.6
      ],
@@ -21241,17 +21268,27 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
-     },
      "RightArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.25,
+      "Reach": true,
+      "Hand": [
+       0.26,
+       0.9,
+       0.19
+      ],
+      "Pole": [
+       0.55,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       0.3,
+       1.0
+      ]
      }
     }
    ]
@@ -22042,17 +22079,27 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
-     },
      "RightArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.74,
+      "Reach": true,
+      "Hand": [
+       0.545,
+       0.99,
+       0.032
+      ],
+      "Pole": [
+       1.0,
+       0.0,
+       -0.5
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     }
    ]
@@ -22186,19 +22233,7 @@
      "Type": "VenueFigure",
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
-     "Stand": "Standing",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
-     }
+     "Stand": "Standing"
     }
    ]
   },
@@ -23406,16 +23441,16 @@
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
      "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Raise": 7.0,
+      "Spread": 9.0,
+      "Elbow": 14.0,
+      "Grip": 0.34
      },
      "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Raise": 7.0,
+      "Spread": 9.0,
+      "Elbow": 14.0,
+      "Grip": 0.34
      }
     }
    ]
@@ -23500,16 +23535,16 @@
      "Atlas": "Assets/Models/Venue/PolygonTown_03_B.png",
      "Stand": "Standing",
      "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Raise": 7.0,
+      "Spread": 9.0,
+      "Elbow": 14.0,
+      "Grip": 0.34
      },
      "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 0.0,
-      "Grip": 0.15
+      "Raise": 7.0,
+      "Spread": 9.0,
+      "Elbow": 14.0,
+      "Grip": 0.34
      }
     }
    ]
@@ -23844,14 +23879,36 @@
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 104.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       0.16,
+       1.16,
+       0.23
+      ],
+      "Pole": [
+       -1.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 104.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.75,
+      "Reach": true,
+      "Hand": [
+       -0.14,
+       1.24,
+       0.24
+      ],
+      "Pole": [
+       1.0,
+       -1.0,
+       0.0
+      ]
      }
     }
    ]
@@ -23968,14 +24025,56 @@
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 64.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.04,
+      "Reach": true,
+      "Hand": [
+       -0.13,
+       1.23,
+       0.48
+      ],
+      "Pole": [
+       -1.0,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       1.0,
+       0.55
+      ],
+      "Palm": [
+       1.0,
+       0.0,
+       0.0
+      ]
      },
      "RightArm": {
       "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 64.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.04,
+      "Reach": true,
+      "Hand": [
+       0.13,
+       1.23,
+       0.48
+      ],
+      "Pole": [
+       1.0,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       1.0,
+       0.55
+      ],
+      "Palm": [
+       -1.0,
+       0.0,
+       0.0
+      ]
      }
     }
    ]

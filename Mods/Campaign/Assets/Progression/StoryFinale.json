@@ -44,6 +44,7 @@
     },
     {
       "Set": "s03-coffee-shop",
+      "Flags": ["chairs_turned"],
       "Through": 1,
       "Shots": [
         { "At": 35.42, "Tag": "over-the-hats" },

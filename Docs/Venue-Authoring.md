@@ -407,6 +407,12 @@ It exists because a figure baked from the crowd's rigid pieces has no shoulder, 
 
 The afterlife's cop, EMS crews and nurse are these: the compressions and the medics at the crash site, the gurney going into the ambulance, the paddles and the bag in the back of it, the run down the corridor, the cop at the wheel and by the ward's window, the drivers of the pursuit. The band at the crash, in the ambulance, on the corridor gurneys, on both operating tables and in the four ward beds all use `story_afterlife_people.band_actor`. Each figure's `As` field selects the stage member's model, colors and accessories. In My Hero, parent each patient to the moving cot, table or bed. Pitch the reclining figures −90° and use a seated pose with extended legs for the ward. Hell's six demon babes on the plinths of the staircase's balustrade are these as well: the succubus (`story_afterlife_people.demoness`, a character with a palette of her own passed to `actor` as `look`), each shifting her weight on a slow looping clip of figure fields (`Side`, `Crouch`, an arm) and nodding on a `VenueBeat` `Nod`, with a small light of her own once the fire is back. The other demons, the damned and the nurses along the corridor wall are still baked.
 
+### Small room animation
+
+`story_room_people.play` takes independent 30 fps key lists for each figure field. Start each list at frame zero and leave the last frame free. The writer adds the return to the first pose. For gestures that land on the music, pass `beat=(beats_per_loop, delay_in_beats)`. Give conversational partners the same loop length and speed so they take turns.
+
+In `story_coffee_shop_people.guest`, keep the marker on the floor. The chair, banquette and stool tops are 0.43, 0.55 and 0.70 m high. The Town hip joints sit about 0.10 m above the seat. For props in motion, key the grip and the prop pivot from the same path, as in `Sip`. For a fixed prop, use `to_figure` to express its position relative to the actor. Give distinct target paths different clip names.
+
 ### Small room measurements
 
 Start with **about 24 active skinned extras** in a small venue. Check the busiest shot with shadows, reflections and any extra video feeds running. A mirror double also costs a pose. Leave audiences in the distance to crowd areas. This is an authoring target, with no runtime cap.
@@ -429,7 +435,7 @@ The following counts are peaks across the credits cues after applying the story 
 | Room | Active `VenueFigure` markers | What to check |
 | --- | ---: | --- |
 | Subway | 9 | The family joins the platform listeners. Preserve the scarf and headphone attachments. |
-| Coffee shop | 12 | Seated guests lean and sway. Keep the cup on the table beside the new regular. |
+| Coffee shop | 15 | The finale starts with `chairs_turned` so the spare chair is ready before the guest starts tapping their knees. Check the keyboard, cups and stool footrests. |
 | Dive bar | 19 | Count both sides of the mirror. Hands meet on the clap. |
 | Legion | 20 | Check the mourners in the rain, the portrait and the family dance inside. |
 | Roller rink | 16 | Track the trio on a lap. Clear the lane before the circle appears. |

@@ -15,7 +15,7 @@ The five story flags (Design/Story-Mode-Setlists.json):
                       look up over it at the kit.
   chairs_turned       The pair at the right-hand table turn their chairs to the kit; the backpack
                       goes under the table and its chair is pulled into the light by the kit.
-  spare_chair_filled  Someone sits in that chair, swaying with the other two.
+  spare_chair_filled  The newcomer drums along on their knees.
   wand_off            The steam cuts out; Jules claps over the bar; an untouched cup waits on the pass.
 
 Deterministic: rerun = same bytes. Textures (story_coffee_shop_textures.py) are drawn when missing
@@ -301,11 +301,11 @@ def furniture(s, root):
     # Front left: two regulars sipping.
     t = (-1.75, 0, -1.6)
     two_top(s, g, "Front left two-top", t)
-    for i, (dx, who, skin, clip, speed) in enumerate(((-0.42, "Mother_02", "02_B", "SeatSip", 0.93), (0.42, "Son_01", "03_A", "SeatListen", 1.06))):
+    for i, (dx, who, skin, clip, speed) in enumerate(((-0.42, "Mother_02", "02_B", "Sip", 0.93), (0.42, "Son_01", "03_A", "Listen", 1.06))):
         p = (t[0] + dx, 0, t[2] - 0.35)
         yaw = facing(p, KIT_CENTRE)
         chair(s, g, f"Front left chair {i + 1}", p, yaw)
-        people.person(s, g, f"Front left regular {i + 1}", who, skin, p, yaw, clip, speed, held="cup" if clip == "SeatSip" else None)
+        people.guest(s, g, f"Front left regular {i + 1}", who, skin, p, yaw, clip, speed)
     model(s, g, "Front left cups", "CafeCup.fbx", (t[0] - 0.12, 0.75, t[2] + 0.1), 40, 0.7)
 
     # Front right: someone with a book.
@@ -313,9 +313,10 @@ def furniture(s, root):
     two_top(s, g, "Front right two-top", t)
     p = (t[0] + 0.1, 0, t[2] - 0.45)
     chair(s, g, "Front right chair", p, facing(p, KIT_CENTRE))
-    people.person(s, g, "Reading, mostly", "SchoolGirl_01", "02_A", p, facing(p, KIT_CENTRE), "SeatListen", 0.88)
+    book = (t[0] + .015, .765, t[2] - .04)
+    people.guest(s, g, "Reading, mostly", "SchoolGirl_01", "02_A", p, facing(p, KIT_CENTRE), "Read", target=book)
     chair(s, g, "Front right empty chair", (t[0] + 0.4, 0, t[2] + 0.42), -150)
-    s.box("Paperback", g, (t[0] + 0.1, 0.765, t[2] + 0.1), (0.13, 0.03, 0.2), (0.7, 0.25, 0.2), rot=(0, 30, 0))
+    s.box("Paperback", g, book, (0.13, 0.03, 0.2), (0.7, 0.25, 0.2), rot=(0, -12, 0))
     model(s, g, "Front right cup", "CafeCup.fbx", (t[0] - 0.18, 0.75, t[2] - 0.05), 0, 0.7)
 
     # Back by the door: a table of two who came for the music.
@@ -325,16 +326,17 @@ def furniture(s, root):
         p = (t[0] + dx, 0, t[2] - 0.3)
         yaw = facing(p, KIT_CENTRE)
         chair(s, g, f"Door chair {i + 1}", p, yaw)
-        people.person(s, g, f"Door regular {i + 1}", who, skin, p, yaw, "SeatSway" if i else "SeatListen", 0.97 + 0.08 * i)
+        people.guest(s, g, f"Door regular {i + 1}", who, skin, p, yaw, "Sway" if i else "Listen", 0.97 + 0.08 * i)
 
     # The window bar: a ledge and stools along the front glass.
     s.slab("Window ledge", g, X0, X0 + 0.42, 1.02, 1.07, -5.4, -0.4, OAK)
     for i, z in enumerate((-4.8, -3.9, -3.0, -1.9, -1.0)):
-        model(s, g, f"Window stool {i + 1}", STOOL, (X0 + 0.75, 0, z), 0, 1.0)
-    for i, (z, who, skin, clip) in enumerate(((-3.9, "Son_01", "01_B", "SeatListen"), (-1.9, "Mother_02", "04_B", "SeatSip"))):
-        p = (X0 + 0.75, 0.16, z)
-        people.person(s, g, f"Window regular {i + 1}", who, skin, p, facing(p, KIT_CENTRE), clip, 0.9 + 0.1 * i,
-                      held="cup" if clip == "SeatSip" else None)
+        p = (X0 + .75, 0, z)
+        model(s, g, f"Window stool {i + 1}", STOOL, p, facing(p, KIT_CENTRE), 1.0)
+    for i, (z, who, skin, clip) in enumerate(((-3.9, "Son_01", "01_B", "Listen"), (-1.9, "Mother_02", "04_B", "Sip"))):
+        p = (X0 + 0.75, 0, z)
+        people.guest(s, g, f"Window regular {i + 1}", who, skin, p, facing(p, KIT_CENTRE), clip, 0.9 + 0.1 * i,
+                      seat=people.STOOL)
     for i, z in enumerate((-4.8, -1.0)):
         model(s, g, f"Window cup {i + 1}", "CafeCup.fbx", (X0 + 0.22, 1.07, z), 20 * i, 0.7)
     model(s, g, "Window laptop bag", "Bag.fbx", (X0 + 0.55, 0, -3.3), 60, 1.6)
@@ -345,11 +347,11 @@ def furniture(s, root):
     s.slab("Banquette back", g, X1 - 0.16, X1 - 0.02, 0.55, 1.05, -6.35, -0.45, (0.56, 0.2, 0.14), rough=0.95)
     for i, z in enumerate((-5.4, -3.4, -1.4)):
         two_top(s, g, f"Banquette table {i + 1}", (X1 - 1.05, 0, z))
-    for i, (z, who, skin, clip) in enumerate(((-5.2, "ShopKeeper_01", "02_C", "SeatListen"), (-3.3, "Daughter_01", "01_C", "SeatSip"),
-                                             (-1.5, "Son_01", "04_C", "SeatListen"))):
-        p = (X1 - 0.48, 0.02, z)
-        people.person(s, g, f"Banquette regular {i + 1}", who, skin, p, facing(p, KIT_CENTRE), clip, 0.95 + 0.07 * i,
-                      held="cup" if clip == "SeatSip" else None)
+    for i, (z, who, skin, clip) in enumerate(((-5.2, "ShopKeeper_01", "02_C", "Listen"), (-3.3, "Daughter_01", "01_C", "Sip"),
+                                             (-1.5, "Son_01", "04_C", "Listen"))):
+        p = (X1 - 0.44, 0, z)
+        people.guest(s, g, f"Banquette regular {i + 1}", who, skin, p, facing(p, KIT_CENTRE), clip, 0.95 + 0.07 * i,
+                      seat=people.BENCH)
     for i, z in enumerate((-5.5, -3.2, -1.3)):
         model(s, g, f"Banquette cup {i + 1}", "CafeCup.fbx", (X1 - 1.0, 0.75, z), 50 * i, 0.7)
 
@@ -461,10 +463,11 @@ def story(s, root):
     heads_up = s.story("The couple, looking up", g, "laptop_lowered", True, 0.6, t)
     for i, p in enumerate(seats):
         local = (p[0] - t[0], 0, p[2] - t[2])
-        yaw = facing(p, (lap_at[0] + 0.3, 0, lap_at[2]))
-        people.person(s, heads_down, f"Laptop {('one', 'two')[i]}", *couple[i], local, yaw, "SeatLaptop", 1.0 + 0.1 * i)
-        people.person(s, heads_up, f"Laptop {('one', 'two')[i]}, watching", *couple[i], local, facing(p, KIT_CENTRE),
-                      "SeatSway" if i else "SeatListen", 1.0)
+        yaw = facing(p, lap_at)
+        people.guest(s, heads_down, f"Laptop {('one', 'two')[i]}", *couple[i], local, yaw,
+                     "Point" if i else "Laptop", target=(lap_at[0]-t[0], lap_at[1], 0))
+        people.guest(s, heads_up, f"Laptop {('one', 'two')[i]}, watching", *couple[i], local, facing(p, KIT_CENTRE),
+                      "Sway" if i else "Listen", 1.0, phase=1.1)
     model(s, g, "Their cups", "CafeCup.fbx", (t[0] + 0.2, 0.75, t[2] + 0.22), 120, 0.7)
 
     # 3. chairs_turned / 4. spare_chair_filled ---------------------------------------------------
@@ -474,14 +477,14 @@ def story(s, root):
     talk = s.story("Facing each other", g, "chairs_turned", False, 0.8, t)
     turned = s.story("Turned to the kit", g, "chairs_turned", True, 0.8, t)
     pair = (("Mother_01", "03_C"), ("Son_01", "01_C"))
-    for i, (before, after) in enumerate((((0.05, 0, -0.55), (-0.05, 0, -0.6)), ((0.05, 0, 0.55), (0.35, 0, 0.5)))):
+    for i, (before, after) in enumerate((((0.05, 0, -0.55), (-0.05, 0, -0.73)), ((0.05, 0, 0.55), (0.35, 0, 0.62)))):
         by = 0.0 if i == 0 else 180.0
         chair(s, talk, f"Chair {i + 1}", before, by)
-        people.person(s, talk, f"Talking {i + 1}", *pair[i], before, by, "SeatListen", 0.9 + 0.15 * i)
+        people.guest(s, talk, f"Talking {i + 1}", *pair[i], before, by, "Reply" if i else "Tell")
         world = (t[0] + after[0], 0, t[2] + after[2])
         ay = facing(world, KIT_CENTRE)
         chair(s, turned, f"Chair {i + 1}, turned", after, ay)
-        people.person(s, turned, f"Turned {i + 1}", *pair[i], after, ay, "SeatSway", 1.0)
+        people.guest(s, turned, f"Turned {i + 1}", *pair[i], after, ay, "Sway", phase=.15 + 2*i)
     pack_on = s.story("Backpack on the third chair", g, "chairs_turned", False, 0.8, (t[0] + 0.62, 0, t[2]))
     chair(s, pack_on, "Third chair", (0, 0, 0), -90)
     model(s, pack_on, "Backpack", "Backpack.fbx", (0.02, 0.78, 0.02), 90, 1.0)
@@ -492,8 +495,8 @@ def story(s, root):
     in_pool = s.story("The spare chair in the light", g, "chairs_turned", True, 0.8, spare)
     chair(s, in_pool, "Spare chair", (0, 0, 0), sy)
     filled = s.story("Someone took the spare chair", g, "spare_chair_filled", True, 0.9, spare)
-    people.person(s, filled, "The new regular", "Daughter_01", "04_B", (0, 0, 0), sy, "SeatSway", 1.0)
-    model(s, filled, "New regular’s cup", "CafeCup.fbx", (0.85, 0.75, 0.61), 35, 0.7)
+    people.guest(s, filled, "The new regular", "Daughter_01", "04_B", (0, 0, 0), sy, "KneeDrums", phase=.05)
+    model(s, filled, "New regular’s cup", "CafeCup.fbx", (1.00, 0.75, 0.63), 35, 0.7)
 
     # 5. wand_off ---------------------------------------------------------------------------
     wand_tip = (0.92, 1.24, 4.22)

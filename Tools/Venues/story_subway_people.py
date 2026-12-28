@@ -9,7 +9,8 @@ import math
 import os
 import sys
 
-from story_room_people import regular
+from story_afterlife_people import actor, arm
+from story_room_people import applause, play
 import story_subway_bags as bags
 import story_subway_steps as steps
 from story_legion_people import _bend_arm, _seat_legs
@@ -45,68 +46,6 @@ POSES = {
         (.38, (0, -1, 0), (-1, -7, 0), (-4, 0, -5), (-14, -6, 4)),
         (.50, (2, 0, 1), (4, -8, 1), (-6, 0, -6), (-20, -6, 4)),
         (.74, (-1, 2, 0), (-2, -7, -1), (-5, 0, -5), (-15, -6, 4))]),
-    # The first child sways from the hips. Once every two bars the hands
-    # come up together, just to waist height, for the Paper Planes hook.
-    "HandsUp": (4., (0, 0), [
-        (.00, (2, 0, 2), (3, 2, -1), (-9, 0, -6), (-8, 0, 7)),
-        (.13, (0, 5, 4), (-2, -6, -2), (-5, 0, -7), (-12, 0, 6)),
-        (.25, (3, 1, 1), (5, -3, 0), (-11, 0, -6), (-10, 0, 6)),
-        (.38, (0, -4, -3), (-2, 5, 3), (-14, 0, -4), (-6, 0, 8)),
-        (.50, (2, -1, 0), (5, 2, 1), (-7, 0, -6), (-9, 0, 6)),
-        (.63, (1, 3, 3), (0, -3, -2), (-6, 0, -7), (-13, 0, 5)),
-        (.70, (4, 2, 2), (6, -3, 0), (-4, 0, -8), (-4, 0, 8)),
-        (.76, (-2, 0, 0), (-4, 1, 1), (-44, 5, -6), (-41, -4, 7)),
-        (.85, (2, -3, -3), (2, 5, 3), (-22, 3, -4), (-17, -2, 7)),
-        (.94, (0, -1, -1), (0, 3, 1), (-6, 0, -6), (-6, 0, 8))]),
-    # The second child taps a thigh, looks across and copies the gesture
-    # a fraction late. Keep their feet planted beside the scooter.
-    "HandsUpLate": (4., (0, 0), [
-        (.00, (5, 0, 0), (3, 5, 0), (-5, 0, -6), (-3, 0, 3)),
-        (.13, (3, 1, -1), (-1, 3, 1), (-6, 0, -6), (-14, 0, 8)),
-        (.25, (5, 0, 0), (3, 4, 0), (-6, 0, -6), (-3, 0, 3)),
-        (.38, (3, 2, 1), (0, 9, -1), (-5, 0, -6), (-12, 0, 7)),
-        (.50, (5, 5, 2), (3, 21, -3), (-7, 0, -6), (-4, 0, 4)),
-        (.66, (3, 8, 2), (0, 27, -4), (-6, 0, -7), (-10, 0, 7)),
-        (.76, (0, 5, 1), (-3, 18, -1), (-31, 2, -4), (-39, -5, 7)),
-        (.85, (3, 2, -1), (2, 5, 2), (-14, 0, -5), (-21, -2, 7)),
-        (.94, (3, 0, 0), (0, 4, 1), (-5, 0, -6), (-9, 0, 6))]),
-    # Contact on two and four. 16 degrees at the shoulders brings the
-    # palms together with the elbows bent at 64 degrees.
-    "Clap": (1., (64, 64), [
-        (.00, (-1, -5, 1), (1, 5, -1), (-41, 1, -8), (-41, -1, 8)),
-        (.21, (3, 0, 0), (6, 0, 0), (-35, 3, -3), (-35, -3, 3)),
-        (.40, (-2, 4, -2), (-5, -5, 1), (-42, -4, -6), (-42, 4, 6)),
-        (.50, (2, 3, -1), (6, -5, 0), (-40, 16, 0), (-40, -16, 0)),
-        (.56, (3, 2, 0), (7, -4, 0), (-39, 16, 0), (-39, -16, 0)),
-        (.70, (0, -2, 2), (-1, 2, -3), (-36, 7, -4), (-36, -7, 4))]),
-    "Watch": (5., (104, 104), [
-        (.00, (5, 9, 0), (15, 24, 0), (-4, 52, 0), (-20, -51, 0)),
-        (.30, (4, 8, 2), (18, 33, -2), (-6, 51, 0), (-21, -52, 0)),
-        (.54, (2, 13, 1), (6, 19, 0), (-5, 51, 0), (-20, -52, 0)),
-        (.80, (4, 10, 0), (7, 18, 1), (-4, 52, 0), (-20, -51, 0))]),
-    # A rider checks the departures, then lingers to listen to the kit.
-    "Listen": (10.6, (0, 0), [
-        (.00, (0, 1, -1), (-19, 5, 2), (-5, 0, -6), (-7, 0, 7)),
-        (.15, (1, 1, -1), (-17, 7, 1), (-5, 0, -6), (-6, 0, 7)),
-        (.23, (2, 6, -1), (1, 17, 0), (-8, 0, -5), (-4, 0, 8)),
-        (.41, (3, 9, 2), (3, 14, -4), (-10, 0, -6), (-5, 0, 7)),
-        (.56, (1, 8, 2), (-1, 16, -2), (-8, 0, -6), (-4, 0, 7)),
-        (.74, (2, 6, 1), (2, 14, -1), (-7, 0, -6), (-6, 0, 6)),
-        (.87, (3, 1, 0), (7, 10, 1), (-5, 0, -6), (-8, 0, 7))]),
-    "LastOrder": (6.5, (0, 0), [
-        (.00, (4, 9, 1), (14, 0, -3), (-72, -4, -8), (-78, -12, 4)),
-        (.25, (7, -14, -3), (27, -8, 3), (-87, -9, -6), (-77, -5, 4)),
-        (.48, (2, -10, -2), (-3, -1, -1), (-79, -6, -5), (-76, -14, 4)),
-        (.64, (0, -6, 0), (-6, 8, 0), (-68, 0, -4), (-85, -8, 4)),
-        (.87, (5, 9, 1), (17, 0, -4), (-72, 3, -4), (-80, -1, 6))]),
-    "OutOfOrder": (6.1, (0, 0), [
-        (.00, (1, 0, 2), (12, 19, -3), (-3, 2, -6), (-12, 3, 8)),
-        (.19, (4, 1, 0), (8, 24, 0), (-7, 2, -4), (-79, 11, 4)),
-        (.25, (0, 0, 0), (12, 21, -2), (-6, 2, -3), (-62, 12, 4)),
-        (.31, (4, 1, 0), (10, 19, 1), (-7, 2, -4), (-79, 11, 4)),
-        (.40, (-4, 1, 0), (27, 12, -4), (-5, 2, -6), (-39, 0, 9)),
-        (.67, (19, -1, 0), (32, 0, 5), (-26, 2, -9), (-26, 0, 9)),
-        (.80, (-6, 2, 2), (-22, -3, -4), (-46, -29, -27), (-45, 29, 27))]),
     "FortyWinks": (9.3, (0, 0), [
         (.00, (8, 0, 7), (21, 2, 12), (-28, 0, -11), (-29, 0, 11)),
         (.40, (13, 1, 9), (30, -6, 15), (-30, 0, -10), (-34, 0, 10)),
@@ -119,12 +58,6 @@ POSES = {
         (.27, (8, 1, 0), (18, 15, 1), (-50, 1, 0), (-50, -3, 0)),
         (.44, (6, 0, 0), (-5, -34, -3), (-48, 2, 0), (-48, -2, 0)),
         (.80, (4, -1, 0), (-2, -46, -4), (-46, 3, 0), (-46, -1, 0))]),
-    "MissedIt": (7.8, (0, 0), [
-        (.00, (1, 1, 1), (-21, -28, -2), (-4, 1, -6), (-7, 1, 8)),
-        (.21, (2, 5, 1), (-13, -21, -5), (-4, 1, -5), (-9, 1, 7)),
-        (.39, (4, 12, -3), (2, 17, 3), (-4, 1, -6), (-15, 4, 8)),
-        (.72, (2, -7, 1), (-12, -13, -4), (-5, 2, -5), (-6, 2, 8)),
-        (.86, (10, 0, 1), (19, 0, 2), (-14, 1, -7), (-15, 1, 8))])
 }
 
 
@@ -148,13 +81,92 @@ def save(path, text):
         os.remove(twin)
 
 
-RIGGED = {"Watch", "Clap", "HandsUp", "HandsUpLate", "LastOrder", "Listen", "MissedIt", "OutOfOrder"}
+def platform_actor(s, parent, label, body, clothes, role, pos, yaw, scale):
+    pose = {}
+    if role in ("HandsUp", "HandsUpLate"):
+        # One child bounces into the gesture. The second looks across first and copies it.
+        late = role == "HandsUpLate"
+        end = 120
+        channels = {
+            "Crouch": [(0, .035), (8, 0), (29, .055), (39, 0), (60, .045), (70, 0), (82, .09),
+                       (91, 0), (103, .05), (112, 0)],
+            "Side": [(0, 5), (28, -6), (56, 4), (80, -4), (95, 1)],
+            "Nod": [(0, 3), (15, -7), (32, 4), (49, -5), (62, 3), (81, 5), (92, -12), (108, 3)],
+            "HeadTurn": [(0, 4), (47, -4), (63, 32 if late else -14), (79, 27 if late else -8), (93, 0)]}
+        for side, key in ((-1, "LeftArm"), (1, "RightArm")):
+            lead = (side == 1) != late
+            pose[key] = arm(7, 9, 14, grip=.34)
+            channels[key+".Raise"] = [(0, 8), (21, 3), (45, 16), (62, 5), (80, 1), (91, 83 if lead else 64),
+                                      (97, 73 if lead else 55), (112, 9)]
+            channels[key+".Elbow"] = [(0, 12), (46, 28), (73, 13), (86, 60), (93, 30), (103, 44), (114, 14)]
+            channels[key+".Grip"] = [(0, .34), (80, .42), (89, .02), (101, .04), (112, .34)]
+    elif role == "Clap":
+        end = 30
+        channels = {"Bow": [(0, 0), (9, -2), (16, 4), (25, 1)], "Nod": [(0, 0), (11, -6), (17, 6), (23, -2)]}
+        applause(pose, channels, [(0, .13, 1.23, .48), (10, .23, 1.29, .42), (15, .023, 1.34, .44),
+                                  (17, .023, 1.34, .44), (23, .18, 1.28, .46)])
+    elif role == "Watch":
+        # Match the folded arms at the beginning of the stair descent.
+        end = 150
+        pose.update(LeftArm=arm(hand=(.16, 1.16, .23), pole=(-1, -1, 0)),
+                    RightArm=arm(hand=(-.14, 1.24, .24), pole=(1, -1, 0), grip=.75))
+        channels = {"Bow": [(0, 0), (47, 6), (118, 2)], "Turn": [(0, 0), (77, 10), (110, 7)],
+                    "HeadTurn": [(0, 31), (46, 32), (79, 12), (122, 17)], "Nod": [(0, 16), (39, 19), (80, 4), (117, 7)],
+                    "RightArm.Grip": [(0, .75), (40, .4), (68, .69)]}
+    elif role == "OutOfOrder":
+        # Two presses on the keypad, check the return, shrug.
+        end = 183
+        press = (.383, 1.26, .59)
+        rest = (.26, .90, .19)
+        pose.update(RightArm=arm(hand=rest, pole=(.55, -1, 0), fingers=(0, .3, 1), grip=.25))
+        channels = {
+            "Bow": [(0, 1), (34, 14), (58, 13), (79, 2), (111, 26), (124, 24), (145, -5)],
+            "Nod": [(0, 10), (49, 5), (78, 26), (114, 28), (146, -19), (162, -9)],
+            "HeadTurn": [(0, 19), (62, 21), (95, -8), (120, -11), (149, 0)],
+            "RightArm.Hand": [(0, rest), (24, (.35, 1.25, .43)), (33, press), (41, (.38, 1.26, .49)),
+                              (49, press), (55, press), (82, rest), (116, (.16, .63, .53)),
+                              (145, (.51, 1.13, .34)), (156, (.51, 1.13, .34))],
+            "LeftArm.Raise": [(0, 4), (69, 9), (114, 11), (146, 28), (157, 28)],
+            "LeftArm.Spread": [(0, 6), (121, 9), (147, 33), (156, 32)],
+            "LeftArm.Elbow": [(0, 9), (99, 13), (142, 48), (157, 44)]}
+    elif role == "LastOrder":
+        end = 195
+        # Slide a hand along the counter to steady the last cup, then turn to the till.
+        rest = (.15, 1.04, .53)
+        pose.update(LeftArm=arm(hand=(-.26, 1.04, .52), palm=(0, -1, 0), fingers=(0, 0, 1)),
+                    RightArm=arm(hand=rest, palm=(1, 0, 0), grip=.25))
+        cup = (.27, 1.09, .695)
+        channels = {"Bow": [(0, 10), (32, 19), (64, 18), (89, 9), (159, 12)],
+                    "Turn": [(0, 2), (26, 9), (64, 8), (108, -17), (144, -15)],
+                    "Nod": [(0, 10), (25, 14), (58, 11), (86, -12), (145, -8), (166, 16)],
+                    "HeadTurn": [(0, 8), (55, 6), (82, -28), (114, -19), (137, 7)],
+                    "RightArm.Hand": [(0, rest), (17, (.21, 1.13, .58)), (32, cup), (65, cup), (93, rest)],
+                    "RightArm.Grip": [(0, .25), (23, .05), (38, .55), (58, .55), (73, .12)]}
+    elif role == "MissedIt":
+        end = 234
+        # Keep the suitcase hand on its telescoping handle through the double take.
+        pose.update(RightArm=arm(hand=(.545, .99, .032), pole=(1, 0, -.5), grip=.74, palm=(0, -1, 0)))
+        channels = {"HeadTurn": [(0, -28), (44, -21), (73, 22), (127, 19), (154, -22), (190, -19), (209, 0)],
+                    "Nod": [(0, -22), (58, -17), (80, 1), (135, -3), (156, -20), (185, -17), (207, 20)],
+                    "Side": [(0, 5), (81, 2), (155, 5), (209, 9)],
+                    "LeftArm.Elbow": [(0, 13), (166, 8), (200, 65), (214, 67)]}
+    elif role == "Listen":
+        end = 318
+        channels = {"HeadTurn": [(0, 5), (55, 7), (73, 23), (186, 19), (253, 15), (283, 5)],
+                    "Nod": [(0, -19), (52, -17), (77, 1), (116, -5), (129, 6), (143, -4),
+                            (166, 5), (182, -3), (237, 2), (272, 9)],
+                    "Turn": [(0, 1), (60, 2), (96, 13), (211, 11), (281, 2)],
+                    "Side": [(0, -4), (96, 5), (247, 3)], "RightArm.Elbow": [(0, 9), (104, 26), (221, 17)]}
+    else:
+        raise ValueError(role)
+    anchor = s.entity(label, parent, pos, (0, yaw, 0), (scale,) * 3)
+    figure = actor(s, anchor, role, body, clothes or "01_A", (0, 0, 0), **pose)
+    play(anchor, figure, "StorySubway", role, end, channels, beat=BEATS.get(role))
+    return anchor
 
 
 def clips():
     for name, (seconds, _, keys) in POSES.items():
-        if name in RIGGED:
-            continue
         end = max(2, round(seconds * 30))
         tracks = []
         for i, joint in enumerate(JOINTS, 1):
@@ -219,11 +231,9 @@ def piece(body, clothes, part, bend=0):
 
 
 def person(s, parent, label, body, clothes, role, pos, yaw, scale=1.0, scarf=None):
-    """A posed, looping figure. The hands and scarf follow the shoulder keys."""
+    if role not in POSES:
+        return platform_actor(s, parent, label, body, clothes, role, pos, yaw, scale)
     seconds, bends, keys = POSES[role]
-    if role in RIGGED:
-        return regular(s, parent, "StorySubway", label, body, clothes or "01_A", pos, yaw, role,
-                       seconds, keys, bends, height=scale, beat=BEATS.get(role))
     r = keys[0]
     root = s.entity(label, parent, pos, (0, yaw, 0), (scale,) * 3)
 
@@ -282,7 +292,7 @@ def person(s, parent, label, body, clothes, role, pos, yaw, scale=1.0, scarf=Non
 def regulars(s, parent):
     g = s.group("Night shift", parent)
     person(s, g, "The last cup", "ShopKeeper_01", None, "LastOrder", (2, 0, -12.15), 0)
-    person(s, g, "One more try", "Rigged", None, "OutOfOrder", (-9.21, 0, -1.6), -90)
+    person(s, g, "One more try", "Rigged", None, "OutOfOrder", (-9.34, 0, -1.6), -90)
     person(s, g, "Sleeping through the announcement", "Son_01", None, "FortyWinks", (7.325, 0, 2.74), 180)
     person(s, g, "Clocking out", "Rigged", None, "PunchOut", (-6.9, 0, -1.8), 114)
     s.prop("Mop cart", g, LOCAL + "LastShift.obj", (-6.18, 0, -2.12), -66)

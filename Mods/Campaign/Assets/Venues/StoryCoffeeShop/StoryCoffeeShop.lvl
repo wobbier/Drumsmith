@@ -4600,196 +4600,38 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/SeatSip.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSip.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 0.93,
      "Bindings": [
       {
-       "Slot": "Spine",
-       "Target": "6725258c5e18c80a"
+       "Slot": "Body",
+       "Target": "51bbb70d06409741"
       },
       {
-       "Slot": "Head",
-       "Target": "514ba1e7a00c36e9"
-      },
-      {
-       "Slot": "Left",
-       "Target": "6ecf6c01a745ddd3"
-      },
-      {
-       "Slot": "Right",
-       "Target": "7f3e9edac23c6ce1"
+       "Slot": "Handle",
+       "Target": "44ff63ab32a7ebc2"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "40d5ca78aaf3593d",
-   "Name": "Legs",
+   "GUID": "44ff63ab32a7ebc2",
+   "Name": "Cup handle",
    "DestroyOnLoad": true,
    "Parent": "2147a5e4deaa20f7",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      0.0,
-      0.0
+      0.19,
+      0.93,
+      0.35
      ],
      "Rotation": [
       0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_Legs_79_02_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6725258c5e18c80a",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "2147a5e4deaa20f7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.57,
-      0.0
-     ],
-     "Rotation": [
-      6.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_Torso_0_02_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "514ba1e7a00c36e9",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "6725258c5e18c80a",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      4.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_Head_0_02_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "6ecf6c01a745ddd3",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "6725258c5e18c80a",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -34.0,
-      0.0,
-      4.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_ArmL_96_02_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "7f3e9edac23c6ce1",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "6725258c5e18c80a",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -36.0,
-      0.0,
-      -4.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_ArmR_118_02_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "7fb5d06fcb164c09",
-   "Name": "In hand",
-   "DestroyOnLoad": true,
-   "Parent": "7f3e9edac23c6ce1",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.1681,
-      0.2914
-     ],
-     "Rotation": [
-      -28.0,
       0.0,
       0.0
      ],
@@ -4802,17 +4644,17 @@
    ]
   },
   {
-   "GUID": "03091c5353eff7fe",
+   "GUID": "7ec8f6c5159770fc",
    "Name": "Cup",
    "DestroyOnLoad": true,
-   "Parent": "7fb5d06fcb164c09",
+   "Parent": "44ff63ab32a7ebc2",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      -0.02,
-      0.02
+      -0.073,
+      -0.055,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -4832,7 +4674,124 @@
    ]
   },
   {
-   "GUID": "764bacccb371471f",
+   "GUID": "51bbb70d06409741",
+   "Name": "LiveSeatSip",
+   "DestroyOnLoad": true,
+   "Parent": "2147a5e4deaa20f7",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_02_B.png",
+     "Stand": "Seated",
+     "SeatHeight": 0.53,
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.14,
+       0.0,
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.16,
+       0.0,
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.77,
+      "Reach": true,
+      "Hand": [
+       0.19,
+       0.93,
+       0.35
+      ],
+      "Pole": [
+       0.6,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       -1.0,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "40d989d77f4a2ca5",
    "Name": "Front left chair 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -4862,7 +4821,7 @@
    ]
   },
   {
-   "GUID": "3c3a8746ddeef7be",
+   "GUID": "44476d623824e971",
    "Name": "Front left regular 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -4894,17 +4853,17 @@
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "73e062aac11948d3"
+       "Target": "3bf82b3bfd0b31a5"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "73e062aac11948d3",
+   "GUID": "3bf82b3bfd0b31a5",
    "Name": "LiveSeatListen",
    "DestroyOnLoad": true,
-   "Parent": "3c3a8746ddeef7be",
+   "Parent": "44476d623824e971",
    "Components": [
     {
      "Type": "Transform",
@@ -4929,27 +4888,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_03_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -4957,16 +4909,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "3c7e3f35b81f6cef",
+   "GUID": "629e0f17d8608297",
    "Name": "Front left cups",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -4996,7 +5007,7 @@
    ]
   },
   {
-   "GUID": "76922d4cc09dce50",
+   "GUID": "30e769d7d758b77f",
    "Name": "Front right two-top",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5026,7 +5037,7 @@
    ]
   },
   {
-   "GUID": "596497d31bd772e3",
+   "GUID": "020f1e79d942f63d",
    "Name": "Front right chair",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5056,7 +5067,7 @@
    ]
   },
   {
-   "GUID": "09826d271f239dee",
+   "GUID": "46de98ad181c29d6",
    "Name": "Reading, mostly",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5081,24 +5092,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListen.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatRead.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 0.88,
+     "Speed": 1.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "72e0e65ba62578b9"
+       "Target": "7412798a446801e2"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "72e0e65ba62578b9",
-   "Name": "LiveSeatListen",
+   "GUID": "7412798a446801e2",
+   "Name": "LiveSeatRead",
    "DestroyOnLoad": true,
-   "Parent": "09826d271f239dee",
+   "Parent": "46de98ad181c29d6",
    "Components": [
     {
      "Type": "Transform",
@@ -5123,27 +5134,20 @@
      "Character": "Assets/Models/People/BodyType1_SchoolGirl_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_02_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -5151,16 +5155,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.1374,
+       0.8,
+       0.4157
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "27e3f81a59f5e11c",
+   "GUID": "4ba4216c9efc5980",
    "Name": "Front right empty chair",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5190,7 +5253,7 @@
    ]
   },
   {
-   "GUID": "3eb5efd343cef456",
+   "GUID": "0d63dca2f6e0dc4f",
    "Name": "Paperback",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5198,13 +5261,13 @@
     {
      "Type": "Transform",
      "Position": [
-      2.2,
+      2.115,
       0.765,
-      -2.4
+      -2.54
      ],
      "Rotation": [
       0.0,
-      30.0,
+      -12.0,
       0.0
      ],
      "Scale": [
@@ -5231,7 +5294,7 @@
    ]
   },
   {
-   "GUID": "56717be4d8eb61b0",
+   "GUID": "372f02d0e24a9978",
    "Name": "Front right cup",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5261,7 +5324,7 @@
    ]
   },
   {
-   "GUID": "7f3954dd3e9ef255",
+   "GUID": "4012736bd7443e25",
    "Name": "Door two-top",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5291,7 +5354,7 @@
    ]
   },
   {
-   "GUID": "3315c8f188d4e2c7",
+   "GUID": "774af5c678c11a47",
    "Name": "Door chair 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5321,7 +5384,7 @@
    ]
   },
   {
-   "GUID": "0423a17b00cebc98",
+   "GUID": "65fba55b973b47b7",
    "Name": "Door regular 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5353,17 +5416,17 @@
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "4e02ee29d9c49767"
+       "Target": "217669e6aba38359"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "4e02ee29d9c49767",
+   "GUID": "217669e6aba38359",
    "Name": "LiveSeatListen",
    "DestroyOnLoad": true,
-   "Parent": "0423a17b00cebc98",
+   "Parent": "65fba55b973b47b7",
    "Components": [
     {
      "Type": "Transform",
@@ -5388,27 +5451,20 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_04_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -5416,16 +5472,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "7db5923df607ed2d",
+   "GUID": "06c6a5fa0cd89057",
    "Name": "Door chair 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5455,7 +5570,7 @@
    ]
   },
   {
-   "GUID": "5fa27641264a7c6a",
+   "GUID": "492fe6861ee334c1",
    "Name": "Door regular 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5479,25 +5594,36 @@
      ]
     },
     {
+     "Type": "VenueBeat",
+     "Every": 4,
+     "Phase": 0.0,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSway.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.05,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "689883a22a203bd4"
+       "Target": "7fde90f7f4d22554"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "689883a22a203bd4",
+   "GUID": "7fde90f7f4d22554",
    "Name": "LiveSeatSway",
    "DestroyOnLoad": true,
-   "Parent": "5fa27641264a7c6a",
+   "Parent": "492fe6861ee334c1",
    "Components": [
     {
      "Type": "Transform",
@@ -5522,27 +5648,20 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_03_B.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -5550,16 +5669,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "414dd55fe6da05ff",
+   "GUID": "5c775e04aa32181d",
    "Name": "Window ledge",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5600,7 +5778,7 @@
    ]
   },
   {
-   "GUID": "14cbeb6d8551281a",
+   "GUID": "06954864af754e15",
    "Name": "Window stool 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5614,7 +5792,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      38.5007,
       0.0
      ],
      "Scale": [
@@ -5630,7 +5808,7 @@
    ]
   },
   {
-   "GUID": "353e03c4ffd7bb0d",
+   "GUID": "245ad43827acfc92",
    "Name": "Window stool 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5644,7 +5822,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      42.6467,
       0.0
      ],
      "Scale": [
@@ -5660,7 +5838,7 @@
    ]
   },
   {
-   "GUID": "2469329fea2093bb",
+   "GUID": "120eb693b3fe633a",
    "Name": "Window stool 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5674,7 +5852,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      47.5638,
       0.0
      ],
      "Scale": [
@@ -5690,7 +5868,7 @@
    ]
   },
   {
-   "GUID": "31bae59cce64eeb3",
+   "GUID": "680661dedce04897",
    "Name": "Window stool 4",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5704,7 +5882,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      54.8253,
       0.0
      ],
      "Scale": [
@@ -5720,7 +5898,7 @@
    ]
   },
   {
-   "GUID": "73f4b5361a073646",
+   "GUID": "56c0e37952d91965",
    "Name": "Window stool 5",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5734,7 +5912,7 @@
      ],
      "Rotation": [
       0.0,
-      0.0,
+      61.9275,
       0.0
      ],
      "Scale": [
@@ -5750,7 +5928,7 @@
    ]
   },
   {
-   "GUID": "78994c4e28f6756e",
+   "GUID": "0a4051758bc3660c",
    "Name": "Window regular 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5759,7 +5937,7 @@
      "Type": "Transform",
      "Position": [
       -5.25,
-      0.16,
+      0.0,
       -3.9
      ],
      "Rotation": [
@@ -5775,24 +5953,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListen.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListenWindow.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 0.9,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "5b6e1b75d8a35c7f"
+       "Target": "014d22e73acd6895"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "5b6e1b75d8a35c7f",
-   "Name": "LiveSeatListen",
+   "GUID": "014d22e73acd6895",
+   "Name": "LiveSeatListenWindow",
    "DestroyOnLoad": true,
-   "Parent": "78994c4e28f6756e",
+   "Parent": "0a4051758bc3660c",
    "Components": [
     {
      "Type": "Transform",
@@ -5817,27 +5995,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_B.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.7999999999999999,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
-       0.0,
-       0.38
+       -0.09,
+       0.3,
+       0.065
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -5845,16 +6016,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
+       0.14,
+       0.32
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.785,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
        0.0,
-       0.45
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.785,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "4d17ac143596ceae",
+   "GUID": "68693e9e9bee3d1a",
    "Name": "Window regular 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -5863,7 +6093,7 @@
      "Type": "Transform",
      "Position": [
       -5.25,
-      0.16,
+      0.0,
       -1.9
      ],
      "Rotation": [
@@ -5879,196 +6109,38 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/SeatSip.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSipWindow.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 1.0,
      "Bindings": [
       {
-       "Slot": "Spine",
-       "Target": "1979f8cbfe4620c7"
+       "Slot": "Body",
+       "Target": "24dd5f0bd7b61907"
       },
       {
-       "Slot": "Head",
-       "Target": "54100ae4fd2293d5"
-      },
-      {
-       "Slot": "Left",
-       "Target": "110fc36c8ac348ea"
-      },
-      {
-       "Slot": "Right",
-       "Target": "23b45f670b805ad5"
+       "Slot": "Handle",
+       "Target": "529f5750def88c55"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "22678d65f43a1f5c",
-   "Name": "Legs",
+   "GUID": "529f5750def88c55",
+   "Name": "Cup handle",
    "DestroyOnLoad": true,
-   "Parent": "4d17ac143596ceae",
+   "Parent": "68693e9e9bee3d1a",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      0.0,
-      0.0
+      0.19,
+      1.2,
+      0.35
      ],
      "Rotation": [
       0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_Legs_79_04_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "1979f8cbfe4620c7",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "4d17ac143596ceae",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.57,
-      0.0
-     ],
-     "Rotation": [
-      6.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_Torso_0_04_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "54100ae4fd2293d5",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "1979f8cbfe4620c7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      4.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_Head_0_04_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "110fc36c8ac348ea",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "1979f8cbfe4620c7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -34.0,
-      0.0,
-      4.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_ArmL_96_04_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "23b45f670b805ad5",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "1979f8cbfe4620c7",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -36.0,
-      0.0,
-      -4.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Mother_02_ArmR_118_04_B.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "438912f3f681c31a",
-   "Name": "In hand",
-   "DestroyOnLoad": true,
-   "Parent": "23b45f670b805ad5",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.1681,
-      0.2914
-     ],
-     "Rotation": [
-      -28.0,
       0.0,
       0.0
      ],
@@ -6081,17 +6153,17 @@
    ]
   },
   {
-   "GUID": "642033c31e636197",
+   "GUID": "0c65b29b7ef9aa74",
    "Name": "Cup",
    "DestroyOnLoad": true,
-   "Parent": "438912f3f681c31a",
+   "Parent": "529f5750def88c55",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      -0.02,
-      0.02
+      -0.073,
+      -0.055,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -6111,7 +6183,124 @@
    ]
   },
   {
-   "GUID": "3e422299e16b68f1",
+   "GUID": "24dd5f0bd7b61907",
+   "Name": "LiveSeatSipWindow",
+   "DestroyOnLoad": true,
+   "Parent": "68693e9e9bee3d1a",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_04_B.png",
+     "Stand": "Seated",
+     "SeatHeight": 0.7999999999999999,
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.09,
+       0.3,
+       0.065
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.16,
+       0.14,
+       0.32
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.77,
+      "Reach": true,
+      "Hand": [
+       0.19,
+       1.2,
+       0.35
+      ],
+      "Pole": [
+       0.6,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       -1.0,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.785,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5f6907ad47427f5b",
    "Name": "Window cup 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6141,7 +6330,7 @@
    ]
   },
   {
-   "GUID": "79813db238c01ce4",
+   "GUID": "579c3824d21604e5",
    "Name": "Window cup 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6171,7 +6360,7 @@
    ]
   },
   {
-   "GUID": "33e729cf459bd9c0",
+   "GUID": "496fd0ca2c8fa59a",
    "Name": "Window laptop bag",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6201,7 +6390,7 @@
    ]
   },
   {
-   "GUID": "6a83511c85a6eaae",
+   "GUID": "4cdfbbc6f11823b6",
    "Name": "Banquette",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6242,7 +6431,7 @@
    ]
   },
   {
-   "GUID": "0870464abcb63938",
+   "GUID": "51039a0cbb4f10bf",
    "Name": "Banquette cushion",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6283,7 +6472,7 @@
    ]
   },
   {
-   "GUID": "5c5c042fc04283fb",
+   "GUID": "16d0a0dc55400c53",
    "Name": "Banquette back",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6324,7 +6513,7 @@
    ]
   },
   {
-   "GUID": "2d07455fbd8331cb",
+   "GUID": "022e193f8b7ec86c",
    "Name": "Banquette table 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6354,7 +6543,7 @@
    ]
   },
   {
-   "GUID": "493a085c5ee14572",
+   "GUID": "5fe4de232387235c",
    "Name": "Banquette table 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6384,7 +6573,7 @@
    ]
   },
   {
-   "GUID": "3e61ec9e66cd82df",
+   "GUID": "554790102aa29b1a",
    "Name": "Banquette table 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6414,7 +6603,7 @@
    ]
   },
   {
-   "GUID": "4f1e900c2f7b7991",
+   "GUID": "4b0aa66b7fd645ef",
    "Name": "Banquette regular 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6422,13 +6611,13 @@
     {
      "Type": "Transform",
      "Position": [
-      5.52,
-      0.02,
+      5.56,
+      0.0,
       -5.2
      ],
      "Rotation": [
       0.0,
-      -38.2583,
+      -38.4596,
       0.0
      ],
      "Scale": [
@@ -6439,24 +6628,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListen.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListenBench.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 0.95,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "699df5d86eecb558"
+       "Target": "3a8596dbf80dbc11"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "699df5d86eecb558",
-   "Name": "LiveSeatListen",
+   "GUID": "3a8596dbf80dbc11",
+   "Name": "LiveSeatListenBench",
    "DestroyOnLoad": true,
-   "Parent": "4f1e900c2f7b7991",
+   "Parent": "4b0aa66b7fd645ef",
    "Components": [
     {
      "Type": "Transform",
@@ -6481,27 +6670,20 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_02_C.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.65,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -6509,16 +6691,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.705,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.705,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "3465492b1b452872",
+   "GUID": "188a32289e2dc5a3",
    "Name": "Banquette regular 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6526,13 +6767,13 @@
     {
      "Type": "Transform",
      "Position": [
-      5.52,
-      0.02,
+      5.56,
+      0.0,
       -3.3
      ],
      "Rotation": [
       0.0,
-      -47.2648,
+      -47.4709,
       0.0
      ],
      "Scale": [
@@ -6543,196 +6784,38 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/SeatSip.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSipBench.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 1.02,
      "Bindings": [
       {
-       "Slot": "Spine",
-       "Target": "20bdff958a1f6e8f"
+       "Slot": "Body",
+       "Target": "29d4422a6064608a"
       },
       {
-       "Slot": "Head",
-       "Target": "78191c1956c6e575"
-      },
-      {
-       "Slot": "Left",
-       "Target": "7a2df050b8ed8e37"
-      },
-      {
-       "Slot": "Right",
-       "Target": "396332ccbf4f5d79"
+       "Slot": "Handle",
+       "Target": "3c087870a042331e"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "1bdef766e575d58e",
-   "Name": "Legs",
+   "GUID": "3c087870a042331e",
+   "Name": "Cup handle",
    "DestroyOnLoad": true,
-   "Parent": "3465492b1b452872",
+   "Parent": "188a32289e2dc5a3",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      0.0,
-      0.0
+      0.19,
+      1.05,
+      0.35
      ],
      "Rotation": [
       0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Daughter_01_Legs_79_01_C.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "20bdff958a1f6e8f",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "3465492b1b452872",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.57,
-      0.0
-     ],
-     "Rotation": [
-      6.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Daughter_01_Torso_0_01_C.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "78191c1956c6e575",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "20bdff958a1f6e8f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      4.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Daughter_01_Head_0_01_C.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "7a2df050b8ed8e37",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "20bdff958a1f6e8f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -34.0,
-      0.0,
-      4.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Daughter_01_ArmL_96_01_C.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "396332ccbf4f5d79",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "20bdff958a1f6e8f",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -36.0,
-      0.0,
-      -4.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/Daughter_01_ArmR_118_01_C.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "5b9476af897b661a",
-   "Name": "In hand",
-   "DestroyOnLoad": true,
-   "Parent": "396332ccbf4f5d79",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      -0.1681,
-      0.2914
-     ],
-     "Rotation": [
-      -28.0,
       0.0,
       0.0
      ],
@@ -6745,17 +6828,17 @@
    ]
   },
   {
-   "GUID": "3c168827b770d37e",
+   "GUID": "4876f6ea261961d8",
    "Name": "Cup",
    "DestroyOnLoad": true,
-   "Parent": "5b9476af897b661a",
+   "Parent": "3c087870a042331e",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.0,
-      -0.02,
-      0.02
+      -0.073,
+      -0.055,
+      0.0
      ],
      "Rotation": [
       0.0,
@@ -6775,7 +6858,124 @@
    ]
   },
   {
-   "GUID": "20aea6d02de1e0d8",
+   "GUID": "29d4422a6064608a",
+   "Name": "LiveSeatSipBench",
+   "DestroyOnLoad": true,
+   "Parent": "188a32289e2dc5a3",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueFigure",
+     "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
+     "Atlas": "Assets/Models/Venue/PolygonTown_01_C.png",
+     "Stand": "Seated",
+     "SeatHeight": 0.65,
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.14,
+       0.0,
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.16,
+       0.0,
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.77,
+      "Reach": true,
+      "Hand": [
+       0.19,
+       1.05,
+       0.35
+      ],
+      "Pole": [
+       0.6,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       -1.0,
+       0.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.705,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "78fa2ce58e6ef4a5",
    "Name": "Banquette regular 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6783,13 +6983,13 @@
     {
      "Type": "Transform",
      "Position": [
-      5.52,
-      0.02,
+      5.56,
+      0.0,
       -1.5
      ],
      "Rotation": [
       0.0,
-      -59.1279,
+      -59.3098,
       0.0
      ],
      "Scale": [
@@ -6800,24 +7000,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListen.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListenBench.sequence",
      "PlayOnStart": true,
      "Loop": true,
      "Speed": 1.0899999999999999,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "7c2d6547d68d60c0"
+       "Target": "78568d3540b7e08b"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "7c2d6547d68d60c0",
-   "Name": "LiveSeatListen",
+   "GUID": "78568d3540b7e08b",
+   "Name": "LiveSeatListenBench",
    "DestroyOnLoad": true,
-   "Parent": "20aea6d02de1e0d8",
+   "Parent": "78fa2ce58e6ef4a5",
    "Components": [
     {
      "Type": "Transform",
@@ -6842,27 +7042,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_04_C.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.65,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -6870,16 +7063,75 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.705,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.705,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "58682008bf2b2001",
+   "GUID": "495264cb42de62cb",
    "Name": "Banquette cup 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6909,7 +7161,7 @@
    ]
   },
   {
-   "GUID": "1a264266581e567d",
+   "GUID": "5a90f8c82293053a",
    "Name": "Banquette cup 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6939,7 +7191,7 @@
    ]
   },
   {
-   "GUID": "0ae6b96ec360bcd0",
+   "GUID": "2b83989deaa56d9b",
    "Name": "Banquette cup 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6969,7 +7221,7 @@
    ]
   },
   {
-   "GUID": "1dd4ed81b81f7a15",
+   "GUID": "03b414ae84b3dff7",
    "Name": "Corner fig",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -6999,7 +7251,7 @@
    ]
   },
   {
-   "GUID": "6213074d8e0fe095",
+   "GUID": "608d58543eb8b48c",
    "Name": "Window palm",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7029,7 +7281,7 @@
    ]
   },
   {
-   "GUID": "2326f81aa2f9193b",
+   "GUID": "2b1a39428fe7b699",
    "Name": "Kitchen door plant",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7059,7 +7311,7 @@
    ]
   },
   {
-   "GUID": "381a7bc33902baad",
+   "GUID": "404d306b7567659a",
    "Name": "Snake plant by the brick",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7089,7 +7341,7 @@
    ]
   },
   {
-   "GUID": "40e75bdf225f66e4",
+   "GUID": "6f8339e1e3c0a84f",
    "Name": "Sill trough 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7119,7 +7371,7 @@
    ]
   },
   {
-   "GUID": "184ec0c7b237de32",
+   "GUID": "7aa3e8aa5f187c4c",
    "Name": "Sill trough 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7149,7 +7401,7 @@
    ]
   },
   {
-   "GUID": "4f736ef8a53f27b5",
+   "GUID": "55db8319b78dca80",
    "Name": "Sill trough 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7179,7 +7431,7 @@
    ]
   },
   {
-   "GUID": "2e68e5659292f24b",
+   "GUID": "252c899fe4312785",
    "Name": "Sill trough 4",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7209,7 +7461,7 @@
    ]
   },
   {
-   "GUID": "62b4f735f74abee4",
+   "GUID": "0fb11e0bad3c079d",
    "Name": "Bar pot 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7239,7 +7491,7 @@
    ]
   },
   {
-   "GUID": "26b75d4b45d47877",
+   "GUID": "35dbb794f352e1a4",
    "Name": "Bar pot 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7269,7 +7521,7 @@
    ]
   },
   {
-   "GUID": "4560200f0edab066",
+   "GUID": "43277e07ee2fb59a",
    "Name": "Hanger 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7310,7 +7562,7 @@
    ]
   },
   {
-   "GUID": "216e4a44ae05f887",
+   "GUID": "706e419cf0e14ace",
    "Name": "Hanging pot 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7351,7 +7603,7 @@
    ]
   },
   {
-   "GUID": "1c4a59f3dbab4fd7",
+   "GUID": "3112ea5d9022bb34",
    "Name": "Hanging plant 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7381,7 +7633,7 @@
    ]
   },
   {
-   "GUID": "3eb8b8d87ec009cb",
+   "GUID": "646a7d3b9b805f62",
    "Name": "Hanger 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7422,7 +7674,7 @@
    ]
   },
   {
-   "GUID": "3d7574c27d320bcc",
+   "GUID": "0bd3f4cbe95ab9af",
    "Name": "Hanging pot 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7463,7 +7715,7 @@
    ]
   },
   {
-   "GUID": "246f71f8e170e01f",
+   "GUID": "133a0b64dd27ba69",
    "Name": "Hanging plant 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7493,7 +7745,7 @@
    ]
   },
   {
-   "GUID": "0f8222257cbb9d87",
+   "GUID": "72b52cd0bfa1e59a",
    "Name": "Hanger 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7534,7 +7786,7 @@
    ]
   },
   {
-   "GUID": "46b12e8a7f8f8c0d",
+   "GUID": "3a7b3fdfb6d2cfb5",
    "Name": "Hanging pot 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7575,7 +7827,7 @@
    ]
   },
   {
-   "GUID": "103d21bfb31a109e",
+   "GUID": "35b7110d9bedc97a",
    "Name": "Hanging plant 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7605,7 +7857,7 @@
    ]
   },
   {
-   "GUID": "0cdf23fd84a68024",
+   "GUID": "13f90083e2229576",
    "Name": "Hanger 4",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7646,7 +7898,7 @@
    ]
   },
   {
-   "GUID": "46c51cb9dd69caa8",
+   "GUID": "02950a3ddde08458",
    "Name": "Hanging pot 4",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7687,7 +7939,7 @@
    ]
   },
   {
-   "GUID": "052074860f465261",
+   "GUID": "0b56b4d536a4ee8c",
    "Name": "Hanging plant 4",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7717,7 +7969,7 @@
    ]
   },
   {
-   "GUID": "6b27b335b50065f6",
+   "GUID": "4d8213577a57f85e",
    "Name": "Hanger 5",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7758,7 +8010,7 @@
    ]
   },
   {
-   "GUID": "79b2808245d46ff8",
+   "GUID": "3ca0e7a96a1094d7",
    "Name": "Hanging pot 5",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7799,7 +8051,7 @@
    ]
   },
   {
-   "GUID": "533b90d903a7d2af",
+   "GUID": "796aef350721fbdb",
    "Name": "Hanging plant 5",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7829,7 +8081,7 @@
    ]
   },
   {
-   "GUID": "0991e9d58793f200",
+   "GUID": "0f24db26dadc8aeb",
    "Name": "Print frame 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7870,7 +8122,7 @@
    ]
   },
   {
-   "GUID": "5515a5cd8a7b5d11",
+   "GUID": "20fb349245fbd8a6",
    "Name": "Print 1",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7924,7 +8176,7 @@
    ]
   },
   {
-   "GUID": "27770280eef23b1a",
+   "GUID": "007994581e2ccce5",
    "Name": "Print frame 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -7965,7 +8217,7 @@
    ]
   },
   {
-   "GUID": "33bbda107fc5d4c2",
+   "GUID": "656ff31705da0790",
    "Name": "Print 2",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -8019,7 +8271,7 @@
    ]
   },
   {
-   "GUID": "76d1a47a4325b4d6",
+   "GUID": "2c7ccc66a9355744",
    "Name": "Print frame 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -8060,7 +8312,7 @@
    ]
   },
   {
-   "GUID": "05a2861213d84877",
+   "GUID": "39515b9379130f90",
    "Name": "Print 3",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -8114,7 +8366,7 @@
    ]
   },
   {
-   "GUID": "42af0e622875a560",
+   "GUID": "63cf865311551aa9",
    "Name": "A-board",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -8168,7 +8420,7 @@
    ]
   },
   {
-   "GUID": "27020b31977cb875",
+   "GUID": "192e1db4de9e99be",
    "Name": "Coat rack",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -8209,7 +8461,7 @@
    ]
   },
   {
-   "GUID": "547c4e813852d482",
+   "GUID": "28a1c09b11ea2d0a",
    "Name": "Coat",
    "DestroyOnLoad": true,
    "Parent": "162ade6e151ccbdd",
@@ -8250,7 +8502,7 @@
    ]
   },
   {
-   "GUID": "3c8005c31aac9fd5",
+   "GUID": "6eb334cd14524ccf",
    "Name": "The kit where a two-top was",
    "DestroyOnLoad": true,
    "Parent": "22c735b7befd09cc",
@@ -8276,10 +8528,10 @@
    ]
   },
   {
-   "GUID": "6468768d2dafe223",
+   "GUID": "5fc0f531e3fab611",
    "Name": "Rug",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8306,10 +8558,10 @@
    ]
   },
   {
-   "GUID": "34e144de99a4b718",
+   "GUID": "3e758d2ce5919c02",
    "Name": "Side stool",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8336,10 +8588,10 @@
    ]
   },
   {
-   "GUID": "02af86691d8b6c38",
+   "GUID": "4b8af62c73d1a886",
    "Name": "Espresso tin",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8377,10 +8629,10 @@
    ]
   },
   {
-   "GUID": "6b3ba1de93c62b78",
+   "GUID": "4d627296c037bd05",
    "Name": "Tin label",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8418,10 +8670,10 @@
    ]
   },
   {
-   "GUID": "23995e2911cb8d73",
+   "GUID": "3912f84c4a0666ea",
    "Name": "Brush 1",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8459,10 +8711,10 @@
    ]
   },
   {
-   "GUID": "4f4014e758114278",
+   "GUID": "5992282137fbfce8",
    "Name": "Brush fan 1",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8500,10 +8752,10 @@
    ]
   },
   {
-   "GUID": "43932dbf21b5bc40",
+   "GUID": "74a5e782f059a93f",
    "Name": "Brush 2",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8541,10 +8793,10 @@
    ]
   },
   {
-   "GUID": "1483b10f2a329207",
+   "GUID": "771be2fc753c2699",
    "Name": "Brush fan 2",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8582,10 +8834,10 @@
    ]
   },
   {
-   "GUID": "75c13be1812124cf",
+   "GUID": "07cc106f247cb077",
    "Name": "Brush 3",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8623,10 +8875,10 @@
    ]
   },
   {
-   "GUID": "74fd406c2fde039b",
+   "GUID": "62396a586e4464cb",
    "Name": "Brush fan 3",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8664,10 +8916,10 @@
    ]
   },
   {
-   "GUID": "0b57e379550a4773",
+   "GUID": "27a00b664f597d67",
    "Name": "Tea towel",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8705,10 +8957,10 @@
    ]
   },
   {
-   "GUID": "213596a0daf45e8c",
+   "GUID": "35d4c9c7e36c3e71",
    "Name": "Tea towel stripe",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8746,10 +8998,10 @@
    ]
   },
   {
-   "GUID": "2836facd0b215daa",
+   "GUID": "309ea6ba0958904b",
    "Name": "Drummer's cup",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8776,10 +9028,10 @@
    ]
   },
   {
-   "GUID": "5f4002778152131a",
+   "GUID": "24a983d2a8a7f7ee",
    "Name": "Setlist",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8830,10 +9082,10 @@
    ]
   },
   {
-   "GUID": "0ffcf3bc806a4715",
+   "GUID": "2a01e1feb3b80f5d",
    "Name": "Breakfast sandwich in foil",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8871,10 +9123,10 @@
    ]
   },
   {
-   "GUID": "22c7666cda3f9575",
+   "GUID": "4f2303ba1296e006",
    "Name": "Gaffer tape",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8912,10 +9164,10 @@
    ]
   },
   {
-   "GUID": "299958f23c28aefe",
+   "GUID": "07b4ac2601725dc7",
    "Name": "Jules's stool",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8942,10 +9194,10 @@
    ]
   },
   {
-   "GUID": "6bb1b6984315edaa",
+   "GUID": "04b4a92e4b31aa22",
    "Name": "Amp cable",
    "DestroyOnLoad": true,
-   "Parent": "3c8005c31aac9fd5",
+   "Parent": "6eb334cd14524ccf",
    "Components": [
     {
      "Type": "Transform",
@@ -8972,7 +9224,7 @@
    ]
   },
   {
-   "GUID": "0e1d67e696b23119",
+   "GUID": "5020c9a1c9d265dc",
    "Name": "Story",
    "DestroyOnLoad": true,
    "Parent": "22c735b7befd09cc",
@@ -8998,10 +9250,10 @@
    ]
   },
   {
-   "GUID": "0bd053b6d0ab66ed",
+   "GUID": "424df60d7b038fbd",
    "Name": "Jules sits in for the opener",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9030,10 +9282,10 @@
    ]
   },
   {
-   "GUID": "55575e5bc0224954",
+   "GUID": "0c83f84b99523501",
    "Name": "Jules on the stool",
    "DestroyOnLoad": true,
-   "Parent": "0bd053b6d0ab66ed",
+   "Parent": "424df60d7b038fbd",
    "Components": [
     {
      "Type": "Transform",
@@ -9062,29 +9314,29 @@
      "Bindings": [
       {
        "Slot": "Spine",
-       "Target": "6b7ee55149697880"
+       "Target": "643e2e84cdb9d58a"
       },
       {
        "Slot": "Head",
-       "Target": "39900994114a238e"
+       "Target": "0a70d6b89e1a9fc7"
       },
       {
        "Slot": "Left",
-       "Target": "6ce90b3c6b7eaa8b"
+       "Target": "76b3d6921c94cdcb"
       },
       {
        "Slot": "Right",
-       "Target": "7c092fb706df91cd"
+       "Target": "3a357821916aac49"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "19c6f7131f76efe8",
+   "GUID": "318a42195e0c7f77",
    "Name": "Legs",
    "DestroyOnLoad": true,
-   "Parent": "55575e5bc0224954",
+   "Parent": "0c83f84b99523501",
    "Components": [
     {
      "Type": "Transform",
@@ -9111,10 +9363,10 @@
    ]
   },
   {
-   "GUID": "6b7ee55149697880",
+   "GUID": "643e2e84cdb9d58a",
    "Name": "Torso",
    "DestroyOnLoad": true,
-   "Parent": "55575e5bc0224954",
+   "Parent": "0c83f84b99523501",
    "Components": [
     {
      "Type": "Transform",
@@ -9141,10 +9393,10 @@
    ]
   },
   {
-   "GUID": "39900994114a238e",
+   "GUID": "0a70d6b89e1a9fc7",
    "Name": "Head",
    "DestroyOnLoad": true,
-   "Parent": "6b7ee55149697880",
+   "Parent": "643e2e84cdb9d58a",
    "Components": [
     {
      "Type": "Transform",
@@ -9171,10 +9423,10 @@
    ]
   },
   {
-   "GUID": "6ce90b3c6b7eaa8b",
+   "GUID": "76b3d6921c94cdcb",
    "Name": "ArmL",
    "DestroyOnLoad": true,
-   "Parent": "6b7ee55149697880",
+   "Parent": "643e2e84cdb9d58a",
    "Components": [
     {
      "Type": "Transform",
@@ -9201,10 +9453,10 @@
    ]
   },
   {
-   "GUID": "7c092fb706df91cd",
+   "GUID": "3a357821916aac49",
    "Name": "ArmR",
    "DestroyOnLoad": true,
-   "Parent": "6b7ee55149697880",
+   "Parent": "643e2e84cdb9d58a",
    "Components": [
     {
      "Type": "Transform",
@@ -9231,10 +9483,10 @@
    ]
   },
   {
-   "GUID": "0499456eb731fa37",
+   "GUID": "3575ca602d9e5737",
    "Name": "Apron bib",
    "DestroyOnLoad": true,
-   "Parent": "6b7ee55149697880",
+   "Parent": "643e2e84cdb9d58a",
    "Components": [
     {
      "Type": "Transform",
@@ -9272,10 +9524,10 @@
    ]
   },
   {
-   "GUID": "05b305c00dba7474",
+   "GUID": "402b50048d8c3f07",
    "Name": "Apron strap",
    "DestroyOnLoad": true,
-   "Parent": "6b7ee55149697880",
+   "Parent": "643e2e84cdb9d58a",
    "Components": [
     {
      "Type": "Transform",
@@ -9313,10 +9565,10 @@
    ]
   },
   {
-   "GUID": "1e62f415195898c1",
+   "GUID": "695174523d3e4dab",
    "Name": "Apron skirt",
    "DestroyOnLoad": true,
-   "Parent": "19c6f7131f76efe8",
+   "Parent": "318a42195e0c7f77",
    "Components": [
     {
      "Type": "Transform",
@@ -9354,10 +9606,10 @@
    ]
   },
   {
-   "GUID": "4494ca63691ce2c3",
+   "GUID": "39a5fa30f4e4ad2a",
    "Name": "Lap",
    "DestroyOnLoad": true,
-   "Parent": "55575e5bc0224954",
+   "Parent": "0c83f84b99523501",
    "Components": [
     {
      "Type": "Transform",
@@ -9380,10 +9632,10 @@
    ]
   },
   {
-   "GUID": "432d34352d624631",
+   "GUID": "5a46de14d1f59990",
    "Name": "Jules's guitar",
    "DestroyOnLoad": true,
-   "Parent": "4494ca63691ce2c3",
+   "Parent": "39a5fa30f4e4ad2a",
    "Components": [
     {
      "Type": "Transform",
@@ -9410,10 +9662,10 @@
    ]
   },
   {
-   "GUID": "4cbb9254a8c2552a",
+   "GUID": "44e850b4e7ddc0dc",
    "Name": "The guitar on its stand by the till",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9442,10 +9694,10 @@
    ]
   },
   {
-   "GUID": "19a1ff84c756e315",
+   "GUID": "541e85c066433593",
    "Name": "Stand leg 1",
    "DestroyOnLoad": true,
-   "Parent": "4cbb9254a8c2552a",
+   "Parent": "44e850b4e7ddc0dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9483,10 +9735,10 @@
    ]
   },
   {
-   "GUID": "7f2a7de971ce4cfe",
+   "GUID": "472ee7623259211d",
    "Name": "Stand leg 2",
    "DestroyOnLoad": true,
-   "Parent": "4cbb9254a8c2552a",
+   "Parent": "44e850b4e7ddc0dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9524,10 +9776,10 @@
    ]
   },
   {
-   "GUID": "29cb34cce27ee844",
+   "GUID": "0b0bd2feb36031ac",
    "Name": "Stand leg 3",
    "DestroyOnLoad": true,
-   "Parent": "4cbb9254a8c2552a",
+   "Parent": "44e850b4e7ddc0dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9565,10 +9817,10 @@
    ]
   },
   {
-   "GUID": "2176882a63324104",
+   "GUID": "1594edc2bc0b9f71",
    "Name": "Stand neck",
    "DestroyOnLoad": true,
-   "Parent": "4cbb9254a8c2552a",
+   "Parent": "44e850b4e7ddc0dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9606,10 +9858,10 @@
    ]
   },
   {
-   "GUID": "0135e379aad7e8d4",
+   "GUID": "6469e00dbbef55bd",
    "Name": "Leaning back",
    "DestroyOnLoad": true,
-   "Parent": "4cbb9254a8c2552a",
+   "Parent": "44e850b4e7ddc0dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9632,10 +9884,10 @@
    ]
   },
   {
-   "GUID": "67d2c28444e0fb49",
+   "GUID": "0fd4865e05ad3b8b",
    "Name": "The barista's guitar",
    "DestroyOnLoad": true,
-   "Parent": "0135e379aad7e8d4",
+   "Parent": "6469e00dbbef55bd",
    "Components": [
     {
      "Type": "Transform",
@@ -9662,10 +9914,10 @@
    ]
   },
   {
-   "GUID": "7e63619d6b63a358",
+   "GUID": "30ba856427bd4e8d",
    "Name": "Jules back behind the bar",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -9694,10 +9946,10 @@
    ]
   },
   {
-   "GUID": "5205ebf4d008c3df",
+   "GUID": "3301be76a9f28756",
    "Name": "Pulling shots",
    "DestroyOnLoad": true,
-   "Parent": "7e63619d6b63a358",
+   "Parent": "30ba856427bd4e8d",
    "Components": [
     {
      "Type": "Transform",
@@ -9726,10 +9978,10 @@
    ]
   },
   {
-   "GUID": "5295fdedc63fd07f",
+   "GUID": "734a9f50729ae59a",
    "Name": "Jules at the steam wand",
    "DestroyOnLoad": true,
-   "Parent": "5205ebf4d008c3df",
+   "Parent": "3301be76a9f28756",
    "Components": [
     {
      "Type": "Transform",
@@ -9758,29 +10010,29 @@
      "Bindings": [
       {
        "Slot": "Spine",
-       "Target": "65cc8727f53adb10"
+       "Target": "2b73facc9c85821e"
       },
       {
        "Slot": "Head",
-       "Target": "366d00d5e248de25"
+       "Target": "0d0f7e4a1c48d477"
       },
       {
        "Slot": "Left",
-       "Target": "0d89f3c3ef3d5b2d"
+       "Target": "138ba99538365b5a"
       },
       {
        "Slot": "Right",
-       "Target": "45981c2ed42cdabd"
+       "Target": "0fd165ef01eea7b5"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "5ae9c7db81874fbe",
+   "GUID": "1dade5a7f0fcf0d9",
    "Name": "Legs",
    "DestroyOnLoad": true,
-   "Parent": "5295fdedc63fd07f",
+   "Parent": "734a9f50729ae59a",
    "Components": [
     {
      "Type": "Transform",
@@ -9807,10 +10059,10 @@
    ]
   },
   {
-   "GUID": "65cc8727f53adb10",
+   "GUID": "2b73facc9c85821e",
    "Name": "Torso",
    "DestroyOnLoad": true,
-   "Parent": "5295fdedc63fd07f",
+   "Parent": "734a9f50729ae59a",
    "Components": [
     {
      "Type": "Transform",
@@ -9837,10 +10089,10 @@
    ]
   },
   {
-   "GUID": "366d00d5e248de25",
+   "GUID": "0d0f7e4a1c48d477",
    "Name": "Head",
    "DestroyOnLoad": true,
-   "Parent": "65cc8727f53adb10",
+   "Parent": "2b73facc9c85821e",
    "Components": [
     {
      "Type": "Transform",
@@ -9867,10 +10119,10 @@
    ]
   },
   {
-   "GUID": "0d89f3c3ef3d5b2d",
+   "GUID": "138ba99538365b5a",
    "Name": "ArmL",
    "DestroyOnLoad": true,
-   "Parent": "65cc8727f53adb10",
+   "Parent": "2b73facc9c85821e",
    "Components": [
     {
      "Type": "Transform",
@@ -9897,10 +10149,10 @@
    ]
   },
   {
-   "GUID": "45981c2ed42cdabd",
+   "GUID": "0fd165ef01eea7b5",
    "Name": "ArmR",
    "DestroyOnLoad": true,
-   "Parent": "65cc8727f53adb10",
+   "Parent": "2b73facc9c85821e",
    "Components": [
     {
      "Type": "Transform",
@@ -9927,10 +10179,10 @@
    ]
   },
   {
-   "GUID": "45126e0060bcab30",
+   "GUID": "0d6bf4acbccc74c8",
    "Name": "In hand",
    "DestroyOnLoad": true,
-   "Parent": "45981c2ed42cdabd",
+   "Parent": "0fd165ef01eea7b5",
    "Components": [
     {
      "Type": "Transform",
@@ -9953,10 +10205,10 @@
    ]
   },
   {
-   "GUID": "29ae9502c4c5de8c",
+   "GUID": "0c4302ac193baae0",
    "Name": "Milk jug",
    "DestroyOnLoad": true,
-   "Parent": "45126e0060bcab30",
+   "Parent": "0d6bf4acbccc74c8",
    "Components": [
     {
      "Type": "Transform",
@@ -9994,7 +10246,363 @@
    ]
   },
   {
-   "GUID": "42059c6045d53295",
+   "GUID": "0d5bb1749d8e40f5",
+   "Name": "Apron bib",
+   "DestroyOnLoad": true,
+   "Parent": "2b73facc9c85821e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.24,
+      0.135
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.15,
+      0.18,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.12,
+       0.3,
+       0.22
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "019c25d7cecf448b",
+   "Name": "Apron strap",
+   "DestroyOnLoad": true,
+   "Parent": "2b73facc9c85821e",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.47,
+      0.12
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.08,
+      0.02,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.12,
+       0.3,
+       0.22
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.9
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "6fb8c0b93d9c176f",
+   "Name": "Apron skirt",
+   "DestroyOnLoad": true,
+   "Parent": "1dade5a7f0fcf0d9",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.6,
+      0.16
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      0.19,
+      0.25,
+      0.01
+     ]
+    },
+    {
+     "Type": "Mesh",
+     "MeshType": "Cube",
+     "CastShadows": true,
+     "Material": {
+      "Type": "StandardMaterial",
+      "DiffuseColor": [
+       0.12,
+       0.3,
+       0.22
+      ],
+      "Metallic": 0.0,
+      "Roughness": 0.95
+     }
+    }
+   ]
+  },
+  {
+   "GUID": "5ca8fd4d0f82f874",
+   "Name": "Clapping over the bar",
+   "DestroyOnLoad": true,
+   "Parent": "30ba856427bd4e8d",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "VenueStory",
+     "Flag": "wand_off",
+     "WhenSet": true,
+     "FadeSeconds": 0.5
+    }
+   ]
+  },
+  {
+   "GUID": "1bd05c318941bcbe",
+   "Name": "Jules clapping",
+   "DestroyOnLoad": true,
+   "Parent": "5ca8fd4d0f82f874",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.1,
+      0.0,
+      -0.1
+     ],
+     "Rotation": [
+      0.0,
+      180.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/Clap.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Spine",
+       "Target": "65cc8727f53adb10"
+      },
+      {
+       "Slot": "Head",
+       "Target": "366d00d5e248de25"
+      },
+      {
+       "Slot": "Left",
+       "Target": "0d89f3c3ef3d5b2d"
+      },
+      {
+       "Slot": "Right",
+       "Target": "45981c2ed42cdabd"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "GUID": "5ae9c7db81874fbe",
+   "Name": "Legs",
+   "DestroyOnLoad": true,
+   "Parent": "1bd05c318941bcbe",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Rotation": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_Legs_0_01_A.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "65cc8727f53adb10",
+   "Name": "Torso",
+   "DestroyOnLoad": true,
+   "Parent": "1bd05c318941bcbe",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.8763,
+      0.0
+     ],
+     "Rotation": [
+      -2.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_Torso_0_01_A.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "366d00d5e248de25",
+   "Name": "Head",
+   "DestroyOnLoad": true,
+   "Parent": "65cc8727f53adb10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.0,
+      0.5727,
+      -0.0242
+     ],
+     "Rotation": [
+      -6.0,
+      0.0,
+      0.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_Head_0_01_A.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "0d89f3c3ef3d5b2d",
+   "Name": "ArmL",
+   "DestroyOnLoad": true,
+   "Parent": "65cc8727f53adb10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      -0.191,
+      0.5141,
+      -0.0484
+     ],
+     "Rotation": [
+      -74.0,
+      0.0,
+      -12.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_ArmL_88_01_A.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "45981c2ed42cdabd",
+   "Name": "ArmR",
+   "DestroyOnLoad": true,
+   "Parent": "65cc8727f53adb10",
+   "Components": [
+    {
+     "Type": "Transform",
+     "Position": [
+      0.191,
+      0.5141,
+      -0.0484
+     ],
+     "Rotation": [
+      -74.0,
+      0.0,
+      12.0
+     ],
+     "Scale": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    {
+     "Type": "Model",
+     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_ArmR_88_01_A.obj"
+    }
+   ]
+  },
+  {
+   "GUID": "6c82ecccd23cb2f9",
    "Name": "Apron bib",
    "DestroyOnLoad": true,
    "Parent": "65cc8727f53adb10",
@@ -10035,7 +10643,7 @@
    ]
   },
   {
-   "GUID": "49b43b1914d48230",
+   "GUID": "1d3179bc7c882886",
    "Name": "Apron strap",
    "DestroyOnLoad": true,
    "Parent": "65cc8727f53adb10",
@@ -10076,7 +10684,7 @@
    ]
   },
   {
-   "GUID": "053d6af28956ff4f",
+   "GUID": "3bdb066b7e90d974",
    "Name": "Apron skirt",
    "DestroyOnLoad": true,
    "Parent": "5ae9c7db81874fbe",
@@ -10117,366 +10725,10 @@
    ]
   },
   {
-   "GUID": "67ede863f3f19664",
-   "Name": "Clapping over the bar",
-   "DestroyOnLoad": true,
-   "Parent": "7e63619d6b63a358",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "VenueStory",
-     "Flag": "wand_off",
-     "WhenSet": true,
-     "FadeSeconds": 0.5
-    }
-   ]
-  },
-  {
-   "GUID": "06fc6fecc99b5c58",
-   "Name": "Jules clapping",
-   "DestroyOnLoad": true,
-   "Parent": "67ede863f3f19664",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.1,
-      0.0,
-      -0.1
-     ],
-     "Rotation": [
-      0.0,
-      180.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/Clap.sequence",
-     "PlayOnStart": true,
-     "Loop": true,
-     "Speed": 1.0,
-     "Bindings": [
-      {
-       "Slot": "Spine",
-       "Target": "444e8d4dbaec0e0b"
-      },
-      {
-       "Slot": "Head",
-       "Target": "2a608434e76b51c8"
-      },
-      {
-       "Slot": "Left",
-       "Target": "25f7f8ea3f45b700"
-      },
-      {
-       "Slot": "Right",
-       "Target": "781c8a637837bf05"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "GUID": "0e00d9d605ebcce6",
-   "Name": "Legs",
-   "DestroyOnLoad": true,
-   "Parent": "06fc6fecc99b5c58",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_Legs_0_01_A.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "444e8d4dbaec0e0b",
-   "Name": "Torso",
-   "DestroyOnLoad": true,
-   "Parent": "06fc6fecc99b5c58",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.8763,
-      0.0
-     ],
-     "Rotation": [
-      -2.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_Torso_0_01_A.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "2a608434e76b51c8",
-   "Name": "Head",
-   "DestroyOnLoad": true,
-   "Parent": "444e8d4dbaec0e0b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.5727,
-      -0.0242
-     ],
-     "Rotation": [
-      -6.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_Head_0_01_A.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "25f7f8ea3f45b700",
-   "Name": "ArmL",
-   "DestroyOnLoad": true,
-   "Parent": "444e8d4dbaec0e0b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      -0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -74.0,
-      0.0,
-      -12.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_ArmL_88_01_A.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "781c8a637837bf05",
-   "Name": "ArmR",
-   "DestroyOnLoad": true,
-   "Parent": "444e8d4dbaec0e0b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.191,
-      0.5141,
-      -0.0484
-     ],
-     "Rotation": [
-      -74.0,
-      0.0,
-      12.0
-     ],
-     "Scale": [
-      1.0,
-      1.0,
-      1.0
-     ]
-    },
-    {
-     "Type": "Model",
-     "ModelPath": "Assets/Venues/StoryCoffeeShop/Models/People/ShopKeeper_01_ArmR_88_01_A.obj"
-    }
-   ]
-  },
-  {
-   "GUID": "24794ea45d77a73a",
-   "Name": "Apron bib",
-   "DestroyOnLoad": true,
-   "Parent": "444e8d4dbaec0e0b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.24,
-      0.135
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.15,
-      0.18,
-      0.01
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.12,
-       0.3,
-       0.22
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.95
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "4ee13cde7a1d7dd6",
-   "Name": "Apron strap",
-   "DestroyOnLoad": true,
-   "Parent": "444e8d4dbaec0e0b",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.47,
-      0.12
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.08,
-      0.02,
-      0.01
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.12,
-       0.3,
-       0.22
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.9
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "5ffbd681f2898d00",
-   "Name": "Apron skirt",
-   "DestroyOnLoad": true,
-   "Parent": "0e00d9d605ebcce6",
-   "Components": [
-    {
-     "Type": "Transform",
-     "Position": [
-      0.0,
-      0.6,
-      0.16
-     ],
-     "Rotation": [
-      0.0,
-      0.0,
-      0.0
-     ],
-     "Scale": [
-      0.19,
-      0.25,
-      0.01
-     ]
-    },
-    {
-     "Type": "Mesh",
-     "MeshType": "Cube",
-     "CastShadows": true,
-     "Material": {
-      "Type": "StandardMaterial",
-      "DiffuseColor": [
-       0.12,
-       0.3,
-       0.22
-      ],
-      "Metallic": 0.0,
-      "Roughness": 0.95
-     }
-    }
-   ]
-  },
-  {
-   "GUID": "281b146b1561e180",
+   "GUID": "19111153e2d585f3",
    "Name": "The laptop two-top",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -10503,10 +10755,10 @@
    ]
   },
   {
-   "GUID": "23af15cb70e6e652",
+   "GUID": "1fb07b649c228bb8",
    "Name": "Laptop chair 1",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -10533,10 +10785,10 @@
    ]
   },
   {
-   "GUID": "21dccacee1117a25",
+   "GUID": "0a937f89f634dd74",
    "Name": "Laptop chair 2",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -10563,10 +10815,10 @@
    ]
   },
   {
-   "GUID": "45663e4310abbc66",
+   "GUID": "5fc1442d5495ec46",
    "Name": "Laptop open",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -10595,10 +10847,10 @@
    ]
   },
   {
-   "GUID": "0054d7a3cc7d053a",
+   "GUID": "6ae1fbc8adaf4e4a",
    "Name": "Base",
    "DestroyOnLoad": true,
-   "Parent": "45663e4310abbc66",
+   "Parent": "5fc1442d5495ec46",
    "Components": [
     {
      "Type": "Transform",
@@ -10636,10 +10888,10 @@
    ]
   },
   {
-   "GUID": "0266752a9d47383b",
+   "GUID": "37998bf230f3935a",
    "Name": "Keys",
    "DestroyOnLoad": true,
-   "Parent": "45663e4310abbc66",
+   "Parent": "5fc1442d5495ec46",
    "Components": [
     {
      "Type": "Transform",
@@ -10677,10 +10929,10 @@
    ]
   },
   {
-   "GUID": "4a1eff4883d62c8f",
+   "GUID": "2200f84617cbd869",
    "Name": "Hinge",
    "DestroyOnLoad": true,
-   "Parent": "45663e4310abbc66",
+   "Parent": "5fc1442d5495ec46",
    "Components": [
     {
      "Type": "Transform",
@@ -10703,10 +10955,10 @@
    ]
   },
   {
-   "GUID": "18da50d4e484906c",
+   "GUID": "6590f50b503a8c23",
    "Name": "Lid",
    "DestroyOnLoad": true,
-   "Parent": "4a1eff4883d62c8f",
+   "Parent": "2200f84617cbd869",
    "Components": [
     {
      "Type": "Transform",
@@ -10744,10 +10996,10 @@
    ]
   },
   {
-   "GUID": "15f43b924d57b598",
+   "GUID": "63e952e738dd8e1a",
    "Name": "Stickers",
    "DestroyOnLoad": true,
-   "Parent": "4a1eff4883d62c8f",
+   "Parent": "2200f84617cbd869",
    "Components": [
     {
      "Type": "Transform",
@@ -10798,10 +11050,10 @@
    ]
   },
   {
-   "GUID": "0cb03e645810d8e1",
+   "GUID": "64096f0b8846eb78",
    "Name": "Screen",
    "DestroyOnLoad": true,
-   "Parent": "4a1eff4883d62c8f",
+   "Parent": "2200f84617cbd869",
    "Components": [
     {
      "Type": "Transform",
@@ -10845,10 +11097,10 @@
    ]
   },
   {
-   "GUID": "7fc61f83505e0ca3",
+   "GUID": "29760ada5372be19",
    "Name": "Screen glow",
    "DestroyOnLoad": true,
-   "Parent": "4a1eff4883d62c8f",
+   "Parent": "2200f84617cbd869",
    "Components": [
     {
      "Type": "Transform",
@@ -10882,10 +11134,10 @@
    ]
   },
   {
-   "GUID": "2d9ca1ca7125c2f6",
+   "GUID": "765684dde22a1a20",
    "Name": "Laptop at half mast",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -10914,10 +11166,10 @@
    ]
   },
   {
-   "GUID": "34daaee444ce5943",
+   "GUID": "0c2e7d83dd37869c",
    "Name": "Base",
    "DestroyOnLoad": true,
-   "Parent": "2d9ca1ca7125c2f6",
+   "Parent": "765684dde22a1a20",
    "Components": [
     {
      "Type": "Transform",
@@ -10955,10 +11207,10 @@
    ]
   },
   {
-   "GUID": "4053b226c5a4eadd",
+   "GUID": "5a4804fb4d12467d",
    "Name": "Keys",
    "DestroyOnLoad": true,
-   "Parent": "2d9ca1ca7125c2f6",
+   "Parent": "765684dde22a1a20",
    "Components": [
     {
      "Type": "Transform",
@@ -10996,10 +11248,10 @@
    ]
   },
   {
-   "GUID": "3d7730e08dc9eb9c",
+   "GUID": "7cd62ade3a53ed0a",
    "Name": "Hinge",
    "DestroyOnLoad": true,
-   "Parent": "2d9ca1ca7125c2f6",
+   "Parent": "765684dde22a1a20",
    "Components": [
     {
      "Type": "Transform",
@@ -11022,10 +11274,10 @@
    ]
   },
   {
-   "GUID": "2236d33d9123cb4f",
+   "GUID": "19e634e221c0702c",
    "Name": "Lid",
    "DestroyOnLoad": true,
-   "Parent": "3d7730e08dc9eb9c",
+   "Parent": "7cd62ade3a53ed0a",
    "Components": [
     {
      "Type": "Transform",
@@ -11063,10 +11315,10 @@
    ]
   },
   {
-   "GUID": "7f3d05cdc456a67b",
+   "GUID": "666f7fd7b0924b63",
    "Name": "Stickers",
    "DestroyOnLoad": true,
-   "Parent": "3d7730e08dc9eb9c",
+   "Parent": "7cd62ade3a53ed0a",
    "Components": [
     {
      "Type": "Transform",
@@ -11117,10 +11369,10 @@
    ]
   },
   {
-   "GUID": "289de922381b3572",
+   "GUID": "6fcfd207c0136d41",
    "Name": "Screen",
    "DestroyOnLoad": true,
-   "Parent": "3d7730e08dc9eb9c",
+   "Parent": "7cd62ade3a53ed0a",
    "Components": [
     {
      "Type": "Transform",
@@ -11164,10 +11416,10 @@
    ]
   },
   {
-   "GUID": "35cf366871182367",
+   "GUID": "7af0a34430b336db",
    "Name": "Screen glow",
    "DestroyOnLoad": true,
-   "Parent": "3d7730e08dc9eb9c",
+   "Parent": "7cd62ade3a53ed0a",
    "Components": [
     {
      "Type": "Transform",
@@ -11201,10 +11453,10 @@
    ]
   },
   {
-   "GUID": "155de9a6083aabf5",
+   "GUID": "6017bef0106ab963",
    "Name": "The couple, heads in the screen",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11233,10 +11485,10 @@
    ]
   },
   {
-   "GUID": "0d4aabb07241fcb1",
+   "GUID": "37e56562ccf1032d",
    "Name": "The couple, looking up",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11265,10 +11517,10 @@
    ]
   },
   {
-   "GUID": "69487395dd089b73",
+   "GUID": "41e04919cc231930",
    "Name": "Laptop one",
    "DestroyOnLoad": true,
-   "Parent": "155de9a6083aabf5",
+   "Parent": "6017bef0106ab963",
    "Components": [
     {
      "Type": "Transform",
@@ -11279,7 +11531,7 @@
      ],
      "Rotation": [
       0.0,
-      68.7136,
+      57.45,
       0.0
      ],
      "Scale": [
@@ -11297,17 +11549,17 @@
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "2418e4c27422b6db"
+       "Target": "1b55a5aeac94a5b1"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "2418e4c27422b6db",
+   "GUID": "1b55a5aeac94a5b1",
    "Name": "LiveSeatLaptop",
    "DestroyOnLoad": true,
-   "Parent": "69487395dd089b73",
+   "Parent": "41e04919cc231930",
    "Components": [
     {
      "Type": "Transform",
@@ -11332,27 +11584,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_02_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 78.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 78.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -11360,19 +11605,78 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.0004,
+       0.795,
+       0.5104
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.0746,
+       0.811,
+       0.4328
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "7c239244b1ae3728",
+   "GUID": "5244639d884acac5",
    "Name": "Laptop one, watching",
    "DestroyOnLoad": true,
-   "Parent": "0d4aabb07241fcb1",
+   "Parent": "37e56562ccf1032d",
    "Components": [
     {
      "Type": "Transform",
@@ -11401,17 +11705,17 @@
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "0d4dcceb5775ea73"
+       "Target": "00c02767b26d7f12"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "0d4dcceb5775ea73",
+   "GUID": "00c02767b26d7f12",
    "Name": "LiveSeatListen",
    "DestroyOnLoad": true,
-   "Parent": "7c239244b1ae3728",
+   "Parent": "5244639d884acac5",
    "Components": [
     {
      "Type": "Transform",
@@ -11436,27 +11740,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_02_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -11464,19 +11761,78 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "2079ea5397d28cbb",
+   "GUID": "5037950b3cd1dcd6",
    "Name": "Laptop two",
    "DestroyOnLoad": true,
-   "Parent": "155de9a6083aabf5",
+   "Parent": "6017bef0106ab963",
    "Components": [
     {
      "Type": "Transform",
@@ -11487,7 +11843,7 @@
      ],
      "Rotation": [
       0.0,
-      112.567,
+      124.249,
       0.0
      ],
      "Scale": [
@@ -11498,24 +11854,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatLaptop.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatPoint.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.1,
+     "Speed": 1.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "3be40200e885c169"
+       "Target": "27e297025fe436a5"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "3be40200e885c169",
-   "Name": "LiveSeatLaptop",
+   "GUID": "27e297025fe436a5",
+   "Name": "LiveSeatPoint",
    "DestroyOnLoad": true,
-   "Parent": "2079ea5397d28cbb",
+   "Parent": "5037950b3cd1dcd6",
    "Components": [
     {
      "Type": "Transform",
@@ -11540,27 +11896,20 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 78.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 78.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -11568,19 +11917,78 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.0616,
+       0.795,
+       0.3392
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "638f10a89f59bf6b",
+   "GUID": "362c66d12a5dc0f8",
    "Name": "Laptop two, watching",
    "DestroyOnLoad": true,
-   "Parent": "0d4aabb07241fcb1",
+   "Parent": "37e56562ccf1032d",
    "Components": [
     {
      "Type": "Transform",
@@ -11601,25 +12009,36 @@
      ]
     },
     {
+     "Type": "VenueBeat",
+     "Every": 4,
+     "Phase": 1.1,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSway.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.0,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "291f3e182b91de61"
+       "Target": "4f6ced898aca75ca"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "291f3e182b91de61",
+   "GUID": "4f6ced898aca75ca",
    "Name": "LiveSeatSway",
    "DestroyOnLoad": true,
-   "Parent": "638f10a89f59bf6b",
+   "Parent": "362c66d12a5dc0f8",
    "Components": [
     {
      "Type": "Transform",
@@ -11644,27 +12063,20 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -11672,19 +12084,78 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "314005dbd2103c46",
+   "GUID": "6382f3c32a0b09c7",
    "Name": "Their cups",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11711,10 +12182,10 @@
    ]
   },
   {
-   "GUID": "1c50aff7c4042f55",
+   "GUID": "3582b2e232982631",
    "Name": "The right-hand two-top",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11741,10 +12212,10 @@
    ]
   },
   {
-   "GUID": "03f5c550cb5c989b",
+   "GUID": "470b93e1551618e7",
    "Name": "Two flat whites",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11771,10 +12242,10 @@
    ]
   },
   {
-   "GUID": "3201bea4be17adf1",
+   "GUID": "7bf3a7614b182a64",
    "Name": "Facing each other",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11803,10 +12274,10 @@
    ]
   },
   {
-   "GUID": "58730b386559e852",
+   "GUID": "2cbf9f3877b3ac7f",
    "Name": "Turned to the kit",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -11835,10 +12306,10 @@
    ]
   },
   {
-   "GUID": "5b8792e115189271",
+   "GUID": "596d1753ae69dd91",
    "Name": "Chair 1",
    "DestroyOnLoad": true,
-   "Parent": "3201bea4be17adf1",
+   "Parent": "7bf3a7614b182a64",
    "Components": [
     {
      "Type": "Transform",
@@ -11865,10 +12336,10 @@
    ]
   },
   {
-   "GUID": "27e99bf32546c568",
+   "GUID": "5664ca2fb74a26a5",
    "Name": "Talking 1",
    "DestroyOnLoad": true,
-   "Parent": "3201bea4be17adf1",
+   "Parent": "7bf3a7614b182a64",
    "Components": [
     {
      "Type": "Transform",
@@ -11890,24 +12361,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListen.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatTell.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 0.9,
+     "Speed": 1.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "6e8b1e9b3aba2b24"
+       "Target": "454eac286a1cbe86"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "6e8b1e9b3aba2b24",
-   "Name": "LiveSeatListen",
+   "GUID": "454eac286a1cbe86",
+   "Name": "LiveSeatTell",
    "DestroyOnLoad": true,
-   "Parent": "27e99bf32546c568",
+   "Parent": "5664ca2fb74a26a5",
    "Components": [
     {
      "Type": "Transform",
@@ -11932,27 +12403,20 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_03_C.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -11960,30 +12424,89 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.13,
+       0.79,
+       0.33
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "699ca9c2b153beeb",
+   "GUID": "597edf1bae7dc2de",
    "Name": "Chair 1, turned",
    "DestroyOnLoad": true,
-   "Parent": "58730b386559e852",
+   "Parent": "2cbf9f3877b3ac7f",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       -0.05,
       0.0,
-      -0.6
+      -0.73
      ],
      "Rotation": [
       0.0,
-      124.3803,
+      126.1229,
       0.0
      ],
      "Scale": [
@@ -11999,21 +12522,21 @@
    ]
   },
   {
-   "GUID": "2d3ab6bb64f6912c",
+   "GUID": "211f95b88e4f29dc",
    "Name": "Turned 1",
    "DestroyOnLoad": true,
-   "Parent": "58730b386559e852",
+   "Parent": "2cbf9f3877b3ac7f",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       -0.05,
       0.0,
-      -0.6
+      -0.73
      ],
      "Rotation": [
       0.0,
-      -55.6197,
+      -53.8771,
       0.0
      ],
      "Scale": [
@@ -12023,25 +12546,36 @@
      ]
     },
     {
+     "Type": "VenueBeat",
+     "Every": 4,
+     "Phase": 0.15,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSway.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.0,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "0e8a08a9fa88bfef"
+       "Target": "7370c6b3b013dbe9"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "0e8a08a9fa88bfef",
+   "GUID": "7370c6b3b013dbe9",
    "Name": "LiveSeatSway",
    "DestroyOnLoad": true,
-   "Parent": "2d3ab6bb64f6912c",
+   "Parent": "211f95b88e4f29dc",
    "Components": [
     {
      "Type": "Transform",
@@ -12066,27 +12600,20 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_03_C.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -12094,19 +12621,78 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "54cea4671cb8885a",
+   "GUID": "2914e6e055bdf5be",
    "Name": "Chair 2",
    "DestroyOnLoad": true,
-   "Parent": "3201bea4be17adf1",
+   "Parent": "7bf3a7614b182a64",
    "Components": [
     {
      "Type": "Transform",
@@ -12133,10 +12719,10 @@
    ]
   },
   {
-   "GUID": "6b6a8792f1370cff",
+   "GUID": "730a03168ccccc95",
    "Name": "Talking 2",
    "DestroyOnLoad": true,
-   "Parent": "3201bea4be17adf1",
+   "Parent": "7bf3a7614b182a64",
    "Components": [
     {
      "Type": "Transform",
@@ -12158,24 +12744,24 @@
     },
     {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatListen.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatReply.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.05,
+     "Speed": 1.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "05ea1df5522280cf"
+       "Target": "24ad575b48697466"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "05ea1df5522280cf",
-   "Name": "LiveSeatListen",
+   "GUID": "24ad575b48697466",
+   "Name": "LiveSeatReply",
    "DestroyOnLoad": true,
-   "Parent": "6b6a8792f1370cff",
+   "Parent": "730a03168ccccc95",
    "Components": [
     {
      "Type": "Transform",
@@ -12200,27 +12786,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_C.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 96.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -12228,30 +12807,89 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.13,
+       0.78,
+       0.32
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "6a6bba08cd10b89b",
+   "GUID": "02621c19cb545f5c",
    "Name": "Chair 2, turned",
    "DestroyOnLoad": true,
-   "Parent": "58730b386559e852",
+   "Parent": "2cbf9f3877b3ac7f",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       0.35,
       0.0,
-      0.5
+      0.62
      ],
      "Rotation": [
       0.0,
-      104.6568,
+      102.6594,
       0.0
      ],
      "Scale": [
@@ -12267,21 +12905,21 @@
    ]
   },
   {
-   "GUID": "1e3460f20dc434dc",
+   "GUID": "50edd7dcf2980358",
    "Name": "Turned 2",
    "DestroyOnLoad": true,
-   "Parent": "58730b386559e852",
+   "Parent": "2cbf9f3877b3ac7f",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
       0.35,
       0.0,
-      0.5
+      0.62
      ],
      "Rotation": [
       0.0,
-      -75.3432,
+      -77.3406,
       0.0
      ],
      "Scale": [
@@ -12291,25 +12929,36 @@
      ]
     },
     {
+     "Type": "VenueBeat",
+     "Every": 4,
+     "Phase": 2.15,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSway.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.0,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "2975ca3568bdf6fe"
+       "Target": "34173828f8aa3fda"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "2975ca3568bdf6fe",
+   "GUID": "34173828f8aa3fda",
    "Name": "LiveSeatSway",
    "DestroyOnLoad": true,
-   "Parent": "1e3460f20dc434dc",
+   "Parent": "50edd7dcf2980358",
    "Components": [
     {
      "Type": "Transform",
@@ -12334,27 +12983,20 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_C.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -12362,19 +13004,78 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "6acfde4832dffed1",
+   "GUID": "560640b46a7a3a5b",
    "Name": "Backpack on the third chair",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -12403,10 +13104,10 @@
    ]
   },
   {
-   "GUID": "3d12e9e5a48a2870",
+   "GUID": "4f377386d91e49fb",
    "Name": "Third chair",
    "DestroyOnLoad": true,
-   "Parent": "6acfde4832dffed1",
+   "Parent": "560640b46a7a3a5b",
    "Components": [
     {
      "Type": "Transform",
@@ -12433,10 +13134,10 @@
    ]
   },
   {
-   "GUID": "58e30fbb51e407a4",
+   "GUID": "0e051e73d465c6f8",
    "Name": "Backpack",
    "DestroyOnLoad": true,
-   "Parent": "6acfde4832dffed1",
+   "Parent": "560640b46a7a3a5b",
    "Components": [
     {
      "Type": "Transform",
@@ -12463,10 +13164,10 @@
    ]
   },
   {
-   "GUID": "057dc378fc06b42b",
+   "GUID": "2a12908068bdce76",
    "Name": "Backpack under the table",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -12495,10 +13196,10 @@
    ]
   },
   {
-   "GUID": "68ff395130317bfe",
+   "GUID": "0190dd96d146ee33",
    "Name": "Backpack, under",
    "DestroyOnLoad": true,
-   "Parent": "057dc378fc06b42b",
+   "Parent": "2a12908068bdce76",
    "Components": [
     {
      "Type": "Transform",
@@ -12525,10 +13226,10 @@
    ]
   },
   {
-   "GUID": "7a6d51e97b83b1d4",
+   "GUID": "0d5c53e0da006259",
    "Name": "The spare chair in the light",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -12557,10 +13258,10 @@
    ]
   },
   {
-   "GUID": "317484b5f62598f3",
+   "GUID": "30ea962710f6b115",
    "Name": "Spare chair",
    "DestroyOnLoad": true,
-   "Parent": "7a6d51e97b83b1d4",
+   "Parent": "0d5c53e0da006259",
    "Components": [
     {
      "Type": "Transform",
@@ -12587,10 +13288,10 @@
    ]
   },
   {
-   "GUID": "0284543d37511539",
+   "GUID": "4b30cff4b20fbf4f",
    "Name": "Someone took the spare chair",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -12619,10 +13320,10 @@
    ]
   },
   {
-   "GUID": "2b6c0b94c3c17a11",
+   "GUID": "753a0964d6ad2442",
    "Name": "The new regular",
    "DestroyOnLoad": true,
-   "Parent": "0284543d37511539",
+   "Parent": "4b30cff4b20fbf4f",
    "Components": [
     {
      "Type": "Transform",
@@ -12643,25 +13344,36 @@
      ]
     },
     {
+     "Type": "VenueBeat",
+     "Every": 8,
+     "Phase": 0.05,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
-     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatSway.sequence",
+     "Clip": "Assets/Venues/StoryCoffeeShop/Motion/LiveSeatKneeDrums.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.0,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
-       "Target": "334d3f2b71ef7e48"
+       "Target": "24be4807edc67c78"
       }
      ]
     }
    ]
   },
   {
-   "GUID": "334d3f2b71ef7e48",
-   "Name": "LiveSeatSway",
+   "GUID": "24be4807edc67c78",
+   "Name": "LiveSeatKneeDrums",
    "DestroyOnLoad": true,
-   "Parent": "2b6c0b94c3c17a11",
+   "Parent": "753a0964d6ad2442",
    "Components": [
     {
      "Type": "Transform",
@@ -12686,27 +13398,20 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_04_B.png",
      "Stand": "Seated",
-     "LeftArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "RightArm": {
-      "Raise": 5.0,
-      "Spread": 8.0,
-      "Elbow": 72.0,
-      "Grip": 0.15
-     },
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.53,
      "LeftLeg": {
       "Spread": 3.0,
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       -0.15,
+       -0.14,
        0.0,
-       0.38
+       0.36
+      ],
+      "Knee": [
+       -0.12,
+       1.0,
+       1.0
       ]
      },
      "RightLeg": {
@@ -12714,26 +13419,85 @@
       "Toe": 0.0,
       "Reach": true,
       "Foot": [
-       0.17,
+       0.16,
        0.0,
-       0.45
+       0.44
+      ],
+      "Knee": [
+       0.14,
+       1.0,
+       1.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       -0.125,
+       0.63,
+       0.235
+      ],
+      "Pole": [
+       -0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.14,
+      "Reach": true,
+      "Hand": [
+       0.125,
+       0.63,
+       0.27
+      ],
+      "Pole": [
+       0.45,
+       -1.0,
+       -0.35
+      ],
+      "Fingers": [
+       -0.18,
+       -0.12,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
       ]
      }
     }
    ]
   },
   {
-   "GUID": "7122a21bef97aaaa",
+   "GUID": "7e0e8903c561735b",
    "Name": "New regular\u2019s cup",
    "DestroyOnLoad": true,
-   "Parent": "0284543d37511539",
+   "Parent": "4b30cff4b20fbf4f",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.85,
+      1.0,
       0.75,
-      0.61
+      0.63
      ],
      "Rotation": [
       0.0,
@@ -12753,10 +13517,10 @@
    ]
   },
   {
-   "GUID": "625d706baad5be1b",
+   "GUID": "598aa6957aef2eee",
    "Name": "Steam",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -12785,10 +13549,10 @@
    ]
   },
   {
-   "GUID": "753c25f8ee8ad86c",
+   "GUID": "3166accb622a896b",
    "Name": "Steam off the wand",
    "DestroyOnLoad": true,
-   "Parent": "625d706baad5be1b",
+   "Parent": "598aa6957aef2eee",
    "Components": [
     {
      "Type": "Transform",
@@ -12861,10 +13625,10 @@
    ]
   },
   {
-   "GUID": "2744b100d11ee6c4",
+   "GUID": "035438500e65b343",
    "Name": "Steam cloud 1",
    "DestroyOnLoad": true,
-   "Parent": "625d706baad5be1b",
+   "Parent": "598aa6957aef2eee",
    "Components": [
     {
      "Type": "Transform",
@@ -12910,10 +13674,10 @@
    ]
   },
   {
-   "GUID": "18c6cf87d215f5bf",
+   "GUID": "36d77ab890aaf50b",
    "Name": "Steam cloud 2",
    "DestroyOnLoad": true,
-   "Parent": "625d706baad5be1b",
+   "Parent": "598aa6957aef2eee",
    "Components": [
     {
      "Type": "Transform",
@@ -12959,10 +13723,10 @@
    ]
   },
   {
-   "GUID": "738c21d51515011a",
+   "GUID": "66d3c5f62bc72fdf",
    "Name": "Steam cloud 3",
    "DestroyOnLoad": true,
-   "Parent": "625d706baad5be1b",
+   "Parent": "598aa6957aef2eee",
    "Components": [
     {
      "Type": "Transform",
@@ -13008,10 +13772,10 @@
    ]
   },
   {
-   "GUID": "0cdcec2212c9a848",
+   "GUID": "06c25d54554ae200",
    "Name": "Steam cloud 4",
    "DestroyOnLoad": true,
-   "Parent": "625d706baad5be1b",
+   "Parent": "598aa6957aef2eee",
    "Components": [
     {
      "Type": "Transform",
@@ -13057,10 +13821,10 @@
    ]
   },
   {
-   "GUID": "37bd4ec9fa366ec2",
+   "GUID": "54b300e78cfe20e5",
    "Name": "Steam cloud 5",
    "DestroyOnLoad": true,
-   "Parent": "625d706baad5be1b",
+   "Parent": "598aa6957aef2eee",
    "Components": [
     {
      "Type": "Transform",
@@ -13106,10 +13870,10 @@
    ]
   },
   {
-   "GUID": "259a93261dfe650b",
+   "GUID": "0218fb45e418c62e",
    "Name": "The untouched cup on the pass",
    "DestroyOnLoad": true,
-   "Parent": "0e1d67e696b23119",
+   "Parent": "5020c9a1c9d265dc",
    "Components": [
     {
      "Type": "Transform",
@@ -13138,10 +13902,10 @@
    ]
   },
   {
-   "GUID": "6ef2f77d8b630b57",
+   "GUID": "1608cf88efa94c12",
    "Name": "Saucer",
    "DestroyOnLoad": true,
-   "Parent": "259a93261dfe650b",
+   "Parent": "0218fb45e418c62e",
    "Components": [
     {
      "Type": "Transform",
@@ -13179,10 +13943,10 @@
    ]
   },
   {
-   "GUID": "5806b7a57be48391",
+   "GUID": "2b7149a935e57422",
    "Name": "Cup",
    "DestroyOnLoad": true,
-   "Parent": "259a93261dfe650b",
+   "Parent": "0218fb45e418c62e",
    "Components": [
     {
      "Type": "Transform",
@@ -13209,10 +13973,10 @@
    ]
   },
   {
-   "GUID": "0b9f5dd708d7bb6b",
+   "GUID": "6aeff951d23fd326",
    "Name": "Latte art",
    "DestroyOnLoad": true,
-   "Parent": "259a93261dfe650b",
+   "Parent": "0218fb45e418c62e",
    "Components": [
     {
      "Type": "Transform",
@@ -13256,10 +14020,10 @@
    ]
   },
   {
-   "GUID": "4b66115454d5d3f8",
+   "GUID": "29348a9e88fbe33a",
    "Name": "A lamp on the pass",
    "DestroyOnLoad": true,
-   "Parent": "259a93261dfe650b",
+   "Parent": "0218fb45e418c62e",
    "Components": [
     {
      "Type": "Transform",
@@ -13293,7 +14057,7 @@
    ]
   },
   {
-   "GUID": "77ea2168d61e32ae",
+   "GUID": "35c0be876404aca3",
    "Name": "Light",
    "DestroyOnLoad": true,
    "Parent": "22c735b7befd09cc",
@@ -13319,10 +14083,10 @@
    ]
   },
   {
-   "GUID": "2232442c53889298",
+   "GUID": "3479dd4a6f21ff7b",
    "Name": "Sun through the front windows",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -13364,10 +14128,10 @@
    ]
   },
   {
-   "GUID": "297efaebeb2156d2",
+   "GUID": "434b685a6433603b",
    "Name": "Window daylight 1",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -13408,10 +14172,10 @@
    ]
   },
   {
-   "GUID": "276e9ddfb7a06f4c",
+   "GUID": "7e24e04be0543a78",
    "Name": "Window daylight 2",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -13452,10 +14216,10 @@
    ]
   },
   {
-   "GUID": "6c3eac48d9bfe508",
+   "GUID": "1e4d3dad2a92b384",
    "Name": "Window daylight 3",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -13496,10 +14260,10 @@
    ]
   },
   {
-   "GUID": "003fafa0ebb58e5e",
+   "GUID": "016496076bfa9efb",
    "Name": "Window daylight 4",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -13540,10 +14304,10 @@
    ]
   },
   {
-   "GUID": "1d0810dab286dde5",
+   "GUID": "166ff79356ebc73a",
    "Name": "Edison bulbs",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -13566,10 +14330,10 @@
    ]
   },
   {
-   "GUID": "46e1a9cf42d708d8",
+   "GUID": "71ea2398b13963e2",
    "Name": "Cord 00",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13607,10 +14371,10 @@
    ]
   },
   {
-   "GUID": "2b2ee16d29728bd4",
+   "GUID": "253da2f11b35c7bc",
    "Name": "Socket 00",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13648,10 +14412,10 @@
    ]
   },
   {
-   "GUID": "6c234eef19dc8e04",
+   "GUID": "52a46eacffed85b5",
    "Name": "Bulb 00",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13695,10 +14459,10 @@
    ]
   },
   {
-   "GUID": "1e451d0d2e4d3248",
+   "GUID": "539f7ab4f8a9d8f7",
    "Name": "Bulb light 00",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13737,10 +14501,10 @@
    ]
   },
   {
-   "GUID": "34ed08e0346e3d82",
+   "GUID": "7026f8087008b50d",
    "Name": "Cord 01",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13778,10 +14542,10 @@
    ]
   },
   {
-   "GUID": "658d4375fcce1545",
+   "GUID": "278a0b49cfe557d2",
    "Name": "Socket 01",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13819,10 +14583,10 @@
    ]
   },
   {
-   "GUID": "10c595881c4c7384",
+   "GUID": "1a1b55daeaecde4b",
    "Name": "Bulb 01",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13866,10 +14630,10 @@
    ]
   },
   {
-   "GUID": "198cdb6416b6c429",
+   "GUID": "11675d533999f84e",
    "Name": "Cord 02",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13907,10 +14671,10 @@
    ]
   },
   {
-   "GUID": "3d83ffe77e98c9d4",
+   "GUID": "15c7e1068ae49943",
    "Name": "Socket 02",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13948,10 +14712,10 @@
    ]
   },
   {
-   "GUID": "01fcb025c25241b0",
+   "GUID": "4510edf4bba08874",
    "Name": "Bulb 02",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -13995,10 +14759,10 @@
    ]
   },
   {
-   "GUID": "658258cdc069d0ef",
+   "GUID": "7d120b6b6e04d03d",
    "Name": "Bulb light 02",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14037,10 +14801,10 @@
    ]
   },
   {
-   "GUID": "4577c194be18783f",
+   "GUID": "269a36063e222706",
    "Name": "Cord 03",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14078,10 +14842,10 @@
    ]
   },
   {
-   "GUID": "68baa64d5f18626c",
+   "GUID": "78b9d7742dcae33b",
    "Name": "Socket 03",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14119,10 +14883,10 @@
    ]
   },
   {
-   "GUID": "4dad3c00f2e634fc",
+   "GUID": "335accc8239e9a28",
    "Name": "Bulb 03",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14166,10 +14930,10 @@
    ]
   },
   {
-   "GUID": "52b28730b0fe36fa",
+   "GUID": "23997f8675914400",
    "Name": "Cord 10",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14207,10 +14971,10 @@
    ]
   },
   {
-   "GUID": "6c90a2e7aa5a1764",
+   "GUID": "7bb22513e2f161ab",
    "Name": "Socket 10",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14248,10 +15012,10 @@
    ]
   },
   {
-   "GUID": "24391f458311466f",
+   "GUID": "5c9f6e69df87a367",
    "Name": "Bulb 10",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14295,10 +15059,10 @@
    ]
   },
   {
-   "GUID": "36e017500f9e5fa5",
+   "GUID": "79d7f5c08dae161a",
    "Name": "Cord 11",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14336,10 +15100,10 @@
    ]
   },
   {
-   "GUID": "754ab2531602c55a",
+   "GUID": "01094470d44d53bd",
    "Name": "Socket 11",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14377,10 +15141,10 @@
    ]
   },
   {
-   "GUID": "51ae34cfd9bc5f18",
+   "GUID": "2fd4db5ef3200b19",
    "Name": "Bulb 11",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14424,10 +15188,10 @@
    ]
   },
   {
-   "GUID": "3935a14afff8adb2",
+   "GUID": "128ad68e71fe70a2",
    "Name": "Bulb light 11",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14466,10 +15230,10 @@
    ]
   },
   {
-   "GUID": "305f6cbd925802ff",
+   "GUID": "0e10066df0275ea5",
    "Name": "Cord 12",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14507,10 +15271,10 @@
    ]
   },
   {
-   "GUID": "1dbba7769677d260",
+   "GUID": "1aa550040d12879f",
    "Name": "Socket 12",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14548,10 +15312,10 @@
    ]
   },
   {
-   "GUID": "6412059e60662ccc",
+   "GUID": "25251606b4effd80",
    "Name": "Bulb 12",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14595,10 +15359,10 @@
    ]
   },
   {
-   "GUID": "764e074ce39e8967",
+   "GUID": "2689e803bb989117",
    "Name": "Cord 13",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14636,10 +15400,10 @@
    ]
   },
   {
-   "GUID": "1bf9d59a1d8b53cf",
+   "GUID": "78cf76fd2ca04f4e",
    "Name": "Socket 13",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14677,10 +15441,10 @@
    ]
   },
   {
-   "GUID": "0e7ebedf588f2de5",
+   "GUID": "46341f7580c5a9bc",
    "Name": "Bulb 13",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14724,10 +15488,10 @@
    ]
   },
   {
-   "GUID": "13080a7ece2cff3b",
+   "GUID": "1c94a461786c37bd",
    "Name": "Bulb light 13",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14766,10 +15530,10 @@
    ]
   },
   {
-   "GUID": "7b8c62c2cda58440",
+   "GUID": "7097c5fdeedc1f16",
    "Name": "Cord 20",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14807,10 +15571,10 @@
    ]
   },
   {
-   "GUID": "137cb86577bbb555",
+   "GUID": "5c7dd9dd2b49fbbb",
    "Name": "Socket 20",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14848,10 +15612,10 @@
    ]
   },
   {
-   "GUID": "089d3fe1dfc16b32",
+   "GUID": "0fd750b54a6f64e2",
    "Name": "Bulb 20",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14895,10 +15659,10 @@
    ]
   },
   {
-   "GUID": "75b86875c064c207",
+   "GUID": "5e6cd0c9059490aa",
    "Name": "Bulb light 20",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14937,10 +15701,10 @@
    ]
   },
   {
-   "GUID": "6f6b3adc9fc426c2",
+   "GUID": "5c45d95454c490cf",
    "Name": "Cord 21",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -14978,10 +15742,10 @@
    ]
   },
   {
-   "GUID": "2739aad75fe9e787",
+   "GUID": "6efb01e2263cf5f2",
    "Name": "Socket 21",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15019,10 +15783,10 @@
    ]
   },
   {
-   "GUID": "435c306bed995b81",
+   "GUID": "4d1fbc115ec42f41",
    "Name": "Bulb 21",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15066,10 +15830,10 @@
    ]
   },
   {
-   "GUID": "199505363abce017",
+   "GUID": "6811ab8fea0bfe49",
    "Name": "Cord 22",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15107,10 +15871,10 @@
    ]
   },
   {
-   "GUID": "3faeee3c109d7705",
+   "GUID": "3a5c4d40e2bfc408",
    "Name": "Socket 22",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15148,10 +15912,10 @@
    ]
   },
   {
-   "GUID": "3a316a26099ca732",
+   "GUID": "22f29d667d24aa8d",
    "Name": "Bulb 22",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15195,10 +15959,10 @@
    ]
   },
   {
-   "GUID": "7c201c4d983f00c9",
+   "GUID": "3aad2813d7d0c012",
    "Name": "Bulb light 22",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15237,10 +16001,10 @@
    ]
   },
   {
-   "GUID": "4a704faf86288ce8",
+   "GUID": "06d9dac0616d5c3b",
    "Name": "Cord 23",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15278,10 +16042,10 @@
    ]
   },
   {
-   "GUID": "07906122348abdfd",
+   "GUID": "0ccd25d52b5651ff",
    "Name": "Socket 23",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15319,10 +16083,10 @@
    ]
   },
   {
-   "GUID": "351d965224b5dcf0",
+   "GUID": "06f390f188f0957f",
    "Name": "Bulb 23",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15366,10 +16130,10 @@
    ]
   },
   {
-   "GUID": "590783a06c4de336",
+   "GUID": "7d9c5384d2f20270",
    "Name": "Cord 30",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15407,10 +16171,10 @@
    ]
   },
   {
-   "GUID": "577ce005bc862956",
+   "GUID": "56dc722936b2112b",
    "Name": "Socket 30",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15448,10 +16212,10 @@
    ]
   },
   {
-   "GUID": "426f3dd1ec5e75e0",
+   "GUID": "0f84fb7019be6888",
    "Name": "Bulb 30",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15495,10 +16259,10 @@
    ]
   },
   {
-   "GUID": "56265025e067d343",
+   "GUID": "5e21272ee4c90e2f",
    "Name": "Cord 31",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15536,10 +16300,10 @@
    ]
   },
   {
-   "GUID": "5cbc4a1c9514f4e2",
+   "GUID": "19b3a550a02fc051",
    "Name": "Socket 31",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15577,10 +16341,10 @@
    ]
   },
   {
-   "GUID": "4f2d788ee9104fcb",
+   "GUID": "45ea80258798799c",
    "Name": "Bulb 31",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15624,10 +16388,10 @@
    ]
   },
   {
-   "GUID": "59dbc2fa0a954446",
+   "GUID": "70c206c420f05da3",
    "Name": "Bulb light 31",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15666,10 +16430,10 @@
    ]
   },
   {
-   "GUID": "1402d51a16a80080",
+   "GUID": "38bb9154776100a5",
    "Name": "Cord 32",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15707,10 +16471,10 @@
    ]
   },
   {
-   "GUID": "376dc1598ae9a3a3",
+   "GUID": "4df232d6a6bc015c",
    "Name": "Socket 32",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15748,10 +16512,10 @@
    ]
   },
   {
-   "GUID": "3235f3c0e0e702b1",
+   "GUID": "5db83691bf3927d0",
    "Name": "Bulb 32",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15795,10 +16559,10 @@
    ]
   },
   {
-   "GUID": "5af5a96efd5fd664",
+   "GUID": "5431044220eae108",
    "Name": "Cord 33",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15836,10 +16600,10 @@
    ]
   },
   {
-   "GUID": "4cb68b9470ac8164",
+   "GUID": "06b5d48e862408de",
    "Name": "Socket 33",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15877,10 +16641,10 @@
    ]
   },
   {
-   "GUID": "66c20c47dc90af1d",
+   "GUID": "5d966f026a4d730d",
    "Name": "Bulb 33",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15924,10 +16688,10 @@
    ]
   },
   {
-   "GUID": "60792701a6ef53fd",
+   "GUID": "6789da942f8a1f20",
    "Name": "Bulb light 33",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -15966,10 +16730,10 @@
    ]
   },
   {
-   "GUID": "320744014dcc823d",
+   "GUID": "4ae4142a6dc26eaa",
    "Name": "Kit cord 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16007,10 +16771,10 @@
    ]
   },
   {
-   "GUID": "150ddcbef19abbfa",
+   "GUID": "50976d392f15d832",
    "Name": "Kit bulb 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16054,10 +16818,10 @@
    ]
   },
   {
-   "GUID": "0a2079aa83d6cec9",
+   "GUID": "798f4bc0fea8de46",
    "Name": "Kit cord 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16095,10 +16859,10 @@
    ]
   },
   {
-   "GUID": "14269d92ab2ffd5a",
+   "GUID": "29ffc80784b5b174",
    "Name": "Kit bulb 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16142,10 +16906,10 @@
    ]
   },
   {
-   "GUID": "14e97eaa6e60ad41",
+   "GUID": "10cc68c343b77000",
    "Name": "Kit cord 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16183,10 +16947,10 @@
    ]
   },
   {
-   "GUID": "16f2a057b7d35452",
+   "GUID": "4b42e8b7dc035710",
    "Name": "Kit bulb 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16230,10 +16994,10 @@
    ]
   },
   {
-   "GUID": "1be93f15cd998791",
+   "GUID": "2546916fae2291ea",
    "Name": "Kit bulbs",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16272,10 +17036,10 @@
    ]
   },
   {
-   "GUID": "1d029f8391601ede",
+   "GUID": "5f45d3f3f7522aab",
    "Name": "Pendant cord 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16313,10 +17077,10 @@
    ]
   },
   {
-   "GUID": "6c0e377edf6b014a",
+   "GUID": "6744067284b7a1f5",
    "Name": "Pendant shade 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16354,10 +17118,10 @@
    ]
   },
   {
-   "GUID": "6b7deb020b542935",
+   "GUID": "005599280598ed61",
    "Name": "Pendant glow 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16401,10 +17165,10 @@
    ]
   },
   {
-   "GUID": "7de491bc624ba2c2",
+   "GUID": "5d42ebc126ed8f4e",
    "Name": "Pendant 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16445,10 +17209,10 @@
    ]
   },
   {
-   "GUID": "03b97f5739b1a799",
+   "GUID": "7893accedda53d23",
    "Name": "Pendant cord 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16486,10 +17250,10 @@
    ]
   },
   {
-   "GUID": "41db2a5968532946",
+   "GUID": "07388e3a798d4c5e",
    "Name": "Pendant shade 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16527,10 +17291,10 @@
    ]
   },
   {
-   "GUID": "18178573888893d7",
+   "GUID": "45d2c89ce87ee66c",
    "Name": "Pendant glow 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16574,10 +17338,10 @@
    ]
   },
   {
-   "GUID": "3e29a1d36d5fe171",
+   "GUID": "2d4f887f313317e9",
    "Name": "Pendant 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16618,10 +17382,10 @@
    ]
   },
   {
-   "GUID": "10a4fadc0a0483dd",
+   "GUID": "4d4b8be0b1465883",
    "Name": "Pendant cord 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16659,10 +17423,10 @@
    ]
   },
   {
-   "GUID": "64ed1797c1e41462",
+   "GUID": "4c710656ce534cbe",
    "Name": "Pendant shade 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16700,10 +17464,10 @@
    ]
   },
   {
-   "GUID": "0056a63f5d8e4453",
+   "GUID": "5c8fe0c5c563ed82",
    "Name": "Pendant glow 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16747,10 +17511,10 @@
    ]
   },
   {
-   "GUID": "219a3fff26c28544",
+   "GUID": "56808478ad0d9975",
    "Name": "Pendant 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16791,10 +17555,10 @@
    ]
   },
   {
-   "GUID": "7ac8023ec6346608",
+   "GUID": "664e75721a74c9ab",
    "Name": "Brick grazer 1",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16835,10 +17599,10 @@
    ]
   },
   {
-   "GUID": "62b110f7a0b1806f",
+   "GUID": "1172b05623b3699b",
    "Name": "Brick grazer 2",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16879,10 +17643,10 @@
    ]
   },
   {
-   "GUID": "1a253c33e7b1b33f",
+   "GUID": "7769fccd2c1393f5",
    "Name": "Brick grazer 3",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16923,10 +17687,10 @@
    ]
   },
   {
-   "GUID": "0409b1983cb020c2",
+   "GUID": "35862162f5cc59e8",
    "Name": "Brick grazer 4",
    "DestroyOnLoad": true,
-   "Parent": "1d0810dab286dde5",
+   "Parent": "166ff79356ebc73a",
    "Components": [
     {
      "Type": "Transform",
@@ -16967,10 +17731,10 @@
    ]
   },
   {
-   "GUID": "304ed8a75a6f7892",
+   "GUID": "21ff1a7f5fd52d55",
    "Name": "Clamp lamps",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -16993,10 +17757,10 @@
    ]
   },
   {
-   "GUID": "6f6f6573362cbc88",
+   "GUID": "0c7fb82e322a5d9a",
    "Name": "Clamp lamp 1",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17023,10 +17787,10 @@
    ]
   },
   {
-   "GUID": "6c5246cef8a5ded2",
+   "GUID": "61de4e9c234b3728",
    "Name": "Clamp wash 1",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17067,10 +17831,10 @@
    ]
   },
   {
-   "GUID": "27148c46b6b14741",
+   "GUID": "2dc221e1d08fddf0",
    "Name": "Clamp lamp 2",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17097,10 +17861,10 @@
    ]
   },
   {
-   "GUID": "718ae70b4289b174",
+   "GUID": "0f6ed4f1ce513324",
    "Name": "Clamp wash 2",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17141,10 +17905,10 @@
    ]
   },
   {
-   "GUID": "6411b9f6ebc42c6f",
+   "GUID": "0fec7b53e0c63a98",
    "Name": "Follow on the drummer",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17185,10 +17949,10 @@
    ]
   },
   {
-   "GUID": "32a998f6762b807a",
+   "GUID": "55c3280044ad4e1c",
    "Name": "Side wash 1",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17229,10 +17993,10 @@
    ]
   },
   {
-   "GUID": "528ab7a86551b1d4",
+   "GUID": "5462d9b313fb082e",
    "Name": "Side wash 2",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17273,10 +18037,10 @@
    ]
   },
   {
-   "GUID": "3c67e2935a2fb402",
+   "GUID": "06a261a473d38351",
    "Name": "The warm pool",
    "DestroyOnLoad": true,
-   "Parent": "304ed8a75a6f7892",
+   "Parent": "21ff1a7f5fd52d55",
    "Components": [
     {
      "Type": "Transform",
@@ -17312,10 +18076,10 @@
    ]
   },
   {
-   "GUID": "4005a222ebf2dc79",
+   "GUID": "65c35e16fafcb21c",
    "Name": "Dust in the sun",
    "DestroyOnLoad": true,
-   "Parent": "77ea2168d61e32ae",
+   "Parent": "35c0be876404aca3",
    "Components": [
     {
      "Type": "Transform",
@@ -17385,7 +18149,7 @@
    ]
   },
   {
-   "GUID": "78a2e3fecb78922f",
+   "GUID": "2cb6f2680d7aa946",
    "Name": "Venue markers",
    "DestroyOnLoad": true,
    "Parent": "22c735b7befd09cc",
@@ -17411,10 +18175,10 @@
    ]
   },
   {
-   "GUID": "1a5df401ee3dbf36",
+   "GUID": "50d138a815d4847d",
    "Name": "VenueInfo",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17465,10 +18229,10 @@
    ]
   },
   {
-   "GUID": "602c40d8135b88cd",
+   "GUID": "6075c9cf77f0e161",
    "Name": "Spot_Drummer",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17495,10 +18259,10 @@
    ]
   },
   {
-   "GUID": "2a83a4551eda027d",
+   "GUID": "2d587c0962a9ae6a",
    "Name": "By the door",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17527,10 +18291,10 @@
    ]
   },
   {
-   "GUID": "2a4e465c707c4cef",
+   "GUID": "184bf303a9095233",
    "Name": "Waiting on oat lattes",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17559,10 +18323,10 @@
    ]
   },
   {
-   "GUID": "642bb8de701e7d1b",
+   "GUID": "5015641d6659424c",
    "Name": "Leaning on the bar end",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17591,10 +18355,10 @@
    ]
   },
   {
-   "GUID": "4f20373a06a65d53",
+   "GUID": "0860ca97ced020c1",
    "Name": "In the aisle",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17623,10 +18387,10 @@
    ]
   },
   {
-   "GUID": "1a36b06bb197426c",
+   "GUID": "26ff7c6ca9c37022",
    "Name": "Camera positions",
    "DestroyOnLoad": true,
-   "Parent": "78a2e3fecb78922f",
+   "Parent": "2cb6f2680d7aa946",
    "Components": [
     {
      "Type": "Transform",
@@ -17649,10 +18413,10 @@
    ]
   },
   {
-   "GUID": "7a8eebced27036ae",
+   "GUID": "7ecd5d3f9c7dba8a",
    "Name": "door-corner",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17681,10 +18445,10 @@
    ]
   },
   {
-   "GUID": "4041f335467c556f",
+   "GUID": "2d57ad1443777366",
    "Name": "over-the-window-bar",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17713,10 +18477,10 @@
    ]
   },
   {
-   "GUID": "49698bb5997e6eec",
+   "GUID": "1f2bceba0ff2c306",
    "Name": "from-the-door",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17745,10 +18509,10 @@
    ]
   },
   {
-   "GUID": "6bc1d9c08f5f4a84",
+   "GUID": "0da3bae736152610",
    "Name": "laptop-two-top",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17777,10 +18541,10 @@
    ]
   },
   {
-   "GUID": "664c8af7bb96c37b",
+   "GUID": "2b3a2c1a85305427",
    "Name": "the-bar",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17809,10 +18573,10 @@
    ]
   },
   {
-   "GUID": "02c14fff7390964f",
+   "GUID": "7e2be2d25c1c86e9",
    "Name": "spare-chair",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17841,10 +18605,10 @@
    ]
   },
   {
-   "GUID": "2f6b612e39d6a76b",
+   "GUID": "5a4bb96061a005db",
    "Name": "over-the-hats",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17873,10 +18637,10 @@
    ]
   },
   {
-   "GUID": "6a429ddebeeac3eb",
+   "GUID": "5d56c810e1274aad",
    "Name": "brushes",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17905,10 +18669,10 @@
    ]
   },
   {
-   "GUID": "63cafc9f948984f1",
+   "GUID": "4e8680dfb73859ed",
    "Name": "Arrival 01",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17937,10 +18701,10 @@
    ]
   },
   {
-   "GUID": "03801d16ce986f27",
+   "GUID": "58c2b4707d563d30",
    "Name": "Arrival 02",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -17969,10 +18733,10 @@
    ]
   },
   {
-   "GUID": "5241653499992772",
+   "GUID": "6e7ccdd2a74875cc",
    "Name": "Arrival 03",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -18001,10 +18765,10 @@
    ]
   },
   {
-   "GUID": "7027cab617836965",
+   "GUID": "21a4989e60eaab93",
    "Name": "Arrival 04",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -18033,10 +18797,10 @@
    ]
   },
   {
-   "GUID": "606878f49963bb55",
+   "GUID": "799734fcb935d710",
    "Name": "Arrival 05",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",
@@ -18065,10 +18829,10 @@
    ]
   },
   {
-   "GUID": "0f435226f7697a25",
+   "GUID": "1442e62b40addfa8",
    "Name": "Arrival 06",
    "DestroyOnLoad": true,
-   "Parent": "1a36b06bb197426c",
+   "Parent": "26ff7c6ca9c37022",
    "Components": [
     {
      "Type": "Transform",

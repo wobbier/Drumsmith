@@ -28,7 +28,8 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from venuegen import Scene, look_rotation, venue_folder, write_venue_json, _r, vec  # noqa: E402
-from story_afterlife_people import actor, arm as posed_arm, clip, ftrack
+from story_afterlife_people import actor, arm, leg
+from story_room_people import applause, play
 import story_dive_bar_art as art  # noqa: E402
 
 ID = "StoryDiveBar"
@@ -38,7 +39,6 @@ LOCAL = art.MODELS_REL
 SHARED = "Assets/Models/Venue/"
 YARD = "Assets/Venues/Backyard/Models/"
 CROWD = "Assets/Models/People/Crowd/"
-MOTION = "Assets/Venues/StoryDiveBar/Motion/"
 YARD_MOTION = "Assets/Venues/Backyard/Motion/"
 
 # Room
@@ -70,39 +70,6 @@ FELTLIGHT = (0.72, 1.0, 0.7)
 BALLS = [((0.95, 0.8, 0.1), 1), ((0.1, 0.2, 0.8), 2), ((0.85, 0.1, 0.1), 3), ((0.4, 0.1, 0.5), 4),
          ((0.95, 0.45, 0.05), 5), ((0.05, 0.45, 0.2), 6), ((0.45, 0.1, 0.08), 7)]
 
-
-# ---- motion -----------------------------------------------------------------------------------
-
-def quat(rot):
-    x, y, z = [math.radians(a) / 2 for a in rot]
-    a, b = math.sin(x), math.cos(x)
-    c, d = math.sin(y), math.cos(y)
-    e, f = math.sin(z), math.cos(z)
-    return [round(v, 7) for v in (a * d * f - b * c * e, b * c * f + a * d * e, b * d * e - a * c * f, b * d * f + a * c * e)]
-
-
-def write_motion():
-    """Clap: straight arms up in front, hands meeting twice a second, the head nodding along."""
-    folder = os.path.join(FOLDER, "Motion")
-    os.makedirs(folder, exist_ok=True)
-    end = 30
-    keys = {
-        "Spine": [(0, (2, 0, 0)), (7, (5, 0, 0)), (15, (2, 0, 0)), (22, (5, 0, 0))],
-        "Head": [(0, (-6, 0, 0)), (7, (4, 0, 0)), (15, (-6, 0, 0)), (22, (4, 0, 0))],
-        "Left": [(0, (-68, 0, -28)), (7, (-74, 0, 6)), (15, (-68, 0, -28)), (22, (-74, 0, 6))],
-        "Right": [(0, (-68, 0, 28)), (7, (-74, 0, -6)), (15, (-68, 0, 28)), (22, (-74, 0, -6))],
-    }
-    tracks = []
-    for joint, ks in keys.items():
-        k = [{"Frame": f, "Value": quat(r), "Interpolation": "SmoothStep"} for f, r in ks]
-        k.append(dict(k[0], Frame=end))
-        tracks.append({"Binding": joint, "Component": "Transform", "Property": "Rotation", "Keys": k})
-    clip = {"Version": 1, "Name": "Clap", "FrameRate": 30, "DurationFrames": end, "Tracks": tracks}
-    data = json.dumps(clip, indent=1) + "\n"
-    path = os.path.join(folder, "Clap.sequence")
-    if not os.path.exists(path) or open(path).read() != data:
-        with open(path, "w", newline="\n") as f:
-            f.write(data)
 
 
 # ---- the kit: everything placed in venue (world) space, optionally through the mirror ----------
@@ -218,38 +185,121 @@ class Kit:
                         shadows=False, shape=shape)
 
     # ---- people --------------------------------------------------------------------------------
+    def live(self, name, parent, person, pos, yaw, role, league=False, phase=0.):
+        """The glass reverses local X as well as yaw. Swap the reaching hands with their props."""
+        sign = -1 if self.mirror else 1
+        left, right = ("RightArm", "LeftArm") if self.mirror else ("LeftArm", "RightArm")
+        atlas = LOCAL + "LeagueShirts.png" if league else SHARED + "PolygonTown_01_A.png"
+        w = self.X(pos)
+        root = actor(self.s, parent, name, person, None, self.local(parent, w), sign*yaw,
+                     look=("Assets/Models/People/BodyType1_" + person + ".fbx", atlas))
+        pose = next(c for c in root.components if c["Type"] == "VenueFigure")
+        props, beat = [], None
+        if role == "Wipe":
+            end = 158
+            # A long pass, two short scrubs, then a pause to look toward the stage.
+            path = [(0, .08, .64), (22, .41, .61), (49, -.12, .65), (65, .17, .69),
+                    (79, -.08, .68), (99, .27, .61), (134, .27, .61)]
+            rag = self.s.box("Bar rag", root, (sign*.08, 1.13, .64), (.25, .02, .2), (.85, .85, .75),
+                             rot=(0, -sign*65, 0))
+            props = [("Rag", rag, {"Position": [(f, (sign*x, 1.13, z)) for f, x, z in path]})]
+            pose[right] = arm(hand=(sign*.08, 1.16, .64), palm=(0, -1, 0), fingers=(0, 0, 1), grip=.04)
+            pose[left] = arm(hand=(-sign*.32, 1.15, .53), palm=(0, -1, 0), fingers=(0, 0, 1))
+            channels = {
+                right+".Hand": [(f, (sign*x, 1.16, z)) for f, x, z in path],
+                "Bow": [(0, 18), (44, 21), (82, 20), (109, 12), (133, 12)],
+                "Side": [(f, sign*x*18) for f, x, z in path],
+                "Nod": [(0, 14), (83, 12), (100, -13), (131, -12), (146, 15)],
+                "HeadTurn": [(0, 1), (21, sign*19), (46, -sign*13), (84, 2), (105, sign*43), (129, sign*39)]}
+        elif role == "LineUp":
+            # Feather the cue through a stationary bridge. Travel follows the cue's slope.
+            end = 138
+            travel = [(0, 0), (19, -.095), (33, .04), (49, -.07), (61, .04), (91, .04), (112, -.12)]
+            def shaft(z):
+                return (-sign*.18, .96-.10*z, z)
+            # The ball is 1.10 m ahead. Leave a few centimetres at full extension.
+            centre = shaft(.28)
+            cue = self.s.box("Shooter's cue", root, centre, (.028, 1.35, .028), (.75, .55, .3),
+                             rot=(90+math.degrees(math.atan(.1)), 0, 0), shape="Cylinder")
+            props = [("Cue", cue, {"Position": [(f, shaft(.28+dz)) for f, dz in travel]})]
+            pose[left] = arm(hand=shaft(.11), grip=.85, pole=(-sign, .2, -.4))
+            pose[right] = arm(hand=shaft(.80), pole=(sign, -1, 0), fingers=(0, 0, 1), palm=(0, -1, 0))
+            channels = {left+".Hand": [(f, shaft(.11+dz)) for f, dz in travel],
+                        "Bow": [(0, 54), (42, 57), (87, 55), (116, 51)],
+                        "Turn": [(0, sign*-19), (55, sign*-23), (110, sign*-17)],
+                        "Nod": [(0, -38), (60, -44), (96, -39)],
+                        "HeadTurn": [(0, sign*13), (61, sign*21), (99, sign*18)]}
+        elif role == "Chalk":
+            end = 117
+            pose[right] = arm(hand=(sign*.26, 1.14, .24), grip=.8, pole=(sign, -1, 0))
+            pose[left] = arm(hand=(0, 1.31, .30), grip=.48, pole=(-sign, -1, 0), palm=(0, -1, 0))
+            channels = {left+".Hand": [(0, (0, 1.31, .30)), (23, (sign*.24, 1.49, .25)),
+                                        (32, (sign*.27, 1.47, .24)), (40, (sign*.23, 1.48, .26)),
+                                        (52, (sign*.27, 1.47, .24)), (79, (0, 1.31, .3))],
+                        "Turn": [(0, sign*9), (31, sign*22), (58, sign*20), (83, sign*7)],
+                        "HeadTurn": [(0, sign*14), (28, sign*21), (59, sign*18), (86, -sign*19)],
+                        "Nod": [(0, 14), (26, 6), (61, 8), (90, 21)]}
+        elif role == "Rail":
+            end = 212
+            pose.update(Stand="Seated", SeatHeight=.835, LeftLeg=leg(foot=(-.14, .225, .24)),
+                        RightLeg=leg(foot=(.14, .225, .24)))
+            for side, key in ((-1, "LeftArm"), (1, "RightArm")):
+                pose[key] = arm(hand=(side*.13, 1.15, .5), palm=(0, -1, 0), fingers=(-side*.5, 0, 1))
+            channels = {"Bow": [(0, 20), (79, 24), (114, 11), (157, 12)],
+                        "HeadTurn": [(0, 0), (82, -sign*6), (107, -sign*51), (159, -sign*44), (193, 1)],
+                        "Nod": [(0, 8), (73, 14), (106, -14), (137, -5), (149, -12), (191, 9)],
+                        right+".Grip": [(0, .3), (39, .08), (90, .36), (151, .13)]}
+        elif role == "Take":
+            end = 165
+            rest = (-sign*.26, 1.16, .58)
+            pose[left] = arm(hand=rest, fingers=(0, 0, 1), palm=(0, -1, 0))
+            pose[right] = arm(hand=(sign*.28, 1.15, .63), fingers=(0, 0, 1), palm=(0, -1, 0))
+            channels = {"Bow": [(0, 12), (35, 23), (68, 20), (112, 11)],
+                        "Nod": [(0, 15), (48, 6), (87, -11), (131, -8)],
+                        "HeadTurn": [(0, 0), (66, sign*6), (93, sign*48), (123, sign*43)],
+                        left+".Hand": [(0, rest), (23, (-sign*.1, 1.33, .59)), (41, (0, 1.31, .77)),
+                                       (67, (0, 1.31, .77)), (86, (-sign*.16, 1.34, .62)), (113, rest)]}
+        elif role == "Palms":
+            end, beat = 30, (2, phase)
+            channels = {"Bow": [(0, 4), (9, -1), (15, 6), (24, 0)], "Nod": [(0, 4), (9, -6), (17, 7), (26, -5)]}
+            applause(pose, channels, [(0, .023, 1.38, .42), (2, .023, 1.38, .42), (9, .24, 1.3, .39),
+                                      (15, .023, 1.43, .43), (17, .023, 1.43, .43), (24, .19, 1.34, .42)])
+        elif role == "FollowShot":
+            end = 138
+            pose.update(LeftArm=arm(8, 6, 20), RightArm=arm(5, 9, 12))
+            channels = {"Bow": [(0, 8), (53, 17), (87, 15), (124, 6)],
+                        "Nod": [(0, 12), (48, 9), (81, 14), (104, 4)],
+                        "HeadTurn": [(0, sign*23), (38, sign*3), (68, -sign*26), (102, -sign*16)]}
+        elif role == "Backbeat":
+            end, beat = 60, (4, phase)
+            pose.update(LeftArm=arm(8, 6, 16), RightArm=arm(6, 9, 23))
+            channels = {"Side": [(0, sign*6), (29, -sign*6)], "Turn": [(0, 0), (17, sign*8), (46, -sign*7)],
+                        "Nod": [(0, 4), (10, -8), (17, 2), (24, -7), (32, 6), (42, -9), (47, 1), (54, -6)],
+                        right+".Elbow": [(0, 19), (13, 41), (28, 18), (43, 52), (52, 22)]}
+        elif role == "Kit":
+            end, beat = 30, (2, 0)
+            pose.update(Bow=11, LeftArm=arm(43, 13, 20), RightArm=arm(52, 12, 28))
+            channels = {"Nod": [(0, 8), (10, -4), (17, 10), (26, -3)],
+                        "LeftArm.Elbow": [(0, 11), (10, 54), (16, 9), (24, 42)],
+                        "RightArm.Elbow": [(0, 55), (6, 15), (17, 70), (23, 20)]}
+        elif role == "Bass":
+            end, beat = 60, (4, .05)
+            pose.update(LeftArm=arm(36, 12, 64), RightArm=arm(25, 19, 38))
+            channels = {"Bow": [(0, 9), (17, 2), (32, 7), (44, 0)], "Side": [(0, 6), (28, -6)],
+                        "LeftArm.Elbow": [(0, 62), (12, 45), (30, 51), (44, 68)],
+                        "RightArm.Elbow": [(0, 31), (9, 43), (15, 33), (24, 49), (30, 31), (39, 43), (46, 32), (55, 47)]}
+        else:
+            raise ValueError(role)
+        suffix = "Mirror" if self.mirror and role not in ("Palms", "Kit", "Bass") else ""
+        play(root, root, ID, role+suffix, end, channels, beat=beat, props=props)
+        return self._track(root, w)
+
     def figure(self, name, parent, person, pos, yaw=0.0, torso=(0, 0, 0), head=(0, 0, 0), arm_l=(0, 0, 0),
                arm_r=(0, 0, 0), bend_l=None, bend_r=None, seated=False, league=False, motion=None, speed=1.0,
                held=None, scale=1.0):
-        """Place a guest and the corresponding reflection. yaw: atan2 style, 0 faces
-        the stage (+z). bend_*: a bent arm from the Backyard's tailor (e.g. 93 for a pint hand).
-        league: the mustard league shirt. motion: a .sequence clip path played on loop."""
+        """Keep the original part pivots for the pint, cue lean and two-step clips."""
         w = self.X(pos)
         y = -yaw if self.mirror else yaw
-        # Preserve prop sockets on the pint and cue routines. The onlookers
-        # and staff use articulated shoulders and fingers on both sides of the glass.
-        if not held and (not motion or motion == MOTION + "Clap.sequence"):
-            atlas = LOCAL + "LeagueShirts.png" if league else SHARED + "PolygonTown_01_A.png"
-            pose = dict(Bow=torso[0], Turn=torso[1], Nod=head[0], HeadTurn=head[1], SeatHeight=.57,
-                        LeftArm=posed_arm(-arm_l[0], -arm_l[2], bend_l or 14),
-                        RightArm=posed_arm(-arm_r[0], arm_r[2], bend_r or 18))
-            if motion:
-                tracks = []
-                for side, key in ((-1, "LeftArm"), (1, "RightArm")):
-                    pose[key] = posed_arm(hand=(side * .24, 1.3, .42), pole=(side, -1, 0),
-                                    fingers=(0, 1, .5), palm=(-side, 0, 0), grip=.04)
-                    tracks.append(ftrack(key + ".Hand", [(i, (side * x, h, .42)) for i, x, h in
-                                  [(0, .24, 1.3), (6, .023, 1.4), (8, .023, 1.4), (15, .24, 1.3)]], "SmoothStep"))
-                motion = clip(ID, "Palms", 15, tracks)
-            elif name == "Bartender wiping":
-                pose["RightArm"] = posed_arm(hand=(.05, 1.16, .69), palm=(0, -1, 0), fingers=(0, 0, 1))
-            root = actor(self.s, parent, name, person, None, self.local(parent, w), y,
-                         stance="Seated" if seated else "Standing", Height=scale, motion=motion, speed=speed,
-                         look=("Assets/Models/People/BodyType1_" + person + ".fbx", atlas), **pose)
-            root.add({"Type": "VenueBeat", "Nod": 8 if league else 4, "Every": 2 if seated else 1,
-                      "Offset": [0, 0, 0], "Phase": round(abs(pos[2]) % 1, 3)})
-            self._track(root, w)
-            return root
         root = self.s.entity(name, parent, self.local(parent, w), (0, y, 0), (scale,) * 3)
         self._track(root, w)
 
@@ -413,16 +463,12 @@ def balls(k, parent, x, z, scattered=True):
 
 def league_playing(k, parent):
     """Mid-match: a shooter down on the felt with his back to the stage, a chalker, a leaner, a
-    watcher with a pint."""
+    watcher following the cue."""
     x, _, z = PT
-    shooter = (x + PT_L / 2 + 0.55, 0.0, z + 0.15)
-    k.figure("Shooter (back to the band)", parent, "Son_01", shooter, -90, torso=(48, 0, 0), head=(-38, 0, 0),
-             arm_l=(-58, 0, 8), arm_r=(-30, 0, -6), league=True)
-    k.rod("Shooter's cue", parent, (shooter[0] + 0.5, 1.02, shooter[2] - 0.05), (x + 0.55, PT_TOP + 0.06, z + 0.1), 0.028,
-          (0.75, 0.55, 0.3))
+    shooter = (x + PT_L / 2 + .75, 0.0, z + .23)
+    k.live("Shooter (back to the band)", parent, "Son_01", shooter, -90, "LineUp", league=True)
     chalker = (x - 0.2, 0.0, z + PT_W / 2 + 0.55)
-    k.figure("Chalking up", parent, "Mother_01", chalker, 180, head=(12, 0, 0), arm_l=(-35, 0, 12), arm_r=(-62, 0, -18),
-             league=True)
+    k.live("Chalking up", parent, "Mother_01", chalker, 180, "Chalk", league=True)
     k.rod("Upright cue", parent, (chalker[0] - 0.28, 0.0, chalker[2] - 0.2), (chalker[0] - 0.25, 1.45, chalker[2] - 0.25),
           0.028, (0.75, 0.55, 0.3))
     leaner = (x - PT_L / 2 - 0.5, 0.0, z - 0.25)
@@ -431,8 +477,7 @@ def league_playing(k, parent):
     k.rod("Leaner's cue", parent, (leaner[0] + 0.15, 0.0, leaner[2] - 0.35), (leaner[0] + 0.12, 1.45, leaner[2] - 0.12),
           0.028, (0.75, 0.55, 0.3))
     watcher = (x + 0.35, 0.0, z - PT_W / 2 - 0.6)
-    k.figure("Watching the shot", parent, "Rigged", watcher, 10, arm_l=(-8, 0, 6), arm_r=(-8, 0, -6), head=(14, 0, 0),
-             league=True)
+    k.live("Watching the shot", parent, "Rigged", watcher, 10, "FollowShot", league=True)
 
 
 def league_watching(k, parent, clapping):
@@ -444,14 +489,12 @@ def league_watching(k, parent, clapping):
     for i, (person, at) in enumerate(spots):
         yaw = face(at, band)
         if clapping:
-            k.figure(f"League clapping {i + 1}", parent, person, at, yaw, league=True, motion=MOTION + "Clap.sequence",
-                     speed=0.9 + 0.07 * i)
+            k.live(f"League clapping {i + 1}", parent, person, at, yaw, "Palms", league=True, phase=.04*i)
         elif person in ("Son_01",):
             k.figure(f"League watching {i + 1}", parent, person, at, yaw, league=True, bend_r=93,
                      motion=YARD_MOTION + "ListenAndSip.sequence", held="pint", speed=0.9)
         else:
-            k.figure(f"League watching {i + 1}", parent, person, at, yaw, league=True, arm_l=(-6, 0, 5), arm_r=(-6, 0, -5),
-                     head=(-4, 0, 0))
+            k.live(f"League watching {i + 1}", parent, person, at, yaw, "Backbeat", league=True, phase=1.06*i)
 
 
 def pool_story(k, root):
@@ -581,8 +624,7 @@ def bar(k, root):
         k.light(f"Pendant {i}", g, (4.75, 2.05, pz), "Point", WARM, 6.0, 4.0)
     k.light("Back-bar glow", g, (5.5, 0.9, -2.4), "Point", (1.0, 0.6, 0.3), 4.0, 4.0)
     # Two regulars who were here before the band and will be here after.
-    k.figure("Regular, hunched", g, "Daughter_01", (3.82, 0.17, -5.4), 95, seated=True, torso=(20, 0, 0),
-             head=(-6, 0, 0), arm_l=(-58, 0, -12), arm_r=(-58, 0, 12))
+    k.live("Regular, hunched", g, "Daughter_01", (3.82, 0, -5.4), 95, "Rail")
     k.figure("Regular with a pint", g, "Mother_02", (3.82, 0.17, -3.0), 70, seated=True, bend_r=93,
              motion=YARD_MOTION + "ListenAndSip.sequence", held="pint", speed=0.8)
 
@@ -599,12 +641,9 @@ def bar_story(k, root):
     k.prop("Listener's pint", fl, SHARED + "BeerCup.obj", (4.4, 1.12, 1.3), 0, 1.2)
     # The bartender: down the bar wiping until the door take is counted, then by the envelope.
     away = k.story("Bartender down the bar [until door_take_counted]", g, "door_take_counted", False, (5.6, 0, -4.2))
-    k.figure("Bartender wiping", away, "ShopKeeper_01", (5.6, 0.0, -4.2), -90, torso=(14, 0, 0), arm_l=(-50, 0, -14),
-             arm_r=(-42, 0, 14), head=(10, 0, 0))
-    k.box("Bar rag", away, (4.85, 1.13, -4.15), (0.25, 0.02, 0.2), (0.85, 0.85, 0.75), rot=(0, 25, 0))
+    k.live("Bartender wiping", away, "ShopKeeper_01", (5.6, 0, -4.2), -90, "Wipe")
     take = k.story("Door take counted [door_take_counted]", g, "door_take_counted", True, (5.2, 1.1, 0.4), fade=1.2)
-    k.figure("Bartender with the envelope", take, "ShopKeeper_01", (5.55, 0.0, 0.55), -110, arm_l=(-38, 0, -8),
-             arm_r=(-62, 0, -18), head=(8, 0, 0))
+    k.live("Bartender with the envelope", take, "ShopKeeper_01", (5.55, 0, .55), -110, "Take")
     k.box("Bulging DOOR envelope", take, (4.72, 1.2, 0.35), (0.42, 0.16, 0.28), (1, 1, 1), rot=(0, 78, 0), tex="Envelope")
     for i in range(5):
         k.box(f"Bills {i}", take, (4.82 + 0.02 * i, 1.29, 0.22 + 0.06 * i), (0.16, 0.012, 0.08), (0.5, 0.7, 0.45),
@@ -664,13 +703,11 @@ def reflected_audience(k, root):
                                       ("Daughter_01", (1.7, 0, -1.6)), ("SchoolBoy_01", (-1.4, 0, -3.4)),
                                       ("Rigged", (0.2, 0, -3.0)), ("Mother_01", (1.4, 0, -3.8)),
                                       ("ShopKeeper_01", (2.4, 0, 0.6))]):
-        k.figure(f"Reflected listener {i + 1}", g, person, at, face(at, (2.0, 0, 6.0)), arm_l=(-6, 0, 5), arm_r=(-6, 0, -5),
-                 head=(-5, 0, 0))
+        k.live(f"Reflected listener {i + 1}", g, person, at, face(at, (2.0, 0, 6.0)), "Backbeat", phase=.67*i)
     # The band's shapes in the glass: a drummer behind a dark kit block, the bassist.
-    k.figure("Reflected drummer", g, "Son_01", (3.0, STAGE_Y - 0.25, 7.4), 180, torso=(10, 0, 0), arm_l=(-50, 0, 12),
-             arm_r=(-50, 0, -12))
+    k.live("Reflected drummer", g, "Son_01", (3.0, STAGE_Y - .25, 7.4), 180, "Kit")
     k.slab("Reflected kit", g, 1.9, 4.1, STAGE_Y, STAGE_Y + 0.75, 5.7, 6.9, (0.12, 0.1, 0.1), rough=0.4)
-    k.figure("Reflected bassist", g, "Rigged", (0.7, STAGE_Y, 5.2), 155, arm_l=(-40, 0, 15), arm_r=(-60, 0, -25))
+    k.live("Reflected bassist", g, "Rigged", (.7, STAGE_Y, 5.2), 155, "Bass")
     k.light("Stage in the glass", g, (2.0, 2.8, 3.6), "Spot", (0.9, 0.6, 0.8), 160.0, 8.0, to=(2.0, 0.8, 6.5), inner=30,
             outer=60)
 
@@ -777,7 +814,6 @@ def markers(s, root):
 
 
 def build():
-    write_motion()
     s = Scene("story-dive-bar-s04")
     root = s.group("The Dead End Dive Bar")
     room = s.group("The room", root)

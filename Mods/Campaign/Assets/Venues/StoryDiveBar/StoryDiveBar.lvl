@@ -6692,9 +6692,9 @@
     {
      "Type": "Transform",
      "Position": [
-      1.85,
+      2.05,
       0.0,
-      0.15
+      0.23
      ],
      "Rotation": [
       0.0,
@@ -6712,35 +6712,67 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 48,
-     "Turn": 0,
-     "Nod": -38,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 58.0,
-      "Spread": -8.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.85,
+      "Reach": true,
+      "Hand": [
+       -0.18,
+       0.949,
+       0.11
+      ],
+      "Pole": [
+       -1.0,
+       0.2,
+       -0.4
+      ]
      },
      "RightArm": {
-      "Raise": 30.0,
-      "Spread": -6.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       -0.18,
+       0.88,
+       0.8
+      ],
+      "Pole": [
+       1.0,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.05
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/LineUp.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "4b87ed9fcd337ab9"
+      },
+      {
+       "Slot": "Cue",
+       "Target": "67882a0ee88cd0ff"
+      }
+     ]
     }
    ]
   },
@@ -6748,23 +6780,23 @@
    "GUID": "67882a0ee88cd0ff",
    "Name": "Shooter's cue",
    "DestroyOnLoad": true,
-   "Parent": "65cd5ab15b408826",
+   "Parent": "4b87ed9fcd337ab9",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      1.45,
-      0.94,
-      0.1
+      -0.18,
+      0.932,
+      0.28
      ],
      "Rotation": [
-      95.0796,
-      -90.0,
+      95.7106,
+      0.0,
       0.0
      ],
      "Scale": [
       0.014,
-      0.9035,
+      0.675,
       0.014
      ]
     },
@@ -6814,35 +6846,58 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 12,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
-     "LeftArm": {
-      "Raise": 35.0,
-      "Spread": -12.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
-     },
      "RightArm": {
-      "Raise": 62.0,
-      "Spread": -18.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.8,
+      "Reach": true,
+      "Hand": [
+       0.26,
+       1.14,
+       0.24
+      ],
+      "Pole": [
+       1.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.48,
+      "Reach": true,
+      "Hand": [
+       0.0,
+       1.31,
+       0.3
+      ],
+      "Pole": [
+       -1.0,
+       -1.0,
+       0.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.16
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Chalk.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "540ba1f6cde27a18"
+      }
+     ]
     }
    ]
   },
@@ -7158,35 +7213,31 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 14,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 8.0,
-      "Spread": -6.0,
-      "Elbow": 14.0,
+      "Spread": 6.0,
+      "Elbow": 20.0,
       "Grip": 0.15
      },
      "RightArm": {
-      "Raise": 8.0,
-      "Spread": -6.0,
-      "Elbow": 18.0,
+      "Raise": 5.0,
+      "Spread": 9.0,
+      "Elbow": 12.0,
       "Grip": 0.15
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.59
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/FollowShot.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "4dc2bebc9807706a"
+      }
+     ]
     }
    ]
   },
@@ -9561,35 +9612,42 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -4,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 1.06,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.69
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Backbeat.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "27e8ba0fd60379e7"
+      }
+     ]
     }
    ]
   },
@@ -9622,35 +9680,42 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -4,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 2.12,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.64
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Backbeat.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "79d8075ecfdd69b9"
+      }
+     ]
     }
    ]
   },
@@ -9683,35 +9748,42 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -4,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 3.18,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.06
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Backbeat.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "61961506cfcc348f"
+      }
+     ]
     }
    ]
   },
@@ -9776,12 +9848,6 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -9789,8 +9855,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -9801,7 +9867,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -9816,8 +9882,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -9828,7 +9894,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -9838,28 +9904,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.0,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 0.9,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "45bbc48f5ed8d95c"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.45
     }
    ]
   },
@@ -9892,12 +9958,6 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -9905,8 +9965,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -9917,7 +9977,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -9932,8 +9992,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -9944,7 +10004,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -9954,28 +10014,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.04,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 0.97,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "03bb73748a14ca1e"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.69
     }
    ]
   },
@@ -10008,12 +10068,6 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -10021,8 +10075,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -10033,7 +10087,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -10048,8 +10102,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -10060,7 +10114,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -10070,28 +10124,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.08,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.04,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "7af21181eb4cdd35"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.64
     }
    ]
   },
@@ -10124,12 +10178,6 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -10137,8 +10185,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -10149,7 +10197,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -10164,8 +10212,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -10176,7 +10224,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -10186,28 +10234,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.12,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.11,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "54bc3e69a9ecdf69"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.06
     }
    ]
   },
@@ -17039,7 +17087,7 @@
      "Type": "Transform",
      "Position": [
       3.82,
-      0.17,
+      0.0,
       -5.4
      ],
      "Rotation": [
@@ -17058,35 +17106,84 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Seated",
-     "Height": 1.0,
-     "Bow": 20,
-     "Turn": 0,
-     "Nod": -6,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.835,
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.14,
+       0.225,
+       0.24
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.14,
+       0.225,
+       0.24
+      ]
+     },
      "LeftArm": {
-      "Raise": 58.0,
-      "Spread": 12.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       -0.13,
+       1.15,
+       0.5
+      ],
+      "Fingers": [
+       0.5,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
-      "Raise": 58.0,
-      "Spread": 12.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       0.13,
+       1.15,
+       0.5
+      ],
+      "Fingers": [
+       -0.5,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 2,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.4
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Rail.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "08993e01c2797d2c"
+      }
+     ]
     }
    ]
   },
@@ -17824,28 +17921,38 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 14,
-     "Turn": 0,
-     "Nod": 10,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
-     "LeftArm": {
-      "Raise": 50.0,
-      "Spread": 14.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
-     },
      "RightArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.04,
+      "Reach": true,
+      "Hand": [
+       0.08,
+       1.16,
+       0.64
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
       "Elbow": 12.0,
       "Grip": 0.15,
       "Reach": true,
       "Hand": [
-       0.05,
-       1.16,
-       0.69
+       -0.32,
+       1.15,
+       0.53
       ],
       "Fingers": [
        0.0,
@@ -17860,15 +17967,21 @@
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.2
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Wipe.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "6693f15728bc6903"
+      },
+      {
+       "Slot": "Rag",
+       "Target": "700700f1fc1a3031"
+      }
+     ]
     }
    ]
   },
@@ -17876,18 +17989,18 @@
    "GUID": "700700f1fc1a3031",
    "Name": "Bar rag",
    "DestroyOnLoad": true,
-   "Parent": "3614861da45ed849",
+   "Parent": "6693f15728bc6903",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -0.75,
+      0.08,
       1.13,
-      0.05
+      0.64
      ],
      "Rotation": [
       0.0,
-      25.0,
+      -65.0,
       0.0
      ],
      "Scale": [
@@ -17974,35 +18087,63 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 8,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 38.0,
+      "Raise": 5.0,
       "Spread": 8.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       -0.26,
+       1.16,
+       0.58
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
-      "Raise": 62.0,
-      "Spread": -18.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       0.28,
+       1.15,
+       0.63
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.55
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Take.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "35341ee2543c67e2"
+      }
+     ]
     }
    ]
   },
@@ -26847,9 +26988,9 @@
     {
      "Type": "Transform",
      "Position": [
-      -1.85,
+      -2.05,
       0.0,
-      0.15
+      0.23
      ],
      "Rotation": [
       0.0,
@@ -26867,35 +27008,67 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 48,
-     "Turn": 0,
-     "Nod": -38,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
-     "LeftArm": {
-      "Raise": 58.0,
-      "Spread": -8.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
-     },
      "RightArm": {
-      "Raise": 30.0,
-      "Spread": -6.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.85,
+      "Reach": true,
+      "Hand": [
+       0.18,
+       0.949,
+       0.11
+      ],
+      "Pole": [
+       1.0,
+       0.2,
+       -0.4
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       0.18,
+       0.88,
+       0.8
+      ],
+      "Pole": [
+       -1.0,
+       -1.0,
+       0.0
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.05
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/LineUpMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "0d14623227fbf88f"
+      },
+      {
+       "Slot": "Cue",
+       "Target": "460a047d3d70972c"
+      }
+     ]
     }
    ]
   },
@@ -26903,23 +27076,23 @@
    "GUID": "460a047d3d70972c",
    "Name": "Shooter's cue",
    "DestroyOnLoad": true,
-   "Parent": "1c0326372da1a133",
+   "Parent": "0d14623227fbf88f",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      -1.45,
-      0.94,
-      0.1
+      0.18,
+      0.932,
+      0.28
      ],
      "Rotation": [
-      95.0796,
-      90.0,
+      95.7106,
+      0.0,
       0.0
      ],
      "Scale": [
       0.014,
-      0.9035,
+      0.675,
       0.014
      ]
     },
@@ -26969,35 +27142,58 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 12,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 35.0,
-      "Spread": -12.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.8,
+      "Reach": true,
+      "Hand": [
+       -0.26,
+       1.14,
+       0.24
+      ],
+      "Pole": [
+       -1.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
-      "Raise": 62.0,
-      "Spread": -18.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.48,
+      "Reach": true,
+      "Hand": [
+       0.0,
+       1.31,
+       0.3
+      ],
+      "Pole": [
+       1.0,
+       -1.0,
+       0.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.16
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/ChalkMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "79c3beba8ba13e89"
+      }
+     ]
     }
    ]
   },
@@ -27313,35 +27509,31 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 14,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 8.0,
-      "Spread": -6.0,
-      "Elbow": 14.0,
+      "Spread": 6.0,
+      "Elbow": 20.0,
       "Grip": 0.15
      },
      "RightArm": {
-      "Raise": 8.0,
-      "Spread": -6.0,
-      "Elbow": 18.0,
+      "Raise": 5.0,
+      "Spread": 9.0,
+      "Elbow": 12.0,
       "Grip": 0.15
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.59
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/FollowShotMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "66c0031021564523"
+      }
+     ]
     }
    ]
   },
@@ -29716,35 +29908,42 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -4,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 1.06,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.69
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "59c31cdab2a1aec8"
+      }
+     ]
     }
    ]
   },
@@ -29777,35 +29976,42 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -4,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 2.12,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.64
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "7346548d461db5ba"
+      }
+     ]
     }
    ]
   },
@@ -29838,35 +30044,42 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -4,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 3.18,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.06
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "2e69a512ef2d76db"
+      }
+     ]
     }
    ]
   },
@@ -29931,12 +30144,6 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -29944,8 +30151,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -29956,7 +30163,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -29971,8 +30178,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -29983,7 +30190,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -29993,28 +30200,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.0,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 0.9,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "40885cdf9c1facc4"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.45
     }
    ]
   },
@@ -30047,12 +30254,6 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -30060,8 +30261,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -30072,7 +30273,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -30087,8 +30288,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -30099,7 +30300,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -30109,28 +30310,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.04,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 0.97,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "027c509cb181f95a"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.69
     }
    ]
   },
@@ -30163,12 +30364,6 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -30176,8 +30371,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -30188,7 +30383,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -30203,8 +30398,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -30215,7 +30410,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -30225,28 +30420,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.08,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.04,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "0468712d109dd708"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.64
     }
    ]
   },
@@ -30279,12 +30474,6 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Venues/StoryDiveBar/Models/LeagueShirts.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
       "Raise": 5.0,
       "Spread": 8.0,
@@ -30292,8 +30481,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       -0.24,
-       1.3,
+       -0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -30304,7 +30493,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        1.0,
@@ -30319,8 +30508,8 @@
       "Grip": 0.04,
       "Reach": true,
       "Hand": [
-       0.24,
-       1.3,
+       0.023,
+       1.38,
        0.42
       ],
       "Pole": [
@@ -30331,7 +30520,7 @@
       "Fingers": [
        0.0,
        1.0,
-       0.5
+       0.55
       ],
       "Palm": [
        -1.0,
@@ -30341,28 +30530,28 @@
      }
     },
     {
+     "Type": "VenueBeat",
+     "Every": 2,
+     "Phase": 0.12,
+     "Offset": [
+      0,
+      0,
+      0
+     ],
+     "SyncSequence": true
+    },
+    {
      "Type": "Sequence",
      "Clip": "Assets/Venues/StoryDiveBar/Motion/Palms.sequence",
      "PlayOnStart": true,
      "Loop": true,
-     "Speed": 1.11,
+     "Speed": 0.0,
      "Bindings": [
       {
        "Slot": "Body",
        "Target": "433481a8458f83e0"
       }
      ]
-    },
-    {
-     "Type": "VenueBeat",
-     "Nod": 8,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.06
     }
    ]
   },
@@ -37194,7 +37383,7 @@
      "Type": "Transform",
      "Position": [
       -3.82,
-      0.17,
+      0.0,
       -5.4
      ],
      "Rotation": [
@@ -37213,35 +37402,84 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Seated",
-     "Height": 1.0,
-     "Bow": 20,
-     "Turn": 0,
-     "Nod": -6,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
+     "SeatHeight": 0.835,
+     "LeftLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       -0.14,
+       0.225,
+       0.24
+      ]
+     },
+     "RightLeg": {
+      "Spread": 3.0,
+      "Toe": 0.0,
+      "Reach": true,
+      "Foot": [
+       0.14,
+       0.225,
+       0.24
+      ]
+     },
      "LeftArm": {
-      "Raise": 58.0,
-      "Spread": 12.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       -0.13,
+       1.15,
+       0.5
+      ],
+      "Fingers": [
+       0.5,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
-      "Raise": 58.0,
-      "Spread": 12.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       0.13,
+       1.15,
+       0.5
+      ],
+      "Fingers": [
+       -0.5,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 2,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.4
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/RailMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "6db0850dca9a7795"
+      }
+     ]
     }
    ]
   },
@@ -37979,17 +38217,27 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 14,
-     "Turn": 0,
-     "Nod": 10,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 50.0,
-      "Spread": 14.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.04,
+      "Reach": true,
+      "Hand": [
+       -0.08,
+       1.16,
+       0.64
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      },
      "RightArm": {
       "Raise": 5.0,
@@ -37998,9 +38246,9 @@
       "Grip": 0.15,
       "Reach": true,
       "Hand": [
-       0.05,
-       1.16,
-       0.69
+       0.32,
+       1.15,
+       0.53
       ],
       "Fingers": [
        0.0,
@@ -38015,15 +38263,21 @@
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.2
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/WipeMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "77d32162f3531852"
+      },
+      {
+       "Slot": "Rag",
+       "Target": "68182c177f95c26f"
+      }
+     ]
     }
    ]
   },
@@ -38031,18 +38285,18 @@
    "GUID": "68182c177f95c26f",
    "Name": "Bar rag",
    "DestroyOnLoad": true,
-   "Parent": "3838d3373fde6ac1",
+   "Parent": "77d32162f3531852",
    "Components": [
     {
      "Type": "Transform",
      "Position": [
-      0.75,
+      -0.08,
       1.13,
-      0.05
+      0.64
      ],
      "Rotation": [
       0.0,
-      -25.0,
+      65.0,
       0.0
      ],
      "Scale": [
@@ -38129,35 +38383,63 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 8,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
-     "LeftArm": {
-      "Raise": 38.0,
-      "Spread": 8.0,
-      "Elbow": 14.0,
-      "Grip": 0.15
-     },
      "RightArm": {
-      "Raise": 62.0,
-      "Spread": -18.0,
-      "Elbow": 18.0,
-      "Grip": 0.15
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       0.26,
+       1.16,
+       0.58
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
+     },
+     "LeftArm": {
+      "Raise": 5.0,
+      "Spread": 8.0,
+      "Elbow": 12.0,
+      "Grip": 0.15,
+      "Reach": true,
+      "Hand": [
+       -0.28,
+       1.15,
+       0.63
+      ],
+      "Fingers": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "Palm": [
+       0.0,
+       -1.0,
+       0.0
+      ]
      }
     },
     {
-     "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
-     "Offset": [
-      0,
-      0,
-      0
-     ],
-     "Phase": 0.55
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/TakeMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 1.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "616b697a20b14cec"
+      }
+     ]
     }
    ]
   },
@@ -40065,35 +40347,42 @@
      "Character": "Assets/Models/People/BodyType1_Mother_02.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 0.0,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.4
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "56d42ce2c98bea48"
+      }
+     ]
     }
    ]
   },
@@ -40126,35 +40415,42 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 0.67,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.6
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "101304d5ed6bed3f"
+      }
+     ]
     }
    ]
   },
@@ -40187,35 +40483,42 @@
      "Character": "Assets/Models/People/BodyType1_Daughter_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 1.34,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.6
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "12d2f43ae3211007"
+      }
+     ]
     }
    ]
   },
@@ -40248,35 +40551,42 @@
      "Character": "Assets/Models/People/BodyType1_SchoolBoy_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 2.0100000000000002,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.4
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "2c768fd7063a70a4"
+      }
+     ]
     }
    ]
   },
@@ -40309,35 +40619,42 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 2.68,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.0
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "7593034c72864147"
+      }
+     ]
     }
    ]
   },
@@ -40370,35 +40687,42 @@
      "Character": "Assets/Models/People/BodyType1_Mother_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 3.35,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.8
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "4b5baad471a52aa4"
+      }
+     ]
     }
    ]
   },
@@ -40431,35 +40755,42 @@
      "Character": "Assets/Models/People/BodyType1_ShopKeeper_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": -5,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 14.0,
+      "Raise": 8.0,
+      "Spread": 6.0,
+      "Elbow": 16.0,
       "Grip": 0.15
      },
      "RightArm": {
       "Raise": 6.0,
-      "Spread": -5.0,
-      "Elbow": 18.0,
+      "Spread": 9.0,
+      "Elbow": 23.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 4.0200000000000005,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.6
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/BackbeatMirror.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "2da3868c588ac22e"
+      }
+     ]
     }
    ]
   },
@@ -40492,35 +40823,43 @@
      "Character": "Assets/Models/People/BodyType1_Son_01.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 10,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
+     "Bow": 11,
      "LeftArm": {
-      "Raise": 50.0,
-      "Spread": -12.0,
-      "Elbow": 14.0,
+      "Raise": 43.0,
+      "Spread": 13.0,
+      "Elbow": 20.0,
       "Grip": 0.15
      },
      "RightArm": {
-      "Raise": 50.0,
-      "Spread": -12.0,
-      "Elbow": 18.0,
+      "Raise": 52.0,
+      "Spread": 12.0,
+      "Elbow": 28.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 2,
+     "Phase": 0,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.4
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Kit.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "7ce997813ced4ecb"
+      }
+     ]
     }
    ]
   },
@@ -40594,35 +40933,42 @@
      "Character": "Assets/Models/People/BodyType1_Rigged.fbx",
      "Atlas": "Assets/Models/Venue/PolygonTown_01_A.png",
      "Stand": "Standing",
-     "Height": 1.0,
-     "Bow": 0,
-     "Turn": 0,
-     "Nod": 0,
-     "HeadTurn": 0,
-     "SeatHeight": 0.57,
      "LeftArm": {
-      "Raise": 40.0,
-      "Spread": -15.0,
-      "Elbow": 14.0,
+      "Raise": 36.0,
+      "Spread": 12.0,
+      "Elbow": 64.0,
       "Grip": 0.15
      },
      "RightArm": {
-      "Raise": 60.0,
-      "Spread": -25.0,
-      "Elbow": 18.0,
+      "Raise": 25.0,
+      "Spread": 19.0,
+      "Elbow": 38.0,
       "Grip": 0.15
      }
     },
     {
      "Type": "VenueBeat",
-     "Nod": 4,
-     "Every": 1,
+     "Every": 4,
+     "Phase": 0.05,
      "Offset": [
       0,
       0,
       0
      ],
-     "Phase": 0.2
+     "SyncSequence": true
+    },
+    {
+     "Type": "Sequence",
+     "Clip": "Assets/Venues/StoryDiveBar/Motion/Bass.sequence",
+     "PlayOnStart": true,
+     "Loop": true,
+     "Speed": 0.0,
+     "Bindings": [
+      {
+       "Slot": "Body",
+       "Target": "11016784985369ce"
+      }
+     ]
     }
    ]
   },

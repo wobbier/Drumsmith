@@ -2,7 +2,7 @@
  "Version": 1,
  "Name": "LiveSeatLaptop",
  "FrameRate": 30,
- "DurationFrames": 132,
+ "DurationFrames": 210,
  "Tracks": [
   {
    "Binding": "Body",
@@ -12,7 +12,7 @@
     {
      "Frame": 0,
      "Value": [
-      10.0,
+      17.0,
       0,
       0,
       0
@@ -20,9 +20,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 66,
      "Value": [
-      10.0,
+      14.0,
       0,
       0,
       0
@@ -30,9 +30,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 105,
      "Value": [
-      6.0,
+      18.0,
       0,
       0,
       0
@@ -40,9 +40,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 147,
      "Value": [
-      8.0,
+      19.0,
       0,
       0,
       0
@@ -50,26 +50,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 170,
      "Value": [
-      10.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    }
-   ]
-  },
-  {
-   "Binding": "Body",
-   "Component": "VenueFigure",
-   "Property": "Turn",
-   "Keys": [
-    {
-     "Frame": 0,
-     "Value": [
-      0.0,
+      15.0,
       0,
       0,
       0
@@ -77,96 +60,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 210,
      "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 79,
-     "Value": [
-      4.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 112,
-     "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 132,
-     "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    }
-   ]
-  },
-  {
-   "Binding": "Body",
-   "Component": "VenueFigure",
-   "Property": "Side",
-   "Keys": [
-    {
-     "Frame": 0,
-     "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 53,
-     "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 79,
-     "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 112,
-     "Value": [
-      0.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 132,
-     "Value": [
-      0.0,
+      17.0,
       0,
       0,
       0
@@ -183,7 +79,7 @@
     {
      "Frame": 0,
      "Value": [
-      16.0,
+      18.0,
       0,
       0,
       0
@@ -191,9 +87,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 42,
      "Value": [
-      14.0,
+      21.0,
       0,
       0,
       0
@@ -201,9 +97,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 59,
      "Value": [
-      -4.0,
+      12.0,
       0,
       0,
       0
@@ -211,9 +107,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 99,
      "Value": [
-      8.0,
+      11.0,
       0,
       0,
       0
@@ -221,9 +117,29 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 126,
      "Value": [
-      16.0,
+      20.0,
+      0,
+      0,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 177,
+     "Value": [
+      15.0,
+      0,
+      0,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 210,
+     "Value": [
+      18.0,
       0,
       0,
       0
@@ -240,7 +156,7 @@
     {
      "Frame": 0,
      "Value": [
-      0.0,
+      -3.0,
       0,
       0,
       0
@@ -248,7 +164,7 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 44,
      "Value": [
       0.0,
       0,
@@ -258,9 +174,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 67,
      "Value": [
-      10.0,
+      -20.0,
       0,
       0,
       0
@@ -268,9 +184,9 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 88,
      "Value": [
-      0.0,
+      -19.0,
       0,
       0,
       0
@@ -278,9 +194,19 @@
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 103,
      "Value": [
-      0.0,
+      -2.0,
+      0,
+      0,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 210,
+     "Value": [
+      -3.0,
       0,
       0,
       0
@@ -292,54 +218,134 @@
   {
    "Binding": "Body",
    "Component": "VenueFigure",
-   "Property": "HeadTilt",
+   "Property": "LeftArm.Hand",
    "Keys": [
     {
      "Frame": 0,
      "Value": [
-      0.0,
-      0,
-      0,
+      -0.00045,
+      0.795,
+      0.51042,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 7,
      "Value": [
-      0.0,
-      0,
-      0,
+      -0.00045,
+      0.822,
+      0.51042,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 11,
      "Value": [
-      0.0,
-      0,
-      0,
+      -0.00045,
+      0.795,
+      0.51042,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 23,
      "Value": [
-      0.0,
-      0,
-      0,
+      -0.00045,
+      0.815,
+      0.51042,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 27,
      "Value": [
-      0.0,
-      0,
-      0,
+      -0.00045,
+      0.795,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 115,
+     "Value": [
+      -0.00045,
+      0.795,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 121,
+     "Value": [
+      -0.00045,
+      0.82,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 126,
+     "Value": [
+      -0.00045,
+      0.795,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 135,
+     "Value": [
+      -0.00045,
+      0.817,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 139,
+     "Value": [
+      -0.00045,
+      0.795,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 165,
+     "Value": [
+      -0.00045,
+      0.813,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 171,
+     "Value": [
+      -0.00045,
+      0.795,
+      0.51042,
+      0
+     ],
+     "Interpolation": "SmoothStep"
+    },
+    {
+     "Frame": 210,
+     "Value": [
+      -0.00045,
+      0.795,
+      0.51042,
       0
      ],
      "Interpolation": "SmoothStep"
@@ -349,225 +355,134 @@
   {
    "Binding": "Body",
    "Component": "VenueFigure",
-   "Property": "LeftArm.Raise",
+   "Property": "RightArm.Hand",
    "Keys": [
     {
      "Frame": 0,
      "Value": [
-      30.0,
-      0,
-      0,
+      0.07461,
+      0.811,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 4,
      "Value": [
-      31.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 15,
      "Value": [
-      30.0,
-      0,
-      0,
+      0.07461,
+      0.825,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 19,
      "Value": [
-      29.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 31,
      "Value": [
-      30.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    }
-   ]
-  },
-  {
-   "Binding": "Body",
-   "Component": "VenueFigure",
-   "Property": "LeftArm.Spread",
-   "Keys": [
-    {
-     "Frame": 0,
-     "Value": [
-      -8.0,
-      0,
-      0,
+      0.07461,
+      0.82,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 36,
      "Value": [
-      -9.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 124,
      "Value": [
-      -8.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 131,
      "Value": [
-      -8.0,
-      0,
-      0,
+      0.07461,
+      0.825,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 134,
      "Value": [
-      -8.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    }
-   ]
-  },
-  {
-   "Binding": "Body",
-   "Component": "VenueFigure",
-   "Property": "RightArm.Raise",
-   "Keys": [
-    {
-     "Frame": 0,
-     "Value": [
-      30.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 53,
+     "Frame": 147,
      "Value": [
-      28.0,
-      0,
-      0,
+      0.07461,
+      0.815,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 79,
+     "Frame": 151,
      "Value": [
-      30.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 112,
+     "Frame": 184,
      "Value": [
-      31.0,
-      0,
-      0,
+      0.07461,
+      0.795,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
     },
     {
-     "Frame": 132,
+     "Frame": 210,
      "Value": [
-      30.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    }
-   ]
-  },
-  {
-   "Binding": "Body",
-   "Component": "VenueFigure",
-   "Property": "RightArm.Spread",
-   "Keys": [
-    {
-     "Frame": 0,
-     "Value": [
-      -8.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 53,
-     "Value": [
-      -7.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 79,
-     "Value": [
-      -8.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 112,
-     "Value": [
-      -9.0,
-      0,
-      0,
-      0
-     ],
-     "Interpolation": "SmoothStep"
-    },
-    {
-     "Frame": 132,
-     "Value": [
-      -8.0,
-      0,
-      0,
+      0.07461,
+      0.811,
+      0.43285,
       0
      ],
      "Interpolation": "SmoothStep"
