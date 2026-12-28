@@ -173,7 +173,9 @@ def main(argv):
             sections.append([round(tempo.seconds(tick) + offset, 4), text[8:].strip()])
         elif text == 'end':
             end_tick = max(end_tick, tick)
-    last_tick = max([t for t, _ in gems] + [end_tick, 0])
+    # A chart with no drums yet (guitar only) still gets beats to its last note on any track.
+    chart_ticks = [int(key) for name, rows in chart.items() if name not in ('Song', 'SyncTrack') for key, _ in rows if key.isdigit()]
+    last_tick = max([t for t, _ in gems] + chart_ticks + [end_tick, 0])
     beats = [[round(t + offset, 4), 1 if bar else 0] for t, bar in tempo.beats(last_tick + resolution * 4) if t + offset >= 0]
     venue = {'Sections': sections}
     if end_tick:
@@ -211,7 +213,8 @@ def main(argv):
     with open(os.path.join(folder, 'NoteData.txt'), 'w', encoding='utf-8') as f:
         json.dump({'Beats': beats, 'Notes': notes, 'Venue': venue}, f, indent=1)
     times = [n['TriggerTime'] for n in notes]
-    print(f'{os.path.basename(folder.rstrip("/"))}: {len(notes)} notes ({min(times):.1f} s to {max(times):.1f} s), {len(sections)} sections, {len(beats)} beats, '
+    span = f'{min(times):.1f} s to {max(times):.1f} s' if times else 'no [ExpertDrums] in the chart'
+    print(f'{os.path.basename(folder.rstrip("/"))}: {len(notes)} notes ({span}), {len(sections)} sections, {len(beats)} beats, '
           f'main track {main_track}, {length:.1f} s')
     return 0
 
