@@ -11,6 +11,17 @@
                 "${workspaceFolder}/Engine/Modules/**",
                 "${workspaceFolder}/Engine/Modules/Havana/Source/**"
             ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}/Game/Source",
+                    "${workspaceFolder}/Game/Tests",
+                    "${workspaceFolder}/Game_EntryPoint/Source",
+                    "${workspaceFolder}/Engine/Source",
+                    "${workspaceFolder}/Engine/Modules",
+                    "${workspaceFolder}/Engine/Tests/Source"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            },
             "defines": [
                 "DEFINE_ME_PLATFORM_LINUX",
                 "DEFINE_ME_EDITOR",
